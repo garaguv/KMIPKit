@@ -149,7 +149,7 @@ class Status(IntEnum):
     #: (`Options.retry`).
     CONNECTION = 0x2
     #: The server did not answer in the time allowed
-    #: (`Options.timeout_ms`). It may
+    #: (`Options.timeout`). It may
     #: have received the request. For a listener: no server connected
     #: within its accept timeout, which is not a failure; accept again.
     TIMEOUT = 0x3

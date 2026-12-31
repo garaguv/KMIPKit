@@ -190,6 +190,17 @@ export const kmip_naming = {
   },
 } as const;
 
+export const kmip_reading = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    names: [8, 'p'],
+    max_message_size: [16, 'z'],
+    max_depth: [24, 'z'],
+    max_message_items: [32, 'z'],
+  },
+} as const;
+
 export const kmip_cryptographic_parameters = {
   size: 216,
   fields: {
@@ -388,7 +399,7 @@ export const kmip_options = {
     crl_pem: [488, kmip_bytes],
     max_message_items: [504, 'z'],
     disable_tls_session_reuse: [512, 'b'],
-    require_subject_alt_name: [513, 'b'],
+    allow_common_name: [513, 'b'],
     crl_files: [520, kmip_text_list],
   },
 } as const;
@@ -3209,8 +3220,19 @@ export const kmip_handler = {
   },
 } as const;
 
+export const kmip_responding = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    time_stamp: [8, 'p'],
+    max_message_size: [16, 'z'],
+    max_depth: [24, 'z'],
+    max_message_items: [32, 'z'],
+  },
+} as const;
+
 export const kmip_listener_options = {
-  size: 328,
+  size: 336,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3246,6 +3268,7 @@ export const kmip_listener_options = {
     max_handshakes_per_address: [296, 'z'],
     max_message_items: [304, 'z'],
     crl_files: [312, kmip_text_list],
+    allow_common_name: [328, 'b'],
   },
 } as const;
 
@@ -3453,15 +3476,10 @@ export interface Functions {
   kmip_item_get_text(item: Memory): ByValue;
   kmip_item_copy_text(item: Memory): Pointer | null;
   kmip_item_get_bytes(item: Memory): ByValue;
-  kmip_item_describe(item: Memory): Pointer | null;
-  kmip_item_encode(item: Memory, encodingNumber: number, out: Memory, error: Memory): number;
-  kmip_item_decode(encodingNumber: number, data: Memory, len: number | bigint, out: Memory, error: Memory): number;
-  kmip_item_encode_naming(item: Memory, encodingNumber: number, names: Memory, out: Memory, error: Memory): number;
+  kmip_item_encode(item: Memory, encodingNumber: number, names: Memory, out: Memory, error: Memory): number;
+  kmip_item_decode(encodingNumber: number, data: Memory, len: number | bigint, how: Memory, out: Memory, error: Memory): number;
   kmip_message_length(header: Memory, len: number | bigint, maxMessageSize: number | bigint, out: Memory, error: Memory): number;
-  kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, out: Memory, error: Memory): number;
-  kmip_item_decode_with(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, out: Memory, error: Memory): number;
-  kmip_item_decode_within(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, maxMessageItems: number | bigint, out: Memory, error: Memory): number;
-  kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
+  kmip_item_describe(item: Memory, names: Memory): Pointer | null;
   kmip_mask_describe(tag: number, bits: number): Pointer | null;
   kmip_tag_name(tag: number): Pointer | null;
   kmip_tag_wire_name(tag: number): Pointer | null;
@@ -3589,7 +3607,7 @@ export interface Functions {
   kmip_pool_size(poolPointer: Memory): number;
   kmip_pool_idle(poolPointer: Memory): number;
   kmip_pool_in_use(poolPointer: Memory): number;
-  kmip_pool_close(poolPointer: Memory): undefined;
+  kmip_pool_close_now(poolPointer: Memory): undefined;
   kmip_pool_close_and_wait(poolPointer: Memory): undefined;
   kmip_pool_is_closed(poolPointer: Memory): boolean;
   kmip_pool_free(pool: Memory): undefined;
@@ -3657,15 +3675,14 @@ export interface Functions {
   kmip_batch_results_count(resultsPointer: Memory): number;
   kmip_batch_results_raw(resultsPointer: Memory, encoding: number): ByValue;
   kmip_batch_results_free(results: Memory): undefined;
-  kmip_async_pool_new(options: Memory, size: number | bigint, poolOut: Memory, error: Memory): number;
   kmip_async_opening_new(): Pointer | null;
   kmip_async_opening_cancel(opening: Memory): undefined;
   kmip_async_opening_free(opening: Memory): undefined;
-  kmip_async_pool_open(options: Memory, size: number | bigint, opening: Memory, poolOut: Memory, error: Memory): number;
+  kmip_async_pool_new(options: Memory, size: number | bigint, opening: Memory, poolOut: Memory, error: Memory): number;
   kmip_async_pool_version(poolPointer: Memory): number;
   kmip_async_pool_in_flight(poolPointer: Memory): number;
   kmip_async_pool_cancel(poolPointer: Memory, user: Memory): number;
-  kmip_async_pool_close(poolPointer: Memory): undefined;
+  kmip_async_pool_close_now(poolPointer: Memory): undefined;
   kmip_async_pool_is_closed(poolPointer: Memory): boolean;
   kmip_async_pool_size(poolPointer: Memory): number;
   kmip_async_pool_idle(poolPointer: Memory): number;
@@ -3715,9 +3732,7 @@ export interface Functions {
   kmip_refusal_set_message(refusal: Memory, message: Memory): undefined;
   kmip_handler_size(): number;
   kmip_client_serve(client: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
-  kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;
-  kmip_respond_with(handlerPointer: Memory, request: Memory, timeStamp: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, reply: Memory, role: Memory, error: Memory): number;
-  kmip_respond_within(handlerPointer: Memory, request: Memory, timeStamp: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, maxMessageItems: number | bigint, reply: Memory, role: Memory, error: Memory): number;
+  kmip_respond(handlerPointer: Memory, request: Memory, how: Memory, reply: Memory, role: Memory, error: Memory): number;
   kmip_incoming_socket(incoming: Memory): bigint;
   kmip_listener_bind(options: Memory, listener: Memory, error: Memory): number;
   kmip_listener_port(listenerPointer: Memory): number;
@@ -3895,15 +3910,14 @@ export interface Functions {
 /** The functions a library built without one of its features lacks, and the
  * feature. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
-  kmip_async_pool_new: 'async',
   kmip_async_opening_new: 'async',
   kmip_async_opening_cancel: 'async',
   kmip_async_opening_free: 'async',
-  kmip_async_pool_open: 'async',
+  kmip_async_pool_new: 'async',
   kmip_async_pool_version: 'async',
   kmip_async_pool_in_flight: 'async',
   kmip_async_pool_cancel: 'async',
-  kmip_async_pool_close: 'async',
+  kmip_async_pool_close_now: 'async',
   kmip_async_pool_is_closed: 'async',
   kmip_async_pool_size: 'async',
   kmip_async_pool_idle: 'async',

@@ -628,7 +628,7 @@ mod docs_rust_concurrency_1 {
         let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
         // In each thread, or for each request a service handles:
-        let mut client = pool.get()?;      // waits if the eight are in use
+        let mut client = pool.acquire()?;      // waits if the eight are in use
         client.encrypt(&key, data).send()?;
         // The connection goes back to the pool when `client` is dropped.
         Ok(())
@@ -685,7 +685,7 @@ mod docs_rust_concurrency_4 {
         let pool: kmipkit::client::Pool = todo!();
         let pool = pool.clone();
         let created = tokio::task::spawn_blocking(move || {
-            let mut client = pool.get()?;
+            let mut client = pool.acquire()?;
             client.create_aes_key(256).send()
         })
         .await
@@ -1407,7 +1407,7 @@ mod docs_rust_envelope_2 {
         use kmipkit::envelope::Envelope;
 
         let envelope = Envelope::new(&key);
-        let mut lent = pool.get()?;
+        let mut lent = pool.acquire()?;
         let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
         Ok(())
     }
@@ -1434,11 +1434,11 @@ mod docs_rust_envelope_3 {
 
         impl Column<'_> {
             fn seal(&self, value: &[u8]) -> Result<Vec<u8>, kmipkit::Error> {
-                self.envelope.seal(&mut *self.pool.get()?, value, self.context.as_bytes())
+                self.envelope.seal(&mut *self.pool.acquire()?, value, self.context.as_bytes())
             }
 
             fn open(&self, stored: &[u8]) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
-                self.envelope.open(&mut *self.pool.get()?, stored, self.context.as_bytes())
+                self.envelope.open(&mut *self.pool.acquire()?, stored, self.context.as_bytes())
             }
         }
         Ok(())

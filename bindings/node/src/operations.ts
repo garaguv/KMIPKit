@@ -40,6 +40,8 @@ import {
 import { Request, Response, split } from './core.ts';
 import * as ffi from './ffi.ts';
 import type { Item, VendorAttributeName } from './item.ts';
+import type { AttributeSource, ManagedObject } from './named.ts';
+import { attributeSource, managedObject } from './named.ts';
 import * as shortcuts from './shortcuts.ts';
 import type { Given } from './structure.ts';
 import { structured } from './structure.ts';
@@ -115,7 +117,7 @@ export interface ActivateResponse {
   readonly uniqueIdentifier: Identifier;
 }
 
-/** What `AddAttributeRequest` is made with: its fields. */
+/** What `AddAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface AddAttributeFields {
   /**
    * *Unique Identifier* of the object to add the attribute to. Absent, only in KMIP
@@ -126,7 +128,7 @@ export interface AddAttributeFields {
    * *New Attribute*: the attribute to add.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | AttributeSource | null | undefined;
 }
 
 /** The request payload of *Add Attribute*. */
@@ -141,7 +143,7 @@ export class AddAttributeRequest extends Request<AddAttributeResponse> {
     ],
   } as const;
   constructor(fields: AddAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { newAttribute: attributeSource }));
   }
 
 
@@ -157,7 +159,13 @@ export class AddAttributeRequest extends Request<AddAttributeResponse> {
     return requestFromItem(AddAttributeRequest, Operation.ADD_ATTRIBUTE, payload, version);
   }
 }
-export interface AddAttributeRequest extends AddAttributeFields {}
+export interface AddAttributeRequest extends Omit<AddAttributeFields, 'newAttribute'> {
+  /**
+   * *New Attribute*: the attribute to add.
+   * The item of one attribute.
+   */
+  newAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Add Attribute*. */
 export class AddAttributeResponse extends Response {
@@ -693,7 +701,7 @@ export interface CreateResponse {
   readonly uniqueIdentifier: Identifier;
 }
 
-/** What `CreateCredentialRequest` is made with: its fields. */
+/** What `CreateCredentialRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface CreateCredentialFields {
   /**
    * *Credential Type* of the credential.
@@ -707,7 +715,7 @@ export interface CreateCredentialFields {
    * Password Credential*, *OTP Credential* or *Certificate*.
    * An item whose tag is the type of the object.
    */
-  credential?: Item | null | undefined;
+  credential?: Item | ManagedObject | null | undefined;
 }
 
 /** The request payload of *Create Credential*. */
@@ -723,7 +731,7 @@ export class CreateCredentialRequest extends Request<CreateCredentialResponse> {
     ],
   } as const;
   constructor(fields: CreateCredentialFields = {}) {
-    super(fields);
+    super(structured(fields, { credential: managedObject }));
   }
 
 
@@ -739,7 +747,14 @@ export class CreateCredentialRequest extends Request<CreateCredentialResponse> {
     return requestFromItem(CreateCredentialRequest, Operation.CREATE_CREDENTIAL, payload, version);
   }
 }
-export interface CreateCredentialRequest extends CreateCredentialFields {}
+export interface CreateCredentialRequest extends Omit<CreateCredentialFields, 'credential'> {
+  /**
+   * The credential: a *Password Credential*, *Device Credential*, *Hashed
+   * Password Credential*, *OTP Credential* or *Certificate*.
+   * An item whose tag is the type of the object.
+   */
+  credential?: Item | null | undefined;
+}
 
 /** The response payload of *Create Credential*. */
 export class CreateCredentialResponse extends Response {
@@ -2683,7 +2698,7 @@ export interface HashResponse {
   readonly correlationValue: Buffer | null;
 }
 
-/** What `ImportRequest` is made with: its fields. */
+/** What `ImportRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface ImportFields {
   /** *Unique Identifier* the object must have. */
   uniqueIdentifier?: Identifier | null | undefined;
@@ -2709,7 +2724,7 @@ export interface ImportFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | ManagedObject | null | undefined;
 }
 
 /** The request payload of *Import*. */
@@ -2728,7 +2743,7 @@ export class ImportRequest extends Request<ImportResponse> {
     ],
   } as const;
   constructor(fields: ImportFields = {}) {
-    super(fields);
+    super(structured(fields, { object: managedObject }));
   }
 
 
@@ -2744,7 +2759,13 @@ export class ImportRequest extends Request<ImportResponse> {
     return requestFromItem(ImportRequest, Operation.IMPORT, payload, version);
   }
 }
-export interface ImportRequest extends ImportFields {}
+export interface ImportRequest extends Omit<ImportFields, 'object'> {
+  /**
+   * The object.
+   * An item whose tag is the type of the object.
+   */
+  object?: Item | null | undefined;
+}
 
 /** The response payload of *Import*. */
 export class ImportResponse extends Response {
@@ -3502,7 +3523,7 @@ export interface MacVerifyResponse {
   readonly correlationValue: Buffer | null;
 }
 
-/** What `ModifyAttributeRequest` is made with: its fields. */
+/** What `ModifyAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface ModifyAttributeFields {
   /**
    * *Unique Identifier* of the object to modify. Absent, only in KMIP
@@ -3519,7 +3540,7 @@ export interface ModifyAttributeFields {
    * *New Attribute*: the new value.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | AttributeSource | null | undefined;
 }
 
 /** The request payload of *Modify Attribute*. */
@@ -3535,7 +3556,7 @@ export class ModifyAttributeRequest extends Request<ModifyAttributeResponse> {
     ],
   } as const;
   constructor(fields: ModifyAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { newAttribute: attributeSource }));
   }
 
 
@@ -3551,7 +3572,13 @@ export class ModifyAttributeRequest extends Request<ModifyAttributeResponse> {
     return requestFromItem(ModifyAttributeRequest, Operation.MODIFY_ATTRIBUTE, payload, version);
   }
 }
-export interface ModifyAttributeRequest extends ModifyAttributeFields {}
+export interface ModifyAttributeRequest extends Omit<ModifyAttributeFields, 'newAttribute'> {
+  /**
+   * *New Attribute*: the new value.
+   * The item of one attribute.
+   */
+  newAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Modify Attribute*. */
 export class ModifyAttributeResponse extends Response {
@@ -4105,7 +4132,7 @@ export interface ProcessResponse {
   readonly asynchronousCorrelationValue: Buffer | null;
 }
 
-/** What `PutRequest` is made with: its fields. */
+/** What `PutRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface PutFields {
   /** *Unique Identifier* of the object. */
   uniqueIdentifier?: Identifier | null | undefined;
@@ -4123,7 +4150,7 @@ export interface PutFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | ManagedObject | null | undefined;
   /** *Attributes* the server sends with the object. */
   attributes?: Attributes | null | undefined;
 }
@@ -4143,7 +4170,7 @@ export class PutRequest extends Request<PutResponse> {
     ],
   } as const;
   constructor(fields: PutFields = {}) {
-    super(fields);
+    super(structured(fields, { object: managedObject }));
   }
 
 
@@ -4159,7 +4186,13 @@ export class PutRequest extends Request<PutResponse> {
     return requestFromItem(PutRequest, Operation.PUT, payload, version);
   }
 }
-export interface PutRequest extends PutFields {}
+export interface PutRequest extends Omit<PutFields, 'object'> {
+  /**
+   * The object.
+   * An item whose tag is the type of the object.
+   */
+  object?: Item | null | undefined;
+}
 
 /** The response payload of *Put*: empty. */
 export class PutResponse extends Response {
@@ -4887,7 +4920,7 @@ export interface RecoverResponse {
   readonly uniqueIdentifier: Identifier;
 }
 
-/** What `RegisterRequest` is made with: its fields. */
+/** What `RegisterRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface RegisterFields {
   /**
    * *Object Type* of the object.
@@ -4900,7 +4933,7 @@ export interface RegisterFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | ManagedObject | null | undefined;
   /**
    * *Protection Storage Masks*: the acceptable ways of protecting the
    * object in storage, any of which the server may use.
@@ -4922,7 +4955,7 @@ export class RegisterRequest extends Request<RegisterResponse> {
     ],
   } as const;
   constructor(fields: RegisterFields = {}) {
-    super(fields);
+    super(structured(fields, { object: managedObject }));
   }
 
 
@@ -4938,7 +4971,13 @@ export class RegisterRequest extends Request<RegisterResponse> {
     return requestFromItem(RegisterRequest, Operation.REGISTER, payload, version);
   }
 }
-export interface RegisterRequest extends RegisterFields {}
+export interface RegisterRequest extends Omit<RegisterFields, 'object'> {
+  /**
+   * The object.
+   * An item whose tag is the type of the object.
+   */
+  object?: Item | null | undefined;
+}
 
 /** The response payload of *Register*. */
 export class RegisterResponse extends Response {
@@ -5195,7 +5234,7 @@ export interface RngSeedResponse {
   readonly dataLength: number;
 }
 
-/** What `SetAttributeRequest` is made with: its fields. */
+/** What `SetAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface SetAttributeFields {
   /**
    * *Unique Identifier* of the object to set the attribute of. Absent, only in KMIP
@@ -5206,7 +5245,7 @@ export interface SetAttributeFields {
    * *New Attribute*: the attribute and its new value.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | AttributeSource | null | undefined;
 }
 
 /** The request payload of *Set Attribute*. */
@@ -5221,7 +5260,7 @@ export class SetAttributeRequest extends Request<SetAttributeResponse> {
     ],
   } as const;
   constructor(fields: SetAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { newAttribute: attributeSource }));
   }
 
 
@@ -5237,7 +5276,13 @@ export class SetAttributeRequest extends Request<SetAttributeResponse> {
     return requestFromItem(SetAttributeRequest, Operation.SET_ATTRIBUTE, payload, version);
   }
 }
-export interface SetAttributeRequest extends SetAttributeFields {}
+export interface SetAttributeRequest extends Omit<SetAttributeFields, 'newAttribute'> {
+  /**
+   * *New Attribute*: the attribute and its new value.
+   * The item of one attribute.
+   */
+  newAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Set Attribute*. */
 export class SetAttributeResponse extends Response {
@@ -5931,7 +5976,7 @@ export type AddAttributeOptions = Omit<AddAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.add_attribute(id, attribute)`.
  */
 export function addAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: AddAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options: AddAttributeOptions = {},
 ): AddAttributeRequest {
   return new AddAttributeRequest({
     ...options,
@@ -6547,7 +6592,7 @@ export type ModifyAttributeOptions = Omit<ModifyAttributeFields, 'uniqueIdentifi
  * Rust: `client.modify_attribute(id, attribute)`.
  */
 export function modifyAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: ModifyAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options: ModifyAttributeOptions = {},
 ): ModifyAttributeRequest {
   return new ModifyAttributeRequest({
     ...options,
@@ -6607,7 +6652,7 @@ export type RegisterOptions = Omit<RegisterFields, 'object'> & { name?: string |
  * `.active()`.
  */
 export function registerRequest(
-  object: Item, options: RegisterOptions = {},
+  object: Item | ManagedObject, options: RegisterOptions = {},
 ): RegisterRequest {
   const { objectType, attributes, name, usage, active, ...fields } = options;
   return new RegisterRequest({
@@ -6796,7 +6841,7 @@ export type SetAttributeOptions = Omit<SetAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.set_attribute(id, attribute)`.
  */
 export function setAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: SetAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options: SetAttributeOptions = {},
 ): SetAttributeRequest {
   return new SetAttributeRequest({
     ...options,
@@ -6872,7 +6917,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.add_attribute(id, attribute)`.
    */
   addAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: AddAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options?: AddAttributeOptions & Sent<M>,
   ): Answer<M, AddAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(addAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -7434,7 +7479,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.modify_attribute(id, attribute)`.
    */
   modifyAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: ModifyAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options?: ModifyAttributeOptions & Sent<M>,
   ): Answer<M, ModifyAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(modifyAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -7554,7 +7599,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * `.active()`.
    */
   register(
-    object: Item, options?: RegisterOptions & Sent<M>,
+    object: Item | ManagedObject, options?: RegisterOptions & Sent<M>,
   ): Answer<M, RegisterResponse> {
     const [fields, call] = split(options);
     return this.perform(registerRequest(object, fields), call);
@@ -7702,7 +7747,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.set_attribute(id, attribute)`.
    */
   setAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: SetAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options?: SetAttributeOptions & Sent<M>,
   ): Answer<M, SetAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(setAttributeRequest(uniqueIdentifier, newAttribute, fields), call);

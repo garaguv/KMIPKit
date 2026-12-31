@@ -268,6 +268,16 @@ class kmip_naming(Structure):
     ]
 
 
+class kmip_reading(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("names", POINTER(kmip_naming)),
+        ("max_message_size", c_size_t),
+        ("max_depth", c_size_t),
+        ("max_message_items", c_size_t),
+    ]
+
+
 class kmip_cryptographic_parameters(Structure):
     _fields_ = [
         ("size", c_size_t),
@@ -462,7 +472,7 @@ class kmip_options(Structure):
         ("crl_pem", kmip_bytes),
         ("max_message_items", c_size_t),
         ("disable_tls_session_reuse", c_bool),
-        ("require_subject_alt_name", c_bool),
+        ("allow_common_name", c_bool),
         ("crl_files", kmip_text_list),
     ]
 
@@ -3066,6 +3076,16 @@ class kmip_handler(Structure):
     ]
 
 
+class kmip_responding(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("time_stamp", POINTER(c_int64)),
+        ("max_message_size", c_size_t),
+        ("max_depth", c_size_t),
+        ("max_message_items", c_size_t),
+    ]
+
+
 class kmip_listener_options(Structure):
     _fields_ = [
         ("size", c_size_t),
@@ -3102,6 +3122,7 @@ class kmip_listener_options(Structure):
         ("max_handshakes_per_address", c_size_t),
         ("max_message_items", c_size_t),
         ("crl_files", kmip_text_list),
+        ("allow_common_name", c_bool),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
@@ -3310,15 +3331,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_item_get_text": (kmip_bytes, (c_void_p,)),
     "kmip_item_copy_text": (c_void_p, (c_void_p,)),
     "kmip_item_get_bytes": (kmip_bytes, (c_void_p,)),
-    "kmip_item_describe": (c_void_p, (c_void_p,)),
-    "kmip_item_encode": (c_uint32, (c_void_p, c_uint32, POINTER(kmip_buffer), POINTER(c_void_p))),
-    "kmip_item_decode": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
-    "kmip_item_encode_naming": (c_uint32, (c_void_p, c_uint32, POINTER(kmip_naming), POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_item_encode": (c_uint32, (c_void_p, c_uint32, POINTER(kmip_naming), POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_item_decode": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_reading), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_message_length": (c_uint32, (c_void_p, c_size_t, c_size_t, c_void_p, POINTER(c_void_p))),
-    "kmip_item_decode_naming": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), POINTER(c_void_p), POINTER(c_void_p))),
-    "kmip_item_decode_with": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), c_size_t, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
-    "kmip_item_decode_within": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), c_size_t, c_size_t, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
-    "kmip_item_describe_naming": (c_void_p, (c_void_p, POINTER(kmip_naming))),
+    "kmip_item_describe": (c_void_p, (c_void_p, POINTER(kmip_naming))),
     "kmip_mask_describe": (c_void_p, (c_uint32, c_uint32)),
     "kmip_tag_name": (c_char_p, (c_uint32,)),
     "kmip_tag_wire_name": (c_char_p, (c_uint32,)),
@@ -3446,7 +3462,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_pool_size": (c_size_t, (c_void_p,)),
     "kmip_pool_idle": (c_size_t, (c_void_p,)),
     "kmip_pool_in_use": (c_size_t, (c_void_p,)),
-    "kmip_pool_close": (None, (c_void_p,)),
+    "kmip_pool_close_now": (None, (c_void_p,)),
     "kmip_pool_close_and_wait": (None, (c_void_p,)),
     "kmip_pool_is_closed": (c_bool, (c_void_p,)),
     "kmip_pool_free": (None, (c_void_p,)),
@@ -3514,15 +3530,14 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_batch_results_count": (c_size_t, (c_void_p,)),
     "kmip_batch_results_raw": (kmip_bytes, (c_void_p, c_uint32)),
     "kmip_batch_results_free": (None, (c_void_p,)),
-    "kmip_async_pool_new": (c_uint32, (POINTER(kmip_options), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_async_opening_new": (c_void_p, ()),
     "kmip_async_opening_cancel": (None, (c_void_p,)),
     "kmip_async_opening_free": (None, (c_void_p,)),
-    "kmip_async_pool_open": (c_uint32, (POINTER(kmip_options), c_size_t, c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_async_pool_new": (c_uint32, (POINTER(kmip_options), c_size_t, c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_async_pool_version": (c_uint32, (c_void_p,)),
     "kmip_async_pool_in_flight": (c_size_t, (c_void_p,)),
     "kmip_async_pool_cancel": (c_size_t, (c_void_p, c_void_p)),
-    "kmip_async_pool_close": (None, (c_void_p,)),
+    "kmip_async_pool_close_now": (None, (c_void_p,)),
     "kmip_async_pool_is_closed": (c_bool, (c_void_p,)),
     "kmip_async_pool_size": (c_size_t, (c_void_p,)),
     "kmip_async_pool_idle": (c_size_t, (c_void_p,)),
@@ -3572,9 +3587,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_refusal_set_message": (None, (c_void_p, c_char_p)),
     "kmip_handler_size": (c_size_t, ()),
     "kmip_client_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
-    "kmip_respond": (c_uint32, (POINTER(kmip_handler), kmip_bytes, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
-    "kmip_respond_with": (c_uint32, (POINTER(kmip_handler), kmip_bytes, c_void_p, c_size_t, c_size_t, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
-    "kmip_respond_within": (c_uint32, (POINTER(kmip_handler), kmip_bytes, c_void_p, c_size_t, c_size_t, c_size_t, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
+    "kmip_respond": (c_uint32, (POINTER(kmip_handler), kmip_bytes, POINTER(kmip_responding), POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
     "kmip_incoming_socket": (c_int64, (c_void_p,)),
     "kmip_listener_bind": (c_uint32, (POINTER(kmip_listener_options), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_listener_port": (c_uint16, (c_void_p,)),
@@ -3752,15 +3765,14 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # The functions a library built without one of its features lacks, and the
 # feature.
 OPTIONAL: dict[str, str] = {
-    "kmip_async_pool_new": "async",
     "kmip_async_opening_new": "async",
     "kmip_async_opening_cancel": "async",
     "kmip_async_opening_free": "async",
-    "kmip_async_pool_open": "async",
+    "kmip_async_pool_new": "async",
     "kmip_async_pool_version": "async",
     "kmip_async_pool_in_flight": "async",
     "kmip_async_pool_cancel": "async",
-    "kmip_async_pool_close": "async",
+    "kmip_async_pool_close_now": "async",
     "kmip_async_pool_is_closed": "async",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",

@@ -336,7 +336,7 @@ typedef struct kmip_batch_results kmip_batch_results;
 typedef struct kmip_async_pool kmip_async_pool;
 
 /**
- * What ends a `kmip_async_pool_open` from another thread. From 1.6.0 on.
+ * What ends a `kmip_async_pool_new` from another thread. From 1.6.0 on.
  */
 typedef struct kmip_async_opening kmip_async_opening;
 
@@ -1539,19 +1539,6 @@ char *kmip_item_copy_text(const kmip_item *item);
 kmip_bytes kmip_item_get_bytes(const kmip_item *item);
 
 /**
- * The item as text for a person: names instead of numbers, one item per
- * line (a line break in a text is written `\n`, a backslash `\\`), the
- * bytes of a Byte String or a Big Integer hidden, and so is a password or
- * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
- * does not say what it is: the value of a vendor's attribute, and what is under
- * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
- * many items are not shown whole. For the caller to free with
- * `kmip_string_free`. Null if `item` is null, or nested deeper than 128
- * levels.
- */
-char *kmip_item_describe(const kmip_item *item);
-
-/**
  * TTLV, the binary encoding of the specification.
  */
 #define KMIP_ENCODING_TTLV 0u
@@ -1571,29 +1558,6 @@ char *kmip_item_describe(const kmip_item *item);
  * to a function. From 2.0.0 on.
  */
 #define KMIP_ENCODING_UNKNOWN 0xFFFFFFFFu
-
-/**
- * Writes an item in one of the three encodings: the bytes of TTLV, or the
- * UTF-8 text of JSON or XML (with no zero byte at the end). `out`, from
- * `KMIP_BUFFER_INIT`, is for the caller to free with `kmip_buffer_free`.
- */
-kmip_status kmip_item_encode(
-    const kmip_item *item,
-    uint32_t encoding_number,
-    kmip_buffer *out,
-    kmip_error **error);
-
-/**
- * Reads an item from one of the three encodings. `out` receives an item
- * for the caller to free. TTLV may have any size, and JSON and XML up to
- * 16 MiB.
- */
-kmip_status kmip_item_decode(
-    uint32_t encoding_number,
-    const uint8_t *data,
-    size_t len,
-    kmip_item **out,
-    kmip_error **error);
 
 /**
  * How names are written and read in JSON and XML, besides the names of
@@ -1665,14 +1629,69 @@ typedef struct kmip_naming {
 #endif
 
 /**
- * `kmip_item_encode` with the names said by `names` (null: those of the
- * specification only), which TTLV does not use.
+ * Writes an item in one of the three encodings: the bytes of TTLV, or the
+ * UTF-8 text of JSON or XML (with no zero byte at the end), with the names
+ * said by `names` (null: those of the specification only), which TTLV does
+ * not use. `out`, from `KMIP_BUFFER_INIT`, is for the caller to free with
+ * `kmip_buffer_free`.
  */
-kmip_status kmip_item_encode_naming(
+kmip_status kmip_item_encode(
     const kmip_item *item,
     uint32_t encoding_number,
     const kmip_naming *names,
     kmip_buffer *out,
+    kmip_error **error);
+
+/**
+ * How an item is read (`kmip_item_decode`). A field that is 0 is its default.
+ *
+ * To give one is to read what the program does not trust: with one of zeros
+ * TTLV has at most 16 MiB, and with none it may have any size. From 2.0.0 on.
+ */
+typedef struct kmip_reading {
+    /**
+     * `sizeof(kmip_reading)`: set by `KMIP_READING_INIT`.
+     */
+    size_t size;
+    /**
+     * The names understood in JSON and XML. Null: those of the specification.
+     */
+    const kmip_naming *names;
+    /**
+     * The most bytes, in the three encodings. 0: 16 MiB.
+     */
+    size_t max_message_size;
+    /**
+     * The deepest nesting. 0: 64 levels. At most 128: more is taken as 128.
+     */
+    size_t max_depth;
+    /**
+     * The most items, counting each structure and each field. 0: 262,144, or
+     * one for each 64 bytes of `max_message_size` if that is more.
+     */
+    size_t max_message_items;
+} kmip_reading;
+
+/** A `kmip_reading` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_READING_INIT \
+    ([] { kmip_reading value = kmip_reading(); value.size = sizeof(kmip_reading); return value; }())
+#else
+#define KMIP_READING_INIT { .size = sizeof(kmip_reading) }
+#endif
+
+/**
+ * Reads an item from one of the three encodings. `out` receives an item
+ * for the caller to free. `how` says the names and the limits; with null they
+ * are the names of the specification, and TTLV may have any size, and JSON and
+ * XML up to 16 MiB.
+ */
+kmip_status kmip_item_decode(
+    uint32_t encoding_number,
+    const uint8_t *data,
+    size_t len,
+    const kmip_reading *how,
+    kmip_item **out,
     kmip_error **error);
 
 /**
@@ -1691,60 +1710,19 @@ kmip_status kmip_message_length(
     kmip_error **error);
 
 /**
- * `kmip_item_decode` with the names said by `names` (null: those of the
- * specification only), which TTLV does not use.
+ * The item as text for a person: names instead of numbers, one item per
+ * line (a line break in a text is written `\n`, a backslash `\\`), the
+ * bytes of a Byte String or a Big Integer hidden, and so is a password or
+ * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+ * does not say what it is: the value of a vendor's attribute, and what is under
+ * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+ * many items are not shown whole. For the caller to free with
+ * `kmip_string_free`. With `names`, the items and values of the products in its
+ * `vendors` are written by their names instead of their numbers. Null if `item`
+ * is null, or nested deeper than 128 levels, or if `names` has a product the
+ * library does not know.
  */
-kmip_status kmip_item_decode_naming(
-    uint32_t encoding_number,
-    const uint8_t *data,
-    size_t len,
-    const kmip_naming *names,
-    kmip_item **out,
-    kmip_error **error);
-
-/**
- * `kmip_item_decode_naming` within limits: the bytes are refused if they
- * are more than `max_message_size` (0: the default, 16 MiB; TTLV too,
- * which `kmip_item_decode` reads whatever its size) or if structures are
- * nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
- * more is taken as 128). For bytes that come from somewhere the program
- * does not trust. `names` may be null. The items have their default limit:
- * `kmip_item_decode_within`.
- */
-kmip_status kmip_item_decode_with(
-    uint32_t encoding_number,
-    const uint8_t *data,
-    size_t len,
-    const kmip_naming *names,
-    size_t max_message_size,
-    size_t max_depth,
-    kmip_item **out,
-    kmip_error **error);
-
-/**
- * `kmip_item_decode_with`, refusing also what has more items than
- * `max_message_items`, counting each structure and each field (0: the
- * default, 262,144, or one for each 64 bytes of `max_message_size` if that is
- * more). From 1.6.0 on.
- */
-kmip_status kmip_item_decode_within(
-    uint32_t encoding_number,
-    const uint8_t *data,
-    size_t len,
-    const kmip_naming *names,
-    size_t max_message_size,
-    size_t max_depth,
-    size_t max_message_items,
-    kmip_item **out,
-    kmip_error **error);
-
-/**
- * `kmip_item_describe` with the items and values of the products in
- * `names` (its `vendors`) by their names instead of their numbers. Null `names` is `kmip_item_describe`. For the
- * caller to free with `kmip_string_free`. Null also if `names` has a product
- * the library does not know.
- */
-char *kmip_item_describe_naming(const kmip_item *item, const kmip_naming *names);
+char *kmip_item_describe(const kmip_item *item, const kmip_naming *names);
 
 /**
  * The bits of a mask by the names the specification gives them, joined
@@ -3469,12 +3447,13 @@ typedef struct kmip_options {
      */
     bool disable_tls_session_reuse;
     /**
-     * Look for the name of the server only in the *Subject Alternative Name*
-     * of its certificate, as RFC 9525 asks. `false`: a certificate that has no
-     * host name there is taken by its *Common Name*. With it, such a certificate
-     * fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
+     * Take by its *Common Name* a certificate that has no host name in its
+     * *Subject Alternative Name*, for a server with an old one. `false`: the name
+     * of the server is looked for only in the second, as RFC 9525 says, and such a
+     * certificate fails with `KMIP_STATUS_TLS`, and the message says so. From 2.0.0
+     * on.
      */
-    bool require_subject_alt_name;
+    bool allow_common_name;
     /**
      * More files with revocation lists, in PEM, each read again when the client
      * connects: those of all of them, of `crl_file` and of `crl_pem` count. None by
@@ -4144,7 +4123,7 @@ kmip_status kmip_profile_settings(
 
 /**
  * Fills `naming` with how a client with these settings writes and reads JSON
- * and XML, for a codec (`kmip_item_encode_naming`...) or a listener
+ * and XML, for a codec (`kmip_item_encode`...) or a listener
  * (`kmip_listener_options.naming`) that should do as it does: `settings` are
  * those of the client (`kmip_client_settings`), and what they do not say is
  * the standard's. All of `naming` is written but its `vendors`, which stay as
@@ -4429,10 +4408,10 @@ size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
  * freed. Closing twice does nothing. Null is accepted. It does not wait for
  * the calls under way: `kmip_pool_close_and_wait` does. From 1.5.0 on.
  */
-void kmip_pool_close(const kmip_pool *pool_pointer);
+void kmip_pool_close_now(const kmip_pool *pool_pointer);
 
 /**
- * `kmip_pool_close`, and waits until no request of the clients it lent is
+ * `kmip_pool_close_now`, and waits until no request of the clients it lent is
  * under way. It does not wait for those clients to be freed. Not to be called
  * from a function that a request waits for (a trace, a request hook, a
  * `kmip_transport`): it would wait for itself. Null is accepted. From 1.6.0 on.
@@ -4440,14 +4419,14 @@ void kmip_pool_close(const kmip_pool *pool_pointer);
 void kmip_pool_close_and_wait(const kmip_pool *pool_pointer);
 
 /**
- * Whether the pool was closed (`kmip_pool_close`, `kmip_pool_close_and_wait`).
+ * Whether the pool was closed (`kmip_pool_close_now`, `kmip_pool_close_and_wait`).
  * True if `pool` is null. From 1.6.0 on.
  */
 bool kmip_pool_is_closed(const kmip_pool *pool_pointer);
 
 /**
- * Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
- * be using the pool: where another thread may be, call `kmip_pool_close` first,
+ * Closes the pool, as `kmip_pool_close_now` does, and frees it. No other call may
+ * be using the pool: where another thread may be, call `kmip_pool_close_now` first,
  * and this once that thread is done. A client it lent may be freed before or
  * after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. Null is
  * accepted.
@@ -5939,27 +5918,13 @@ typedef void (*kmip_batch_completion)(void *, kmip_status, const kmip_batch_resu
 typedef void (*kmip_async_client_completion)(void *, kmip_status, kmip_async_client *, const kmip_error *);
 
 /**
- * An asynchronous pool of at most `size` connections, with its thread.
- * The first connection is opened now, to agree with the server on the
- * version of KMIP: if the server cannot be reached, this is what fails.
- *
- * It returns when that is done. A program that must not wait calls it in
- * another thread, and `kmip_async_pool_open` if it may have to end it.
- */
-kmip_status kmip_async_pool_new(
-    const kmip_options *options,
-    size_t size,
-    kmip_async_pool **pool_out,
-    kmip_error **error);
-
-/**
- * What to give to `kmip_async_pool_open`, to free with
+ * What to give to `kmip_async_pool_new`, to free with
  * `kmip_async_opening_free`. From 1.6.0 on.
  */
 kmip_async_opening *kmip_async_opening_new(void);
 
 /**
- * Ends the `kmip_async_pool_open` that was given `opening`, or that is given
+ * Ends the `kmip_async_pool_new` that was given `opening`, or that is given
  * it later: it fails with `KMIP_STATUS_CANCELLED`, its connection closed. A
  * pool already made is left as it is. It does not wait, and may be called from
  * any thread, more than once. Null is accepted. From 1.6.0 on.
@@ -5968,18 +5933,23 @@ void kmip_async_opening_cancel(const kmip_async_opening *opening);
 
 /**
  * Frees what `kmip_async_opening_new` gave, once the
- * `kmip_async_pool_open` it was given to has returned. Null is accepted. From
+ * `kmip_async_pool_new` it was given to has returned. Null is accepted. From
  * 1.6.0 on.
  */
 void kmip_async_opening_free(kmip_async_opening *opening);
 
 /**
- * `kmip_async_pool_new` that another thread can end with
- * `kmip_async_opening_cancel`; `opening` may be null. While the system looks
- * for the address of the host it returns once the system has answered, for
- * that cannot be interrupted. From 1.6.0 on.
+ * An asynchronous pool of at most `size` connections, with its thread.
+ * The first connection is opened now, to agree with the server on the
+ * version of KMIP: if the server cannot be reached, this is what fails.
+ *
+ * It returns when that is done. A program that must not wait calls it in
+ * another thread, and may end it from there with `kmip_async_opening_cancel`,
+ * if it gives an `opening`, which may be null. While the system looks for the
+ * address of the host it returns once the system has answered, for that cannot
+ * be interrupted.
  */
-kmip_status kmip_async_pool_open(
+kmip_status kmip_async_pool_new(
     const kmip_options *options,
     size_t size,
     const kmip_async_opening *opening,
@@ -6039,10 +6009,10 @@ size_t kmip_async_pool_cancel(const kmip_async_pool *pool_pointer, const void *u
  * nothing. Null is accepted. It does nothing with the pool of a client
  * (`kmip_async_client_pool`). From 1.6.0 on.
  */
-void kmip_async_pool_close(const kmip_async_pool *pool_pointer);
+void kmip_async_pool_close_now(const kmip_async_pool *pool_pointer);
 
 /**
- * Whether the pool was closed (`kmip_async_pool_close`), or is null; false for
+ * Whether the pool was closed (`kmip_async_pool_close_now`), or is null; false for
  * the pool of a client (`kmip_async_client_pool`). From 1.6.0 on.
  */
 bool kmip_async_pool_is_closed(const kmip_async_pool *pool_pointer);
@@ -6190,7 +6160,7 @@ kmip_status kmip_async_pool_set_request_hook(
  * on the thread of the pool: from a completion function, a trace function,
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
  * `kmip_async_pool_cancel` ends sooner what is not worth waiting for, and
- * `kmip_async_pool_close`, called before, what waits for a connection.
+ * `kmip_async_pool_close_now`, called before, what waits for a connection.
  *
  * The clients taken from the pool (`kmip_async_pool_acquire`) are closed too: from
  * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
@@ -6964,50 +6934,54 @@ kmip_status kmip_client_serve(
     kmip_error **error);
 
 /**
+ * How a request of a server is answered (`kmip_respond`). A field that is 0 is
+ * its default. From 2.0.0 on.
+ */
+typedef struct kmip_responding {
+    /**
+     * `sizeof(kmip_responding)`: set by `KMIP_RESPONDING_INIT`.
+     */
+    size_t size;
+    /**
+     * The *Time Stamp* of the response, in seconds since 1970. Null: the time of
+     * the system.
+     */
+    const int64_t *time_stamp;
+    /**
+     * The largest request read, in bytes. 0: 16 MiB. One over a limit is
+     * answered with an *Invalid Message* failure.
+     */
+    size_t max_message_size;
+    /**
+     * The deepest nesting read. 0: 64 levels.
+     */
+    size_t max_depth;
+    /**
+     * The most items read, counting each structure and each field. 0: 262,144,
+     * or one for each 64 bytes of `max_message_size` if that is more.
+     */
+    size_t max_message_items;
+} kmip_responding;
+
+/** A `kmip_responding` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_RESPONDING_INIT \
+    ([] { kmip_responding value = kmip_responding(); value.size = sizeof(kmip_responding); return value; }())
+#else
+#define KMIP_RESPONDING_INIT { .size = sizeof(kmip_responding) }
+#endif
+
+/**
  * The answer to one request message of a server, for whoever carries the
- * messages on its own: `request` is the message in TTLV, `reply` (from
- * `KMIP_BUFFER_INIT`) receives the response (to free with
- * `kmip_buffer_free`) and `role` (may be null) the role the client has
- * after it, a `KMIP_ENDPOINT_ROLE_*`.
+ * messages on its own: `request` is the message in TTLV, `how` its time and its
+ * limits (null: the defaults), `reply` (from `KMIP_BUFFER_INIT`) receives the
+ * response (to free with `kmip_buffer_free`) and `role` (may be null) the role
+ * the client has after it, a `KMIP_ENDPOINT_ROLE_*`.
  */
 kmip_status kmip_respond(
     const kmip_handler *handler_pointer,
     kmip_bytes request,
-    kmip_buffer *reply,
-    uint32_t *role,
-    kmip_error **error);
-
-/**
- * `kmip_respond`, with a time and limits of the caller's own. `time_stamp` is
- * the *Time Stamp* of the response, in seconds since 1970; null is the time
- * of the system. `max_message_size`, in bytes, and `max_depth`, in levels, are
- * the largest request and the deepest nesting read; 0 is the default, 16 MiB
- * and 64 levels. The most items of the request is the default, 262,144, or one
- * for each 64 bytes of `max_message_size` if that is more. A request over them
- * is answered with an *Invalid Message* failure. From 1.5.0 on.
- */
-kmip_status kmip_respond_with(
-    const kmip_handler *handler_pointer,
-    kmip_bytes request,
-    const int64_t *time_stamp,
-    size_t max_message_size,
-    size_t max_depth,
-    kmip_buffer *reply,
-    uint32_t *role,
-    kmip_error **error);
-
-/**
- * `kmip_respond_with`, with the most items of the request too:
- * `max_message_items`, counting each structure and each field, as that of
- * `kmip_listener_options`; 0 is the default. From 1.6.0 on.
- */
-kmip_status kmip_respond_within(
-    const kmip_handler *handler_pointer,
-    kmip_bytes request,
-    const int64_t *time_stamp,
-    size_t max_message_size,
-    size_t max_depth,
-    size_t max_message_items,
+    const kmip_responding *how,
     kmip_buffer *reply,
     uint32_t *role,
     kmip_error **error);
@@ -7174,8 +7148,8 @@ typedef struct kmip_listener_options {
     /**
      * The names of the servers accepted, host names or IP addresses: only one
      * whose certificate is for any of them is, as a client looks for the name of
-     * its server (in the *Subject Alternative Name*, or in the *Common Name* of
-     * a certificate that has no host name there). The rest fail the handshake,
+     * its server (in the *Subject Alternative Name*, unless `allow_common_name`
+     * says otherwise). The rest fail the handshake,
      * although a CA of `ca_file` signed their certificate. None by default: every
      * certificate of those CAs is accepted, which is enough only if they sign
      * nothing but the certificates of the servers. A null or empty text in the
@@ -7223,6 +7197,12 @@ typedef struct kmip_listener_options {
      * null text in the list is refused. From 1.6.0 on.
      */
     kmip_text_list crl_files;
+    /**
+     * Look for the `server_names` in the *Common Name* too, of a certificate that
+     * has no host name in its *Subject Alternative Name*, as `allow_common_name` of
+     * `kmip_options`. From 2.0.0 on.
+     */
+    bool allow_common_name;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */
@@ -7437,7 +7417,7 @@ kmip_status kmip_connection_serve(
 
 /**
  * Waits for the next request of the server, for a program that answers them
- * one by one instead of with `kmip_connection_serve`: with `kmip_respond_with`
+ * one by one instead of with `kmip_connection_serve`: with `kmip_respond`
  * and `kmip_connection_reply`. `request` (from `KMIP_BUFFER_INIT`, to free with
  * `kmip_buffer_free`) receives the message, in TTLV whatever the encoding of
  * the connection; its `data` is null if the server closed the connection.
@@ -7457,7 +7437,7 @@ kmip_status kmip_connection_receive(
 /**
  * Sends the response to the request `kmip_connection_receive` gave: `response`
  * is the message in TTLV, written in the encoding of the connection. What
- * `role` of `kmip_respond_with` says after it is for the program to follow:
+ * `role` of `kmip_respond` says after it is for the program to follow:
  * with `KMIP_ENDPOINT_ROLE_CLIENT` the server sends no more. From 1.5.0 on.
  */
 kmip_status kmip_connection_reply(

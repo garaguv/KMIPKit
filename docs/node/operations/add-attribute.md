@@ -65,7 +65,7 @@ tells one attribute from another.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object to add the attribute to. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `newAttribute` | `Item` | **Required.** *New Attribute*: the attribute to add. The item of one attribute. |
+| `newAttribute` | `Item \| AttributeSource` | **Required.** *New Attribute*: the attribute to add. The item of one attribute. |
 
 ## The response
 

@@ -70,7 +70,7 @@ function returns `false`.
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object to modify. Absent, only in KMIP 2.x, means the ID Placeholder. |
 | `currentAttribute` | `Item` | *Current Attribute*: the value to replace, needed when the attribute has several. The item of one attribute. |
-| `newAttribute` | `Item` | **Required.** *New Attribute*: the new value. The item of one attribute. |
+| `newAttribute` | `Item \| AttributeSource` | **Required.** *New Attribute*: the new value. The item of one attribute. |
 
 ## The response
 

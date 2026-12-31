@@ -463,7 +463,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Reusing the TLS session of an earlier connection, or not: `tls_session_reused`.
-- Looking for the name of the server only: `server_named_by_its_common_name`.
+- Taking the name of the server from: `server_named_by_its_common_name`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
 - The version, the cipher and the group, the three of one connection: `tls_details_of_one_connection`.
 - Opening the connection again, and retrying what is safe to send again: `retry_as_it_was_said`.

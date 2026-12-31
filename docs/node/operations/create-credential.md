@@ -82,7 +82,7 @@ console.log('user:', await userWithCertificate('backup-service', 'backup-service
 |---|---|---|
 | `credentialType` | `CredentialType` | **Required.** *Credential Type* of the credential. Values of `CredentialType`. |
 | `attributes` | `Attributes` | *Attributes* to give the new object. |
-| `credential` | `Item` | **Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object. |
+| `credential` | `Item \| ManagedObject` | **Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object. |
 
 ## The response
 

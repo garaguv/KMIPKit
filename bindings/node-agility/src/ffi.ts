@@ -254,7 +254,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 360,
+  size: 368,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -296,6 +296,7 @@ export const kmip_agility_central_options = {
     ca_files_count: [336, 'z'],
     crl_files: [344, 'p'],
     crl_files_count: [352, 'z'],
+    allow_common_name: [360, 'b'],
   },
 } as const;
 
@@ -357,10 +358,8 @@ export interface Functions {
   kmip_agility_key_request_free(request: Memory): undefined;
   kmip_agility_step_free(step: Memory): undefined;
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
-  kmip_agility_inventory_start(pageSize: number, version: number, out: Memory, error: Memory): number;
-  kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
-  kmip_agility_inventory_start_with(guard: Memory, options: Memory, version: number, out: Memory, error: Memory): number;
-  kmip_agility_certificates_start_with(withinSeconds: bigint, options: Memory, version: number, out: Memory, error: Memory): number;
+  kmip_agility_inventory_start(guard: Memory, options: Memory, version: number, out: Memory, error: Memory): number;
+  kmip_agility_certificates_start(withinSeconds: bigint, options: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_renewal_start(renewal: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number | bigint, failure: Memory): undefined;
   kmip_agility_steps_next(steps: Memory, out: Memory, error: Memory): number;
