@@ -1107,8 +1107,7 @@ def fips_state() -> FipsState:
 
 def abi_version() -> int:
     """The binary interface of the C library that was loaded: the one the
-    package was generated for, or the library would have been refused
-    (`load_library(check_abi=False)` lets another one in)."""
+    package was generated for, or the library would have been refused."""
     found: int = _lib().kmip_abi_version()
     return found
 

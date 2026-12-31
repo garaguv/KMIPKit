@@ -76,8 +76,7 @@ public final class Kmip {
     /**
      * The version of the binary interface of the native library that was
      * loaded. It is {@link Abi#ABI_VERSION}, the one this jar was generated
-     * for: a library of another ABI is refused when it is loaded, unless the
-     * system property {@code kmipkit.library.checkAbi} is {@code false}
+     * for: a library of another ABI is refused when it is loaded
      * (docs/releases.md).
      *
      * @return the number

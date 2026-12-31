@@ -10,7 +10,16 @@ import { pathToFileURL } from 'node:url';
 
 import { ROOT, without } from './server.ts';
 import * as kmipkit from '../src/index.ts';
-import { abiProblem, addon, installed, lib, library, openLibrary, trusted } from '../src/native.ts';
+import {
+  abiProblem,
+  addon,
+  installed,
+  lib,
+  library,
+  loadLibrary,
+  openLibrary,
+  trusted,
+} from '../src/native.ts';
 import * as ffi from '../src/ffi.ts';
 
 /** Runs `code`, a module, in a process of its own, where no library is loaded. */
@@ -64,7 +73,10 @@ test('another ABI is refused, with both numbers', () => {
     owns: () => false,
     build: '',
   };
-  assert.throws(() => openLibrary(wanted, library().path, true), {
+  // What turned the check off is gone.
+  const before = loadLibrary as (path: string, options: object) => void;
+  assert.throws(() => before(library().path, { checkAbi: false }), /always checked/);
+  assert.throws(() => openLibrary(wanted, library().path), {
     code: 'ERR_KMIP_LIBRARY',
     message: /it has ABI \d+ of .*: use a release of kmipkit_c with ABI 99/,
   });

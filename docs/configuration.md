@@ -322,14 +322,8 @@ needed. The version of the library is not compared: the binding and the
 library are released apart, and any release of the library of the same
 ABI, as new as the binding's or newer, will do.
 
-| Setting | Default | What it decides | Change it when |
-|---|---|---|---|
-| Java: system property `kmipkit.library.checkAbi=false` | `true` | Whether a library of another ABI is refused when it is loaded ([Java troubleshooting](java/troubleshooting.md#the-library-has-another-abi)). | Testing a library built apart on purpose, knowing that its structures may not be the jar's. |
-| Python: `load_library(path, check_abi=False)` | `True` | The same, for Python ([Python install](python/install.md)). | The same. |
-| Node.js: `loadLibrary(path, { checkAbi: false })` | `true` | The same, for Node.js ([Node.js install](node/install.md#the-package-and-the-library)). | The same. |
-
-C# and C++ have no such setting: a library of another ABI is always refused
-([what each does](releases.md#the-abi-of-the-c-library)). Neither has Go: it is compiled against the header, and a program
+No setting turns it off, from 2.0.0 on: a library of another ABI is always refused
+([what each does](releases.md#the-abi-of-the-c-library)). Go is compiled against the header, and a program
 started with a library of another ABI stops at once
 ([Go troubleshooting](go/troubleshooting.md#the-library-has-another-abi));
 the remedy is to build it against the library's headers.

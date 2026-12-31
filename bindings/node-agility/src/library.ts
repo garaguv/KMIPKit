@@ -31,22 +31,22 @@ let opened: Library<ffi.Functions> | undefined;
  * loader.
  *
  * Not needed: it is loaded the first time it is used. A program calls this first to say which file
- * to use. One of another binary interface is refused, with a `LibraryError`, unless `checkAbi` is
- * false.
+ * to use. One of another binary interface is refused, with a `LibraryError`.
  */
-export function loadLibrary(path?: string, options: { checkAbi?: boolean } = {}): void {
+export function loadLibrary(path?: string, ...more: never[]): void {
+  if (more.length > 0) {
+    throw new TypeError(
+      'loadLibrary takes the path alone: the binary interface is always checked, from 2.0.0 on',
+    );
+  }
   if (path !== undefined && typeof path !== 'string') {
     throw new TypeError(`the path of the library is a string, not ${kindOf(path)}`);
-  }
-  const { checkAbi = true } = options;
-  if (typeof checkAbi !== 'boolean') {
-    throw new TypeError(`checkAbi is true or false, not ${kindOf(checkAbi)}`);
   }
   if (opened !== undefined) {
     if (path === undefined) return;
     throw new LibraryError('the kmipkit-agility library is already loaded');
   }
-  opened = openLibrary(WANTED, path, checkAbi);
+  opened = openLibrary(WANTED, path);
   logsToo(opened.now.kmip_agility_log_set);
   loadedToo(opened.address('kmip_agility_loaded'));
 }

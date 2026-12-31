@@ -44,7 +44,7 @@ test('a library of another ABI is refused, and the message says what to install'
     owns: () => false,
     build: '',
   };
-  assert.throws(() => openLibrary(wanted, library().path, true), {
+  assert.throws(() => openLibrary(wanted, library().path), {
     code: 'ERR_KMIP_LIBRARY',
     message: /it has ABI \d+ of .*: use a release of kmipkit_agility_c with ABI 99/,
   });

@@ -226,9 +226,8 @@ class LoadingTest {
         assertFalse(Kmip.libraryPath().contains("("), Kmip.libraryPath());
         assertNull(Library.abiProblem("libkmipkit_c.so", 1, 1));
         assertEquals("the KMIPKit library /opt/lib/libkmipkit_c.so.2 has ABI 2, and this jar needs "
-                + "ABI 1: use a release of kmipkit_c with ABI 1 (docs/releases.md), or "
-                + "-Dkmipkit.library.checkAbi=false to use it anyway "
-                + "(docs/java/troubleshooting.md#the-library-has-another-abi)",
+                + "ABI 1: use a release of kmipkit_c with ABI 1 (docs/releases.md; "
+                + "docs/java/troubleshooting.md#the-library-has-another-abi)",
             Library.abiProblem("/opt/lib/libkmipkit_c.so.2", 2, 1));
     }
 }

@@ -119,8 +119,7 @@ nothing here.
 
 The package is made for one binary interface of the library, its ABI (`3`
 today). A library of another ABI is refused, with an error that names both
-numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your
-own risk. One that lacks a function of this package is refused too. A library built
+numbers. One that lacks a function of this package is refused too. A library built
 without the asynchronous pool or the probe is accepted: using what it lacks
 rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_FEATURE`.
 

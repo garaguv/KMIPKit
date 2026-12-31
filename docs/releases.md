@@ -246,14 +246,14 @@ What holds it:
   program asks the system's loader for a library of its ABI.
 - Every binding checks it when it loads the library:
 
-| Binding | Knows | A library of another ABI | Turn the check off |
-|---|---|---|---|
-| Java | `Abi.ABI_VERSION` | `UnsatisfiedLinkError` on every use, naming the file and both numbers | `-Dkmipkit.library.checkAbi=false` |
-| C# | `Abi.AbiVersion` | `InvalidOperationException` when loading `kmipkit_c`, naming the file and both numbers | None: match the `kmipkit_c` ABI to the package |
-| C++ | `kmipkit::kExpectedAbiVersion` | `kmipkit::LibraryError` from `kmipkit::check_abi()` naming both numbers | None: rebuild against the library's headers |
-| Python | `kmipkit._ffi.KMIP_ABI_VERSION` | `OSError` from `load_library()` (or the first use), naming the file and both numbers | `load_library(check_abi=False)` |
-| Go | `kmipkit.ABI` (the header it was compiled with) | The program stops when it starts (a panic in the package's `init`), naming the file and both numbers | None: build the program against the library's headers |
-| Node.js | `KMIP_ABI_VERSION` of `src/ffi.ts` | `LibraryError` (`ERR_KMIP_LIBRARY`) from `loadLibrary()` (or the first use), naming the file and both numbers | `loadLibrary(path, { checkAbi: false })` |
+| Binding | Knows | A library of another ABI |
+|---|---|---|
+| Java | `Abi.ABI_VERSION` | `UnsatisfiedLinkError` on every use, naming the file and both numbers |
+| C# | `Abi.AbiVersion` | `InvalidOperationException` when loading `kmipkit_c`, naming the file and both numbers |
+| C++ | `kmipkit::kExpectedAbiVersion` | `kmipkit::LibraryError` from `kmipkit::check_abi()` naming both numbers |
+| Python | `kmipkit._ffi.KMIP_ABI_VERSION` | `OSError` from `load_library()` (or the first use), naming the file and both numbers |
+| Go | `kmipkit.ABI` (the header it was compiled with) | The program stops when it starts (a panic in the package's `init`), naming the file and both numbers |
+| Node.js | `KMIP_ABI_VERSION` of `src/ffi.ts` | `LibraryError` (`ERR_KMIP_LIBRARY`) from `loadLibrary()` (or the first use), naming the file and both numbers |
 
 Each still gives the library's version for information:
 `Kmip.libraryVersion()`, `Kmip.LibraryVersion`, `kmipkit::library_version()`, `kmipkit.library_version()`,
