@@ -98,6 +98,10 @@ struct Requests {
     each: HashMap<u64, (usize, Option<oneshot::Sender<()>>)>,
     /// The clients the program has, by a number of their own.
     kept: HashMap<u64, Pool>,
+    /// How many threads of the program have a connection now, or are ending one ([`Busy`]).
+    busy: usize,
+    /// The pool is being freed: nobody else asks its transport.
+    ending: bool,
 }
 
 impl InFlight {
@@ -129,6 +133,17 @@ impl InFlight {
             .count()
     }
 
+    /// Waits until no thread of the program is in a connection of a pool that is being
+    /// freed, and gives the clients that it still has: none asks its transport from now on.
+    fn the_kept(&self) -> Vec<Pool> {
+        let mut requests = self.requests();
+        requests.ending = true;
+        while requests.busy > 0 {
+            requests = (self.none.wait(requests)).unwrap_or_else(PoisonError::into_inner);
+        }
+        requests.kept.values().cloned().collect()
+    }
+
     /// Waits until there is none in a pool that is being freed. While the
     /// program has every connection, those that wait for one would wait for
     /// whoever waits here: they end without it.
@@ -143,6 +158,29 @@ impl InFlight {
                 .wait(requests)
                 .unwrap_or_else(PoisonError::into_inner);
         }
+    }
+}
+
+/// A thread of the program that has a connection, or is ending one, with no request: who
+/// frees the pool waits for it, since the transport may be the program's.
+struct Busy(Arc<InFlight>);
+
+impl Busy {
+    /// One that asks the transport; `None` if the pool is being freed.
+    fn asking(all: &Arc<InFlight>) -> Option<Busy> {
+        let mut requests = all.requests();
+        if requests.ending {
+            return None;
+        }
+        requests.busy += 1;
+        Some(Busy(Arc::clone(all)))
+    }
+}
+
+impl Drop for Busy {
+    fn drop(&mut self) {
+        self.0.requests().busy -= 1;
+        self.0.none.notify_all();
     }
 }
 
@@ -162,8 +200,13 @@ impl Kept {
 
 impl Drop for Kept {
     fn drop(&mut self) {
-        // Without the lock: it may be the last that has the client.
-        let client = self.0.requests().kept.remove(&self.1);
+        // Without the lock: it may be the last that has the client, and end its connection.
+        let (client, _busy) = {
+            let mut requests = self.0.requests();
+            requests.busy += 1;
+            let client = requests.kept.remove(&self.1);
+            (client, Busy(Arc::clone(&self.0)))
+        };
         drop(client);
     }
 }
@@ -755,7 +798,11 @@ pub unsafe extern "C" fn kmip_async_pool_copy_tls_details(
         // SAFETY: the caller's promise.
         unsafe {
             client::tls_details([version, cipher_suite, group], || {
-                pool(pool_pointer).ok()?.pool.tls_details()
+                let pool = pool(pool_pointer).ok()?;
+                match Busy::asking(&pool.in_flight) {
+                    Some(_busy) => pool.pool.tls_details(),
+                    None => pool.pool.last_tls_details(),
+                }
             })
         }
     })
@@ -945,6 +992,8 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// connections are closed before this returns (so the `close` of a
 /// `kmip_async_transport` was called), and the thread ends when the last of them
 /// is. Give them back before, for nothing of the pool to be left when this returns.
+/// It waits for another thread that is giving one back, or asking what TLS agreed on
+/// (`kmip_async_pool_copy_tls_details` of the pool of a client).
 /// While they are all its connections, a request that waits for one fails with
 /// `KMIP_STATUS_CONFIGURATION`, and is not sent.
 ///
@@ -970,7 +1019,7 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
         shared.in_flight.wait_for_none(&shared.pool);
         // What the program still has keeps no connection: its transport may be the
         // program's, which frees it once this returns.
-        let kept: Vec<Pool> = shared.in_flight.requests().kept.values().cloned().collect();
+        let kept = shared.in_flight.the_kept();
         kept.iter().for_each(Pool::close_kept);
         // Stops the thread and waits for it.
         // SAFETY: as above, and nobody uses it any more.

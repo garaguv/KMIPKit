@@ -30,6 +30,10 @@ static int failures = 0;
 /* What the program frees once its pool is. */
 struct line {
     _Atomic int closed;
+    /* Whether its functions stop half way until `goes_on`, and that one is in there. */
+    _Atomic int pauses;
+    _Atomic int paused;
+    _Atomic int goes_on;
     _Atomic int asked;
     kmip_async_reply *_Atomic reply;
 };
@@ -43,9 +47,33 @@ static void take(void *user, const uint8_t *request, size_t len, kmip_async_repl
     line->asked++;
 }
 
+static void until(_Atomic int *what)
+{
+    for (int left = 5000; !*what && left > 0; left--) {
+        nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
+    }
+    CHECK(*what);
+}
+
+static void pause_in(struct line *line)
+{
+    if (line->pauses) {
+        line->pauses = 0;
+        line->paused = 1;
+        until(&line->goes_on);
+    }
+}
+
 static void closes(void *user)
 {
+    pause_in(user);
     ((struct line *)user)->closed++;
+}
+
+static void says_tls(void *user, kmip_tls_details *details)
+{
+    pause_in(user);
+    kmip_tls_details_set(details, "TLSv1.3", NULL, NULL);
 }
 
 struct told {
@@ -72,20 +100,13 @@ static void ended(void *user, kmip_status status, const void *response, const km
     told->done = 1;
 }
 
-static void until(_Atomic int *what)
-{
-    for (int left = 5000; !*what && left > 0; left--) {
-        nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
-    }
-    CHECK(*what);
-}
-
 static kmip_async_pool *over(struct line *line, uint32_t version)
 {
     kmip_async_transport transport = KMIP_ASYNC_TRANSPORT_INIT;
     transport.user = line;
     transport.exchange = take;
     transport.close = closes;
+    transport.tls_details = says_tls;
     kmip_async_pool *pool = NULL;
     OK(kmip_async_pool_over(&transport, version, &pool, NULL));
     return pool;
@@ -204,6 +225,61 @@ static void held(int what)
     free(line);
 }
 
+static void *gives_back(void *client)
+{
+    kmip_async_client_free(client);
+    return NULL;
+}
+
+static void *asks_tls(void *client)
+{
+    char *version = NULL;
+    kmip_async_pool_copy_tls_details(kmip_async_client_pool(client), &version, NULL, NULL);
+    CHECK(version != NULL && strcmp(version, "TLSv1.3") == 0);
+    kmip_string_free(version);
+    return NULL;
+}
+
+static void *lets_go_on(void *user)
+{
+    nanosleep(&(struct timespec){.tv_nsec = 100000000}, NULL);
+    ((struct line *)user)->goes_on = 1;
+    return NULL;
+}
+
+/* Another thread is in a function of the transport, of a client that the program has, when
+ * the pool is freed: it waits for that thread to be out of it, and for the close. */
+static void inside(bool asking)
+{
+    struct line *line = calloc(1, sizeof *line);
+    kmip_async_pool *pool = over(line, KMIP_VERSION_2_1);
+    kmip_async_client *client = taken(pool);
+    if (!asking) { /* So that giving the client back closes its connection, there. */
+        kmip_async_pool_close(pool);
+    }
+    line->pauses = 1;
+    pthread_t in, other;
+    CHECK(pthread_create(&in, NULL, asking ? asks_tls : gives_back, client) == 0);
+    until(&line->paused);
+    CHECK(pthread_create(&other, NULL, lets_go_on, line) == 0);
+    kmip_async_pool_free(pool);
+    if (!line->goes_on || line->closed != 1) {
+        fprintf(stderr, "%s: the pool was freed with a thread in its transport\n",
+                asking ? "tls_details" : "close");
+        failures++;
+    }
+    pthread_join(other, NULL);
+    memset(line, 0xAB, sizeof *line);
+    line->goes_on = 1; /* For who is still in there, without the correction. */
+    free(line);
+    pthread_join(in, NULL);
+    if (asking) {
+        /* It asks the transport no more, and still says what it had said. */
+        asks_tls(client);
+        kmip_async_client_free(client);
+    }
+}
+
 static void never(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
 {
     (void)user;
@@ -252,6 +328,11 @@ int main(int argc, char **argv)
     }
     if (only < 0 || only == ORDERS + 3) {
         blocking();
+    }
+    for (int asking = 0; asking < 2; asking++) {
+        if (only < 0 || only == ORDERS + 4 + asking) {
+            inside(asking == 1);
+        }
     }
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);

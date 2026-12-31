@@ -573,6 +573,13 @@ impl Pool {
         state.tls.clone()
     }
 
+    /// What [`tls_details`](Pool::tls_details) knows without asking a connection: for the
+    /// C library, whose pool is being freed.
+    #[doc(hidden)]
+    pub fn last_tls_details(&self) -> Option<TlsDetails> {
+        self.shared.state().tls.clone()
+    }
+
     fn idle_tls_details(&self) -> Option<TlsDetails> {
         // Taken out and put back: a transport of the program may answer this,
         // and none of its functions runs with the state locked.

@@ -5299,6 +5299,8 @@ final class Native {
      * connections are closed before this returns (so the {@code close} of a
      * {@code kmip_async_transport} was called), and the thread ends when the last of them
      * is. Give them back before, for nothing of the pool to be left when this returns.
+     * It waits for another thread that is giving one back, or asking what TLS agreed on
+     * ({@code kmip_async_pool_copy_tls_details} of the pool of a client).
      * While they are all its connections, a request that waits for one fails with
      * {@code KMIP_STATUS_CONFIGURATION}, and is not sent.
      *
