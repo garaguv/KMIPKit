@@ -10,13 +10,16 @@ use openssl::rsa::Rsa;
 use openssl::x509::{X509, X509Req};
 
 use crate::protocol;
+use crate::protocol::Identifier;
 use crate::protocol::attributes::Attribute;
-use crate::protocol::objects::{Certificate, KeyBlock, KeyMaterial, ManagedObject};
-use crate::protocol::operations::RegisterRequest;
+use crate::protocol::objects::{
+    Certificate, KeyBlock, KeyInformation, KeyMaterial, KeyValue, KeyWrappingData, ManagedObject,
+};
+use crate::protocol::operations::{CertifyRequest, ImportRequest, RegisterRequest, WrapMode};
 use crate::signing::{PublicKey, transparent_ec_private};
 use crate::spec::{
     CertificateRequestType, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
-    Enumeration as _, KeyFormatType, Mask as _, Tag,
+    EncodingOption, Enumeration as _, KeyFormatType, KeyWrapType, Mask as _, Tag, WrappingMethod,
 };
 use crate::transport::tls::{ALGORITHM_NOT_THERE, lacks_an_algorithm};
 use crate::{Error, Secret};
@@ -182,6 +185,33 @@ fn with_usage(
     })
 }
 
+/// Refuses an algorithm that is not of a symmetric key, or that has none of
+/// `size` bytes.
+fn symmetric(algorithm: CryptographicAlgorithm, size: usize) -> Result<(), Error> {
+    use CryptographicAlgorithm as A;
+    let fits = match algorithm {
+        A::Aes | A::Camellia | A::Aria => matches!(size, 16 | 24 | 32),
+        A::TripleDes => matches!(size, 16 | 24),
+        A::Sm4 => size == 16,
+        A::ChaCha20 | A::ChaCha20Poly1305 => size == 32,
+        other if other.name().starts_with("HMAC-") => (1..1 << 16).contains(&size),
+        other => {
+            return Err(Error::Key(format!(
+                "{} is not of the symmetric keys that are registered from their bytes: \
+                 register it as an object",
+                other.name()
+            )));
+        }
+    };
+    if !fits {
+        return Err(Error::Key(format!(
+            "{} has no key of {size} bytes",
+            algorithm.name()
+        )));
+    }
+    Ok(())
+}
+
 /// The *Register* of a key or of a certificate as a file has it, with all that
 /// KMIP requires of it.
 impl RegisterRequest {
@@ -197,29 +227,8 @@ impl RegisterRequest {
         key: impl Into<Secret<Vec<u8>>>,
         usage: CryptographicUsageMask,
     ) -> Result<RegisterRequest, Error> {
-        use CryptographicAlgorithm as A;
         let key = key.into();
-        let fits = match algorithm {
-            A::Aes | A::Camellia | A::Aria => matches!(key.len(), 16 | 24 | 32),
-            A::TripleDes => matches!(key.len(), 16 | 24),
-            A::Sm4 => key.len() == 16,
-            A::ChaCha20 | A::ChaCha20Poly1305 => key.len() == 32,
-            other if other.name().starts_with("HMAC-") => (1..1 << 16).contains(&key.len()),
-            other => {
-                return Err(Error::Key(format!(
-                    "{} is not of the symmetric keys that are registered from their bytes: \
-                     register it as an object",
-                    other.name()
-                )));
-            }
-        };
-        if !fits {
-            return Err(Error::Key(format!(
-                "{} has no key of {} bytes",
-                algorithm.name(),
-                key.len()
-            )));
-        }
+        symmetric(algorithm, key.len())?;
         let bits = key.len() as i32 * 8;
         let block = KeyBlock::raw(key, algorithm, bits);
         with_usage(ManagedObject::SymmetricKey(block), usage)
@@ -411,6 +420,117 @@ impl ManagedObject {
         }
         pem.push_str(&format!("-----END {label}-----\n"));
         Ok(Secret::new(pem))
+    }
+}
+
+/// A symmetric key that came wrapped: of `length` bits, with the key
+/// `wrapping_key` of the server that receives it, and alone (*No Encoding*).
+fn wrapped_block(
+    algorithm: CryptographicAlgorithm,
+    length: i32,
+    wrapped: Vec<u8>,
+    wrapping_key: Identifier,
+    how: WrapMode,
+) -> Result<KeyBlock, Error> {
+    let size = usize::try_from(length).unwrap_or(0);
+    if size % 8 != 0 {
+        return Err(Error::Key(format!(
+            "a key is of whole bytes, and not of {length} bits"
+        )));
+    }
+    symmetric(algorithm, size / 8)?;
+    // What wraps a key adds to it: one of its own size may be in clear.
+    if wrapped.len() <= size / 8 {
+        return Err(Error::Key(format!(
+            "{} bytes are not a key of {length} bits wrapped with another, which is longer: \
+             one in clear is registered from its bytes",
+            wrapped.len()
+        )));
+    }
+    let mut block = KeyBlock::raw(Vec::new(), algorithm, length);
+    block.key_value = Some(KeyValue::Wrapped(wrapped.into()));
+    block.key_wrapping_data = Some(KeyWrappingData {
+        wrapping_method: WrappingMethod::Encrypt.into(),
+        encryption_key_information: Some(KeyInformation {
+            unique_identifier: wrapping_key,
+            // Said, since not every server takes those of the wrapping key without them,
+            // as KMIP 2.1 3.3 has it.
+            cryptographic_parameters: how.parameters(),
+        }),
+        mac_signature_key_information: None,
+        mac_signature: None,
+        iv_counter_nonce: None,
+        encoding_option: Some(EncodingOption::NoEncoding.into()),
+    });
+    Ok(block)
+}
+
+impl RegisterRequest {
+    /// A symmetric key of `algorithm` and `length` bits that came wrapped with
+    /// another, which the server has as `wrapping_key`: `wrapped` is what
+    /// [`Client::get_wrapped_key`](crate::Client::get_wrapped_key) gives, the bytes
+    /// of the key wrapped alone, as `how` says.
+    ///
+    /// Fails if the algorithm is not one of
+    /// [`symmetric_key`](Self::symmetric_key), if it has no key of that length, if
+    /// `wrapped` is not longer than the key, or if `usage` is empty.
+    pub fn wrapped_key(
+        algorithm: CryptographicAlgorithm,
+        length: i32,
+        wrapped: impl Into<Vec<u8>>,
+        wrapping_key: impl Into<Identifier>,
+        usage: CryptographicUsageMask,
+        how: WrapMode,
+    ) -> Result<RegisterRequest, Error> {
+        let block = wrapped_block(algorithm, length, wrapped.into(), wrapping_key.into(), how)?;
+        with_usage(ManagedObject::SymmetricKey(block), usage)
+    }
+}
+
+impl ImportRequest {
+    /// The same key as [`RegisterRequest::wrapped_key`], with the identifier it
+    /// has to have. The server is asked to unwrap it before it stores it (*Key
+    /// Wrap Type* *Not Wrapped*), so that it can be used there.
+    pub fn wrapped_key(
+        unique_identifier: impl Into<Identifier>,
+        algorithm: CryptographicAlgorithm,
+        length: i32,
+        wrapped: impl Into<Vec<u8>>,
+        wrapping_key: impl Into<Identifier>,
+        usage: CryptographicUsageMask,
+        how: WrapMode,
+    ) -> Result<ImportRequest, Error> {
+        let made =
+            RegisterRequest::wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)?;
+        Ok(ImportRequest {
+            unique_identifier: unique_identifier.into(),
+            object_type: made.object_type,
+            replace_existing: None,
+            key_wrap_type: Some(KeyWrapType::NotWrapped.into()),
+            attributes: made.attributes,
+            object: made.object,
+        })
+    }
+}
+
+impl CertifyRequest {
+    /// A certificate for the certificate request (CSR) that a file has in PEM or
+    /// DER, a PKCS#10 one. It is sent in DER. Fails if the bytes have none, or
+    /// more than one.
+    pub fn csr(csr: &[u8]) -> Result<CertifyRequest, Error> {
+        let what = "certificate request";
+        let kinds = ["CERTIFICATE REQUEST", "NEW CERTIFICATE REQUEST"];
+        let read = if is_pem(csr, &kinds, what)? {
+            X509Req::from_pem(csr)
+        } else {
+            X509Req::from_der(whole(csr, what)?)
+        };
+        let der = read.and_then(|csr| csr.to_der());
+        Ok(CertifyRequest {
+            certificate_request_type: Some(CertificateRequestType::Pkcs10.into()),
+            certificate_request_value: Some(der.map_err(|_| unreadable(what))?),
+            ..CertifyRequest::default()
+        })
     }
 }
 

@@ -622,6 +622,54 @@ public:
     }
 };
 
+/// Fluent call for *Derive Key*. From 2.0.0 on.
+template <typename Result>
+class DeriveKeyCall : public ShortcutCall<DeriveKeyCall<Result>, DeriveKeyRequest, Result> {
+public:
+    using Base = ShortcutCall<DeriveKeyCall<Result>, DeriveKeyRequest, Result>;
+    using Base::Base;
+
+    DeriveKeyCall& name(std::string text) {
+        this->request_.attributes.name(std::move(text));
+        return *this;
+    }
+
+    DeriveKeyCall& attribute(Item item) {
+        this->request_.attributes.add(std::move(item));
+        return *this;
+    }
+
+    /// Makes the new key *Active*, ready to use, in this one request, as `RegisterCall::active`.
+    DeriveKeyCall& active() {
+        this->request_.attributes.active();
+        return *this;
+    }
+};
+
+/// Fluent call for *Import*. From 2.0.0 on.
+template <typename Result>
+class ImportCall : public ShortcutCall<ImportCall<Result>, ImportRequest, Result> {
+public:
+    using Base = ShortcutCall<ImportCall<Result>, ImportRequest, Result>;
+    using Base::Base;
+
+    ImportCall& name(std::string text) {
+        this->request_.attributes.name(std::move(text));
+        return *this;
+    }
+
+    ImportCall& attribute(Item item) {
+        this->request_.attributes.add(std::move(item));
+        return *this;
+    }
+
+    /// Makes the new key *Active*, ready to use, in this one request, as `RegisterCall::active`.
+    ImportCall& active() {
+        this->request_.attributes.active();
+        return *this;
+    }
+};
+
 /// Fluent call for *Encrypt*.
 template <typename Result>
 class EncryptCall : public ShortcutCall<EncryptCall<Result>, EncryptRequest, Result> {

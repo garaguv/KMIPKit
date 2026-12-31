@@ -393,6 +393,12 @@ typedef struct kmip_connection kmip_connection;
 typedef struct kmip_incoming kmip_incoming;
 
 /**
+ * Whether a server is ready for post-quantum cryptography, as far as it says so
+ * (`kmip_post_quantum_readiness`). Freed with `kmip_readiness_free`.
+ */
+typedef struct kmip_readiness kmip_readiness;
+
+/**
  * What a server says it is, and the profiles there are for it
  * (`kmip_profile_detect`, `kmip_profile_identify`). Freed with
  * `kmip_detected_free`; the profiles it gives live as long as the program.
@@ -5907,7 +5913,8 @@ void kmip_batch_results_free(kmip_batch_results *results);
  * `const kmip_item *`, the payload, for `kmip_async_send_raw` and
  * `kmip_async_send_operation`; a `const kmip_bytes *`, the answer, for
  * `kmip_async_exchange`; a
- * `const kmip_detected *` for `kmip_async_detect_profile`), and if not
+ * `const kmip_detected *` for `kmip_async_detect_profile`; a
+ * `const kmip_readiness *` for `kmip_async_post_quantum_readiness`), and if not
  * `error` has the details. Both live only during the call: what is
  * to be kept is copied (`kmip_item_clone` for a payload,
  * `kmip_error_clone` for the error), and nothing is freed. A response
@@ -6757,6 +6764,22 @@ kmip_status kmip_async_detect_profile(
     kmip_error **error);
 
 /**
+ * `kmip_post_quantum_readiness` without waiting, through a connection of the pool. It
+ * returns at once, and `completion` is called with `user` on the thread of the pool: if
+ * it went well, its `response` is a `const kmip_readiness *`, lent for the call as a
+ * response structure is, which `kmip_readiness_answer` and
+ * `kmip_readiness_explanation` read. From 2.0.0 on.
+ *
+ * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, nothing is sent and `completion` is never
+ * called, if `pool` or `completion` is null.
+ */
+kmip_status kmip_async_post_quantum_readiness(
+    const kmip_async_pool *pool_pointer,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
  * An empty batch to send through the pool with `kmip_async_batch_send`,
  * filled like any other. Null if `pool` is null.
  */
@@ -7555,6 +7578,10 @@ kmip_status kmip_create_key_pair_request_set_algorithm(
  * lists. They fail with `KMIP_STATUS_INVALID_ARGUMENT` if a list is null, or an
  * enumeration is not one of KMIP, and with `KMIP_STATUS_INVALID_REQUEST` if no
  * such key is made: another purpose or length. Nothing is then written.
+ *
+ * The server decides whether the key may be taken out of it;
+ * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+ * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
 kmip_status kmip_create_request_set_aes_key_for(
     kmip_create_request *request,
@@ -7569,6 +7596,10 @@ kmip_status kmip_create_request_set_aes_key_for(
  * to make and verify HMAC codes with `hashing_algorithm`
  * (`KMIP_HASHING_ALGORITHM_*`). The rest is as in
  * `kmip_create_request_set_aes_key_for`.
+ *
+ * The server decides whether the key may be taken out of it;
+ * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+ * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
 kmip_status kmip_create_request_set_hmac_key(
     kmip_create_request *request,
@@ -7587,6 +7618,10 @@ kmip_status kmip_create_request_set_hmac_key(
  *
  * `request` is null or comes from `KMIP_CREATE_KEY_PAIR_REQUEST_INIT`. It fails
  * as `kmip_create_request_set_aes_key_for` does.
+ *
+ * The server decides whether the private key may be taken out of it;
+ * `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
+ * it out only wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
 kmip_status kmip_create_key_pair_request_set_rsa(
     kmip_create_key_pair_request *request,
@@ -7606,6 +7641,10 @@ kmip_status kmip_create_key_pair_request_set_rsa(
  * `kmip_create_key_pair_request_set_algorithm_of`; in 2.x a pair of *ECDH* of
  * 256 bits with the curve is the way. The rest is as in
  * `kmip_create_key_pair_request_set_rsa`.
+ *
+ * The server decides whether the private key may be taken out of it;
+ * `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
+ * it out only wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
 kmip_status kmip_create_key_pair_request_set_ec(
     kmip_create_key_pair_request *request,
@@ -7624,6 +7663,10 @@ kmip_status kmip_create_key_pair_request_set_ec(
  * for the last, whose keys have *Key Agreement*. The post-quantum ones go
  * without a length, as KMIP 3.0 asks. Any other algorithm is refused. The rest
  * is as in `kmip_create_key_pair_request_set_rsa`.
+ *
+ * The server decides whether the private key may be taken out of it;
+ * `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
+ * it out only wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
 kmip_status kmip_create_key_pair_request_set_algorithm_of(
     kmip_create_key_pair_request *request,
@@ -7724,6 +7767,10 @@ kmip_status kmip_retire(
  * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, fails with
  * `KMIP_STATUS_CONFIGURATION`, and no usage with
  * `KMIP_STATUS_INVALID_REQUEST`. Nothing is filled then.
+ *
+ * The server decides whether the key may be taken out of it;
+ * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+ * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
 kmip_status kmip_register_request_set_symmetric_key(
     kmip_register_request *request,
@@ -7746,6 +7793,10 @@ kmip_status kmip_register_request_set_symmetric_key(
  * encrypted key is an error, and nothing is asked for on the terminal. Bytes
  * with no private key, or with more than one, and a key whose algorithm is not
  * known here fail with `KMIP_STATUS_CONFIGURATION`.
+ *
+ * The server decides whether the key may be taken out of it;
+ * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+ * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
 kmip_status kmip_register_request_set_private_key(
     kmip_register_request *request,
@@ -7809,6 +7860,403 @@ kmip_status kmip_item_to_der(const kmip_item *object, kmip_buffer *out, kmip_err
  * end.
  */
 kmip_status kmip_item_to_pem(const kmip_item *object, kmip_buffer *out, kmip_error **error);
+
+/* ---- daily ---- */
+
+/**
+ * Fills `request` as Rust's `client.encrypt_aes_gcm(key, data)`, with `algorithm`
+ * `KMIP_CRYPTOGRAPHIC_ALGORITHM_AES`, or `client.encrypt_chacha20_poly1305(key,
+ * data)`, with `KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20POLY1305`: an *Encrypt* of the
+ * `data_len` bytes of `data` with `key`, whose nonce the server makes. The
+ * `additional_len` bytes of `additional` go with the encrypted data without being
+ * encrypted, and are given again to decrypt it; null and 0 for none.
+ *
+ * `parameters` receives the *Cryptographic Parameters*, which the program frees
+ * with `kmip_item_free` after the request is sent. The request points to them, and to
+ * `key`, `data` and `additional`, which stay the program's until then. `request` comes
+ * from `KMIP_ENCRYPT_REQUEST_INIT`.
+ *
+ * The answer has all that decrypting needs (`unique_identifier`, `iv_counter_nonce`,
+ * `data` and `authenticated_encryption_tag`), and `kmip_encrypted_check` says whether
+ * the server gave it all: ask it before the data is thrown away.
+ *
+ * The data goes to the server, so it is of what fits in a message, and a key is for
+ * less than 2^32 of them (NIST SP 800-38D). For more, for files and for what
+ * another program opens there is `kmip_envelope_seal`. From 2.0.0 on.
+ *
+ * ```c
+ * kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
+ * kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
+ * kmip_item *parameters = NULL;
+ * kmip_encrypt_request_set_aead(&encrypt, &parameters, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES,
+ *                               &key, data, data_len, NULL, 0, &error);
+ * kmip_encrypt(client, &encrypt, &encrypted, &error);
+ * kmip_encrypted_check(encrypted.iv_counter_nonce.len,
+ *                      encrypted.authenticated_encryption_tag.len,
+ *                      encrypted.data.len, data_len, &error);
+ * kmip_item_free(parameters);
+ * ```
+ */
+kmip_status kmip_encrypt_request_set_aead(
+    kmip_encrypt_request *request,
+    kmip_item **parameters,
+    uint32_t algorithm,
+    const kmip_id *key,
+    const uint8_t *data,
+    size_t data_len,
+    const uint8_t *additional,
+    size_t additional_len,
+    kmip_error **error);
+
+/**
+ * Whether the answer to a request of `kmip_encrypt_request_set_aead` has all that
+ * decrypting needs, by the bytes of each part: a nonce of 12 (`iv_len`), a tag of 16
+ * (`tag_len`) and as many of encrypted data (`encrypted_len`) as were given to encrypt
+ * (`data_len`). If not, it fails with `KMIP_STATUS_INVALID_RESPONSE`, and the encrypted
+ * data could never be decrypted. From 2.0.0 on.
+ */
+kmip_status kmip_encrypted_check(
+    size_t iv_len,
+    size_t tag_len,
+    size_t encrypted_len,
+    size_t data_len,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.decrypt_aes_gcm(&encrypted)` or
+ * `client.decrypt_chacha20_poly1305(&encrypted)`, by the `algorithm`: a *Decrypt* of
+ * what a request of `kmip_encrypt_request_set_aead` gave. `encrypted` is the answer to
+ * it, or one that the program fills from `KMIP_ENCRYPT_RESPONSE_INIT` with what it
+ * kept: `unique_identifier`, `iv_counter_nonce`, `data` and
+ * `authenticated_encryption_tag`. `additional` is what was given to encrypt it.
+ *
+ * If any of them is not the same, the server refuses, and nothing is decrypted.
+ * `kmip_decrypted_check` says whether the answer is whole. The rest is as in
+ * `kmip_encrypt_request_set_aead`; `encrypted` too stays the program's until the
+ * request is sent. A nonce that is not of 12 bytes, or a tag that is not of 16, fails
+ * with `KMIP_STATUS_INVALID_REQUEST`. From 2.0.0 on.
+ */
+kmip_status kmip_decrypt_request_set_aead(
+    kmip_decrypt_request *request,
+    kmip_item **parameters,
+    uint32_t algorithm,
+    const kmip_encrypt_response *encrypted,
+    const uint8_t *additional,
+    size_t additional_len,
+    kmip_error **error);
+
+/**
+ * Whether a nonce of `iv_len` bytes and a tag of `tag_len` are whole, 12 and 16, for
+ * who fills a *Decrypt* by hand. If not, it fails with
+ * `KMIP_STATUS_INVALID_REQUEST`: a server might take a shorter tag, which is easier
+ * to guess. `kmip_decrypt_request_set_aead` asks it. From 2.0.0 on.
+ */
+kmip_status kmip_decrypt_check(size_t iv_len, size_t tag_len, kmip_error **error);
+
+/**
+ * Whether an answer of `data_len` bytes to a request of
+ * `kmip_decrypt_request_set_aead` has all of the `encrypted_len` that were encrypted.
+ * If not, it fails with `KMIP_STATUS_INVALID_RESPONSE`. From 2.0.0 on.
+ */
+kmip_status kmip_decrypted_check(size_t data_len, size_t encrypted_len, kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.find_by_name(name)`: a *Locate* of what is named
+ * `name`, of any type, on-line or archived. A certificate, or a key of a pair, may
+ * have the same name as a key. The name goes in `attributes`
+ * (`kmip_attributes_new`), which stays the program's, and which the request points to.
+ * `request` comes from `KMIP_LOCATE_REQUEST_INIT`.
+ *
+ * How many there are, `kmip_located_one` says. From 2.0.0 on.
+ *
+ * ```c
+ * kmip_locate_request_set_name(&locate, attributes, "backups", &error);
+ * kmip_locate(client, &locate, &located, &error);
+ * bool one = false;
+ * kmip_located_one(located.unique_identifiers.count, located.located_items, &one, &error);
+ * if (one) use(&located.unique_identifiers.items[0]);
+ * ```
+ */
+kmip_status kmip_locate_request_set_name(
+    kmip_locate_request *request,
+    kmip_attributes *attributes,
+    const char *name,
+    kmip_error **error);
+
+/**
+ * Whether the `count` identifiers of an answer to *Locate* are the only object there
+ * is: `one` is true only if there is one and the *Located Items* of the answer, or
+ * null, do not say that there are more. False with a `count` of 0 is that there is
+ * none, and with another that there are several, among which the program chooses. An
+ * answer that says that it found some and gives none fails with
+ * `KMIP_STATUS_INVALID_RESPONSE`, and `one` is false. From 2.0.0 on.
+ */
+kmip_status kmip_located_one(
+    size_t count,
+    const int32_t *located_items,
+    bool *one,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.derive_aes_key_hkdf(from, length, purpose, salt,
+ * info, hash)`: a *Derive Key* of an AES key of 128, 192 or 256 bits (`length`) for
+ * `purpose`, `KMIP_KEY_PURPOSE_ENCRYPT` or `KMIP_KEY_PURPOSE_WRAP`, with HKDF (RFC 5869)
+ * from `from`, a key or a secret of the server that is for *Derive Key*. `salt` and
+ * `info` may be null and 0; `info` says what this key is for, so that another gives
+ * another key. `hash` is a `KMIP_HASHING_ALGORITHM_*`, or 0 for SHA-256.
+ *
+ * What it says of the key goes first in `attributes` (`kmip_attributes_new`), to which
+ * the program adds the rest and which it frees. `parameters` receives the *Derivation
+ * Parameters*, which it frees with `kmip_item_free`. The request points to both, and to
+ * `from`, until it is sent. It comes from `KMIP_DERIVE_KEY_REQUEST_INIT`, or is null:
+ * then only the two are filled, and `from` may be null.
+ *
+ * The server decides whether the key may be taken out of it;
+ * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+ * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
+ *
+ * Another length or purpose, SHA-1, and a hash that KMIP has no HMAC with fail with
+ * `KMIP_STATUS_INVALID_REQUEST`. From 2.0.0 on.
+ */
+kmip_status kmip_derive_key_request_set_aes_hkdf(
+    kmip_derive_key_request *request,
+    kmip_attributes *attributes,
+    kmip_item **parameters,
+    const kmip_id *from,
+    int32_t length,
+    uint32_t purpose,
+    const uint8_t *salt,
+    size_t salt_len,
+    const uint8_t *info,
+    size_t info_len,
+    uint32_t hash,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.derive_aes_key_pbkdf2(password, length, purpose,
+ * salt, iterations, hash)`: a *Derive Key* of an AES key with PBKDF2 (RFC 8018) from a
+ * password that the server has as the *Secret Data* `password`, for *Derive Key*: KMIP
+ * takes an object, and not the text. `salt` is of 16 bytes or more, at random, and is
+ * kept to derive the same key again. `iterations` is 0 for 600,000, and `hash` 0 for
+ * SHA-256. The rest is as in `kmip_derive_key_request_set_aes_hkdf`.
+ *
+ * WARNING: with fewer iterations than today's advice, 600,000 with SHA-256, a password
+ * is guessed sooner. Say another number only for a key that was derived with it.
+ *
+ * A shorter salt, and less than 1,000 iterations (NIST SP 800-132), fail with
+ * `KMIP_STATUS_INVALID_REQUEST`. From 2.0.0 on.
+ */
+kmip_status kmip_derive_key_request_set_aes_pbkdf2(
+    kmip_derive_key_request *request,
+    kmip_attributes *attributes,
+    kmip_item **parameters,
+    const kmip_id *password,
+    int32_t length,
+    uint32_t purpose,
+    const uint8_t *salt,
+    size_t salt_len,
+    int32_t iterations,
+    uint32_t hash,
+    kmip_error **error);
+
+/**
+ * AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
+ * `kmip_create_request_set_aes_key_for` gives a key to wrap.
+ */
+#define KMIP_WRAP_MODE_PADDED 0u
+
+/**
+ * AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
+ */
+#define KMIP_WRAP_MODE_UNPADDED 1u
+
+/**
+ * It is not said, and the server takes what the wrapping key says: for a key that is not
+ * of AES, or a server that refuses the other two.
+ */
+#define KMIP_WRAP_MODE_OF_THE_KEY 2u
+
+/**
+ * Fills `request` as Rust's `client.get_wrapped_key(key, wrapping_key, how)`: a *Get* of
+ * `key` wrapped with `wrapping_key`, both of the server, alone (*No Encoding*). `how` is
+ * `KMIP_WRAP_MODE_PADDED`, which is what a key made to wrap has, or another of
+ * `KMIP_WRAP_MODE_*`; a server refuses a way that the wrapping key does not say in its
+ * *Cryptographic Parameters*.
+ *
+ * `specification` receives the *Key Wrapping Specification*, which the program frees
+ * with `kmip_item_free` after the request is sent. `request` comes from
+ * `KMIP_GET_REQUEST_INIT`, or is null: then only that is filled, and `key` may be null.
+ *
+ * `kmip_object_wrapped_key` reads the answer: use it, since a server may give the key
+ * in clear. From 2.0.0 on.
+ */
+kmip_status kmip_get_request_set_wrapped(
+    kmip_get_request *request,
+    kmip_item **specification,
+    const kmip_id *key,
+    const kmip_id *wrapping_key,
+    uint32_t how,
+    kmip_error **error);
+
+/**
+ * The bytes of a key that came wrapped alone with `wrapping_key`, from the `object` of
+ * the answer to a request of `kmip_get_request_set_wrapped`, with the same `how`. `out` is freed with
+ * `kmip_buffer_free`. If the key is in clear, or if the server says that it wrapped it
+ * another way or with another key, it fails with `KMIP_STATUS_INVALID_RESPONSE`. From
+ * 2.0.0 on.
+ */
+kmip_status kmip_object_wrapped_key(
+    const kmip_item *object,
+    const kmip_id *wrapping_key,
+    uint32_t how,
+    kmip_buffer *out,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.register_wrapped_key(algorithm, length, wrapped,
+ * wrapping_key, usage, how)`: a *Register* of a symmetric key of `algorithm`
+ * (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`) and `length` bits that came wrapped, alone, with
+ * `wrapping_key` of the server: what `kmip_object_wrapped_key` gives, or another
+ * program. `how` it was wrapped is one of `KMIP_WRAP_MODE_*`.
+ * The rest is as in `kmip_register_request_set_symmetric_key`.
+ *
+ * The server decides whether the key may be taken out of it;
+ * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+ * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
+ *
+ * Bytes that are not longer than the key, which may be in clear, an algorithm that is
+ * not of a symmetric key, and a length that it has not, fail with
+ * `KMIP_STATUS_CONFIGURATION`; no usage, with `KMIP_STATUS_INVALID_REQUEST`. From 2.0.0
+ * on.
+ */
+kmip_status kmip_register_request_set_wrapped_key(
+    kmip_register_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    uint32_t algorithm,
+    int32_t length,
+    const uint8_t *wrapped,
+    size_t wrapped_len,
+    const kmip_id *wrapping_key,
+    uint32_t usage,
+    uint32_t how,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.import_wrapped_key(id, algorithm, length, wrapped,
+ * wrapping_key, usage, how)`: an *Import* of the key of
+ * `kmip_register_request_set_wrapped_key`, with the identifier `id`, which the server
+ * has to unwrap before it stores it (*Key Wrap Type* *Not Wrapped*). `request` comes from
+ * `KMIP_IMPORT_REQUEST_INIT`, and is not null. The rest is as there. From 2.0.0 on.
+ */
+kmip_status kmip_import_request_set_wrapped_key(
+    kmip_import_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    const kmip_id *id,
+    uint32_t algorithm,
+    int32_t length,
+    const uint8_t *wrapped,
+    size_t wrapped_len,
+    const kmip_id *wrapping_key,
+    uint32_t usage,
+    uint32_t how,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.certify_csr(csr)`: a *Certify* of the certificate
+ * request (CSR, PKCS#10) that the `csr_len` bytes of `csr` have in PEM or DER, as a file
+ * has it. It is sent in DER, which `der` receives, to free with `kmip_buffer_free` after
+ * the request is sent. `request` comes from `KMIP_CERTIFY_REQUEST_INIT`, or is null: then
+ * only `der` is filled, and the request has the *Certificate Request Type*
+ * `KMIP_CERTIFICATE_REQUEST_TYPE_PKCS_10`.
+ *
+ * Bytes with no request, or with more than one, fail with `KMIP_STATUS_CONFIGURATION`.
+ * The answer has the identifier of the certificate, which `kmip_get` gives and
+ * `kmip_item_to_pem` writes. From 2.0.0 on.
+ */
+kmip_status kmip_certify_request_set_csr(
+    kmip_certify_request *request,
+    kmip_buffer *der,
+    const uint8_t *csr,
+    size_t csr_len,
+    kmip_error **error);
+
+/**
+ * The server does not say it, so it is not known.
+ */
+#define KMIP_READINESS_NOT_KNOWN 0u
+
+/**
+ * It is.
+ */
+#define KMIP_READINESS_YES 1u
+
+/**
+ * It is not.
+ */
+#define KMIP_READINESS_NO 2u
+
+/**
+ * All of the three that follow: no if one is not, and not known if one is not known
+ * and none is no.
+ */
+#define KMIP_READINESS_OF_ALL 0u
+
+/**
+ * This connection agreed on its keys with a post-quantum group: what goes through it
+ * now is safe from who records it to open it later.
+ */
+#define KMIP_READINESS_OF_CONNECTION 1u
+
+/**
+ * The server says that it is quantum safe: its *Quantum Safe Capability*, or the
+ * profile *Quantum Safe Server*.
+ */
+#define KMIP_READINESS_OF_SERVER 2u
+
+/**
+ * It can agree on a secret with ML-KEM and the like: *Encapsulate* and *Decapsulate*,
+ * of KMIP 3.0.
+ */
+#define KMIP_READINESS_OF_ENCAPSULATION 3u
+
+/**
+ * Whether the server is ready for post-quantum cryptography, as Rust's
+ * `client.post_quantum_readiness()`: what it says in *Query*, and what TLS agreed on for
+ * this connection. What it does not say is not known, and the answer says so.
+ * `readiness` receives it, to free with `kmip_readiness_free`. A refusal of *Query* is
+ * the error of that call. From 2.0.0 on.
+ *
+ * ```c
+ * kmip_readiness *readiness = NULL;
+ * if (kmip_post_quantum_readiness(client, &readiness, &error) == KMIP_STATUS_OK) {
+ *     printf("%s\n", kmip_readiness_explanation(readiness));
+ * }
+ * kmip_readiness_free(readiness);
+ * ```
+ */
+kmip_status kmip_post_quantum_readiness(
+    kmip_client *client,
+    kmip_readiness **readiness,
+    kmip_error **error);
+
+/**
+ * One of the answers: `KMIP_READINESS_YES`, `_NO` or `_NOT_KNOWN`, for a
+ * `KMIP_READINESS_OF_*`. Not known if `readiness` is null or `of` is another number.
+ */
+uint32_t kmip_readiness_answer(const kmip_readiness *readiness, uint32_t of);
+
+/**
+ * The same in plain words, for people. Null if `readiness` is null. It lives as long as
+ * `readiness`.
+ */
+const char *kmip_readiness_explanation(const kmip_readiness *readiness);
+
+/**
+ * Frees what `kmip_post_quantum_readiness` gave. Null is accepted.
+ */
+void kmip_readiness_free(kmip_readiness *readiness);
 
 /* ---- wait ---- */
 

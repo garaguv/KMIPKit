@@ -11,7 +11,7 @@ use std::ptr::addr_of_mut;
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::RegisterRequest;
 use kmipkit::spec::{CryptographicUsageMask, Enumeration, Mask};
-use kmipkit::{Error, Secret, Version};
+use kmipkit::{Error, Secret};
 
 use crate::attributes::kmip_attributes;
 use crate::client::{hand_over, place_for};
@@ -29,7 +29,7 @@ use crate::status::{Failure, guard, kmip_error, kmip_status};
 ///
 /// # Safety
 /// As `kmip_register_request_set_symmetric_key`.
-unsafe fn set(
+pub(crate) unsafe fn set(
     request: *mut kmip_register_request,
     attributes: *mut kmip_attributes,
     object: *mut *mut kmip_item,
@@ -42,7 +42,8 @@ unsafe fn set(
             let last = offset_of!(kmip_register_request, object);
             reaching(request, last, size_of::<*const kmip_item>())?;
         }
-        let item = made.object.encode(Version::LATEST)?;
+        // In the first version that has it: a later one reads it too.
+        let item = in_any_version(|version| made.object.encode(version))?;
         first(attributes, "attributes", &made.attributes)?;
         hand_over(object, item)?;
         if !request.is_null() {
@@ -69,6 +70,10 @@ unsafe fn set(
 /// ChaCha20-Poly1305 or an HMAC, or that has no key of that length, fails with
 /// `KMIP_STATUS_CONFIGURATION`, and no usage with
 /// `KMIP_STATUS_INVALID_REQUEST`. Nothing is filled then.
+///
+/// The server decides whether the key may be taken out of it;
+/// `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+/// wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
 ///
 /// # Safety
 /// `request` is null or a request of the program that starts with its size;
@@ -106,6 +111,10 @@ pub unsafe extern "C" fn kmip_register_request_set_symmetric_key(
 /// encrypted key is an error, and nothing is asked for on the terminal. Bytes
 /// with no private key, or with more than one, and a key whose algorithm is not
 /// known here fail with `KMIP_STATUS_CONFIGURATION`.
+///
+/// The server decides whether the key may be taken out of it;
+/// `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+/// wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
 ///
 /// # Safety
 /// As `kmip_register_request_set_symmetric_key`; `passphrase` is null or a text.

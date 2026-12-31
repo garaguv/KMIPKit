@@ -91,11 +91,55 @@ class ShortcutsTest {
         "registerPublicKey", new Object[] {file("public_key"), 2},
         "registerCertificate", new Object[] {file("certificate"), 2});
 
+    /** What the calls that programs use most take, in their longest form. */
+    private static Object[] daily(String shortcut) {
+        Object[] key = {"key", 256, KeyPurpose.ENCRYPT, new byte[16], new byte[] {1}, 0};
+        Object[] wrapped = {"new", CryptographicAlgorithm.AES, 128, new byte[24], "with", 4, WrapMode.PADDED};
+        return switch (shortcut) {
+            case "decryptAesGcm", "decryptChaCha20Poly1305" ->
+                new Object[] {new EncryptedData(Id.of("key"), new byte[12], new byte[3], new byte[16])};
+            case "deriveAesKeyHkdf" -> key;
+            case "deriveAesKeyPbkdf2" -> new Object[] {"key", 256, KeyPurpose.ENCRYPT, new byte[16], 1000, 0};
+            case "importWrappedKey" -> wrapped;
+            case "registerWrappedKey" -> java.util.Arrays.copyOfRange(wrapped, 1, wrapped.length);
+            case "getWrappedKey" -> new Object[] {"key", "with", WrapMode.PADDED};
+            case "certifyCsr" -> new Object[] {csr()};
+            default -> null;
+        };
+    }
+
+    /** What {@code shortcut} takes: {@code given}, unless it refuses what makes no key. */
+    static Object[] arguments(Method shortcut, Object[] given) {
+        Object[] kind = KINDS.getOrDefault(shortcut.getName(), daily(shortcut.getName()));
+        if (kind == null) {
+            return given;
+        }
+        Object[] made = java.util.Arrays.copyOf(kind, shortcut.getParameterCount());
+        for (int at = 0; at < made.length; at++) {
+            if (shortcut.getParameterTypes()[at] == Id.class) {
+                made[at] = Id.of((String) made[at]);
+            }
+        }
+        return made;
+    }
+
+    private static byte[] csr() {
+        return Cases.rows("shortcut_certificate_of_a_request").stream()
+            .filter(row -> row[0].equals("csr")).map(row -> java.util.Base64.getDecoder().decode(row[1]))
+            .findFirst().orElseThrow();
+    }
+
     /** The first file of a kind of the common cases. */
     private static byte[] file(String kind) {
         return Cases.rows("keys_and_certificates_registered").stream()
             .filter(row -> row[0].equals(kind)).map(row -> Cases.unhex(row[4])).findFirst().orElseThrow();
     }
+
+    /** The calls of docs/shortcuts.md#what-programs-use-most: what each does is in {@link CommonShortcutsTest}. */
+    static final Set<String> DAILY = Set.of(
+        "encryptAesGcm", "decryptAesGcm", "encryptChaCha20Poly1305", "decryptChaCha20Poly1305", "findByName",
+        "getWrappedKey", "deriveAesKeyHkdf", "deriveAesKeyPbkdf2", "registerWrappedKey", "importWrappedKey",
+        "certifyCsr");
 
     /** The starts marked "all" in docs/rust/shortcuts.md: Rust's name, then Java's arguments. */
     private static final Map<String, List<Class<?>>> STARTS = new LinkedHashMap<>();
@@ -223,6 +267,7 @@ class ShortcutsTest {
         }
         Set<String> listed = new TreeSet<>();
         STARTS.keySet().forEach(rust -> listed.add(camel(rust)));
+        listed.addAll(DAILY);
         assertEquals(listed, declared);
     }
 

@@ -483,6 +483,62 @@ final class Abi {
     public static final int KEY_PURPOSE_KEY_AGREEMENT = 4;
 
     /**
+     * AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
+     * {@code kmip_create_request_set_aes_key_for} gives a key to wrap.
+     */
+    public static final int WRAP_MODE_PADDED = 0;
+
+    /**
+     * AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
+     */
+    public static final int WRAP_MODE_UNPADDED = 1;
+
+    /**
+     * It is not said, and the server takes what the wrapping key says: for a key that is not
+     * of AES, or a server that refuses the other two.
+     */
+    public static final int WRAP_MODE_OF_THE_KEY = 2;
+
+    /**
+     * The server does not say it, so it is not known.
+     */
+    public static final int READINESS_NOT_KNOWN = 0;
+
+    /**
+     * It is.
+     */
+    public static final int READINESS_YES = 1;
+
+    /**
+     * It is not.
+     */
+    public static final int READINESS_NO = 2;
+
+    /**
+     * All of the three that follow: no if one is not, and not known if one is not known
+     * and none is no.
+     */
+    public static final int READINESS_OF_ALL = 0;
+
+    /**
+     * This connection agreed on its keys with a post-quantum group: what goes through it
+     * now is safe from who records it to open it later.
+     */
+    public static final int READINESS_OF_CONNECTION = 1;
+
+    /**
+     * The server says that it is quantum safe: its <em>Quantum Safe Capability</em>, or the
+     * profile <em>Quantum Safe Server</em>.
+     */
+    public static final int READINESS_OF_SERVER = 2;
+
+    /**
+     * It can agree on a secret with ML-KEM and the like: <em>Encapsulate</em> and <em>Decapsulate</em>,
+     * of KMIP 3.0.
+     */
+    public static final int READINESS_OF_ENCAPSULATION = 3;
+
+    /**
      * The size of the segments an envelope seals unless
      * {@code kmip_envelope_set_segment_size} says another: 64 KiB.
      */

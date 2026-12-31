@@ -20,6 +20,9 @@ public static class FileShortcuts
     /// A Register of a symmetric key from its bytes, which are its length. An algorithm that is not AES, Triple DES,
     /// Camellia, ARIA, SM4, ChaCha20, ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is refused. Rust:
     /// <c>client.register_symmetric_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static RegisterCall<RegisterResponse> RegisterSymmetricKey(this Client client, uint algorithm, byte[] key, uint usage) =>
         new(FileStarts.RegisterSymmetricKey(algorithm, key, usage), client.SyncVia<RegisterRequest, RegisterResponse, RegisterCall<RegisterResponse>>());
@@ -27,6 +30,9 @@ public static class FileShortcuts
     /// <summary>
     /// A Register of a private key as a file has it, in PEM or DER. One that is encrypted without its passphrase is an
     /// error: nobody is asked for it. Rust: <c>client.register_private_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static RegisterCall<RegisterResponse> RegisterPrivateKey(this Client client, byte[] key, uint usage, string? passphrase = null) =>
         new(FileStarts.RegisterPrivateKey(key, usage, passphrase), client.SyncVia<RegisterRequest, RegisterResponse, RegisterCall<RegisterResponse>>());
@@ -49,6 +55,9 @@ public static class FileShortcuts
     /// A Register of a symmetric key from its bytes, which are its length. An algorithm that is not AES, Triple DES,
     /// Camellia, ARIA, SM4, ChaCha20, ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is refused. Rust:
     /// <c>client.register_symmetric_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static RegisterCall<Task<RegisterResponse>> RegisterSymmetricKey(this AsyncPool pool, uint algorithm, byte[] key, uint usage) =>
         new(FileStarts.RegisterSymmetricKey(algorithm, key, usage), pool.AsyncVia<RegisterRequest, RegisterResponse, RegisterCall<Task<RegisterResponse>>>());
@@ -56,6 +65,9 @@ public static class FileShortcuts
     /// <summary>
     /// A Register of a private key as a file has it, in PEM or DER. One that is encrypted without its passphrase is an
     /// error: nobody is asked for it. Rust: <c>client.register_private_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static RegisterCall<Task<RegisterResponse>> RegisterPrivateKey(this AsyncPool pool, byte[] key, uint usage, string? passphrase = null) =>
         new(FileStarts.RegisterPrivateKey(key, usage, passphrase), pool.AsyncVia<RegisterRequest, RegisterResponse, RegisterCall<Task<RegisterResponse>>>());

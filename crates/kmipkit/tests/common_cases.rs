@@ -1,6 +1,7 @@
 //! The common tests: one for each case of `tests/common/cases.txt`, under the
 //! same name in every language (docs/testing.md#the-common-tests).
 
+mod cases;
 mod certificates;
 mod fake;
 mod fips;
@@ -9,6 +10,7 @@ mod servers;
 use std::fs;
 use std::io;
 
+use cases::{hex, rows};
 use certificates::Certificates;
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
@@ -59,30 +61,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
-
-/// The fields of each `data` line of the case `name`.
-fn rows(name: &str) -> Vec<Vec<&'static str>> {
-    let list = include_str!("../../../tests/common/cases.txt");
-    let found: Vec<Vec<&str>> = list
-        .lines()
-        .skip_while(|line| *line != format!("case {name}"))
-        .skip(1)
-        .take_while(|line| !line.starts_with("case "))
-        .filter_map(|line| line.strip_prefix("data "))
-        .map(|line| line.split(' ').collect())
-        .collect();
-    assert!(!found.is_empty(), "no data of {name}");
-    found
-}
-
-/// The bytes a line has in hexadecimal; `-` is none.
-fn hex(text: &str) -> Vec<u8> {
-    let text = if text == "-" { "" } else { text };
-    (0..text.len())
-        .step_by(2)
-        .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
-        .collect()
-}
 
 /// A client in memory of KMIP 2.1, and the server it speaks to.
 fn in_memory() -> (Client, Shared) {

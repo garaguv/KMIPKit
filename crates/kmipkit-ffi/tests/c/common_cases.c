@@ -1830,7 +1830,7 @@ static void common_keys_made_for_one_thing(void)
     CHECK(kmip_attributes_count(common) == 0 && kmip_attributes_count(own) == 0);
     /* Without a request, the list. */
     OK(kmip_create_request_set_aes_key_for(NULL, own, 256, KMIP_KEY_PURPOSE_WRAP, &error));
-    CHECK(kmip_attributes_count(own) == 3);
+    CHECK(kmip_attributes_count(own) == 4);
     CHECK(kmip_create_request_set_aes_key_for(NULL, own, 256, 9, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     kmip_attributes_free(common);

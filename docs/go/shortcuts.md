@@ -190,6 +190,99 @@ The *Object Type* of `NewImportRequest` is read from the object, that of
 `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of
 `NewPutRequest` is *New*.
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `client.EncryptAESGCM(ctx, key, data)` |
+| Decrypt it | `client.DecryptAESGCM(ctx, encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `client.EncryptChaCha20Poly1305(ctx, key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `client.DecryptChaCha20Poly1305(ctx, encrypted)` |
+| An object by its name | `client.FindByName(ctx, name)` |
+| An AES key by HKDF | `client.DeriveAESKeyHKDF(ctx, key, length, purpose, salt, info, hash)`, or `NewAESKeyHKDFRequest` |
+| An AES key by PBKDF2 | `client.DeriveAESKeyPBKDF2(ctx, password, length, purpose, salt, iterations, hash)`, or `NewAESKeyPBKDF2Request` |
+| A key wrapped with another, read | `client.GetWrappedKey(ctx, key, wrappingKey, how)` |
+| The same, registered | `client.RegisterWrappedKey(ctx, algorithm, length, wrapped, wrappingKey, usage, how)`, or `NewWrappedKeyRegisterRequest` |
+| The same, imported | `client.ImportWrappedKey(ctx, id, algorithm, length, wrapped, wrappingKey, usage, how)`, or `NewWrappedKeyImportRequest` |
+| A certificate for a CSR | `client.CertifyCSR(ctx, csr)`, or `NewCSRCertifyRequest` |
+| Is the server ready for post-quantum | `client.PostQuantumReadiness(ctx)` |
+
+`EncryptAESGCM` gives an `EncryptedData` (`Key`, `IV`, `Data`, `Tag`), which decrypting takes;
+`FindByName` a `Found` (`One`, `All`); and `PostQuantumReadiness` a `PostQuantumReadiness`
+(`Ready`, `Connection`, `Server`, `Encapsulation`, `Explanation`), where nil is *not known*. A
+`Client`, a `Pool` and an `AsyncPool` have them. The derived key takes `DeriveKeyOption` and the
+imported one `ImportOption`: `WithName`, `WithAttribute`, `WithActive`; the additional data is
+`WithAdditionalData`.
+
+`how` a key is wrapped is a `WrapMode`: `WrapModePadded`, `WrapModeUnpadded` or `WrapModeOfTheKey`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `WithActive()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says.
+
+```go
+// keyOfAPassword is the password, stored in the server, and an AES key derived from it. The
+// salt is of 16 bytes at random (crypto/rand), and is kept to derive the same key again.
+func keyOfAPassword(ctx context.Context, client *kmipkit.Client, password, salt []byte) (*kmipkit.DeriveKeyResponse, error) {
+	secret, err := kmipkit.SecretData{
+		SecretDataType: kmipkit.SecretDataTypePassword,
+		KeyBlock:       kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: password},
+	}.ToItem()
+	if err != nil {
+		return nil, err
+	}
+	stored, err := client.Register(ctx, kmipkit.NewRegisterRequest(secret,
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive()))
+	if err != nil {
+		return nil, err
+	}
+	return client.DeriveAESKeyPBKDF2(ctx, stored.UniqueIdentifier, 256, kmipkit.KeyPurposeEncrypt, salt, 0, 0,
+		kmipkit.WithActive())
+}
+
+// keyForInvoices is a key to derive others from, and one of them.
+func keyForInvoices(ctx context.Context, client *kmipkit.Client) (*kmipkit.DeriveKeyResponse, error) {
+	parent, err := client.CreateAESKey(ctx, 256,
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive())
+	if err != nil {
+		return nil, err
+	}
+	return client.DeriveAESKeyHKDF(ctx, parent.UniqueIdentifier, 256, kmipkit.KeyPurposeEncrypt, nil, []byte("invoices"), 0,
+		kmipkit.WithActive())
+}
+
+// copied is a key to wrap others with; and key, read wrapped with it and stored again.
+func copied(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) (*kmipkit.RegisterResponse, error) {
+	wrapping, err := client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeWrap, kmipkit.WithActive())
+	if err != nil {
+		return nil, err
+	}
+	with, how := wrapping.UniqueIdentifier, kmipkit.WrapModePadded
+	wrapped, err := client.GetWrappedKey(ctx, key, with, how)
+	if err != nil {
+		return nil, err
+	}
+	usage := kmipkit.CryptographicUsageMaskEncrypt | kmipkit.CryptographicUsageMaskDecrypt
+	return client.RegisterWrappedKey(ctx, kmipkit.CryptographicAlgorithmAES, 256, wrapped, with, usage, how,
+		kmipkit.WithActive())
+}
+
+// signed is a certificate for the request, signed by an authority of the server.
+func signed(ctx context.Context, client *kmipkit.Client, csr []byte, authority string) (*kmipkit.CertifyResponse, error) {
+	link, err := kmipkit.LinkAttribute(kmipkit.LinkTypeCertificateLink, authority, client.Version())
+	if err != nil {
+		return nil, err
+	}
+	return client.CertifyCSR(ctx, csr, kmipkit.WithAttribute(link))
+}
+```
+
 ## Every refinement
 
 | Rust | Go | On |

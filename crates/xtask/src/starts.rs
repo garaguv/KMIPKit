@@ -121,7 +121,7 @@ pub(crate) const STARTS: &[Start] = &[
 /// neither is an error: a new one needs its line here.
 pub(crate) fn of(operation: &str) -> Result<Option<&'static Start>, String> {
     let found = STARTS.iter().find(|start| start.operation == operation);
-    let by_hand = SHORTCUTS.iter().any(|each| each.operation == operation);
+    let by_hand = SHORTCUTS.iter().any(|each| each.method == operation);
     match (found, by_hand) {
         (None, false) => Err(format!(
             "{operation}: no start in crates/xtask/src/starts.rs"

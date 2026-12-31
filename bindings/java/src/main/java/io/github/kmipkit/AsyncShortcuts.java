@@ -109,6 +109,10 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to
      * encrypt and decrypt, or to wrap and unwrap other keys. Another purpose or length
      * is refused.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
      * Rust: {@code client.create_aes_key_for(length, purpose)}.
      *
      * @param length the length in bits
@@ -123,6 +127,10 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     /**
      * A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a
      * hash. Another length, or a hash that KMIP has no HMAC for, is refused.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
      * Rust: {@code client.create_hmac_key(hashing_algorithm, length)}.
      *
      * @param hashingAlgorithm a value of {@link io.github.kmipkit.spec.HashingAlgorithm}
@@ -138,6 +146,10 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do
      * its part of the purpose: to sign, to encrypt or to wrap. Another purpose or
      * length is refused.
+     *
+     * <p>The server decides whether the private key may be taken out of it:
+     * {@code .privateKeyAttribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
      * Rust: {@code client.create_rsa_key_pair(length, purpose)}.
      *
      * @param length the length in bits
@@ -155,6 +167,10 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * length, is refused.
      * KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
      * bits, with the curve.
+     *
+     * <p>The server decides whether the private key may be taken out of it:
+     * {@code .privateKeyAttribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
      * Rust: {@code client.create_ec_key_pair(curve, purpose)}.
      *
      * @param curve a value of {@link io.github.kmipkit.spec.RecommendedCurve}
@@ -170,6 +186,10 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA,
      * to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to
      * encapsulate one. Any other is refused.
+     *
+     * <p>The server decides whether the private key may be taken out of it:
+     * {@code .privateKeyAttribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
      * Rust: {@code client.create_key_pair_of(algorithm)}.
      *
      * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
@@ -207,6 +227,10 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * <em>Register</em> of a symmetric key from its bytes, which are its length. An
      * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
      * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is refused.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
      * Rust: {@code client.register_symmetric_key(algorithm, key, usage)}.
      *
      * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
@@ -223,6 +247,10 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     /**
      * <em>Register</em> of a private key as a file has it, in PEM or DER. One that is
      * encrypted without its passphrase is an error: nobody is asked for it.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
      * Rust: {@code client.register_private_key(key, usage, passphrase)}.
      *
      * @param key the bytes of the file
@@ -975,6 +1003,353 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      */
     default MacVerifyCall<CompletableFuture<MacVerifyResponse>> macVerify(Id id, OperationData data, byte[] mac) {
         return new MacVerifyCall<>(Starts.macVerify(id, data, mac), via());
+    }
+
+    // What programs use most: the answer is read for them.
+
+    /**
+     * Encrypts data with an AES key of the server, with AES-GCM. The server makes the
+     * nonce, and the answer has all that {@link #decryptAesGcm(EncryptedData)} needs.
+     * {@link EncryptCall#additionalData(byte[])} gives data that goes with it without being
+     * encrypted, such as the number of the customer it is of: it is not kept in the
+     * answer, and is given again to decrypt.
+     *
+     * <p>The data goes to the server, so it is of what fits in a message; and a key is for
+     * less than 2^32 of them (NIST SP 800-38D). For more, for files and for what another
+     * program opens, use {@link Envelope}. An answer without the nonce or the tag is an
+     * error of the kind {@link ErrorKind#INVALID_RESPONSE}: the data could not be decrypted.
+     * Rust: {@code client.encrypt_aes_gcm(key, data)}. From 2.0.0 on.
+     *
+     * @param key the identifier of the key, as the server gave it
+     * @param data the data
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default EncryptCall<CompletableFuture<EncryptedData>> encryptAesGcm(String key, byte[] data) {
+        return encryptAesGcm(Id.of(key), data);
+    }
+
+    /**
+     * {@link #encryptAesGcm(String, byte[])} with an {@link Id}. From 2.0.0 on.
+     *
+     * @param key the key, in any of the forms of an identifier
+     * @param data the data
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default EncryptCall<CompletableFuture<EncryptedData>> encryptAesGcm(Id key, byte[] data) {
+        return new EncryptCall<>(Daily.encrypt(Parameters.aesGcm(true), key, data),
+            Daily.readsLater(via(), Daily.encrypted(key, data)));
+    }
+
+    /**
+     * Decrypts what {@link #encryptAesGcm(String, byte[])} gave. If the key, the data, its
+     * nonce, its tag or the additional data ({@link DecryptCall#additionalData(byte[])}) are
+     * not the same, the server refuses, and nothing is given.
+     * Rust: {@code client.decrypt_aes_gcm(&encrypted)}. From 2.0.0 on.
+     *
+     * @param encrypted what was given
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if the nonce is not of 12 bytes
+     *     or the tag not of 16; nothing is sent
+     */
+    default DecryptCall<CompletableFuture<byte[]>> decryptAesGcm(EncryptedData encrypted) {
+        return new DecryptCall<>(Daily.decrypt(Parameters.aesGcm(false), encrypted),
+            Daily.readsLater(via(), Daily.decrypted(encrypted)));
+    }
+
+    /**
+     * {@link #encryptAesGcm(String, byte[])} with a ChaCha20-Poly1305 key (RFC 8439), for
+     * less than 2^32 messages too.
+     * Rust: {@code client.encrypt_chacha20_poly1305(key, data)}. From 2.0.0 on.
+     *
+     * @param key the identifier of the key, as the server gave it
+     * @param data the data
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default EncryptCall<CompletableFuture<EncryptedData>> encryptChaCha20Poly1305(String key, byte[] data) {
+        return encryptChaCha20Poly1305(Id.of(key), data);
+    }
+
+    /**
+     * {@link #encryptChaCha20Poly1305(String, byte[])} with an {@link Id}. From 2.0.0 on.
+     *
+     * @param key the key, in any of the forms of an identifier
+     * @param data the data
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default EncryptCall<CompletableFuture<EncryptedData>> encryptChaCha20Poly1305(Id key, byte[] data) {
+        return new EncryptCall<>(Daily.encrypt(Parameters.chacha20Poly1305(true), key, data),
+            Daily.readsLater(via(), Daily.encrypted(key, data)));
+    }
+
+    /**
+     * Decrypts what {@link #encryptChaCha20Poly1305(String, byte[])} gave, as
+     * {@link #decryptAesGcm(EncryptedData)} does.
+     * Rust: {@code client.decrypt_chacha20_poly1305(&encrypted)}. From 2.0.0 on.
+     *
+     * @param encrypted what was given
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if the nonce is not of 12 bytes
+     *     or the tag not of 16; nothing is sent
+     */
+    default DecryptCall<CompletableFuture<byte[]>> decryptChaCha20Poly1305(EncryptedData encrypted) {
+        return new DecryptCall<>(Daily.decrypt(Parameters.chacha20Poly1305(false), encrypted),
+            Daily.readsLater(via(), Daily.decrypted(encrypted)));
+    }
+
+    /**
+     * Finds the object with a name: none, one or several, told apart. It looks at every type
+     * of object, on-line and archived: a certificate or a key of a pair may have the same
+     * name as a key.
+     * Rust: {@code client.find_by_name(name)}. From 2.0.0 on.
+     *
+     * @param name the name
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default LocateCall<CompletableFuture<Found>> findByName(String name) {
+        return new LocateCall<>(Daily.byName(name), Daily.readsLater(via(), Daily::found));
+    }
+
+    /**
+     * Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server
+     * gives the key in clear, or wrapped with another, it is an error of the kind
+     * {@link ErrorKind#INVALID_RESPONSE}, and the key is not given.
+     *
+     * <p>It is wrapped with padding, {@link WrapMode#PADDED}, which is what a key made with
+     * {@code createAesKeyFor(256, KeyPurpose.WRAP)} has; {@link #getWrappedKey(Id, Id, WrapMode)}
+     * asks for another way.
+     * Rust: {@code client.get_wrapped_key(key, wrapping_key)}. From 2.0.0 on.
+     *
+     * @param key the identifier of the key, as the server gave it
+     * @param wrappingKey the identifier of the key that wraps it
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default GetCall<CompletableFuture<byte[]>> getWrappedKey(String key, String wrappingKey) {
+        return getWrappedKey(Id.of(key), Id.of(wrappingKey), WrapMode.PADDED);
+    }
+
+    /**
+     * {@link #getWrappedKey(String, String)} with an {@link Id}, and how it is wrapped. A server
+     * refuses a way that the wrapping key does not say in its <em>Cryptographic Parameters</em>;
+     * and if it says that it wrapped the key another way, the key is not given. From 2.0.0 on.
+     *
+     * @param key the key
+     * @param wrappingKey the key that wraps it
+     * @param how the way
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default GetCall<CompletableFuture<byte[]>> getWrappedKey(Id key, Id wrappingKey, WrapMode how) {
+        return new GetCall<>(Daily.wrapped(key, wrappingKey, how),
+            Daily.readsLater(via(), Daily.wrappedKey(wrappingKey, how)));
+    }
+
+    /**
+     * An AES key derived with HKDF (RFC 5869) from another key or secret of the server, which
+     * has to be for <em>Derive Key</em>, with SHA-256. Each use needs an {@code info} of its own:
+     * {@code purpose} is not part of what is derived.
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
+     * Rust: {@code client.derive_aes_key_hkdf(key, length, purpose, salt, info, None)}. From 2.0.0 on.
+     *
+     * @param key the identifier of what it is derived from
+     * @param length the length in bits: 128, 192 or 256
+     * @param purpose what it is for: to encrypt or to wrap
+     * @param salt the salt, or null
+     * @param info what this key is for, so that another gives another key; or null
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default DeriveKeyCall<CompletableFuture<DeriveKeyResponse>> deriveAesKeyHkdf(String key, int length, KeyPurpose purpose, byte[] salt, byte[] info) {
+        return deriveAesKeyHkdf(Id.of(key), length, purpose, salt, info, 0);
+    }
+
+    /**
+     * {@link #deriveAesKeyHkdf(String, int, KeyPurpose, byte[], byte[])} with an {@link Id} and
+     * with another hash. From 2.0.0 on.
+     *
+     * @param key the identifier of what it is derived from
+     * @param length the length in bits: 128, 192 or 256
+     * @param purpose what it is for: to encrypt or to wrap
+     * @param salt the salt, or null
+     * @param info what this key is for, so that another gives another key; or null
+     * @param hash a value of {@link io.github.kmipkit.spec.HashingAlgorithm}, or 0 for SHA-256
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default DeriveKeyCall<CompletableFuture<DeriveKeyResponse>> deriveAesKeyHkdf(
+            Id key, int length, KeyPurpose purpose, byte[] salt, byte[] info, int hash) {
+        return new DeriveKeyCall<>(Daily.hkdf(key, length, purpose, salt, info, hash), via());
+    }
+
+    /**
+     * An AES key derived with PBKDF2 (RFC 8018) from a password that the server has as a
+     * <em>Secret Data</em> for <em>Derive Key</em>: KMIP takes an object, and not the text.
+     * It is of 600,000 iterations, with SHA-256.
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
+     * Rust: {@code client.derive_aes_key_pbkdf2(password, length, purpose, salt, None, None)}. From 2.0.0 on.
+     *
+     * @param password the identifier of the password
+     * @param length the length in bits: 128, 192 or 256
+     * @param purpose what it is for: to encrypt or to wrap
+     * @param salt the salt, of 16 bytes or more at random, which is kept to derive the same key again
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default DeriveKeyCall<CompletableFuture<DeriveKeyResponse>> deriveAesKeyPbkdf2(String password, int length, KeyPurpose purpose, byte[] salt) {
+        return deriveAesKeyPbkdf2(Id.of(password), length, purpose, salt);
+    }
+
+    /**
+     * {@link #deriveAesKeyPbkdf2(String, int, KeyPurpose, byte[])} with an {@link Id}. From 2.0.0 on.
+     *
+     * @param password the password, as the server has it
+     * @param length 128, 192 or 256 bits
+     * @param purpose what the key is for
+     * @param salt the salt
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default DeriveKeyCall<CompletableFuture<DeriveKeyResponse>> deriveAesKeyPbkdf2(Id password, int length, KeyPurpose purpose, byte[] salt) {
+        return new DeriveKeyCall<>(Daily.pbkdf2(password, length, purpose, salt, 0, 0), via());
+    }
+
+    /**
+     * {@link #deriveAesKeyPbkdf2(String, int, KeyPurpose, byte[])} with an {@link Id}, and with
+     * other iterations and another hash.
+     *
+     * <p><strong>Warning</strong>: with fewer iterations than 600,000 a password is guessed
+     * sooner. Say another number only for a key that was derived with it. Less than 1,000 are
+     * refused. From 2.0.0 on.
+     *
+     * @param password the identifier of the password
+     * @param length the length in bits: 128, 192 or 256
+     * @param purpose what it is for: to encrypt or to wrap
+     * @param salt the salt, of 16 bytes or more at random, which is kept to derive the same key again
+     * @param iterations the iterations
+     * @param hash a value of {@link io.github.kmipkit.spec.HashingAlgorithm}, or 0 for SHA-256
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default DeriveKeyCall<CompletableFuture<DeriveKeyResponse>> deriveAesKeyPbkdf2(
+            Id password, int length, KeyPurpose purpose, byte[] salt, int iterations, int hash) {
+        return new DeriveKeyCall<>(
+            Daily.pbkdf2(password, length, purpose, salt, iterations == 0 ? -1 : iterations, hash), via());
+    }
+
+    /**
+     * <em>Register</em> of a symmetric key that came wrapped, alone, with another of the
+     * server: what {@link #getWrappedKey(String, String)} gives, or another program. The server
+     * is told that it was wrapped with padding ({@link WrapMode#PADDED}).
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
+     * Rust: {@code client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)}.
+     * From 2.0.0 on.
+     *
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param length the length of the key in bits
+     * @param wrapped the wrapped bytes
+     * @param wrappingKey the key of the server that it is wrapped with
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if the bytes are not longer than
+     *     the key, which may be in clear, or the algorithm has no such key; nothing is sent
+     */
+    default RegisterCall<CompletableFuture<RegisterResponse>> registerWrappedKey(
+            int algorithm, int length, byte[] wrapped, String wrappingKey, int usage) {
+        return registerWrappedKey(algorithm, length, wrapped, Id.of(wrappingKey), usage, WrapMode.PADDED);
+    }
+
+    /**
+     * {@link #registerWrappedKey(int, int, byte[], String, int)} with an {@link Id}, and
+     * how it was wrapped. From 2.0.0 on.
+     *
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param length the length of the key in bits
+     * @param wrapped the wrapped bytes
+     * @param wrappingKey the key of the server that it is wrapped with
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @param how how it was wrapped
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if the bytes are not longer than
+     *     the key, which may be in clear, or the algorithm has no such key; nothing is sent
+     */
+    default RegisterCall<CompletableFuture<RegisterResponse>> registerWrappedKey(
+            int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage, WrapMode how) {
+        return new RegisterCall<>(Daily.registerWrapped(algorithm, length, wrapped, wrappingKey, usage, how), via());
+    }
+
+    /**
+     * <em>Import</em> of the key of {@link #registerWrappedKey(int, int, byte[], String, int)},
+     * with the identifier that it has to have. The server unwraps it before it stores it.
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
+     * Rust: {@code client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)}.
+     * From 2.0.0 on.
+     *
+     * @param id the identifier that it has to have
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param length the length of the key in bits
+     * @param wrapped the wrapped bytes
+     * @param wrappingKey the key of the server that it is wrapped with
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if the bytes are not longer than
+     *     the key, which may be in clear, or the algorithm has no such key; nothing is sent
+     */
+    default ImportCall<CompletableFuture<ImportResponse>> importWrappedKey(
+            String id, int algorithm, int length, byte[] wrapped, String wrappingKey, int usage) {
+        return importWrappedKey(
+            Id.of(id), algorithm, length, wrapped, Id.of(wrappingKey), usage, WrapMode.PADDED);
+    }
+
+    /**
+     * {@link #importWrappedKey(String, int, int, byte[], String, int)} with an {@link Id}. From 2.0.0 on.
+     *
+     * @param id the identifier that it has to have
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param length the length of the key in bits
+     * @param wrapped the wrapped bytes
+     * @param wrappingKey the key of the server that it is wrapped with
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @param how how it was wrapped
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if the bytes are not longer than
+     *     the key, which may be in clear, or the algorithm has no such key; nothing is sent
+     */
+    default ImportCall<CompletableFuture<ImportResponse>> importWrappedKey(
+            Id id, int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage, WrapMode how) {
+        return new ImportCall<>(
+            Daily.importWrapped(id, algorithm, length, wrapped, wrappingKey, usage, how), via());
+    }
+
+    /**
+     * <em>Certify</em> of a certificate request (CSR) that a file has in PEM or DER. The answer
+     * has the identifier of the certificate, which {@code get} gives and {@link Item#toPem()}
+     * writes.
+     * Rust: {@code client.certify_csr(csr)}. From 2.0.0 on.
+     *
+     * @param csr the bytes of the file
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if they are not one; nothing is
+     *     sent
+     */
+    default CertifyCall<CompletableFuture<CertifyResponse>> certifyCsr(byte[] csr) {
+        return new CertifyCall<>(Daily.csr(csr), via());
     }
 
     /** What the shortcuts of this pool are sent, checked and previewed with. */

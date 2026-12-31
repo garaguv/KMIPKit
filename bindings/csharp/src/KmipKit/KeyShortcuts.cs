@@ -32,6 +32,25 @@ public enum KeyPurpose : uint
     KeyAgreement = Abi.KeyPurposeKeyAgreement,
 }
 
+/// <summary>How a key is wrapped with an AES one (<see cref="Client.GetWrappedKey"/>). From 2.0.0 on.</summary>
+public enum WrapMode : uint
+{
+    /// <summary>
+    /// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what <c>CreateAesKeyFor</c> gives a key to
+    /// wrap.
+    /// </summary>
+    Padded = Abi.WrapModePadded,
+
+    /// <summary>AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.</summary>
+    Unpadded = Abi.WrapModeUnpadded,
+
+    /// <summary>
+    /// It is not said, and the server takes what the wrapping key says: for a key that is not of AES, or a server that refuses
+    /// the other two.
+    /// </summary>
+    OfTheKey = Abi.WrapModeOfTheKey,
+}
+
 // The shortcuts that make a key, or a pair, of one kind, with the least it needs to be used for what it is for. What is
 // refused is a KmipException of the kind InvalidRequest, and nothing is sent:
 // client.CreateAesKeyFor(256, KeyPurpose.Encrypt).WithName("payments").WithActive().Send();
@@ -40,6 +59,9 @@ public sealed partial class Client
     /// <summary>
     /// An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to encrypt and decrypt, or to
     /// wrap and unwrap other keys. Another purpose or length is refused. Rust: <c>client.create_aes_key_for</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateCall<CreateResponse> CreateAesKeyFor(int length, KeyPurpose purpose) =>
         new(KeyStarts.CreateAesKeyFor(length, purpose), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
@@ -47,6 +69,9 @@ public sealed partial class Client
     /// <summary>
     /// A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a hash. Another length, or a
     /// hash that KMIP has no HMAC for, is refused. Rust: <c>client.create_hmac_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateCall<CreateResponse> CreateHmacKey(uint hashingAlgorithm, int length) =>
         new(KeyStarts.CreateHmacKey(hashingAlgorithm, length), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
@@ -55,6 +80,9 @@ public sealed partial class Client
     /// An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do its part of the purpose:
     /// to sign, to encrypt or to wrap. Another purpose or length is refused. Rust:
     /// <c>client.create_rsa_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateKeyPairCall<CreateKeyPairResponse> CreateRsaKeyPair(int length, KeyPurpose purpose) =>
         new(KeyStarts.CreateRsaKeyPair(length, purpose), SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
@@ -64,6 +92,9 @@ public sealed partial class Client
     /// purpose, or a curve whose name does not say its length, is refused.
     /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with the curve. Rust:
     /// <c>client.create_ec_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateKeyPairCall<CreateKeyPairResponse> CreateEcKeyPair(uint curve, KeyPurpose purpose) =>
         new(KeyStarts.CreateEcKeyPair(curve, purpose), SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
@@ -72,6 +103,9 @@ public sealed partial class Client
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to
     /// agree on a secret; ML-KEM and its hybrids, to encapsulate one. Any other is refused. Rust:
     /// <c>client.create_key_pair_of</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateKeyPairCall<CreateKeyPairResponse> CreateKeyPairOf(uint algorithm) =>
         new(KeyStarts.CreateKeyPairOf(algorithm), SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
@@ -82,6 +116,9 @@ public partial class AsyncPool
     /// <summary>
     /// An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to encrypt and decrypt, or to
     /// wrap and unwrap other keys. Another purpose or length is refused. Rust: <c>client.create_aes_key_for</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateCall<Task<CreateResponse>> CreateAesKeyFor(int length, KeyPurpose purpose) =>
         new(KeyStarts.CreateAesKeyFor(length, purpose), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
@@ -89,6 +126,9 @@ public partial class AsyncPool
     /// <summary>
     /// A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a hash. Another length, or a
     /// hash that KMIP has no HMAC for, is refused. Rust: <c>client.create_hmac_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateCall<Task<CreateResponse>> CreateHmacKey(uint hashingAlgorithm, int length) =>
         new(KeyStarts.CreateHmacKey(hashingAlgorithm, length), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
@@ -97,6 +137,9 @@ public partial class AsyncPool
     /// An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do its part of the purpose:
     /// to sign, to encrypt or to wrap. Another purpose or length is refused. Rust:
     /// <c>client.create_rsa_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateRsaKeyPair(int length, KeyPurpose purpose) =>
         new(KeyStarts.CreateRsaKeyPair(length, purpose), AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());
@@ -106,6 +149,9 @@ public partial class AsyncPool
     /// purpose, or a curve whose name does not say its length, is refused.
     /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with the curve. Rust:
     /// <c>client.create_ec_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateEcKeyPair(uint curve, KeyPurpose purpose) =>
         new(KeyStarts.CreateEcKeyPair(curve, purpose), AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());
@@ -114,6 +160,9 @@ public partial class AsyncPool
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to
     /// agree on a secret; ML-KEM and its hybrids, to encapsulate one. Any other is refused. Rust:
     /// <c>client.create_key_pair_of</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateKeyPairOf(uint algorithm) =>
         new(KeyStarts.CreateKeyPairOf(algorithm), AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());
