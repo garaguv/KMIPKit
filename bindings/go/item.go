@@ -39,6 +39,8 @@ import (
 // The functions named after the types (Integer, Structure, Text, Bytes...)
 // build items with the right fields.
 type Item struct {
+	_ struct{}
+
 	Tag    Tag
 	Type   ItemType
 	Number int64
@@ -639,6 +641,8 @@ func (e Encoding) String() string {
 // Naming says how names are written and read in JSON and XML, besides the
 // names of the specification.
 type Naming struct {
+	_ struct{}
+
 	// Vendors are the products (VendorProduct) whose names are understood
 	// when reading.
 	Vendors []string
@@ -769,6 +773,8 @@ func DecodeWith(encoding Encoding, data []byte, naming *Naming, maxMessageSize, 
 // DecodeLimits is what DecodeWithin reads: 0 is the default of each, and a
 // negative one is refused. From 1.6.0 on.
 type DecodeLimits struct {
+	_ struct{}
+
 	// MaxMessageSize is the most bytes read, in the three encodings. 0: 16 MiB.
 	MaxMessageSize int
 	// MaxDepth is the deepest nesting. 0: 64 levels. At most 128: more is

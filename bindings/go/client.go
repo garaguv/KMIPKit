@@ -42,6 +42,8 @@ type Response interface {
 
 // CallOptions is what a request is sent with besides its own fields.
 type CallOptions struct {
+	_ struct{}
+
 	// Asynchronous says whether the server may perform the request
 	// asynchronously: Optional lets it, Mandatory requires it, Prohibited
 	// forbids it. 0: nothing is said, which a server takes as Prohibited.
@@ -533,6 +535,8 @@ func (c *Client) Version() Version { return c.version }
 // with it that a server accepted what was asked of it, such as a
 // post-quantum group (Options.Groups).
 type TLSDetails struct {
+	_ struct{}
+
 	// Version is the version, as OpenSSL names it: "TLSv1.3", "TLSv1.2".
 	Version string
 	// CipherSuite is the cipher suite, by its OpenSSL name
@@ -1253,6 +1257,8 @@ func VendorProducts() []string {
 // VendorEntry is one tag, or one enumeration value, that a vendor's product
 // adds to KMIP (VendorTags, VendorValues).
 type VendorEntry struct {
+	_ struct{}
+
 	// Value is the number of the tag, or of the value.
 	Value uint32
 	// Name is a name for people: "Certificate Attributes".

@@ -17,6 +17,8 @@ import (
 
 // PurgeLink is what an object is linked to (PurgePlan.Links). From 2.0.0 on.
 type PurgeLink struct {
+	_ struct{}
+
 	// LinkType is how.
 	LinkType LinkType
 	// Object is to which object.
@@ -28,6 +30,8 @@ type PurgeLink struct {
 // String is for a person to read before saying yes. To change a field changes
 // nothing of what Purge does. From 2.0.0 on.
 type PurgePlan struct {
+	_ struct{}
+
 	// KMIPVersion is the version of KMIP of the connection, as "3.0".
 	KMIPVersion string
 	// VendorIdentification is who the server says it is, or empty. With the two after
@@ -74,6 +78,8 @@ func (p *PurgePlan) String() string {
 
 // Purged is what Purge did. From 2.0.0 on.
 type Purged struct {
+	_ struct{}
+
 	// UniqueIdentifier is the object that was.
 	UniqueIdentifier ID
 	// Done is what was done to it, in order.

@@ -1078,7 +1078,10 @@ fn go_structure(
     let c_type = format!("C.kmip_{}_{kind}", operation.snake);
     out.push('\n');
     comment(out, "", &first_doc(name, &payload.docs));
-    let _ = writeln!(out, "type {name} struct {{");
+    let _ = writeln!(out, "type {name} struct {{\n\t_ struct{{}}");
+    if response || !fields.is_empty() {
+        out.push('\n');
+    }
     structure_fields(out, fields);
     if response {
         if !fields.is_empty() {

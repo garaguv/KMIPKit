@@ -45,6 +45,8 @@ func (c *Capability) UnmarshalText(text []byte) error {
 
 // RecipeCheck is what a check found of the recipe Recipe, and why.
 type RecipeCheck struct {
+	_ struct{}
+
 	Recipe string     `json:"recipe"`
 	Can    Capability `json:"can"`
 	Why    string     `json:"why"`
@@ -53,12 +55,16 @@ type RecipeCheck struct {
 // MeasuredOn is the version of a product whose verification a report
 // compares with: the server's own may be another.
 type MeasuredOn struct {
+	_ struct{}
+
 	Product string `json:"product"`
 	Version string `json:"version"`
 }
 
 // KMSReport is what a KMS can do of what a policy asks.
 type KMSReport struct {
+	_ struct{}
+
 	// VendorIdentification, ServerName, ProductName and ServerVersion are
 	// what the server says it is; "" for what it does not say.
 	VendorIdentification string `json:"vendor"`
@@ -99,6 +105,8 @@ func (r *KMSReport) UnmarshalJSON(data []byte) error {
 // KMSCheck is one connection registered with Store.CheckWith, checked: its
 // Report or, if it is nil, the Failure: why the KMS could not be asked.
 type KMSCheck struct {
+	_ struct{}
+
 	Name    string
 	Report  *KMSReport
 	Failure string
@@ -177,6 +185,8 @@ func (s *CheckState) UnmarshalText(text []byte) error {
 // answer: with CheckDone its Connections, each apart; with CheckInvalid and
 // CheckFailed, Why.
 type CheckOutcome struct {
+	_ struct{}
+
 	State       CheckState `json:"state"`
 	Connections []KMSCheck `json:"connections"`
 	Why         string     `json:"why"`
@@ -184,6 +194,8 @@ type CheckOutcome struct {
 
 // CheckAnswer is what one program answered to CentralServer.Check.
 type CheckAnswer struct {
+	_ struct{}
+
 	// CN is the Common Name of the program's certificate.
 	CN string `json:"cn"`
 	// Connection is the number of its connection, from 1, as in the

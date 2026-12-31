@@ -178,7 +178,7 @@ func TestAConnectionPrintsNoSecret(t *testing.T) {
 	if shown := fmt.Sprintf("%+v", connection); !strings.Contains(shown, "Host:kms.example.com") || !strings.Contains(shown, "<redacted>") {
 		t.Error(shown)
 	}
-	if shown := fmt.Sprintf("%+v", agility.Connection{Host: "kms.example.com", Port: 5696}); !strings.HasPrefix(shown, "{Host:kms.example.com Port:5696 ") {
+	if shown := fmt.Sprintf("%+v", agility.Connection{Host: "kms.example.com", Port: 5696}); !strings.Contains(shown, "Host:kms.example.com Port:5696 ") {
 		t.Error(shown)
 	}
 }

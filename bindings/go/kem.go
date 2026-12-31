@@ -17,6 +17,8 @@ import (
 //
 // Rust: `kmipkit::client::SharedKey`.
 type SharedKey struct {
+	_ struct{}
+
 	// Key is the AES key, Active and in the server. It is not Extractable. Its name is
 	// random: give it another with ModifyAttribute.
 	Key ID
@@ -32,6 +34,8 @@ type SharedKey struct {
 
 // SharedKeyOptions is what a shared key is asked with; nil is the zero one.
 type SharedKeyOptions struct {
+	_ struct{}
+
 	// Usage is what the key may be used for; 0: Encrypt and Decrypt.
 	Usage CryptographicUsageMask
 	// Call says what each request is sent with. What is of one request alone is refused.

@@ -33,6 +33,8 @@ import (
 // defines one attribute per field (Certificate Subject CN...), which is
 // what the library sends unless this is given.
 type CertificateAttributes struct {
+	_ struct{}
+
 	// SubjectCN is Certificate Subject CN: the common name.
 	SubjectCN string
 	// SubjectO is Certificate Subject O: the organization.

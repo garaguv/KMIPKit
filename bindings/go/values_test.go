@@ -251,6 +251,9 @@ func TestTheMethodsOfAStructureGiveItsFields(t *testing.T) {
 	for name, of := range withMethods(t) {
 		for i := range of.NumField() {
 			field := of.Field(i)
+			if !field.IsExported() {
+				continue
+			}
 			method, there := reflect.PointerTo(of).MethodByName("With" + field.Name)
 			expect(t, there, name+" has no method for "+field.Name)
 			made, expected := reflect.New(of), reflect.New(of)
@@ -291,7 +294,12 @@ func someValue(of reflect.Type) reflect.Value {
 	case reflect.Bool:
 		value.SetBool(true)
 	case reflect.Struct:
-		value.Field(0).Set(someValue(of.Field(0).Type))
+		// The first has no name: it is what asks for those of the others.
+		first := 0
+		for first < of.NumField()-1 && !of.Field(first).IsExported() {
+			first++
+		}
+		value.Field(first).Set(someValue(of.Field(first).Type))
 	case reflect.Int32, reflect.Int64:
 		value.SetInt(3)
 	default:

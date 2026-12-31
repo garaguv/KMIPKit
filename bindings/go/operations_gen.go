@@ -19,6 +19,8 @@ import (
 
 // ActivateRequest is the request payload of *Activate*.
 type ActivateRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to activate. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -73,6 +75,8 @@ func (r *ActivateRequest) Wipe() {
 
 // ActivateResponse is the response payload of *Activate*.
 type ActivateResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -144,6 +148,8 @@ func (o operations) Activate(ctx context.Context, request *ActivateRequest) (*Ac
 
 // AddAttributeRequest is the request payload of *Add Attribute*.
 type AddAttributeRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to add the attribute to. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -210,6 +216,8 @@ func (r *AddAttributeRequest) Wipe() {
 
 // AddAttributeResponse is the response payload of *Add Attribute*.
 type AddAttributeResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -281,6 +289,8 @@ func (o operations) AddAttribute(ctx context.Context, request *AddAttributeReque
 
 // AdjustAttributeRequest is the request payload of *Adjust Attribute*.
 type AdjustAttributeRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to adjust. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -371,6 +381,8 @@ func (r *AdjustAttributeRequest) Wipe() {
 
 // AdjustAttributeResponse is the response payload of *Adjust Attribute*.
 type AdjustAttributeResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -450,6 +462,8 @@ func NewAdjustAttributeRequest(id ID, attributeReference AttributeReference, adj
 
 // ArchiveRequest is the request payload of *Archive*.
 type ArchiveRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to archive. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -504,6 +518,8 @@ func (r *ArchiveRequest) Wipe() {
 
 // ArchiveResponse is the response payload of *Archive*.
 type ArchiveResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -583,6 +599,8 @@ func NewArchiveRequest(id ID) *ArchiveRequest {
 
 // CancelRequest is the request payload of *Cancel*.
 type CancelRequest struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Value* of the request to cancel.
 	AsynchronousCorrelationValue []byte
 }
@@ -635,6 +653,8 @@ func (r *CancelRequest) Wipe() {
 
 // CancelResponse is the response payload of *Cancel*.
 type CancelResponse struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Value* of the request.
 	AsynchronousCorrelationValue []byte
 
@@ -719,6 +739,8 @@ func NewCancelRequest(correlationValue []byte) *CancelRequest {
 
 // CertifyRequest is the request payload of *Certify*.
 type CertifyRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the public key or of the certificate request
 	// object to certify. If absent, the ID Placeholder is used.
 	// The zero ID if absent.
@@ -823,6 +845,8 @@ func (r *CertifyRequest) Wipe() {
 
 // CertifyResponse is the response payload of *Certify*.
 type CertifyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new certificate.
 	UniqueIdentifier ID
 
@@ -894,6 +918,8 @@ func (o operations) Certify(ctx context.Context, request *CertifyRequest) (*Cert
 
 // CheckRequest is the request payload of *Check*.
 type CheckRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to check. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -1011,6 +1037,8 @@ func (r *CheckRequest) Wipe() {
 
 // CheckResponse is the response payload of *Check*.
 type CheckResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object, if the use is allowed. Absent
 	// if it is not: the other fields then say what was denied.
 	// The zero ID if absent.
@@ -1139,6 +1167,8 @@ func NewCheckRequest(id ID) *CheckRequest {
 
 // CreateRequest is the request payload of *Create*.
 type CreateRequest struct {
+	_ struct{}
+
 	// *Object Type*: what to create.
 	ObjectType ObjectType
 
@@ -1215,6 +1245,8 @@ func (r *CreateRequest) Wipe() {
 
 // CreateResponse is the response payload of *Create*.
 type CreateResponse struct {
+	_ struct{}
+
 	// *Object Type* of the object created.
 	ObjectType ObjectType
 
@@ -1291,6 +1323,8 @@ func (o operations) Create(ctx context.Context, request *CreateRequest) (*Create
 
 // CreateCredentialRequest is the request payload of *Create Credential*.
 type CreateCredentialRequest struct {
+	_ struct{}
+
 	// *Credential Type* of the credential.
 	CredentialType CredentialType
 
@@ -1368,6 +1402,8 @@ func (r *CreateCredentialRequest) Wipe() {
 
 // CreateCredentialResponse is the response payload of *Create Credential*.
 type CreateCredentialResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new object.
 	UniqueIdentifier ID
 
@@ -1448,6 +1484,8 @@ func NewCreateCredentialRequest(credentialType CredentialType, credential ItemSo
 
 // CreateGroupRequest is the request payload of *Create Group*.
 type CreateGroupRequest struct {
+	_ struct{}
+
 	// *Attributes* of the new object.
 	Attributes *Attributes
 }
@@ -1500,6 +1538,8 @@ func (r *CreateGroupRequest) Wipe() {
 
 // CreateGroupResponse is the response payload of *Create Group*.
 type CreateGroupResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new object.
 	UniqueIdentifier ID
 
@@ -1579,6 +1619,8 @@ func NewCreateGroupRequest() *CreateGroupRequest {
 
 // CreateKeyPairRequest is the request payload of *Create Key Pair*.
 type CreateKeyPairRequest struct {
+	_ struct{}
+
 	// *Common Attributes*: for both keys.
 	// Nil if absent.
 	CommonAttributes *Attributes
@@ -1709,6 +1751,8 @@ func (r *CreateKeyPairRequest) Wipe() {
 
 // CreateKeyPairResponse is the response payload of *Create Key Pair*.
 type CreateKeyPairResponse struct {
+	_ struct{}
+
 	// *Private Key Unique Identifier* of the new private key.
 	PrivateKeyUniqueIdentifier ID
 
@@ -1785,6 +1829,8 @@ func (o operations) CreateKeyPair(ctx context.Context, request *CreateKeyPairReq
 
 // CreateSplitKeyRequest is the request payload of *Create Split Key*.
 type CreateSplitKeyRequest struct {
+	_ struct{}
+
 	// *Object Type* to create: a split key.
 	ObjectType ObjectType
 
@@ -1919,6 +1965,8 @@ func (r *CreateSplitKeyRequest) Wipe() {
 
 // CreateSplitKeyResponse is the response payload of *Create Split Key*.
 type CreateSplitKeyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of each part created.
 	UniqueIdentifiers []ID
 
@@ -1998,6 +2046,8 @@ func NewCreateSplitKeyRequest(splitKeyParts int32, splitKeyThreshold int32, spli
 
 // CreateUserRequest is the request payload of *Create User*.
 type CreateUserRequest struct {
+	_ struct{}
+
 	// *Attributes* of the new object.
 	Attributes *Attributes
 }
@@ -2050,6 +2100,8 @@ func (r *CreateUserRequest) Wipe() {
 
 // CreateUserResponse is the response payload of *Create User*.
 type CreateUserResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new object.
 	UniqueIdentifier ID
 
@@ -2129,6 +2181,8 @@ func NewCreateUserRequest() *CreateUserRequest {
 
 // DeactivateRequest is the request payload of *Deactivate*.
 type DeactivateRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to deactivate.
 	UniqueIdentifier ID
 
@@ -2215,6 +2269,8 @@ func (r *DeactivateRequest) Wipe() {
 
 // DeactivateResponse is the response payload of *Deactivate*.
 type DeactivateResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -2294,6 +2350,8 @@ func NewDeactivateRequest(id ID) *DeactivateRequest {
 
 // DecapsulateRequest is the request payload of *Decapsulate*.
 type DecapsulateRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the private key.
 	UniqueIdentifier ID
 
@@ -2384,6 +2442,8 @@ func (r *DecapsulateRequest) Wipe() {
 
 // DecapsulateResponse is the response payload of *Decapsulate*.
 type DecapsulateResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new secret data.
 	UniqueIdentifier ID
 
@@ -2463,6 +2523,8 @@ func NewDecapsulateRequest(id ID, data Secret) *DecapsulateRequest {
 
 // DecryptRequest is the request payload of *Decrypt*.
 type DecryptRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the
 	// ID Placeholder.
 	// The zero ID if absent.
@@ -2638,6 +2700,8 @@ func (r *DecryptRequest) Wipe() {
 
 // DecryptResponse is the response payload of *Decrypt*.
 type DecryptResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key used. Absent if the request asked
 	// for an ephemeral result.
 	// The zero ID if absent.
@@ -2725,6 +2789,8 @@ func (o operations) Decrypt(ctx context.Context, request *DecryptRequest) (*Decr
 
 // DelegatedLoginRequest is the request payload of *Delegated Login*.
 type DelegatedLoginRequest struct {
+	_ struct{}
+
 	// *Lease Time*: how long the ticket should last.
 	// An item with tag TagLeaseTime; nil if absent.
 	LeaseTime *Item
@@ -2825,6 +2891,8 @@ func (r *DelegatedLoginRequest) Wipe() {
 
 // DelegatedLoginResponse is the response payload of *Delegated Login*.
 type DelegatedLoginResponse struct {
+	_ struct{}
+
 	// *Ticket*: the ticket.
 	// An item with tag TagTicket.
 	Ticket *Item
@@ -2907,6 +2975,8 @@ func NewDelegatedLoginRequest(rights ItemSource) *DelegatedLoginRequest {
 
 // DeleteAttributeRequest is the request payload of *Delete Attribute*.
 type DeleteAttributeRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -2987,6 +3057,8 @@ func (r *DeleteAttributeRequest) Wipe() {
 
 // DeleteAttributeResponse is the response payload of *Delete Attribute*.
 type DeleteAttributeResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -3058,6 +3130,8 @@ func (o operations) DeleteAttribute(ctx context.Context, request *DeleteAttribut
 
 // DeriveKeyRequest is the request payload of *Derive Key*.
 type DeriveKeyRequest struct {
+	_ struct{}
+
 	// *Object Type* to create: a symmetric key or secret data.
 	ObjectType ObjectType
 
@@ -3156,6 +3230,8 @@ func (r *DeriveKeyRequest) Wipe() {
 
 // DeriveKeyResponse is the response payload of *Derive Key*.
 type DeriveKeyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new object.
 	UniqueIdentifier ID
 
@@ -3236,6 +3312,8 @@ func NewDeriveKeyRequest(objectType ObjectType, id ID, derivationMethod Derivati
 
 // DestroyRequest is the request payload of *Destroy*.
 type DestroyRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to destroy. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -3290,6 +3368,8 @@ func (r *DestroyRequest) Wipe() {
 
 // DestroyResponse is the response payload of *Destroy*.
 type DestroyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -3361,6 +3441,8 @@ func (o operations) Destroy(ctx context.Context, request *DestroyRequest) (*Dest
 
 // DiscoverVersionsRequest is the request payload of *Discover Versions*.
 type DiscoverVersionsRequest struct {
+	_ struct{}
+
 	// *Protocol Version*: the versions the sender supports, the
 	// preferred one first. If empty, the receiver answers with all of
 	// its own.
@@ -3416,6 +3498,8 @@ func (r *DiscoverVersionsRequest) Wipe() {
 
 // DiscoverVersionsResponse is the response payload of *Discover Versions*.
 type DiscoverVersionsResponse struct {
+	_ struct{}
+
 	// *Protocol Version*: the versions the receiver supports among
 	// those asked for, its preferred one first.
 	// Items with tag TagProtocolVersion.
@@ -3498,6 +3582,8 @@ func NewDiscoverVersionsRequest() *DiscoverVersionsRequest {
 
 // EncapsulateRequest is the request payload of *Encapsulate*.
 type EncapsulateRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the public key to encapsulate for.
 	UniqueIdentifier ID
 
@@ -3576,6 +3662,8 @@ func (r *EncapsulateRequest) Wipe() {
 
 // EncapsulateResponse is the response payload of *Encapsulate*.
 type EncapsulateResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new secret data.
 	UniqueIdentifier ID
 
@@ -3661,6 +3749,8 @@ func NewEncapsulateRequest(id ID) *EncapsulateRequest {
 
 // EncryptRequest is the request payload of *Encrypt*.
 type EncryptRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the
 	// ID Placeholder.
 	// The zero ID if absent.
@@ -3824,6 +3914,8 @@ func (r *EncryptRequest) Wipe() {
 
 // EncryptResponse is the response payload of *Encrypt*.
 type EncryptResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key used. Absent if the request asked
 	// for an ephemeral result.
 	// The zero ID if absent.
@@ -3923,6 +4015,8 @@ func (o operations) Encrypt(ctx context.Context, request *EncryptRequest) (*Encr
 
 // ExportRequest is the request payload of *Export*.
 type ExportRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to export. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -4026,6 +4120,8 @@ func (r *ExportRequest) Wipe() {
 
 // ExportResponse is the response payload of *Export*.
 type ExportResponse struct {
+	_ struct{}
+
 	// *Object Type* of the object.
 	ObjectType ObjectType
 
@@ -4123,6 +4219,8 @@ func NewExportRequest(id ID) *ExportRequest {
 
 // GetRequest is the request payload of *Get*.
 type GetRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to return. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -4226,6 +4324,8 @@ func (r *GetRequest) Wipe() {
 
 // GetResponse is the response payload of *Get*.
 type GetResponse struct {
+	_ struct{}
+
 	// *Object Type* of the object.
 	ObjectType ObjectType
 
@@ -4309,6 +4409,8 @@ func (o operations) Get(ctx context.Context, request *GetRequest) (*GetResponse,
 
 // GetAttributeListRequest is the request payload of *Get Attribute List*.
 type GetAttributeListRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object whose attributes are listed. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -4363,6 +4465,8 @@ func (r *GetAttributeListRequest) Wipe() {
 
 // GetAttributeListResponse is the response payload of *Get Attribute List*.
 type GetAttributeListResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -4449,6 +4553,8 @@ func NewGetAttributeListRequest(id ID) *GetAttributeListRequest {
 
 // GetAttributesRequest is the request payload of *Get Attributes*.
 type GetAttributesRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -4516,6 +4622,8 @@ func (r *GetAttributesRequest) Wipe() {
 
 // GetAttributesResponse is the response payload of *Get Attributes*.
 type GetAttributesResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -4594,6 +4702,7 @@ func (o operations) GetAttributes(ctx context.Context, request *GetAttributesReq
 
 // GetConstraintsRequest is the request payload of *Get Constraints*.
 type GetConstraintsRequest struct {
+	_ struct{}
 }
 
 // Op is the operation the request is of.
@@ -4637,6 +4746,8 @@ func (r *GetConstraintsRequest) Wipe() {
 
 // GetConstraintsResponse is the response payload of *Get Constraints*.
 type GetConstraintsResponse struct {
+	_ struct{}
+
 	// *Constraints* the server applies.
 	// An item with tag TagConstraints; nil if absent.
 	Constraints *Item
@@ -4718,6 +4829,8 @@ func NewGetConstraintsRequest() *GetConstraintsRequest {
 
 // GetUsageAllocationRequest is the request payload of *Get Usage Allocation*.
 type GetUsageAllocationRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object whose usage is reserved. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -4784,6 +4897,8 @@ func (r *GetUsageAllocationRequest) Wipe() {
 
 // GetUsageAllocationResponse is the response payload of *Get Usage Allocation*.
 type GetUsageAllocationResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -4863,6 +4978,8 @@ func NewGetUsageAllocationRequest(id ID, usageLimitsCount int64) *GetUsageAlloca
 
 // HashRequest is the request payload of *Hash*.
 type HashRequest struct {
+	_ struct{}
+
 	// *Cryptographic Parameters*: the hashing algorithm.
 	// An item with tag TagCryptographicParameters.
 	CryptographicParameters *Item
@@ -4986,6 +5103,8 @@ func (r *HashRequest) Wipe() {
 
 // HashResponse is the response payload of *Hash*.
 type HashResponse struct {
+	_ struct{}
+
 	// *Data*: the digest.
 	// Nil if absent.
 	Data Secret
@@ -5075,6 +5194,8 @@ func NewHashRequest(cryptographicParameters ItemSource, data []byte) *HashReques
 
 // ImportRequest is the request payload of *Import*.
 type ImportRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* the object must have.
 	UniqueIdentifier ID
 
@@ -5201,6 +5322,8 @@ func (r *ImportRequest) Wipe() {
 
 // ImportResponse is the response payload of *Import*.
 type ImportResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object imported.
 	UniqueIdentifier ID
 
@@ -5281,6 +5404,8 @@ func NewImportRequest(id ID, object ItemSource) *ImportRequest {
 
 // InteropRequest is the request payload of *Interop*.
 type InteropRequest struct {
+	_ struct{}
+
 	// *Interop Function*: begin, end or reset.
 	InteropFunction InteropFunction
 
@@ -5344,6 +5469,8 @@ func (r *InteropRequest) Wipe() {
 
 // InteropResponse is the response payload of *Interop*: empty.
 type InteropResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -5418,6 +5545,8 @@ func NewInteropRequest(interopFunction InteropFunction, interopIdentifier string
 
 // JoinSplitKeyRequest is the request payload of *Join Split Key*.
 type JoinSplitKeyRequest struct {
+	_ struct{}
+
 	// *Object Type* to create from the parts.
 	ObjectType ObjectType
 
@@ -5518,6 +5647,8 @@ func (r *JoinSplitKeyRequest) Wipe() {
 
 // JoinSplitKeyResponse is the response payload of *Join Split Key*.
 type JoinSplitKeyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new object.
 	UniqueIdentifier ID
 
@@ -5597,6 +5728,8 @@ func NewJoinSplitKeyRequest(objectType ObjectType, uniqueIdentifiers []ID) *Join
 
 // LocateRequest is the request payload of *Locate*.
 type LocateRequest struct {
+	_ struct{}
+
 	// *Maximum Items*: return at most this many identifiers.
 	// Nil if absent.
 	MaximumItems *int32
@@ -5749,6 +5882,8 @@ func (r *LocateRequest) Wipe() {
 
 // LocateResponse is the response payload of *Locate*.
 type LocateResponse struct {
+	_ struct{}
+
 	// *Located Items*: how many objects match in total, which may be more
 	// than those returned.
 	// Nil if absent.
@@ -5836,6 +5971,8 @@ func (o operations) Locate(ctx context.Context, request *LocateRequest) (*Locate
 
 // LogRequest is the request payload of *Log*.
 type LogRequest struct {
+	_ struct{}
+
 	// *Log Message*: the message.
 	LogMessage string
 }
@@ -5888,6 +6025,8 @@ func (r *LogRequest) Wipe() {
 
 // LogResponse is the response payload of *Log*: empty.
 type LogResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -5962,6 +6101,8 @@ func NewLogRequest(logMessage string) *LogRequest {
 
 // LoginRequest is the request payload of *Login*.
 type LoginRequest struct {
+	_ struct{}
+
 	// *Lease Time*: how long the ticket should last.
 	// An item with tag TagLeaseTime; nil if absent.
 	LeaseTime *Item
@@ -6049,6 +6190,8 @@ func (r *LoginRequest) Wipe() {
 
 // LoginResponse is the response payload of *Login*.
 type LoginResponse struct {
+	_ struct{}
+
 	// *Ticket*: the ticket.
 	// An item with tag TagTicket.
 	Ticket *Item
@@ -6130,6 +6273,8 @@ func NewLoginRequest() *LoginRequest {
 
 // LogoutRequest is the request payload of *Logout*.
 type LogoutRequest struct {
+	_ struct{}
+
 	// *Ticket* to invalidate.
 	// An item with tag TagTicket.
 	Ticket *Item
@@ -6183,6 +6328,8 @@ func (r *LogoutRequest) Wipe() {
 
 // LogoutResponse is the response payload of *Logout*: empty.
 type LogoutResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -6258,6 +6405,8 @@ func NewLogoutRequest(ticket ItemSource) *LogoutRequest {
 
 // MACRequest is the request payload of *MAC*.
 type MACRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the
 	// ID Placeholder.
 	// The zero ID if absent.
@@ -6395,6 +6544,8 @@ func (r *MACRequest) Wipe() {
 
 // MACResponse is the response payload of *MAC*.
 type MACResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key used. Absent if the request asked
 	// for an ephemeral result.
 	// The zero ID if absent.
@@ -6481,6 +6632,8 @@ func (o operations) MAC(ctx context.Context, request *MACRequest) (*MACResponse,
 
 // MACVerifyRequest is the request payload of *MAC Verify*.
 type MACVerifyRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the
 	// ID Placeholder.
 	// The zero ID if absent.
@@ -6630,6 +6783,8 @@ func (r *MACVerifyRequest) Wipe() {
 
 // MACVerifyResponse is the response payload of *MAC Verify*.
 type MACVerifyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key used. Absent if the request asked
 	// for an ephemeral result.
 	// The zero ID if absent.
@@ -6716,6 +6871,8 @@ func (o operations) MACVerify(ctx context.Context, request *MACVerifyRequest) (*
 
 // ModifyAttributeRequest is the request payload of *Modify Attribute*.
 type ModifyAttributeRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to modify. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -6796,6 +6953,8 @@ func (r *ModifyAttributeRequest) Wipe() {
 
 // ModifyAttributeResponse is the response payload of *Modify Attribute*.
 type ModifyAttributeResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -6867,6 +7026,8 @@ func (o operations) ModifyAttribute(ctx context.Context, request *ModifyAttribut
 
 // NotifyRequest is the request payload of *Notify*.
 type NotifyRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -6945,6 +7106,8 @@ func (r *NotifyRequest) Wipe() {
 
 // NotifyResponse is the response payload of *Notify*: empty.
 type NotifyResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -7019,6 +7182,8 @@ func NewNotifyRequest(id ID, attributes *Attributes) *NotifyRequest {
 
 // ObliterateRequest is the request payload of *Obliterate*.
 type ObliterateRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to obliterate.
 	UniqueIdentifier ID
 }
@@ -7071,6 +7236,8 @@ func (r *ObliterateRequest) Wipe() {
 
 // ObliterateResponse is the response payload of *Obliterate*: empty.
 type ObliterateResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -7145,6 +7312,8 @@ func NewObliterateRequest(id ID) *ObliterateRequest {
 
 // ObtainLeaseRequest is the request payload of *Obtain Lease*.
 type ObtainLeaseRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to lease. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -7199,6 +7368,8 @@ func (r *ObtainLeaseRequest) Wipe() {
 
 // ObtainLeaseResponse is the response payload of *Obtain Lease*.
 type ObtainLeaseResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -7290,6 +7461,7 @@ func NewObtainLeaseRequest(id ID) *ObtainLeaseRequest {
 
 // PingRequest is the request payload of *Ping*.
 type PingRequest struct {
+	_ struct{}
 }
 
 // Op is the operation the request is of.
@@ -7333,6 +7505,8 @@ func (r *PingRequest) Wipe() {
 
 // PingResponse is the response payload of *Ping*: empty.
 type PingResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -7407,6 +7581,8 @@ func NewPingRequest() *PingRequest {
 
 // PKCS11Request is the request payload of *PKCS#11*.
 type PKCS11Request struct {
+	_ struct{}
+
 	// *PKCS#11 Interface*: the name of the interface (the default one of
 	// PKCS#11 3.0, if absent).
 	// Nil if absent.
@@ -7507,6 +7683,8 @@ func (r *PKCS11Request) Wipe() {
 
 // PKCS11Response is the response payload of *PKCS#11*.
 type PKCS11Response struct {
+	_ struct{}
+
 	// *PKCS#11 Interface*: the name of the interface (the default one of
 	// PKCS#11 3.0, if absent).
 	// Nil if absent.
@@ -7622,6 +7800,8 @@ func NewPKCS11Request(function uint32) *PKCS11Request {
 
 // PollRequest is the request payload of *Poll*.
 type PollRequest struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Value* of the request polled.
 	AsynchronousCorrelationValue []byte
 }
@@ -7675,6 +7855,8 @@ func (r *PollRequest) Wipe() {
 // PollResponse is the response payload of *Poll*: the response payload of the operation
 // polled, not yet read.
 type PollResponse struct {
+	_ struct{}
+
 	// The fields of the payload, except those with a vendor's tag.
 	Fields []*Item
 
@@ -7755,6 +7937,8 @@ func NewPollRequest(correlationValue []byte) *PollRequest {
 
 // ProcessRequest is the request payload of *Process*.
 type ProcessRequest struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Value* of the request to process.
 	AsynchronousCorrelationValue []byte
 }
@@ -7807,6 +7991,8 @@ func (r *ProcessRequest) Wipe() {
 
 // ProcessResponse is the response payload of *Process*.
 type ProcessResponse struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Value* of the request.
 	// Nil if absent.
 	AsynchronousCorrelationValue []byte
@@ -7887,6 +8073,8 @@ func NewProcessRequest(correlationValue []byte) *ProcessRequest {
 
 // PutRequest is the request payload of *Put*.
 type PutRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -7988,6 +8176,8 @@ func (r *PutRequest) Wipe() {
 
 // PutResponse is the response payload of *Put*: empty.
 type PutResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -8063,6 +8253,8 @@ func NewPutRequest(id ID, object ItemSource) *PutRequest {
 
 // QueryRequest is the request payload of *Query*.
 type QueryRequest struct {
+	_ struct{}
+
 	// *Query Function*, once for each thing asked.
 	QueryFunctions []QueryFunction
 
@@ -8128,6 +8320,8 @@ func (r *QueryRequest) Wipe() {
 // QueryResponse is the response payload of *Query*: each field answers one *Query
 // Function* and is absent or empty if it was not asked.
 type QueryResponse struct {
+	_ struct{}
+
 	// *Operation*, once for each one supported.
 	Operations []Operation
 
@@ -8305,6 +8499,8 @@ func NewQueryRequest(queryFunctions []QueryFunction) *QueryRequest {
 
 // QueryAsynchronousRequestsRequest is the request payload of *Query Asynchronous Requests*.
 type QueryAsynchronousRequestsRequest struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Values*: only these requests.
 	// An item with tag TagAsynchronousCorrelationValues; nil if absent.
 	AsynchronousCorrelationValues *Item
@@ -8371,6 +8567,8 @@ func (r *QueryAsynchronousRequestsRequest) Wipe() {
 
 // QueryAsynchronousRequestsResponse is the response payload of *Query Asynchronous Requests*.
 type QueryAsynchronousRequestsResponse struct {
+	_ struct{}
+
 	// *Asynchronous Request*, once for each request that matches.
 	// Items with tag TagAsynchronousRequest.
 	AsynchronousRequests []*Item
@@ -8452,6 +8650,8 @@ func NewQueryAsynchronousRequestsRequest() *QueryAsynchronousRequestsRequest {
 
 // ReCertifyRequest is the request payload of *Re-certify*.
 type ReCertifyRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the certificate to renew. Absent, only in
 	// KMIP 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -8591,6 +8791,8 @@ func (r *ReCertifyRequest) Wipe() {
 
 // ReCertifyResponse is the response payload of *Re-certify*.
 type ReCertifyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new certificate.
 	UniqueIdentifier ID
 
@@ -8670,6 +8872,8 @@ func NewReCertifyRequest(id ID) *ReCertifyRequest {
 
 // ReKeyRequest is the request payload of *Re-key*.
 type ReKeyRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key to replace. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -8771,6 +8975,8 @@ func (r *ReKeyRequest) Wipe() {
 
 // ReKeyResponse is the response payload of *Re-key*.
 type ReKeyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the new key.
 	UniqueIdentifier ID
 
@@ -8842,6 +9048,8 @@ func (o operations) ReKey(ctx context.Context, request *ReKeyRequest) (*ReKeyRes
 
 // ReKeyKeyPairRequest is the request payload of *Re-key Key Pair*.
 type ReKeyKeyPairRequest struct {
+	_ struct{}
+
 	// The identifier of the private key of the pair to replace. Absent,
 	// only in KMIP 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -8993,6 +9201,8 @@ func (r *ReKeyKeyPairRequest) Wipe() {
 
 // ReKeyKeyPairResponse is the response payload of *Re-key Key Pair*.
 type ReKeyKeyPairResponse struct {
+	_ struct{}
+
 	// *Private Key Unique Identifier* of the new private key.
 	PrivateKeyUniqueIdentifier ID
 
@@ -9069,6 +9279,8 @@ func (o operations) ReKeyKeyPair(ctx context.Context, request *ReKeyKeyPairReque
 
 // ReProvisionRequest is the request payload of *Re-Provision*.
 type ReProvisionRequest struct {
+	_ struct{}
+
 	// *Certificate Request* for the server to sign.
 	// An item with tag TagCertificateRequest; nil if absent.
 	CertificateRequest *Item
@@ -9135,6 +9347,8 @@ func (r *ReProvisionRequest) Wipe() {
 
 // ReProvisionResponse is the response payload of *Re-Provision*.
 type ReProvisionResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the certificate or private key.
 	// The zero ID if absent.
 	UniqueIdentifier ID
@@ -9215,6 +9429,8 @@ func NewReProvisionRequest() *ReProvisionRequest {
 
 // RecoverRequest is the request payload of *Recover*.
 type RecoverRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to recover. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -9269,6 +9485,8 @@ func (r *RecoverRequest) Wipe() {
 
 // RecoverResponse is the response payload of *Recover*.
 type RecoverResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -9348,6 +9566,8 @@ func NewRecoverRequest(id ID) *RecoverRequest {
 
 // RegisterRequest is the request payload of *Register*.
 type RegisterRequest struct {
+	_ struct{}
+
 	// *Object Type* of the object.
 	ObjectType ObjectType
 
@@ -9441,6 +9661,8 @@ func (r *RegisterRequest) Wipe() {
 
 // RegisterResponse is the response payload of *Register*.
 type RegisterResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object registered.
 	UniqueIdentifier ID
 
@@ -9512,6 +9734,8 @@ func (o operations) Register(ctx context.Context, request *RegisterRequest) (*Re
 
 // RevokeRequest is the request payload of *Revoke*.
 type RevokeRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to revoke. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -9601,6 +9825,8 @@ func (r *RevokeRequest) Wipe() {
 
 // RevokeResponse is the response payload of *Revoke*.
 type RevokeResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -9672,6 +9898,8 @@ func (o operations) Revoke(ctx context.Context, request *RevokeRequest) (*Revoke
 
 // RNGRetrieveRequest is the request payload of *RNG Retrieve*.
 type RNGRetrieveRequest struct {
+	_ struct{}
+
 	// *Data Length*: how many bytes.
 	DataLength int32
 }
@@ -9724,6 +9952,8 @@ func (r *RNGRetrieveRequest) Wipe() {
 
 // RNGRetrieveResponse is the response payload of *RNG Retrieve*.
 type RNGRetrieveResponse struct {
+	_ struct{}
+
 	// *Data*: the random bytes.
 	Data Secret
 
@@ -9804,6 +10034,8 @@ func NewRNGRetrieveRequest(dataLength int32) *RNGRetrieveRequest {
 
 // RNGSeedRequest is the request payload of *RNG Seed*.
 type RNGSeedRequest struct {
+	_ struct{}
+
 	// *Data*: the seed material.
 	Data Secret
 }
@@ -9856,6 +10088,8 @@ func (r *RNGSeedRequest) Wipe() {
 
 // RNGSeedResponse is the response payload of *RNG Seed*.
 type RNGSeedResponse struct {
+	_ struct{}
+
 	// *Data Length*: how many bytes of it the server used.
 	DataLength int32
 
@@ -9935,6 +10169,8 @@ func NewRNGSeedRequest(data Secret) *RNGSeedRequest {
 
 // SetAttributeRequest is the request payload of *Set Attribute*.
 type SetAttributeRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object to set the attribute of. Absent, only in KMIP
 	// 2.x, means the ID Placeholder.
 	// The zero ID if absent.
@@ -10001,6 +10237,8 @@ func (r *SetAttributeRequest) Wipe() {
 
 // SetAttributeResponse is the response payload of *Set Attribute*.
 type SetAttributeResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the object.
 	UniqueIdentifier ID
 
@@ -10072,6 +10310,8 @@ func (o operations) SetAttribute(ctx context.Context, request *SetAttributeReque
 
 // SetConstraintsRequest is the request payload of *Set Constraints*.
 type SetConstraintsRequest struct {
+	_ struct{}
+
 	// *Constraints* to apply from now on.
 	// An item with tag TagConstraints; nil if absent.
 	Constraints *Item
@@ -10125,6 +10365,8 @@ func (r *SetConstraintsRequest) Wipe() {
 
 // SetConstraintsResponse is the response payload of *Set Constraints*: empty.
 type SetConstraintsResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -10200,6 +10442,8 @@ func NewSetConstraintsRequest(constraints ItemSource) *SetConstraintsRequest {
 
 // SetDefaultsRequest is the request payload of *Set Defaults*.
 type SetDefaultsRequest struct {
+	_ struct{}
+
 	// *Defaults Information*: the new defaults. If absent, the server
 	// removes every default it had.
 	// An item with tag TagDefaultsInformation; nil if absent.
@@ -10254,6 +10498,8 @@ func (r *SetDefaultsRequest) Wipe() {
 
 // SetDefaultsResponse is the response payload of *Set Defaults*: empty.
 type SetDefaultsResponse struct {
+	_ struct{}
+
 	// ResponseInfo is what every response has: the message as it
 	// arrived, the fields of vendors, the attributes not read.
 	ResponseInfo
@@ -10329,6 +10575,8 @@ func NewSetDefaultsRequest(defaultsInformation ItemSource) *SetDefaultsRequest {
 
 // SetEndpointRoleRequest is the request payload of *Set Endpoint Role*.
 type SetEndpointRoleRequest struct {
+	_ struct{}
+
 	// *Endpoint Role* the receiver should take.
 	EndpointRole EndpointRole
 }
@@ -10381,6 +10629,8 @@ func (r *SetEndpointRoleRequest) Wipe() {
 
 // SetEndpointRoleResponse is the response payload of *Set Endpoint Role*.
 type SetEndpointRoleResponse struct {
+	_ struct{}
+
 	// *Endpoint Role* the receiver took.
 	EndpointRole EndpointRole
 
@@ -10460,6 +10710,8 @@ func NewSetEndpointRoleRequest(endpointRole EndpointRole) *SetEndpointRoleReques
 
 // SignRequest is the request payload of *Sign*.
 type SignRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the
 	// ID Placeholder.
 	// The zero ID if absent.
@@ -10609,6 +10861,8 @@ func (r *SignRequest) Wipe() {
 
 // SignResponse is the response payload of *Sign*.
 type SignResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key used. Absent if the request asked
 	// for an ephemeral result.
 	// The zero ID if absent.
@@ -10695,6 +10949,8 @@ func (o operations) Sign(ctx context.Context, request *SignRequest) (*SignRespon
 
 // SignatureVerifyRequest is the request payload of *Signature Verify*.
 type SignatureVerifyRequest struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the
 	// ID Placeholder.
 	// The zero ID if absent.
@@ -10856,6 +11112,8 @@ func (r *SignatureVerifyRequest) Wipe() {
 
 // SignatureVerifyResponse is the response payload of *Signature Verify*.
 type SignatureVerifyResponse struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key used. Absent if the request asked
 	// for an ephemeral result.
 	// The zero ID if absent.
@@ -10950,6 +11208,8 @@ func (o operations) SignatureVerify(ctx context.Context, request *SignatureVerif
 
 // ValidateRequest is the request payload of *Validate*.
 type ValidateRequest struct {
+	_ struct{}
+
 	// *Certificate*: certificates of the chain, given by value.
 	// Items with tag TagCertificate.
 	Certificates []*Item
@@ -11036,6 +11296,8 @@ func (r *ValidateRequest) Wipe() {
 
 // ValidateResponse is the response payload of *Validate*.
 type ValidateResponse struct {
+	_ struct{}
+
 	// *Validity Indicator*: valid, invalid or unknown.
 	ValidityIndicator ValidityIndicator
 

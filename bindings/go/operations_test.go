@@ -151,9 +151,9 @@ func checkResponse(t *testing.T, sample *operationSample, response kmipkit.Respo
 		return
 	}
 	value := reflect.ValueOf(response).Elem()
-	// Its fields and the ResponseInfo.
-	if value.NumField() != len(sample.fields)+len(sample.without)+1 {
-		t.Errorf("%T has %d fields", response, value.NumField()-1)
+	// Its fields, the ResponseInfo, and the one that asks for their names.
+	if value.NumField() != len(sample.fields)+len(sample.without)+2 {
+		t.Errorf("%T has %d fields", response, value.NumField()-2)
 	}
 	info := value.FieldByName("ResponseInfo")
 	extensions := info.Interface().(kmipkit.ResponseInfo).Extensions
@@ -197,6 +197,9 @@ func checkWiped(t *testing.T, made interface{ Wipe() }) {
 	}
 	var look func(name string, field reflect.Value)
 	look = func(name string, field reflect.Value) {
+		if !field.CanInterface() {
+			return
+		}
 		is := true
 		switch value := field.Interface().(type) {
 		case kmipkit.Secret:
@@ -264,7 +267,7 @@ func started(request kmipkit.Request) kmipkit.Request {
 	}
 	from, into := reflect.ValueOf(request).Elem(), reflect.ValueOf(start).Elem()
 	for at := range into.NumField() {
-		if into.Field(at).IsZero() {
+		if into.Field(at).CanSet() && into.Field(at).IsZero() {
 			into.Field(at).Set(from.Field(at))
 		}
 	}

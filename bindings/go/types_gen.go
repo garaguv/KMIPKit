@@ -19,6 +19,8 @@ import "unsafe"
 // KMIP 3.0 writes it as a Text String, without a type. In 3.0 the type is
 // therefore always *Uninterpreted Text String*, and any other is rejected.
 type ObjectName struct {
+	_ struct{}
+
 	// *Name Value*.
 	Value string
 
@@ -84,6 +86,8 @@ func (r *ObjectName) Wipe() {
 //
 // Like `Name`, a structure in 2.1 and a Text String in 3.0.
 type RotateName struct {
+	_ struct{}
+
 	// *Rotate Name Value*.
 	Value string
 
@@ -147,6 +151,8 @@ func (r *RotateName) Wipe() {
 // AlternativeName is *Alternative Name*: another way to identify an object (a URI, an e-mail
 // address, a DNS name, ...).
 type AlternativeName struct {
+	_ struct{}
+
 	// *Alternative Name Value*.
 	Value string
 
@@ -210,6 +216,8 @@ func (r *AlternativeName) Wipe() {
 // ApplicationSpecificInformation is *Application Specific Information*: data an application attaches to an
 // object, under its own namespace.
 type ApplicationSpecificInformation struct {
+	_ struct{}
+
 	// *Application Namespace*.
 	Namespace string
 
@@ -574,6 +582,8 @@ func (r *CryptographicParameters) Wipe() {
 
 // Digest is *Digest*: a hash of the object's key material or content.
 type Digest struct {
+	_ struct{}
+
 	// *Hashing Algorithm*.
 	HashingAlgorithm HashingAlgorithm
 
@@ -651,6 +661,8 @@ func (r *Digest) Wipe() {
 // KeyValueLocation is *Key Value Location*: where the key material is, when the server does not
 // hold it.
 type KeyValueLocation struct {
+	_ struct{}
+
 	// *Key Value Location Value*.
 	Value string
 
@@ -716,6 +728,8 @@ func (r *KeyValueLocation) Wipe() {
 // KMIP 3.0 replaces it with one attribute per kind of link (*Public Key
 // Link*, *Parent Link*, ...).
 type Link struct {
+	_ struct{}
+
 	// *Link Type*.
 	LinkType LinkType
 
@@ -779,6 +793,8 @@ func (r *Link) Wipe() {
 // RNGParameters is *RNG Parameters*: a random number generator. It is the value of the
 // *Random Number Generator* attribute.
 type RNGParameters struct {
+	_ struct{}
+
 	// *RNG Algorithm*.
 	RNGAlgorithm RNGAlgorithm
 
@@ -998,6 +1014,8 @@ func (r *RevocationReason) Wipe() {
 
 // DeactivationReason is *Deactivation Reason*: why an object was deactivated. KMIP 3.0.
 type DeactivationReason struct {
+	_ struct{}
+
 	// *Deactivation Reason Code*.
 	Code DeactivationReasonCode
 
@@ -1075,6 +1093,8 @@ func (r *DeactivationReason) Wipe() {
 // but the attribute rules let a client set only the total and the unit, and
 // the OASIS test cases do so; the count is therefore optional here.
 type UsageLimits struct {
+	_ struct{}
+
 	// *Usage Limits Total*: the limit for the whole life of the object.
 	Total int64
 
@@ -1159,6 +1179,8 @@ func (r *UsageLimits) Wipe() {
 // X509CertificateIdentifier is *X.509 Certificate Identifier*: the issuer and serial number of a
 // certificate, DER-encoded.
 type X509CertificateIdentifier struct {
+	_ struct{}
+
 	// *Issuer Distinguished Name*.
 	IssuerDistinguishedName []byte
 
@@ -1221,6 +1243,8 @@ func (r *X509CertificateIdentifier) Wipe() {
 
 // X509CertificateIssuer is *X.509 Certificate Issuer*, DER-encoded.
 type X509CertificateIssuer struct {
+	_ struct{}
+
 	// *Issuer Distinguished Name*.
 	IssuerDistinguishedName []byte
 
@@ -1283,6 +1307,8 @@ func (r *X509CertificateIssuer) Wipe() {
 
 // X509CertificateSubject is *X.509 Certificate Subject*, DER-encoded.
 type X509CertificateSubject struct {
+	_ struct{}
+
 	// *Subject Distinguished Name*; may be empty.
 	SubjectDistinguishedName []byte
 
@@ -1346,6 +1372,8 @@ func (r *X509CertificateSubject) Wipe() {
 // VendorAttribute is an attribute of a vendor: its value is an item, whose type is that of
 // the value.
 type VendorAttribute struct {
+	_ struct{}
+
 	// *Vendor Identification*: letters, digits, underscores and periods.
 	VendorIdentification string
 
@@ -1423,6 +1451,8 @@ func (r *VendorAttribute) Wipe() {
 // KeyInformation is *Encryption Key Information* and *MAC/Signature Key Information*: a key
 // and the parameters to use it with.
 type KeyInformation struct {
+	_ struct{}
+
 	// *Unique Identifier* of the key.
 	UniqueIdentifier ID
 
@@ -1500,6 +1530,8 @@ func (r *KeyInformation) Wipe() {
 
 // KeyWrappingData is *Key Wrapping Data*: how a wrapped key value was wrapped.
 type KeyWrappingData struct {
+	_ struct{}
+
 	// *Wrapping Method*.
 	WrappingMethod WrappingMethod
 
@@ -1618,6 +1650,8 @@ func (r *KeyWrappingData) Wipe() {
 // fields in 2.x and *Attribute Reference* fields in 3.0, Text Strings in
 // both.
 type KeyWrappingSpecification struct {
+	_ struct{}
+
 	// *Wrapping Method*.
 	WrappingMethod WrappingMethod
 
@@ -1719,6 +1753,8 @@ func (r *KeyWrappingSpecification) Wipe() {
 
 // TransparentSymmetricKey is *Transparent Symmetric Key*, a *Key Material*.
 type TransparentSymmetricKey struct {
+	_ struct{}
+
 	// *Key*.
 	Key Secret
 }
@@ -1772,6 +1808,8 @@ func (r *TransparentSymmetricKey) Wipe() {
 // TransparentDSAPrivateKey is *Transparent DSA Private Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentDSAPrivateKey struct {
+	_ struct{}
+
 	// *P*.
 	P []byte
 
@@ -1858,6 +1896,8 @@ func (r *TransparentDSAPrivateKey) Wipe() {
 // TransparentDSAPublicKey is *Transparent DSA Public Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentDSAPublicKey struct {
+	_ struct{}
+
 	// *P*.
 	P []byte
 
@@ -1943,6 +1983,8 @@ func (r *TransparentDSAPublicKey) Wipe() {
 // TransparentRSAPrivateKey is *Transparent RSA Private Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentRSAPrivateKey struct {
+	_ struct{}
+
 	// *Modulus*.
 	Modulus []byte
 
@@ -2085,6 +2127,8 @@ func (r *TransparentRSAPrivateKey) Wipe() {
 // TransparentRSAPublicKey is *Transparent RSA Public Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentRSAPublicKey struct {
+	_ struct{}
+
 	// *Modulus*.
 	Modulus []byte
 
@@ -2148,6 +2192,8 @@ func (r *TransparentRSAPublicKey) Wipe() {
 // TransparentDHPrivateKey is *Transparent DH Private Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentDHPrivateKey struct {
+	_ struct{}
+
 	// *P*.
 	P []byte
 
@@ -2247,6 +2293,8 @@ func (r *TransparentDHPrivateKey) Wipe() {
 // TransparentDHPublicKey is *Transparent DH Public Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentDHPublicKey struct {
+	_ struct{}
+
 	// *P*.
 	P []byte
 
@@ -2344,6 +2392,8 @@ func (r *TransparentDHPublicKey) Wipe() {
 
 // TransparentECPrivateKey is *Transparent EC Private Key*, a *Key Material*.
 type TransparentECPrivateKey struct {
+	_ struct{}
+
 	// *Recommended Curve*.
 	RecommendedCurve RecommendedCurve
 
@@ -2407,6 +2457,8 @@ func (r *TransparentECPrivateKey) Wipe() {
 
 // TransparentECPublicKey is *Transparent EC Public Key*, a *Key Material*.
 type TransparentECPublicKey struct {
+	_ struct{}
+
 	// *Recommended Curve*.
 	RecommendedCurve RecommendedCurve
 
@@ -2470,6 +2522,8 @@ func (r *TransparentECPublicKey) Wipe() {
 // SeedPrivateKey is *Seed Private Key*, a *Key Material*: the seed a private key is
 // derived from, the expanded key, or both. KMIP 3.0.
 type SeedPrivateKey struct {
+	_ struct{}
+
 	// *Seed*.
 	// Nil if absent.
 	Seed Secret
@@ -2703,6 +2757,8 @@ func (r *Certificate) Wipe() {
 
 // CertificateRequest is *Certificate Request*.
 type CertificateRequest struct {
+	_ struct{}
+
 	// *Certificate Request Type*.
 	CertificateRequestType CertificateRequestType
 
@@ -2765,6 +2821,8 @@ func (r *CertificateRequest) Wipe() {
 
 // OpaqueObject is *Opaque Object*.
 type OpaqueObject struct {
+	_ struct{}
+
 	// *Opaque Data Type*: the specification defines no values, only the
 	// extension range.
 	OpaqueDataType uint32
@@ -2829,6 +2887,8 @@ func (r *OpaqueObject) Wipe() {
 
 // PGPKey is *PGP Key*.
 type PGPKey struct {
+	_ struct{}
+
 	// *PGP Key Version*.
 	PGPKeyVersion int32
 
@@ -3038,6 +3098,8 @@ func (r *SecretData) Wipe() {
 
 // SplitKey is *Split Key*.
 type SplitKey struct {
+	_ struct{}
+
 	// *Split Key Parts*: how many parts the key was split into.
 	SplitKeyParts int32
 
@@ -3193,6 +3255,8 @@ func (r *SymmetricKey) Wipe() {
 // PasswordCredential is *Password Credential*: a password a server stores for a user, in the clear
 // or salted and hashed. KMIP 3.0.
 type PasswordCredential struct {
+	_ struct{}
+
 	// *Password*.
 	// Nil if absent.
 	Password *SecretText
@@ -3313,6 +3377,8 @@ func (r *PasswordCredential) Wipe() {
 
 // DeviceCredential is *Device Credential*: what identifies a device. KMIP 3.0.
 type DeviceCredential struct {
+	_ struct{}
+
 	// *Device Serial Number*.
 	// Nil if absent.
 	DeviceSerialNumber *string
@@ -3459,6 +3525,8 @@ func (r *DeviceCredential) Wipe() {
 // OTPCredential is *One Time Password Credential*: the parameters of a one-time password
 // generator. KMIP 3.0.
 type OTPCredential struct {
+	_ struct{}
+
 	// *OTP Algorithm*.
 	OTPAlgorithm OTPAlgorithm
 
@@ -3599,6 +3667,8 @@ func (r *OTPCredential) Wipe() {
 // HashedPasswordCredential is *Hashed Password Credential*: the two hashes a server compares a hashed
 // password credential against. KMIP 3.0.
 type HashedPasswordCredential struct {
+	_ struct{}
+
 	// *Hashing Algorithm*.
 	// 0 if absent.
 	HashingAlgorithm HashingAlgorithm
@@ -3676,6 +3746,8 @@ func (r *HashedPasswordCredential) Wipe() {
 // Nonce is a *Nonce*: issued by the server in a response header and returned by the
 // client in an attestation credential.
 type Nonce struct {
+	_ struct{}
+
 	// *Nonce ID*.
 	Id []byte
 
@@ -3738,6 +3810,8 @@ func (r *Nonce) Wipe() {
 
 // Ticket is a *Ticket*, returned by the *Login* operation.
 type Ticket struct {
+	_ struct{}
+
 	// *Ticket Type*.
 	TicketType TicketType
 
@@ -3801,6 +3875,8 @@ func (r *Ticket) Wipe() {
 
 // CredentialUsernameAndPassword is a *Credential* of type *Username and Password*.
 type CredentialUsernameAndPassword struct {
+	_ struct{}
+
 	// *Username*.
 	Username string
 
@@ -3875,6 +3951,8 @@ func (r *CredentialUsernameAndPassword) Wipe() {
 // CredentialDevice is a *Credential* of type *Device*: identifies a device rather than a
 // person.
 type CredentialDevice struct {
+	_ struct{}
+
 	// *Device Serial Number*.
 	// Nil if absent.
 	DeviceSerialNumber *string
@@ -4043,6 +4121,8 @@ func (r *CredentialDevice) Wipe() {
 // CredentialAttestation is a *Credential* of type *Attestation*: proof of the state of the
 // client's platform.
 type CredentialAttestation struct {
+	_ struct{}
+
 	// The *Nonce* received from the server.
 	Nonce Nonce
 
@@ -4130,6 +4210,8 @@ func (r *CredentialAttestation) Wipe() {
 
 // CredentialOneTimePassword is a *Credential* of type *One Time Password*.
 type CredentialOneTimePassword struct {
+	_ struct{}
+
 	// *Username*.
 	Username string
 
@@ -4215,6 +4297,8 @@ func (r *CredentialOneTimePassword) Wipe() {
 
 // CredentialHashedPassword is a *Credential* of type *Hashed Password*.
 type CredentialHashedPassword struct {
+	_ struct{}
+
 	// *Username*.
 	Username string
 
@@ -4302,6 +4386,8 @@ func (r *CredentialHashedPassword) Wipe() {
 // CredentialTicket is a *Credential* of type *Ticket*: a ticket obtained from a previous
 // *Login*.
 type CredentialTicket struct {
+	_ struct{}
+
 	// The *Ticket*.
 	Ticket Ticket
 }
@@ -4357,6 +4443,8 @@ func (r *CredentialTicket) Wipe() {
 // gives its value no layout: these are the fields of the *Password
 // Credential* object.
 type CredentialPassword struct {
+	_ struct{}
+
 	// *Password*.
 	// Nil if absent.
 	Password *SecretText
@@ -4479,6 +4567,8 @@ func (r *CredentialPassword) Wipe() {
 // request. KMIP 3.0, which names the type and gives its value no layout:
 // these are the fields of the *Certificate* object.
 type CredentialCertificate struct {
+	_ struct{}
+
 	// *Certificate Type*.
 	CertificateType CertificateType
 
@@ -4543,6 +4633,8 @@ func (r *CredentialCertificate) Wipe() {
 // DerivationParameters is *Derivation Parameters*: the inputs of a key derivation besides the
 // key.
 type DerivationParameters struct {
+	_ struct{}
+
 	// *Cryptographic Parameters*: the pseudo-random function.
 	// Nil if absent.
 	CryptographicParameters *CryptographicParameters
@@ -4656,6 +4748,8 @@ func (r *DerivationParameters) Wipe() {
 
 // Operations is *Operations*: a list of operations.
 type Operations struct {
+	_ struct{}
+
 	// *Operation*, once for each.
 	Operations []Operation
 }
@@ -4707,6 +4801,8 @@ func (r *Operations) Wipe() {
 
 // ObjectTypes is *Object Types*: a list of object types.
 type ObjectTypes struct {
+	_ struct{}
+
 	// *Object Type*, once for each.
 	ObjectTypes []ObjectType
 }
@@ -4763,6 +4859,8 @@ func (r *ObjectTypes) Wipe() {
 // Link*, a Reference or a Name Reference (`Identifier::Reference`,
 // `Identifier::Name`).
 type ObjectGroups struct {
+	_ struct{}
+
 	// The groups.
 	Groups []ID
 }
@@ -4819,6 +4917,8 @@ func (r *ObjectGroups) Wipe() {
 // either that or an *Object Types* list, so both are accepted and at
 // least one is expected.
 type ObjectDefaults struct {
+	_ struct{}
+
 	// *Object Type* the defaults are for.
 	// 0 if absent.
 	ObjectType ObjectType
@@ -4909,6 +5009,8 @@ func (r *ObjectDefaults) Wipe() {
 
 // DefaultsInformation is *Defaults Information*: the defaults of the server.
 type DefaultsInformation struct {
+	_ struct{}
+
 	// *Object Defaults*, once for each set of object types.
 	ObjectDefaults []ObjectDefaults
 }
@@ -4963,6 +5065,8 @@ func (r *DefaultsInformation) Wipe() {
 
 // Constraint is *Constraint*: attribute values the server requires of some objects.
 type Constraint struct {
+	_ struct{}
+
 	// *Object Types* the constraint applies to.
 	// Nil if absent.
 	ObjectTypes *ObjectTypes
@@ -5042,6 +5146,8 @@ func (r *Constraint) Wipe() {
 
 // Constraints is *Constraints*: the constraints the server applies.
 type Constraints struct {
+	_ struct{}
+
 	// *Constraint*, once for each.
 	Constraints []Constraint
 }
@@ -5096,6 +5202,8 @@ func (r *Constraints) Wipe() {
 
 // Objects is *Objects*: a list of managed objects.
 type Objects struct {
+	_ struct{}
+
 	// *Unique Identifier*, once for each.
 	UniqueIdentifiers []ID
 }
@@ -5147,6 +5255,8 @@ func (r *Objects) Wipe() {
 
 // Right is *Right*: something the holder of a ticket may do.
 type Right struct {
+	_ struct{}
+
 	// *Usage Limits* of the right.
 	// Nil if absent.
 	UsageLimits *UsageLimits
@@ -5239,6 +5349,8 @@ func (r *Right) Wipe() {
 
 // Rights is *Rights*: what the holder of a ticket may do.
 type Rights struct {
+	_ struct{}
+
 	// *Right*, once for each.
 	Rights []Right
 }
@@ -5294,6 +5406,8 @@ func (r *Rights) Wipe() {
 // ServerInformation is *Server Information*: what a server says about itself. All of it is for
 // people to read; none of it has a format.
 type ServerInformation struct {
+	_ struct{}
+
 	// *Server Name*.
 	// Nil if absent.
 	ServerName *string
@@ -5525,6 +5639,8 @@ func (r *ServerInformation) Wipe() {
 
 // ExtensionInformation is *Extension Information*: an item a vendor added to the protocol.
 type ExtensionInformation struct {
+	_ struct{}
+
 	// *Extension Name*.
 	ExtensionName string
 
@@ -5695,6 +5811,8 @@ func (r *ExtensionInformation) Wipe() {
 
 // ProfileVersion is *Profile Version*.
 type ProfileVersion struct {
+	_ struct{}
+
 	// *Profile Version Major*.
 	Major int32
 
@@ -5757,6 +5875,8 @@ func (r *ProfileVersion) Wipe() {
 
 // ProfileInformation is *Profile Information*: a profile the server conforms to.
 type ProfileInformation struct {
+	_ struct{}
+
 	// *Profile Name*.
 	ProfileName ProfileName
 
@@ -5864,6 +5984,8 @@ func (r *ProfileInformation) Wipe() {
 // ValidationInformation is *Validation Information*: a formal validation of the server, such as
 // one of FIPS 140 or Common Criteria.
 type ValidationInformation struct {
+	_ struct{}
+
 	// *Validation Authority Type*.
 	ValidationAuthorityType ValidationAuthorityType
 
@@ -6085,6 +6207,8 @@ func (r *ValidationInformation) Wipe() {
 
 // CapabilityInformation is *Capability Information*: optional behaviour the server has.
 type CapabilityInformation struct {
+	_ struct{}
+
 	// *Streaming Capability*: multi-part cryptographic operations.
 	// Nil if absent.
 	StreamingCapability *bool
@@ -6321,6 +6445,8 @@ func (r *CapabilityInformation) Wipe() {
 // CredentialInformation is *Credential Information*: the credentials the server accepts.
 // KMIP 3.0.
 type CredentialInformation struct {
+	_ struct{}
+
 	// *Credential Type*, once for each.
 	CredentialTypes []CredentialType
 }
@@ -6372,6 +6498,8 @@ func (r *CredentialInformation) Wipe() {
 
 // AsynchronousCorrelationValues is *Asynchronous Correlation Values*: a list of them.
 type AsynchronousCorrelationValues struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Value*, once for each.
 	Values [][]byte
 }
@@ -6424,6 +6552,8 @@ func (r *AsynchronousCorrelationValues) Wipe() {
 // AsynchronousRequest is *Asynchronous Request*: the state of a request the server is
 // performing asynchronously.
 type AsynchronousRequest struct {
+	_ struct{}
+
 	// *Asynchronous Correlation Value* of the request.
 	AsynchronousCorrelationValue []byte
 
@@ -6509,6 +6639,8 @@ func (r *AsynchronousRequest) Wipe() {
 
 // MessageExtension is a *Message Extension*: vendor-specific data attached to a batch item.
 type MessageExtension struct {
+	_ struct{}
+
 	// *Vendor Identification*.
 	VendorIdentification string
 

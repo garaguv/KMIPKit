@@ -98,6 +98,8 @@ func named[T ~uint32](value T, names map[T]string) string {
 // kind StatusInvalidArgument. Say how secret material may travel with the
 // wrapping key or AllowClearMaterial.
 type TransferOptions struct {
+	_ struct{}
+
 	// DryRun is a rehearsal: it asks both servers and says what would happen to
 	// each object. Nothing is written in either, nor is the journal written.
 	DryRun bool
@@ -129,6 +131,8 @@ type TransferOptions struct {
 // TransferredObject is what became of an object of the source
 // (kmip_transferred_object in C). A text that there is not is "".
 type TransferredObject struct {
+	_ struct{}
+
 	// SourceID is its Unique Identifier in the source; "" if it has a zero
 	// byte, and Reason says so.
 	SourceID string
@@ -159,6 +163,8 @@ type TransferredObject struct {
 
 // TransferReport is what [Transfer] did (kmip_transfer_report in C).
 type TransferReport struct {
+	_ struct{}
+
 	// Complete is whether the run got to its end, every object is in the target
 	// (or would be, in a rehearsal) and the servers say nothing different of any.
 	// What was lost on the way, and what could not be compared, is in each object.

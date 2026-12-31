@@ -34,6 +34,8 @@ import (
 // Its fields are read when it is sent, but for ValuesAsGiven. It is for one
 // goroutine at a time.
 type Batch struct {
+	_ struct{}
+
 	// ErrorContinuation says what the server does with the rest of the
 	// batch when an operation fails. 0: what the server does by default.
 	ErrorContinuation BatchErrorContinuationOption

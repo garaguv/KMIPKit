@@ -28,6 +28,8 @@ import (
 // the library's answer to the others. Serving uses the functions it has when it
 // starts: a change of them is for the next time.
 type Handler struct {
+	_ struct{}
+
 	// OnPut is told of an object the server gives.
 	OnPut func(request *PutRequest) *Refusal
 	// OnNotify is told of a change.
@@ -67,6 +69,8 @@ type Handler struct {
 
 // Refusal is how a handler refuses a request.
 type Refusal struct {
+	_ struct{}
+
 	// Reason is the Result Reason. 0: General Failure.
 	Reason ResultReason
 	// Message is the Result Message, if any.
@@ -189,6 +193,8 @@ func Respond(h *Handler, request []byte) (reply []byte, role EndpointRole, err e
 
 // RespondOptions is what RespondWith is told besides the request.
 type RespondOptions struct {
+	_ struct{}
+
 	// TimeStamp is the Time Stamp of the response, to the second. Zero: now.
 	TimeStamp time.Time
 	// MaxMessageSize is the largest request read, in bytes. 0: 16 MiB. One
@@ -264,6 +270,8 @@ func MessageLength(header []byte, maxMessageSize int) (int, error) {
 
 // ListenerOptions says where servers connect to.
 type ListenerOptions struct {
+	_ struct{}
+
 	// Address is the address to listen at: "0.0.0.0:5697", "127.0.0.1:0"...
 	Address string
 	// CertificateFile is the listener's certificate (and its chain), PEM.

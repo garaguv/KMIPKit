@@ -132,6 +132,8 @@ const (
 // ("rules[2].allow", or ""). What the server or the connection says is the
 // core's *kmipkit.Error.
 type Error struct {
+	_ struct{}
+
 	Kind    Status
 	Message string
 	Line    int

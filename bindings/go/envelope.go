@@ -25,6 +25,8 @@ import (
 // (kmip_sealed_info in C). Nothing of it is authenticated until the data
 // is opened.
 type SealedInfo struct {
+	_ struct{}
+
 	// Key is the Unique Identifier of the KMS key it names.
 	Key string
 	// SegmentSize is the size of its segments.
@@ -514,6 +516,8 @@ func (e *Envelope) RewrapFile(client *Client, source, target string, newKey ID) 
 
 // RewrapReport is what RewrapFiles did (kmip_rewrap_report in C).
 type RewrapReport struct {
+	_ struct{}
+
 	// Rewrapped is how many files this run rewrapped.
 	Rewrapped uint64
 	// Already is how many were already under the envelope's key.
@@ -525,6 +529,8 @@ type RewrapReport struct {
 
 // RewrapFailure is a file RewrapFiles could not move, and why.
 type RewrapFailure struct {
+	_ struct{}
+
 	File string
 	Err  *Error
 }
