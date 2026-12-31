@@ -1521,6 +1521,20 @@ int main() {
             (void)error_of([] { (void)Pool::open(nobody(), 0); });
             (void)error_of([] { (void)AsyncPool::open(nobody(), 0); });
         }},
+        {"common_pool_counts_after_closing", [] {
+            struct Unused : AsyncTransport {
+                void exchange(std::span<const std::uint8_t>, AsyncReply) override {
+                    throw std::runtime_error("nothing is asked");
+                }
+            };
+            Pool pool = Pool::open(nobody(), 3);
+            AsyncPool other = AsyncPool::over(std::make_unique<Unused>(), Version::V2_1);
+            KMIP_CHECK(pool.size() == 3 && other.size() == 1);
+            pool.close();
+            other.close();
+            KMIP_CHECK(pool.size() == 3 && pool.idle() == 0 && pool.in_use() == 0);
+            KMIP_CHECK(other.size() == 1 && other.idle() == 0 && other.in_use() == 0 && other.in_flight() == 0);
+        }},
         {"common_credentials_in_their_order", [] {
             types::CredentialDevice device{};
             device.device_serial_number = "serial-1";

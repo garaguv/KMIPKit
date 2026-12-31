@@ -61,13 +61,14 @@ public:
     /// Whether it is open: not closed, being closed, nor moved from. From 1.3.0 on.
     [[nodiscard]] bool is_open() const noexcept;
 
-    /// Maximum number of connections in the pool.
+    /// Maximum number of connections in the pool, also once it is closed.
     [[nodiscard]] std::size_t size() const noexcept;
 
     /// How many connections nobody is using. One that was closed, after a failure, a cancelled
-    /// request or each request, counts too: its next request opens it again.
+    /// request or each request, counts too: its next request opens it again. 0 once it is closed.
     [[nodiscard]] std::size_t idle() const noexcept;
-    /// Number of connections lent and not given back yet. From 1.2.0 on.
+    /// Number of connections lent and not given back yet: 0 once the pool is closed. From 1.2.0
+    /// on.
     [[nodiscard]] std::size_t in_use() const noexcept;
 
     /// `Client::validate_request` for a request that would go through a client of the pool. It

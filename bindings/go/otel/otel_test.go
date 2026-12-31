@@ -178,6 +178,21 @@ func TestAPoolIsReportedOnceWhileItIsOpen(t *testing.T) {
 	if got := maxima(t, reader); got != "kmip.pool.name=b 2" {
 		t.Fatalf("closed: %s", got)
 	}
+	// One of kmipkit still says its size.
+	pool, err := kmipkit.NewPool(&kmipkit.Options{Host: "127.0.0.1", Port: 1}, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	telemetry.ObservePool("d", pool)
+	if got := maxima(t, reader); got != "kmip.pool.name=b 2, kmip.pool.name=d 3" {
+		t.Fatalf("a pool of kmipkit: %s", got)
+	}
+	if err := pool.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if got := maxima(t, reader); got != "kmip.pool.name=b 2" {
+		t.Fatalf("a closed one of kmipkit: %s", got)
+	}
 
 	defer func() {
 		if recover() == nil {

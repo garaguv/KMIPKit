@@ -158,7 +158,7 @@ func TestACopyOfAnAsyncPoolIsTheOriginal(t *testing.T) {
 	duplicate := copied(pool)
 	pool.Close()
 	err := duplicate.Send(ctx, serverQuery, nil)
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && duplicate.Size() == 0, fmt.Sprint("a copy of a closed pool: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && duplicate.Closed(), fmt.Sprint("a copy of a closed pool: ", err))
 	duplicate.Close()
 	expect(t, transport.closed == 1, "closed once")
 }

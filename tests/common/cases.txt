@@ -1120,6 +1120,12 @@ server test
 do With a client, and with an asynchronous pool, that are open: adds a Device Credential of the serial number SN-0042, and takes it away twice; says that the server is Cosmian KMS to one that writes the names of vendors by name; and sends each time to the server `echo`, in JSON, a Create with a field that is a Certificate Attributes of that product. Then, on the server `watch given`, asks for the attributes of the object `fake-1`; says that what cannot be read is kept, and asks again; and that it is an error, and asks again. Says that masks are written as numbers, and reads the settings.
 then The request has SN-0042 only between the first two changes; taking it away gives that it was there, and then that it was not. The field is written with its name only once the product is known, and before as 0x540001. The attributes are read only while what cannot be read is kept. The settings have what was said.
 
+case pool_counts_after_closing
+row The counts of a pool, also once it is closed
+server none
+do Makes a pool of 3 connections for port 1 of 127.0.0.1, where nobody listens, and an asynchronous pool over a transport of the program, and closes both. In C, the first alone: to close the other is to free it.
+then Before and after, the first one says that its size is 3 and the second one that it is 1, with none idle and none in use once they are closed.
+
 case credentials_in_their_order
 row A user name goes before
 server none

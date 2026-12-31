@@ -210,6 +210,7 @@ that is not in these pages, is an error.
 | An asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | The version an asynchronous pool speaks | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A pool of size zero is refused | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
+| The counts of a pool, also once it is closed: its size, none idle and none in use | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Closing a pool closes the clients it lent, each after its call | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Closing a pool without waiting, or waiting, for the calls under way | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Opening an asynchronous pool without holding the thread, and ending it | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |

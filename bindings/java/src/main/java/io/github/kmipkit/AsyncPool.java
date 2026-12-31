@@ -23,6 +23,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.ToLongFunction;
 
 /**
  * Connections to one server for requests that do not block
@@ -156,6 +157,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     private final KmipVersion version;
+    private final int size;
 
     private AsyncPool(MemorySegment pointer, Functions given, Executor executor) {
         this.executor = executor;
@@ -165,6 +167,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.requests = pointer;
         this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
         this.from = null;
+        this.size = (int) Native.kmip_async_pool_size(pointer);
     }
 
     /** The one connection a client taken from {@code pool} is. */
@@ -176,6 +179,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.requests = pool.pointer;
         this.version = pool.version;
         this.from = pool;
+        this.size = (int) Native.kmip_async_pool_size(pointer);
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -1405,40 +1409,53 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * request counts until the library's completion function, which
      * completes its future, has returned: code that waits on the future can
      * run while the count still includes it, and the count drops right
-     * after.
+     * after. 0 once the pool is closed.
      *
      * @return how many
      */
     public int inFlight() {
-        return shared(pool -> (int) Native.kmip_async_pool_in_flight(pool));
+        return count(Native::kmip_async_pool_in_flight);
+    }
+
+    /** What the library counts of the pool; 0 from when it begins to close, for it may be freed. */
+    private int count(ToLongFunction<MemorySegment> of) {
+        lock.readLock().lock();
+        try {
+            return closing ? 0 : (int) of.applyAsLong(pointer);
+        } finally {
+            lock.readLock().unlock();
+            Reference.reachabilityFence(this);
+        }
     }
 
     /**
-     * How many connections the pool may have open at once.
+     * How many connections the pool may have open at once, also once it is
+     * closed.
      *
      * @return the size
      */
     public int size() {
-        return shared(pool -> (int) Native.kmip_async_pool_size(pool));
+        return size;
     }
 
     /**
      * How many connections nobody is using. One that was closed, after a failure, a cancelled
-     * request or each request, counts too: its next request opens it again.
+     * request or each request, counts too: its next request opens it again. 0 once it is closed.
      *
      * @return how many
      */
     public int idle() {
-        return shared(pool -> (int) Native.kmip_async_pool_idle(pool));
+        return count(Native::kmip_async_pool_idle);
     }
 
     /**
-     * How many connections the pool has lent and not had back. From 1.2.0 on.
+     * How many connections the pool has lent and not had back: 0 once the pool
+     * is closed. From 1.2.0 on.
      *
      * @return how many
      */
     public int inUse() {
-        return shared(pool -> (int) Native.kmip_async_pool_in_use(pool));
+        return count(Native::kmip_async_pool_in_use);
     }
 
     /**
@@ -1530,11 +1547,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         } finally {
             lock.readLock().unlock();
         }
-        try {
-            return name() + "[" + version() + ", size=" + size() + ", in flight=" + inFlight() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return name() + "[closed]";
-        }
+        return name() + "[" + version() + ", size=" + size + ", in flight=" + inFlight() + "]";
     }
 
     private String name() {

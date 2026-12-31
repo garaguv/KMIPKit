@@ -468,7 +468,7 @@ int main() {
             for (auto& sender : senders) {
                 sender.join();
             }
-            KMIP_CHECK_EQ(pool.size(), std::size_t{0});
+            KMIP_CHECK_EQ(pool.idle(), std::size_t{0});
         }},
     });
 }

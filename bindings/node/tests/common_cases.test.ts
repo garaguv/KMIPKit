@@ -1236,6 +1236,16 @@ test('common_pool_of_size_zero', async () => {
   await assert.rejects(k.AsyncPool.connect(nobody, 0), k.InvalidArgument);
 });
 
+test('common_pool_counts_after_closing', async () => {
+  const pool = await k.Pool.connect(nobody, 3);
+  const transport = { exchange: () => Promise.reject(new Error('nothing is asked')) };
+  const other = await k.AsyncPool.over(transport, Version.V2_1);
+  assert.deepEqual([pool.size, other.size], [3, 1]);
+  await Promise.all([pool.close(), other.close()]);
+  assert.deepEqual([pool.size, pool.idle, pool.inUse], [3, 0, 0]);
+  assert.deepEqual([other.size, other.idle, other.inUse, other.inFlight], [1, 0, 0, 0]);
+});
+
 test('common_credentials_in_their_order', async () => {
   const device = k.types.credentialDevice.toItem({ deviceSerialNumber: 'serial-1' });
   const pool = await k.Pool.connect({ ...nobody, username: 'ana', credentials: [device] }, 1);

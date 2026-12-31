@@ -1258,6 +1258,26 @@ def test_common_pool_of_size_zero() -> None:
     asyncio.run(asynchronous())
 
 
+def test_common_pool_counts_after_closing() -> None:
+    pool = Pool(nobody(), 3)
+
+    async def asynchronous() -> AsyncPool:
+        class Unused:
+            async def exchange(self, request: bytes) -> bytes:
+                raise OSError("nothing is asked")
+
+        other = await AsyncPool.over(Unused(), Version.V2_1)
+        assert other.size == 1
+        await other.aclose()
+        return other
+
+    assert pool.size == 3
+    pool.close()
+    other = asyncio.run(asynchronous())
+    assert (pool.size, pool.idle, pool.in_use) == (3, 0, 0)
+    assert (other.size, other.idle, other.in_use, other.in_flight) == (1, 0, 0, 0)
+
+
 def test_common_credentials_in_their_order() -> None:
     device = CredentialDevice(device_serial_number="serial-1").to_item()
     options = dataclasses.replace(nobody(), username="ana", credentials=[device])

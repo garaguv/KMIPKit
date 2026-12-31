@@ -204,7 +204,7 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
      * @return what stops the reports when closed
      */
     public AutoCloseable observePool(String name, Pool pool) {
-        return observe(name, pool, p -> new int[] {p.inUse(), p.idle(), p.size()});
+        return observe(name, pool, p -> p.isClosed() ? null : new int[] {p.inUse(), p.idle(), p.size()});
     }
 
     /**
@@ -215,7 +215,7 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
      * @return what stops the reports when closed
      */
     public AutoCloseable observeAsyncPool(String name, AsyncPool pool) {
-        return observe(name, pool, p -> new int[] {p.inUse(), p.idle(), p.size()});
+        return observe(name, pool, p -> p.isClosed() ? null : new int[] {p.inUse(), p.idle(), p.size()});
     }
 
     private <P> AutoCloseable observe(String name, P pool, Function<P, int[]> read) {
@@ -282,14 +282,7 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
         /** Null once it is closed or collected. */
         int[] read() {
             P alive = pool.get();
-            if (alive == null) {
-                return null;
-            }
-            try {
-                return read.apply(alive);
-            } catch (RuntimeException closed) {
-                return null;
-            }
+            return alive == null ? null : read.apply(alive);
         }
     }
 }

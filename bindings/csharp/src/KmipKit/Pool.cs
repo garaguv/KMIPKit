@@ -22,6 +22,7 @@ public sealed class Pool : IDisposable
     {
         _trace = trace;
         _hook = hook;
+        Size = checked((int)Native.kmip_pool_size(handle));
         _lock = new HandleLock(handle, Free, "pool");
     }
 
@@ -94,21 +95,15 @@ public sealed class Pool : IDisposable
     /// <summary>Whether the pool has been closed.</summary>
     public bool IsClosed => _lock.IsClosed;
 
-    /// <summary>Maximum number of connections this pool may open.</summary>
-    public int Size => _lock.Use(h => checked((int)Native.kmip_pool_size(h)));
+    /// <summary>Maximum number of connections this pool may open, also once it is closed.</summary>
+    public int Size { get; }
 
     /// <summary>How many connections nobody is using. One that was closed, after a failure, a cancelled
-    /// request or each request, counts too: its next request opens it again.</summary>
-    public int Idle => _lock.Use(h => checked((int)Native.kmip_pool_idle(h)));
+    /// request or each request, counts too: its next request opens it again. 0 once the pool is closed.</summary>
+    public int Idle => _lock.Count(Native.kmip_pool_idle);
 
-    /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
-    public int InUse
-    {
-        get
-        {
-            return _lock.Use(h => checked((int)Native.kmip_pool_in_use(h)));
-        }
-    }
+    /// <summary>Number of connections lent and not given back yet: 0 once the pool is closed. From 1.2.0 on.</summary>
+    public int InUse => _lock.Count(Native.kmip_pool_in_use);
 
     /// <summary>
     /// Borrows a <see cref="Client"/> from the pool, waiting up to <see cref="ClientOptions.PoolWait"/>.
@@ -281,21 +276,6 @@ public sealed class Pool : IDisposable
     /// <inheritdoc />
     public override string ToString()
     {
-        if (IsClosed)
-        {
-            return "Pool[closed]";
-        }
-        try
-        {
-            return $"Pool[size={Size}, idle={Idle}]";
-        }
-        catch (ObjectDisposedException)
-        {
-            return "Pool[closed]";
-        }
-        catch (InvalidOperationException)
-        {
-            return "Pool[in a call]";
-        }
+        return IsClosed ? "Pool[closed]" : $"Pool[size={Size}, idle={Idle}]";
     }
 }

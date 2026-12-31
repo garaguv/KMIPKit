@@ -2508,6 +2508,7 @@ class Pool(Uncopied):
             finally:
                 keep.wipe()
             check(status, error)
+            self._size: int = _lib().kmip_pool_size(handle)
             self._life = Life(taken(handle), _lib().kmip_pool_free, "pool")
         # The trace and the hook live until the handle is freed (not in the
         # finalizer: a trace that refers to its pool would keep it for ever).
@@ -2585,29 +2586,23 @@ class Pool(Uncopied):
 
     @property
     def size(self) -> int:
-        """How many connections the pool may have."""
-        with self._life.call() as pool:
-            size: int = _lib().kmip_pool_size(pool)
-        return size
+        """How many connections the pool may have, also once it is closed."""
+        return self._size
 
     @property
     def idle(self) -> int:
         """How many connections nobody is using.
 
         One that was closed, after a failure, a cancelled request or each
-        request, counts too: its next request opens it again.
+        request, counts too: its next request opens it again. 0 once it is closed.
         """
-        with self._life.call() as pool:
-            idle: int = _lib().kmip_pool_idle(pool)
-        return idle
+        return self._life.count(_lib().kmip_pool_idle)
 
     @property
     def in_use(self) -> int:
-        """How many connections the pool has lent and not had back. From
-        1.2.0 on."""
-        with self._life.call() as pool:
-            in_use: int = _library.lib().kmip_pool_in_use(pool)
-        return in_use
+        """How many connections the pool has lent and not had back: 0 once it is
+        closed. From 1.2.0 on."""
+        return self._life.count(_library.lib().kmip_pool_in_use)
 
     def send(self, request: Request[_R], call: Call | None = None) -> _R:
         """Sends a request through a client of the pool, taken for it with

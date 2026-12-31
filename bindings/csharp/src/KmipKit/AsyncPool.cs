@@ -41,6 +41,7 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
         _hook = hook;
         _requests = handle;
         Version = KmipVersionExtensions.FromNumber(Native.kmip_async_pool_version(handle));
+        Size = checked((int)Native.kmip_async_pool_size(handle));
         _lock = new HandleLock(handle, Free, "asynchronous pool", nests: true);
     }
 
@@ -53,7 +54,9 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
         _client = client;
         _requests = pool._requests;
         Version = pool.Version;
-        _lock = new HandleLock(Native.kmip_async_client_pool(client), Free, "asynchronous client", nests: true, from: pool._lock);
+        nint of = Native.kmip_async_client_pool(client);
+        Size = checked((int)Native.kmip_async_pool_size(of));
+        _lock = new HandleLock(of, Free, "asynchronous client", nests: true, from: pool._lock);
     }
 
     /// <summary>
@@ -270,24 +273,18 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
         });
     }
 
-    /// <summary>Maximum number of concurrent connections.</summary>
-    public int Size => _lock.Use(h => checked((int)Native.kmip_async_pool_size(h)));
+    /// <summary>Maximum number of concurrent connections, also once the pool is closed.</summary>
+    public int Size { get; }
 
     /// <summary>How many connections nobody is using. One that was closed, after a failure, a cancelled
-    /// request or each request, counts too: its next request opens it again.</summary>
-    public int Idle => _lock.Use(h => checked((int)Native.kmip_async_pool_idle(h)));
+    /// request or each request, counts too: its next request opens it again. 0 once the pool is closed.</summary>
+    public int Idle => _lock.Count(Native.kmip_async_pool_idle);
 
-    /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
-    public int InUse
-    {
-        get
-        {
-            return _lock.Use(h => checked((int)Native.kmip_async_pool_in_use(h)));
-        }
-    }
+    /// <summary>Number of connections lent and not given back yet: 0 once the pool is closed. From 1.2.0 on.</summary>
+    public int InUse => _lock.Count(Native.kmip_async_pool_in_use);
 
-    /// <summary>Number of requests and batches currently in flight.</summary>
-    public int InFlight => _lock.Use(h => checked((int)Native.kmip_async_pool_in_flight(h)));
+    /// <summary>Number of requests and batches currently in flight: 0 once the pool is closed.</summary>
+    public int InFlight => _lock.Count(Native.kmip_async_pool_in_flight);
 
     /// <summary>
     /// Sends a request without blocking and returns a task for its response. If
@@ -1031,21 +1028,8 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
     /// <inheritdoc />
     public override string ToString()
     {
-        if (IsClosed)
-        {
-            return $"{GetType().Name}[closed]";
-        }
-        try
-        {
-            return $"{GetType().Name}[{Version}, size={Size}, in flight={InFlight}]";
-        }
-        catch (ObjectDisposedException)
-        {
-            return $"{GetType().Name}[closed]";
-        }
-        catch (InvalidOperationException)
-        {
-            return $"{GetType().Name}[in a call]";
-        }
+        return IsClosed
+            ? $"{GetType().Name}[closed]"
+            : $"{GetType().Name}[{Version}, size={Size}, in flight={InFlight}]";
     }
 }

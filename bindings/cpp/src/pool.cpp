@@ -129,6 +129,7 @@ Pool Pool::open(const ClientOptions& options, std::size_t size) {
         detail::throw_error(st, err);
     }
     state->handle = pool;
+    state->size = kmip_pool_size(pool);
     return Pool(std::move(state));
 }
 
@@ -201,8 +202,7 @@ bool Pool::is_open() const noexcept {
 }
 
 std::size_t Pool::size() const noexcept {
-    const detail::Share pool(state_);
-    return pool.handle() != nullptr ? kmip_pool_size(pool.handle()) : 0;
+    return state_ ? state_->size : 0;
 }
 
 std::size_t Pool::idle() const noexcept {

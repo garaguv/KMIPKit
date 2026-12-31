@@ -26,6 +26,17 @@ func TestCommonPoolOfSizeZero(t *testing.T) {
 	}
 }
 
+func TestCommonPoolCountsAfterClosing(t *testing.T) {
+	pool := must(kmipkit.NewPool(&kmipkit.Options{Host: "127.0.0.1", Port: 1}, 3))
+	other := must(kmipkit.AsyncPoolOver(&slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}, kmipkit.Version21))
+	expect(t, pool.Size() == 3 && other.Size() == 1, "before")
+	if err := errors.Join(pool.Close(), other.Close()); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, pool.Size() == 3 && pool.Idle() == 0 && pool.InUse() == 0, "the pool")
+	expect(t, other.Size() == 1 && other.Idle() == 0 && other.InUse() == 0 && other.InFlight() == 0, "the asynchronous one")
+}
+
 func TestCommonAsyncPoolSaysItsVersion(t *testing.T) {
 	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
 	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version20))
@@ -134,7 +145,7 @@ func TestCommonAsyncPoolClosedAtOnce(t *testing.T) {
 	pool := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
 	client := must(pool.Acquire(t.Context()))
 	pool.CloseNow()
-	expect(t, client.Closed() && client.Size() == 0 && pool.Size() == 0, "the client is closed with its pool")
+	expect(t, client.Closed() && client.Idle() == 0 && pool.Idle() == 0, "the client is closed with its pool")
 	_, err := client.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
 	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
 	for _, closed := range []*kmipkit.AsyncPool{pool, &client.AsyncPool} {

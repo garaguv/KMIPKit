@@ -128,6 +128,11 @@ export class Life {
     return this.#handle;
   }
 
+  /** What `body` counts of the handle, also while it closes: 0 once it is freed. */
+  count(body: (handle: Pointer) => number): number {
+    return this.#handle === null ? 0 : body(this.#handle);
+  }
+
   /** Whether this is called from a function that a call of this object is waiting for. */
   get inside(): boolean {
     const now = inside.getStore();

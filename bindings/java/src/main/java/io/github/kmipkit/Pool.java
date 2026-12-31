@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
+import java.util.function.ToLongFunction;
 
 /**
  * Connections to one server shared by several threads ({@code kmip_pool} in C),
@@ -43,9 +44,11 @@ public final class Pool implements AutoCloseable {
     /** What keeps its trace and its request hook alive. */
     @SuppressWarnings("unused")
     private final List<Upcalls.Given> functions;
+    private final int size;
 
     private Pool(MemorySegment pointer, Upcalls.Given trace, Upcalls.Given hook) {
         this.functions = List.of(trace, hook);
+        this.size = (int) Native.kmip_pool_size(pointer);
         // The cleaner must not have the functions, which may refer to this.
         MemorySegment traceUser = trace.user();
         MemorySegment hookUser = hook.user();
@@ -231,32 +234,44 @@ public final class Pool implements AutoCloseable {
         lent.remove(client);
     }
 
+    /** What the library counts of the pool, also while it closes; 0 once it is freed. */
+    private int count(ToLongFunction<MemorySegment> of) {
+        lock.readLock().lock();
+        try {
+            return handle.isClosed() ? 0 : (int) of.applyAsLong(handle.get("pool"));
+        } finally {
+            lock.readLock().unlock();
+            Reference.reachabilityFence(this);
+        }
+    }
+
     /**
-     * How many connections the pool may have.
+     * How many connections the pool may have, also once it is closed.
      *
      * @return the size
      */
     public int size() {
-        return shared(pool -> (int) Native.kmip_pool_size(pool));
+        return size;
     }
 
     /**
      * How many connections nobody is using. One that was closed, after a failure, a cancelled
-     * request or each request, counts too: its next request opens it again.
+     * request or each request, counts too: its next request opens it again. 0 once it is closed.
      *
      * @return how many
      */
     public int idle() {
-        return shared(pool -> (int) Native.kmip_pool_idle(pool));
+        return count(Native::kmip_pool_idle);
     }
 
     /**
-     * How many connections the pool has lent and not had back. From 1.2.0 on.
+     * How many connections the pool has lent and not had back: 0 once the pool
+     * is closed. From 1.2.0 on.
      *
      * @return how many
      */
     public int inUse() {
-        return shared(pool -> (int) Native.kmip_pool_in_use(pool));
+        return count(Native::kmip_pool_in_use);
     }
 
     /**
@@ -376,13 +391,6 @@ public final class Pool implements AutoCloseable {
 
     @Override
     public String toString() {
-        if (closing) {
-            return "Pool[closed]";
-        }
-        try {
-            return "Pool[size=" + size() + ", idle=" + idle() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return "Pool[closed]";
-        }
+        return closing ? "Pool[closed]" : "Pool[size=" + size + ", idle=" + idle() + "]";
     }
 }

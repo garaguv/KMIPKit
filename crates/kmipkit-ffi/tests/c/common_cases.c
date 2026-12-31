@@ -2518,6 +2518,17 @@ static void common_pool_of_size_zero(void)
 
 /* To close an asynchronous pool is to free it here: there is nothing to ask
  * then. */
+static void common_pool_counts_after_closing(void)
+{
+    const kmip_options options = nobody();
+    kmip_pool *pool = NULL;
+    OK(kmip_pool_new(&options, 3, &pool, &error));
+    CHECK(kmip_pool_size(pool) == 3);
+    kmip_pool_close(pool);
+    CHECK(kmip_pool_size(pool) == 3 && kmip_pool_idle(pool) == 0 && kmip_pool_in_use(pool) == 0);
+    kmip_pool_free(pool);
+}
+
 static void common_credentials_in_their_order(void)
 {
     kmip_credential_device device = KMIP_CREDENTIAL_DEVICE_INIT;
@@ -3205,6 +3216,7 @@ int main(void)
     common_batch_is_sent_once();
     common_batch_that_is_empty();
     common_pool_of_size_zero();
+    common_pool_counts_after_closing();
     common_credentials_in_their_order();
     common_pool_checks_without_a_connection();
     common_async_pool_says_its_version();
