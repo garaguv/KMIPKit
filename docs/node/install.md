@@ -77,9 +77,9 @@ It is looked for in this order:
    ([with a FIPS provider](../fips.md)); the one with OpenSSL
    built in is used where the first does not load. macOS and Windows have the
    second only.
-4. One that an administrator installed. Linux: `libkmipkit_c.so.2`, then
+4. One that an administrator installed. Linux: `libkmipkit_c.so.3`, then
    `libkmipkit_c.so`, where the system's loader looks (`LD_LIBRARY_PATH`,
-   the folders of `ldconfig`). macOS: `libkmipkit_c.2.dylib`,
+   the folders of `ldconfig`). macOS: `libkmipkit_c.3.dylib`,
    then `libkmipkit_c.dylib`, in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
    to `node.exe` or in `System32`. Neither the working folder nor, on
    Windows, `PATH` is searched.
@@ -117,7 +117,7 @@ nothing here.
 
 ### The package and the library
 
-The package is made for one binary interface of the library, its ABI (`2`
+The package is made for one binary interface of the library, its ABI (`3`
 today). A library of another ABI is refused, with an error that names both
 numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your
 own risk. One that lacks a function of this package is refused too. A library built

@@ -1839,7 +1839,7 @@ bool kmip_value_in_version(uint32_t tag, uint32_t value, uint32_t version);
  * the bindings refuse a library of another ABI. The rule is
  * docs/decisions/0021-versions-and-releases.md.
  */
-#define KMIP_ABI_VERSION 2u
+#define KMIP_ABI_VERSION 3u
 
 /**
  * The version of the binary interface of the library that is running:

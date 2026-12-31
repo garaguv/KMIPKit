@@ -58,7 +58,7 @@ if (kmip_agility_abi_version() != KMIP_AGILITY_ABI_VERSION) {
 ```
 
 In an archive the shared library is named for it, which is also its soname:
-`libkmipkit_agility_c.so.2` (macOS: `libkmipkit_agility_c.2.dylib`), with the
+`libkmipkit_agility_c.so.3` (macOS: `libkmipkit_agility_c.3.dylib`), with the
 link `libkmipkit_agility_c.so` (`.dylib`) to build with.
 
 ## Building and linking

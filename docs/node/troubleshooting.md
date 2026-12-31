@@ -31,7 +31,7 @@ The message says each file that was tried and why it failed.
 - **A library for another processor** may give `No such file or directory`
   on Linux, although it is there. Compare `file` of the library with
   `node -p process.arch`.
-- **`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or
+- **`it has ABI 2 of kmipkit_c, and this package needs ABI 3`**, or
   `it is not kmipkit_c`: use the library of the same release as the
   package ([releases](../releases.md#the-abi-of-the-c-library)).
 

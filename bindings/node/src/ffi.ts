@@ -3952,7 +3952,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_probe_result_free: 'probe',
 };
 
-export const KMIP_ABI_VERSION = 2;
+export const KMIP_ABI_VERSION = 3;
 export const KMIP_UNREAD_ANSWER_MAX = 1048576;
 export const KMIP_ENVELOPE_SEGMENT_SIZE = 65536;
 export const KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 16;

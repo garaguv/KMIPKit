@@ -379,7 +379,7 @@ func withoutAServer() {
 
 `kmipkit.LibraryVersion()` is the first thing to print in a start-up log
 line or a bug report: it says which native library the program was linked
-with, and `kmipkit.ABIVersion()` its binary interface (`2`) ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
+with, and `kmipkit.ABIVersion()` its binary interface (`3`) ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
 `kmipkit.LibraryPath()` (from 1.3.0 on) is the file it was loaded from, `""`
 when it is linked into the program.
 `kmipkit.OpenSSLVersion()` (from 1.1.0 on) returns which OpenSSL that library

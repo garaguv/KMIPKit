@@ -297,7 +297,7 @@ per JVM. It is looked for in this order:
 | 1 | The file named by the system property `kmipkit.library.path` | A deployment that knows where it put the file: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so` |
 | 2 | The file named by the environment variable `KMIPKIT_LIBRARY` | The same, when the command line is not yours. |
 | 3 | From 1.1.0 on, the one inside the jar | Everything else: [the library inside the jar](#the-library-inside-the-jar). |
-| 4 | One installed on the system: `libkmipkit_c.so.2`, then `libkmipkit_c.so` (the number is the ABI; macOS: `libkmipkit_c.2.dylib`, `libkmipkit_c.dylib`; Windows: `kmipkit_c.dll`): on Linux where its loader looks (`LD_LIBRARY_PATH`, the system's directories), on macOS in `/usr/local/lib`, and on each system in the directories of `java.library.path` | A jar built without the libraries, or a platform it has none for. |
+| 4 | One installed on the system: `libkmipkit_c.so.3`, then `libkmipkit_c.so` (the number is the ABI; macOS: `libkmipkit_c.3.dylib`, `libkmipkit_c.dylib`; Windows: `kmipkit_c.dll`): on Linux where its loader looks (`LD_LIBRARY_PATH`, the system's directories), on macOS in `/usr/local/lib`, and on each system in the directories of `java.library.path` | A jar built without the libraries, or a platform it has none for. |
 
 The first two name the **file**, not its directory. A file named and not
 found, or not usable, is an error at once; the search does not go on to the
@@ -374,7 +374,7 @@ platform the jar does not cover: name it with `-Dkmipkit.library.path` or
 ### The library and the jar
 
 The jar is generated for one binary interface of the C library, its ABI
-(`Abi.ABI_VERSION`, `2` today). When the library is loaded, the jar asks
+(`Abi.ABI_VERSION`, `3` today). When the library is loaded, the jar asks
 it its ABI (`kmip_abi_version()`) and refuses one of another, unless the
 system property `kmipkit.library.checkAbi` is `false`
 ([troubleshooting](troubleshooting.md#the-library-has-another-abi)).
