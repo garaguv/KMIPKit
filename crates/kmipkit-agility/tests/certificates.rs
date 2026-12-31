@@ -72,15 +72,11 @@ fn new_pair(client: &mut Client) -> Identifier {
 }
 
 fn register(client: &mut Client, name: &str, value: Vec<u8>) -> Identifier {
-    let request = RegisterRequest {
-        object_type: ObjectType::Certificate.into(),
-        attributes: vec![Attribute::Name(Name::new(name))],
-        object: ManagedObject::Certificate(Certificate {
-            certificate_type: CertificateType::X509.into(),
-            certificate_value: value,
-        }),
-        protection_storage_masks: None,
-    };
+    let request = RegisterRequest::new(
+        ObjectType::Certificate,
+        ManagedObject::Certificate(Certificate::new(CertificateType::X509, value)),
+    )
+    .with(|made| made.attributes = vec![Attribute::Name(Name::new(name))]);
     client.send(&request).unwrap().unique_identifier
 }
 
@@ -458,27 +454,21 @@ fn put_back(client: &mut Client, old: &Identifier, new: &Identifier, name: &str,
     let link = if version == Version::V3_0 {
         Attribute::ReplacementObjectLink(Identifier::Reference(new.to_string()))
     } else {
-        Attribute::Link(Link {
-            link_type: LinkType::ReplacementObjectLink.into(),
-            linked_object: new.clone(),
-        })
+        Attribute::Link(Link::new(LinkType::ReplacementObjectLink, new.clone()))
     };
     for (from, attribute) in [(new, Attribute::Name(Name::new(name))), (old, link)] {
-        let request = DeleteAttributeRequest {
-            unique_identifier: Some(from.clone()),
-            current_attribute: Some(attribute),
-            attribute_reference: None,
-        };
+        let request = DeleteAttributeRequest::default().with(|made| {
+            made.unique_identifier = Some(from.clone());
+            made.current_attribute = Some(attribute);
+        });
         client.send(&request).unwrap();
     }
     add(client, old, Attribute::Name(Name::new(name)));
 }
 
 fn add(client: &mut Client, id: &Identifier, attribute: Attribute) {
-    let request = AddAttributeRequest {
-        unique_identifier: Some(id.clone()),
-        new_attribute: attribute,
-    };
+    let request =
+        AddAttributeRequest::new(attribute).with(|made| made.unique_identifier = Some(id.clone()));
     client.send(&request).unwrap();
 }
 
@@ -613,10 +603,7 @@ fn the_last_of_a_chain_of_replacements_is_what_counts() {
     revoke(&mut client, &third);
     assert_eq!(expiring(&mut client), Some(true));
     // Links that go round end too.
-    let round = Attribute::Link(Link {
-        link_type: LinkType::ReplacementObjectLink.into(),
-        linked_object: first.clone(),
-    });
+    let round = Attribute::Link(Link::new(LinkType::ReplacementObjectLink, first.clone()));
     add(&mut client, &third, round);
     assert_eq!(expiring(&mut client), Some(true));
 }
@@ -633,11 +620,10 @@ fn a_revoked_certificate_of_the_new_key_is_not_gone_on_with() {
     assert_eq!(kinds(&first), [RotationProblemKind::Dates]);
     let wrong = first.created.unique_identifier;
     // Names are unique in a server, and it has the one the next one needs.
-    let taken = DeleteAttributeRequest {
-        unique_identifier: Some(wrong.clone()),
-        current_attribute: Some(Attribute::Name(Name::new("web-renewing"))),
-        attribute_reference: None,
-    };
+    let taken = DeleteAttributeRequest::default().with(|made| {
+        made.unique_identifier = Some(wrong.clone());
+        made.current_attribute = Some(Attribute::Name(Name::new("web-renewing")));
+    });
     client.send(&taken).unwrap();
     revoke(&mut client, &wrong);
     shared.0.lock().unwrap().issued_days = 365;
@@ -673,12 +659,8 @@ fn one_not_valid_yet_or_of_an_unknown_key_does_not_take_the_name() {
         let made = register(&mut client, "own-renewing", made);
         client.activate(&made).send().unwrap();
         if linked {
-            let link = |kind: LinkType, to: &Identifier| {
-                Attribute::Link(Link {
-                    link_type: kind.into(),
-                    linked_object: to.clone(),
-                })
-            };
+            let link =
+                |kind: LinkType, to: &Identifier| Attribute::Link(Link::new(kind, to.clone()));
             add(&mut client, &made, link(LinkType::PublicKeyLink, &public));
             add(&mut client, &public, link(LinkType::CertificateLink, &made));
         }
@@ -1131,11 +1113,10 @@ fn the_request_of_a_certify_is_as_kmip_says() {
     assert!(why.to_string().contains("Deactivation Date"), "{why}");
     assert!(!sent(&shared).contains(&Operation::ReCertify));
 
-    let unnamed = DeleteAttributeRequest {
-        unique_identifier: Some(old.clone()),
-        current_attribute: Some(Attribute::Name(Name::new("shop"))),
-        attribute_reference: None,
-    };
+    let unnamed = DeleteAttributeRequest::default().with(|made| {
+        made.unique_identifier = Some(old.clone());
+        made.current_attribute = Some(Attribute::Name(Name::new("shop")));
+    });
     client.send(&unnamed).unwrap();
     let renewed = renew_certificate(&mut client, &old, &options).unwrap();
     assert_eq!(renewed.problems, []);
@@ -1151,12 +1132,7 @@ fn the_request_of_a_certify_is_as_kmip_says() {
 /// gone on with.
 #[test]
 fn only_a_certificate_is_gone_on_with() {
-    let link = |kind: LinkType, to: &Identifier| {
-        Attribute::Link(Link {
-            link_type: kind.into(),
-            linked_object: to.clone(),
-        })
-    };
+    let link = |kind: LinkType, to: &Identifier| Attribute::Link(Link::new(kind, to.clone()));
     // A key said to replace it.
     let (mut client, _) = connected(Version::V2_1);
     let old = id_of(&mut client, "web");
@@ -1333,11 +1309,10 @@ fn the_names_of_the_new_one_that_cannot_be_read_are_told() {
         &new,
         Attribute::Name(Name::new("web-renewing")),
     );
-    let unnamed = DeleteAttributeRequest {
-        unique_identifier: Some(new.clone()),
-        current_attribute: Some(Attribute::Name(Name::new("web"))),
-        attribute_reference: None,
-    };
+    let unnamed = DeleteAttributeRequest::default().with(|made| {
+        made.unique_identifier = Some(new.clone());
+        made.current_attribute = Some(Attribute::Name(Name::new("web")));
+    });
     client.send(&unnamed).unwrap();
 
     let its = Value::TextString(new.to_string());
@@ -1517,10 +1492,7 @@ fn a_certificate_of_another_key_does_not_take_the_name() {
         client.activate(&other).send().unwrap();
         let link = match version {
             Version::V3_0 => Attribute::PublicKeyLink(Identifier::Reference(public.to_string())),
-            _ => Attribute::Link(Link {
-                link_type: LinkType::PublicKeyLink.into(),
-                linked_object: public.clone(),
-            }),
+            _ => Attribute::Link(Link::new(LinkType::PublicKeyLink, public.clone())),
         };
         add(&mut client, &other, link);
         let options = RenewOptions::default().public_key(public.clone());
@@ -1732,12 +1704,7 @@ fn with_an_activation_date_the_new_one_waits() {
         // As if the server had made it so, and the answer had been lost.
         let made = x509_of(&key, &authority::key(), &own, from, 300);
         let made = register(&mut client, "own-renewing", made);
-        let link = |kind: LinkType, to: &Identifier| {
-            Attribute::Link(Link {
-                link_type: kind.into(),
-                linked_object: to.clone(),
-            })
-        };
+        let link = |kind: LinkType, to: &Identifier| Attribute::Link(Link::new(kind, to.clone()));
         add(&mut client, &made, link(LinkType::PublicKeyLink, &public));
         add(&mut client, &public, link(LinkType::CertificateLink, &made));
         let options = |date| {

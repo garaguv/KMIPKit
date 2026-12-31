@@ -338,13 +338,14 @@ async fn a_part_of_a_stream_is_not_repeated() {
     let build = || builder(&certificates, &server).retry(retry.clone());
     let mut client = build().connect_async().await.unwrap();
     let mut blocking = build().connect().unwrap();
-    let encrypt = |first, last, correlation: Option<&[u8]>| EncryptRequest {
-        unique_identifier: Some("nobody".into()),
-        data: Some(b"part".to_vec().into()),
-        init_indicator: first,
-        final_indicator: last,
-        correlation_value: correlation.map(<[u8]>::to_vec),
-        ..EncryptRequest::default()
+    let encrypt = |first, last, correlation: Option<&[u8]>| {
+        EncryptRequest::default().with(|made| {
+            made.unique_identifier = Some("nobody".into());
+            made.data = Some(b"part".to_vec().into());
+            made.init_indicator = first;
+            made.final_indicator = last;
+            made.correlation_value = correlation.map(<[u8]>::to_vec);
+        })
     };
     // How many times each arrives when the first answer is lost.
     macro_rules! arrives {
@@ -371,21 +372,16 @@ async fn a_part_of_a_stream_is_not_repeated() {
     arrives!(1, encrypt(None, None, Some(b"seven")));
     arrives!(1, encrypt(None, Some(true), Some(b"seven")));
     arrives!(1, encrypt(None, Some(true), None));
-    let begins = HashRequest {
-        cryptographic_parameters: CryptographicParameters::new()
-            .hashing_algorithm(HashingAlgorithm::Sha256),
-        data: Some(b"part".to_vec().into()),
-        correlation_value: None,
-        init_indicator: Some(true),
-        final_indicator: None,
-    };
+    let begins = HashRequest::new(
+        CryptographicParameters::new().hashing_algorithm(HashingAlgorithm::Sha256),
+    )
+    .with(|made| {
+        made.data = Some(b"part".to_vec().into());
+        made.init_indicator = Some(true);
+    });
     arrives!(1, begins);
-    let goes_on = Pkcs11Request {
-        interface: None,
-        function: 1,
-        correlation_value: Some(b"seven".to_vec()),
-        input_parameters: None,
-    };
+    let goes_on =
+        Pkcs11Request::new(1_u32).with(|made| made.correlation_value = Some(b"seven".to_vec()));
     arrives!(1, goes_on);
 
     // One part is enough for its whole batch.
@@ -1040,10 +1036,8 @@ async fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
 
     let version = Version::V2_0;
     let encoded = |item: ResponseBatchItem| {
-        let message = ResponseMessage {
-            header: ResponseHeader::new(version, 0),
-            batch_items: vec![item],
-        };
+        let message = ResponseMessage::new(ResponseHeader::new(version, 0))
+            .with(|made| made.batch_items = vec![item]);
         ttlv::encode(&message.encode().unwrap()).unwrap()
     };
     // A Short Unique Identifier and a Rotate Generation are not attributes
@@ -1056,10 +1050,8 @@ async fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
     let fields = vec![id, attributes];
     let item = ResponseBatchItem::success(Operation::GetAttributes, fields.clone());
     let whole = Ttlv::structure(Tag::ResponsePayload, fields);
-    let request = GetAttributesRequest {
-        unique_identifier: Some("id-1".into()),
-        attribute_references: Vec::new(),
-    };
+    let request =
+        GetAttributesRequest::default().with(|made| made.unique_identifier = Some("id-1".into()));
 
     let mut client = Client::over(Canned(encoded(item.clone())), version);
     let none = CallOptions::new();
@@ -1075,13 +1067,12 @@ async fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
     assert_eq!(read.unread_attributes, [short_id, later]);
 
     // A refusal is one, as always.
-    let refused = ResponseBatchItem {
-        result_status: ResultStatus::OperationFailed.into(),
-        result_reason: Some(ResultReason::ItemNotFound.into()),
-        result_message: Some("no object id-1".into()),
-        payload: None,
-        ..item
-    };
+    let refused = item.with(|made| {
+        made.result_status = ResultStatus::OperationFailed.into();
+        made.result_reason = Some(ResultReason::ItemNotFound.into());
+        made.result_message = Some("no object id-1".into());
+        made.payload = None;
+    });
     let mut client = Client::over(Canned(encoded(refused)), version);
     assert!(matches!(
         client.send_raw(&request, &none).await,
@@ -1155,13 +1146,8 @@ async fn a_raw_send_goes_through_a_pool_over_tls() {
         .send()
         .await
         .unwrap();
-    let request = GetRequest {
-        unique_identifier: Some(created.unique_identifier.clone()),
-        key_format_type: None,
-        key_wrap_type: None,
-        key_compression_type: None,
-        key_wrapping_specification: None,
-    };
+    let request = GetRequest::default()
+        .with(|made| made.unique_identifier = Some(created.unique_identifier.clone()));
     let payload = client
         .send_raw(&request, &CallOptions::new())
         .await

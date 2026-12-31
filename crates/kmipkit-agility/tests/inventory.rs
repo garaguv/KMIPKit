@@ -58,10 +58,10 @@ fn connected(version: Version) -> (Client, Shared, Guard) {
 
 fn add(client: &mut Client, id: &Identifier, new_attribute: Attribute) {
     client
-        .send(&AddAttributeRequest {
-            unique_identifier: Some(id.clone()),
-            new_attribute,
-        })
+        .send(
+            &AddAttributeRequest::new(new_attribute)
+                .with(|made| made.unique_identifier = Some(id.clone())),
+        )
         .unwrap();
 }
 
@@ -72,10 +72,10 @@ fn active(client: &mut Client, guard: &Guard, recipe: &str, name: &str, date: i6
         client.activate(id).send().unwrap();
         let new_attribute = Attribute::InitialDate(date);
         client
-            .send(&SetAttributeRequest {
-                unique_identifier: Some(id.clone()),
-                new_attribute,
-            })
+            .send(
+                &SetAttributeRequest::new(new_attribute)
+                    .with(|made| made.unique_identifier = Some(id.clone())),
+            )
             .unwrap();
     }
     made.unique_identifier
@@ -303,10 +303,10 @@ fn what_every_key_has_and_the_server_did_not_say_is_unknown() {
     };
     let rsa = register(CryptographicAlgorithm::Rsa);
     let secret = client
-        .register(ManagedObject::SecretData(SecretData {
-            secret_data_type: SecretDataType::Password.into(),
-            key_block: KeyBlock::raw(vec![1; 16], CryptographicAlgorithm::Aes, 128),
-        }))
+        .register(ManagedObject::SecretData(SecretData::new(
+            SecretDataType::Password,
+            KeyBlock::raw(vec![1; 16], CryptographicAlgorithm::Aes, 128),
+        )))
         .send()
         .unwrap()
         .unique_identifier;
@@ -395,10 +395,10 @@ fn a_key_is_due_only_if_it_would_be_rotated() {
     // Made in the future: one of the clocks is wrong.
     let new_attribute = Attribute::InitialDate(FAR_AHEAD);
     client
-        .send(&SetAttributeRequest {
-            unique_identifier: Some(id.clone()),
-            new_attribute,
-        })
+        .send(
+            &SetAttributeRequest::new(new_attribute)
+                .with(|made| made.unique_identifier = Some(id.clone())),
+        )
         .unwrap();
     assert_eq!(due(&mut client), None);
 }
@@ -437,10 +437,8 @@ fn a_rule_on_a_field_inside_an_attribute_sees_it() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     let sha1 = active(&mut client, &guard, "dek", "a", LONG_AGO);
     let plain = active(&mut client, &guard, "dek", "b", LONG_AGO);
-    let parameters = CryptographicParameters {
-        hashing_algorithm: Some(HashingAlgorithm::Sha1.into()),
-        ..Default::default()
-    };
+    let parameters = CryptographicParameters::default()
+        .with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha1.into()));
     add(
         &mut client,
         &sha1,
@@ -475,10 +473,10 @@ fn a_mark_that_cannot_be_read_is_unknown() {
         (key.made_under, key.policies.len())
     };
     let information = |namespace: &str, data: &str| {
-        Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
-            namespace: namespace.to_string(),
-            data: Some(data.to_string()),
-        })
+        Attribute::ApplicationSpecificInformation(
+            ApplicationSpecificInformation::new(namespace.to_string())
+                .with(|made| made.data = Some(data.to_string())),
+        )
     };
     assert_eq!(
         register(information(TAG_NAMESPACE, "not a mark")),
@@ -585,10 +583,9 @@ impl Transport for Endless {
     fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
         let ids = self.0.by_ref().take(1 << 16);
         let ids = ids.map(|id| Ttlv::new(Tag::UniqueIdentifier, Value::TextString(id.to_string())));
-        let response = ResponseMessage {
-            header: ResponseHeader::new(Version::V2_1, 0),
-            batch_items: vec![ResponseBatchItem::success(Operation::Locate, ids.collect())],
-        };
+        let response = ResponseMessage::new(ResponseHeader::new(Version::V2_1, 0)).with(|made| {
+            made.batch_items = vec![ResponseBatchItem::success(Operation::Locate, ids.collect())]
+        });
         Ok(ttlv::encode(&response.encode().unwrap()).unwrap())
     }
 }
@@ -761,10 +758,8 @@ fn what_is_not_known_matters_only_to_a_key_the_rule_may_be_about() {
     // attribute that it has not got.
     let tags = "when: {Block Cipher Mode: GCM}\n    field: Tag Length\n    require: true";
     assert_eq!(today(&mut client, tags), RulesToday::Allowed);
-    let gcm = CryptographicParameters {
-        block_cipher_mode: Some(kmipkit::spec::BlockCipherMode::Gcm.into()),
-        ..Default::default()
-    };
+    let gcm = CryptographicParameters::default()
+        .with(|made| made.block_cipher_mode = Some(kmipkit::spec::BlockCipherMode::Gcm.into()));
     add(&mut client, &id, Attribute::CryptographicParameters(gcm));
     assert!(unknown(today(&mut client, tags)));
     // The scope itself is not known.

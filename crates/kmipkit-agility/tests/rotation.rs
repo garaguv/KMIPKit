@@ -123,10 +123,10 @@ fn kinds(rotated: &Rotated) -> Vec<RotationProblemKind> {
 
 fn set(client: &mut Client, id: &Identifier, new_attribute: Attribute) {
     client
-        .send(&SetAttributeRequest {
-            unique_identifier: Some(id.clone()),
-            new_attribute,
-        })
+        .send(
+            &SetAttributeRequest::new(new_attribute)
+                .with(|made| made.unique_identifier = Some(id.clone())),
+        )
         .unwrap();
 }
 
@@ -367,15 +367,13 @@ rules:
 fn the_mark_is_written_again_beside_the_program_s_own() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     let old = active(&mut client, &shared, &guard, "dek", "k").unique_identifier;
-    let own = ApplicationSpecificInformation {
-        namespace: "ledger".to_string(),
-        data: Some("mine".to_string()),
-    };
+    let own = ApplicationSpecificInformation::new("ledger".to_string())
+        .with(|made| made.data = Some("mine".to_string()));
     client
-        .send(&AddAttributeRequest {
-            unique_identifier: Some(old),
-            new_attribute: Attribute::ApplicationSpecificInformation(own),
-        })
+        .send(
+            &AddAttributeRequest::new(Attribute::ApplicationSpecificInformation(own))
+                .with(|made| made.unique_identifier = Some(old)),
+        )
         .unwrap();
     guard.set_policy(policy(2));
     let rotated = rotate(&guard, &mut client, "dek").unwrap();
@@ -429,10 +427,10 @@ fn a_mark_that_cannot_be_written_is_a_finding_and_the_rotation_stands() {
     // A Description of the program's is not written over.
     guard.set_tag(PolicyTag::Description);
     client
-        .send(&AddAttributeRequest {
-            unique_identifier: Some(new),
-            new_attribute: Attribute::Description("the ledger's".to_string()),
-        })
+        .send(
+            &AddAttributeRequest::new(Attribute::Description("the ledger's".to_string()))
+                .with(|made| made.unique_identifier = Some(new)),
+        )
         .unwrap();
     let rotated = rotate(&guard, &mut client, "dek").unwrap();
     assert!(
@@ -854,10 +852,7 @@ fn the_states_of_both_old_keys_are_looked_at() {
         if turn == 3 {
             let mut client = Client::over(shared.clone(), Version::V2_0);
             let code = kmipkit::spec::RevocationReasonCode::CessationOfOperation;
-            let reason = kmipkit::protocol::attributes::RevocationReason {
-                code: code.into(),
-                message: None,
-            };
+            let reason = kmipkit::protocol::attributes::RevocationReason::new(code);
             client.revoke(&public, reason).send().unwrap();
         }
     };
@@ -940,10 +935,8 @@ fn a_rule_that_requires_an_attribute_is_about_making_not_copying() {
         [true, true]
     );
     // And what a Re-key asks for is still judged.
-    let asked = kmipkit::protocol::operations::ReKeyRequest {
-        attributes: Some(vec![Attribute::CryptographicLength(128)]),
-        ..Default::default()
-    };
+    let asked = kmipkit::protocol::operations::ReKeyRequest::default()
+        .with(|made| made.attributes = Some(vec![Attribute::CryptographicLength(128)]));
     for effect in ["allow: 256", "deny: 128"] {
         with(&format!(
             "  - rule: r\n    field: Cryptographic Length\n    {effect}\n"

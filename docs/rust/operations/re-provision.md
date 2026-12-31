@@ -31,10 +31,7 @@ the identifier of the certificate that the client will use from now on.
 use kmipkit::protocol::objects::CertificateRequest;
 use kmipkit::spec::CertificateRequestType;
 
-let certificate_request = CertificateRequest {
-    certificate_request_type: CertificateRequestType::Pkcs10.into(),
-    certificate_request_value: std::fs::read("client.csr.der")?,
-};
+let certificate_request = CertificateRequest::new(CertificateRequestType::Pkcs10, std::fs::read("client.csr.der")?);
 let answer = client
     .re_provision()
     .with(|request| request.certificate_request = Some(certificate_request))
@@ -54,10 +51,7 @@ use kmipkit::protocol::objects::{CertificateRequest, ManagedObject};
 use kmipkit::spec::CertificateRequestType;
 use kmipkit::transport::tls::TlsConfig;
 
-let certificate_request = CertificateRequest {
-    certificate_request_type: CertificateRequestType::Pkcs10.into(),
-    certificate_request_value: std::fs::read("client-new.csr.der")?,
-};
+let certificate_request = CertificateRequest::new(CertificateRequestType::Pkcs10, std::fs::read("client-new.csr.der")?);
 let id = client
     .re_provision()
     .with(|request| request.certificate_request = Some(certificate_request))

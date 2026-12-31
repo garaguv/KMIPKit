@@ -38,16 +38,15 @@ fn connected() -> (Client, Shared) {
 /// An Active pair: its private and its public key.
 fn pair(client: &mut Client, attributes: Vec<Attribute>) -> (String, String) {
     let pair = client
-        .send(&CreateKeyPairRequest {
-            common_attributes: Some(attributes),
-            private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+        .send(&CreateKeyPairRequest::default().with(|made| {
+            made.common_attributes = Some(attributes);
+            made.private_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::SIGN,
-            )]),
-            public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+            )]);
+            made.public_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::VERIFY,
-            )]),
-            ..Default::default()
-        })
+            )]);
+        }))
         .unwrap();
     let private = pair.private_key_unique_identifier;
     client.activate(&private).send().unwrap();
@@ -301,12 +300,13 @@ fn common_later_request_refused() {
 fn every_format_of_a_public_key() {
     use CryptographicAlgorithm as A;
     let (mut client, _) = connected();
-    let transparent = |format: KeyFormatType, material: KeyMaterial| KeyBlock {
-        key_value: Some(KeyValue::Plain {
-            key_material: material,
-            attributes: Vec::new(),
-        }),
-        ..KeyBlock::new(format, vec![])
+    let transparent = |format: KeyFormatType, material: KeyMaterial| {
+        KeyBlock::new(format, vec![]).with(|made| {
+            made.key_value = Some(KeyValue::Plain {
+                key_material: material,
+                attributes: Vec::new(),
+            })
+        })
     };
     let rsa = Rsa::generate(2048).unwrap();
     let rsa_spki = rsa.public_key_to_der().unwrap();

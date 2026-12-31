@@ -292,11 +292,7 @@ use kmipkit::ttlv::{TagId, Ttlv, Value};
 let field = Ttlv::new(TagId::new(0x54_0001)?, Value::TextString("gold".into()));
 let answer = client
     .get("an-id")
-    .message_extension(MessageExtension {
-        vendor_identification: "example".into(),
-        criticality_indicator: false,
-        vendor_extension: vec![field],
-    })
+    .message_extension(MessageExtension::new("example", false).with(|made| made.vendor_extension = vec![field]))
     .send()?;
 for extension in &answer.message_extensions {
     println!("{}", extension.vendor_identification);

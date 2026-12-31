@@ -97,6 +97,7 @@ from its constructor or `default()` and changed field by field:
 | `tape::TapeFormat` | A format of a tape. |
 | `transfer::{TransferOutcome, TransferWay, TransferMaterial, TransferredObject, TransferReport}` | An outcome, a way, a field of the report. |
 | `s2c::{End, Refusal, Reply}` | An end of a request a server sends; a field. |
+| Every request, response and structure of `kmipkit::protocol` with public fields | A field a later KMIP adds. They are made with `new`, which takes what every version requires, or with `default()`, and their fields: `RegisterRequest::new(kind, object).with(\|request\| request.attributes = attributes)`. `new` never gets another argument. A pattern of one ends in `..`. |
 | `protocol::{Credential, Identifier, ManagedObject, KeyMaterial, Attribute, AdjustmentValue, Data, LeaseTime, EphemeralSetting}` | A kind of credential, object, key material or attribute a later KMIP adds. |
 | Every enumeration of `kmipkit::spec`, and `Tag` (generated) | A value a later KMIP version adds. |
 
@@ -115,7 +116,6 @@ destructures them and what they hold is fixed:
 
 | Type | Why |
 |---|---|
-| The request and response payload structs of `kmipkit::protocol` | Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0 went further, and gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](../releases.md#what-a-version-number-says)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway. |
 | `protocol::{KeyValue, AttributeReference, Enumerated<T>}` | A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways. |
 | `transport::Received`, `ttlv::Ttlv` | A tag, a type and a value: the TTLV item itself, which has no more parts. |
 | The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`) | Rows of generated tables, written as literals by the generator. |

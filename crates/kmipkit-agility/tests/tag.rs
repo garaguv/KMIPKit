@@ -116,10 +116,10 @@ fn the_program_s_own_mark_is_left_and_warn_mode_writes_none() {
         .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
         .unwrap()
         .application_specific_information(
-            kmipkit::protocol::attributes::ApplicationSpecificInformation {
-                namespace: TAG_NAMESPACE.to_string(),
-                data: Some("the program's".to_string()),
-            },
+            kmipkit::protocol::attributes::ApplicationSpecificInformation::new(
+                TAG_NAMESPACE.to_string(),
+            )
+            .with(|made| made.data = Some("the program's".to_string())),
         )
         .send()
         .unwrap();
@@ -170,10 +170,10 @@ rules:
         .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
         .unwrap()
         .application_specific_information(
-            kmipkit::protocol::attributes::ApplicationSpecificInformation {
-                namespace: "ledger".to_string(),
-                data: Some("x".to_string()),
-            },
+            kmipkit::protocol::attributes::ApplicationSpecificInformation::new(
+                "ledger".to_string(),
+            )
+            .with(|made| made.data = Some("x".to_string())),
         )
         .send()
         .unwrap_err();
@@ -271,10 +271,10 @@ fn a_mark_of_the_program_s_on_one_key_of_a_pair_is_not_doubled() {
         .unwrap()
         .private_key_attribute(
             kmipkit::protocol::attributes::Attribute::ApplicationSpecificInformation(
-                kmipkit::protocol::attributes::ApplicationSpecificInformation {
-                    namespace: TAG_NAMESPACE.to_string(),
-                    data: Some("the program's".to_string()),
-                },
+                kmipkit::protocol::attributes::ApplicationSpecificInformation::new(
+                    TAG_NAMESPACE.to_string(),
+                )
+                .with(|made| made.data = Some("the program's".to_string())),
             ),
         )
         .send()
@@ -323,10 +323,10 @@ fn an_attribute_the_program_wrote_where_the_mark_goes_is_left_unmarked_and_repor
     client
         .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
         .unwrap()
-        .application_specific_information(ApplicationSpecificInformation {
-            namespace: "billing".to_string(),
-            data: Some("acct-42".to_string()),
-        })
+        .application_specific_information(
+            ApplicationSpecificInformation::new("billing".to_string())
+                .with(|made| made.data = Some("acct-42".to_string())),
+        )
         .send()
         .unwrap();
     assert!(marks(&shared).is_empty());
@@ -348,11 +348,10 @@ fn an_attribute_the_program_wrote_where_the_mark_goes_is_left_unmarked_and_repor
         .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
         .unwrap()
         .attribute(kmipkit::protocol::attributes::Attribute::Vendor(
-            VendorAttribute {
-                vendor_identification: "acme".to_string(),
-                attribute_name: "x-owner".to_string(),
-                attribute_value: Some(Value::TextString("billing".into())),
-            },
+            VendorAttribute::new(
+                ("acme".to_string(), "x-owner".to_string()),
+                Value::TextString("billing".into()),
+            ),
         ))
         .send()
         .unwrap();
@@ -429,17 +428,16 @@ fn what_is_not_a_mark_is_the_program_s_wherever_it_is() {
     use std::sync::{Arc, Mutex};
     let mark = r#"{"policies":[{"name":"p","version":"00","serial":1}]}"#;
     let information = |data: &str| {
-        Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
-            namespace: TAG_NAMESPACE.to_string(),
-            data: Some(data.to_string()),
-        })
+        Attribute::ApplicationSpecificInformation(
+            ApplicationSpecificInformation::new(TAG_NAMESPACE.to_string())
+                .with(|made| made.data = Some(data.to_string())),
+        )
     };
     let vendor = |data: &str| {
-        Attribute::Vendor(VendorAttribute {
-            vendor_identification: "kmipkit".to_string(),
-            attribute_name: "agility-policy".to_string(),
-            attribute_value: Some(Value::TextString(data.to_string())),
-        })
+        Attribute::Vendor(VendorAttribute::new(
+            ("kmipkit".to_string(), "agility-policy".to_string()),
+            Value::TextString(data.to_string()),
+        ))
     };
     for (place, field, attribute) in [
         (

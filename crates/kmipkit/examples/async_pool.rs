@@ -68,14 +68,13 @@ async fn example() -> Result<(), Error> {
                 let text = format!("message {message} of task {task}");
                 client
                     .encrypt(&key, text.into_bytes())
-                    .parameters(CryptographicParameters {
-                        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-                        iv_length: Some(96),   // in bits
-                        tag_length: Some(16),  // in bytes: GCM needs both
-                        random_iv: Some(true), // the server makes the IV
-                        ..CryptographicParameters::default()
-                    })
+                    .parameters(CryptographicParameters::default().with(|made| {
+                        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+                        made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+                        made.iv_length = Some(96); // in bits
+                        made.tag_length = Some(16); // in bytes: GCM needs both
+                        made.random_iv = Some(true); // the server makes the IV
+                    }))
                     .send()
                     .await?;
             }

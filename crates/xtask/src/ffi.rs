@@ -50,6 +50,8 @@ pub(crate) struct Payload {
     pub(crate) docs: Vec<String>,
     pub(crate) name: String,
     pub(crate) fields: Vec<Field>,
+    /// The fields that its `new` takes; with none it has a `Default`.
+    pub(crate) new: Vec<String>,
 }
 
 /// An operation: its payloads and the module they are declared in.
@@ -308,6 +310,7 @@ pub(crate) fn load(root: &Path) -> Result<Vec<Operation>, String> {
                 docs: payloads[index].docs.clone(),
                 name: payloads[index].name.clone(),
                 fields: payloads[index].fields.iter().map(Field::copy).collect(),
+                new: payloads[index].new.clone(),
             };
             let request = take(request);
             operations.push(Operation {
@@ -651,17 +654,19 @@ fn payloads(source: &str) -> Vec<Payload> {
             inside = rest.ends_with('{');
             found.push(Payload {
                 docs: std::mem::take(&mut docs),
+                new: new_of(source, &name),
                 name,
                 fields: Vec::new(),
             });
         } else if inside && line.starts_with("pub ") && line.ends_with(',') {
             let declaration = &line["pub ".len()..line.len() - 1];
             if let Some(field) = field(declaration, std::mem::take(&mut docs)) {
-                found
-                    .last_mut()
-                    .expect("inside a struct")
-                    .fields
-                    .push(field);
+                let of = found.last_mut().expect("inside a struct");
+                // As `made_of!` of the library does.
+                if declaration.contains(" = Required<") && field.rust_type != "Vec<Attribute>" {
+                    of.new.push(field.name.clone());
+                }
+                of.fields.push(field);
             }
         } else {
             inside &= !line.starts_with('}');
@@ -669,6 +674,91 @@ fn payloads(source: &str) -> Vec<Payload> {
         }
     }
     found
+}
+
+/// What `new` of a structure that is not declared in a table takes: what `made!`
+/// says, or the function itself.
+fn new_of(source: &str, name: &str) -> Vec<String> {
+    let names = |list: &str| -> Vec<String> {
+        let names = list
+            .split(": ")
+            .filter_map(|before| before.split_whitespace().last());
+        let names = names.map(|name| name.trim_start_matches(['(', ',']).to_string());
+        let mut names: Vec<String> = names.collect();
+        names.pop();
+        names
+    };
+    let made = format!("\nmade! {{ {name} {{ ");
+    if let Some((_, after)) = source.split_once(&made) {
+        return names(after.split_once(" } [").map_or("", |(list, _)| list));
+    }
+    let by_hand = source.split_once(&format!("\nimpl {name} {{\n"));
+    let by_hand = by_hand.map_or("", |(_, after)| after);
+    let by_hand = by_hand.split_once("\n}\n").map_or("", |(body, _)| body);
+    let by_hand = by_hand
+        .split_once("pub fn new(")
+        .map_or("", |(_, after)| after);
+    names(by_hand.split_once(") -> ").map_or("", |(list, _)| list))
+}
+
+/// The expression that makes a structure with a value for each of its fields. One
+/// of the library is not a literal outside it; one of `mirror.rs` is.
+pub(crate) fn made(path: &str, payload: &Payload, values: &[(String, String)]) -> String {
+    let mut out = String::new();
+    if path.starts_with("crate::") {
+        let _ = writeln!(out, "{path} {{");
+        for (name, value) in values {
+            let _ = writeln!(out, "{name}: {value},");
+        }
+        out.push('}');
+        return out;
+    }
+    if values.is_empty() {
+        return format!("{path}::default()");
+    }
+    let needed = |name: &String| payload.new.contains(name);
+    out.push_str("{\n");
+    // `new` takes what becomes the type of the field, so that is said here.
+    for (name, value) in values.iter().filter(|(name, _)| needed(name)) {
+        let of = payload.fields.iter().find(|field| field.name == *name);
+        let of = of.map_or("_".into(), |field| from_outside(&field.rust_type));
+        let _ = writeln!(out, "let {name}: {of} = {value};");
+    }
+    let start = match payload.new.is_empty() {
+        true => "default()".to_string(),
+        false => format!("new({})", payload.new.join(", ")),
+    };
+    if values.iter().all(|(name, _)| needed(name)) {
+        let _ = write!(out, "{path}::{start}\n}}");
+        return out;
+    }
+    let _ = writeln!(out, "let mut made = {path}::{start};");
+    for (name, value) in values.iter().filter(|(name, _)| !needed(name)) {
+        let _ = writeln!(out, "made.{name} = {value};");
+    }
+    out.push_str("made\n}");
+    out
+}
+
+/// A type of the library with the path of each name in it.
+fn from_outside(rust_type: &str) -> String {
+    if let Some((generic, inner)) = rust_type.split_once('<') {
+        let inner = inner.strip_suffix('>').unwrap_or(inner);
+        return match generic {
+            "Enumerated" => format!("kmipkit::protocol::Enumerated<kmipkit::spec::{inner}>"),
+            "Secret" => format!("kmipkit::Secret<{}>", from_outside(inner)),
+            _ => format!("{generic}<{}>", from_outside(inner)),
+        };
+    }
+    let module = match rust_type {
+        "Identifier" => "",
+        "Attribute" | "CryptographicParameters" => "attributes::",
+        "KeyBlock" | "ManagedObject" => "objects::",
+        "Ticket" => "credential::",
+        "AttributeReference" | "DerivationParameters" | "Rights" => "operations::",
+        _ => return rust_type.to_string(),
+    };
+    format!("kmipkit::protocol::{module}{rust_type}")
 }
 
 /// `name: Type` or, in a payload table, `name: Type = Layout[Tag]`.
@@ -1080,8 +1170,7 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
         "// SAFETY: integers, booleans and pointers: all valid when zero.\n\
          unsafe impl Structure for {name} {{\n\
          type Rust = {path};\n\n\
-         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {{\n\
-         Ok({path} {{"
+         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {{"
     );
     let in_rust = |field: &Field| shape != Shape::Type || field.name != TAG_FIELD;
     let fields = || {
@@ -1091,6 +1180,7 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
             .zip(&crossings)
             .filter(|(field, _)| in_rust(field))
     };
+    let mut values = Vec::new();
     for (field, crossing) in fields() {
         // The usage of one key of a pair may be that of its purpose, which gives
         // way to one that is said for both.
@@ -1098,9 +1188,8 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
             &*field.name,
             "private_key_attributes" | "public_key_attributes"
         ) && crossing.function == "optional_attributes";
-        let _ = writeln!(
-            out,
-            "{f}: get::{}(&self.{c}, {}context).map_err(|failure| failure.at(\"{f}\"))?,",
+        let value = format!(
+            "get::{}(&self.{c}, {}context).map_err(|failure| failure.at(\"{f}\"))?",
             if of_key {
                 "attributes_of_key"
             } else {
@@ -1114,19 +1203,26 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
             f = field.name,
             c = field.c_name()
         );
+        values.push((field.name.clone(), value));
     }
     if response {
-        out.push_str(
-            "raw_ttlv: Default::default(),\n\
-             raw_json: Default::default(),\n\
-             raw_xml: Default::default(),\n\
-             extensions: get::items(&self.extensions, context)?,\n\
-             unread_attributes: get::items(&self.unread_attributes, context)?,\n\
-             message_extensions: get::structures(&self.message_extensions, kmipkit::spec::Tag::MessageExtension, context)?,\n",
-        );
+        for (name, value) in [
+            ("extensions", "get::items(&self.extensions, context)?"),
+            (
+                "unread_attributes",
+                "get::items(&self.unread_attributes, context)?",
+            ),
+            (
+                "message_extensions",
+                "get::structures(&self.message_extensions, kmipkit::spec::Tag::MessageExtension, context)?",
+            ),
+        ] {
+            values.push((name.into(), value.into()));
+        }
     }
+    let _ = writeln!(out, "Ok({})", made(path, payload, &values));
     out.push_str(
-        "})\n}\n\n\
+        "}\n\n\
          fn write(&mut self, rust: &Self::Rust, owner: &mut kmip_owner, context: Context) \
          -> Result<(), Failure> {\n",
     );

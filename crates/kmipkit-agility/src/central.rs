@@ -174,20 +174,19 @@ impl Published {
         vec![
             Attribute::Name(Name::new(self.name.clone())),
             Attribute::ObjectType(ObjectType::OpaqueObject.into()),
-            Attribute::Digest(Digest {
-                hashing_algorithm: HashingAlgorithm::Sha256.into(),
-                digest_value: Some(self.digest.to_vec()),
-                key_format_type: None,
-            }),
+            Attribute::Digest(
+                Digest::new(HashingAlgorithm::Sha256)
+                    .with(|made| made.digest_value = Some(self.digest.to_vec())),
+            ),
             Attribute::LastChangeDate(self.changed),
         ]
     }
 
     fn object(&self) -> ManagedObject {
-        ManagedObject::OpaqueObject(OpaqueObject {
-            opaque_data_type: POLICY_DATA_TYPE,
-            opaque_data_value: Secret::new(self.text.to_vec()),
-        })
+        ManagedObject::OpaqueObject(OpaqueObject::new(
+            POLICY_DATA_TYPE,
+            Secret::new(self.text.to_vec()),
+        ))
     }
 }
 
@@ -1780,10 +1779,9 @@ fn push(
                 }
             }
             Err(RecvTimeoutError::Timeout) => {
-                let query = QueryRequest {
-                    query_functions: vec![QueryFunction::QueryOperations.into()],
-                    ..Default::default()
-                };
+                let query = QueryRequest::default().with(|made| {
+                    made.query_functions = vec![QueryFunction::QueryOperations.into()]
+                });
                 if let Err(error) = client.send(&query) {
                     // A store that is gone refuses it: the connection ends.
                     log::info!(target: LOG_TARGET, "connection {number}: the client did not answer: {}; closed", cut(&error.to_string()));
@@ -1858,18 +1856,19 @@ fn send(
         return false;
     }
     let replaced = last.filter(|_| !same);
-    let put = PutRequest {
-        unique_identifier: published.id.clone().into(),
-        put_function: if replaced.is_some() {
+    let put = PutRequest::new(
+        published.id.clone(),
+        if replaced.is_some() {
             PutFunction::Replace
         } else {
             PutFunction::New
-        }
-        .into(),
-        replaced_unique_identifier: replaced.map(Into::into),
-        object: published.object(),
-        attributes: Some(published.attributes()),
-    };
+        },
+        published.object(),
+    )
+    .with(|made| {
+        made.replaced_unique_identifier = replaced.map(Into::into);
+        made.attributes = Some(published.attributes());
+    });
     let (answer, usable) = match client.send(&put) {
         Ok(_) => (Answer::Applied, true),
         Err(Error::Server { message, .. }) => {
@@ -1915,11 +1914,8 @@ fn withdraw(state: &State, number: u64, client: &mut Client, sent: &mut Sent, na
     if still_valid(number, sent.ends).is_none() {
         return false;
     }
-    let notify = NotifyRequest {
-        unique_identifier: id.clone().into(),
-        attributes: Some(vec![Attribute::LastChangeDate(now())]),
-        deleted_attributes: Vec::new(),
-    };
+    let notify = NotifyRequest::new(id.clone())
+        .with(|made| made.attributes = Some(vec![Attribute::LastChangeDate(now())]));
     let usable = match client.send(&notify) {
         Ok(_) => {
             log::info!(target: LOG_TARGET, "connection {number}: policy {name:?}: told it is no longer given");
@@ -2072,15 +2068,10 @@ fn respond(
                 log::debug!(target: LOG_TARGET, "Client Correlation Value {value:?}");
                 header.client_correlation_value = Some(value.clone());
             }
-            ResponseMessage {
-                header,
-                batch_items: items,
-            }
+            ResponseMessage::new(header).with(|made| made.batch_items = items)
         }
-        Err((reason, why)) => ResponseMessage {
-            header: ResponseHeader::new(version_of(request), now()),
-            batch_items: vec![failure(None, reason, why)],
-        },
+        Err((reason, why)) => ResponseMessage::new(ResponseHeader::new(version_of(request), now()))
+            .with(|made| made.batch_items = vec![failure(None, reason, why)]),
     };
     let version = response.header.version;
     let wrong = |why: String| (ResultReason::GeneralFailure, why);
@@ -2097,10 +2088,8 @@ fn respond(
     let reply = encoded.unwrap_or_else(|(reason, why)| {
         // The client is not told that it handed its turn over.
         handed = None;
-        let response = ResponseMessage {
-            header: ResponseHeader::new(version, now()),
-            batch_items: vec![failure(None, reason, why)],
-        };
+        let response = ResponseMessage::new(ResponseHeader::new(version, now()))
+            .with(|made| made.batch_items = vec![failure(None, reason, why)]);
         let tree = response
             .encode()
             .expect("a failure without an operation can always be written");
@@ -2127,16 +2116,11 @@ fn failure(
     reason: ResultReason,
     why: String,
 ) -> ResponseBatchItem {
-    ResponseBatchItem {
-        operation,
-        unique_batch_item_id: None,
-        result_status: ResultStatus::OperationFailed.into(),
-        result_reason: Some(reason.into()),
-        result_message: Some(why),
-        asynchronous_correlation_value: None,
-        payload: None,
-        message_extensions: Vec::new(),
-    }
+    ResponseBatchItem::new(ResultStatus::OperationFailed).with(|made| {
+        made.operation = operation;
+        made.result_reason = Some(reason.into());
+        made.result_message = Some(why);
+    })
 }
 
 fn too_large() -> (ResultReason, String) {
@@ -2212,14 +2196,14 @@ fn answer(
                 .copied()
                 .rev()
                 .map(ProtocolVersion::from);
-            DiscoverVersionsResponse {
-                protocol_versions: own
-                    .filter(|version| asked.is_empty() || asked.contains(version))
-                    .collect(),
-                ..Default::default()
-            }
-            .encode(version)
-            .map_err(written)
+            DiscoverVersionsResponse::default()
+                .with(|made| {
+                    made.protocol_versions = own
+                        .filter(|version| asked.is_empty() || asked.contains(version))
+                        .collect()
+                })
+                .encode(version)
+                .map_err(written)
         }
         Some(Operation::Query) => {
             let asked = QueryRequest::decode(fields, version)
@@ -2227,23 +2211,23 @@ fn answer(
                 .query_functions;
             let asks =
                 |function: QueryFunction| asked.iter().any(|asked| asked.known() == Some(function));
-            QueryResponse {
-                operations: if asks(QueryFunction::QueryOperations) {
-                    OPERATIONS.into_iter().map(Into::into).collect()
-                } else {
-                    Vec::new()
-                },
-                object_types: if asks(QueryFunction::QueryObjects) {
-                    vec![ObjectType::OpaqueObject.into()]
-                } else {
-                    Vec::new()
-                },
-                vendor_identification: asks(QueryFunction::QueryServerInformation)
-                    .then(|| "KMIPKit central server of policies".to_string()),
-                ..Default::default()
-            }
-            .encode(version)
-            .map_err(written)
+            QueryResponse::default()
+                .with(|made| {
+                    made.operations = if asks(QueryFunction::QueryOperations) {
+                        OPERATIONS.into_iter().map(Into::into).collect()
+                    } else {
+                        Vec::new()
+                    };
+                    made.object_types = if asks(QueryFunction::QueryObjects) {
+                        vec![ObjectType::OpaqueObject.into()]
+                    } else {
+                        Vec::new()
+                    };
+                    made.vendor_identification = asks(QueryFunction::QueryServerInformation)
+                        .then(|| "KMIPKit central server of policies".to_string());
+                })
+                .encode(version)
+                .map_err(written)
         }
         Some(Operation::Locate) => {
             let request = LocateRequest::decode(fields, version).map_err(invalid)?;
@@ -2267,13 +2251,13 @@ fn answer(
                 [one] => Some(one.clone()),
                 _ => None,
             };
-            LocateResponse {
-                located_items: Some(located),
-                unique_identifiers: returned.into_iter().map(Into::into).collect(),
-                ..Default::default()
-            }
-            .encode(version)
-            .map_err(written)
+            LocateResponse::default()
+                .with(|made| {
+                    made.located_items = Some(located);
+                    made.unique_identifiers = returned.into_iter().map(Into::into).collect();
+                })
+                .encode(version)
+                .map_err(written)
         }
         Some(Operation::GetAttributes) => {
             let request = GetAttributesRequest::decode(fields, version).map_err(invalid)?;
@@ -2294,18 +2278,10 @@ fn answer(
                         })
                 })
                 .collect();
-            GetAttributesResponse {
-                unique_identifier: published.id.clone().into(),
-                attributes,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: Vec::new(),
-                unread_attributes: Vec::new(),
-                message_extensions: Vec::new(),
-            }
-            .encode(version)
-            .map_err(written)
+            GetAttributesResponse::new(published.id.clone())
+                .with(|made| made.attributes = attributes)
+                .encode(version)
+                .map_err(written)
         }
         Some(Operation::Get) => {
             let request = GetRequest::decode(fields, version).map_err(invalid)?;
@@ -2322,17 +2298,11 @@ fn answer(
                 assigned,
             )?;
             fits(room, published.text.len())?;
-            GetResponse {
-                object_type: ObjectType::OpaqueObject.into(),
-                unique_identifier: published.id.clone().into(),
-                object: published.object(),
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: Vec::new(),
-                unread_attributes: Vec::new(),
-                message_extensions: Vec::new(),
-            }
+            GetResponse::new(
+                ObjectType::OpaqueObject,
+                published.id.clone(),
+                published.object(),
+            )
             .encode(version)
             .map_err(written)
         }
@@ -2351,17 +2321,9 @@ fn answer(
                     ));
                 }
             }
-            SetEndpointRoleResponse {
-                endpoint_role: request.endpoint_role,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: Vec::new(),
-                unread_attributes: Vec::new(),
-                message_extensions: Vec::new(),
-            }
-            .encode(version)
-            .map_err(written)
+            SetEndpointRoleResponse::new(request.endpoint_role)
+                .encode(version)
+                .map_err(written)
         }
         _ => Err((
             ResultReason::OperationNotSupported,
@@ -2947,14 +2909,13 @@ mod tests {
     #[test]
     fn the_size_of_an_answer_is_never_said_larger_than_it_is() {
         let version = Version::V2_1;
-        let payload = DiscoverVersionsResponse {
-            protocol_versions: Version::ALL
+        let payload = DiscoverVersionsResponse::default().with(|made| {
+            made.protocol_versions = Version::ALL
                 .iter()
                 .copied()
                 .map(ProtocolVersion::from)
-                .collect(),
-            ..Default::default()
-        };
+                .collect()
+        });
         let mut answer = ResponseBatchItem::success(
             Enumerated::from(Operation::DiscoverVersions),
             payload.encode(version).unwrap(),
@@ -2964,10 +2925,8 @@ mod tests {
         for (item, least) in [(answer, 150), (failed, 50)] {
             let said = size(&item);
             let alone = |items| {
-                let response = ResponseMessage {
-                    header: ResponseHeader::new(version, 0),
-                    batch_items: items,
-                };
+                let response = ResponseMessage::new(ResponseHeader::new(version, 0))
+                    .with(|made| made.batch_items = items);
                 ttlv::encode(&response.encode().unwrap()).unwrap().len()
             };
             let real = alone(vec![item.clone(), item.clone()]) - alone(vec![item]);

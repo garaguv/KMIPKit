@@ -268,10 +268,8 @@ fn exchange(
     version: Version,
     question: &Json,
 ) -> Result<Option<CheckOutcome>, String> {
-    let query = QueryRequest {
-        query_functions: vec![QueryFunction::QueryOperations.into()],
-        ..Default::default()
-    };
+    let query = QueryRequest::default()
+        .with(|made| made.query_functions = vec![QueryFunction::QueryOperations.into()]);
     let payload = query.encode(version).map_err(|error| error.to_string())?;
     let mut item = RequestBatchItem::new(Operation::Query, payload);
     item.message_extensions.push(check::extension(question));

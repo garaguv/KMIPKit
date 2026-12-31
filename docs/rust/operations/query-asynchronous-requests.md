@@ -44,7 +44,7 @@ use kmipkit::spec::{Operation, ProcessingStage};
 let requests = client
     .query_asynchronous_requests()
     .with(|request| {
-        request.operations = Some(Operations { operations: vec![Operation::Create.into()] });
+        request.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::Create.into()]));
     })
     .send()?
     .asynchronous_requests;

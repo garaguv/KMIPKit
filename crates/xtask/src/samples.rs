@@ -348,17 +348,17 @@ pub fn rust(
             ffi::snake(&each.payload.name)
         );
     };
-    let add = |out: &mut String, each: &Type, variant: &str, fields: &str| {
+    let add = |out: &mut String, each: &Type, variant: &str, made: &str| {
         let snake = ffi::snake(&each.payload.name);
         let _ = writeln!(
             out,
-            "pub(crate) fn {snake}_{variant}() -> {path} {{\n{path} {{ {fields} }}\n}}\n",
+            "pub(crate) fn {snake}_{variant}() -> {path} {{\n{made}\n}}\n",
             path = each.path
         );
     };
     for each in types {
         for full in [true, false] {
-            let (mut lines, mut fields) = (String::new(), String::new());
+            let (mut lines, mut fields) = (String::new(), Vec::new());
             let fields_of_rust = each.payload.fields.iter();
             let fields_of_rust = fields_of_rust.filter(|field| field.name != ffi::TAG_FIELD);
             for (index, field) in fields_of_rust.enumerate() {
@@ -369,13 +369,18 @@ pub fn rust(
                     "None"
                 };
                 let rust = value.as_ref().map_or(absent, |value| value.rust.as_str());
-                let _ = write!(fields, "{}: {rust}, ", field.name);
+                fields.push((field.name.clone(), rust.to_string()));
                 if let Some(value) = &value {
                     let _ = writeln!(lines, "{} {} {}", field.name, value.kind, value.text);
                 }
             }
             let variant = if full { "full" } else { "minimal" };
-            add(&mut out, each, variant, &fields);
+            add(
+                &mut out,
+                each,
+                variant,
+                &ffi::made(&each.path, &each.payload, &fields),
+            );
             line(each, variant, variant, &lines);
             // With each of the other tags its item may have.
             for tag in each.tags.iter().skip(1).filter(|_| !full) {
@@ -385,7 +390,12 @@ pub fn rust(
         }
         if each.payload.name == "KeyBlock" {
             for (variant, lines, fields) in KEY_BLOCKS {
-                add(&mut out, each, variant, fields);
+                add(
+                    &mut out,
+                    each,
+                    variant,
+                    &format!("{} {{ {fields} }}", each.path),
+                );
                 line(each, variant, variant, lines);
             }
         }
@@ -628,21 +638,21 @@ fn payload_sample(
     payload: &Payload,
 ) -> Result<String, String> {
     let name = &payload.name;
-    let (mut fields, mut list) = (String::new(), String::new());
+    let (mut fields, mut list) = (Vec::new(), String::new());
     for (index, field) in payload.fields.iter().enumerate() {
         let value = payload_value(spec, types, name, field, index + 1)?;
         let optional = field.rust_type.starts_with("Option<")
             || field.rust_type.starts_with("Vec<") && field.rust_type != "Vec<u8>";
         let some = value.rust.strip_prefix("Some(");
-        let _ = match some.and_then(|rust| rust.strip_suffix(')')) {
-            Some(rust) => writeln!(fields, "{0}: given({0:?}).then(|| {rust}),", field.name),
-            None if optional => writeln!(
-                fields,
-                "{0}: if given({0:?}) {{ {1} }} else {{ Default::default() }},",
+        let made = match some.and_then(|rust| rust.strip_suffix(')')) {
+            Some(rust) => format!("given({:?}).then(|| {rust})", field.name),
+            None if optional => format!(
+                "if given({:?}) {{ {} }} else {{ Default::default() }}",
                 field.name, value.rust
             ),
-            None => writeln!(fields, "{}: {},", field.name, value.rust),
+            None => value.rust.clone(),
         };
+        fields.push((field.name.clone(), made));
         let tag = match (&field.tag, value.kind) {
             (Some(tag), _) => format!("Some(Tag::{tag})"),
             (None, "attributes") => "Some(Tag::Attributes)".to_string(),
@@ -655,18 +665,19 @@ fn payload_sample(
         );
     }
     if name.ends_with("Response") {
-        fields.push_str(
-            "raw_ttlv: Default::default(), raw_json: Default::default(), \
-             raw_xml: Default::default(), extensions: vec![vendor_field()], \
-             unread_attributes: Vec::new(), message_extensions: Vec::new(),",
-        );
+        fields.push(("extensions".into(), "vec![vendor_field()]".into()));
     }
     let _ = writeln!(
         out,
         "#[allow(unused_variables)]\n\
          fn {}(version: Version, given: Given<'_>) -> operations::{name} {{\n\
-         operations::{name} {{\n{fields}}}\n}}\n",
-        ffi::snake(name)
+         {}\n}}\n",
+        ffi::snake(name),
+        ffi::made(
+            &format!("kmipkit::protocol::operations::{name}"),
+            payload,
+            &fields
+        )
     );
     Ok(list)
 }

@@ -128,6 +128,7 @@ pub enum Credential {
 }
 
 /// A *Ticket*, returned by the *Login* operation.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct Ticket {
     /// *Ticket Type*.
@@ -136,8 +137,11 @@ pub struct Ticket {
     pub ticket_value: Secret<Vec<u8>>,
 }
 
+made! { Ticket { ticket_type: Enumerated<TicketType>, ticket_value: Secret<Vec<u8>>, } [] [] }
+
 /// A *Nonce*: issued by the server in a response header and returned by the
 /// client in an attestation credential.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Nonce {
     /// *Nonce ID*.
@@ -145,6 +149,8 @@ pub struct Nonce {
     /// *Nonce Value*.
     pub value: Vec<u8>,
 }
+
+made! { Nonce { id: Vec<u8>, value: Vec<u8>, } [] [] }
 
 impl Credential {
     /// The *Credential Type* of this credential.

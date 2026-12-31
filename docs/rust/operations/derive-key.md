@@ -47,14 +47,13 @@ let password_id = client
 client.activate(&password_id).send()?;
 
 let salt = client.rng_retrieve(16).send()?.data.to_vec();
-let parameters = DerivationParameters {
-    cryptographic_parameters: Some(
+let parameters = DerivationParameters::default().with(|made| {
+    made.cryptographic_parameters = Some(
         CryptographicParameters::new().hashing_algorithm(HashingAlgorithm::Sha256),
-    ),
-    salt: Some(salt.clone()),
-    iteration_count: Some(600_000),
-    ..DerivationParameters::default()
-};
+    );
+    made.salt = Some(salt.clone());
+    made.iteration_count = Some(600_000);
+});
 let derived = client
     .derive_key(ObjectType::SymmetricKey, &password_id, DerivationMethod::Pbkdf2, parameters)
     .cryptographic_algorithm(CryptographicAlgorithm::Aes)
@@ -85,13 +84,12 @@ use kmipkit::spec::{
 
 let master_key = key;    // its Cryptographic Usage Mask has Derive Key
 for customer in ["acme", "globex"] {
-    let parameters = DerivationParameters {
-        cryptographic_parameters: Some(
+    let parameters = DerivationParameters::default().with(|made| {
+        made.cryptographic_parameters = Some(
             CryptographicParameters::new().hashing_algorithm(HashingAlgorithm::Sha256),
-        ),
-        derivation_data: vec![Secret::new(format!("customer:{customer}").into_bytes())],
-        ..DerivationParameters::default()
-    };
+        );
+        made.derivation_data = vec![Secret::new(format!("customer:{customer}").into_bytes())];
+    });
     let derived = client
         .derive_key(ObjectType::SymmetricKey, &master_key, DerivationMethod::Hkdf, parameters)
         .name(format!("customer-{customer}"))

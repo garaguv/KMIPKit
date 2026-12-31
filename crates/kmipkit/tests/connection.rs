@@ -571,16 +571,11 @@ fn common_pool_sends_by_itself() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server).pool(1).unwrap();
-    let discover = DiscoverVersionsRequest {
-        protocol_versions: Vec::new(),
-    };
+    let discover = DiscoverVersionsRequest::default();
     pool.send(&discover).unwrap();
     assert_eq!((pool.idle(), pool.in_use()), (1, 0));
 
-    let get = GetRequest {
-        unique_identifier: Some("not-there".into()),
-        ..GetRequest::default()
-    };
+    let get = GetRequest::default().with(|made| made.unique_identifier = Some("not-there".into()));
     let mut options = CallOptions::new();
     options.client_correlation_value = Some("by-the-pool".into());
     let refused = pool.send_with(&get, &options).unwrap_err();

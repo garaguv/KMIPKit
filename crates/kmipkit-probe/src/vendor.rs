@@ -212,23 +212,22 @@ fn key_pair(
             return Err(why);
         }
     };
-    let request = CreateKeyPairRequest {
-        common_attributes: Some(vec![
+    let request = CreateKeyPairRequest::default().with(|made| {
+        made.common_attributes = Some(vec![
             Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Rsa.into()),
             Attribute::CryptographicLength(2048),
-        ]),
-        private_key_attributes: Some(vec![
+        ]);
+        made.private_key_attributes = Some(vec![
             Attribute::Name(Name::new(private_name.clone())),
             Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::SIGN | CryptographicUsageMask::CERTIFICATE_SIGN,
             ),
-        ]),
-        public_key_attributes: Some(vec![
+        ]);
+        made.public_key_attributes = Some(vec![
             Attribute::Name(Name::new(public_name.clone())),
             Attribute::CryptographicUsageMask(CryptographicUsageMask::VERIFY),
-        ]),
-        ..CreateKeyPairRequest::default()
-    };
+        ]);
+    });
     let what = format!("Create Key Pair (RSA 2048, named {private_name} and {public_name})");
     let (number, result) = session.send(
         place.channel,
@@ -283,9 +282,8 @@ fn key_pair(
         if session.interrupted() {
             return Err("the run was interrupted".into());
         }
-        let request = ActivateRequest {
-            unique_identifier: Some(id.clone()),
-        };
+        let request =
+            ActivateRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
         let what = format!("Activate ({id}, the probe's own)");
         let (number, result) = session.send(
             place.channel,
@@ -322,15 +320,14 @@ fn certify(
         Ok(name) => name,
         Err(why) => return (false, why, Vec::new()),
     };
-    let request = CertifyRequest {
-        unique_identifier: Some(public.clone()),
-        attributes: Some(vec![
+    let request = CertifyRequest::default().with(|made| {
+        made.unique_identifier = Some(public.clone());
+        made.attributes = Some(vec![
             Attribute::CertificateType(CertificateType::X509.into()),
             Attribute::Name(Name::new(name.clone())),
             subject(&name),
-        ]),
-        ..CertifyRequest::default()
-    };
+        ]);
+    });
     let what = format!("Certify ({public}; the subject in Certificate Attributes, CN {name})");
     let (number, result) = session.send(
         place.channel,
@@ -367,10 +364,8 @@ fn certify(
         return (false, "the run was interrupted".into(), vec![number]);
     }
     // A certificate is public: reading it is not reading key material.
-    let request = GetRequest {
-        unique_identifier: Some(certificate.clone()),
-        ..GetRequest::default()
-    };
+    let request =
+        GetRequest::default().with(|made| made.unique_identifier = Some(certificate.clone()));
     let what = format!("Get ({certificate}, the probe's own certificate)");
     let (read, result) = session.send(
         place.channel,

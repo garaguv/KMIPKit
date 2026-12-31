@@ -38,10 +38,7 @@ use kmipkit::spec::{DeactivationReasonCode, State, Tag};
 client
     .deactivate(&key)
     .with(|request| {
-        request.deactivation_reason = Some(DeactivationReason {
-            code: DeactivationReasonCode::Unspecified.into(),
-            message: Some("replaced by the key of 2027".into()),
-        });
+        request.deactivation_reason = Some(DeactivationReason::new(DeactivationReasonCode::Unspecified).with(|made| made.message = Some("replaced by the key of 2027".into())));
     })
     .send()?;
 

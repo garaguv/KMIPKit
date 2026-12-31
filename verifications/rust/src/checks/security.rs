@@ -227,10 +227,7 @@ const ATTEMPTS: &[(&str, Attempt)] = &[
         done.send().map(|_| Some("it changed the key".into()))
     }),
     ("Revoke", |c, id, _| {
-        let reason = RevocationReason {
-            code: RevocationReasonCode::CessationOfOperation.into(),
-            message: None,
-        };
+        let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
         let done = c.revoke(id, reason).send();
         done.map(|_| Some("it revoked the key".into()))
     }),

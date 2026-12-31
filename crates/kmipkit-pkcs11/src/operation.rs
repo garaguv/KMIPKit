@@ -436,13 +436,12 @@ impl Operation {
                 .padding_method(PaddingMethod::Pkcs1V1_5)
                 .digital_signature_algorithm(hash.rsa),
         };
-        let request = SignRequest {
-            unique_identifier: Some(self.key.uid.clone()),
-            cryptographic_parameters: Some(parameters),
-            data,
-            digested_data: digested,
-            ..Default::default()
-        };
+        let request = SignRequest::default().with(|made| {
+            made.unique_identifier = Some(self.key.uid.clone());
+            made.cryptographic_parameters = Some(parameters);
+            made.data = data;
+            made.digested_data = digested;
+        });
         let answer = token.client()?.send(&request);
         let answer = answer.map_err(|why| failed("Sign", &self.key.uid, &why))?;
         let signature = answer.signature_data.unwrap_or_default();

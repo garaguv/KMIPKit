@@ -633,12 +633,11 @@ async fn sign(
     with: &SignWith,
     data: &[u8],
 ) -> Result<KeySignature, KeyError> {
-    let request = SignRequest {
-        unique_identifier: Some(id.clone()),
-        cryptographic_parameters: with.cryptographic_parameters.clone(),
-        data: Some(data.into()),
-        ..SignRequest::default()
-    };
+    let request = SignRequest::default().with(|made| {
+        made.unique_identifier = Some(id.clone());
+        made.cryptographic_parameters = with.cryptographic_parameters.clone();
+        made.data = Some(data.into());
+    });
     let signature = client.send(&request).await?.signature_data;
     match signature.filter(|signature| !signature.is_empty()) {
         Some(signature) => Ok(KeySignature {
@@ -659,13 +658,12 @@ async fn verify(
     signature: &KeySignature,
     data: &[u8],
 ) -> Result<SignatureCheck, KeyError> {
-    let request = SignatureVerifyRequest {
-        unique_identifier: Some(signature.public_key.clone()),
-        cryptographic_parameters: signature.cryptographic_parameters.clone(),
-        data: Some(data.into()),
-        signature_data: Some(signature.signature.clone()),
-        ..SignatureVerifyRequest::default()
-    };
+    let request = SignatureVerifyRequest::default().with(|made| {
+        made.unique_identifier = Some(signature.public_key.clone());
+        made.cryptographic_parameters = signature.cryptographic_parameters.clone();
+        made.data = Some(data.into());
+        made.signature_data = Some(signature.signature.clone());
+    });
     let says = match client.send(&request).await {
         Ok(answer) => answer.validity_indicator.and_then(|says| says.known()),
         Err(why) if why.lost() => return Err(why.into()),

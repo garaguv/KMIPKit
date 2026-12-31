@@ -140,11 +140,10 @@ fn identifies(table: &Table, answer: &Detected) -> bool {
 ///
 /// let mut answer = QueryResponse::default();
 /// answer.vendor_identification = Some("cosmian".into());
-/// answer.server_information = Some(ServerInformation {
-///     server_name: Some("Cosmian KMS".into()),
-///     server_version: Some("5.30.0".into()),
-///     ..ServerInformation::default()
-/// });
+/// answer.server_information = Some(ServerInformation::default().with(|server| {
+///     server.server_name = Some("Cosmian KMS".into());
+///     server.server_version = Some("5.30.0".into());
+/// }));
 /// let detected = profiles::identify(&answer);
 /// assert_eq!(detected.profile(), Some(profiles::cosmian_kms("5.30.0")?));
 ///

@@ -56,20 +56,14 @@ let mut target = Client::builder("new-kms.example.com").tls(tls).connect()?;
 
 let exported = source
     .export(&key)
-    .wrapped_with(KeyWrappingSpecification {
-        wrapping_method: WrappingMethod::Encrypt.into(),
-        encryption_key_information: Some(KeyInformation {
-            unique_identifier: wrapping_key,
-            cryptographic_parameters: Some(
+    .wrapped_with(KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+        made.encryption_key_information = Some(KeyInformation::new(wrapping_key).with(|made| made.cryptographic_parameters = Some(
                 CryptographicParameters::new()
                     .cryptographic_algorithm(CryptographicAlgorithm::Aes)
                     .block_cipher_mode(BlockCipherMode::NISTKeyWrap),
-            ),
-        }),
-        mac_signature_key_information: None,
-        attribute_names: Vec::new(),
-        encoding_option: Some(EncodingOption::NoEncoding.into()),
-    })
+            )));
+        made.encoding_option = Some(EncodingOption::NoEncoding.into());
+    }))
     .send()?;
 let imported = target
     .import(&key, exported.object)

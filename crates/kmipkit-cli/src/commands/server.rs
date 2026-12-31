@@ -137,10 +137,8 @@ fn all(client: &mut Client, names: &Naming) -> Result<(Value, Vec<&'static str>)
         if !function.versions.contains(version) {
             continue;
         }
-        let request = QueryRequest {
-            query_functions: vec![function.item.into()],
-            object_groups: None,
-        };
+        let request =
+            QueryRequest::default().with(|made| made.query_functions = vec![function.item.into()]);
         match client.send(&request) {
             Ok(answer) => {
                 let said = answer.encode(version);

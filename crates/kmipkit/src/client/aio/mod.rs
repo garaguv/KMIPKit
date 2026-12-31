@@ -310,10 +310,8 @@ impl Client {
     /// use kmipkit::protocol::operations::GetAttributesRequest;
     /// use kmipkit::protocol::Identifier;
     ///
-    /// let request = GetAttributesRequest {
-    ///     unique_identifier: Some(Identifier::from("1")),
-    ///     attribute_references: Vec::new(),
-    /// };
+    /// let request = GetAttributesRequest::default()
+    ///     .with(|request| request.unique_identifier = Some(Identifier::from("1")));
     /// let payload = client.send_raw(&request, &CallOptions::new()).await?;
     /// for field in payload.children() {
     ///     println!("{}", field.tag);

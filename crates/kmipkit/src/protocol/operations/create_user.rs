@@ -9,6 +9,7 @@ use crate::protocol::layout::{Attributes, Required, Typed};
 
 payload! {
     /// The request payload of *Create User*.
+    #[derive(Default)]
     pub struct CreateUserRequest in RequestPayload {
         /// *Attributes* of the new object.
         pub attributes: Vec<Attribute> = Required<Attributes>[Attributes],

@@ -13,6 +13,7 @@ use crate::spec::{ObjectClassMask, ObjectGroupMember, StorageStatusMask};
 
 payload! {
     /// The request payload of *Locate*.
+    #[derive(Default)]
     pub struct LocateRequest in RequestPayload {
         /// *Maximum Items*: return at most this many identifiers.
         pub maximum_items: Option<i32> = Optional<Integer>[MaximumItems],

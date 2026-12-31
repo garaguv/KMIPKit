@@ -118,15 +118,9 @@ fn a_key_whose_uses_are_counted_is_not_tried() {
         else {
             return;
         };
-        let limits = UsageLimits {
-            total: 5,
-            count: Some(5),
-            unit: UsageLimitsUnit::Object.into(),
-        };
-        let request = AddAttributeRequest {
-            unique_identifier: Some(id),
-            new_attribute: Attribute::UsageLimits(limits),
-        };
+        let limits = UsageLimits::new(5, UsageLimitsUnit::Object).with(|made| made.count = Some(5));
+        let request = AddAttributeRequest::new(Attribute::UsageLimits(limits))
+            .with(|made| made.unique_identifier = Some(id));
         let mut client = Client::over(shared.clone(), Version::V2_1);
         client.send(&request).unwrap();
     };
@@ -378,10 +372,7 @@ fn a_plan_of_one_key_has_no_public_keys() {
 fn a_plan_says_what_the_new_key_does_not_do() {
     let certificate = |version: Version, to: &Identifier| match version {
         Version::V3_0 => Attribute::CertificateLink(Identifier::Reference(to.to_string())),
-        _ => Attribute::Link(Link {
-            link_type: LinkType::CertificateLink.into(),
-            linked_object: to.clone(),
-        }),
+        _ => Attribute::Link(Link::new(LinkType::CertificateLink, to.clone())),
     };
     for version in [Version::V2_1, Version::V3_0] {
         let (mut client, _, guard) = connected(version);
@@ -392,10 +383,8 @@ fn a_plan_says_what_the_new_key_does_not_do() {
         guard.set_policy(pair_of("Ed25519", "Sign", "Verify"));
         let public = old.public_key.unwrap();
         // Any object does.
-        let request = AddAttributeRequest {
-            unique_identifier: Some(public.clone()),
-            new_attribute: certificate(version, &old.unique_identifier),
-        };
+        let request = AddAttributeRequest::new(certificate(version, &old.unique_identifier))
+            .with(|made| made.unique_identifier = Some(public.clone()));
         client.send(&request).unwrap();
         let plan = guard.plan_migration(&mut client, "signing", "k");
         let plan = plan.unwrap().unwrap();

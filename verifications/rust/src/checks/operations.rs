@@ -506,10 +506,7 @@ fn life_cycle(s: &mut Session) {
         "Create; Activate; Revoke (Key Compromise, Compromise Occurrence Date); Get Attributes (State)",
         |s| {
             let id = kit::active_aes(s, 256, cipher_usage())?;
-            let reason = RevocationReason {
-                code: RevocationReasonCode::KeyCompromise.into(),
-                message: None,
-            };
+            let reason = RevocationReason::new(RevocationReasonCode::KeyCompromise);
             s.go("Revoke", |c| c.revoke(&id, reason).compromised_at(1_700_000_000))?;
             kit::expect_state(s, &id, State::Compromised)
         },
@@ -705,10 +702,7 @@ fn life_cycle(s: &mut Session) {
             // What marks the three keys is an attribute a client makes up
             // and every version has. An Object Group, which this used, is
             // on some servers a group somebody has to create first.
-            let group = ApplicationSpecificInformation {
-                namespace: s.name(),
-                data: Some("paging".into()),
-            };
+            let group = ApplicationSpecificInformation::new(s.name()).with(|made| made.data = Some("paging".into()));
             let mut ids = Vec::new();
             for _ in 0..3 {
                 let id = s
@@ -898,10 +892,10 @@ fn same_ids(found: &[Identifier], expected: &[Identifier]) -> bool {
 
 /// What marks an object as that of another server (docs/transfer.md).
 fn alternative_name(value: String) -> Attribute {
-    Attribute::AlternativeName(AlternativeName {
+    Attribute::AlternativeName(AlternativeName::new(
         value,
-        name_type: AlternativeNameType::UninterpretedTextString.into(),
-    })
+        AlternativeNameType::UninterpretedTextString,
+    ))
 }
 
 /// Fails unless the object has these attributes as they were given.
@@ -2046,10 +2040,8 @@ fn cryptography(s: &mut Session) {
         "Hash (SHA-256); compare with OpenSSL",
         |s| {
             let data = b"abc";
-            let parameters = CryptographicParameters {
-                hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-                ..CryptographicParameters::default()
-            };
+            let parameters = CryptographicParameters::default()
+                .with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into()));
             let hashed = s.go("Hash", |c| c.hash(parameters, &data[..]))?;
             let expected = local::hashed(HashingAlgorithm::Sha256, data).expect("SHA-256");
             ensure(hashed.data == Some(expected.into()), || {
@@ -2224,16 +2216,11 @@ fn key_derivation_and_rotation(s: &mut Session) {
             let password = b"correct horse battery staple".to_vec();
             let base = register_password(s, &password)?;
             let salt = kit::bytes(12, 16);
-            let parameters = DerivationParameters {
-                cryptographic_parameters: Some(CryptographicParameters {
-                    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-                    ..CryptographicParameters::default()
-                }),
-                initialization_vector: None,
-                derivation_data: Vec::new(),
-                salt: Some(salt.clone()),
-                iteration_count: Some(1000),
-            };
+            let parameters = DerivationParameters::default().with(|made| {
+                made.cryptographic_parameters = Some(CryptographicParameters::default().with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into())));
+                made.salt = Some(salt.clone());
+                made.iteration_count = Some(1000);
+            });
             let derived = s.go("Derive Key", |c| {
                 c.derive_key(ObjectType::SymmetricKey, &base, DerivationMethod::Pbkdf2, parameters)
                     .attribute(Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()))
@@ -2386,13 +2373,11 @@ fn key_derivation_and_rotation(s: &mut Session) {
 /// Registers and activates a password as Secret Data to derive keys from.
 pub fn register_password(s: &mut Session, password: &[u8]) -> Checked<Identifier> {
     let bits = (password.len() * 8) as i32;
-    let secret = kmipkit::protocol::objects::SecretData {
-        secret_data_type: kmipkit::spec::SecretDataType::Password.into(),
-        key_block: KeyBlock {
-            cryptographic_algorithm: None,
-            ..KeyBlock::raw(password, CryptographicAlgorithm::Aes, bits)
-        },
-    };
+    let secret = kmipkit::protocol::objects::SecretData::new(
+        kmipkit::spec::SecretDataType::Password,
+        (KeyBlock::raw(password, CryptographicAlgorithm::Aes, bits))
+            .with(|made| made.cryptographic_algorithm = None),
+    );
     let id = kit::register(
         s,
         ManagedObject::SecretData(secret),
@@ -2450,10 +2435,7 @@ pub fn link_attribute(
             _ => {}
         }
     }
-    let link = Link {
-        link_type: link_type.into(),
-        linked_object: linked.clone(),
-    };
+    let link = Link::new(link_type, linked.clone());
     (Tag::Link, Attribute::Link(link))
 }
 
@@ -2591,10 +2573,7 @@ fn validate_value(
 ) -> Checked<Enumerated<ValidityIndicator>> {
     let answer = s.go(step, |c| {
         c.validate().with(|request| {
-            request.certificates = vec![Certificate {
-                certificate_type: CertificateType::X509.into(),
-                certificate_value: der,
-            }];
+            request.certificates = vec![Certificate::new(CertificateType::X509, der)];
         })
     })?;
     s.note(format!("Validity Indicator: {}", answer.validity_indicator));
@@ -3130,10 +3109,7 @@ fn certificates(s: &mut Session) {
                 format!("a certificate the server issued is {indicator}")
             })?;
             let der = altered(local::ok(get_certificate(s, &certificate)?.to_der())?);
-            let object = ManagedObject::Certificate(Certificate {
-                certificate_type: CertificateType::X509.into(),
-                certificate_value: der,
-            });
+            let object = ManagedObject::Certificate(Certificate::new(CertificateType::X509, der));
             expect_not_valid(s, |s| {
                 let id = kit::register(s, object, Vec::new())?;
                 validate_stored(s, &id)
@@ -3573,16 +3549,15 @@ fn sessions(s: &mut Session) {
         "rights over one operation",
         "Delegated Login (Rights: Operations [Get])",
         |s| {
-            let rights = Rights {
-                rights: vec![Right {
-                    usage_limits: None,
-                    operations: Some(kmipkit::protocol::operations::Operations {
-                        operations: vec![kmipkit::spec::Operation::Get.into()],
-                    }),
-                    objects: None,
-                    object_groups: None,
-                }],
-            };
+            let rights = Rights::default().with(|made| {
+                made.rights = vec![Right::default().with(|made| {
+                    made.operations = Some(
+                        kmipkit::protocol::operations::Operations::default().with(|made| {
+                            made.operations = vec![kmipkit::spec::Operation::Get.into()]
+                        }),
+                    )
+                })]
+            });
             s.go("Delegated Login", |c| c.delegated_login(rights))
                 .map(|_| ())
         },
@@ -3619,10 +3594,7 @@ fn sessions(s: &mut Session) {
         "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (those of before, none or else empty); Get Constraints",
         OF_THE_SERVER,
         |s| {
-            let constraints = Constraints {
-                constraints: vec![Constraint {
-                    object_types: Some(ObjectTypes {
-                        object_types: [
+            let constraints = Constraints::default().with(|made| made.constraints = vec![Constraint::default().with(|made| made.object_types = Some(ObjectTypes::default().with(|made| made.object_types = [
                             ObjectType::Certificate,
                             ObjectType::SymmetricKey,
                             ObjectType::PublicKey,
@@ -3634,12 +3606,7 @@ fn sessions(s: &mut Session) {
                             ObjectType::CertificateRequest,
                         ]
                         .map(Into::into)
-                        .to_vec(),
-                    }),
-                    object_groups: None,
-                    attributes: None,
-                }],
-            };
+                        .to_vec())))]);
             let set = keeping_constraints(s, |s| {
                 s.go("Set Constraints", |c| c.set_constraints(Some(constraints.clone())))?;
                 s.go("Get Constraints", |c| c.get_constraints())
@@ -3698,14 +3665,10 @@ fn sessions(s: &mut Session) {
         "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
         OF_THE_SERVER,
         |s| {
-            let defaults = DefaultsInformation {
-                object_defaults: vec![ObjectDefaults {
-                    object_type: Some(ObjectType::SymmetricKey.into()),
-                    object_types: None,
-                    attributes: vec![Attribute::CryptographicLength(256)],
-                    object_groups: None,
-                }],
-            };
+            let defaults = DefaultsInformation::default().with(|made| made.object_defaults = vec![ObjectDefaults::default().with(|made| {
+                    made.object_type = Some(ObjectType::SymmetricKey.into());
+                    made.attributes = vec![Attribute::CryptographicLength(256)];
+                })]);
             keeping_defaults(s, |s| {
                 s.go("Set Defaults", |c| c.set_defaults(Some(defaults)))
             })
@@ -3784,11 +3747,10 @@ fn unsupported(s: &mut Session) {
                 .go("Create", |c| {
                     c.create_aes_key(256, KeyPurpose::Encrypt)
                         .unwrap()
-                        .attribute(Attribute::UsageLimits(UsageLimits {
-                            total: 1000,
-                            count: None,
-                            unit: UsageLimitsUnit::Object.into(),
-                        }))
+                        .attribute(Attribute::UsageLimits(UsageLimits::new(
+                            1000,
+                            UsageLimitsUnit::Object,
+                        )))
                 })?
                 .unique_identifier;
             s.track(&id);
@@ -3891,11 +3853,8 @@ fn unsupported(s: &mut Session) {
         "sent by the client",
         "Notify (Unique Identifier, Attributes: State) as a client request",
         |s| {
-            let request = NotifyRequest {
-                unique_identifier: "kmipkit-interop-notify".into(),
-                attributes: Some(vec![Attribute::State(State::Active.into())]),
-                deleted_attributes: Vec::new(),
-            };
+            let request = NotifyRequest::new("kmipkit-interop-notify")
+                .with(|made| made.attributes = Some(vec![Attribute::State(State::Active.into())]));
             s.send("Notify", &request).map(|_| ())
         },
     );
@@ -3924,17 +3883,15 @@ fn unsupported(s: &mut Session) {
         "sent by the client",
         "Put (Unique Identifier, Put Function New, a Symmetric Key) as a client request",
         |s| {
-            let request = PutRequest {
-                unique_identifier: "kmipkit-interop-put".into(),
-                put_function: PutFunction::New.into(),
-                replaced_unique_identifier: None,
-                object: ManagedObject::SymmetricKey(KeyBlock::raw(
+            let request = PutRequest::new(
+                "kmipkit-interop-put",
+                PutFunction::New,
+                ManagedObject::SymmetricKey(KeyBlock::raw(
                     kit::bytes(15, 16),
                     CryptographicAlgorithm::Aes,
                     128,
                 )),
-                attributes: None,
-            };
+            );
             s.send("Put", &request).map(|_| ())
         },
     );

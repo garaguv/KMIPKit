@@ -516,10 +516,10 @@ impl<'a> AnyClient<'a> {
             }
             _ => true,
         };
-        let request = GetAttributesRequest {
-            unique_identifier: Some(id.clone()),
-            attribute_references: wanted.into_iter().filter(exists).collect(),
-        };
+        let request = GetAttributesRequest::default().with(|made| {
+            made.unique_identifier = Some(id.clone());
+            made.attribute_references = wanted.into_iter().filter(exists).collect();
+        });
         let mut read = self.send(&request).await?;
         // INTEROP
         // Date:     2026-12-15
@@ -558,10 +558,10 @@ impl<'a> AnyClient<'a> {
         };
         let mut own = None;
         for id in found {
-            let request = GetAttributesRequest {
-                unique_identifier: Some(id.clone()),
-                attribute_references: vec![Tag::Name.into(), Tag::State.into()],
-            };
+            let request = GetAttributesRequest::default().with(|made| {
+                made.unique_identifier = Some(id.clone());
+                made.attribute_references = vec![Tag::Name.into(), Tag::State.into()];
+            });
             let read = match self.send(&request).await {
                 Err(why) if why.lost() => return Err(why),
                 Err(_) => return Ok(None),
@@ -588,14 +588,11 @@ impl<'a> AnyClient<'a> {
     async fn two(&mut self, attributes: &[Attribute]) -> Result<(Pages, Option<String>), Failed> {
         let (mut found, mut offset) = (Pages::default(), None);
         loop {
-            let request = LocateRequest {
-                maximum_items: Some(2),
-                offset_items: offset,
-                storage_status_mask: None,
-                object_group_member: None,
-                object_class_mask: None,
-                attributes: attributes.to_vec(),
-            };
+            let request = LocateRequest::default().with(|made| {
+                made.maximum_items = Some(2);
+                made.offset_items = offset;
+                made.attributes = attributes.to_vec();
+            });
             let page = self.send(&request).await?;
             let after = found.add(page.unique_identifiers, page.located_items);
             match after {
@@ -1360,11 +1357,10 @@ impl Guard {
         let pair = recipe.makes() == Makes::KeyPair;
         let created = if pair {
             let pair = client
-                .send(&ReKeyKeyPairRequest {
-                    private_key_unique_identifier: id,
-                    offset: options.offset,
-                    ..Default::default()
-                })
+                .send(&ReKeyKeyPairRequest::default().with(|made| {
+                    made.private_key_unique_identifier = id;
+                    made.offset = options.offset;
+                }))
                 .await?;
             Created {
                 unique_identifier: pair.private_key_unique_identifier,
@@ -1372,11 +1368,10 @@ impl Guard {
             }
         } else {
             let key = client
-                .send(&ReKeyRequest {
-                    unique_identifier: id,
-                    offset: options.offset,
-                    ..Default::default()
-                })
+                .send(&ReKeyRequest::default().with(|made| {
+                    made.unique_identifier = id;
+                    made.offset = options.offset;
+                }))
                 .await?;
             Created {
                 unique_identifier: key.unique_identifier,
@@ -1502,9 +1497,8 @@ impl Guard {
             return now;
         }
         if now == Some(State::PreActive) && !wanted.waits {
-            let request = ActivateRequest {
-                unique_identifier: Some(id.clone()),
-            };
+            let request =
+                ActivateRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
             // Asked again: it may say it did, and not have done it.
             let activated = match client.send(&request).await {
                 Ok(_) => client.attributes(id, [Tag::State.into()]).await,
@@ -1694,11 +1688,10 @@ async fn write_mark(
     let result = match copied {
         Some(copied) if copied == mark => return Ok(()),
         Some(copied) => client
-            .send(&ModifyAttributeRequest {
-                unique_identifier: id,
-                current_attribute: Some(copied.clone()),
-                new_attribute,
-            })
+            .send(&ModifyAttributeRequest::new(new_attribute).with(|made| {
+                made.unique_identifier = id;
+                made.current_attribute = Some(copied.clone());
+            }))
             .await
             .map(drop),
         // An object has one Description.
@@ -1706,10 +1699,7 @@ async fn write_mark(
             return Err("it has one of the program's".to_string());
         }
         None => client
-            .send(&AddAttributeRequest {
-                unique_identifier: id,
-                new_attribute,
-            })
+            .send(&AddAttributeRequest::new(new_attribute).with(|made| made.unique_identifier = id))
             .await
             .map(drop),
     };

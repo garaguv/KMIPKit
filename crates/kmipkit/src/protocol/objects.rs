@@ -231,6 +231,7 @@ impl ManagedObject {
 }
 
 /// *Certificate*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Certificate {
     /// *Certificate Type*.
@@ -239,6 +240,8 @@ pub struct Certificate {
     /// for X.509).
     pub certificate_value: Vec<u8>,
 }
+
+made! { Certificate }
 
 impl Certificate {
     /// A *Certificate* of type `certificate_type` with its value (DER for
@@ -274,6 +277,7 @@ impl Item for Certificate {
 }
 
 /// *Certificate Request*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CertificateRequest {
     /// *Certificate Request Type*.
@@ -281,6 +285,8 @@ pub struct CertificateRequest {
     /// *Certificate Request Value*.
     pub certificate_request_value: Vec<u8>,
 }
+
+made! { CertificateRequest { certificate_request_type: Enumerated<CertificateRequestType>, certificate_request_value: Vec<u8>, } [] [] }
 
 impl Item for CertificateRequest {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -309,6 +315,7 @@ impl Item for CertificateRequest {
 }
 
 /// *Opaque Object*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpaqueObject {
     /// *Opaque Data Type*: the specification defines no values, only the
@@ -317,6 +324,8 @@ pub struct OpaqueObject {
     /// *Opaque Data Value*.
     pub opaque_data_value: Secret<Vec<u8>>,
 }
+
+made! { OpaqueObject { opaque_data_type: u32, opaque_data_value: Secret<Vec<u8>>, } [] [] }
 
 impl Item for OpaqueObject {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -341,6 +350,7 @@ impl Item for OpaqueObject {
 }
 
 /// *PGP Key*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PgpKey {
     /// *PGP Key Version*.
@@ -348,6 +358,8 @@ pub struct PgpKey {
     /// *Key Block*.
     pub key_block: KeyBlock,
 }
+
+made! { PgpKey { pgp_key_version: i32, key_block: KeyBlock, } [] [] }
 
 impl Item for PgpKey {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -369,6 +381,7 @@ impl Item for PgpKey {
 }
 
 /// *Secret Data*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecretData {
     /// *Secret Data Type*.
@@ -376,6 +389,8 @@ pub struct SecretData {
     /// *Key Block*.
     pub key_block: KeyBlock,
 }
+
+made! { SecretData }
 
 impl SecretData {
     /// A *Secret Data* of type `secret_data_type` around `key_block`,
@@ -420,6 +435,7 @@ impl Item for SecretData {
 }
 
 /// *Split Key*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SplitKey {
     /// *Split Key Parts*: how many parts the key was split into.
@@ -435,6 +451,8 @@ pub struct SplitKey {
     /// *Key Block*.
     pub key_block: KeyBlock,
 }
+
+made! { SplitKey { split_key_parts: i32, key_part_identifier: i32, split_key_threshold: i32, split_key_method: Enumerated<SplitKeyMethod>, key_block: KeyBlock, } [prime_field_size] [] }
 
 impl Item for SplitKey {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -497,6 +515,7 @@ impl Item for KeyBlock {
 // --- Key block --------------------------------------------------------------------
 
 /// *Key Block*: a key and what is needed to interpret it.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyBlock {
     /// *Key Format Type*: how the key material is laid out.
@@ -513,6 +532,8 @@ pub struct KeyBlock {
     /// *Key Wrapping Data*: present if, and only if, the key is wrapped.
     pub key_wrapping_data: Option<KeyWrappingData>,
 }
+
+made! { KeyBlock }
 
 impl KeyBlock {
     /// A key block holding `key_material` in the clear, in the format
@@ -1076,6 +1097,7 @@ impl fmt::Debug for KeyMaterial {
 }
 
 /// *Key Wrapping Data*: how a wrapped key value was wrapped.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyWrappingData {
     /// *Wrapping Method*.
@@ -1092,6 +1114,8 @@ pub struct KeyWrappingData {
     /// (TTLV if absent).
     pub encoding_option: Option<Enumerated<EncodingOption>>,
 }
+
+made! { KeyWrappingData { wrapping_method: Enumerated<WrappingMethod>, } [encryption_key_information mac_signature_key_information mac_signature iv_counter_nonce encoding_option] [] }
 
 impl Item for KeyWrappingData {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1141,6 +1165,7 @@ impl Item for KeyWrappingData {
 
 /// *Encryption Key Information* and *MAC/Signature Key Information*: a key
 /// and the parameters to use it with.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyInformation {
     /// *Unique Identifier* of the key.
@@ -1148,6 +1173,8 @@ pub struct KeyInformation {
     /// *Cryptographic Parameters*.
     pub cryptographic_parameters: Option<CryptographicParameters>,
 }
+
+made! { KeyInformation { unique_identifier: Identifier, } [cryptographic_parameters] [] }
 
 impl Item for KeyInformation {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1185,7 +1212,8 @@ impl Item for KeyInformation {
 
 /// *Password Credential*: a password a server stores for a user, in the clear
 /// or salted and hashed. KMIP 3.0.
-#[derive(Clone, PartialEq, Eq)]
+#[non_exhaustive]
+#[derive(Clone, PartialEq, Eq, Default)]
 pub struct PasswordCredential {
     /// *Password*.
     pub password: Option<Secret<String>>,
@@ -1198,6 +1226,8 @@ pub struct PasswordCredential {
     /// *Iteration Count*.
     pub iteration_count: Option<i32>,
 }
+
+made! { PasswordCredential }
 
 impl Item for PasswordCredential {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1256,6 +1286,7 @@ impl fmt::Debug for PasswordCredential {
 }
 
 /// *Device Credential*: what identifies a device. KMIP 3.0.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct DeviceCredential {
     /// *Device Serial Number*.
@@ -1269,6 +1300,8 @@ pub struct DeviceCredential {
     /// *Media Identifier*.
     pub media_identifier: Option<String>,
 }
+
+made! { DeviceCredential }
 
 impl DeviceCredential {
     fn fields(&self) -> [(Tag, &Option<String>); 5] {
@@ -1308,6 +1341,7 @@ impl Item for DeviceCredential {
 
 /// *One Time Password Credential*: the parameters of a one-time password
 /// generator. KMIP 3.0.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct OtpCredential {
     /// *OTP Algorithm*.
@@ -1323,6 +1357,8 @@ pub struct OtpCredential {
     /// *OTP Digits*.
     pub otp_digits: Option<i32>,
 }
+
+made! { OtpCredential { otp_algorithm: Enumerated<OtpAlgorithm>, } [otp_digest otp_serial otp_seed otp_interval otp_digits] [] }
 
 impl Item for OtpCredential {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1381,6 +1417,7 @@ impl fmt::Debug for OtpCredential {
 
 /// *Hashed Password Credential*: the two hashes a server compares a hashed
 /// password credential against. KMIP 3.0.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct HashedPasswordCredential {
     /// *Hashing Algorithm*.
@@ -1390,6 +1427,8 @@ pub struct HashedPasswordCredential {
     /// *Hashed Password Username*: the hash of password then username.
     pub hashed_password_username: Secret<Vec<u8>>,
 }
+
+made! { HashedPasswordCredential { hashed_username_password: Secret<Vec<u8>>, hashed_password_username: Secret<Vec<u8>>, } [hashing_algorithm] [] }
 
 impl Item for HashedPasswordCredential {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {

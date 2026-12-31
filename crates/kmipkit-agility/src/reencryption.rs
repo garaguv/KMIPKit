@@ -113,17 +113,15 @@ impl Encrypted {
 
     /// The *Decrypt* that reads it.
     fn decrypt(&self) -> DecryptRequest {
-        DecryptRequest {
-            unique_identifier: Some(self.unique_identifier.clone()),
-            cryptographic_parameters: self.cryptographic_parameters.clone(),
-            data: Some(self.data.clone().into()),
-            iv_counter_nonce: self.iv_counter_nonce.clone(),
-            authenticated_encryption_additional_data: self
-                .authenticated_encryption_additional_data
-                .clone(),
-            authenticated_encryption_tag: self.authenticated_encryption_tag.clone(),
-            ..DecryptRequest::default()
-        }
+        DecryptRequest::default().with(|made| {
+            made.unique_identifier = Some(self.unique_identifier.clone());
+            made.cryptographic_parameters = self.cryptographic_parameters.clone();
+            made.data = Some(self.data.clone().into());
+            made.iv_counter_nonce = self.iv_counter_nonce.clone();
+            made.authenticated_encryption_additional_data =
+                self.authenticated_encryption_additional_data.clone();
+            made.authenticated_encryption_tag = self.authenticated_encryption_tag.clone();
+        })
     }
 }
 
@@ -401,13 +399,12 @@ struct Target<'a> {
 
 impl Target<'_> {
     fn encrypt(&self, data: Data) -> EncryptRequest {
-        EncryptRequest {
-            unique_identifier: Some(self.key.clone()),
-            cryptographic_parameters: self.parameters.cloned(),
-            data: Some(data),
-            authenticated_encryption_additional_data: self.additional_data.cloned(),
-            ..EncryptRequest::default()
-        }
+        EncryptRequest::default().with(|made| {
+            made.unique_identifier = Some(self.key.clone());
+            made.cryptographic_parameters = self.parameters.cloned();
+            made.data = Some(data);
+            made.authenticated_encryption_additional_data = self.additional_data.cloned();
+        })
     }
 
     /// What the server answered to [`encrypt`](Target::encrypt), if it has

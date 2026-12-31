@@ -1385,20 +1385,16 @@ pub(crate) fn every_key_bytes_failure() -> Vec<Failure> {
     };
     use kmipkit::spec::{CertificateRequestType, CertificateType, KeyFormatType};
 
-    let block = |key_value| KeyBlock {
-        key_value: Some(key_value),
-        ..KeyBlock::new(KeyFormatType::Raw, vec![1])
+    let block = |key_value| {
+        KeyBlock::new(KeyFormatType::Raw, vec![1]).with(|made| made.key_value = Some(key_value))
     };
     [
         ManagedObject::Certificate(Certificate::new(CertificateType::X509, vec![1])),
-        ManagedObject::CertificateRequest(CertificateRequest {
-            certificate_request_type: CertificateRequestType::Pkcs10.into(),
-            certificate_request_value: vec![1],
-        }),
-        ManagedObject::OpaqueObject(OpaqueObject {
-            opaque_data_type: 0x8000_0001,
-            opaque_data_value: vec![1].into(),
-        }),
+        ManagedObject::CertificateRequest(CertificateRequest::new(
+            CertificateRequestType::Pkcs10,
+            vec![1],
+        )),
+        ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, vec![1])),
         ManagedObject::SymmetricKey(block(KeyValue::Wrapped(vec![1].into()))),
         ManagedObject::SymmetricKey(block(KeyValue::Plain {
             key_material: KeyMaterial::TransparentSymmetricKey {

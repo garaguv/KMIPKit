@@ -91,23 +91,17 @@ fn new_pair(client: &mut Client) -> Identifier {
 }
 
 fn add(client: &mut Client, id: &Identifier, attribute: Attribute) {
-    let request = AddAttributeRequest {
-        unique_identifier: Some(id.clone()),
-        new_attribute: attribute,
-    };
+    let request =
+        AddAttributeRequest::new(attribute).with(|made| made.unique_identifier = Some(id.clone()));
     client.send(&request).unwrap();
 }
 
 fn register(client: &mut Client, name: &str, kind: CertificateType, value: Vec<u8>) -> Identifier {
-    let request = RegisterRequest {
-        object_type: ObjectType::Certificate.into(),
-        attributes: vec![Attribute::Name(Name::new(name))],
-        object: ManagedObject::Certificate(Certificate {
-            certificate_type: kind.into(),
-            certificate_value: value,
-        }),
-        protection_storage_masks: None,
-    };
+    let request = RegisterRequest::new(
+        ObjectType::Certificate,
+        ManagedObject::Certificate(Certificate::new(kind, value)),
+    )
+    .with(|made| made.attributes = vec![Attribute::Name(Name::new(name))]);
     client.send(&request).unwrap().unique_identifier
 }
 
@@ -424,11 +418,12 @@ fn a_new_key_that_is_replaced_already_does_not_get_the_name() {
 /// Data whose old key gives no plaintext, or that the new one encrypts badly.
 #[test]
 fn a_re_encryption_is_looked_at_before_it_is_given() {
-    let gcm = || CryptographicParameters {
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        tag_length: Some(16),
-        random_iv: Some(true),
-        ..Default::default()
+    let gcm = || {
+        CryptographicParameters::default().with(|made| {
+            made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+            made.tag_length = Some(16);
+            made.random_iv = Some(true);
+        })
     };
     for (through, words) in [
         (true, "did not give what"),

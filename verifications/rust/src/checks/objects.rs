@@ -511,14 +511,13 @@ fn object_types(s: &mut Session) {
         "Register (Secret Data, Password, Raw); Get",
         |s| {
             let secret = b"a secret that is not a key".to_vec();
-            let object = ManagedObject::SecretData(SecretData {
-                secret_data_type: SecretDataType::Password.into(),
-                key_block: KeyBlock {
-                    cryptographic_algorithm: None,
-                    cryptographic_length: None,
-                    ..KeyBlock::raw(secret.clone(), CryptographicAlgorithm::Aes, 0)
-                },
-            });
+            let object = ManagedObject::SecretData(SecretData::new(
+                SecretDataType::Password,
+                (KeyBlock::raw(secret.clone(), CryptographicAlgorithm::Aes, 0)).with(|made| {
+                    made.cryptographic_algorithm = None;
+                    made.cryptographic_length = None;
+                }),
+            ));
             let id = kit::register(
                 s,
                 object,
@@ -755,10 +754,7 @@ fn object_types(s: &mut Session) {
             ))?;
             let id = kit::register(
                 s,
-                ManagedObject::Certificate(Certificate {
-                    certificate_type: CertificateType::X509.into(),
-                    certificate_value: der.clone(),
-                }),
+                ManagedObject::Certificate(Certificate::new(CertificateType::X509, der.clone())),
                 Vec::new(),
             )?;
             let got = kit::get(s, &id)?;
@@ -810,10 +806,10 @@ fn object_types(s: &mut Session) {
             ))?;
             let id = kit::register(
                 s,
-                ManagedObject::CertificateRequest(CertificateRequest {
-                    certificate_request_type: CertificateRequestType::Pkcs10.into(),
-                    certificate_request_value: der.clone(),
-                }),
+                ManagedObject::CertificateRequest(CertificateRequest::new(
+                    CertificateRequestType::Pkcs10,
+                    der.clone(),
+                )),
                 Vec::new(),
             )?;
             let got = kit::get(s, &id)?;
@@ -869,10 +865,7 @@ fn object_types(s: &mut Session) {
             let data_type = 0x8000_0001;
             let id = kit::register(
                 s,
-                ManagedObject::OpaqueObject(OpaqueObject {
-                    opaque_data_type: data_type,
-                    opaque_data_value: value.clone().into(),
-                }),
+                ManagedObject::OpaqueObject(OpaqueObject::new(data_type, value.clone())),
                 Vec::new(),
             )?;
             let got = kit::get(s, &id)?;
@@ -931,14 +924,13 @@ fn object_types(s: &mut Session) {
         "Register (Split Key: part 1 of 3, threshold 3, XOR, Raw key block); Get",
         |s| {
             let material = kit::bytes(22, 32);
-            let split = SplitKey {
-                split_key_parts: 3,
-                key_part_identifier: 1,
-                split_key_threshold: 3,
-                split_key_method: SplitKeyMethod::Xor.into(),
-                prime_field_size: None,
-                key_block: KeyBlock::raw(material.clone(), CryptographicAlgorithm::Aes, 256),
-            };
+            let split = SplitKey::new(
+                3,
+                1,
+                3,
+                SplitKeyMethod::Xor,
+                KeyBlock::raw(material.clone(), CryptographicAlgorithm::Aes, 256),
+            );
             let id = kit::register(
                 s,
                 ManagedObject::SplitKey(split.clone()),
@@ -1066,10 +1058,7 @@ fn object_types(s: &mut Session) {
         "Register a key block made here",
         "Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives the same key",
         |s| {
-            let key = PgpKey {
-                pgp_key_version: 4,
-                key_block: KeyBlock::raw(OPENPGP.as_bytes(), CryptographicAlgorithm::Rsa, 2048),
-            };
+            let key = PgpKey::new(4, KeyBlock::raw(OPENPGP.as_bytes(), CryptographicAlgorithm::Rsa, 2048));
             let attributes = kit::key_attributes(
                 CryptographicAlgorithm::Rsa,
                 2048,
@@ -1122,11 +1111,7 @@ fn base_objects(s: &mut Session) {
         "a vendor attribute, set with Create and read back",
         "Create with an Attribute structure (Vendor Identification, Attribute Name, Attribute Value: Text String); Get Attributes (Attribute Reference: vendor, name)",
         |s| {
-            let vendor = VendorAttribute {
-                vendor_identification: "kmipkit".into(),
-                attribute_name: "interop-note".into(),
-                attribute_value: Some(Value::TextString("set by the client".into())),
-            };
+            let vendor = VendorAttribute::new(("kmipkit", "interop-note"), Value::TextString("set by the client".into()));
             let id = s
                 .go("Create", |c| {
                     c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
@@ -1427,10 +1412,7 @@ fn base_objects(s: &mut Session) {
         "Hash in three parts",
         "Hash (SHA-256, Init Indicator, \"a\"); Hash (Correlation Value, \"b\"); Hash (Correlation Value, Final Indicator, \"c\"); compare with SHA-256 of \"abc\"",
         |s| {
-            let parameters = || CryptographicParameters {
-                hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-                ..CryptographicParameters::default()
-            };
+            let parameters = || CryptographicParameters::default().with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into()));
             let first = s.go("Hash (Init)", |c| c.hash(parameters(), &b"a"[..]).first_part())?;
             let correlation = first
                 .correlation_value
@@ -2436,19 +2418,19 @@ fn symmetric_formats(s: &mut Session) {
         "Register (Secret Data, Opaque key block); Get",
         |s| {
             let secret = kit::bytes(42, 24);
-            let object = ManagedObject::SecretData(SecretData {
-                secret_data_type: SecretDataType::Password.into(),
-                key_block: KeyBlock {
-                    cryptographic_algorithm: None,
-                    cryptographic_length: None,
-                    ..kit::key_block(
-                        KeyFormatType::Opaque,
-                        &secret,
-                        CryptographicAlgorithm::Aes,
-                        0,
-                    )
-                },
-            });
+            let object = ManagedObject::SecretData(SecretData::new(
+                SecretDataType::Password,
+                (kit::key_block(
+                    KeyFormatType::Opaque,
+                    &secret,
+                    CryptographicAlgorithm::Aes,
+                    0,
+                ))
+                .with(|made| {
+                    made.cryptographic_algorithm = None;
+                    made.cryptographic_length = None;
+                }),
+            ));
             let id = kit::register(s, object, Vec::new())?;
             let got = kit::get(s, &id)?;
             let ManagedObject::SecretData(got) = &got else {
@@ -3433,10 +3415,7 @@ fn other_formats(s: &mut Session) {
             ));
             let new_id = s.name();
             let imported = s.go("Import", |c| {
-                c.import(new_id.as_str(), object).attribute(Attribute::Link(Link {
-                    link_type: LinkType::Pkcs12PasswordLink.into(),
-                    linked_object: PASSWORD.into(),
-                }))
+                c.import(new_id.as_str(), object).attribute(Attribute::Link(Link::new(LinkType::Pkcs12PasswordLink, PASSWORD)))
             })?;
             s.track(&imported.unique_identifier);
             track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive)?;
@@ -3480,10 +3459,7 @@ fn other_formats(s: &mut Session) {
             let der = local::ok(local::certificate(key, "kmipkit-interop-verify"))?;
             let id = kit::register(
                 s,
-                ManagedObject::Certificate(Certificate {
-                    certificate_type: CertificateType::X509.into(),
-                    certificate_value: der,
-                }),
+                ManagedObject::Certificate(Certificate::new(CertificateType::X509, der)),
                 vec![Attribute::CryptographicUsageMask(VERIFY)],
             )?;
             let _ = kit::activate(s, &id);

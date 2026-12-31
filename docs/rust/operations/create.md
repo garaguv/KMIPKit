@@ -59,9 +59,7 @@ use kmipkit::protocol::operations::CreateRequest;
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, ObjectType};
 
 let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
-let request = CreateRequest {
-    object_type: ObjectType::SymmetricKey.into(),
-    attributes: vec![
+let request = CreateRequest::new(ObjectType::SymmetricKey).with(|made| made.attributes = vec![
         Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
         Attribute::CryptographicLength(256),
         Attribute::CryptographicUsageMask(
@@ -71,9 +69,7 @@ let request = CreateRequest {
         Attribute::ActivationDate(now),
         Attribute::Sensitive(true),
         Attribute::Extractable(false),
-    ],
-    protection_storage_masks: None,
-};
+    ]);
 let created = client.send(&request)?;
 println!("created {}", created.unique_identifier);
 ```

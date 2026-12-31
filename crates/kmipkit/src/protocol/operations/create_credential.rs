@@ -15,6 +15,7 @@ use crate::spec::{CredentialType, Tag};
 use crate::ttlv::Ttlv;
 
 /// The request payload of *Create Credential*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CreateCredentialRequest {
     /// *Credential Type* of the credential.
@@ -25,6 +26,8 @@ pub struct CreateCredentialRequest {
     /// Password Credential*, *OTP Credential* or *Certificate*.
     pub credential: ManagedObject,
 }
+
+made! { CreateCredentialRequest { credential_type: Enumerated<CredentialType>, credential: ManagedObject, } [attributes] [] }
 
 operation!(
     CreateCredentialRequest,

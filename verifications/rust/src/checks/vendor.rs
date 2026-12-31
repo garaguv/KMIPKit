@@ -121,10 +121,7 @@ fn of_cosmian(s: &mut Session) {
         "Register (Opaque Object, Opaque Data Type 0x80123456); Get",
         |s| {
             let value = kit::bytes(21, 100);
-            let object = OpaqueObject {
-                opaque_data_type: cosmian::OpaqueDataType::Vendor.value(),
-                opaque_data_value: value.clone().into(),
-            };
+            let object = OpaqueObject::new(cosmian::OpaqueDataType::Vendor.value(), value.clone());
             let object = ManagedObject::OpaqueObject(object);
             let id = kit::register(s, object.clone(), Vec::new())?;
             let got = kit::get(s, &id)?;

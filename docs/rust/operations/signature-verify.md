@@ -55,20 +55,21 @@ use kmipkit::spec::{
 };
 
 let digest = openssl::sha::sha256(&std::fs::read("release.tar.gz")?);
-let request = SignatureVerifyRequest {
-    unique_identifier: Some(public_key),
-    cryptographic_parameters: Some(
+let request = {
+    let mut made = SignatureVerifyRequest::default();
+    made.unique_identifier = Some(public_key);
+    made.cryptographic_parameters = Some(
         CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
             .padding_method(PaddingMethod::Pss)
             .hashing_algorithm(HashingAlgorithm::Sha256)
-            .salt_length(32) // that of the digest
+            .salt_length(32)
             .mask_generator(MaskGenerator::Mgf1)
             .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-    ),
-    digested_data: Some(digest.to_vec()),
-    signature_data: Some(std::fs::read("release.tar.gz.sig")?),
-    ..SignatureVerifyRequest::default()
+    ); // that of the digest
+    made.digested_data = Some(digest.to_vec());
+    made.signature_data = Some(std::fs::read("release.tar.gz.sig")?);
+    made
 };
 match client.send(&request) {
     Ok(answer) => match answer.validity_indicator {

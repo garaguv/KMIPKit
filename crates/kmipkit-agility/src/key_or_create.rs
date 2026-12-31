@@ -201,14 +201,12 @@ impl Wanted<'_> {
         };
         let (mut found, mut offset) = (Pages::default(), None);
         loop {
-            let request = LocateRequest {
-                maximum_items: Some(MOST as i32 + 1),
-                offset_items: offset,
-                storage_status_mask: archived.then_some(StorageStatusMask::ARCHIVAL_STORAGE),
-                object_group_member: None,
-                object_class_mask: None,
-                attributes: vec![Attribute::Name(Name::new(name))],
-            };
+            let request = LocateRequest::default().with(|made| {
+                made.maximum_items = Some(MOST as i32 + 1);
+                made.offset_items = offset;
+                made.storage_status_mask = archived.then_some(StorageStatusMask::ARCHIVAL_STORAGE);
+                made.attributes = vec![Attribute::Name(Name::new(name))];
+            });
             let page = client.send(&request).await;
             let page = page.map_err(|why| Stop::Failed(Operation::Locate, why))?;
             let after = found.add(page.unique_identifiers, page.located_items);
@@ -274,10 +272,8 @@ impl Wanted<'_> {
             listed => return listed,
         };
         // It does not take the mask: one without the operation has none.
-        let request = QueryRequest {
-            query_functions: vec![QueryFunction::QueryOperations.into()],
-            ..QueryRequest::default()
-        };
+        let request = QueryRequest::default()
+            .with(|made| made.query_functions = vec![QueryFunction::QueryOperations.into()]);
         match client.send(&request).await {
             Ok(answer)
                 if !answer.operations.is_empty()
@@ -345,9 +341,8 @@ impl Wanted<'_> {
     async fn proved(&self, client: &mut AnyClient<'_>, id: &Identifier) -> Result<(), Stop> {
         let mut read = self.read(client, id).await?;
         if state(&read.attributes) == Some(State::PreActive) && self.is_ours(&read) {
-            let request = ActivateRequest {
-                unique_identifier: Some(id.clone()),
-            };
+            let request =
+                ActivateRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
             let activated = client.send(&request).await;
             activated.map_err(|why| Stop::Failed(Operation::Activate, why))?;
             read = self.read(client, id).await?;

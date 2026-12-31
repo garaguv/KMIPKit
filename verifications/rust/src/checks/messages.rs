@@ -667,14 +667,10 @@ fn message_extension(s: &mut Session) {
         //     </BatchItem>
         //   </RequestMessage>
         s.check(AREA, "Message Extension", variant, sent, |s| {
-            let extension = MessageExtension {
-                vendor_identification: "kmipkit.interop".into(),
-                criticality_indicator: critical,
-                vendor_extension: vec![Ttlv::new(
+            let extension = MessageExtension::new("kmipkit.interop", critical).with(|made| made.vendor_extension = vec![Ttlv::new(
                     TagId::new(0x54_F001).expect("an extension tag"),
                     Value::TextString("kmipkit-interop".into()),
-                )],
-            };
+                )]);
             let answer = s
                 .client()?
                 .query([QueryFunction::QueryOperations])

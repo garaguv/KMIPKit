@@ -141,10 +141,10 @@ fn get(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fail
             references.push(reference);
         }
     }
-    let request = GetAttributesRequest {
-        unique_identifier: Some(id.as_str().into()),
-        attribute_references: references,
-    };
+    let request = GetAttributesRequest::default().with(|made| {
+        made.unique_identifier = Some(id.as_str().into());
+        made.attribute_references = references;
+    });
     // One that cannot be read does not hide the others: it is shown apart.
     let keep = CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep);
     let read = client.send_with(&request, &keep)?;
@@ -220,11 +220,8 @@ fn delete(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     let (id, text) = args.two()?;
     let version = client.version();
     let names = Settings::read(args)?.names()?;
-    let mut request = DeleteAttributeRequest {
-        unique_identifier: Some(id.into()),
-        current_attribute: None,
-        attribute_reference: None,
-    };
+    let mut request =
+        DeleteAttributeRequest::default().with(|made| made.unique_identifier = Some(id.into()));
     let (name, value) = if text.contains('=') || text.starts_with('@') {
         let current = request
             .current_attribute

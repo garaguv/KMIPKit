@@ -43,14 +43,15 @@ fn example(client: &mut Client, private: &Identifier, public: &Identifier) -> Re
     // RSASSA-PSS with SHA-256. Saying it in every request, instead of
     // relying on what the server does by default, gives the same signature
     // scheme on every server.
-    let pss = || CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-        padding_method: Some(PaddingMethod::Pss.into()),
-        hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-        salt_length: Some(32), // that of the digest
-        mask_generator: Some(MaskGenerator::Mgf1.into()),
-        mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-        ..CryptographicParameters::default()
+    let pss = || {
+        CryptographicParameters::default().with(|made| {
+            made.cryptographic_algorithm = Some(CryptographicAlgorithm::Rsa.into());
+            made.padding_method = Some(PaddingMethod::Pss.into());
+            made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+            made.salt_length = Some(32); // that of the digest
+            made.mask_generator = Some(MaskGenerator::Mgf1.into());
+            made.mask_generator_hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+        })
     };
     let document = b"pay 100 to Ana";
 

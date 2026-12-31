@@ -309,11 +309,10 @@ pub(crate) async fn tried(
         (RotationProblemKind::NotTried, why)
     })?;
     data.extend(random);
-    let request = SignRequest {
-        unique_identifier: Some(private.clone()),
-        data: Some(data.clone().into()),
-        ..SignRequest::default()
-    };
+    let request = SignRequest::default().with(|made| {
+        made.unique_identifier = Some(private.clone());
+        made.data = Some(data.clone().into());
+    });
     let signed = client.send(&request).await;
     let signed = signed.map_err(|why| not_tried(private, &why))?;
     let signature = signed.signature_data.filter(|it| !it.is_empty());
@@ -322,12 +321,11 @@ pub(crate) async fn tried(
         (WrongAnswer, why)
     })?;
     for expected in [ValidityIndicator::Valid, ValidityIndicator::Invalid] {
-        let request = SignatureVerifyRequest {
-            unique_identifier: Some(public.clone()),
-            data: Some(data.clone().into()),
-            signature_data: Some(signature.clone()),
-            ..SignatureVerifyRequest::default()
-        };
+        let request = SignatureVerifyRequest::default().with(|made| {
+            made.unique_identifier = Some(public.clone());
+            made.data = Some(data.clone().into());
+            made.signature_data = Some(signature.clone());
+        });
         let answer = client.send(&request).await;
         let answer = answer.map_err(|why| not_tried(private, &why))?;
         let says = answer.validity_indicator;

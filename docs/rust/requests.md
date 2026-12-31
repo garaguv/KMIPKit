@@ -42,10 +42,7 @@ let request = client.get(&key).into_request();
 
 // The same request written whole: every field is public, and `Default`
 // leaves the optional ones out.
-let written = GetRequest {
-    unique_identifier: Some(Identifier::from("backups-2026")),
-    ..Default::default()
-};
+let written = GetRequest::default().with(|made| made.unique_identifier = Some(Identifier::from("backups-2026")));
 let got = client.send(&written)?;
 ```
 

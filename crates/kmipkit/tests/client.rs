@@ -40,7 +40,7 @@ fn negotiation_picks_the_newest_shared_version() {
 #[test]
 fn negotiation_fails_without_a_common_version() {
     let shared = Shared::new(&[Version::V3_0]);
-    let old = vec![ProtocolVersion { major: 1, minor: 4 }];
+    let old = vec![ProtocolVersion::new(1, 4)];
     shared.0.lock().unwrap().advertised = Some(old.clone());
     match Client::negotiate(shared) {
         Err(Error::NoCommonVersion { server }) => assert_eq!(server, old),
@@ -91,7 +91,7 @@ fn negotiation_with_a_server_of_an_older_kmip() {
     ] {
         match Client::negotiate(Old(reason)) {
             Err(Error::NoCommonVersion { server }) => {
-                assert_eq!(server, [ProtocolVersion { major: 1, minor: 4 }]);
+                assert_eq!(server, [ProtocolVersion::new(1, 4)]);
             }
             other => panic!("{other:?}"),
         }
@@ -274,9 +274,8 @@ fn an_answer_in_another_version_is_read_only_if_all_of_it_is_a_refusal() {
         let mut client = Client::over(Canned(answer(items)), Version::V2_1);
         let mut batch = client.batch();
         for key in ["a", "b"] {
-            let request = DestroyRequest {
-                unique_identifier: Some(key.into()),
-            };
+            let request =
+                DestroyRequest::default().with(|made| made.unique_identifier = Some(key.into()));
             batch.add(&request).unwrap();
         }
         assert_eq!(batch.send().unwrap_err().kind(), kind);
@@ -419,16 +418,12 @@ fn calls_only_fill_the_request() {
         .usage(CryptographicUsageMask::ENCRYPT);
     assert_eq!(
         call.request(),
-        &CreateRequest {
-            object_type: ObjectType::SymmetricKey.into(),
-            attributes: vec![
-                Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
-                Attribute::CryptographicLength(128),
-                Attribute::CryptographicUsageMask(CryptographicUsageMask::ENCRYPT),
-                Attribute::Name(Name::new("k")),
-            ],
-            protection_storage_masks: None,
-        }
+        &CreateRequest::new(ObjectType::SymmetricKey).with(|made| made.attributes = vec![
+            Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
+            Attribute::CryptographicLength(128),
+            Attribute::CryptographicUsageMask(CryptographicUsageMask::ENCRYPT),
+            Attribute::Name(Name::new("k")),
+        ])
     );
     // The same request, built by hand, through `Client::send`.
     let request = call.request().clone();
@@ -495,10 +490,8 @@ impl Transport for Canned {
 }
 
 fn response(version: Version, items: Vec<ResponseBatchItem>) -> Vec<u8> {
-    let message = ResponseMessage {
-        header: ResponseHeader::new(version, 0),
-        batch_items: items,
-    };
+    let message =
+        ResponseMessage::new(ResponseHeader::new(version, 0)).with(|made| made.batch_items = items);
     ttlv::encode(&message.encode().unwrap()).unwrap()
 }
 

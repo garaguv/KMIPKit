@@ -70,19 +70,19 @@ fn example() -> Result<(), Error> {
                     // The pool takes a connection for one request and has it
                     // back at the end: `get` is for several in a row. Waits
                     // here if the three connections are in use.
-                    pool.send(&EncryptRequest {
-                        unique_identifier: Some(key.clone()),
-                        cryptographic_parameters: Some(CryptographicParameters {
-                            cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                            block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-                            iv_length: Some(96),   // in bits
-                            tag_length: Some(16),  // in bytes: GCM needs both
-                            random_iv: Some(true), // the server makes the IV
-                            ..CryptographicParameters::default()
-                        }),
-                        data: Some(text.into_bytes().into()),
-                        ..EncryptRequest::default()
-                    })?;
+                    pool.send(&EncryptRequest::default().with(|made| {
+                        made.unique_identifier = Some(key.clone());
+                        made.cryptographic_parameters =
+                            Some(CryptographicParameters::default().with(|made| {
+                                made.cryptographic_algorithm =
+                                    Some(CryptographicAlgorithm::Aes.into());
+                                made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+                                made.iv_length = Some(96);
+                                made.tag_length = Some(16);
+                                made.random_iv = Some(true);
+                            })); // the server makes the IV
+                        made.data = Some(text.into_bytes().into());
+                    }))?;
                 }
                 Ok(())
             })

@@ -520,14 +520,12 @@ pub(crate) const PENDING: &str = "pending";
 
 /// `value` as a *Message Extension*: JSON, in one Text String.
 pub(crate) fn extension(value: &Json) -> MessageExtension {
-    MessageExtension {
-        vendor_identification: VENDOR.into(),
-        criticality_indicator: false,
-        vendor_extension: vec![Ttlv::new(
+    MessageExtension::new(VENDOR, false).with(|made| {
+        made.vendor_extension = vec![Ttlv::new(
             Tag::AttributeValue,
             Value::TextString(value.to_string()),
-        )],
-    }
+        )]
+    })
 }
 
 /// What [`extension`] wrote, of at most `largest` bytes.

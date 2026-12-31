@@ -149,17 +149,14 @@ pub fn key_block(
     algorithm: CryptographicAlgorithm,
     bits: i32,
 ) -> KeyBlock {
-    KeyBlock {
-        key_format_type: format.into(),
-        key_compression_type: None,
-        key_value: Some(KeyValue::Plain {
+    KeyBlock::new(format, Vec::new()).with(|made| {
+        made.key_value = Some(KeyValue::Plain {
             key_material: KeyMaterial::Bytes(material.into()),
             attributes: Vec::new(),
-        }),
-        cryptographic_algorithm: Some(algorithm.into()),
-        cryptographic_length: Some(bits),
-        key_wrapping_data: None,
-    }
+        });
+        made.cryptographic_algorithm = Some(algorithm.into());
+        made.cryptographic_length = Some(bits);
+    })
 }
 
 /// A key block with a transparent key structure.
@@ -169,17 +166,14 @@ pub fn transparent_block(
     bits: i32,
 ) -> KeyBlock {
     let format = material.format().expect("a transparent structure");
-    KeyBlock {
-        key_format_type: format.into(),
-        key_compression_type: None,
-        key_value: Some(KeyValue::Plain {
+    KeyBlock::new(format, Vec::new()).with(|made| {
+        made.key_value = Some(KeyValue::Plain {
             key_material: material,
             attributes: Vec::new(),
-        }),
-        cryptographic_algorithm: Some(algorithm.into()),
-        cryptographic_length: Some(bits),
-        key_wrapping_data: None,
-    }
+        });
+        made.cryptographic_algorithm = Some(algorithm.into());
+        made.cryptographic_length = Some(bits);
+    })
 }
 
 /// The attributes for registering an asymmetric key.
@@ -228,24 +222,21 @@ pub fn create_key_pair(
     }
     if let Some(curve) = curve {
         common.push(Attribute::CryptographicDomainParameters(
-            CryptographicDomainParameters {
-                qlength: None,
-                recommended_curve: Some(curve),
-            },
+            CryptographicDomainParameters::default()
+                .with(|made| made.recommended_curve = Some(curve)),
         ));
     }
-    let request = CreateKeyPairRequest {
-        common_attributes: Some(common),
-        private_key_attributes: Some(vec![
+    let request = CreateKeyPairRequest::default().with(|made| {
+        made.common_attributes = Some(common);
+        made.private_key_attributes = Some(vec![
             Attribute::Name(Name::new(format!("{name}-private"))),
             Attribute::CryptographicUsageMask(private),
-        ]),
-        public_key_attributes: Some(vec![
+        ]);
+        made.public_key_attributes = Some(vec![
             Attribute::Name(Name::new(format!("{name}-public"))),
             Attribute::CryptographicUsageMask(public),
-        ]),
-        ..CreateKeyPairRequest::default()
-    };
+        ]);
+    });
     let pair = s.send("Create Key Pair", &request)?;
     s.track(&pair.public_key_unique_identifier);
     s.track(&pair.private_key_unique_identifier);
@@ -329,10 +320,8 @@ pub fn expect_state(s: &mut Session, id: &Identifier, expected: State) -> Checke
 
 /// *Revoke* with this reason.
 pub fn revoke(s: &mut Session, id: &Identifier, code: RevocationReasonCode) -> Checked {
-    let reason = RevocationReason {
-        code: code.into(),
-        message: Some("kmipkit interoperability test".into()),
-    };
+    let reason = RevocationReason::new(code)
+        .with(|made| made.message = Some("kmipkit interoperability test".into()));
     s.go("Revoke", |c| c.revoke(id, reason)).map(|_| ())
 }
 
@@ -470,10 +459,8 @@ pub fn describe(object: &ManagedObject) -> String {
 /// AES-GCM with an IV the server chooses: some servers refuse to choose the
 /// parameters, or the IV, without being asked.
 pub fn gcm() -> CryptographicParameters {
-    CryptographicParameters {
-        random_iv: Some(true),
-        ..mode(CryptographicAlgorithm::Aes, BlockCipherMode::Gcm, None)
-    }
+    (mode(CryptographicAlgorithm::Aes, BlockCipherMode::Gcm, None))
+        .with(|made| made.random_iv = Some(true))
 }
 
 /// Cryptographic parameters for a block cipher mode. GCM has its *Tag
@@ -484,13 +471,12 @@ pub fn mode(
     padding: Option<PaddingMethod>,
 ) -> CryptographicParameters {
     let mode = mode.into();
-    CryptographicParameters {
-        block_cipher_mode: Some(mode),
-        tag_length: (mode == BlockCipherMode::Gcm).then_some(16),
-        padding_method: padding.map(Into::into),
-        cryptographic_algorithm: Some(algorithm.into()),
-        ..CryptographicParameters::default()
-    }
+    CryptographicParameters::default().with(|made| {
+        made.block_cipher_mode = Some(mode);
+        made.tag_length = (mode == BlockCipherMode::Gcm).then_some(16);
+        made.padding_method = padding.map(Into::into);
+        made.cryptographic_algorithm = Some(algorithm.into());
+    })
 }
 
 /// Cryptographic parameters naming an algorithm, a padding and a hash. The
@@ -504,18 +490,17 @@ pub fn padded(
 ) -> CryptographicParameters {
     let masked = matches!(padding, Some(PaddingMethod::Oaep | PaddingMethod::Pss));
     let mask = hash.filter(|_| masked);
-    CryptographicParameters {
-        padding_method: padding.map(Into::into),
-        hashing_algorithm: hash.map(Into::into),
-        mask_generator: mask.map(|_| MaskGenerator::Mgf1.into()),
-        mask_generator_hashing_algorithm: mask.map(Into::into),
-        salt_length: hash
+    CryptographicParameters::default().with(|made| {
+        made.padding_method = padding.map(Into::into);
+        made.hashing_algorithm = hash.map(Into::into);
+        made.mask_generator = mask.map(|_| MaskGenerator::Mgf1.into());
+        made.mask_generator_hashing_algorithm = mask.map(Into::into);
+        made.salt_length = hash
             .filter(|_| padding == Some(PaddingMethod::Pss))
             .and_then(local::digest)
-            .map(|digest| digest.size() as i32),
-        cryptographic_algorithm: Some(algorithm.into()),
-        ..CryptographicParameters::default()
-    }
+            .map(|digest| digest.size() as i32);
+        made.cryptographic_algorithm = Some(algorithm.into());
+    })
 }
 
 /// Lower-case hexadecimal, shortened in the middle when long.
@@ -619,10 +604,8 @@ pub fn export(
     id: &Identifier,
     refine: impl FnOnce(&mut ExportRequest),
 ) -> Checked<ExportResponse> {
-    let mut request = ExportRequest {
-        unique_identifier: Some(id.clone()),
-        ..ExportRequest::default()
-    };
+    let mut request =
+        ExportRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
     refine(&mut request);
     let fields = send_raw(s, "Export", request)?;
     // A response without the object is the server's to answer for, as the
@@ -639,9 +622,7 @@ pub fn export(
 /// *Get Attributes* for every attribute, read tolerantly (see
 /// [`tolerable`]).
 pub fn all_attributes(s: &mut Session, id: &Identifier) -> Checked<Vec<Attribute>> {
-    let request = GetAttributesRequest {
-        unique_identifier: Some(id.clone()),
-        attribute_references: Vec::new(),
-    };
+    let request =
+        GetAttributesRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
     Ok(send_tolerant(s, "Get Attributes", &request)?.attributes)
 }

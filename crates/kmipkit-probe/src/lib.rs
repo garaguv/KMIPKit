@@ -1047,10 +1047,8 @@ fn ask_identity(
     usable: &[Channel],
     options: &Options,
 ) -> (Identity, bool) {
-    let query = QueryRequest {
-        query_functions: vec![QueryFunction::QueryServerInformation.into()],
-        ..QueryRequest::default()
-    };
+    let query = QueryRequest::default()
+        .with(|made| made.query_functions = vec![QueryFunction::QueryServerInformation.into()]);
     let mut identity = Identity::default();
     let mut whole = false;
     for channel in usable {

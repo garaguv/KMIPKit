@@ -307,20 +307,14 @@ mod tests {
             closed: false,
         };
         let opaque = |bytes: &[u8]| {
-            ManagedObject::OpaqueObject(OpaqueObject {
-                opaque_data_type: 0x8000_0001,
-                opaque_data_value: bytes.to_vec().into(),
-            })
+            ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, bytes.to_vec()))
         };
-        let mut put = |object, name: Option<&str>| {
-            channel.on_put(PutRequest {
-                unique_identifier: "1".into(),
-                put_function: PutFunction::New.into(),
-                replaced_unique_identifier: None,
-                object,
-                attributes: name.map(|name| vec![Attribute::Name(name.into())]),
-            })
-        };
+        let mut put =
+            |object, name: Option<&str>| {
+                channel.on_put(PutRequest::new("1", PutFunction::New, object).with(|made| {
+                    made.attributes = name.map(|name| vec![Attribute::Name(name.into())])
+                }))
+            };
         let policy: &[u8] = b"format: 1\nname: payments\n";
         let key = ManagedObject::SymmetricKey(KeyBlock::raw(
             vec![7; 16],

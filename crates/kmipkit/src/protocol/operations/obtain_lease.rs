@@ -10,6 +10,7 @@ use crate::protocol::layout::{DateTime, Interval, Required, Target, Typed};
 
 payload! {
     /// The request payload of *Obtain Lease*.
+    #[derive(Default)]
     pub struct ObtainLeaseRequest in RequestPayload {
         /// *Unique Identifier* of the object to lease. `None`, only in KMIP
         /// 2.x, means the ID Placeholder.

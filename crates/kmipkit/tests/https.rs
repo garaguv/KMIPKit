@@ -305,10 +305,8 @@ fn a_raw_send_in_json_or_xml_keeps_every_attribute() {
         let typed = client.get_attributes(&id).send().unwrap();
         assert_eq!(typed.unread_attributes, std::slice::from_ref(&unreadable));
 
-        let request = GetAttributesRequest {
-            unique_identifier: Some(id.clone()),
-            attribute_references: Vec::new(),
-        };
+        let request =
+            GetAttributesRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
         let payload = client.send_raw(&request, &CallOptions::new()).unwrap();
         assert_eq!(payload.tag.known(), Some(Tag::ResponsePayload));
         let attributes = payload.child(Tag::Attributes).unwrap();
@@ -461,9 +459,7 @@ fn an_unreadable_answer_is_kept_in_the_error_only_when_asked() {
         assert!(error.unread_answer().is_none());
 
         // A raw send, and the settings as a value on a live connection.
-        let request = DiscoverVersionsRequest {
-            protocol_versions: Vec::new(),
-        };
+        let request = DiscoverVersionsRequest::default();
         let raw = CallOptions::new().keep_unread_answer(8);
         let error = client.send_raw(&request, &raw).unwrap_err();
         assert_eq!(error.unread_answer().unwrap().bytes(), &answer[..8]);

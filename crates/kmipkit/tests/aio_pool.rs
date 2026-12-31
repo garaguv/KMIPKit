@@ -47,9 +47,7 @@ fn last_sent(server: &Server) -> Vec<Credential> {
 }
 
 fn discover() -> DiscoverVersionsRequest {
-    DiscoverVersionsRequest {
-        protocol_versions: Vec::new(),
-    }
+    DiscoverVersionsRequest::default()
 }
 
 /// What TLS agreed on is known from the moment the pool is made, also while

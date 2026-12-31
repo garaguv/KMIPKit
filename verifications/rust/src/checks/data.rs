@@ -297,14 +297,13 @@ const PASSWORD: &[u8] = "contraseña de la base de datos".as_bytes();
 
 /// A password in the server, and its name.
 fn secret(s: &mut Session) -> Checked<(Identifier, String)> {
-    let object = ManagedObject::SecretData(SecretData {
-        secret_data_type: SecretDataType::Password.into(),
-        key_block: KeyBlock {
-            cryptographic_algorithm: None,
-            cryptographic_length: None,
-            ..KeyBlock::raw(PASSWORD, CryptographicAlgorithm::Aes, 0)
-        },
-    });
+    let object = ManagedObject::SecretData(SecretData::new(
+        SecretDataType::Password,
+        (KeyBlock::raw(PASSWORD, CryptographicAlgorithm::Aes, 0)).with(|made| {
+            made.cryptographic_algorithm = None;
+            made.cryptographic_length = None;
+        }),
+    ));
     let usage = CryptographicUsageMask::DERIVE_KEY;
     let name = s.name();
     let registered = s.go("Register", |c| {

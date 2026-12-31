@@ -707,24 +707,23 @@ impl Guard {
             Ok(attributes)
         };
         Ok(match recipe.makes() {
-            Makes::Object(object_type) => KeyRequest::Object(CreateRequest {
-                object_type: object_type.into(),
-                attributes: marked(named(recipe.attributes(), name.to_string())?),
-                protection_storage_masks: None,
+            Makes::Object(object_type) => KeyRequest::Object({
+                let mut made = CreateRequest::new(object_type);
+                made.attributes = marked(named(recipe.attributes(), name.to_string())?);
+                made
             }),
             // Each key its own name, in its own attributes: names are
             // unique, and Create Key Pair keeps them out of the common ones.
-            Makes::KeyPair => KeyRequest::Pair(CreateKeyPairRequest {
-                common_attributes: Some(marked(attributes(recipe.attributes())?)),
-                private_key_attributes: Some(named(
-                    recipe.private_key_attributes(),
-                    name.to_string(),
-                )?),
-                public_key_attributes: Some(named(
+            Makes::KeyPair => KeyRequest::Pair({
+                let mut made = CreateKeyPairRequest::default();
+                made.common_attributes = Some(marked(attributes(recipe.attributes())?));
+                made.private_key_attributes =
+                    Some(named(recipe.private_key_attributes(), name.to_string())?);
+                made.public_key_attributes = Some(named(
                     recipe.public_key_attributes(),
                     format!("{name}{PUBLIC_SUFFIX}"),
-                )?),
-                ..CreateKeyPairRequest::default()
+                )?);
+                made
             }),
         })
     }

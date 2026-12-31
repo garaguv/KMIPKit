@@ -13,6 +13,7 @@ use crate::spec::CryptographicUsageMask;
 
 payload! {
     /// The request payload of *Check*.
+    #[derive(Default)]
     pub struct CheckRequest in RequestPayload {
         /// *Unique Identifier* of the object to check. `None`, only in KMIP
         /// 2.x, means the ID Placeholder.
@@ -30,6 +31,7 @@ operation!(CheckRequest, Check, CheckResponse);
 
 payload! {
     /// The response payload of *Check*.
+    #[derive(Default)]
     pub struct CheckResponse in ResponsePayload {
         /// *Unique Identifier* of the object, if the use is allowed. Absent
         /// if it is not: the other fields then say what was denied.

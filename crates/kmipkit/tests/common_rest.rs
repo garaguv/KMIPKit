@@ -95,10 +95,7 @@ fn create() -> CreateRequest {
 }
 
 fn attributes() -> GetAttributesRequest {
-    GetAttributesRequest {
-        unique_identifier: Some("fake-1".into()),
-        attribute_references: Vec::new(),
-    }
+    GetAttributesRequest::default().with(|made| made.unique_identifier = Some("fake-1".into()))
 }
 
 /// What came of a request, in the words of the lines: the request itself as the
@@ -354,9 +351,8 @@ fn has(message: &[u8], part: &[u8]) -> bool {
 fn common_batch_that_names_by_index() {
     let (mut client, sent) = in_memory();
     let encrypt = client.encrypt("key", Data::Index(1)).into_request();
-    let destroy = DestroyRequest {
-        unique_identifier: Some(Identifier::Index(2)),
-    };
+    let destroy =
+        DestroyRequest::default().with(|made| made.unique_identifier = Some(Identifier::Index(2)));
     let mut batch = client.batch();
     batch.add(&destroy).unwrap();
     batch.add(&encrypt).unwrap();
@@ -440,9 +436,8 @@ fn common_client_changed_while_open() {
 fn common_batch_that_may_be_answered_later() {
     let indicator = hex(rows("batch_that_may_be_answered_later")[0][0]);
     let (mut client, sent) = in_memory();
-    let destroy = DestroyRequest {
-        unique_identifier: Some("key".into()),
-    };
+    let destroy =
+        DestroyRequest::default().with(|made| made.unique_identifier = Some("key".into()));
     let mut batch = client
         .batch()
         .asynchronous(AsynchronousIndicator::Mandatory);

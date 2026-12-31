@@ -56,15 +56,16 @@ use kmipkit::protocol::operations::CertifyRequest;
 use kmipkit::spec::CertificateRequestType;
 
 let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
-let request = CertifyRequest {
-    certificate_request_type: Some(CertificateRequestType::Pkcs10.into()),
-    certificate_request_value: Some(std::fs::read("orders.csr.der")?),
-    attributes: Some(vec![
+let request = {
+    let mut made = CertifyRequest::default();
+    made.certificate_request_type = Some(CertificateRequestType::Pkcs10.into());
+    made.certificate_request_value = Some(std::fs::read("orders.csr.der")?);
+    made.attributes = Some(vec![
         Attribute::Name(Name::new("orders-certificate")),
         Attribute::ActivationDate(now),
         Attribute::DeactivationDate(now + 90 * 24 * 60 * 60),
-    ]),
-    ..CertifyRequest::default()
+    ]);
+    made
 };
 let issued = client.send(&request)?;
 

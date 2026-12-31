@@ -397,20 +397,20 @@ fn common_agility_serials_of_each_key() {
 fn common_agility_old_keys_of_a_reencryption() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     shared.0.lock().unwrap().authenticates = true;
-    let of = |mode: BlockCipherMode| CryptographicParameters {
-        block_cipher_mode: Some(mode.into()),
-        tag_length: (mode == BlockCipherMode::Gcm).then_some(16),
-        random_iv: Some(true),
-        ..Default::default()
+    let of = |mode: BlockCipherMode| {
+        CryptographicParameters::default().with(|made| {
+            made.block_cipher_mode = Some(mode.into());
+            made.tag_length = (mode == BlockCipherMode::Gcm).then_some(16);
+            made.random_iv = Some(true);
+        })
     };
     let gcm = of(BlockCipherMode::Gcm);
     let old = active(&mut client, &guard, "dek", "k").unique_identifier;
-    let request = EncryptRequest {
-        unique_identifier: Some(old.clone()),
-        data: Some(b"a text".into()),
-        cryptographic_parameters: Some(gcm.clone()),
-        ..Default::default()
-    };
+    let request = EncryptRequest::default().with(|made| {
+        made.unique_identifier = Some(old.clone());
+        made.data = Some(b"a text".into());
+        made.cryptographic_parameters = Some(gcm.clone());
+    });
     let kept = Encrypted::try_from(client.send(&request).unwrap()).unwrap();
     let kept = kept.parameters(gcm.clone());
     guard.set_policy(keys::after());

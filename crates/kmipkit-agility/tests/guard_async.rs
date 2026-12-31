@@ -399,11 +399,10 @@ async fn common_agility_new_key_is_asked_for_once() {
             "{rotated:?}"
         );
         if rotated.is_ok() {
-            let ctr = CryptographicParameters {
-                block_cipher_mode: Some(BlockCipherMode::Ctr.into()),
-                random_iv: Some(true),
-                ..Default::default()
-            };
+            let ctr = CryptographicParameters::default().with(|made| {
+                made.block_cipher_mode = Some(BlockCipherMode::Ctr.into());
+                made.random_iv = Some(true);
+            });
             let its = OldKey::new(old.clone()).parameters(ctr.clone());
             let kept = Encrypted::new(old, "a text").iv([7; 16]);
             let kept = kept.parameters(ctr.clone());

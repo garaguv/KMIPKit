@@ -529,13 +529,11 @@ fn listener() {
                 .unwrap();
             let key = KeyBlock::raw(vec![7; 32], CryptographicAlgorithm::Aes, 256);
             server
-                .send(&PutRequest {
-                    unique_identifier: "key-1".into(),
-                    put_function: PutFunction::New.into(),
-                    replaced_unique_identifier: None,
-                    object: ManagedObject::SymmetricKey(key),
-                    attributes: None,
-                })
+                .send(&PutRequest::new(
+                    "key-1",
+                    PutFunction::New,
+                    ManagedObject::SymmetricKey(key),
+                ))
                 .unwrap();
         });
         let mut connection = null_mut();

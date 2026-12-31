@@ -424,10 +424,7 @@ fn batches(s: &mut Session) {
             let client = s.client()?;
             let long: CreateRequest = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().into_request();
             let short: CreateRequest = client.create_aes_key(128, KeyPurpose::Encrypt).unwrap().into_request();
-            let missing = GetRequest {
-                unique_identifier: Some(NO_SUCH.into()),
-                ..GetRequest::default()
-            };
+            let missing = GetRequest::default().with(|made| made.unique_identifier = Some(NO_SUCH.into()));
             let mut batch = client.batch().on_error(BatchErrorContinuationOption::Continue);
             let add = failed("write the batch");
             let first = batch.add(&long).map_err(&add)?;
@@ -914,14 +911,13 @@ const PASSWORD: &str = "kmipkit-hunter2-hunter2";
 
 /// Registers a password, reads it and destroys it.
 fn password(s: &mut Session) -> Checked {
-    let object = ManagedObject::SecretData(SecretData {
-        secret_data_type: SecretDataType::Password.into(),
-        key_block: KeyBlock {
-            cryptographic_algorithm: None,
-            cryptographic_length: None,
-            ..KeyBlock::raw(PASSWORD.as_bytes(), CryptographicAlgorithm::Aes, 0)
-        },
-    });
+    let object = ManagedObject::SecretData(SecretData::new(
+        SecretDataType::Password,
+        (KeyBlock::raw(PASSWORD.as_bytes(), CryptographicAlgorithm::Aes, 0)).with(|made| {
+            made.cryptographic_algorithm = None;
+            made.cryptographic_length = None;
+        }),
+    ));
     let usage = Attribute::CryptographicUsageMask(CryptographicUsageMask::DERIVE_KEY);
     let id = kit::register(s, object, vec![usage])?;
     let read = kit::bytes_of(s, &id, ObjectType::SecretData)?;

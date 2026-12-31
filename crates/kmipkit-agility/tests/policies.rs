@@ -1996,10 +1996,10 @@ fn a_rule_on_the_attributes_named_sees_them_in_each_form() {
         RequestMessage::new(Version::V3_0, vec![item])
     };
     let read = |tag: Tag| {
-        let request = GetAttributesRequest {
-            unique_identifier: Some("1".into()),
-            attribute_references: vec![tag.into()],
-        };
+        let request = GetAttributesRequest::default().with(|made| {
+            made.unique_identifier = Some("1".into());
+            made.attribute_references = vec![tag.into()];
+        });
         let payload = request.encode(Version::V3_0).unwrap();
         let item = RequestBatchItem::new(Operation::GetAttributes, payload);
         RequestMessage::new(Version::V3_0, vec![item])

@@ -61,10 +61,7 @@ pub(crate) fn links(read: &GetAttributesResponse, kind: LinkType) -> Vec<String>
 /// The link `kind` to `to`, as `version` writes it.
 pub(crate) fn link(kind: LinkType, to: &Identifier, version: Version) -> Attribute {
     if version < Version::V3_0 {
-        Attribute::Link(Link {
-            link_type: kind.into(),
-            linked_object: to.clone(),
-        })
+        Attribute::Link(Link::new(kind, to.clone()))
     } else {
         // KMIP 3.0 writes a link as a Reference, not as the Identifier that
         // names the object in a request.
@@ -358,10 +355,8 @@ impl Half {
                     let why = not_linked.unwrap_or_default();
                     return Err((NotLinked, why));
                 }
-                let request = AddAttributeRequest {
-                    unique_identifier: Some(from.clone()),
-                    new_attribute: link(kind, to, version),
-                };
+                let request = AddAttributeRequest::new(link(kind, to, version))
+                    .with(|made| made.unique_identifier = Some(from.clone()));
                 client.send(&request).await.map_err(|why| {
                     let kind = kind.name();
                     (
@@ -373,9 +368,8 @@ impl Half {
             match new_state {
                 Some(State::Active) => {}
                 Some(State::PreActive) => {
-                    let request = ActivateRequest {
-                        unique_identifier: Some(self.new.clone()),
-                    };
+                    let request = ActivateRequest::default()
+                        .with(|made| made.unique_identifier = Some(self.new.clone()));
                     client.send(&request).await.map_err(|why| {
                         let who = self.who();
                         (NotActive, format!("{who} could not be activated: {why}"))
@@ -423,11 +417,10 @@ impl Half {
     /// server refuses it to whoever asks second.
     async fn take(&self, client: &mut AnyClient<'_>) -> Result<Vec<String>, String> {
         let (old, new, name) = (&self.old, &self.new, &self.name);
-        let request = DeleteAttributeRequest {
-            unique_identifier: Some(old.clone()),
-            current_attribute: Some(name_of(name)),
-            attribute_reference: None,
-        };
+        let request = DeleteAttributeRequest::default().with(|made| {
+            made.unique_identifier = Some(old.clone());
+            made.current_attribute = Some(name_of(name));
+        });
         let refused = client.send(&request).await.err();
         if let Some(names) = self.taken_from(client, refused.as_ref()).await? {
             return Ok(names);
@@ -468,11 +461,10 @@ impl Half {
         if !names.contains(&self.waiting) {
             return;
         }
-        let request = DeleteAttributeRequest {
-            unique_identifier: Some(self.new.clone()),
-            current_attribute: Some(name_of(&self.waiting)),
-            attribute_reference: None,
-        };
+        let request = DeleteAttributeRequest::default().with(|made| {
+            made.unique_identifier = Some(self.new.clone());
+            made.current_attribute = Some(name_of(&self.waiting));
+        });
         if let Err(why) = client.send(&request).await {
             let line = one_line(&format!(
                 "{} is still named {:?} too: take that name away before the next one is made ({why})",
@@ -555,11 +547,10 @@ async fn rename(
     from: &str,
     to: &str,
 ) -> Result<(), Failed> {
-    let request = ModifyAttributeRequest {
-        unique_identifier: Some(id.clone()),
-        current_attribute: Some(name_of(from)),
-        new_attribute: name_of(to),
-    };
+    let request = ModifyAttributeRequest::new(name_of(to)).with(|made| {
+        made.unique_identifier = Some(id.clone());
+        made.current_attribute = Some(name_of(from));
+    });
     client.send(&request).await.map(drop)
 }
 
@@ -594,10 +585,8 @@ pub(crate) async fn add_name(
     id: &Identifier,
     name: &str,
 ) -> Result<(), Failed> {
-    let request = AddAttributeRequest {
-        unique_identifier: Some(id.clone()),
-        new_attribute: name_of(name),
-    };
+    let request = AddAttributeRequest::new(name_of(name))
+        .with(|made| made.unique_identifier = Some(id.clone()));
     client.send(&request).await.map(drop)
 }
 

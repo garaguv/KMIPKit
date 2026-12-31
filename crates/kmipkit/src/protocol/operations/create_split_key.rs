@@ -43,6 +43,7 @@ operation!(
 
 payload! {
     /// The response payload of *Create Split Key*.
+    #[derive(Default)]
     pub struct CreateSplitKeyResponse in ResponsePayload {
         /// *Unique Identifier* of each part created.
         pub unique_identifiers: Vec<Identifier> = Repeated<Typed<Identifier>>[UniqueIdentifier],

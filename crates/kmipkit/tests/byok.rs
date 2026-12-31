@@ -104,10 +104,8 @@ fn registered(
         .usage(CryptographicUsageMask::SIGN);
     if let Some(curve) = curve {
         call = call.attribute(Attribute::CryptographicDomainParameters(
-            CryptographicDomainParameters {
-                recommended_curve: Some(curve.into()),
-                ..Default::default()
-            },
+            CryptographicDomainParameters::default()
+                .with(|made| made.recommended_curve = Some(curve.into())),
         ));
     }
     let id = call.send().unwrap().unique_identifier.to_string();
@@ -297,10 +295,8 @@ fn too_few_bytes_are_not_a_private_key() {
             .attribute(Attribute::CryptographicLength(0))
             .usage(CryptographicUsageMask::SIGN);
         if let Some(curve) = curve {
-            let domain = CryptographicDomainParameters {
-                recommended_curve: Some(curve.into()),
-                ..Default::default()
-            };
+            let domain = CryptographicDomainParameters::default()
+                .with(|made| made.recommended_curve = Some(curve.into()));
             call = call.attribute(Attribute::CryptographicDomainParameters(domain));
         }
         let id = call.send().unwrap().unique_identifier.to_string();

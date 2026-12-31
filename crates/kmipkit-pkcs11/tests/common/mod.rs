@@ -191,10 +191,8 @@ impl Kms {
         }
         if let Some(curve) = curve {
             call = call.attribute(Attribute::CryptographicDomainParameters(
-                CryptographicDomainParameters {
-                    recommended_curve: Some(curve.into()),
-                    ..Default::default()
-                },
+                CryptographicDomainParameters::default()
+                    .with(|made| made.recommended_curve = Some(curve.into())),
             ));
         }
         call.send()

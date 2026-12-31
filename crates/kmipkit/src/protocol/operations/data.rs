@@ -154,6 +154,7 @@ impl Item for AdjustmentValue {
 /// The names of the attributes to wrap with the key are *Attribute Name*
 /// fields in 2.x and *Attribute Reference* fields in 3.0, Text Strings in
 /// both.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyWrappingSpecification {
     /// *Wrapping Method*.
@@ -168,6 +169,8 @@ pub struct KeyWrappingSpecification {
     /// if absent).
     pub encoding_option: Option<Enumerated<EncodingOption>>,
 }
+
+made! { KeyWrappingSpecification { wrapping_method: Enumerated<WrappingMethod>, } [encryption_key_information mac_signature_key_information attribute_names encoding_option] [] }
 
 /// The tag of the attribute names of a [`KeyWrappingSpecification`].
 fn attribute_name_tag(version: Version) -> Tag {
@@ -349,11 +352,14 @@ structure! {
 /// ([`Identifier::Id`]); KMIP 3.0 refers to each group object with a *Group
 /// Link*, a Reference or a Name Reference ([`Identifier::Reference`],
 /// [`Identifier::Name`]).
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ObjectGroups {
     /// The groups.
     pub groups: Vec<Identifier>,
 }
+
+made! { ObjectGroups }
 
 // Written by hand: the tag of the field depends on the version.
 impl Item for ObjectGroups {
@@ -394,6 +400,7 @@ structure! {
     /// The specification's table has one *Object Type*; its test cases use
     /// either that or an *Object Types* list, so both are accepted and at
     /// least one is expected.
+    #[derive(Default)]
     pub struct ObjectDefaults {
         /// *Object Type* the defaults are for.
         pub object_type: Option<Enumerated<ObjectType>> = Optional<Enumerate<ObjectType>>[ObjectType],

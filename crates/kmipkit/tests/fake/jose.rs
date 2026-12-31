@@ -234,18 +234,9 @@ impl FakeServer {
         );
         self.link(&private, LinkType::PublicKeyLink, &public, version);
         self.link(&public, LinkType::PrivateKeyLink, &private, version);
-        CreateKeyPairResponse {
-            private_key_unique_identifier: private.into(),
-            public_key_unique_identifier: public.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        }
-        .encode(version)
-        .map_err(invalid)
+        CreateKeyPairResponse::new(private, public)
+            .encode(version)
+            .map_err(invalid)
     }
 
     pub(super) fn jose_sign(
@@ -288,11 +279,10 @@ impl FakeServer {
             self.stripped += usize::from(zeros > 0);
             signature.drain(..zeros);
         }
-        let response = SignResponse {
-            signature_data: Some(signature),
-            unique_identifier: Some(id.into()),
-            ..Default::default()
-        };
+        let response = SignResponse::default().with(|made| {
+            made.signature_data = Some(signature);
+            made.unique_identifier = Some(id.into());
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -322,11 +312,10 @@ impl FakeServer {
             true => ValidityIndicator::Valid,
             false => ValidityIndicator::Invalid,
         };
-        let response = SignatureVerifyResponse {
-            unique_identifier: Some(id.into()),
-            validity_indicator: Some(validity.into()),
-            ..Default::default()
-        };
+        let response = SignatureVerifyResponse::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.validity_indicator = Some(validity.into());
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -347,10 +336,11 @@ impl FakeServer {
         let Some(Data::Bytes(data)) = &request.data else {
             return Err((ResultReason::InvalidField, "no Data".into()));
         };
-        let response = EncryptResponse {
-            unique_identifier: Some(id.into()),
-            data: Some(Secret::new(wrapping::with_rsa(&public, &asked, data)?)),
-            ..Default::default()
+        let response = {
+            let mut made = EncryptResponse::default();
+            made.unique_identifier = Some(id.into());
+            made.data = Some(Secret::new(wrapping::with_rsa(&public, &asked, data)?));
+            made
         };
         response.encode(version).map_err(invalid)
     }
@@ -390,10 +380,11 @@ impl FakeServer {
             context.decrypt_to_vec(data, &mut plain)?;
             Ok(plain)
         };
-        let response = DecryptResponse {
-            unique_identifier: Some(id.into()),
-            data: Some(Secret::new(decrypt().map_err(refused)?)),
-            ..Default::default()
+        let response = {
+            let mut made = DecryptResponse::default();
+            made.unique_identifier = Some(id.into());
+            made.data = Some(Secret::new(decrypt().map_err(refused)?));
+            made
         };
         response.encode(version).map_err(invalid)
     }

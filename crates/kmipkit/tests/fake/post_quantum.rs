@@ -524,18 +524,9 @@ impl FakeServer {
         );
         self.link(&private, LinkType::PublicKeyLink, &public, version);
         self.link(&public, LinkType::PrivateKeyLink, &private, version);
-        CreateKeyPairResponse {
-            private_key_unique_identifier: private.into(),
-            public_key_unique_identifier: public.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        }
-        .encode(version)
-        .map_err(invalid)
+        CreateKeyPairResponse::new(private, public)
+            .encode(version)
+            .map_err(invalid)
     }
 
     pub(super) fn pq_sign(
@@ -547,10 +538,11 @@ impl FakeServer {
         let id = self.target(request.unique_identifier.clone())?;
         let key = self.usable(&id, CryptographicUsageMask::SIGN)?;
         if PKey::private_key_from_der(&key).is_ok_and(|key| key.rsa().is_ok()) {
-            let response = SignResponse {
-                signature_data: Some(real::sign(&key, &request, false)?),
-                unique_identifier: Some(id.into()),
-                ..Default::default()
+            let response = {
+                let mut made = SignResponse::default();
+                made.signature_data = Some(real::sign(&key, &request, false)?);
+                made.unique_identifier = Some(id.into());
+                made
             };
             return response.encode(version).map_err(invalid);
         }
@@ -563,11 +555,10 @@ impl FakeServer {
         )) {
             return Err(refused("openssl does not sign with this key"));
         }
-        let response = SignResponse {
-            signature_data: Some(folder.read("signature")),
-            unique_identifier: Some(id.into()),
-            ..Default::default()
-        };
+        let response = SignResponse::default().with(|made| {
+            made.signature_data = Some(folder.read("signature"));
+            made.unique_identifier = Some(id.into());
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -596,11 +587,10 @@ impl FakeServer {
             true => spec::ValidityIndicator::Valid,
             false => spec::ValidityIndicator::Invalid,
         };
-        let response = SignatureVerifyResponse {
-            unique_identifier: Some(id.into()),
-            validity_indicator: Some(validity.into()),
-            ..Default::default()
-        };
+        let response = SignatureVerifyResponse::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.validity_indicator = Some(validity.into());
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -644,18 +634,9 @@ impl FakeServer {
             }
         };
         let secret = self.keep_secret(secret, request.attributes);
-        EncapsulateResponse {
-            unique_identifier: secret.into(),
-            data: data.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        }
-        .encode(version)
-        .map_err(invalid)
+        EncapsulateResponse::new(secret, data)
+            .encode(version)
+            .map_err(invalid)
     }
 
     pub(super) fn pq_decapsulate(
@@ -686,17 +667,9 @@ impl FakeServer {
             }
         };
         let secret = self.keep_secret(secret, request.attributes);
-        DecapsulateResponse {
-            unique_identifier: secret.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        }
-        .encode(version)
-        .map_err(invalid)
+        DecapsulateResponse::new(secret)
+            .encode(version)
+            .map_err(invalid)
     }
 
     /// The method *HMAC*: the HMAC-SHA-256 of the *Derivation Data* with the
@@ -728,17 +701,7 @@ impl FakeServer {
         let key = hmac(&secret, &data);
         let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, 256);
         let id = self.store(ManagedObject::SymmetricKey(key), request.attributes);
-        DeriveKeyResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        }
-        .encode(version)
-        .map_err(invalid)
+        DeriveKeyResponse::new(id).encode(version).map_err(invalid)
     }
 
     pub(super) fn pq_encrypt(
@@ -766,13 +729,12 @@ impl FakeServer {
             &mut tag,
         )
         .map_err(|_| refused("not encrypted"))?;
-        let response = EncryptResponse {
-            unique_identifier: Some(id.into()),
-            data: Some(Secret::new(data)),
-            iv_counter_nonce: Some(iv),
-            authenticated_encryption_tag: Some(tag),
-            ..Default::default()
-        };
+        let response = EncryptResponse::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.data = Some(Secret::new(data));
+            made.iv_counter_nonce = Some(iv);
+            made.authenticated_encryption_tag = Some(tag);
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -795,11 +757,10 @@ impl FakeServer {
             &request.authenticated_encryption_tag.unwrap_or_default(),
         )
         .map_err(|_| refused("the tag is not of this data and this key"))?;
-        let response = DecryptResponse {
-            unique_identifier: Some(id.into()),
-            data: Some(Secret::new(data)),
-            ..Default::default()
-        };
+        let response = DecryptResponse::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.data = Some(Secret::new(data));
+        });
         response.encode(version).map_err(invalid)
     }
 }

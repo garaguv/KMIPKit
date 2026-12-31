@@ -16,6 +16,7 @@ use crate::spec::{ObjectType, ProtectionStorageMask, Tag};
 use crate::ttlv::Ttlv;
 
 /// The request payload of *Register*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegisterRequest {
     /// *Object Type* of the object.
@@ -28,6 +29,8 @@ pub struct RegisterRequest {
     /// object in storage, any of which the server may use.
     pub protection_storage_masks: Option<Vec<ProtectionStorageMask>>,
 }
+
+made! { RegisterRequest { object_type: Enumerated<ObjectType>, object: ManagedObject, } [attributes protection_storage_masks] [] }
 
 operation!(RegisterRequest, Register, RegisterResponse);
 

@@ -63,10 +63,10 @@ fn main() -> ExitCode {
         // Every key made under the same versions, by recipe.
         let found = client
             .locate()
-            .application_specific_information(ApplicationSpecificInformation {
-                namespace: TAG_NAMESPACE.to_string(),
-                data: Some(mark),
-            })
+            .application_specific_information(
+                ApplicationSpecificInformation::new(TAG_NAMESPACE.to_string())
+                    .with(|made| made.data = Some(mark)),
+            )
             .send()?;
         println!(
             "a Locate by it finds {} key(s), {key} among them: {}",

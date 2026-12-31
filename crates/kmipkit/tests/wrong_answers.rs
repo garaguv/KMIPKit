@@ -95,13 +95,12 @@ fn a_server_that_takes_another_role_is_not_served() {
         fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
             let asked = RequestMessage::decode(&ttlv::decode(request).unwrap()).unwrap();
             let role = Value::Enumeration(EndpointRole::Client.value());
-            let answer = ResponseMessage {
-                header: ResponseHeader::new(Version::V3_0, 0),
-                batch_items: vec![ResponseBatchItem::success(
+            let answer = ResponseMessage::new(ResponseHeader::new(Version::V3_0, 0)).with(|made| {
+                made.batch_items = vec![ResponseBatchItem::success(
                     asked.batch_items[0].operation.known().unwrap(),
                     vec![Ttlv::new(Tag::EndpointRole, role)],
-                )],
-            };
+                )]
+            });
             Ok(ttlv::encode(&answer.encode().unwrap()).unwrap())
         }
         fn responder(&mut self) -> Option<&mut dyn Responder> {
@@ -255,17 +254,15 @@ fn a_signature_or_a_plaintext_that_is_not_there_is_an_error() {
     let mut client = Client::over(changed, Version::V2_1);
     let usage = |usage| Some(vec![Attribute::CryptographicUsageMask(usage)]);
     let pair = client
-        .send(&CreateKeyPairRequest {
-            common_attributes: Some(vec![
+        .send(&CreateKeyPairRequest::default().with(|made| {
+            made.common_attributes = Some(vec![
                 Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Rsa.into()),
                 Attribute::CryptographicLength(2048),
-            ]),
-            private_key_attributes: usage(
-                CryptographicUsageMask::SIGN | CryptographicUsageMask::DECRYPT,
-            ),
-            public_key_attributes: usage(CryptographicUsageMask::VERIFY),
-            ..Default::default()
-        })
+            ]);
+            made.private_key_attributes =
+                usage(CryptographicUsageMask::SIGN | CryptographicUsageMask::DECRYPT);
+            made.public_key_attributes = usage(CryptographicUsageMask::VERIFY);
+        }))
         .unwrap();
     let (private, public) = (
         pair.private_key_unique_identifier,

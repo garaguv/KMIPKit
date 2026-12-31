@@ -646,10 +646,8 @@ impl Shared {
         } else {
             message.header.version
         };
-        let response = ResponseMessage {
-            header: ResponseHeader::new(version, NOW),
-            batch_items: items.collect(),
-        };
+        let response = ResponseMessage::new(ResponseHeader::new(version, NOW))
+            .with(|made| made.batch_items = items.collect());
         ttlv::encode(&response.encode().expect("valid response")).expect("encodable response")
     }
 }

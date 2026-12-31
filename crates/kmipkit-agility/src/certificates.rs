@@ -344,10 +344,7 @@ impl Read {
             unreadable: None,
         };
         read.told();
-        let request = GetRequest {
-            unique_identifier: Some(id.clone()),
-            ..GetRequest::default()
-        };
+        let request = GetRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
         let value = match client.send(&request).await {
             Ok(got) => match got.object {
                 ManagedObject::Certificate(certificate) => {
@@ -1054,14 +1051,13 @@ async fn issue(
                 "an Activation Date was given for the new certificate, and {id} has a Deactivation Date, which only an offset moves: give the offset instead"
             )));
         }
-        let request = ReCertifyRequest {
-            unique_identifier: Some(id.clone()),
-            certificate_request_type: kind,
-            certificate_request_value: request,
-            offset: options.offset.or(ends.then_some(0)),
-            attributes: (!attributes.is_empty()).then_some(attributes),
-            ..ReCertifyRequest::default()
-        };
+        let request = ReCertifyRequest::default().with(|made| {
+            made.unique_identifier = Some(id.clone());
+            made.certificate_request_type = kind;
+            made.certificate_request_value = request;
+            made.offset = options.offset.or(ends.then_some(0));
+            made.attributes = (!attributes.is_empty()).then_some(attributes);
+        });
         return Ok(client.send(&request).await?.unique_identifier);
     }
     if request.is_none() {
@@ -1090,13 +1086,12 @@ async fn issue(
     if let Some(waiting) = waiting(old) {
         attributes.push(Attribute::Name(Name::new(waiting)));
     }
-    let request = CertifyRequest {
-        unique_identifier: options.public_key.clone(),
-        certificate_request_type: kind,
-        certificate_request_value: request,
-        attributes: (!attributes.is_empty()).then_some(attributes),
-        ..CertifyRequest::default()
-    };
+    let request = CertifyRequest::default().with(|made| {
+        made.unique_identifier = options.public_key.clone();
+        made.certificate_request_type = kind;
+        made.certificate_request_value = request;
+        made.attributes = (!attributes.is_empty()).then_some(attributes);
+    });
     Ok(client.send(&request).await?.unique_identifier)
 }
 
@@ -1136,10 +1131,7 @@ fn is_key_of(x509: &X509, block: &KeyBlock) -> Option<bool> {
 /// The public key `id`, in the format the server has it.
 async fn key_block(client: &mut AnyClient<'_>, id: &Identifier) -> Result<KeyBlock, Failed> {
     // No Key Format Type: the clients of `Steps` do not know a Get with one.
-    let request = GetRequest {
-        unique_identifier: Some(id.clone()),
-        ..GetRequest::default()
-    };
+    let request = GetRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
     match client.send(&request).await?.object {
         ManagedObject::PublicKey(block) => Ok(block),
         other => {
@@ -1430,9 +1422,8 @@ async fn settle(
     }
 
     if new.entry.state == Some(State::PreActive) && !stays {
-        let request = ActivateRequest {
-            unique_identifier: Some(id.clone()),
-        };
+        let request =
+            ActivateRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
         let done = client.send(&request).await.map(drop);
         done.map_err(|why| {
             let why = format!("the new certificate {id} could not be activated: {why}");
@@ -1480,10 +1471,8 @@ async fn settle(
                 "the {kind} of {from_id} is {has:?}, not {to}"
             )));
         }
-        let request = AddAttributeRequest {
-            unique_identifier: Some(from_id.clone()),
-            new_attribute: link(kind, to, version),
-        };
+        let request = AddAttributeRequest::new(link(kind, to, version))
+            .with(|made| made.unique_identifier = Some(from_id.clone()));
         client.send(&request).await.map_err(|why| {
             let kind = kind.name();
             to_other(format!(

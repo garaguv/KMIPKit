@@ -351,40 +351,32 @@ pub fn wrapping(client: &mut Client, args: &Args) -> Result<Option<KeyInformatio
             .expect("SHA-256 is of OAEP")
     } else {
         // Said by name: what a server does if it is not told may be another.
-        CryptographicParameters {
-            cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-            block_cipher_mode: Some(mode.unwrap_or(BlockCipherMode::AESKeyWrapPadding).into()),
-            ..Default::default()
-        }
+        CryptographicParameters::default().with(|made| {
+            made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+            made.block_cipher_mode =
+                Some(mode.unwrap_or(BlockCipherMode::AESKeyWrapPadding).into());
+        })
     };
-    Ok(Some(KeyInformation {
-        unique_identifier: id,
-        cryptographic_parameters: Some(parameters),
-    }))
+    Ok(Some(KeyInformation::new(id).with(|made| {
+        made.cryptographic_parameters = Some(parameters)
+    })))
 }
 
 /// What asks for a key wrapped `with` another: the key alone, and not a
 /// structure of KMIP with it inside.
 pub fn specification(with: KeyInformation) -> KeyWrappingSpecification {
-    KeyWrappingSpecification {
-        wrapping_method: WrappingMethod::Encrypt.into(),
-        encryption_key_information: Some(with),
-        mac_signature_key_information: None,
-        attribute_names: Vec::new(),
-        encoding_option: Some(EncodingOption::NoEncoding.into()),
-    }
+    KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+        made.encryption_key_information = Some(with);
+        made.encoding_option = Some(EncodingOption::NoEncoding.into());
+    })
 }
 
 /// The same, said of a key that is wrapped already.
 pub fn wrapping_data(with: KeyInformation) -> KeyWrappingData {
-    KeyWrappingData {
-        wrapping_method: WrappingMethod::Encrypt.into(),
-        encryption_key_information: Some(with),
-        mac_signature_key_information: None,
-        mac_signature: None,
-        iv_counter_nonce: None,
-        encoding_option: Some(EncodingOption::NoEncoding.into()),
-    }
+    KeyWrappingData::new(WrappingMethod::Encrypt).with(|made| {
+        made.encryption_key_information = Some(with);
+        made.encoding_option = Some(EncodingOption::NoEncoding.into());
+    })
 }
 
 /// Whether the server says that it wrapped in another way than it was asked.
@@ -523,12 +515,10 @@ mod tests {
     use super::*;
 
     fn asked() -> KeyInformation {
-        KeyInformation {
-            unique_identifier: "kek".into(),
-            cryptographic_parameters: Some(
-                CryptographicParameters::new().block_cipher_mode(BlockCipherMode::NISTKeyWrap),
-            ),
-        }
+        KeyInformation::new("kek").with(|made| {
+            made.cryptographic_parameters =
+                Some(CryptographicParameters::new().block_cipher_mode(BlockCipherMode::NISTKeyWrap))
+        })
     }
 
     fn given(used: Option<KeyInformation>) -> ManagedObject {
@@ -562,10 +552,8 @@ mod tests {
         asked.cryptographic_parameters = Some(oaep.clone());
         assert!(wrapped_bytes(&given(Some(asked.clone())), &asked).is_ok());
         let mut used = asked.clone();
-        used.cryptographic_parameters = Some(CryptographicParameters {
-            mask_generator_hashing_algorithm: None,
-            ..oaep
-        });
+        used.cryptographic_parameters =
+            Some(oaep.with(|made| made.mask_generator_hashing_algorithm = None));
         let Err(Failure::Other(why, _)) = wrapped_bytes(&given(Some(used)), &asked) else {
             panic!("it is taken")
         };

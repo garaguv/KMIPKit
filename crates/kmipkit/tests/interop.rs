@@ -178,10 +178,7 @@ fn a_batch_creates_activates_and_reads_a_key() {
 }
 
 fn clean_up(client: &mut Client, id: &kmipkit::protocol::Identifier) {
-    let reason = RevocationReason {
-        code: RevocationReasonCode::CessationOfOperation.into(),
-        message: None,
-    };
+    let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
     // Only an active object needs revoking; the result does not matter.
     let _ = client.revoke(id, reason).send();
     client.destroy(id).send().expect("Destroy");
@@ -315,12 +312,13 @@ fn the_server_encrypts_and_decrypts() {
     let id = created.unique_identifier;
     client.activate(&id).send().expect("Activate");
 
-    let gcm = || CryptographicParameters {
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        tag_length: Some(16),
-        random_iv: Some(true),
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        ..CryptographicParameters::default()
+    let gcm = || {
+        CryptographicParameters::default().with(|made| {
+            made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+            made.tag_length = Some(16);
+            made.random_iv = Some(true);
+            made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        })
     };
     let plaintext = b"interoperability";
     let encrypted = client
@@ -485,12 +483,13 @@ async fn the_asynchronous_client_does_the_same() {
     for task in 0..6 {
         let (pool, id) = (pool.clone(), id.clone());
         tasks.push(tokio::spawn(async move {
-            let gcm = || CryptographicParameters {
-                block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-                tag_length: Some(16),
-                random_iv: Some(true),
-                cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                ..CryptographicParameters::default()
+            let gcm = || {
+                CryptographicParameters::default().with(|made| {
+                    made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+                    made.tag_length = Some(16);
+                    made.random_iv = Some(true);
+                    made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+                })
             };
             let plaintext = format!("interoperability, task {task}").into_bytes();
             let mut client = pool.acquire().await.expect("a client of the pool");
@@ -519,10 +518,7 @@ async fn the_asynchronous_client_does_the_same() {
     assert!(pool.idle() <= 3);
 
     let mut client = pool.acquire().await.expect("a client of the pool");
-    let reason = RevocationReason {
-        code: RevocationReasonCode::CessationOfOperation.into(),
-        message: None,
-    };
+    let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
     client.revoke(&id, reason).send().await.expect("Revoke");
     client.destroy(&id).send().await.expect("Destroy");
     let gone = client.get(&id).send().await;

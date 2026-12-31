@@ -2126,11 +2126,9 @@ mod tests {
     #[test]
     fn a_digest_without_its_value_says_nothing_of_a_change() {
         let digest = |value: Option<Vec<u8>>| {
-            Attribute::Digest(Digest {
-                hashing_algorithm: HashingAlgorithm::Sha256.into(),
-                digest_value: value,
-                key_format_type: None,
-            })
+            Attribute::Digest(
+                Digest::new(HashingAlgorithm::Sha256).with(|made| made.digest_value = value),
+            )
         };
         let changed = Attribute::LastChangeDate(7);
         assert_eq!(

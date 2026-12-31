@@ -33,7 +33,7 @@ impl ProtocolVersion {
 /// use kmipkit::protocol::operations::ProtocolVersion;
 ///
 /// assert_eq!(ProtocolVersion::from(Version::V2_1).to_string(), "2.1");
-/// assert_eq!(ProtocolVersion { major: 1, minor: 4 }.to_string(), "1.4");
+/// assert_eq!(ProtocolVersion::new(1, 4).to_string(), "1.4");
 /// ```
 impl std::fmt::Display for ProtocolVersion {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

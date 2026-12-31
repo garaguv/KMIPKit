@@ -62,14 +62,8 @@ fn invalid(tag: Tag, reason: &str) -> Error {
 /// A key block with nothing but a format and a material: the material alone
 /// is written and read as part of one, since its format says its fields.
 fn block_of(key_format_type: Enumerated<KeyFormatType>, key_value: KeyValue) -> objects::KeyBlock {
-    objects::KeyBlock {
-        key_format_type,
-        key_compression_type: None,
-        key_value: Some(key_value),
-        cryptographic_algorithm: None,
-        cryptographic_length: None,
-        key_wrapping_data: None,
-    }
+    objects::KeyBlock::new(key_format_type, Vec::new())
+        .with(|block| block.key_value = Some(key_value))
 }
 
 /// The *Key Material* item of `material`.
@@ -149,14 +143,14 @@ impl TryFrom<KeyBlock> for objects::KeyBlock {
         } else {
             block.wrapped_key_value.map(KeyValue::Wrapped)
         };
-        Ok(objects::KeyBlock {
-            key_format_type: block.key_format_type,
-            key_compression_type: block.key_compression_type,
-            key_value,
-            cryptographic_algorithm: block.cryptographic_algorithm,
-            cryptographic_length: block.cryptographic_length,
-            key_wrapping_data: block.key_wrapping_data,
-        })
+        let made = objects::KeyBlock::new(block.key_format_type, Vec::new());
+        Ok(made.with(|made| {
+            made.key_compression_type = block.key_compression_type;
+            made.key_value = key_value;
+            made.cryptographic_algorithm = block.cryptographic_algorithm;
+            made.cryptographic_length = block.cryptographic_length;
+            made.key_wrapping_data = block.key_wrapping_data;
+        }))
     }
 }
 
@@ -498,7 +492,7 @@ credentials! {
 macro_rules! credentials_of {
     ($( $(#[$doc:meta])* pub struct $name:ident {
         $( $(#[$field_doc:meta])* pub $field:ident: $value:ty, )*
-    } = $variant:ident($inner:ident); )*) => { $(
+    } = $variant:ident($inner:ident::$make:ident($($needed:ident),*)); )*) => { $(
         $(#[$doc])*
         #[derive(Debug, Clone)]
         pub struct $name {
@@ -508,12 +502,14 @@ macro_rules! credentials_of {
         impl Item for $name {
             fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
                 let $name { $( $field, )* } = self.clone();
-                Credential::$variant(objects::$inner { $( $field, )* }).encode(version)
+                let mut made = objects::$inner::$make($( $needed.clone() ),*);
+                $( made.$field = $field; )*
+                Credential::$variant(made).encode(version)
             }
 
             fn decode(item: &Ttlv, _tag: Tag, version: Version) -> Result<$name> {
                 match Credential::decode(item, version)? {
-                    Credential::$variant(objects::$inner { $( $field, )* }) => {
+                    Credential::$variant(objects::$inner { $( $field, )* .. }) => {
                         Ok($name { $( $field, )* })
                     }
                     _ => Err(invalid(
@@ -542,7 +538,7 @@ credentials_of! {
         pub salted_password: Option<Secret<Vec<u8>>>,
         /// *Iteration Count*; 100 if absent.
         pub iteration_count: Option<i32>,
-    } = Password(PasswordCredential);
+    } = Password(PasswordCredential::default());
 
     /// A *Credential* of type *Certificate*: the certificate of who sends the
     /// request. KMIP 3.0, which names the type and gives its value no layout:
@@ -553,7 +549,7 @@ credentials_of! {
         /// *Certificate Value*: the certificate, in the encoding of its type (DER
         /// for X.509).
         pub certificate_value: Vec<u8>,
-    } = Certificate(Certificate);
+    } = Certificate(Certificate::new(certificate_type, certificate_value));
 }
 
 /// A *Credential* of type *Ticket*: a ticket obtained from a previous
@@ -595,12 +591,11 @@ pub struct VendorAttribute {
 
 impl Item for VendorAttribute {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        attributes::VendorAttribute {
-            vendor_identification: self.vendor_identification.clone(),
-            attribute_name: self.attribute_name.clone(),
-            attribute_value: self.attribute_value.as_ref().map(|item| item.value.clone()),
-        }
-        .encode(tag, version)
+        let name = (&*self.vendor_identification, &*self.attribute_name);
+        let value = self.attribute_value.as_ref().map(|item| item.value.clone());
+        attributes::VendorAttribute::new(name, "")
+            .with(|made| made.attribute_value = value)
+            .encode(tag, version)
     }
 
     fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<VendorAttribute> {

@@ -16,12 +16,11 @@ use kmipkit_agility::{Encrypted, Guard, KeyError, Mode, OldKey, Policy, Reencryp
 const PLAIN: &[u8] = b"what is kept";
 
 fn gcm() -> CryptographicParameters {
-    CryptographicParameters {
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        random_iv: Some(true),
-        tag_length: Some(16),
-        ..Default::default()
-    }
+    CryptographicParameters::default().with(|made| {
+        made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+        made.random_iv = Some(true);
+        made.tag_length = Some(16);
+    })
 }
 
 fn through() -> ReencryptOptions {
@@ -35,13 +34,12 @@ fn encrypted(version: Version) -> (Client, keys::fake::Shared, Guard, Encrypted)
     let (mut client, shared, guard) = connected(version);
     shared.0.lock().unwrap().authenticates = true;
     let old = active(&mut client, &guard, "dek", "k").unique_identifier;
-    let request = EncryptRequest {
-        unique_identifier: Some(old),
-        cryptographic_parameters: Some(gcm()),
-        data: Some(PLAIN.into()),
-        authenticated_encryption_additional_data: Some(b"row 7".to_vec()),
-        ..Default::default()
-    };
+    let request = EncryptRequest::default().with(|made| {
+        made.unique_identifier = Some(old);
+        made.cryptographic_parameters = Some(gcm());
+        made.data = Some(PLAIN.into());
+        made.authenticated_encryption_additional_data = Some(b"row 7".to_vec());
+    });
     let data = Encrypted::try_from(client.send(&request).unwrap()).unwrap();
     let data = data.additional_data(*b"row 7").parameters(gcm());
     guard.set_policy(after());
@@ -68,17 +66,15 @@ fn is_bytes(field: &Ttlv, bytes: &[u8]) -> bool {
 }
 
 fn open(client: &mut Client, data: &Encrypted) -> Vec<u8> {
-    let request = DecryptRequest {
-        unique_identifier: Some(data.unique_identifier.clone()),
-        cryptographic_parameters: data.cryptographic_parameters.clone(),
-        data: Some(data.data.clone().into()),
-        iv_counter_nonce: data.iv_counter_nonce.clone(),
-        authenticated_encryption_additional_data: data
-            .authenticated_encryption_additional_data
-            .clone(),
-        authenticated_encryption_tag: data.authenticated_encryption_tag.clone(),
-        ..Default::default()
-    };
+    let request = DecryptRequest::default().with(|made| {
+        made.unique_identifier = Some(data.unique_identifier.clone());
+        made.cryptographic_parameters = data.cryptographic_parameters.clone();
+        made.data = Some(data.data.clone().into());
+        made.iv_counter_nonce = data.iv_counter_nonce.clone();
+        made.authenticated_encryption_additional_data =
+            data.authenticated_encryption_additional_data.clone();
+        made.authenticated_encryption_tag = data.authenticated_encryption_tag.clone();
+    });
     client.send(&request).unwrap().data.unwrap().to_vec()
 }
 
@@ -271,9 +267,9 @@ fn data_that_is_not_all_of_it_is_not_given() {
             data.authenticated_encryption_tag = Some(Vec::new());
             data.authenticated_encryption_additional_data = Some(Vec::new());
         }
-        data.cryptographic_parameters = mode.map(|mode| CryptographicParameters {
-            block_cipher_mode: Some(mode.into()),
-            ..Default::default()
+        data.cryptographic_parameters = mode.map(|mode| {
+            CryptographicParameters::default()
+                .with(|made| made.block_cipher_mode = Some(mode.into()))
         });
         let shorter = move |number, all, payload: &mut Vec<Ttlv>| {
             if empty && number % 2 == 1 {
@@ -308,10 +304,8 @@ fn data_that_is_not_all_of_it_is_not_given() {
 /// parameters either, which are those it encrypts with.
 #[test]
 fn what_a_rule_on_the_key_refuses_is_not_encrypted() {
-    let ecb = CryptographicParameters {
-        block_cipher_mode: Some(BlockCipherMode::Ecb.into()),
-        ..Default::default()
-    };
+    let ecb = CryptographicParameters::default()
+        .with(|made| made.block_cipher_mode = Some(BlockCipherMode::Ecb.into()));
     for (scope, own, refused) in [
         ("names: [k]", false, true),
         ("object_types: [Symmetric Key]", false, true),
@@ -321,10 +315,9 @@ fn what_a_rule_on_the_key_refuses_is_not_encrypted() {
     ] {
         let (mut client, shared, guard, data) = encrypted(Version::V2_1);
         // The server may take the mode from the key's own.
-        let mut options = through().parameters(CryptographicParameters {
-            random_iv: Some(true),
-            ..Default::default()
-        });
+        let mut options = through().parameters(
+            CryptographicParameters::default().with(|made| made.random_iv = Some(true)),
+        );
         match own {
             true => {
                 let key = guard.key(&mut client, "k").unwrap();
@@ -385,10 +378,11 @@ fn an_iv_that_is_not_said_is_an_error() {
                     true => options.clone(),
                     false => knowing(options.clone(), &data),
                 };
-                options.cryptographic_parameters = mode.map(|mode| CryptographicParameters {
-                    block_cipher_mode: Some(mode.into()),
-                    tag_length: tagged.then_some(16),
-                    ..Default::default()
+                options.cryptographic_parameters = mode.map(|mode| {
+                    CryptographicParameters::default().with(|made| {
+                        made.block_cipher_mode = Some(mode.into());
+                        made.tag_length = tagged.then_some(16);
+                    })
                 });
                 let silent = move |_, _, payload: &mut Vec<Ttlv>| match empty {
                     false => payload.retain(|field| field.tag != Tag::IvCounterNonce),
@@ -424,10 +418,7 @@ fn the_mode_of_the_key_itself_needs_its_iv_too() {
     let silent =
         |_, _, payload: &mut Vec<Ttlv>| payload.retain(|field| field.tag != Tag::IvCounterNonce);
     let mut client = over(&guard, Answers(shared, silent), Version::V2_1);
-    let partial = CryptographicParameters {
-        random_iv: Some(true),
-        ..Default::default()
-    };
+    let partial = CryptographicParameters::default().with(|made| made.random_iv = Some(true));
     for options in [through(), through().parameters(partial)] {
         let options = knowing(options, &data);
         let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
@@ -472,11 +463,10 @@ fn additional_data_the_tag_does_not_have_is_an_error() {
     for options in [ReencryptOptions::default(), through()] {
         let (mut client, shared, guard, data) = encrypted(Version::V2_1);
         shared.0.lock().unwrap().ignores_additional = true;
-        let request = EncryptRequest {
-            unique_identifier: Some(data.unique_identifier.clone()),
-            data: Some(PLAIN.into()),
-            ..Default::default()
-        };
+        let request = EncryptRequest::default().with(|made| {
+            made.unique_identifier = Some(data.unique_identifier.clone());
+            made.data = Some(PLAIN.into());
+        });
         let old = Encrypted::try_from(client.send(&request).unwrap()).unwrap();
         let old = old.additional_data(*b"row 7");
         let new = guard.reencrypt(&mut client, "dek", "k", &old, &options);
@@ -570,15 +560,9 @@ fn a_connection_lost_anywhere_gives_nothing_and_says_so() {
 
 #[test]
 fn an_answer_without_data_is_no_encrypted_data() {
-    let answer = EncryptResponse {
-        unique_identifier: Some("1".into()),
-        ..Default::default()
-    };
+    let answer = EncryptResponse::default().with(|made| made.unique_identifier = Some("1".into()));
     assert!(Encrypted::try_from(answer).is_err());
-    let answer = EncryptResponse {
-        data: Some(vec![1].into()),
-        ..Default::default()
-    };
+    let answer = EncryptResponse::default().with(|made| made.data = Some(vec![1].into()));
     assert!(Encrypted::try_from(answer).is_err());
 }
 
@@ -696,10 +680,11 @@ fn what_the_data_says_of_itself_is_not_believed() {
                 ),
                 (
                     with(&|data| {
-                        data.cryptographic_parameters = Some(CryptographicParameters {
-                            cryptographic_algorithm: Some(CryptographicAlgorithm::ChaCha20.into()),
-                            ..Default::default()
-                        });
+                        data.cryptographic_parameters =
+                            Some(CryptographicParameters::default().with(|made| {
+                                made.cryptographic_algorithm =
+                                    Some(CryptographicAlgorithm::ChaCha20.into())
+                            }));
                     }),
                     "no Authenticated Encryption Tag that is checked",
                 ),

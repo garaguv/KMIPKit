@@ -180,6 +180,9 @@
 //! - [What is safe](https://github.com/garaguv/KMIPKit/blob/main/docs/rust/safety.md) and
 //!   [what is stable](https://github.com/garaguv/KMIPKit/blob/main/docs/rust/stability.md).
 
+// The tables of the payloads are read a word at a time.
+#![recursion_limit = "256"]
+
 #[cfg(feature = "tokio")]
 pub mod aio;
 pub mod blind_index;

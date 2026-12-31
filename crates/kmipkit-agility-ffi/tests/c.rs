@@ -904,10 +904,10 @@ fn the_store() {
     ] {
         let mut admin = builder.connect().unwrap();
         admin
-            .register(ManagedObject::OpaqueObject(OpaqueObject {
-                opaque_data_type: 0x8000_0001,
-                opaque_data_value: policy.as_bytes().to_vec().into(),
-            }))
+            .register(ManagedObject::OpaqueObject(OpaqueObject::new(
+                0x8000_0001_u32,
+                policy.as_bytes().to_vec(),
+            )))
             .name("payments")
             .send()
             .unwrap();
@@ -1060,11 +1060,11 @@ fn the_central_server() {
     let library = library_dir();
     let certificates = Certificates::new();
     let kms = servers::serve(&certificates, 0);
-    kms.state.lock().unwrap().server_information = Some(ServerInformation {
-        server_name: Some("Cosmian KMS".into()),
-        server_version: Some("5.30.0".into()),
-        ..ServerInformation::default()
-    });
+    kms.state.lock().unwrap().server_information =
+        Some(ServerInformation::default().with(|made| {
+            made.server_name = Some("Cosmian KMS".into());
+            made.server_version = Some("5.30.0".into());
+        }));
     kms.state.lock().unwrap().vendor_identification = Some("cosmian".into());
     let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join("agility-central");
     let folder = directory.join("policies");

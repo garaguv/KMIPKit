@@ -32,15 +32,14 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::operations::{Constraint, Constraints, ObjectTypes};
 use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
-let aes_256 = Constraint {
-    object_types: Some(ObjectTypes { object_types: vec![ObjectType::SymmetricKey.into()] }),
-    object_groups: None,
-    attributes: Some(vec![
+let aes_256 = Constraint::default().with(|made| {
+    made.object_types = Some(ObjectTypes::default().with(|made| made.object_types = vec![ObjectType::SymmetricKey.into()]));
+    made.attributes = Some(vec![
         Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
         Attribute::CryptographicLength(256),
-    ]),
-};
-client.set_constraints(Some(Constraints { constraints: vec![aes_256] })).send()?;
+    ]);
+});
+client.set_constraints(Some(Constraints::default().with(|made| made.constraints = vec![aes_256]))).send()?;
 ```
 
 This replaces all the constraints that the server had. It is for an

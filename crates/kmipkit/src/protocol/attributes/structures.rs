@@ -48,6 +48,7 @@ fn optional_bytes(bytes: Option<&Vec<u8>>) -> Option<Value> {
 /// KMIP 2.0 and 2.1 write it as a structure of *Name Value* and *Name Type*;
 /// KMIP 3.0 writes it as a Text String, without a type. In 3.0 the type is
 /// therefore always *Uninterpreted Text String*, and any other is rejected.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Name {
     /// *Name Value*.
@@ -55,6 +56,8 @@ pub struct Name {
     /// *Name Type*.
     pub name_type: Enumerated<NameType>,
 }
+
+made! { Name }
 
 impl Name {
     /// A name of type *Uninterpreted Text String*.
@@ -119,6 +122,7 @@ impl Item for Name {
 /// (KMIP 2.1 and 3.0).
 ///
 /// Like [`Name`], a structure in 2.1 and a Text String in 3.0.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RotateName {
     /// *Rotate Name Value*.
@@ -126,6 +130,8 @@ pub struct RotateName {
     /// *Rotate Name Type*.
     pub name_type: Enumerated<RotateNameType>,
 }
+
+made! { RotateName }
 
 impl RotateName {
     /// A rotate name of type *Uninterpreted Text String*.
@@ -176,6 +182,7 @@ impl Item for RotateName {
 
 /// *Alternative Name*: another way to identify an object (a URI, an e-mail
 /// address, a DNS name, ...).
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AlternativeName {
     /// *Alternative Name Value*.
@@ -183,6 +190,8 @@ pub struct AlternativeName {
     /// *Alternative Name Type*.
     pub name_type: Enumerated<AlternativeNameType>,
 }
+
+made! { AlternativeName { value: String, name_type: Enumerated<AlternativeNameType>, } [] [] }
 
 impl Item for AlternativeName {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -205,6 +214,7 @@ impl Item for AlternativeName {
 
 /// *Application Specific Information*: data an application attaches to an
 /// object, under its own namespace.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApplicationSpecificInformation {
     /// *Application Namespace*.
@@ -212,6 +222,8 @@ pub struct ApplicationSpecificInformation {
     /// *Application Data*; if absent in a request, the server generates it.
     pub data: Option<String>,
 }
+
+made! { ApplicationSpecificInformation { namespace: String, } [data] [] }
 
 impl Item for ApplicationSpecificInformation {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -234,6 +246,7 @@ impl Item for ApplicationSpecificInformation {
 
 /// *Cryptographic Domain Parameters*: parameters for generating an asymmetric
 /// key pair.
+#[non_exhaustive]
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CryptographicDomainParameters {
     /// *Qlength*: the bit length of Q, for DSA and DH.
@@ -241,6 +254,8 @@ pub struct CryptographicDomainParameters {
     /// *Recommended Curve*, for elliptic curve keys.
     pub recommended_curve: Option<Enumerated<RecommendedCurve>>,
 }
+
+made! { CryptographicDomainParameters }
 
 impl CryptographicDomainParameters {
     /// The parameters of an elliptic curve key: its curve.
@@ -282,6 +297,7 @@ impl Item for CryptographicDomainParameters {
 /// *Cryptographic Parameters*: how a key is used in a cryptographic
 /// operation. Every field is optional. Also used directly by operations such
 /// as Encrypt and Sign.
+#[non_exhaustive]
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CryptographicParameters {
     /// *Block Cipher Mode*.
@@ -335,6 +351,8 @@ pub struct CryptographicParameters {
     /// *Random*. KMIP 3.0.
     pub random: Option<Secret<Vec<u8>>>,
 }
+
+made! { CryptographicParameters }
 
 impl CryptographicParameters {
     /// Parameters with no field set, to fill with the methods below, one
@@ -636,6 +654,7 @@ impl Item for CryptographicParameters {
 }
 
 /// *Digest*: a hash of the object's key material or content.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Digest {
     /// *Hashing Algorithm*.
@@ -646,6 +665,8 @@ pub struct Digest {
     /// data.
     pub key_format_type: Option<Enumerated<KeyFormatType>>,
 }
+
+made! { Digest { hashing_algorithm: Enumerated<HashingAlgorithm>, } [digest_value key_format_type] [] }
 
 impl Item for Digest {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -670,6 +691,7 @@ impl Item for Digest {
 
 /// *Key Value Location*: where the key material is, when the server does not
 /// hold it.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyValueLocation {
     /// *Key Value Location Value*.
@@ -677,6 +699,8 @@ pub struct KeyValueLocation {
     /// *Key Value Location Type*.
     pub location_type: Enumerated<KeyValueLocationType>,
 }
+
+made! { KeyValueLocation { value: String, location_type: Enumerated<KeyValueLocationType>, } [] [] }
 
 impl Item for KeyValueLocation {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -701,6 +725,7 @@ impl Item for KeyValueLocation {
 ///
 /// KMIP 3.0 replaces it with one attribute per kind of link (*Public Key
 /// Link*, *Parent Link*, ...).
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Link {
     /// *Link Type*.
@@ -708,6 +733,8 @@ pub struct Link {
     /// *Linked Object Identifier*.
     pub linked_object: Identifier,
 }
+
+made! { Link }
 
 impl Item for Link {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -761,7 +788,10 @@ const LINKS_OF_3_0: [(LinkType, Tag); 14] = [
 
 impl Link {
     /// A link of this type to `linked_object`.
-    pub fn new(link_type: LinkType, linked_object: impl Into<Identifier>) -> Link {
+    pub fn new(
+        link_type: impl Into<Enumerated<LinkType>>,
+        linked_object: impl Into<Identifier>,
+    ) -> Link {
         Link {
             link_type: link_type.into(),
             linked_object: linked_object.into(),
@@ -867,6 +897,7 @@ impl Attribute {
 
 /// *RNG Parameters*: a random number generator. It is the value of the
 /// *Random Number Generator* attribute.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RngParameters {
     /// *RNG Algorithm*.
@@ -886,6 +917,8 @@ pub struct RngParameters {
     /// *Prediction Resistance*.
     pub prediction_resistance: Option<bool>,
 }
+
+made! { RngParameters { rng_algorithm: Enumerated<RngAlgorithm>, } [cryptographic_algorithm cryptographic_length hashing_algorithm drbg_algorithm recommended_curve fips186_variation prediction_resistance] [] }
 
 impl Item for RngParameters {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -925,6 +958,7 @@ impl Item for RngParameters {
 }
 
 /// *Revocation Reason*: why an object was revoked.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RevocationReason {
     /// *Revocation Reason Code*.
@@ -932,6 +966,8 @@ pub struct RevocationReason {
     /// *Revocation Message*.
     pub message: Option<String>,
 }
+
+made! { RevocationReason }
 
 impl RevocationReason {
     /// A reason with its code and no message.
@@ -969,6 +1005,7 @@ impl Item for RevocationReason {
 }
 
 /// *Deactivation Reason*: why an object was deactivated. KMIP 3.0.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeactivationReason {
     /// *Deactivation Reason Code*.
@@ -976,6 +1013,8 @@ pub struct DeactivationReason {
     /// *Deactivation Message*.
     pub message: Option<String>,
 }
+
+made! { DeactivationReason { code: Enumerated<DeactivationReasonCode>, } [message] [] }
 
 impl Item for DeactivationReason {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1002,6 +1041,7 @@ impl Item for DeactivationReason {
 /// Structures*. The structure table marks *Usage Limits Count* as required,
 /// but the attribute rules let a client set only the total and the unit, and
 /// the OASIS test cases do so; the count is therefore optional here.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UsageLimits {
     /// *Usage Limits Total*: the limit for the whole life of the object.
@@ -1011,6 +1051,8 @@ pub struct UsageLimits {
     /// *Usage Limits Unit*.
     pub unit: Enumerated<UsageLimitsUnit>,
 }
+
+made! { UsageLimits { total: i64, unit: Enumerated<UsageLimitsUnit>, } [count] [] }
 
 impl Item for UsageLimits {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1035,6 +1077,7 @@ impl Item for UsageLimits {
 
 /// *X.509 Certificate Identifier*: the issuer and serial number of a
 /// certificate, DER-encoded.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct X509CertificateIdentifier {
     /// *Issuer Distinguished Name*.
@@ -1042,6 +1085,8 @@ pub struct X509CertificateIdentifier {
     /// *Certificate Serial Number*.
     pub certificate_serial_number: Vec<u8>,
 }
+
+made! { X509CertificateIdentifier { issuer_distinguished_name: Vec<u8>, certificate_serial_number: Vec<u8>, } [] [] }
 
 impl Item for X509CertificateIdentifier {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1073,6 +1118,7 @@ impl Item for X509CertificateIdentifier {
 }
 
 /// *X.509 Certificate Issuer*, DER-encoded.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct X509CertificateIssuer {
     /// *Issuer Distinguished Name*.
@@ -1080,6 +1126,8 @@ pub struct X509CertificateIssuer {
     /// *Issuer Alternative Name*, any number of them.
     pub issuer_alternative_names: Vec<Vec<u8>>,
 }
+
+made! { X509CertificateIssuer { issuer_distinguished_name: Vec<u8>, } [issuer_alternative_names] [] }
 
 impl Item for X509CertificateIssuer {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1112,6 +1160,7 @@ impl Item for X509CertificateIssuer {
 }
 
 /// *X.509 Certificate Subject*, DER-encoded.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct X509CertificateSubject {
     /// *Subject Distinguished Name*; may be empty.
@@ -1119,6 +1168,8 @@ pub struct X509CertificateSubject {
     /// *Subject Alternative Name*, any number of them.
     pub subject_alternative_names: Vec<Vec<u8>>,
 }
+
+made! { X509CertificateSubject { subject_distinguished_name: Vec<u8>, } [subject_alternative_names] [] }
 
 impl Item for X509CertificateSubject {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
@@ -1154,6 +1205,7 @@ impl Item for X509CertificateSubject {
 ///
 /// A pair of texts is one, `("example", "tier")`, and so is a constant of a
 /// product, [`cosmian::Attribute`](crate::vendors::cosmian::Attribute).
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct VendorAttributeName {
     /// *Vendor Identification*: letters, digits, underscores and periods.
@@ -1161,6 +1213,8 @@ pub struct VendorAttributeName {
     /// *Attribute Name*.
     pub attribute_name: String,
 }
+
+made! { VendorAttributeName { vendor_identification: String, attribute_name: String, } [] [] }
 
 impl<V: Into<String>, N: Into<String>> From<(V, N)> for VendorAttributeName {
     fn from((vendor, name): (V, N)) -> Self {
@@ -1187,6 +1241,7 @@ impl<V: Into<String>, N: Into<String>> From<(V, N)> for VendorAttributeName {
 /// ```
 ///
 /// Specification: *Vendor Attribute* in *Object Attributes*.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct VendorAttribute {
     /// *Vendor Identification*: letters, digits, underscores and periods.
@@ -1196,6 +1251,8 @@ pub struct VendorAttribute {
     /// *Attribute Value*, of any type; absent only in the Notify operation.
     pub attribute_value: Option<Value>,
 }
+
+made! { VendorAttribute }
 
 // The value may be a key: it is shown as in every raw item.
 impl std::fmt::Debug for VendorAttribute {

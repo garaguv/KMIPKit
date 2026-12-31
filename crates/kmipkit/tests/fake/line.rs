@@ -273,13 +273,12 @@ impl Line {
 
 fn pending(operation: Operation, value: Option<Vec<u8>>) -> ResponseBatchItem {
     let why = (ResultReason::GeneralFailure, String::new());
-    ResponseBatchItem {
-        result_status: ResultStatus::OperationPending.into(),
-        result_reason: None,
-        result_message: None,
-        asynchronous_correlation_value: value,
-        ..failure(Some(operation), why)
-    }
+    (failure(Some(operation), why)).with(|made| {
+        made.result_status = ResultStatus::OperationPending.into();
+        made.result_reason = None;
+        made.result_message = None;
+        made.asynchronous_correlation_value = value;
+    })
 }
 
 impl Transport for Line {
@@ -308,10 +307,7 @@ impl Transport for Line {
         let answered = |item| {
             let header = ResponseHeader::new(message.header.version, NOW);
             let batch_items = vec![item];
-            let answer = ResponseMessage {
-                header,
-                batch_items,
-            };
+            let answer = ResponseMessage::new(header).with(|made| made.batch_items = batch_items);
             Ok(ttlv::encode(&answer.encode().unwrap()).unwrap())
         };
         let refused = |operation, reason| failure(operation, (reason, "later".into()));

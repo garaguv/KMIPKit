@@ -609,12 +609,8 @@ fn a_client_says_its_profiles_when_the_server_asks() {
                 .query_functions
                 .contains(&QueryFunction::QueryProfiles.into())
             {
-                answer.profile_information = vec![ProfileInformation {
-                    profile_name: ProfileName::BaselineClient.into(),
-                    profile_version: None,
-                    server_uri: None,
-                    server_port: None,
-                }];
+                answer.profile_information =
+                    vec![ProfileInformation::new(ProfileName::BaselineClient)];
             }
             Ok(answer)
         }
@@ -626,10 +622,8 @@ fn a_client_says_its_profiles_when_the_server_asks() {
         }
     }
     for version in [Version::V2_0, Version::V2_1, Version::V3_0] {
-        let query = QueryRequest {
-            query_functions: vec![QueryFunction::QueryProfiles.into()],
-            ..QueryRequest::default()
-        };
+        let query = QueryRequest::default()
+            .with(|made| made.query_functions = vec![QueryFunction::QueryProfiles.into()]);
         let item = RequestBatchItem::new(spec::Operation::Query, query.encode(version).unwrap());
         let request = RequestMessage::new(version, vec![item]).encode().unwrap();
         let request = ttlv::encode(&request).unwrap();

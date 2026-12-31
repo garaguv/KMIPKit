@@ -97,10 +97,7 @@ fn the_answers_of_a_large_batch_are_not_all_made() {
         .unwrap();
     let located = client.locate().name("payments").send().unwrap();
     let get = |id: Identifier| {
-        let get = GetRequest {
-            unique_identifier: Some(id),
-            ..Default::default()
-        };
+        let get = GetRequest::default().with(|made| made.unique_identifier = Some(id));
         RequestBatchItem::new(Operation::Get, get.encode(version).unwrap())
     };
     let policies = get(located.unique_identifiers[0].clone());

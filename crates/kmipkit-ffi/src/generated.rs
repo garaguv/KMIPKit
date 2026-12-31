@@ -35,9 +35,11 @@ pub mod activate {
         type Rust = kmipkit::protocol::operations::ActivateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ActivateRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ActivateRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -73,19 +75,20 @@ pub mod activate {
         type Rust = kmipkit::protocol::operations::ActivateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ActivateResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ActivateResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -140,11 +143,15 @@ pub mod add_attribute {
         type Rust = kmipkit::protocol::operations::AddAttributeRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::AddAttributeRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                new_attribute: get::attribute(&self.new_attribute, context)
-                    .map_err(|failure| failure.at("new_attribute"))?,
+            Ok({
+                let new_attribute: kmipkit::protocol::attributes::Attribute =
+                    get::attribute(&self.new_attribute, context)
+                        .map_err(|failure| failure.at("new_attribute"))?;
+                let mut made =
+                    kmipkit::protocol::operations::AddAttributeRequest::new(new_attribute);
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -181,19 +188,20 @@ pub mod add_attribute {
         type Rust = kmipkit::protocol::operations::AddAttributeResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::AddAttributeResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::AddAttributeResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -252,23 +260,30 @@ pub mod adjust_attribute {
         type Rust = kmipkit::protocol::operations::AdjustAttributeRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::AdjustAttributeRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                attribute_reference: get::structure(
-                    &self.attribute_reference,
-                    kmipkit::spec::Tag::AttributeReference,
-                    context,
-                )
-                .map_err(|failure| failure.at("attribute_reference"))?,
-                adjustment_type: get::enumeration(&self.adjustment_type, context)
-                    .map_err(|failure| failure.at("adjustment_type"))?,
-                adjustment_value: get::optional_structure(
+            Ok({
+                let attribute_reference: kmipkit::protocol::operations::AttributeReference =
+                    get::structure(
+                        &self.attribute_reference,
+                        kmipkit::spec::Tag::AttributeReference,
+                        context,
+                    )
+                    .map_err(|failure| failure.at("attribute_reference"))?;
+                let adjustment_type: kmipkit::protocol::Enumerated<kmipkit::spec::AdjustmentType> =
+                    get::enumeration(&self.adjustment_type, context)
+                        .map_err(|failure| failure.at("adjustment_type"))?;
+                let mut made = kmipkit::protocol::operations::AdjustAttributeRequest::new(
+                    attribute_reference,
+                    adjustment_type,
+                );
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.adjustment_value = get::optional_structure(
                     &self.adjustment_value,
                     kmipkit::spec::Tag::AdjustmentValue,
                     context,
                 )
-                .map_err(|failure| failure.at("adjustment_value"))?,
+                .map_err(|failure| failure.at("adjustment_value"))?;
+                made
             })
         }
 
@@ -317,19 +332,20 @@ pub mod adjust_attribute {
         type Rust = kmipkit::protocol::operations::AdjustAttributeResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::AdjustAttributeResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::AdjustAttributeResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -382,9 +398,11 @@ pub mod archive {
         type Rust = kmipkit::protocol::operations::ArchiveRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ArchiveRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ArchiveRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -420,19 +438,20 @@ pub mod archive {
         type Rust = kmipkit::protocol::operations::ArchiveResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ArchiveResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ArchiveResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -486,12 +505,11 @@ pub mod cancel {
         type Rust = kmipkit::protocol::operations::CancelRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CancelRequest {
-                asynchronous_correlation_value: get::bytes(
-                    &self.asynchronous_correlation_value,
-                    context,
-                )
-                .map_err(|failure| failure.at("asynchronous_correlation_value"))?,
+            Ok({
+                let asynchronous_correlation_value: Vec<u8> =
+                    get::bytes(&self.asynchronous_correlation_value, context)
+                        .map_err(|failure| failure.at("asynchronous_correlation_value"))?;
+                kmipkit::protocol::operations::CancelRequest::new(asynchronous_correlation_value)
             })
         }
 
@@ -529,24 +547,26 @@ pub mod cancel {
         type Rust = kmipkit::protocol::operations::CancelResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CancelResponse {
-                asynchronous_correlation_value: get::bytes(
-                    &self.asynchronous_correlation_value,
-                    context,
-                )
-                .map_err(|failure| failure.at("asynchronous_correlation_value"))?,
-                cancellation_result: get::enumeration(&self.cancellation_result, context)
-                    .map_err(|failure| failure.at("cancellation_result"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let asynchronous_correlation_value: Vec<u8> =
+                    get::bytes(&self.asynchronous_correlation_value, context)
+                        .map_err(|failure| failure.at("asynchronous_correlation_value"))?;
+                let cancellation_result: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::CancellationResult,
+                > = get::enumeration(&self.cancellation_result, context)
+                    .map_err(|failure| failure.at("cancellation_result"))?;
+                let mut made = kmipkit::protocol::operations::CancelResponse::new(
+                    asynchronous_correlation_value,
+                    cancellation_result,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -607,26 +627,22 @@ pub mod certify {
         type Rust = kmipkit::protocol::operations::CertifyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CertifyRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                certificate_request_type: get::optional_enumeration(
-                    &self.certificate_request_type,
-                    context,
-                )
-                .map_err(|failure| failure.at("certificate_request_type"))?,
-                certificate_request_value: get::optional_bytes(
-                    &self.certificate_request_value,
-                    context,
-                )
-                .map_err(|failure| failure.at("certificate_request_value"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::CertifyRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.certificate_request_type =
+                    get::optional_enumeration(&self.certificate_request_type, context)
+                        .map_err(|failure| failure.at("certificate_request_type"))?;
+                made.certificate_request_value =
+                    get::optional_bytes(&self.certificate_request_value, context)
+                        .map_err(|failure| failure.at("certificate_request_value"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made
             })
         }
 
@@ -669,19 +685,20 @@ pub mod certify {
         type Rust = kmipkit::protocol::operations::CertifyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CertifyResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::CertifyResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -738,18 +755,18 @@ pub mod check {
         type Rust = kmipkit::protocol::operations::CheckRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CheckRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                usage_limits_count: get::optional(&self.usage_limits_count, context)
-                    .map_err(|failure| failure.at("usage_limits_count"))?,
-                cryptographic_usage_mask: get::optional_mask(
-                    &self.cryptographic_usage_mask,
-                    context,
-                )
-                .map_err(|failure| failure.at("cryptographic_usage_mask"))?,
-                lease_time: get::optional(&self.lease_time, context)
-                    .map_err(|failure| failure.at("lease_time"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::CheckRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.usage_limits_count = get::optional(&self.usage_limits_count, context)
+                    .map_err(|failure| failure.at("usage_limits_count"))?;
+                made.cryptographic_usage_mask =
+                    get::optional_mask(&self.cryptographic_usage_mask, context)
+                        .map_err(|failure| failure.at("cryptographic_usage_mask"))?;
+                made.lease_time = get::optional(&self.lease_time, context)
+                    .map_err(|failure| failure.at("lease_time"))?;
+                made
             })
         }
 
@@ -792,28 +809,25 @@ pub mod check {
         type Rust = kmipkit::protocol::operations::CheckResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CheckResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                usage_limits_count: get::optional(&self.usage_limits_count, context)
-                    .map_err(|failure| failure.at("usage_limits_count"))?,
-                cryptographic_usage_mask: get::optional_mask(
-                    &self.cryptographic_usage_mask,
-                    context,
-                )
-                .map_err(|failure| failure.at("cryptographic_usage_mask"))?,
-                lease_time: get::optional(&self.lease_time, context)
-                    .map_err(|failure| failure.at("lease_time"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::CheckResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.usage_limits_count = get::optional(&self.usage_limits_count, context)
+                    .map_err(|failure| failure.at("usage_limits_count"))?;
+                made.cryptographic_usage_mask =
+                    get::optional_mask(&self.cryptographic_usage_mask, context)
+                        .map_err(|failure| failure.at("cryptographic_usage_mask"))?;
+                made.lease_time = get::optional(&self.lease_time, context)
+                    .map_err(|failure| failure.at("lease_time"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -874,16 +888,17 @@ pub mod create {
         type Rust = kmipkit::protocol::operations::CreateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateRequest {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let mut made = kmipkit::protocol::operations::CreateRequest::new(object_type);
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made
             })
         }
 
@@ -923,21 +938,25 @@ pub mod create {
         type Rust = kmipkit::protocol::operations::CreateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateResponse {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made = kmipkit::protocol::operations::CreateResponse::new(
+                    object_type,
+                    unique_identifier,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -999,13 +1018,20 @@ pub mod create_credential {
         type Rust = kmipkit::protocol::operations::CreateCredentialRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateCredentialRequest {
-                credential_type: get::enumeration(&self.credential_type, context)
-                    .map_err(|failure| failure.at("credential_type"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                credential: get::object(&self.credential, context)
-                    .map_err(|failure| failure.at("credential"))?,
+            Ok({
+                let credential_type: kmipkit::protocol::Enumerated<kmipkit::spec::CredentialType> =
+                    get::enumeration(&self.credential_type, context)
+                        .map_err(|failure| failure.at("credential_type"))?;
+                let credential: kmipkit::protocol::objects::ManagedObject =
+                    get::object(&self.credential, context)
+                        .map_err(|failure| failure.at("credential"))?;
+                let mut made = kmipkit::protocol::operations::CreateCredentialRequest::new(
+                    credential_type,
+                    credential,
+                );
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -1043,19 +1069,20 @@ pub mod create_credential {
         type Rust = kmipkit::protocol::operations::CreateCredentialResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateCredentialResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::CreateCredentialResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -1109,9 +1136,11 @@ pub mod create_group {
         type Rust = kmipkit::protocol::operations::CreateGroupRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateGroupRequest {
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::CreateGroupRequest::default();
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -1147,19 +1176,20 @@ pub mod create_group {
         type Rust = kmipkit::protocol::operations::CreateGroupResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateGroupResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::CreateGroupResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -1221,38 +1251,34 @@ pub mod create_key_pair {
         type Rust = kmipkit::protocol::operations::CreateKeyPairRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateKeyPairRequest {
-                common_attributes: get::optional_attributes(&self.common_attributes, context)
-                    .map_err(|failure| failure.at("common_attributes"))?,
-                private_key_attributes: get::attributes_of_key(
+            Ok({
+                let mut made = kmipkit::protocol::operations::CreateKeyPairRequest::default();
+                made.common_attributes = get::optional_attributes(&self.common_attributes, context)
+                    .map_err(|failure| failure.at("common_attributes"))?;
+                made.private_key_attributes = get::attributes_of_key(
                     &self.private_key_attributes,
                     self.common_attributes,
                     context,
                 )
-                .map_err(|failure| failure.at("private_key_attributes"))?,
-                public_key_attributes: get::attributes_of_key(
+                .map_err(|failure| failure.at("private_key_attributes"))?;
+                made.public_key_attributes = get::attributes_of_key(
                     &self.public_key_attributes,
                     self.common_attributes,
                     context,
                 )
-                .map_err(|failure| failure.at("public_key_attributes"))?,
-                common_protection_storage_masks: get::optional_masks(
-                    &self.common_protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("common_protection_storage_masks"))?,
-                private_protection_storage_masks: get::optional_masks(
-                    &self.private_protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("private_protection_storage_masks"))?,
-                public_protection_storage_masks: get::optional_masks(
-                    &self.public_protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("public_protection_storage_masks"))?,
-                seed: get::optional_secret(&self.seed, context)
-                    .map_err(|failure| failure.at("seed"))?,
+                .map_err(|failure| failure.at("public_key_attributes"))?;
+                made.common_protection_storage_masks =
+                    get::optional_masks(&self.common_protection_storage_masks, context)
+                        .map_err(|failure| failure.at("common_protection_storage_masks"))?;
+                made.private_protection_storage_masks =
+                    get::optional_masks(&self.private_protection_storage_masks, context)
+                        .map_err(|failure| failure.at("private_protection_storage_masks"))?;
+                made.public_protection_storage_masks =
+                    get::optional_masks(&self.public_protection_storage_masks, context)
+                        .map_err(|failure| failure.at("public_protection_storage_masks"))?;
+                made.seed = get::optional_secret(&self.seed, context)
+                    .map_err(|failure| failure.at("seed"))?;
+                made
             })
         }
 
@@ -1301,24 +1327,25 @@ pub mod create_key_pair {
         type Rust = kmipkit::protocol::operations::CreateKeyPairResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateKeyPairResponse {
-                private_key_unique_identifier: get::id(
-                    &self.private_key_unique_identifier,
-                    context,
-                )
-                .map_err(|failure| failure.at("private_key_unique_identifier"))?,
-                public_key_unique_identifier: get::id(&self.public_key_unique_identifier, context)
-                    .map_err(|failure| failure.at("public_key_unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let private_key_unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.private_key_unique_identifier, context)
+                        .map_err(|failure| failure.at("private_key_unique_identifier"))?;
+                let public_key_unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.public_key_unique_identifier, context)
+                        .map_err(|failure| failure.at("public_key_unique_identifier"))?;
+                let mut made = kmipkit::protocol::operations::CreateKeyPairResponse::new(
+                    private_key_unique_identifier,
+                    public_key_unique_identifier,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -1383,26 +1410,33 @@ pub mod create_split_key {
         type Rust = kmipkit::protocol::operations::CreateSplitKeyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateSplitKeyRequest {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                split_key_parts: get::value(&self.split_key_parts, context)
-                    .map_err(|failure| failure.at("split_key_parts"))?,
-                split_key_threshold: get::value(&self.split_key_threshold, context)
-                    .map_err(|failure| failure.at("split_key_threshold"))?,
-                split_key_method: get::enumeration(&self.split_key_method, context)
-                    .map_err(|failure| failure.at("split_key_method"))?,
-                prime_field_size: get::optional_bytes(&self.prime_field_size, context)
-                    .map_err(|failure| failure.at("prime_field_size"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let split_key_parts: i32 = get::value(&self.split_key_parts, context)
+                    .map_err(|failure| failure.at("split_key_parts"))?;
+                let split_key_threshold: i32 = get::value(&self.split_key_threshold, context)
+                    .map_err(|failure| failure.at("split_key_threshold"))?;
+                let split_key_method: kmipkit::protocol::Enumerated<kmipkit::spec::SplitKeyMethod> =
+                    get::enumeration(&self.split_key_method, context)
+                        .map_err(|failure| failure.at("split_key_method"))?;
+                let mut made = kmipkit::protocol::operations::CreateSplitKeyRequest::new(
+                    object_type,
+                    split_key_parts,
+                    split_key_threshold,
+                    split_key_method,
+                );
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.prime_field_size = get::optional_bytes(&self.prime_field_size, context)
+                    .map_err(|failure| failure.at("prime_field_size"))?;
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made
             })
         }
 
@@ -1446,19 +1480,18 @@ pub mod create_split_key {
         type Rust = kmipkit::protocol::operations::CreateSplitKeyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateSplitKeyResponse {
-                unique_identifiers: get::ids(&self.unique_identifiers, context)
-                    .map_err(|failure| failure.at("unique_identifiers"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::CreateSplitKeyResponse::default();
+                made.unique_identifiers = get::ids(&self.unique_identifiers, context)
+                    .map_err(|failure| failure.at("unique_identifiers"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -1512,9 +1545,11 @@ pub mod create_user {
         type Rust = kmipkit::protocol::operations::CreateUserRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateUserRequest {
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::CreateUserRequest::default();
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -1550,19 +1585,20 @@ pub mod create_user {
         type Rust = kmipkit::protocol::operations::CreateUserResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CreateUserResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::CreateUserResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -1618,17 +1654,21 @@ pub mod deactivate {
         type Rust = kmipkit::protocol::operations::DeactivateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DeactivateRequest {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                deactivation_reason: get::optional_structure(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::DeactivateRequest::new(unique_identifier);
+                made.deactivation_reason = get::optional_structure(
                     &self.deactivation_reason,
                     kmipkit::spec::Tag::DeactivationReason,
                     context,
                 )
-                .map_err(|failure| failure.at("deactivation_reason"))?,
-                deactivation_date: get::optional(&self.deactivation_date, context)
-                    .map_err(|failure| failure.at("deactivation_date"))?,
+                .map_err(|failure| failure.at("deactivation_reason"))?;
+                made.deactivation_date = get::optional(&self.deactivation_date, context)
+                    .map_err(|failure| failure.at("deactivation_date"))?;
+                made
             })
         }
 
@@ -1671,19 +1711,20 @@ pub mod deactivate {
         type Rust = kmipkit::protocol::operations::DeactivateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DeactivateResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::DeactivateResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -1741,18 +1782,23 @@ pub mod decapsulate {
         type Rust = kmipkit::protocol::operations::DecapsulateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DecapsulateRequest {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let data: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.data, context).map_err(|failure| failure.at("data"))?;
+                let mut made =
+                    kmipkit::protocol::operations::DecapsulateRequest::new(unique_identifier, data);
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::secret(&self.data, context).map_err(|failure| failure.at("data"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -1796,19 +1842,20 @@ pub mod decapsulate {
         type Rust = kmipkit::protocol::operations::DecapsulateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DecapsulateResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::DecapsulateResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -1872,35 +1919,35 @@ pub mod decrypt {
         type Rust = kmipkit::protocol::operations::DecryptRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DecryptRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::DecryptRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::optional_data(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                iv_counter_nonce: get::optional_bytes(&self.iv_counter_nonce, context)
-                    .map_err(|failure| failure.at("iv_counter_nonce"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                init_indicator: get::optional(&self.init_indicator, context)
-                    .map_err(|failure| failure.at("init_indicator"))?,
-                final_indicator: get::optional(&self.final_indicator, context)
-                    .map_err(|failure| failure.at("final_indicator"))?,
-                authenticated_encryption_additional_data: get::optional_bytes(
-                    &self.authenticated_encryption_additional_data,
-                    context,
-                )
-                .map_err(|failure| failure.at("authenticated_encryption_additional_data"))?,
-                authenticated_encryption_tag: get::optional_bytes(
-                    &self.authenticated_encryption_tag,
-                    context,
-                )
-                .map_err(|failure| failure.at("authenticated_encryption_tag"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.data = get::optional_data(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.iv_counter_nonce = get::optional_bytes(&self.iv_counter_nonce, context)
+                    .map_err(|failure| failure.at("iv_counter_nonce"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.init_indicator = get::optional(&self.init_indicator, context)
+                    .map_err(|failure| failure.at("init_indicator"))?;
+                made.final_indicator = get::optional(&self.final_indicator, context)
+                    .map_err(|failure| failure.at("final_indicator"))?;
+                made.authenticated_encryption_additional_data =
+                    get::optional_bytes(&self.authenticated_encryption_additional_data, context)
+                        .map_err(|failure| {
+                            failure.at("authenticated_encryption_additional_data")
+                        })?;
+                made.authenticated_encryption_tag =
+                    get::optional_bytes(&self.authenticated_encryption_tag, context)
+                        .map_err(|failure| failure.at("authenticated_encryption_tag"))?;
+                made
             })
         }
 
@@ -1956,23 +2003,22 @@ pub mod decrypt {
         type Rust = kmipkit::protocol::operations::DecryptResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DecryptResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                data: get::optional_secret(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::DecryptResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.data = get::optional_secret(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2033,23 +2079,26 @@ pub mod delegated_login {
         type Rust = kmipkit::protocol::operations::DelegatedLoginRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DelegatedLoginRequest {
-                lease_time: get::optional_structure(
+            Ok({
+                let rights: kmipkit::protocol::operations::Rights =
+                    get::structure(&self.rights, kmipkit::spec::Tag::Rights, context)
+                        .map_err(|failure| failure.at("rights"))?;
+                let mut made = kmipkit::protocol::operations::DelegatedLoginRequest::new(rights);
+                made.lease_time = get::optional_structure(
                     &self.lease_time,
                     kmipkit::spec::Tag::LeaseTime,
                     context,
                 )
-                .map_err(|failure| failure.at("lease_time"))?,
-                request_count: get::optional(&self.request_count, context)
-                    .map_err(|failure| failure.at("request_count"))?,
-                usage_limits: get::optional_structure(
+                .map_err(|failure| failure.at("lease_time"))?;
+                made.request_count = get::optional(&self.request_count, context)
+                    .map_err(|failure| failure.at("request_count"))?;
+                made.usage_limits = get::optional_structure(
                     &self.usage_limits,
                     kmipkit::spec::Tag::UsageLimits,
                     context,
                 )
-                .map_err(|failure| failure.at("usage_limits"))?,
-                rights: get::structure(&self.rights, kmipkit::spec::Tag::Rights, context)
-                    .map_err(|failure| failure.at("rights"))?,
+                .map_err(|failure| failure.at("usage_limits"))?;
+                made
             })
         }
 
@@ -2098,19 +2147,19 @@ pub mod delegated_login {
         type Rust = kmipkit::protocol::operations::DelegatedLoginResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DelegatedLoginResponse {
-                ticket: get::structure(&self.ticket, kmipkit::spec::Tag::Ticket, context)
-                    .map_err(|failure| failure.at("ticket"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let ticket: kmipkit::protocol::credential::Ticket =
+                    get::structure(&self.ticket, kmipkit::spec::Tag::Ticket, context)
+                        .map_err(|failure| failure.at("ticket"))?;
+                let mut made = kmipkit::protocol::operations::DelegatedLoginResponse::new(ticket);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2167,17 +2216,19 @@ pub mod delete_attribute {
         type Rust = kmipkit::protocol::operations::DeleteAttributeRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DeleteAttributeRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                current_attribute: get::optional_attribute(&self.current_attribute, context)
-                    .map_err(|failure| failure.at("current_attribute"))?,
-                attribute_reference: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::DeleteAttributeRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.current_attribute = get::optional_attribute(&self.current_attribute, context)
+                    .map_err(|failure| failure.at("current_attribute"))?;
+                made.attribute_reference = get::optional_structure(
                     &self.attribute_reference,
                     kmipkit::spec::Tag::AttributeReference,
                     context,
                 )
-                .map_err(|failure| failure.at("attribute_reference"))?,
+                .map_err(|failure| failure.at("attribute_reference"))?;
+                made
             })
         }
 
@@ -2221,19 +2272,20 @@ pub mod delete_attribute {
         type Rust = kmipkit::protocol::operations::DeleteAttributeResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DeleteAttributeResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::DeleteAttributeResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2293,21 +2345,31 @@ pub mod derive_key {
         type Rust = kmipkit::protocol::operations::DeriveKeyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DeriveKeyRequest {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                unique_identifiers: get::ids(&self.unique_identifiers, context)
-                    .map_err(|failure| failure.at("unique_identifiers"))?,
-                derivation_method: get::enumeration(&self.derivation_method, context)
-                    .map_err(|failure| failure.at("derivation_method"))?,
-                derivation_parameters: get::structure(
-                    &self.derivation_parameters,
-                    kmipkit::spec::Tag::DerivationParameters,
-                    context,
-                )
-                .map_err(|failure| failure.at("derivation_parameters"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let derivation_method: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::DerivationMethod,
+                > = get::enumeration(&self.derivation_method, context)
+                    .map_err(|failure| failure.at("derivation_method"))?;
+                let derivation_parameters: kmipkit::protocol::operations::DerivationParameters =
+                    get::structure(
+                        &self.derivation_parameters,
+                        kmipkit::spec::Tag::DerivationParameters,
+                        context,
+                    )
+                    .map_err(|failure| failure.at("derivation_parameters"))?;
+                let mut made = kmipkit::protocol::operations::DeriveKeyRequest::new(
+                    object_type,
+                    derivation_method,
+                    derivation_parameters,
+                );
+                made.unique_identifiers = get::ids(&self.unique_identifiers, context)
+                    .map_err(|failure| failure.at("unique_identifiers"))?;
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -2352,19 +2414,20 @@ pub mod derive_key {
         type Rust = kmipkit::protocol::operations::DeriveKeyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DeriveKeyResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::DeriveKeyResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2417,9 +2480,11 @@ pub mod destroy {
         type Rust = kmipkit::protocol::operations::DestroyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DestroyRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::DestroyRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -2455,19 +2520,20 @@ pub mod destroy {
         type Rust = kmipkit::protocol::operations::DestroyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DestroyResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::DestroyResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2520,13 +2586,15 @@ pub mod discover_versions {
         type Rust = kmipkit::protocol::operations::DiscoverVersionsRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DiscoverVersionsRequest {
-                protocol_versions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::DiscoverVersionsRequest::default();
+                made.protocol_versions = get::structures(
                     &self.protocol_versions,
                     kmipkit::spec::Tag::ProtocolVersion,
                     context,
                 )
-                .map_err(|failure| failure.at("protocol_versions"))?,
+                .map_err(|failure| failure.at("protocol_versions"))?;
+                made
             })
         }
 
@@ -2567,23 +2635,22 @@ pub mod discover_versions {
         type Rust = kmipkit::protocol::operations::DiscoverVersionsResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DiscoverVersionsResponse {
-                protocol_versions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::DiscoverVersionsResponse::default();
+                made.protocol_versions = get::structures(
                     &self.protocol_versions,
                     kmipkit::spec::Tag::ProtocolVersion,
                     context,
                 )
-                .map_err(|failure| failure.at("protocol_versions"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+                .map_err(|failure| failure.at("protocol_versions"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2645,17 +2712,21 @@ pub mod encapsulate {
         type Rust = kmipkit::protocol::operations::EncapsulateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::EncapsulateRequest {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::EncapsulateRequest::new(unique_identifier);
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -2699,20 +2770,24 @@ pub mod encapsulate {
         type Rust = kmipkit::protocol::operations::EncapsulateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::EncapsulateResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                data: get::secret(&self.data, context).map_err(|failure| failure.at("data"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let data: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.data, context).map_err(|failure| failure.at("data"))?;
+                let mut made = kmipkit::protocol::operations::EncapsulateResponse::new(
+                    unique_identifier,
+                    data,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2776,30 +2851,32 @@ pub mod encrypt {
         type Rust = kmipkit::protocol::operations::EncryptRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::EncryptRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::EncryptRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::optional_data(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                iv_counter_nonce: get::optional_bytes(&self.iv_counter_nonce, context)
-                    .map_err(|failure| failure.at("iv_counter_nonce"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                init_indicator: get::optional(&self.init_indicator, context)
-                    .map_err(|failure| failure.at("init_indicator"))?,
-                final_indicator: get::optional(&self.final_indicator, context)
-                    .map_err(|failure| failure.at("final_indicator"))?,
-                authenticated_encryption_additional_data: get::optional_bytes(
-                    &self.authenticated_encryption_additional_data,
-                    context,
-                )
-                .map_err(|failure| failure.at("authenticated_encryption_additional_data"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.data = get::optional_data(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.iv_counter_nonce = get::optional_bytes(&self.iv_counter_nonce, context)
+                    .map_err(|failure| failure.at("iv_counter_nonce"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.init_indicator = get::optional(&self.init_indicator, context)
+                    .map_err(|failure| failure.at("init_indicator"))?;
+                made.final_indicator = get::optional(&self.final_indicator, context)
+                    .map_err(|failure| failure.at("final_indicator"))?;
+                made.authenticated_encryption_additional_data =
+                    get::optional_bytes(&self.authenticated_encryption_additional_data, context)
+                        .map_err(|failure| {
+                            failure.at("authenticated_encryption_additional_data")
+                        })?;
+                made
             })
         }
 
@@ -2855,30 +2932,27 @@ pub mod encrypt {
         type Rust = kmipkit::protocol::operations::EncryptResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::EncryptResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                data: get::optional_secret(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                iv_counter_nonce: get::optional_bytes(&self.iv_counter_nonce, context)
-                    .map_err(|failure| failure.at("iv_counter_nonce"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                authenticated_encryption_tag: get::optional_bytes(
-                    &self.authenticated_encryption_tag,
-                    context,
-                )
-                .map_err(|failure| failure.at("authenticated_encryption_tag"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::EncryptResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.data = get::optional_secret(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.iv_counter_nonce = get::optional_bytes(&self.iv_counter_nonce, context)
+                    .map_err(|failure| failure.at("iv_counter_nonce"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.authenticated_encryption_tag =
+                    get::optional_bytes(&self.authenticated_encryption_tag, context)
+                        .map_err(|failure| failure.at("authenticated_encryption_tag"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -2949,24 +3023,24 @@ pub mod export {
         type Rust = kmipkit::protocol::operations::ExportRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ExportRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                key_format_type: get::optional_enumeration(&self.key_format_type, context)
-                    .map_err(|failure| failure.at("key_format_type"))?,
-                key_wrap_type: get::optional_enumeration(&self.key_wrap_type, context)
-                    .map_err(|failure| failure.at("key_wrap_type"))?,
-                key_compression_type: get::optional_enumeration(
-                    &self.key_compression_type,
-                    context,
-                )
-                .map_err(|failure| failure.at("key_compression_type"))?,
-                key_wrapping_specification: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::ExportRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.key_format_type = get::optional_enumeration(&self.key_format_type, context)
+                    .map_err(|failure| failure.at("key_format_type"))?;
+                made.key_wrap_type = get::optional_enumeration(&self.key_wrap_type, context)
+                    .map_err(|failure| failure.at("key_wrap_type"))?;
+                made.key_compression_type =
+                    get::optional_enumeration(&self.key_compression_type, context)
+                        .map_err(|failure| failure.at("key_compression_type"))?;
+                made.key_wrapping_specification = get::optional_structure(
                     &self.key_wrapping_specification,
                     kmipkit::spec::Tag::KeyWrappingSpecification,
                     context,
                 )
-                .map_err(|failure| failure.at("key_wrapping_specification"))?,
+                .map_err(|failure| failure.at("key_wrapping_specification"))?;
+                made
             })
         }
 
@@ -3016,25 +3090,30 @@ pub mod export {
         type Rust = kmipkit::protocol::operations::ExportResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ExportResponse {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                object: get::object(&self.object, context)
-                    .map_err(|failure| failure.at("object"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let object: kmipkit::protocol::objects::ManagedObject =
+                    get::object(&self.object, context).map_err(|failure| failure.at("object"))?;
+                let mut made = kmipkit::protocol::operations::ExportResponse::new(
+                    object_type,
+                    unique_identifier,
+                    object,
+                );
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3102,24 +3181,24 @@ pub mod get {
         type Rust = kmipkit::protocol::operations::GetRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                key_format_type: get::optional_enumeration(&self.key_format_type, context)
-                    .map_err(|failure| failure.at("key_format_type"))?,
-                key_wrap_type: get::optional_enumeration(&self.key_wrap_type, context)
-                    .map_err(|failure| failure.at("key_wrap_type"))?,
-                key_compression_type: get::optional_enumeration(
-                    &self.key_compression_type,
-                    context,
-                )
-                .map_err(|failure| failure.at("key_compression_type"))?,
-                key_wrapping_specification: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::GetRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.key_format_type = get::optional_enumeration(&self.key_format_type, context)
+                    .map_err(|failure| failure.at("key_format_type"))?;
+                made.key_wrap_type = get::optional_enumeration(&self.key_wrap_type, context)
+                    .map_err(|failure| failure.at("key_wrap_type"))?;
+                made.key_compression_type =
+                    get::optional_enumeration(&self.key_compression_type, context)
+                        .map_err(|failure| failure.at("key_compression_type"))?;
+                made.key_wrapping_specification = get::optional_structure(
                     &self.key_wrapping_specification,
                     kmipkit::spec::Tag::KeyWrappingSpecification,
                     context,
                 )
-                .map_err(|failure| failure.at("key_wrapping_specification"))?,
+                .map_err(|failure| failure.at("key_wrapping_specification"))?;
+                made
             })
         }
 
@@ -3168,23 +3247,28 @@ pub mod get {
         type Rust = kmipkit::protocol::operations::GetResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetResponse {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                object: get::object(&self.object, context)
-                    .map_err(|failure| failure.at("object"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let object: kmipkit::protocol::objects::ManagedObject =
+                    get::object(&self.object, context).map_err(|failure| failure.at("object"))?;
+                let mut made = kmipkit::protocol::operations::GetResponse::new(
+                    object_type,
+                    unique_identifier,
+                    object,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3240,9 +3324,11 @@ pub mod get_attribute_list {
         type Rust = kmipkit::protocol::operations::GetAttributeListRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetAttributeListRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::GetAttributeListRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -3279,25 +3365,26 @@ pub mod get_attribute_list {
         type Rust = kmipkit::protocol::operations::GetAttributeListResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetAttributeListResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                attribute_references: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::GetAttributeListResponse::new(unique_identifier);
+                made.attribute_references = get::structures(
                     &self.attribute_references,
                     kmipkit::spec::Tag::AttributeReference,
                     context,
                 )
-                .map_err(|failure| failure.at("attribute_references"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+                .map_err(|failure| failure.at("attribute_references"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3359,15 +3446,17 @@ pub mod get_attributes {
         type Rust = kmipkit::protocol::operations::GetAttributesRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetAttributesRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                attribute_references: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::GetAttributesRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.attribute_references = get::structures(
                     &self.attribute_references,
                     kmipkit::spec::Tag::AttributeReference,
                     context,
                 )
-                .map_err(|failure| failure.at("attribute_references"))?,
+                .map_err(|failure| failure.at("attribute_references"))?;
+                made
             })
         }
 
@@ -3410,21 +3499,22 @@ pub mod get_attributes {
         type Rust = kmipkit::protocol::operations::GetAttributesResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetAttributesResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::GetAttributesResponse::new(unique_identifier);
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3477,7 +3567,7 @@ pub mod get_constraints {
         type Rust = kmipkit::protocol::operations::GetConstraintsRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetConstraintsRequest {})
+            Ok(kmipkit::protocol::operations::GetConstraintsRequest::default())
         }
 
         fn write(
@@ -3511,23 +3601,22 @@ pub mod get_constraints {
         type Rust = kmipkit::protocol::operations::GetConstraintsResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetConstraintsResponse {
-                constraints: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::GetConstraintsResponse::default();
+                made.constraints = get::optional_structure(
                     &self.constraints,
                     kmipkit::spec::Tag::Constraints,
                     context,
                 )
-                .map_err(|failure| failure.at("constraints"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+                .map_err(|failure| failure.at("constraints"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3586,11 +3675,15 @@ pub mod get_usage_allocation {
         type Rust = kmipkit::protocol::operations::GetUsageAllocationRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetUsageAllocationRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                usage_limits_count: get::value(&self.usage_limits_count, context)
-                    .map_err(|failure| failure.at("usage_limits_count"))?,
+            Ok({
+                let usage_limits_count: i64 = get::value(&self.usage_limits_count, context)
+                    .map_err(|failure| failure.at("usage_limits_count"))?;
+                let mut made = kmipkit::protocol::operations::GetUsageAllocationRequest::new(
+                    usage_limits_count,
+                );
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -3627,19 +3720,21 @@ pub mod get_usage_allocation {
         type Rust = kmipkit::protocol::operations::GetUsageAllocationResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::GetUsageAllocationResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made = kmipkit::protocol::operations::GetUsageAllocationResponse::new(
+                    unique_identifier,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3698,21 +3793,19 @@ pub mod hash {
         type Rust = kmipkit::protocol::operations::HashRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::HashRequest {
-                cryptographic_parameters: get::structure(
-                    &self.cryptographic_parameters,
-                    kmipkit::spec::Tag::CryptographicParameters,
-                    context,
-                )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::optional_data(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                init_indicator: get::optional(&self.init_indicator, context)
-                    .map_err(|failure| failure.at("init_indicator"))?,
-                final_indicator: get::optional(&self.final_indicator, context)
-                    .map_err(|failure| failure.at("final_indicator"))?,
+            Ok({
+                let cryptographic_parameters: kmipkit::protocol::attributes::CryptographicParameters = get::structure(&self.cryptographic_parameters, kmipkit::spec::Tag::CryptographicParameters, context).map_err(|failure| failure.at("cryptographic_parameters"))?;
+                let mut made =
+                    kmipkit::protocol::operations::HashRequest::new(cryptographic_parameters);
+                made.data = get::optional_data(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.init_indicator = get::optional(&self.init_indicator, context)
+                    .map_err(|failure| failure.at("init_indicator"))?;
+                made.final_indicator = get::optional(&self.final_indicator, context)
+                    .map_err(|failure| failure.at("final_indicator"))?;
+                made
             })
         }
 
@@ -3758,21 +3851,20 @@ pub mod hash {
         type Rust = kmipkit::protocol::operations::HashResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::HashResponse {
-                data: get::optional_secret(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::HashResponse::default();
+                made.data = get::optional_secret(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3837,19 +3929,27 @@ pub mod import {
         type Rust = kmipkit::protocol::operations::ImportRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ImportRequest {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                replace_existing: get::optional(&self.replace_existing, context)
-                    .map_err(|failure| failure.at("replace_existing"))?,
-                key_wrap_type: get::optional_enumeration(&self.key_wrap_type, context)
-                    .map_err(|failure| failure.at("key_wrap_type"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                object: get::object(&self.object, context)
-                    .map_err(|failure| failure.at("object"))?,
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let object: kmipkit::protocol::objects::ManagedObject =
+                    get::object(&self.object, context).map_err(|failure| failure.at("object"))?;
+                let mut made = kmipkit::protocol::operations::ImportRequest::new(
+                    unique_identifier,
+                    object_type,
+                    object,
+                );
+                made.replace_existing = get::optional(&self.replace_existing, context)
+                    .map_err(|failure| failure.at("replace_existing"))?;
+                made.key_wrap_type = get::optional_enumeration(&self.key_wrap_type, context)
+                    .map_err(|failure| failure.at("key_wrap_type"))?;
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -3890,19 +3990,20 @@ pub mod import {
         type Rust = kmipkit::protocol::operations::ImportResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ImportResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ImportResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -3957,11 +4058,17 @@ pub mod interop {
         type Rust = kmipkit::protocol::operations::InteropRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::InteropRequest {
-                interop_function: get::enumeration(&self.interop_function, context)
-                    .map_err(|failure| failure.at("interop_function"))?,
-                interop_identifier: get::text(&self.interop_identifier, context)
-                    .map_err(|failure| failure.at("interop_identifier"))?,
+            Ok({
+                let interop_function: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::InteropFunction,
+                > = get::enumeration(&self.interop_function, context)
+                    .map_err(|failure| failure.at("interop_function"))?;
+                let interop_identifier: String = get::text(&self.interop_identifier, context)
+                    .map_err(|failure| failure.at("interop_identifier"))?;
+                kmipkit::protocol::operations::InteropRequest::new(
+                    interop_function,
+                    interop_identifier,
+                )
             })
         }
 
@@ -3997,17 +4104,16 @@ pub mod interop {
         type Rust = kmipkit::protocol::operations::InteropResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::InteropResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::InteropResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4065,20 +4171,21 @@ pub mod join_split_key {
         type Rust = kmipkit::protocol::operations::JoinSplitKeyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::JoinSplitKeyRequest {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                unique_identifiers: get::ids(&self.unique_identifiers, context)
-                    .map_err(|failure| failure.at("unique_identifiers"))?,
-                secret_data_type: get::optional_enumeration(&self.secret_data_type, context)
-                    .map_err(|failure| failure.at("secret_data_type"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let mut made = kmipkit::protocol::operations::JoinSplitKeyRequest::new(object_type);
+                made.unique_identifiers = get::ids(&self.unique_identifiers, context)
+                    .map_err(|failure| failure.at("unique_identifiers"))?;
+                made.secret_data_type = get::optional_enumeration(&self.secret_data_type, context)
+                    .map_err(|failure| failure.at("secret_data_type"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made
             })
         }
 
@@ -4120,19 +4227,20 @@ pub mod join_split_key {
         type Rust = kmipkit::protocol::operations::JoinSplitKeyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::JoinSplitKeyResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::JoinSplitKeyResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4192,19 +4300,22 @@ pub mod locate {
         type Rust = kmipkit::protocol::operations::LocateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LocateRequest {
-                maximum_items: get::optional(&self.maximum_items, context)
-                    .map_err(|failure| failure.at("maximum_items"))?,
-                offset_items: get::optional(&self.offset_items, context)
-                    .map_err(|failure| failure.at("offset_items"))?,
-                storage_status_mask: get::optional_mask(&self.storage_status_mask, context)
-                    .map_err(|failure| failure.at("storage_status_mask"))?,
-                object_group_member: get::optional_enumeration(&self.object_group_member, context)
-                    .map_err(|failure| failure.at("object_group_member"))?,
-                object_class_mask: get::optional_mask(&self.object_class_mask, context)
-                    .map_err(|failure| failure.at("object_class_mask"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::LocateRequest::default();
+                made.maximum_items = get::optional(&self.maximum_items, context)
+                    .map_err(|failure| failure.at("maximum_items"))?;
+                made.offset_items = get::optional(&self.offset_items, context)
+                    .map_err(|failure| failure.at("offset_items"))?;
+                made.storage_status_mask = get::optional_mask(&self.storage_status_mask, context)
+                    .map_err(|failure| failure.at("storage_status_mask"))?;
+                made.object_group_member =
+                    get::optional_enumeration(&self.object_group_member, context)
+                        .map_err(|failure| failure.at("object_group_member"))?;
+                made.object_class_mask = get::optional_mask(&self.object_class_mask, context)
+                    .map_err(|failure| failure.at("object_class_mask"))?;
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -4248,21 +4359,20 @@ pub mod locate {
         type Rust = kmipkit::protocol::operations::LocateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LocateResponse {
-                located_items: get::optional(&self.located_items, context)
-                    .map_err(|failure| failure.at("located_items"))?,
-                unique_identifiers: get::ids(&self.unique_identifiers, context)
-                    .map_err(|failure| failure.at("unique_identifiers"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::LocateResponse::default();
+                made.located_items = get::optional(&self.located_items, context)
+                    .map_err(|failure| failure.at("located_items"))?;
+                made.unique_identifiers = get::ids(&self.unique_identifiers, context)
+                    .map_err(|failure| failure.at("unique_identifiers"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4314,9 +4424,10 @@ pub mod log {
         type Rust = kmipkit::protocol::operations::LogRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LogRequest {
-                log_message: get::text(&self.log_message, context)
-                    .map_err(|failure| failure.at("log_message"))?,
+            Ok({
+                let log_message: String = get::text(&self.log_message, context)
+                    .map_err(|failure| failure.at("log_message"))?;
+                kmipkit::protocol::operations::LogRequest::new(log_message)
             })
         }
 
@@ -4351,17 +4462,16 @@ pub mod log {
         type Rust = kmipkit::protocol::operations::LogResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LogResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::LogResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4417,21 +4527,23 @@ pub mod login {
         type Rust = kmipkit::protocol::operations::LoginRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LoginRequest {
-                lease_time: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::LoginRequest::default();
+                made.lease_time = get::optional_structure(
                     &self.lease_time,
                     kmipkit::spec::Tag::LeaseTime,
                     context,
                 )
-                .map_err(|failure| failure.at("lease_time"))?,
-                request_count: get::optional(&self.request_count, context)
-                    .map_err(|failure| failure.at("request_count"))?,
-                usage_limits: get::optional_structure(
+                .map_err(|failure| failure.at("lease_time"))?;
+                made.request_count = get::optional(&self.request_count, context)
+                    .map_err(|failure| failure.at("request_count"))?;
+                made.usage_limits = get::optional_structure(
                     &self.usage_limits,
                     kmipkit::spec::Tag::UsageLimits,
                     context,
                 )
-                .map_err(|failure| failure.at("usage_limits"))?,
+                .map_err(|failure| failure.at("usage_limits"))?;
+                made
             })
         }
 
@@ -4479,19 +4591,19 @@ pub mod login {
         type Rust = kmipkit::protocol::operations::LoginResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LoginResponse {
-                ticket: get::structure(&self.ticket, kmipkit::spec::Tag::Ticket, context)
-                    .map_err(|failure| failure.at("ticket"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let ticket: kmipkit::protocol::credential::Ticket =
+                    get::structure(&self.ticket, kmipkit::spec::Tag::Ticket, context)
+                        .map_err(|failure| failure.at("ticket"))?;
+                let mut made = kmipkit::protocol::operations::LoginResponse::new(ticket);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4544,9 +4656,11 @@ pub mod logout {
         type Rust = kmipkit::protocol::operations::LogoutRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LogoutRequest {
-                ticket: get::structure(&self.ticket, kmipkit::spec::Tag::Ticket, context)
-                    .map_err(|failure| failure.at("ticket"))?,
+            Ok({
+                let ticket: kmipkit::protocol::credential::Ticket =
+                    get::structure(&self.ticket, kmipkit::spec::Tag::Ticket, context)
+                        .map_err(|failure| failure.at("ticket"))?;
+                kmipkit::protocol::operations::LogoutRequest::new(ticket)
             })
         }
 
@@ -4581,17 +4695,16 @@ pub mod logout {
         type Rust = kmipkit::protocol::operations::LogoutResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::LogoutResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::LogoutResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4650,23 +4763,25 @@ pub mod mac {
         type Rust = kmipkit::protocol::operations::MacRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::MacRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::MacRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::optional_data(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                init_indicator: get::optional(&self.init_indicator, context)
-                    .map_err(|failure| failure.at("init_indicator"))?,
-                final_indicator: get::optional(&self.final_indicator, context)
-                    .map_err(|failure| failure.at("final_indicator"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.data = get::optional_data(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.init_indicator = get::optional(&self.init_indicator, context)
+                    .map_err(|failure| failure.at("init_indicator"))?;
+                made.final_indicator = get::optional(&self.final_indicator, context)
+                    .map_err(|failure| failure.at("final_indicator"))?;
+                made
             })
         }
 
@@ -4714,23 +4829,22 @@ pub mod mac {
         type Rust = kmipkit::protocol::operations::MacResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::MacResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                mac_data: get::optional_bytes(&self.mac_data, context)
-                    .map_err(|failure| failure.at("mac_data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::MacResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.mac_data = get::optional_bytes(&self.mac_data, context)
+                    .map_err(|failure| failure.at("mac_data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4794,25 +4908,27 @@ pub mod mac_verify {
         type Rust = kmipkit::protocol::operations::MacVerifyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::MacVerifyRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::MacVerifyRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::optional_data(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                mac_data: get::optional_bytes(&self.mac_data, context)
-                    .map_err(|failure| failure.at("mac_data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                init_indicator: get::optional(&self.init_indicator, context)
-                    .map_err(|failure| failure.at("init_indicator"))?,
-                final_indicator: get::optional(&self.final_indicator, context)
-                    .map_err(|failure| failure.at("final_indicator"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.data = get::optional_data(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.mac_data = get::optional_bytes(&self.mac_data, context)
+                    .map_err(|failure| failure.at("mac_data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.init_indicator = get::optional(&self.init_indicator, context)
+                    .map_err(|failure| failure.at("init_indicator"))?;
+                made.final_indicator = get::optional(&self.final_indicator, context)
+                    .map_err(|failure| failure.at("final_indicator"))?;
+                made
             })
         }
 
@@ -4861,23 +4977,23 @@ pub mod mac_verify {
         type Rust = kmipkit::protocol::operations::MacVerifyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::MacVerifyResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                validity_indicator: get::optional_enumeration(&self.validity_indicator, context)
-                    .map_err(|failure| failure.at("validity_indicator"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::MacVerifyResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.validity_indicator =
+                    get::optional_enumeration(&self.validity_indicator, context)
+                        .map_err(|failure| failure.at("validity_indicator"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -4936,13 +5052,17 @@ pub mod modify_attribute {
         type Rust = kmipkit::protocol::operations::ModifyAttributeRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ModifyAttributeRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                current_attribute: get::optional_attribute(&self.current_attribute, context)
-                    .map_err(|failure| failure.at("current_attribute"))?,
-                new_attribute: get::attribute(&self.new_attribute, context)
-                    .map_err(|failure| failure.at("new_attribute"))?,
+            Ok({
+                let new_attribute: kmipkit::protocol::attributes::Attribute =
+                    get::attribute(&self.new_attribute, context)
+                        .map_err(|failure| failure.at("new_attribute"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ModifyAttributeRequest::new(new_attribute);
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.current_attribute = get::optional_attribute(&self.current_attribute, context)
+                    .map_err(|failure| failure.at("current_attribute"))?;
+                made
             })
         }
 
@@ -4981,19 +5101,20 @@ pub mod modify_attribute {
         type Rust = kmipkit::protocol::operations::ModifyAttributeResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ModifyAttributeResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ModifyAttributeResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5050,17 +5171,20 @@ pub mod notify {
         type Rust = kmipkit::protocol::operations::NotifyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::NotifyRequest {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                deleted_attributes: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made = kmipkit::protocol::operations::NotifyRequest::new(unique_identifier);
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.deleted_attributes = get::structures(
                     &self.deleted_attributes,
                     kmipkit::spec::Tag::AttributeReference,
                     context,
                 )
-                .map_err(|failure| failure.at("deleted_attributes"))?,
+                .map_err(|failure| failure.at("deleted_attributes"))?;
+                made
             })
         }
 
@@ -5102,17 +5226,16 @@ pub mod notify {
         type Rust = kmipkit::protocol::operations::NotifyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::NotifyResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::NotifyResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5164,9 +5287,11 @@ pub mod obliterate {
         type Rust = kmipkit::protocol::operations::ObliterateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ObliterateRequest {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                kmipkit::protocol::operations::ObliterateRequest::new(unique_identifier)
             })
         }
 
@@ -5201,17 +5326,16 @@ pub mod obliterate {
         type Rust = kmipkit::protocol::operations::ObliterateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ObliterateResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::ObliterateResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5263,9 +5387,11 @@ pub mod obtain_lease {
         type Rust = kmipkit::protocol::operations::ObtainLeaseRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ObtainLeaseRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ObtainLeaseRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -5303,23 +5429,27 @@ pub mod obtain_lease {
         type Rust = kmipkit::protocol::operations::ObtainLeaseResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ObtainLeaseResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                lease_time: get::value(&self.lease_time, context)
-                    .map_err(|failure| failure.at("lease_time"))?,
-                last_change_date: get::value(&self.last_change_date, context)
-                    .map_err(|failure| failure.at("last_change_date"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let lease_time: u32 = get::value(&self.lease_time, context)
+                    .map_err(|failure| failure.at("lease_time"))?;
+                let last_change_date: i64 = get::value(&self.last_change_date, context)
+                    .map_err(|failure| failure.at("last_change_date"))?;
+                let mut made = kmipkit::protocol::operations::ObtainLeaseResponse::new(
+                    unique_identifier,
+                    lease_time,
+                    last_change_date,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5371,7 +5501,7 @@ pub mod ping {
         type Rust = kmipkit::protocol::operations::PingRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::PingRequest {})
+            Ok(kmipkit::protocol::operations::PingRequest::default())
         }
 
         fn write(
@@ -5404,17 +5534,16 @@ pub mod ping {
         type Rust = kmipkit::protocol::operations::PingResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::PingResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::PingResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5469,15 +5598,17 @@ pub mod pkcs11 {
         type Rust = kmipkit::protocol::operations::Pkcs11Request;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Pkcs11Request {
-                interface: get::optional_text(&self.interface, context)
-                    .map_err(|failure| failure.at("interface"))?,
-                function: get::value(&self.function, context)
-                    .map_err(|failure| failure.at("function"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                input_parameters: get::optional_secret(&self.input_parameters, context)
-                    .map_err(|failure| failure.at("input_parameters"))?,
+            Ok({
+                let function: u32 = get::value(&self.function, context)
+                    .map_err(|failure| failure.at("function"))?;
+                let mut made = kmipkit::protocol::operations::Pkcs11Request::new(function);
+                made.interface = get::optional_text(&self.interface, context)
+                    .map_err(|failure| failure.at("interface"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.input_parameters = get::optional_secret(&self.input_parameters, context)
+                    .map_err(|failure| failure.at("input_parameters"))?;
+                made
             })
         }
 
@@ -5520,27 +5651,27 @@ pub mod pkcs11 {
         type Rust = kmipkit::protocol::operations::Pkcs11Response;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Pkcs11Response {
-                interface: get::optional_text(&self.interface, context)
-                    .map_err(|failure| failure.at("interface"))?,
-                function: get::value(&self.function, context)
-                    .map_err(|failure| failure.at("function"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                output_parameters: get::optional_secret(&self.output_parameters, context)
-                    .map_err(|failure| failure.at("output_parameters"))?,
-                return_code: get::value(&self.return_code, context)
-                    .map_err(|failure| failure.at("return_code"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let function: u32 = get::value(&self.function, context)
+                    .map_err(|failure| failure.at("function"))?;
+                let return_code: u32 = get::value(&self.return_code, context)
+                    .map_err(|failure| failure.at("return_code"))?;
+                let mut made =
+                    kmipkit::protocol::operations::Pkcs11Response::new(function, return_code);
+                made.interface = get::optional_text(&self.interface, context)
+                    .map_err(|failure| failure.at("interface"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.output_parameters = get::optional_secret(&self.output_parameters, context)
+                    .map_err(|failure| failure.at("output_parameters"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5600,12 +5731,11 @@ pub mod poll {
         type Rust = kmipkit::protocol::operations::PollRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::PollRequest {
-                asynchronous_correlation_value: get::bytes(
-                    &self.asynchronous_correlation_value,
-                    context,
-                )
-                .map_err(|failure| failure.at("asynchronous_correlation_value"))?,
+            Ok({
+                let asynchronous_correlation_value: Vec<u8> =
+                    get::bytes(&self.asynchronous_correlation_value, context)
+                        .map_err(|failure| failure.at("asynchronous_correlation_value"))?;
+                kmipkit::protocol::operations::PollRequest::new(asynchronous_correlation_value)
             })
         }
 
@@ -5643,19 +5773,18 @@ pub mod poll {
         type Rust = kmipkit::protocol::operations::PollResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::PollResponse {
-                fields: get::items(&self.fields, context)
-                    .map_err(|failure| failure.at("fields"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::PollResponse::default();
+                made.fields =
+                    get::items(&self.fields, context).map_err(|failure| failure.at("fields"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5706,12 +5835,11 @@ pub mod process {
         type Rust = kmipkit::protocol::operations::ProcessRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ProcessRequest {
-                asynchronous_correlation_value: get::bytes(
-                    &self.asynchronous_correlation_value,
-                    context,
-                )
-                .map_err(|failure| failure.at("asynchronous_correlation_value"))?,
+            Ok({
+                let asynchronous_correlation_value: Vec<u8> =
+                    get::bytes(&self.asynchronous_correlation_value, context)
+                        .map_err(|failure| failure.at("asynchronous_correlation_value"))?;
+                kmipkit::protocol::operations::ProcessRequest::new(asynchronous_correlation_value)
             })
         }
 
@@ -5748,22 +5876,19 @@ pub mod process {
         type Rust = kmipkit::protocol::operations::ProcessResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ProcessResponse {
-                asynchronous_correlation_value: get::optional_bytes(
-                    &self.asynchronous_correlation_value,
-                    context,
-                )
-                .map_err(|failure| failure.at("asynchronous_correlation_value"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::ProcessResponse::default();
+                made.asynchronous_correlation_value =
+                    get::optional_bytes(&self.asynchronous_correlation_value, context)
+                        .map_err(|failure| failure.at("asynchronous_correlation_value"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5827,20 +5952,26 @@ pub mod put {
         type Rust = kmipkit::protocol::operations::PutRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::PutRequest {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                put_function: get::enumeration(&self.put_function, context)
-                    .map_err(|failure| failure.at("put_function"))?,
-                replaced_unique_identifier: get::optional_id(
-                    &self.replaced_unique_identifier,
-                    context,
-                )
-                .map_err(|failure| failure.at("replaced_unique_identifier"))?,
-                object: get::object(&self.object, context)
-                    .map_err(|failure| failure.at("object"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let put_function: kmipkit::protocol::Enumerated<kmipkit::spec::PutFunction> =
+                    get::enumeration(&self.put_function, context)
+                        .map_err(|failure| failure.at("put_function"))?;
+                let object: kmipkit::protocol::objects::ManagedObject =
+                    get::object(&self.object, context).map_err(|failure| failure.at("object"))?;
+                let mut made = kmipkit::protocol::operations::PutRequest::new(
+                    unique_identifier,
+                    put_function,
+                    object,
+                );
+                made.replaced_unique_identifier =
+                    get::optional_id(&self.replaced_unique_identifier, context)
+                        .map_err(|failure| failure.at("replaced_unique_identifier"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -5880,17 +6011,16 @@ pub mod put {
         type Rust = kmipkit::protocol::operations::PutResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::PutResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::PutResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -5952,15 +6082,17 @@ pub mod query {
         type Rust = kmipkit::protocol::operations::QueryRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::QueryRequest {
-                query_functions: get::enumerations(&self.query_functions, context)
-                    .map_err(|failure| failure.at("query_functions"))?,
-                object_groups: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::QueryRequest::default();
+                made.query_functions = get::enumerations(&self.query_functions, context)
+                    .map_err(|failure| failure.at("query_functions"))?;
+                made.object_groups = get::optional_structure(
                     &self.object_groups,
                     kmipkit::spec::Tag::ObjectGroups,
                     context,
                 )
-                .map_err(|failure| failure.at("object_groups"))?,
+                .map_err(|failure| failure.at("object_groups"))?;
+                made
             })
         }
 
@@ -6017,85 +6149,81 @@ pub mod query {
         type Rust = kmipkit::protocol::operations::QueryResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::QueryResponse {
-                operations: get::enumerations(&self.operations, context)
-                    .map_err(|failure| failure.at("operations"))?,
-                object_types: get::enumerations(&self.object_types, context)
-                    .map_err(|failure| failure.at("object_types"))?,
-                vendor_identification: get::optional_text(&self.vendor_identification, context)
-                    .map_err(|failure| failure.at("vendor_identification"))?,
-                server_information: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::QueryResponse::default();
+                made.operations = get::enumerations(&self.operations, context)
+                    .map_err(|failure| failure.at("operations"))?;
+                made.object_types = get::enumerations(&self.object_types, context)
+                    .map_err(|failure| failure.at("object_types"))?;
+                made.vendor_identification =
+                    get::optional_text(&self.vendor_identification, context)
+                        .map_err(|failure| failure.at("vendor_identification"))?;
+                made.server_information = get::optional_structure(
                     &self.server_information,
                     kmipkit::spec::Tag::ServerInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("server_information"))?,
-                application_namespaces: get::texts(&self.application_namespaces, context)
-                    .map_err(|failure| failure.at("application_namespaces"))?,
-                extension_information: get::structures(
+                .map_err(|failure| failure.at("server_information"))?;
+                made.application_namespaces = get::texts(&self.application_namespaces, context)
+                    .map_err(|failure| failure.at("application_namespaces"))?;
+                made.extension_information = get::structures(
                     &self.extension_information,
                     kmipkit::spec::Tag::ExtensionInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("extension_information"))?,
-                attestation_types: get::enumerations(&self.attestation_types, context)
-                    .map_err(|failure| failure.at("attestation_types"))?,
-                rng_parameters: get::structures(
+                .map_err(|failure| failure.at("extension_information"))?;
+                made.attestation_types = get::enumerations(&self.attestation_types, context)
+                    .map_err(|failure| failure.at("attestation_types"))?;
+                made.rng_parameters = get::structures(
                     &self.rng_parameters,
                     kmipkit::spec::Tag::RngParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("rng_parameters"))?,
-                profile_information: get::structures(
+                .map_err(|failure| failure.at("rng_parameters"))?;
+                made.profile_information = get::structures(
                     &self.profile_information,
                     kmipkit::spec::Tag::ProfileInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("profile_information"))?,
-                validation_information: get::structures(
+                .map_err(|failure| failure.at("profile_information"))?;
+                made.validation_information = get::structures(
                     &self.validation_information,
                     kmipkit::spec::Tag::ValidationInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("validation_information"))?,
-                capability_information: get::structures(
+                .map_err(|failure| failure.at("validation_information"))?;
+                made.capability_information = get::structures(
                     &self.capability_information,
                     kmipkit::spec::Tag::CapabilityInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("capability_information"))?,
-                client_registration_methods: get::enumerations(
-                    &self.client_registration_methods,
-                    context,
-                )
-                .map_err(|failure| failure.at("client_registration_methods"))?,
-                defaults_information: get::optional_structure(
+                .map_err(|failure| failure.at("capability_information"))?;
+                made.client_registration_methods =
+                    get::enumerations(&self.client_registration_methods, context)
+                        .map_err(|failure| failure.at("client_registration_methods"))?;
+                made.defaults_information = get::optional_structure(
                     &self.defaults_information,
                     kmipkit::spec::Tag::DefaultsInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("defaults_information"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
-                credential_information: get::optional_structure(
+                .map_err(|failure| failure.at("defaults_information"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made.credential_information = get::optional_structure(
                     &self.credential_information,
                     kmipkit::spec::Tag::CredentialInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("credential_information"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+                .map_err(|failure| failure.at("credential_information"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -6208,22 +6336,23 @@ pub mod query_asynchronous_requests {
         type Rust = kmipkit::protocol::operations::QueryAsynchronousRequestsRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(
-                kmipkit::protocol::operations::QueryAsynchronousRequestsRequest {
-                    asynchronous_correlation_values: get::optional_structure(
-                        &self.asynchronous_correlation_values,
-                        kmipkit::spec::Tag::AsynchronousCorrelationValues,
-                        context,
-                    )
-                    .map_err(|failure| failure.at("asynchronous_correlation_values"))?,
-                    operations: get::optional_structure(
-                        &self.operations,
-                        kmipkit::spec::Tag::Operations,
-                        context,
-                    )
-                    .map_err(|failure| failure.at("operations"))?,
-                },
-            )
+            Ok({
+                let mut made =
+                    kmipkit::protocol::operations::QueryAsynchronousRequestsRequest::default();
+                made.asynchronous_correlation_values = get::optional_structure(
+                    &self.asynchronous_correlation_values,
+                    kmipkit::spec::Tag::AsynchronousCorrelationValues,
+                    context,
+                )
+                .map_err(|failure| failure.at("asynchronous_correlation_values"))?;
+                made.operations = get::optional_structure(
+                    &self.operations,
+                    kmipkit::spec::Tag::Operations,
+                    context,
+                )
+                .map_err(|failure| failure.at("operations"))?;
+                made
+            })
         }
 
         fn write(
@@ -6269,26 +6398,24 @@ pub mod query_asynchronous_requests {
         type Rust = kmipkit::protocol::operations::QueryAsynchronousRequestsResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(
-                kmipkit::protocol::operations::QueryAsynchronousRequestsResponse {
-                    asynchronous_requests: get::structures(
-                        &self.asynchronous_requests,
-                        kmipkit::spec::Tag::AsynchronousRequest,
-                        context,
-                    )
-                    .map_err(|failure| failure.at("asynchronous_requests"))?,
-                    raw_ttlv: Default::default(),
-                    raw_json: Default::default(),
-                    raw_xml: Default::default(),
-                    extensions: get::items(&self.extensions, context)?,
-                    unread_attributes: get::items(&self.unread_attributes, context)?,
-                    message_extensions: get::structures(
-                        &self.message_extensions,
-                        kmipkit::spec::Tag::MessageExtension,
-                        context,
-                    )?,
-                },
-            )
+            Ok({
+                let mut made =
+                    kmipkit::protocol::operations::QueryAsynchronousRequestsResponse::default();
+                made.asynchronous_requests = get::structures(
+                    &self.asynchronous_requests,
+                    kmipkit::spec::Tag::AsynchronousRequest,
+                    context,
+                )
+                .map_err(|failure| failure.at("asynchronous_requests"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?;
+                made
+            })
         }
 
         fn write(
@@ -6353,33 +6480,27 @@ pub mod re_certify {
         type Rust = kmipkit::protocol::operations::ReCertifyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReCertifyRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                certificate_request_unique_identifier: get::optional_id(
-                    &self.certificate_request_unique_identifier,
-                    context,
-                )
-                .map_err(|failure| failure.at("certificate_request_unique_identifier"))?,
-                certificate_request_type: get::optional_enumeration(
-                    &self.certificate_request_type,
-                    context,
-                )
-                .map_err(|failure| failure.at("certificate_request_type"))?,
-                certificate_request_value: get::optional_bytes(
-                    &self.certificate_request_value,
-                    context,
-                )
-                .map_err(|failure| failure.at("certificate_request_value"))?,
-                offset: get::optional(&self.offset, context)
-                    .map_err(|failure| failure.at("offset"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ReCertifyRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.certificate_request_unique_identifier =
+                    get::optional_id(&self.certificate_request_unique_identifier, context)
+                        .map_err(|failure| failure.at("certificate_request_unique_identifier"))?;
+                made.certificate_request_type =
+                    get::optional_enumeration(&self.certificate_request_type, context)
+                        .map_err(|failure| failure.at("certificate_request_type"))?;
+                made.certificate_request_value =
+                    get::optional_bytes(&self.certificate_request_value, context)
+                        .map_err(|failure| failure.at("certificate_request_value"))?;
+                made.offset =
+                    get::optional(&self.offset, context).map_err(|failure| failure.at("offset"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made
             })
         }
 
@@ -6425,19 +6546,20 @@ pub mod re_certify {
         type Rust = kmipkit::protocol::operations::ReCertifyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReCertifyResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ReCertifyResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -6495,18 +6617,18 @@ pub mod re_key {
         type Rust = kmipkit::protocol::operations::ReKeyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReKeyRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                offset: get::optional(&self.offset, context)
-                    .map_err(|failure| failure.at("offset"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ReKeyRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.offset =
+                    get::optional(&self.offset, context).map_err(|failure| failure.at("offset"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made
             })
         }
 
@@ -6546,19 +6668,19 @@ pub mod re_key {
         type Rust = kmipkit::protocol::operations::ReKeyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReKeyResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made = kmipkit::protocol::operations::ReKeyResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -6621,43 +6743,37 @@ pub mod re_key_key_pair {
         type Rust = kmipkit::protocol::operations::ReKeyKeyPairRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReKeyKeyPairRequest {
-                private_key_unique_identifier: get::optional_id(
-                    &self.private_key_unique_identifier,
-                    context,
-                )
-                .map_err(|failure| failure.at("private_key_unique_identifier"))?,
-                offset: get::optional(&self.offset, context)
-                    .map_err(|failure| failure.at("offset"))?,
-                common_attributes: get::optional_attributes(&self.common_attributes, context)
-                    .map_err(|failure| failure.at("common_attributes"))?,
-                private_key_attributes: get::attributes_of_key(
+            Ok({
+                let mut made = kmipkit::protocol::operations::ReKeyKeyPairRequest::default();
+                made.private_key_unique_identifier =
+                    get::optional_id(&self.private_key_unique_identifier, context)
+                        .map_err(|failure| failure.at("private_key_unique_identifier"))?;
+                made.offset =
+                    get::optional(&self.offset, context).map_err(|failure| failure.at("offset"))?;
+                made.common_attributes = get::optional_attributes(&self.common_attributes, context)
+                    .map_err(|failure| failure.at("common_attributes"))?;
+                made.private_key_attributes = get::attributes_of_key(
                     &self.private_key_attributes,
                     self.common_attributes,
                     context,
                 )
-                .map_err(|failure| failure.at("private_key_attributes"))?,
-                public_key_attributes: get::attributes_of_key(
+                .map_err(|failure| failure.at("private_key_attributes"))?;
+                made.public_key_attributes = get::attributes_of_key(
                     &self.public_key_attributes,
                     self.common_attributes,
                     context,
                 )
-                .map_err(|failure| failure.at("public_key_attributes"))?,
-                common_protection_storage_masks: get::optional_masks(
-                    &self.common_protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("common_protection_storage_masks"))?,
-                private_protection_storage_masks: get::optional_masks(
-                    &self.private_protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("private_protection_storage_masks"))?,
-                public_protection_storage_masks: get::optional_masks(
-                    &self.public_protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("public_protection_storage_masks"))?,
+                .map_err(|failure| failure.at("public_key_attributes"))?;
+                made.common_protection_storage_masks =
+                    get::optional_masks(&self.common_protection_storage_masks, context)
+                        .map_err(|failure| failure.at("common_protection_storage_masks"))?;
+                made.private_protection_storage_masks =
+                    get::optional_masks(&self.private_protection_storage_masks, context)
+                        .map_err(|failure| failure.at("private_protection_storage_masks"))?;
+                made.public_protection_storage_masks =
+                    get::optional_masks(&self.public_protection_storage_masks, context)
+                        .map_err(|failure| failure.at("public_protection_storage_masks"))?;
+                made
             })
         }
 
@@ -6708,24 +6824,25 @@ pub mod re_key_key_pair {
         type Rust = kmipkit::protocol::operations::ReKeyKeyPairResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReKeyKeyPairResponse {
-                private_key_unique_identifier: get::id(
-                    &self.private_key_unique_identifier,
-                    context,
-                )
-                .map_err(|failure| failure.at("private_key_unique_identifier"))?,
-                public_key_unique_identifier: get::id(&self.public_key_unique_identifier, context)
-                    .map_err(|failure| failure.at("public_key_unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let private_key_unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.private_key_unique_identifier, context)
+                        .map_err(|failure| failure.at("private_key_unique_identifier"))?;
+                let public_key_unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.public_key_unique_identifier, context)
+                        .map_err(|failure| failure.at("public_key_unique_identifier"))?;
+                let mut made = kmipkit::protocol::operations::ReKeyKeyPairResponse::new(
+                    private_key_unique_identifier,
+                    public_key_unique_identifier,
+                );
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -6783,19 +6900,21 @@ pub mod re_provision {
         type Rust = kmipkit::protocol::operations::ReProvisionRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReProvisionRequest {
-                certificate_request: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::ReProvisionRequest::default();
+                made.certificate_request = get::optional_structure(
                     &self.certificate_request,
                     kmipkit::spec::Tag::CertificateRequest,
                     context,
                 )
-                .map_err(|failure| failure.at("certificate_request"))?,
-                certificate: get::optional_structure(
+                .map_err(|failure| failure.at("certificate_request"))?;
+                made.certificate = get::optional_structure(
                     &self.certificate,
                     kmipkit::spec::Tag::Certificate,
                     context,
                 )
-                .map_err(|failure| failure.at("certificate"))?,
+                .map_err(|failure| failure.at("certificate"))?;
+                made
             })
         }
 
@@ -6842,19 +6961,18 @@ pub mod re_provision {
         type Rust = kmipkit::protocol::operations::ReProvisionResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ReProvisionResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::ReProvisionResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -6907,9 +7025,11 @@ pub mod recover {
         type Rust = kmipkit::protocol::operations::RecoverRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RecoverRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::RecoverRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -6945,19 +7065,20 @@ pub mod recover {
         type Rust = kmipkit::protocol::operations::RecoverResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RecoverResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::RecoverResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7019,18 +7140,20 @@ pub mod register {
         type Rust = kmipkit::protocol::operations::RegisterRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RegisterRequest {
-                object_type: get::enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                attributes: get::attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                object: get::object(&self.object, context)
-                    .map_err(|failure| failure.at("object"))?,
-                protection_storage_masks: get::optional_masks(
-                    &self.protection_storage_masks,
-                    context,
-                )
-                .map_err(|failure| failure.at("protection_storage_masks"))?,
+            Ok({
+                let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+                    get::enumeration(&self.object_type, context)
+                        .map_err(|failure| failure.at("object_type"))?;
+                let object: kmipkit::protocol::objects::ManagedObject =
+                    get::object(&self.object, context).map_err(|failure| failure.at("object"))?;
+                let mut made =
+                    kmipkit::protocol::operations::RegisterRequest::new(object_type, object);
+                made.attributes = get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.protection_storage_masks =
+                    get::optional_masks(&self.protection_storage_masks, context)
+                        .map_err(|failure| failure.at("protection_storage_masks"))?;
+                made
             })
         }
 
@@ -7070,19 +7193,20 @@ pub mod register {
         type Rust = kmipkit::protocol::operations::RegisterResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RegisterResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::RegisterResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7140,20 +7264,20 @@ pub mod revoke {
         type Rust = kmipkit::protocol::operations::RevokeRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RevokeRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                revocation_reason: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::RevokeRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.revocation_reason = get::optional_structure(
                     &self.revocation_reason,
                     kmipkit::spec::Tag::RevocationReason,
                     context,
                 )
-                .map_err(|failure| failure.at("revocation_reason"))?,
-                compromise_occurrence_date: get::optional(
-                    &self.compromise_occurrence_date,
-                    context,
-                )
-                .map_err(|failure| failure.at("compromise_occurrence_date"))?,
+                .map_err(|failure| failure.at("revocation_reason"))?;
+                made.compromise_occurrence_date =
+                    get::optional(&self.compromise_occurrence_date, context)
+                        .map_err(|failure| failure.at("compromise_occurrence_date"))?;
+                made
             })
         }
 
@@ -7197,19 +7321,20 @@ pub mod revoke {
         type Rust = kmipkit::protocol::operations::RevokeResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RevokeResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::RevokeResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7262,9 +7387,10 @@ pub mod rng_retrieve {
         type Rust = kmipkit::protocol::operations::RngRetrieveRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RngRetrieveRequest {
-                data_length: get::value(&self.data_length, context)
-                    .map_err(|failure| failure.at("data_length"))?,
+            Ok({
+                let data_length: i32 = get::value(&self.data_length, context)
+                    .map_err(|failure| failure.at("data_length"))?;
+                kmipkit::protocol::operations::RngRetrieveRequest::new(data_length)
             })
         }
 
@@ -7300,18 +7426,18 @@ pub mod rng_retrieve {
         type Rust = kmipkit::protocol::operations::RngRetrieveResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RngRetrieveResponse {
-                data: get::secret(&self.data, context).map_err(|failure| failure.at("data"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let data: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.data, context).map_err(|failure| failure.at("data"))?;
+                let mut made = kmipkit::protocol::operations::RngRetrieveResponse::new(data);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7364,8 +7490,10 @@ pub mod rng_seed {
         type Rust = kmipkit::protocol::operations::RngSeedRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RngSeedRequest {
-                data: get::secret(&self.data, context).map_err(|failure| failure.at("data"))?,
+            Ok({
+                let data: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.data, context).map_err(|failure| failure.at("data"))?;
+                kmipkit::protocol::operations::RngSeedRequest::new(data)
             })
         }
 
@@ -7401,19 +7529,18 @@ pub mod rng_seed {
         type Rust = kmipkit::protocol::operations::RngSeedResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::RngSeedResponse {
-                data_length: get::value(&self.data_length, context)
-                    .map_err(|failure| failure.at("data_length"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let data_length: i32 = get::value(&self.data_length, context)
+                    .map_err(|failure| failure.at("data_length"))?;
+                let mut made = kmipkit::protocol::operations::RngSeedResponse::new(data_length);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7468,11 +7595,15 @@ pub mod set_attribute {
         type Rust = kmipkit::protocol::operations::SetAttributeRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetAttributeRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                new_attribute: get::attribute(&self.new_attribute, context)
-                    .map_err(|failure| failure.at("new_attribute"))?,
+            Ok({
+                let new_attribute: kmipkit::protocol::attributes::Attribute =
+                    get::attribute(&self.new_attribute, context)
+                        .map_err(|failure| failure.at("new_attribute"))?;
+                let mut made =
+                    kmipkit::protocol::operations::SetAttributeRequest::new(new_attribute);
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made
             })
         }
 
@@ -7509,19 +7640,20 @@ pub mod set_attribute {
         type Rust = kmipkit::protocol::operations::SetAttributeResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetAttributeResponse {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made =
+                    kmipkit::protocol::operations::SetAttributeResponse::new(unique_identifier);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7574,13 +7706,15 @@ pub mod set_constraints {
         type Rust = kmipkit::protocol::operations::SetConstraintsRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetConstraintsRequest {
-                constraints: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SetConstraintsRequest::default();
+                made.constraints = get::optional_structure(
                     &self.constraints,
                     kmipkit::spec::Tag::Constraints,
                     context,
                 )
-                .map_err(|failure| failure.at("constraints"))?,
+                .map_err(|failure| failure.at("constraints"))?;
+                made
             })
         }
 
@@ -7620,17 +7754,16 @@ pub mod set_constraints {
         type Rust = kmipkit::protocol::operations::SetConstraintsResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetConstraintsResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SetConstraintsResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7682,13 +7815,15 @@ pub mod set_defaults {
         type Rust = kmipkit::protocol::operations::SetDefaultsRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetDefaultsRequest {
-                defaults_information: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SetDefaultsRequest::default();
+                made.defaults_information = get::optional_structure(
                     &self.defaults_information,
                     kmipkit::spec::Tag::DefaultsInformation,
                     context,
                 )
-                .map_err(|failure| failure.at("defaults_information"))?,
+                .map_err(|failure| failure.at("defaults_information"))?;
+                made
             })
         }
 
@@ -7728,17 +7863,16 @@ pub mod set_defaults {
         type Rust = kmipkit::protocol::operations::SetDefaultsResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetDefaultsResponse {
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SetDefaultsResponse::default();
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7791,9 +7925,11 @@ pub mod set_endpoint_role {
         type Rust = kmipkit::protocol::operations::SetEndpointRoleRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetEndpointRoleRequest {
-                endpoint_role: get::enumeration(&self.endpoint_role, context)
-                    .map_err(|failure| failure.at("endpoint_role"))?,
+            Ok({
+                let endpoint_role: kmipkit::protocol::Enumerated<kmipkit::spec::EndpointRole> =
+                    get::enumeration(&self.endpoint_role, context)
+                        .map_err(|failure| failure.at("endpoint_role"))?;
+                kmipkit::protocol::operations::SetEndpointRoleRequest::new(endpoint_role)
             })
         }
 
@@ -7829,19 +7965,20 @@ pub mod set_endpoint_role {
         type Rust = kmipkit::protocol::operations::SetEndpointRoleResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SetEndpointRoleResponse {
-                endpoint_role: get::enumeration(&self.endpoint_role, context)
-                    .map_err(|failure| failure.at("endpoint_role"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let endpoint_role: kmipkit::protocol::Enumerated<kmipkit::spec::EndpointRole> =
+                    get::enumeration(&self.endpoint_role, context)
+                        .map_err(|failure| failure.at("endpoint_role"))?;
+                let mut made =
+                    kmipkit::protocol::operations::SetEndpointRoleResponse::new(endpoint_role);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -7902,25 +8039,27 @@ pub mod sign {
         type Rust = kmipkit::protocol::operations::SignRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SignRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SignRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::optional_data(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                digested_data: get::optional_bytes(&self.digested_data, context)
-                    .map_err(|failure| failure.at("digested_data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                init_indicator: get::optional(&self.init_indicator, context)
-                    .map_err(|failure| failure.at("init_indicator"))?,
-                final_indicator: get::optional(&self.final_indicator, context)
-                    .map_err(|failure| failure.at("final_indicator"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.data = get::optional_data(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.digested_data = get::optional_bytes(&self.digested_data, context)
+                    .map_err(|failure| failure.at("digested_data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.init_indicator = get::optional(&self.init_indicator, context)
+                    .map_err(|failure| failure.at("init_indicator"))?;
+                made.final_indicator = get::optional(&self.final_indicator, context)
+                    .map_err(|failure| failure.at("final_indicator"))?;
+                made
             })
         }
 
@@ -7969,23 +8108,22 @@ pub mod sign {
         type Rust = kmipkit::protocol::operations::SignResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SignResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                signature_data: get::optional_bytes(&self.signature_data, context)
-                    .map_err(|failure| failure.at("signature_data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SignResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.signature_data = get::optional_bytes(&self.signature_data, context)
+                    .map_err(|failure| failure.at("signature_data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -8051,27 +8189,29 @@ pub mod signature_verify {
         type Rust = kmipkit::protocol::operations::SignatureVerifyRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SignatureVerifyRequest {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_structure(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SignatureVerifyRequest::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.cryptographic_parameters = get::optional_structure(
                     &self.cryptographic_parameters,
                     kmipkit::spec::Tag::CryptographicParameters,
                     context,
                 )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                data: get::optional_data(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                digested_data: get::optional_bytes(&self.digested_data, context)
-                    .map_err(|failure| failure.at("digested_data"))?,
-                signature_data: get::optional_bytes(&self.signature_data, context)
-                    .map_err(|failure| failure.at("signature_data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                init_indicator: get::optional(&self.init_indicator, context)
-                    .map_err(|failure| failure.at("init_indicator"))?,
-                final_indicator: get::optional(&self.final_indicator, context)
-                    .map_err(|failure| failure.at("final_indicator"))?,
+                .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.data = get::optional_data(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.digested_data = get::optional_bytes(&self.digested_data, context)
+                    .map_err(|failure| failure.at("digested_data"))?;
+                made.signature_data = get::optional_bytes(&self.signature_data, context)
+                    .map_err(|failure| failure.at("signature_data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.init_indicator = get::optional(&self.init_indicator, context)
+                    .map_err(|failure| failure.at("init_indicator"))?;
+                made.final_indicator = get::optional(&self.final_indicator, context)
+                    .map_err(|failure| failure.at("final_indicator"))?;
+                made
             })
         }
 
@@ -8122,25 +8262,25 @@ pub mod signature_verify {
         type Rust = kmipkit::protocol::operations::SignatureVerifyResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::SignatureVerifyResponse {
-                unique_identifier: get::optional_id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                validity_indicator: get::optional_enumeration(&self.validity_indicator, context)
-                    .map_err(|failure| failure.at("validity_indicator"))?,
-                data: get::optional_secret(&self.data, context)
-                    .map_err(|failure| failure.at("data"))?,
-                correlation_value: get::optional_bytes(&self.correlation_value, context)
-                    .map_err(|failure| failure.at("correlation_value"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let mut made = kmipkit::protocol::operations::SignatureVerifyResponse::default();
+                made.unique_identifier = get::optional_id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?;
+                made.validity_indicator =
+                    get::optional_enumeration(&self.validity_indicator, context)
+                        .map_err(|failure| failure.at("validity_indicator"))?;
+                made.data = get::optional_secret(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made.correlation_value = get::optional_bytes(&self.correlation_value, context)
+                    .map_err(|failure| failure.at("correlation_value"))?;
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -8201,17 +8341,16 @@ pub mod validate {
         type Rust = kmipkit::protocol::operations::ValidateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ValidateRequest {
-                certificates: get::structures(
-                    &self.certificates,
-                    kmipkit::spec::Tag::Certificate,
-                    context,
-                )
-                .map_err(|failure| failure.at("certificates"))?,
-                unique_identifiers: get::ids(&self.unique_identifiers, context)
-                    .map_err(|failure| failure.at("unique_identifiers"))?,
-                validity_date: get::optional(&self.validity_date, context)
-                    .map_err(|failure| failure.at("validity_date"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ValidateRequest::default();
+                made.certificates =
+                    get::structures(&self.certificates, kmipkit::spec::Tag::Certificate, context)
+                        .map_err(|failure| failure.at("certificates"))?;
+                made.unique_identifiers = get::ids(&self.unique_identifiers, context)
+                    .map_err(|failure| failure.at("unique_identifiers"))?;
+                made.validity_date = get::optional(&self.validity_date, context)
+                    .map_err(|failure| failure.at("validity_date"))?;
+                made
             })
         }
 
@@ -8254,19 +8393,21 @@ pub mod validate {
         type Rust = kmipkit::protocol::operations::ValidateResponse;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ValidateResponse {
-                validity_indicator: get::enumeration(&self.validity_indicator, context)
-                    .map_err(|failure| failure.at("validity_indicator"))?,
-                raw_ttlv: Default::default(),
-                raw_json: Default::default(),
-                raw_xml: Default::default(),
-                extensions: get::items(&self.extensions, context)?,
-                unread_attributes: get::items(&self.unread_attributes, context)?,
-                message_extensions: get::structures(
+            Ok({
+                let validity_indicator: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::ValidityIndicator,
+                > = get::enumeration(&self.validity_indicator, context)
+                    .map_err(|failure| failure.at("validity_indicator"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ValidateResponse::new(validity_indicator);
+                made.extensions = get::items(&self.extensions, context)?;
+                made.unread_attributes = get::items(&self.unread_attributes, context)?;
+                made.message_extensions = get::structures(
                     &self.message_extensions,
                     kmipkit::spec::Tag::MessageExtension,
                     context,
-                )?,
+                )?;
+                made
             })
         }
 
@@ -8400,9 +8541,12 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ProtocolVersion;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ProtocolVersion {
-                major: get::value(&self.major, context).map_err(|failure| failure.at("major"))?,
-                minor: get::value(&self.minor, context).map_err(|failure| failure.at("minor"))?,
+            Ok({
+                let major: i32 =
+                    get::value(&self.major, context).map_err(|failure| failure.at("major"))?;
+                let minor: i32 =
+                    get::value(&self.minor, context).map_err(|failure| failure.at("minor"))?;
+                kmipkit::protocol::operations::ProtocolVersion::new(major, minor)
             })
         }
 
@@ -8443,10 +8587,13 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::Name;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::Name {
-                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
-                name_type: get::enumeration(&self.name_type, context)
-                    .map_err(|failure| failure.at("name_type"))?,
+            Ok({
+                let value: String =
+                    get::text(&self.value, context).map_err(|failure| failure.at("value"))?;
+                let mut made = kmipkit::protocol::attributes::Name::new(value);
+                made.name_type = get::enumeration(&self.name_type, context)
+                    .map_err(|failure| failure.at("name_type"))?;
+                made
             })
         }
 
@@ -8486,10 +8633,13 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::RotateName;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::RotateName {
-                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
-                name_type: get::enumeration(&self.name_type, context)
-                    .map_err(|failure| failure.at("name_type"))?,
+            Ok({
+                let value: String =
+                    get::text(&self.value, context).map_err(|failure| failure.at("value"))?;
+                let mut made = kmipkit::protocol::attributes::RotateName::new(value);
+                made.name_type = get::enumeration(&self.name_type, context)
+                    .map_err(|failure| failure.at("name_type"))?;
+                made
             })
         }
 
@@ -8527,10 +8677,13 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::AlternativeName;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::AlternativeName {
-                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
-                name_type: get::enumeration(&self.name_type, context)
-                    .map_err(|failure| failure.at("name_type"))?,
+            Ok({
+                let value: String =
+                    get::text(&self.value, context).map_err(|failure| failure.at("value"))?;
+                let name_type: kmipkit::protocol::Enumerated<kmipkit::spec::AlternativeNameType> =
+                    get::enumeration(&self.name_type, context)
+                        .map_err(|failure| failure.at("name_type"))?;
+                kmipkit::protocol::attributes::AlternativeName::new(value, name_type)
             })
         }
 
@@ -8568,14 +8721,15 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::ApplicationSpecificInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(
-                kmipkit::protocol::attributes::ApplicationSpecificInformation {
-                    namespace: get::text(&self.namespace_, context)
-                        .map_err(|failure| failure.at("namespace"))?,
-                    data: get::optional_text(&self.data, context)
-                        .map_err(|failure| failure.at("data"))?,
-                },
-            )
+            Ok({
+                let namespace: String = get::text(&self.namespace_, context)
+                    .map_err(|failure| failure.at("namespace"))?;
+                let mut made =
+                    kmipkit::protocol::attributes::ApplicationSpecificInformation::new(namespace);
+                made.data = get::optional_text(&self.data, context)
+                    .map_err(|failure| failure.at("data"))?;
+                made
+            })
         }
 
         fn write(
@@ -8613,14 +8767,16 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::CryptographicDomainParameters;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(
-                kmipkit::protocol::attributes::CryptographicDomainParameters {
-                    qlength: get::optional(&self.qlength, context)
-                        .map_err(|failure| failure.at("qlength"))?,
-                    recommended_curve: get::optional_enumeration(&self.recommended_curve, context)
-                        .map_err(|failure| failure.at("recommended_curve"))?,
-                },
-            )
+            Ok({
+                let mut made =
+                    kmipkit::protocol::attributes::CryptographicDomainParameters::default();
+                made.qlength = get::optional(&self.qlength, context)
+                    .map_err(|failure| failure.at("qlength"))?;
+                made.recommended_curve =
+                    get::optional_enumeration(&self.recommended_curve, context)
+                        .map_err(|failure| failure.at("recommended_curve"))?;
+                made
+            })
         }
 
         fn write(
@@ -8648,66 +8804,65 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::CryptographicParameters;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::CryptographicParameters {
-                block_cipher_mode: get::optional_enumeration(&self.block_cipher_mode, context)
-                    .map_err(|failure| failure.at("block_cipher_mode"))?,
-                padding_method: get::optional_enumeration(&self.padding_method, context)
-                    .map_err(|failure| failure.at("padding_method"))?,
-                hashing_algorithm: get::optional_enumeration(&self.hashing_algorithm, context)
-                    .map_err(|failure| failure.at("hashing_algorithm"))?,
-                key_role_type: get::optional_enumeration(&self.key_role_type, context)
-                    .map_err(|failure| failure.at("key_role_type"))?,
-                digital_signature_algorithm: get::optional_enumeration(
-                    &self.digital_signature_algorithm,
-                    context,
-                )
-                .map_err(|failure| failure.at("digital_signature_algorithm"))?,
-                cryptographic_algorithm: get::optional_enumeration(
-                    &self.cryptographic_algorithm,
-                    context,
-                )
-                .map_err(|failure| failure.at("cryptographic_algorithm"))?,
-                random_iv: get::optional(&self.random_iv, context)
-                    .map_err(|failure| failure.at("random_iv"))?,
-                iv_length: get::optional(&self.iv_length, context)
-                    .map_err(|failure| failure.at("iv_length"))?,
-                tag_length: get::optional(&self.tag_length, context)
-                    .map_err(|failure| failure.at("tag_length"))?,
-                fixed_field_length: get::optional(&self.fixed_field_length, context)
-                    .map_err(|failure| failure.at("fixed_field_length"))?,
-                invocation_field_length: get::optional(&self.invocation_field_length, context)
-                    .map_err(|failure| failure.at("invocation_field_length"))?,
-                counter_length: get::optional(&self.counter_length, context)
-                    .map_err(|failure| failure.at("counter_length"))?,
-                initial_counter_value: get::optional(&self.initial_counter_value, context)
-                    .map_err(|failure| failure.at("initial_counter_value"))?,
-                salt_length: get::optional(&self.salt_length, context)
-                    .map_err(|failure| failure.at("salt_length"))?,
-                mask_generator: get::optional_enumeration(&self.mask_generator, context)
-                    .map_err(|failure| failure.at("mask_generator"))?,
-                mask_generator_hashing_algorithm: get::optional_enumeration(
-                    &self.mask_generator_hashing_algorithm,
-                    context,
-                )
-                .map_err(|failure| failure.at("mask_generator_hashing_algorithm"))?,
-                p_source: get::optional_bytes(&self.p_source, context)
-                    .map_err(|failure| failure.at("p_source"))?,
-                trailer_field: get::optional(&self.trailer_field, context)
-                    .map_err(|failure| failure.at("trailer_field"))?,
-                kem_algorithm: get::optional_enumeration(&self.kem_algorithm, context)
-                    .map_err(|failure| failure.at("kem_algorithm"))?,
-                deterministic: get::optional(&self.deterministic, context)
-                    .map_err(|failure| failure.at("deterministic"))?,
-                context_string: get::optional_bytes(&self.context_string, context)
-                    .map_err(|failure| failure.at("context_string"))?,
-                input_key_material: get::optional_secret(&self.input_key_material, context)
-                    .map_err(|failure| failure.at("input_key_material"))?,
-                internal: get::optional(&self.internal, context)
-                    .map_err(|failure| failure.at("internal"))?,
-                external_mu: get::optional(&self.external_mu, context)
-                    .map_err(|failure| failure.at("external_mu"))?,
-                random: get::optional_secret(&self.random, context)
-                    .map_err(|failure| failure.at("random"))?,
+            Ok({
+                let mut made = kmipkit::protocol::attributes::CryptographicParameters::default();
+                made.block_cipher_mode =
+                    get::optional_enumeration(&self.block_cipher_mode, context)
+                        .map_err(|failure| failure.at("block_cipher_mode"))?;
+                made.padding_method = get::optional_enumeration(&self.padding_method, context)
+                    .map_err(|failure| failure.at("padding_method"))?;
+                made.hashing_algorithm =
+                    get::optional_enumeration(&self.hashing_algorithm, context)
+                        .map_err(|failure| failure.at("hashing_algorithm"))?;
+                made.key_role_type = get::optional_enumeration(&self.key_role_type, context)
+                    .map_err(|failure| failure.at("key_role_type"))?;
+                made.digital_signature_algorithm =
+                    get::optional_enumeration(&self.digital_signature_algorithm, context)
+                        .map_err(|failure| failure.at("digital_signature_algorithm"))?;
+                made.cryptographic_algorithm =
+                    get::optional_enumeration(&self.cryptographic_algorithm, context)
+                        .map_err(|failure| failure.at("cryptographic_algorithm"))?;
+                made.random_iv = get::optional(&self.random_iv, context)
+                    .map_err(|failure| failure.at("random_iv"))?;
+                made.iv_length = get::optional(&self.iv_length, context)
+                    .map_err(|failure| failure.at("iv_length"))?;
+                made.tag_length = get::optional(&self.tag_length, context)
+                    .map_err(|failure| failure.at("tag_length"))?;
+                made.fixed_field_length = get::optional(&self.fixed_field_length, context)
+                    .map_err(|failure| failure.at("fixed_field_length"))?;
+                made.invocation_field_length =
+                    get::optional(&self.invocation_field_length, context)
+                        .map_err(|failure| failure.at("invocation_field_length"))?;
+                made.counter_length = get::optional(&self.counter_length, context)
+                    .map_err(|failure| failure.at("counter_length"))?;
+                made.initial_counter_value = get::optional(&self.initial_counter_value, context)
+                    .map_err(|failure| failure.at("initial_counter_value"))?;
+                made.salt_length = get::optional(&self.salt_length, context)
+                    .map_err(|failure| failure.at("salt_length"))?;
+                made.mask_generator = get::optional_enumeration(&self.mask_generator, context)
+                    .map_err(|failure| failure.at("mask_generator"))?;
+                made.mask_generator_hashing_algorithm =
+                    get::optional_enumeration(&self.mask_generator_hashing_algorithm, context)
+                        .map_err(|failure| failure.at("mask_generator_hashing_algorithm"))?;
+                made.p_source = get::optional_bytes(&self.p_source, context)
+                    .map_err(|failure| failure.at("p_source"))?;
+                made.trailer_field = get::optional(&self.trailer_field, context)
+                    .map_err(|failure| failure.at("trailer_field"))?;
+                made.kem_algorithm = get::optional_enumeration(&self.kem_algorithm, context)
+                    .map_err(|failure| failure.at("kem_algorithm"))?;
+                made.deterministic = get::optional(&self.deterministic, context)
+                    .map_err(|failure| failure.at("deterministic"))?;
+                made.context_string = get::optional_bytes(&self.context_string, context)
+                    .map_err(|failure| failure.at("context_string"))?;
+                made.input_key_material = get::optional_secret(&self.input_key_material, context)
+                    .map_err(|failure| failure.at("input_key_material"))?;
+                made.internal = get::optional(&self.internal, context)
+                    .map_err(|failure| failure.at("internal"))?;
+                made.external_mu = get::optional(&self.external_mu, context)
+                    .map_err(|failure| failure.at("external_mu"))?;
+                made.random = get::optional_secret(&self.random, context)
+                    .map_err(|failure| failure.at("random"))?;
+                made
             })
         }
 
@@ -8776,13 +8931,17 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::Digest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::Digest {
-                hashing_algorithm: get::enumeration(&self.hashing_algorithm, context)
-                    .map_err(|failure| failure.at("hashing_algorithm"))?,
-                digest_value: get::optional_bytes(&self.digest_value, context)
-                    .map_err(|failure| failure.at("digest_value"))?,
-                key_format_type: get::optional_enumeration(&self.key_format_type, context)
-                    .map_err(|failure| failure.at("key_format_type"))?,
+            Ok({
+                let hashing_algorithm: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::HashingAlgorithm,
+                > = get::enumeration(&self.hashing_algorithm, context)
+                    .map_err(|failure| failure.at("hashing_algorithm"))?;
+                let mut made = kmipkit::protocol::attributes::Digest::new(hashing_algorithm);
+                made.digest_value = get::optional_bytes(&self.digest_value, context)
+                    .map_err(|failure| failure.at("digest_value"))?;
+                made.key_format_type = get::optional_enumeration(&self.key_format_type, context)
+                    .map_err(|failure| failure.at("key_format_type"))?;
+                made
             })
         }
 
@@ -8822,10 +8981,14 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::KeyValueLocation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::KeyValueLocation {
-                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
-                location_type: get::enumeration(&self.location_type, context)
-                    .map_err(|failure| failure.at("location_type"))?,
+            Ok({
+                let value: String =
+                    get::text(&self.value, context).map_err(|failure| failure.at("value"))?;
+                let location_type: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::KeyValueLocationType,
+                > = get::enumeration(&self.location_type, context)
+                    .map_err(|failure| failure.at("location_type"))?;
+                kmipkit::protocol::attributes::KeyValueLocation::new(value, location_type)
             })
         }
 
@@ -8865,11 +9028,14 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::Link;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::Link {
-                link_type: get::enumeration(&self.link_type, context)
-                    .map_err(|failure| failure.at("link_type"))?,
-                linked_object: get::id(&self.linked_object, context)
-                    .map_err(|failure| failure.at("linked_object"))?,
+            Ok({
+                let link_type: kmipkit::protocol::Enumerated<kmipkit::spec::LinkType> =
+                    get::enumeration(&self.link_type, context)
+                        .map_err(|failure| failure.at("link_type"))?;
+                let linked_object: kmipkit::protocol::Identifier =
+                    get::id(&self.linked_object, context)
+                        .map_err(|failure| failure.at("linked_object"))?;
+                kmipkit::protocol::attributes::Link::new(link_type, linked_object)
             })
         }
 
@@ -8914,26 +9080,30 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::RngParameters;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::RngParameters {
-                rng_algorithm: get::enumeration(&self.rng_algorithm, context)
-                    .map_err(|failure| failure.at("rng_algorithm"))?,
-                cryptographic_algorithm: get::optional_enumeration(
-                    &self.cryptographic_algorithm,
-                    context,
-                )
-                .map_err(|failure| failure.at("cryptographic_algorithm"))?,
-                cryptographic_length: get::optional(&self.cryptographic_length, context)
-                    .map_err(|failure| failure.at("cryptographic_length"))?,
-                hashing_algorithm: get::optional_enumeration(&self.hashing_algorithm, context)
-                    .map_err(|failure| failure.at("hashing_algorithm"))?,
-                drbg_algorithm: get::optional_enumeration(&self.drbg_algorithm, context)
-                    .map_err(|failure| failure.at("drbg_algorithm"))?,
-                recommended_curve: get::optional_enumeration(&self.recommended_curve, context)
-                    .map_err(|failure| failure.at("recommended_curve"))?,
-                fips186_variation: get::optional_enumeration(&self.fips186_variation, context)
-                    .map_err(|failure| failure.at("fips186_variation"))?,
-                prediction_resistance: get::optional(&self.prediction_resistance, context)
-                    .map_err(|failure| failure.at("prediction_resistance"))?,
+            Ok({
+                let rng_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::RngAlgorithm> =
+                    get::enumeration(&self.rng_algorithm, context)
+                        .map_err(|failure| failure.at("rng_algorithm"))?;
+                let mut made = kmipkit::protocol::attributes::RngParameters::new(rng_algorithm);
+                made.cryptographic_algorithm =
+                    get::optional_enumeration(&self.cryptographic_algorithm, context)
+                        .map_err(|failure| failure.at("cryptographic_algorithm"))?;
+                made.cryptographic_length = get::optional(&self.cryptographic_length, context)
+                    .map_err(|failure| failure.at("cryptographic_length"))?;
+                made.hashing_algorithm =
+                    get::optional_enumeration(&self.hashing_algorithm, context)
+                        .map_err(|failure| failure.at("hashing_algorithm"))?;
+                made.drbg_algorithm = get::optional_enumeration(&self.drbg_algorithm, context)
+                    .map_err(|failure| failure.at("drbg_algorithm"))?;
+                made.recommended_curve =
+                    get::optional_enumeration(&self.recommended_curve, context)
+                        .map_err(|failure| failure.at("recommended_curve"))?;
+                made.fips186_variation =
+                    get::optional_enumeration(&self.fips186_variation, context)
+                        .map_err(|failure| failure.at("fips186_variation"))?;
+                made.prediction_resistance = get::optional(&self.prediction_resistance, context)
+                    .map_err(|failure| failure.at("prediction_resistance"))?;
+                made
             })
         }
 
@@ -8988,11 +9158,13 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::RevocationReason;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::RevocationReason {
-                code: get::enumeration(&self.code, context)
-                    .map_err(|failure| failure.at("code"))?,
-                message: get::optional_text(&self.message, context)
-                    .map_err(|failure| failure.at("message"))?,
+            Ok({
+                let code: kmipkit::protocol::Enumerated<kmipkit::spec::RevocationReasonCode> =
+                    get::enumeration(&self.code, context).map_err(|failure| failure.at("code"))?;
+                let mut made = kmipkit::protocol::attributes::RevocationReason::new(code);
+                made.message = get::optional_text(&self.message, context)
+                    .map_err(|failure| failure.at("message"))?;
+                made
             })
         }
 
@@ -9029,11 +9201,13 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::DeactivationReason;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::DeactivationReason {
-                code: get::enumeration(&self.code, context)
-                    .map_err(|failure| failure.at("code"))?,
-                message: get::optional_text(&self.message, context)
-                    .map_err(|failure| failure.at("message"))?,
+            Ok({
+                let code: kmipkit::protocol::Enumerated<kmipkit::spec::DeactivationReasonCode> =
+                    get::enumeration(&self.code, context).map_err(|failure| failure.at("code"))?;
+                let mut made = kmipkit::protocol::attributes::DeactivationReason::new(code);
+                made.message = get::optional_text(&self.message, context)
+                    .map_err(|failure| failure.at("message"))?;
+                made
             })
         }
 
@@ -9076,12 +9250,15 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::UsageLimits;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::UsageLimits {
-                total: get::value(&self.total, context).map_err(|failure| failure.at("total"))?,
-                count: get::optional(&self.count, context)
-                    .map_err(|failure| failure.at("count"))?,
-                unit: get::enumeration(&self.unit, context)
-                    .map_err(|failure| failure.at("unit"))?,
+            Ok({
+                let total: i64 =
+                    get::value(&self.total, context).map_err(|failure| failure.at("total"))?;
+                let unit: kmipkit::protocol::Enumerated<kmipkit::spec::UsageLimitsUnit> =
+                    get::enumeration(&self.unit, context).map_err(|failure| failure.at("unit"))?;
+                let mut made = kmipkit::protocol::attributes::UsageLimits::new(total, unit);
+                made.count =
+                    get::optional(&self.count, context).map_err(|failure| failure.at("count"))?;
+                made
             })
         }
 
@@ -9120,11 +9297,17 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::X509CertificateIdentifier;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::X509CertificateIdentifier {
-                issuer_distinguished_name: get::bytes(&self.issuer_distinguished_name, context)
-                    .map_err(|failure| failure.at("issuer_distinguished_name"))?,
-                certificate_serial_number: get::bytes(&self.certificate_serial_number, context)
-                    .map_err(|failure| failure.at("certificate_serial_number"))?,
+            Ok({
+                let issuer_distinguished_name: Vec<u8> =
+                    get::bytes(&self.issuer_distinguished_name, context)
+                        .map_err(|failure| failure.at("issuer_distinguished_name"))?;
+                let certificate_serial_number: Vec<u8> =
+                    get::bytes(&self.certificate_serial_number, context)
+                        .map_err(|failure| failure.at("certificate_serial_number"))?;
+                kmipkit::protocol::attributes::X509CertificateIdentifier::new(
+                    issuer_distinguished_name,
+                    certificate_serial_number,
+                )
             })
         }
 
@@ -9164,11 +9347,17 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::X509CertificateIssuer;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::X509CertificateIssuer {
-                issuer_distinguished_name: get::bytes(&self.issuer_distinguished_name, context)
-                    .map_err(|failure| failure.at("issuer_distinguished_name"))?,
-                issuer_alternative_names: get::bytes_list(&self.issuer_alternative_names, context)
-                    .map_err(|failure| failure.at("issuer_alternative_names"))?,
+            Ok({
+                let issuer_distinguished_name: Vec<u8> =
+                    get::bytes(&self.issuer_distinguished_name, context)
+                        .map_err(|failure| failure.at("issuer_distinguished_name"))?;
+                let mut made = kmipkit::protocol::attributes::X509CertificateIssuer::new(
+                    issuer_distinguished_name,
+                );
+                made.issuer_alternative_names =
+                    get::bytes_list(&self.issuer_alternative_names, context)
+                        .map_err(|failure| failure.at("issuer_alternative_names"))?;
+                made
             })
         }
 
@@ -9207,16 +9396,17 @@ pub mod types {
         type Rust = kmipkit::protocol::attributes::X509CertificateSubject;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::attributes::X509CertificateSubject {
-                subject_distinguished_name: get::bytes(&self.subject_distinguished_name, context)
-                    .map_err(|failure| {
-                    failure.at("subject_distinguished_name")
-                })?,
-                subject_alternative_names: get::bytes_list(
-                    &self.subject_alternative_names,
-                    context,
-                )
-                .map_err(|failure| failure.at("subject_alternative_names"))?,
+            Ok({
+                let subject_distinguished_name: Vec<u8> =
+                    get::bytes(&self.subject_distinguished_name, context)
+                        .map_err(|failure| failure.at("subject_distinguished_name"))?;
+                let mut made = kmipkit::protocol::attributes::X509CertificateSubject::new(
+                    subject_distinguished_name,
+                );
+                made.subject_alternative_names =
+                    get::bytes_list(&self.subject_alternative_names, context)
+                        .map_err(|failure| failure.at("subject_alternative_names"))?;
+                made
             })
         }
 
@@ -9304,14 +9494,15 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::KeyInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::KeyInformation {
-                unique_identifier: get::id(&self.unique_identifier, context)
-                    .map_err(|failure| failure.at("unique_identifier"))?,
-                cryptographic_parameters: get::optional_nested(
-                    &self.cryptographic_parameters,
-                    context,
-                )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
+            Ok({
+                let unique_identifier: kmipkit::protocol::Identifier =
+                    get::id(&self.unique_identifier, context)
+                        .map_err(|failure| failure.at("unique_identifier"))?;
+                let mut made = kmipkit::protocol::objects::KeyInformation::new(unique_identifier);
+                made.cryptographic_parameters =
+                    get::optional_nested(&self.cryptographic_parameters, context)
+                        .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made
             })
         }
 
@@ -9360,25 +9551,24 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::KeyWrappingData;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::KeyWrappingData {
-                wrapping_method: get::enumeration(&self.wrapping_method, context)
-                    .map_err(|failure| failure.at("wrapping_method"))?,
-                encryption_key_information: get::optional_nested(
-                    &self.encryption_key_information,
-                    context,
-                )
-                .map_err(|failure| failure.at("encryption_key_information"))?,
-                mac_signature_key_information: get::optional_nested(
-                    &self.mac_signature_key_information,
-                    context,
-                )
-                .map_err(|failure| failure.at("mac_signature_key_information"))?,
-                mac_signature: get::optional_bytes(&self.mac_signature, context)
-                    .map_err(|failure| failure.at("mac_signature"))?,
-                iv_counter_nonce: get::optional_bytes(&self.iv_counter_nonce, context)
-                    .map_err(|failure| failure.at("iv_counter_nonce"))?,
-                encoding_option: get::optional_enumeration(&self.encoding_option, context)
-                    .map_err(|failure| failure.at("encoding_option"))?,
+            Ok({
+                let wrapping_method: kmipkit::protocol::Enumerated<kmipkit::spec::WrappingMethod> =
+                    get::enumeration(&self.wrapping_method, context)
+                        .map_err(|failure| failure.at("wrapping_method"))?;
+                let mut made = kmipkit::protocol::objects::KeyWrappingData::new(wrapping_method);
+                made.encryption_key_information =
+                    get::optional_nested(&self.encryption_key_information, context)
+                        .map_err(|failure| failure.at("encryption_key_information"))?;
+                made.mac_signature_key_information =
+                    get::optional_nested(&self.mac_signature_key_information, context)
+                        .map_err(|failure| failure.at("mac_signature_key_information"))?;
+                made.mac_signature = get::optional_bytes(&self.mac_signature, context)
+                    .map_err(|failure| failure.at("mac_signature"))?;
+                made.iv_counter_nonce = get::optional_bytes(&self.iv_counter_nonce, context)
+                    .map_err(|failure| failure.at("iv_counter_nonce"))?;
+                made.encoding_option = get::optional_enumeration(&self.encoding_option, context)
+                    .map_err(|failure| failure.at("encoding_option"))?;
+                made
             })
         }
 
@@ -9433,23 +9623,23 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::KeyWrappingSpecification;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::KeyWrappingSpecification {
-                wrapping_method: get::enumeration(&self.wrapping_method, context)
-                    .map_err(|failure| failure.at("wrapping_method"))?,
-                encryption_key_information: get::optional_nested(
-                    &self.encryption_key_information,
-                    context,
-                )
-                .map_err(|failure| failure.at("encryption_key_information"))?,
-                mac_signature_key_information: get::optional_nested(
-                    &self.mac_signature_key_information,
-                    context,
-                )
-                .map_err(|failure| failure.at("mac_signature_key_information"))?,
-                attribute_names: get::texts(&self.attribute_names, context)
-                    .map_err(|failure| failure.at("attribute_names"))?,
-                encoding_option: get::optional_enumeration(&self.encoding_option, context)
-                    .map_err(|failure| failure.at("encoding_option"))?,
+            Ok({
+                let wrapping_method: kmipkit::protocol::Enumerated<kmipkit::spec::WrappingMethod> =
+                    get::enumeration(&self.wrapping_method, context)
+                        .map_err(|failure| failure.at("wrapping_method"))?;
+                let mut made =
+                    kmipkit::protocol::operations::KeyWrappingSpecification::new(wrapping_method);
+                made.encryption_key_information =
+                    get::optional_nested(&self.encryption_key_information, context)
+                        .map_err(|failure| failure.at("encryption_key_information"))?;
+                made.mac_signature_key_information =
+                    get::optional_nested(&self.mac_signature_key_information, context)
+                        .map_err(|failure| failure.at("mac_signature_key_information"))?;
+                made.attribute_names = get::texts(&self.attribute_names, context)
+                    .map_err(|failure| failure.at("attribute_names"))?;
+                made.encoding_option = get::optional_enumeration(&self.encoding_option, context)
+                    .map_err(|failure| failure.at("encoding_option"))?;
+                made
             })
         }
 
@@ -10033,11 +10223,14 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::Certificate;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::Certificate {
-                certificate_type: get::enumeration(&self.certificate_type, context)
-                    .map_err(|failure| failure.at("certificate_type"))?,
-                certificate_value: get::bytes(&self.certificate_value, context)
-                    .map_err(|failure| failure.at("certificate_value"))?,
+            Ok({
+                let certificate_type: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::CertificateType,
+                > = get::enumeration(&self.certificate_type, context)
+                    .map_err(|failure| failure.at("certificate_type"))?;
+                let certificate_value: Vec<u8> = get::bytes(&self.certificate_value, context)
+                    .map_err(|failure| failure.at("certificate_value"))?;
+                kmipkit::protocol::objects::Certificate::new(certificate_type, certificate_value)
             })
         }
 
@@ -10074,11 +10267,18 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::CertificateRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::CertificateRequest {
-                certificate_request_type: get::enumeration(&self.certificate_request_type, context)
-                    .map_err(|failure| failure.at("certificate_request_type"))?,
-                certificate_request_value: get::bytes(&self.certificate_request_value, context)
-                    .map_err(|failure| failure.at("certificate_request_value"))?,
+            Ok({
+                let certificate_request_type: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::CertificateRequestType,
+                > = get::enumeration(&self.certificate_request_type, context)
+                    .map_err(|failure| failure.at("certificate_request_type"))?;
+                let certificate_request_value: Vec<u8> =
+                    get::bytes(&self.certificate_request_value, context)
+                        .map_err(|failure| failure.at("certificate_request_value"))?;
+                kmipkit::protocol::objects::CertificateRequest::new(
+                    certificate_request_type,
+                    certificate_request_value,
+                )
             })
         }
 
@@ -10117,11 +10317,13 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::OpaqueObject;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::OpaqueObject {
-                opaque_data_type: get::value(&self.opaque_data_type, context)
-                    .map_err(|failure| failure.at("opaque_data_type"))?,
-                opaque_data_value: get::secret(&self.opaque_data_value, context)
-                    .map_err(|failure| failure.at("opaque_data_value"))?,
+            Ok({
+                let opaque_data_type: u32 = get::value(&self.opaque_data_type, context)
+                    .map_err(|failure| failure.at("opaque_data_type"))?;
+                let opaque_data_value: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.opaque_data_value, context)
+                        .map_err(|failure| failure.at("opaque_data_value"))?;
+                kmipkit::protocol::objects::OpaqueObject::new(opaque_data_type, opaque_data_value)
             })
         }
 
@@ -10158,11 +10360,13 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::PgpKey;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::PgpKey {
-                pgp_key_version: get::value(&self.pgp_key_version, context)
-                    .map_err(|failure| failure.at("pgp_key_version"))?,
-                key_block: get::nested(&self.key_block, context)
-                    .map_err(|failure| failure.at("key_block"))?,
+            Ok({
+                let pgp_key_version: i32 = get::value(&self.pgp_key_version, context)
+                    .map_err(|failure| failure.at("pgp_key_version"))?;
+                let key_block: kmipkit::protocol::objects::KeyBlock =
+                    get::nested(&self.key_block, context)
+                        .map_err(|failure| failure.at("key_block"))?;
+                kmipkit::protocol::objects::PgpKey::new(pgp_key_version, key_block)
             })
         }
 
@@ -10273,11 +10477,14 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::SecretData;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::SecretData {
-                secret_data_type: get::enumeration(&self.secret_data_type, context)
-                    .map_err(|failure| failure.at("secret_data_type"))?,
-                key_block: get::nested(&self.key_block, context)
-                    .map_err(|failure| failure.at("key_block"))?,
+            Ok({
+                let secret_data_type: kmipkit::protocol::Enumerated<kmipkit::spec::SecretDataType> =
+                    get::enumeration(&self.secret_data_type, context)
+                        .map_err(|failure| failure.at("secret_data_type"))?;
+                let key_block: kmipkit::protocol::objects::KeyBlock =
+                    get::nested(&self.key_block, context)
+                        .map_err(|failure| failure.at("key_block"))?;
+                kmipkit::protocol::objects::SecretData::new(secret_data_type, key_block)
             })
         }
 
@@ -10318,19 +10525,29 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::SplitKey;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::SplitKey {
-                split_key_parts: get::value(&self.split_key_parts, context)
-                    .map_err(|failure| failure.at("split_key_parts"))?,
-                key_part_identifier: get::value(&self.key_part_identifier, context)
-                    .map_err(|failure| failure.at("key_part_identifier"))?,
-                split_key_threshold: get::value(&self.split_key_threshold, context)
-                    .map_err(|failure| failure.at("split_key_threshold"))?,
-                split_key_method: get::enumeration(&self.split_key_method, context)
-                    .map_err(|failure| failure.at("split_key_method"))?,
-                prime_field_size: get::optional_bytes(&self.prime_field_size, context)
-                    .map_err(|failure| failure.at("prime_field_size"))?,
-                key_block: get::nested(&self.key_block, context)
-                    .map_err(|failure| failure.at("key_block"))?,
+            Ok({
+                let split_key_parts: i32 = get::value(&self.split_key_parts, context)
+                    .map_err(|failure| failure.at("split_key_parts"))?;
+                let key_part_identifier: i32 = get::value(&self.key_part_identifier, context)
+                    .map_err(|failure| failure.at("key_part_identifier"))?;
+                let split_key_threshold: i32 = get::value(&self.split_key_threshold, context)
+                    .map_err(|failure| failure.at("split_key_threshold"))?;
+                let split_key_method: kmipkit::protocol::Enumerated<kmipkit::spec::SplitKeyMethod> =
+                    get::enumeration(&self.split_key_method, context)
+                        .map_err(|failure| failure.at("split_key_method"))?;
+                let key_block: kmipkit::protocol::objects::KeyBlock =
+                    get::nested(&self.key_block, context)
+                        .map_err(|failure| failure.at("key_block"))?;
+                let mut made = kmipkit::protocol::objects::SplitKey::new(
+                    split_key_parts,
+                    key_part_identifier,
+                    split_key_threshold,
+                    split_key_method,
+                    key_block,
+                );
+                made.prime_field_size = get::optional_bytes(&self.prime_field_size, context)
+                    .map_err(|failure| failure.at("prime_field_size"))?;
+                made
             })
         }
 
@@ -10412,20 +10629,20 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::PasswordCredential;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::PasswordCredential {
-                password: get::optional_secret_text(&self.password, context)
-                    .map_err(|failure| failure.at("password"))?,
-                password_salt: get::optional_bytes(&self.password_salt, context)
-                    .map_err(|failure| failure.at("password_salt"))?,
-                password_salt_algorithm: get::optional_enumeration(
-                    &self.password_salt_algorithm,
-                    context,
-                )
-                .map_err(|failure| failure.at("password_salt_algorithm"))?,
-                salted_password: get::optional_secret(&self.salted_password, context)
-                    .map_err(|failure| failure.at("salted_password"))?,
-                iteration_count: get::optional(&self.iteration_count, context)
-                    .map_err(|failure| failure.at("iteration_count"))?,
+            Ok({
+                let mut made = kmipkit::protocol::objects::PasswordCredential::default();
+                made.password = get::optional_secret_text(&self.password, context)
+                    .map_err(|failure| failure.at("password"))?;
+                made.password_salt = get::optional_bytes(&self.password_salt, context)
+                    .map_err(|failure| failure.at("password_salt"))?;
+                made.password_salt_algorithm =
+                    get::optional_enumeration(&self.password_salt_algorithm, context)
+                        .map_err(|failure| failure.at("password_salt_algorithm"))?;
+                made.salted_password = get::optional_secret(&self.salted_password, context)
+                    .map_err(|failure| failure.at("salted_password"))?;
+                made.iteration_count = get::optional(&self.iteration_count, context)
+                    .map_err(|failure| failure.at("iteration_count"))?;
+                made
             })
         }
 
@@ -10469,17 +10686,19 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::DeviceCredential;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::DeviceCredential {
-                device_serial_number: get::optional_text(&self.device_serial_number, context)
-                    .map_err(|failure| failure.at("device_serial_number"))?,
-                device_identifier: get::optional_text(&self.device_identifier, context)
-                    .map_err(|failure| failure.at("device_identifier"))?,
-                network_identifier: get::optional_text(&self.network_identifier, context)
-                    .map_err(|failure| failure.at("network_identifier"))?,
-                machine_identifier: get::optional_text(&self.machine_identifier, context)
-                    .map_err(|failure| failure.at("machine_identifier"))?,
-                media_identifier: get::optional_text(&self.media_identifier, context)
-                    .map_err(|failure| failure.at("media_identifier"))?,
+            Ok({
+                let mut made = kmipkit::protocol::objects::DeviceCredential::default();
+                made.device_serial_number = get::optional_text(&self.device_serial_number, context)
+                    .map_err(|failure| failure.at("device_serial_number"))?;
+                made.device_identifier = get::optional_text(&self.device_identifier, context)
+                    .map_err(|failure| failure.at("device_identifier"))?;
+                made.network_identifier = get::optional_text(&self.network_identifier, context)
+                    .map_err(|failure| failure.at("network_identifier"))?;
+                made.machine_identifier = get::optional_text(&self.machine_identifier, context)
+                    .map_err(|failure| failure.at("machine_identifier"))?;
+                made.media_identifier = get::optional_text(&self.media_identifier, context)
+                    .map_err(|failure| failure.at("media_identifier"))?;
+                made
             })
         }
 
@@ -10529,19 +10748,22 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::OtpCredential;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::OtpCredential {
-                otp_algorithm: get::enumeration(&self.otp_algorithm, context)
-                    .map_err(|failure| failure.at("otp_algorithm"))?,
-                otp_digest: get::optional_enumeration(&self.otp_digest, context)
-                    .map_err(|failure| failure.at("otp_digest"))?,
-                otp_serial: get::optional_text(&self.otp_serial, context)
-                    .map_err(|failure| failure.at("otp_serial"))?,
-                otp_seed: get::optional_secret(&self.otp_seed, context)
-                    .map_err(|failure| failure.at("otp_seed"))?,
-                otp_interval: get::optional(&self.otp_interval, context)
-                    .map_err(|failure| failure.at("otp_interval"))?,
-                otp_digits: get::optional(&self.otp_digits, context)
-                    .map_err(|failure| failure.at("otp_digits"))?,
+            Ok({
+                let otp_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::OtpAlgorithm> =
+                    get::enumeration(&self.otp_algorithm, context)
+                        .map_err(|failure| failure.at("otp_algorithm"))?;
+                let mut made = kmipkit::protocol::objects::OtpCredential::new(otp_algorithm);
+                made.otp_digest = get::optional_enumeration(&self.otp_digest, context)
+                    .map_err(|failure| failure.at("otp_digest"))?;
+                made.otp_serial = get::optional_text(&self.otp_serial, context)
+                    .map_err(|failure| failure.at("otp_serial"))?;
+                made.otp_seed = get::optional_secret(&self.otp_seed, context)
+                    .map_err(|failure| failure.at("otp_seed"))?;
+                made.otp_interval = get::optional(&self.otp_interval, context)
+                    .map_err(|failure| failure.at("otp_interval"))?;
+                made.otp_digits = get::optional(&self.otp_digits, context)
+                    .map_err(|failure| failure.at("otp_digits"))?;
+                made
             })
         }
 
@@ -10584,13 +10806,21 @@ pub mod types {
         type Rust = kmipkit::protocol::objects::HashedPasswordCredential;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::objects::HashedPasswordCredential {
-                hashing_algorithm: get::optional_enumeration(&self.hashing_algorithm, context)
-                    .map_err(|failure| failure.at("hashing_algorithm"))?,
-                hashed_username_password: get::secret(&self.hashed_username_password, context)
-                    .map_err(|failure| failure.at("hashed_username_password"))?,
-                hashed_password_username: get::secret(&self.hashed_password_username, context)
-                    .map_err(|failure| failure.at("hashed_password_username"))?,
+            Ok({
+                let hashed_username_password: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.hashed_username_password, context)
+                        .map_err(|failure| failure.at("hashed_username_password"))?;
+                let hashed_password_username: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.hashed_password_username, context)
+                        .map_err(|failure| failure.at("hashed_password_username"))?;
+                let mut made = kmipkit::protocol::objects::HashedPasswordCredential::new(
+                    hashed_username_password,
+                    hashed_password_username,
+                );
+                made.hashing_algorithm =
+                    get::optional_enumeration(&self.hashing_algorithm, context)
+                        .map_err(|failure| failure.at("hashing_algorithm"))?;
+                made
             })
         }
 
@@ -10632,9 +10862,12 @@ pub mod types {
         type Rust = kmipkit::protocol::credential::Nonce;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::credential::Nonce {
-                id: get::bytes(&self.id, context).map_err(|failure| failure.at("id"))?,
-                value: get::bytes(&self.value, context).map_err(|failure| failure.at("value"))?,
+            Ok({
+                let id: Vec<u8> =
+                    get::bytes(&self.id, context).map_err(|failure| failure.at("id"))?;
+                let value: Vec<u8> =
+                    get::bytes(&self.value, context).map_err(|failure| failure.at("value"))?;
+                kmipkit::protocol::credential::Nonce::new(id, value)
             })
         }
 
@@ -10671,11 +10904,14 @@ pub mod types {
         type Rust = kmipkit::protocol::credential::Ticket;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::credential::Ticket {
-                ticket_type: get::enumeration(&self.ticket_type, context)
-                    .map_err(|failure| failure.at("ticket_type"))?,
-                ticket_value: get::secret(&self.ticket_value, context)
-                    .map_err(|failure| failure.at("ticket_value"))?,
+            Ok({
+                let ticket_type: kmipkit::protocol::Enumerated<kmipkit::spec::TicketType> =
+                    get::enumeration(&self.ticket_type, context)
+                        .map_err(|failure| failure.at("ticket_type"))?;
+                let ticket_value: kmipkit::Secret<Vec<u8>> =
+                    get::secret(&self.ticket_value, context)
+                        .map_err(|failure| failure.at("ticket_value"))?;
+                kmipkit::protocol::credential::Ticket::new(ticket_type, ticket_value)
             })
         }
 
@@ -11110,20 +11346,21 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::DerivationParameters;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DerivationParameters {
-                cryptographic_parameters: get::optional_nested(
-                    &self.cryptographic_parameters,
-                    context,
-                )
-                .map_err(|failure| failure.at("cryptographic_parameters"))?,
-                initialization_vector: get::optional_bytes(&self.initialization_vector, context)
-                    .map_err(|failure| failure.at("initialization_vector"))?,
-                derivation_data: get::secrets(&self.derivation_data, context)
-                    .map_err(|failure| failure.at("derivation_data"))?,
-                salt: get::optional_bytes(&self.salt, context)
-                    .map_err(|failure| failure.at("salt"))?,
-                iteration_count: get::optional(&self.iteration_count, context)
-                    .map_err(|failure| failure.at("iteration_count"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::DerivationParameters::default();
+                made.cryptographic_parameters =
+                    get::optional_nested(&self.cryptographic_parameters, context)
+                        .map_err(|failure| failure.at("cryptographic_parameters"))?;
+                made.initialization_vector =
+                    get::optional_bytes(&self.initialization_vector, context)
+                        .map_err(|failure| failure.at("initialization_vector"))?;
+                made.derivation_data = get::secrets(&self.derivation_data, context)
+                    .map_err(|failure| failure.at("derivation_data"))?;
+                made.salt = get::optional_bytes(&self.salt, context)
+                    .map_err(|failure| failure.at("salt"))?;
+                made.iteration_count = get::optional(&self.iteration_count, context)
+                    .map_err(|failure| failure.at("iteration_count"))?;
+                made
             })
         }
 
@@ -11164,9 +11401,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::Operations;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Operations {
-                operations: get::enumerations(&self.operations, context)
-                    .map_err(|failure| failure.at("operations"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::Operations::default();
+                made.operations = get::enumerations(&self.operations, context)
+                    .map_err(|failure| failure.at("operations"))?;
+                made
             })
         }
 
@@ -11201,9 +11440,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ObjectTypes;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ObjectTypes {
-                object_types: get::enumerations(&self.object_types, context)
-                    .map_err(|failure| failure.at("object_types"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ObjectTypes::default();
+                made.object_types = get::enumerations(&self.object_types, context)
+                    .map_err(|failure| failure.at("object_types"))?;
+                made
             })
         }
 
@@ -11243,8 +11484,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ObjectGroups;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ObjectGroups {
-                groups: get::ids(&self.groups, context).map_err(|failure| failure.at("groups"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ObjectGroups::default();
+                made.groups =
+                    get::ids(&self.groups, context).map_err(|failure| failure.at("groups"))?;
+                made
             })
         }
 
@@ -11287,15 +11531,17 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ObjectDefaults;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ObjectDefaults {
-                object_type: get::optional_enumeration(&self.object_type, context)
-                    .map_err(|failure| failure.at("object_type"))?,
-                object_types: get::optional_nested(&self.object_types, context)
-                    .map_err(|failure| failure.at("object_types"))?,
-                attributes: get::attributes_if_any(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
-                object_groups: get::optional_nested(&self.object_groups, context)
-                    .map_err(|failure| failure.at("object_groups"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ObjectDefaults::default();
+                made.object_type = get::optional_enumeration(&self.object_type, context)
+                    .map_err(|failure| failure.at("object_type"))?;
+                made.object_types = get::optional_nested(&self.object_types, context)
+                    .map_err(|failure| failure.at("object_types"))?;
+                made.attributes = get::attributes_if_any(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made.object_groups = get::optional_nested(&self.object_groups, context)
+                    .map_err(|failure| failure.at("object_groups"))?;
+                made
             })
         }
 
@@ -11333,9 +11579,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::DefaultsInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::DefaultsInformation {
-                object_defaults: get::nested_list(&self.object_defaults, context)
-                    .map_err(|failure| failure.at("object_defaults"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::DefaultsInformation::default();
+                made.object_defaults = get::nested_list(&self.object_defaults, context)
+                    .map_err(|failure| failure.at("object_defaults"))?;
+                made
             })
         }
 
@@ -11372,13 +11620,15 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::Constraint;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Constraint {
-                object_types: get::optional_nested(&self.object_types, context)
-                    .map_err(|failure| failure.at("object_types"))?,
-                object_groups: get::optional_nested(&self.object_groups, context)
-                    .map_err(|failure| failure.at("object_groups"))?,
-                attributes: get::optional_attributes(&self.attributes, context)
-                    .map_err(|failure| failure.at("attributes"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::Constraint::default();
+                made.object_types = get::optional_nested(&self.object_types, context)
+                    .map_err(|failure| failure.at("object_types"))?;
+                made.object_groups = get::optional_nested(&self.object_groups, context)
+                    .map_err(|failure| failure.at("object_groups"))?;
+                made.attributes = get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?;
+                made
             })
         }
 
@@ -11415,9 +11665,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::Constraints;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Constraints {
-                constraints: get::nested_list(&self.constraints, context)
-                    .map_err(|failure| failure.at("constraints"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::Constraints::default();
+                made.constraints = get::nested_list(&self.constraints, context)
+                    .map_err(|failure| failure.at("constraints"))?;
+                made
             })
         }
 
@@ -11452,9 +11704,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::Objects;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Objects {
-                unique_identifiers: get::ids(&self.unique_identifiers, context)
-                    .map_err(|failure| failure.at("unique_identifiers"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::Objects::default();
+                made.unique_identifiers = get::ids(&self.unique_identifiers, context)
+                    .map_err(|failure| failure.at("unique_identifiers"))?;
+                made
             })
         }
 
@@ -11492,15 +11746,17 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::Right;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Right {
-                usage_limits: get::optional_nested(&self.usage_limits, context)
-                    .map_err(|failure| failure.at("usage_limits"))?,
-                operations: get::optional_nested(&self.operations, context)
-                    .map_err(|failure| failure.at("operations"))?,
-                objects: get::optional_nested(&self.objects, context)
-                    .map_err(|failure| failure.at("objects"))?,
-                object_groups: get::optional_nested(&self.object_groups, context)
-                    .map_err(|failure| failure.at("object_groups"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::Right::default();
+                made.usage_limits = get::optional_nested(&self.usage_limits, context)
+                    .map_err(|failure| failure.at("usage_limits"))?;
+                made.operations = get::optional_nested(&self.operations, context)
+                    .map_err(|failure| failure.at("operations"))?;
+                made.objects = get::optional_nested(&self.objects, context)
+                    .map_err(|failure| failure.at("objects"))?;
+                made.object_groups = get::optional_nested(&self.object_groups, context)
+                    .map_err(|failure| failure.at("object_groups"))?;
+                made
             })
         }
 
@@ -11538,9 +11794,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::Rights;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::Rights {
-                rights: get::nested_list(&self.rights, context)
-                    .map_err(|failure| failure.at("rights"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::Rights::default();
+                made.rights = get::nested_list(&self.rights, context)
+                    .map_err(|failure| failure.at("rights"))?;
+                made
             })
         }
 
@@ -11585,30 +11843,30 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ServerInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ServerInformation {
-                server_name: get::optional_text(&self.server_name, context)
-                    .map_err(|failure| failure.at("server_name"))?,
-                server_serial_number: get::optional_text(&self.server_serial_number, context)
-                    .map_err(|failure| failure.at("server_serial_number"))?,
-                server_version: get::optional_text(&self.server_version, context)
-                    .map_err(|failure| failure.at("server_version"))?,
-                server_load: get::optional_text(&self.server_load, context)
-                    .map_err(|failure| failure.at("server_load"))?,
-                product_name: get::optional_text(&self.product_name, context)
-                    .map_err(|failure| failure.at("product_name"))?,
-                build_level: get::optional_text(&self.build_level, context)
-                    .map_err(|failure| failure.at("build_level"))?,
-                build_date: get::optional_text(&self.build_date, context)
-                    .map_err(|failure| failure.at("build_date"))?,
-                cluster_info: get::optional_text(&self.cluster_info, context)
-                    .map_err(|failure| failure.at("cluster_info"))?,
-                alternate_failover_endpoints: get::texts(
-                    &self.alternate_failover_endpoints,
-                    context,
-                )
-                .map_err(|failure| failure.at("alternate_failover_endpoints"))?,
-                vendor_specific: get::items(&self.vendor_specific, context)
-                    .map_err(|failure| failure.at("vendor_specific"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::ServerInformation::default();
+                made.server_name = get::optional_text(&self.server_name, context)
+                    .map_err(|failure| failure.at("server_name"))?;
+                made.server_serial_number = get::optional_text(&self.server_serial_number, context)
+                    .map_err(|failure| failure.at("server_serial_number"))?;
+                made.server_version = get::optional_text(&self.server_version, context)
+                    .map_err(|failure| failure.at("server_version"))?;
+                made.server_load = get::optional_text(&self.server_load, context)
+                    .map_err(|failure| failure.at("server_load"))?;
+                made.product_name = get::optional_text(&self.product_name, context)
+                    .map_err(|failure| failure.at("product_name"))?;
+                made.build_level = get::optional_text(&self.build_level, context)
+                    .map_err(|failure| failure.at("build_level"))?;
+                made.build_date = get::optional_text(&self.build_date, context)
+                    .map_err(|failure| failure.at("build_date"))?;
+                made.cluster_info = get::optional_text(&self.cluster_info, context)
+                    .map_err(|failure| failure.at("cluster_info"))?;
+                made.alternate_failover_endpoints =
+                    get::texts(&self.alternate_failover_endpoints, context)
+                        .map_err(|failure| failure.at("alternate_failover_endpoints"))?;
+                made.vendor_specific = get::items(&self.vendor_specific, context)
+                    .map_err(|failure| failure.at("vendor_specific"))?;
+                made
             })
         }
 
@@ -11660,24 +11918,26 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ExtensionInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ExtensionInformation {
-                extension_name: get::text(&self.extension_name, context)
-                    .map_err(|failure| failure.at("extension_name"))?,
-                extension_tag: get::optional(&self.extension_tag, context)
-                    .map_err(|failure| failure.at("extension_tag"))?,
-                extension_type: get::optional_enumeration(&self.extension_type, context)
-                    .map_err(|failure| failure.at("extension_type"))?,
-                extension_enumeration: get::optional(&self.extension_enumeration, context)
-                    .map_err(|failure| failure.at("extension_enumeration"))?,
-                extension_attribute: get::optional(&self.extension_attribute, context)
-                    .map_err(|failure| failure.at("extension_attribute"))?,
-                extension_parent_structure_tag: get::optional(
-                    &self.extension_parent_structure_tag,
-                    context,
-                )
-                .map_err(|failure| failure.at("extension_parent_structure_tag"))?,
-                extension_description: get::optional_text(&self.extension_description, context)
-                    .map_err(|failure| failure.at("extension_description"))?,
+            Ok({
+                let extension_name: String = get::text(&self.extension_name, context)
+                    .map_err(|failure| failure.at("extension_name"))?;
+                let mut made =
+                    kmipkit::protocol::operations::ExtensionInformation::new(extension_name);
+                made.extension_tag = get::optional(&self.extension_tag, context)
+                    .map_err(|failure| failure.at("extension_tag"))?;
+                made.extension_type = get::optional_enumeration(&self.extension_type, context)
+                    .map_err(|failure| failure.at("extension_type"))?;
+                made.extension_enumeration = get::optional(&self.extension_enumeration, context)
+                    .map_err(|failure| failure.at("extension_enumeration"))?;
+                made.extension_attribute = get::optional(&self.extension_attribute, context)
+                    .map_err(|failure| failure.at("extension_attribute"))?;
+                made.extension_parent_structure_tag =
+                    get::optional(&self.extension_parent_structure_tag, context)
+                        .map_err(|failure| failure.at("extension_parent_structure_tag"))?;
+                made.extension_description =
+                    get::optional_text(&self.extension_description, context)
+                        .map_err(|failure| failure.at("extension_description"))?;
+                made
             })
         }
 
@@ -11722,9 +11982,12 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ProfileVersion;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ProfileVersion {
-                major: get::value(&self.major, context).map_err(|failure| failure.at("major"))?,
-                minor: get::value(&self.minor, context).map_err(|failure| failure.at("minor"))?,
+            Ok({
+                let major: i32 =
+                    get::value(&self.major, context).map_err(|failure| failure.at("major"))?;
+                let minor: i32 =
+                    get::value(&self.minor, context).map_err(|failure| failure.at("minor"))?;
+                kmipkit::protocol::operations::ProfileVersion::new(major, minor)
             })
         }
 
@@ -11763,15 +12026,18 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ProfileInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ProfileInformation {
-                profile_name: get::enumeration(&self.profile_name, context)
-                    .map_err(|failure| failure.at("profile_name"))?,
-                profile_version: get::optional_nested(&self.profile_version, context)
-                    .map_err(|failure| failure.at("profile_version"))?,
-                server_uri: get::optional_text(&self.server_uri, context)
-                    .map_err(|failure| failure.at("server_uri"))?,
-                server_port: get::optional(&self.server_port, context)
-                    .map_err(|failure| failure.at("server_port"))?,
+            Ok({
+                let profile_name: kmipkit::protocol::Enumerated<kmipkit::spec::ProfileName> =
+                    get::enumeration(&self.profile_name, context)
+                        .map_err(|failure| failure.at("profile_name"))?;
+                let mut made = kmipkit::protocol::operations::ProfileInformation::new(profile_name);
+                made.profile_version = get::optional_nested(&self.profile_version, context)
+                    .map_err(|failure| failure.at("profile_version"))?;
+                made.server_uri = get::optional_text(&self.server_uri, context)
+                    .map_err(|failure| failure.at("server_uri"))?;
+                made.server_port = get::optional(&self.server_port, context)
+                    .map_err(|failure| failure.at("server_port"))?;
+                made
             })
         }
 
@@ -11820,44 +12086,46 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::ValidationInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::ValidationInformation {
-                validation_authority_type: get::enumeration(
-                    &self.validation_authority_type,
-                    context,
-                )
-                .map_err(|failure| failure.at("validation_authority_type"))?,
-                validation_authority_country: get::optional_text(
-                    &self.validation_authority_country,
-                    context,
-                )
-                .map_err(|failure| failure.at("validation_authority_country"))?,
-                validation_authority_uri: get::optional_text(
-                    &self.validation_authority_uri,
-                    context,
-                )
-                .map_err(|failure| failure.at("validation_authority_uri"))?,
-                validation_version_major: get::value(&self.validation_version_major, context)
-                    .map_err(|failure| failure.at("validation_version_major"))?,
-                validation_version_minor: get::optional(&self.validation_version_minor, context)
-                    .map_err(|failure| failure.at("validation_version_minor"))?,
-                validation_type: get::enumeration(&self.validation_type, context)
-                    .map_err(|failure| failure.at("validation_type"))?,
-                validation_level: get::value(&self.validation_level, context)
-                    .map_err(|failure| failure.at("validation_level"))?,
-                validation_certificate_identifier: get::optional_text(
-                    &self.validation_certificate_identifier,
-                    context,
-                )
-                .map_err(|failure| failure.at("validation_certificate_identifier"))?,
-                validation_certificate_uri: get::optional_text(
-                    &self.validation_certificate_uri,
-                    context,
-                )
-                .map_err(|failure| failure.at("validation_certificate_uri"))?,
-                validation_vendor_uri: get::optional_text(&self.validation_vendor_uri, context)
-                    .map_err(|failure| failure.at("validation_vendor_uri"))?,
-                validation_profiles: get::texts(&self.validation_profiles, context)
-                    .map_err(|failure| failure.at("validation_profiles"))?,
+            Ok({
+                let validation_authority_type: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::ValidationAuthorityType,
+                > = get::enumeration(&self.validation_authority_type, context)
+                    .map_err(|failure| failure.at("validation_authority_type"))?;
+                let validation_version_major: i32 =
+                    get::value(&self.validation_version_major, context)
+                        .map_err(|failure| failure.at("validation_version_major"))?;
+                let validation_type: kmipkit::protocol::Enumerated<kmipkit::spec::ValidationType> =
+                    get::enumeration(&self.validation_type, context)
+                        .map_err(|failure| failure.at("validation_type"))?;
+                let validation_level: i32 = get::value(&self.validation_level, context)
+                    .map_err(|failure| failure.at("validation_level"))?;
+                let mut made = kmipkit::protocol::operations::ValidationInformation::new(
+                    validation_authority_type,
+                    validation_version_major,
+                    validation_type,
+                    validation_level,
+                );
+                made.validation_authority_country =
+                    get::optional_text(&self.validation_authority_country, context)
+                        .map_err(|failure| failure.at("validation_authority_country"))?;
+                made.validation_authority_uri =
+                    get::optional_text(&self.validation_authority_uri, context)
+                        .map_err(|failure| failure.at("validation_authority_uri"))?;
+                made.validation_version_minor =
+                    get::optional(&self.validation_version_minor, context)
+                        .map_err(|failure| failure.at("validation_version_minor"))?;
+                made.validation_certificate_identifier =
+                    get::optional_text(&self.validation_certificate_identifier, context)
+                        .map_err(|failure| failure.at("validation_certificate_identifier"))?;
+                made.validation_certificate_uri =
+                    get::optional_text(&self.validation_certificate_uri, context)
+                        .map_err(|failure| failure.at("validation_certificate_uri"))?;
+                made.validation_vendor_uri =
+                    get::optional_text(&self.validation_vendor_uri, context)
+                        .map_err(|failure| failure.at("validation_vendor_uri"))?;
+                made.validation_profiles = get::texts(&self.validation_profiles, context)
+                    .map_err(|failure| failure.at("validation_profiles"))?;
+                made
             })
         }
 
@@ -11920,29 +12188,35 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::CapabilityInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CapabilityInformation {
-                streaming_capability: get::optional(&self.streaming_capability, context)
-                    .map_err(|failure| failure.at("streaming_capability"))?,
-                asynchronous_capability: get::optional(&self.asynchronous_capability, context)
-                    .map_err(|failure| failure.at("asynchronous_capability"))?,
-                attestation_capability: get::optional(&self.attestation_capability, context)
-                    .map_err(|failure| failure.at("attestation_capability"))?,
-                batch_undo_capability: get::optional(&self.batch_undo_capability, context)
-                    .map_err(|failure| failure.at("batch_undo_capability"))?,
-                batch_continue_capability: get::optional(&self.batch_continue_capability, context)
-                    .map_err(|failure| failure.at("batch_continue_capability"))?,
-                unwrap_mode: get::optional_enumeration(&self.unwrap_mode, context)
-                    .map_err(|failure| failure.at("unwrap_mode"))?,
-                destroy_action: get::optional_enumeration(&self.destroy_action, context)
-                    .map_err(|failure| failure.at("destroy_action"))?,
-                shredding_algorithm: get::optional_enumeration(&self.shredding_algorithm, context)
-                    .map_err(|failure| failure.at("shredding_algorithm"))?,
-                rng_mode: get::optional_enumeration(&self.rng_mode, context)
-                    .map_err(|failure| failure.at("rng_mode"))?,
-                quantum_safe_capability: get::optional(&self.quantum_safe_capability, context)
-                    .map_err(|failure| failure.at("quantum_safe_capability"))?,
-                performs_crl_checks: get::optional(&self.performs_crl_checks, context)
-                    .map_err(|failure| failure.at("performs_crl_checks"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::CapabilityInformation::default();
+                made.streaming_capability = get::optional(&self.streaming_capability, context)
+                    .map_err(|failure| failure.at("streaming_capability"))?;
+                made.asynchronous_capability =
+                    get::optional(&self.asynchronous_capability, context)
+                        .map_err(|failure| failure.at("asynchronous_capability"))?;
+                made.attestation_capability = get::optional(&self.attestation_capability, context)
+                    .map_err(|failure| failure.at("attestation_capability"))?;
+                made.batch_undo_capability = get::optional(&self.batch_undo_capability, context)
+                    .map_err(|failure| failure.at("batch_undo_capability"))?;
+                made.batch_continue_capability =
+                    get::optional(&self.batch_continue_capability, context)
+                        .map_err(|failure| failure.at("batch_continue_capability"))?;
+                made.unwrap_mode = get::optional_enumeration(&self.unwrap_mode, context)
+                    .map_err(|failure| failure.at("unwrap_mode"))?;
+                made.destroy_action = get::optional_enumeration(&self.destroy_action, context)
+                    .map_err(|failure| failure.at("destroy_action"))?;
+                made.shredding_algorithm =
+                    get::optional_enumeration(&self.shredding_algorithm, context)
+                        .map_err(|failure| failure.at("shredding_algorithm"))?;
+                made.rng_mode = get::optional_enumeration(&self.rng_mode, context)
+                    .map_err(|failure| failure.at("rng_mode"))?;
+                made.quantum_safe_capability =
+                    get::optional(&self.quantum_safe_capability, context)
+                        .map_err(|failure| failure.at("quantum_safe_capability"))?;
+                made.performs_crl_checks = get::optional(&self.performs_crl_checks, context)
+                    .map_err(|failure| failure.at("performs_crl_checks"))?;
+                made
             })
         }
 
@@ -11994,9 +12268,11 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::CredentialInformation;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::CredentialInformation {
-                credential_types: get::enumerations(&self.credential_types, context)
-                    .map_err(|failure| failure.at("credential_types"))?,
+            Ok({
+                let mut made = kmipkit::protocol::operations::CredentialInformation::default();
+                made.credential_types = get::enumerations(&self.credential_types, context)
+                    .map_err(|failure| failure.at("credential_types"))?;
+                made
             })
         }
 
@@ -12031,12 +12307,13 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::AsynchronousCorrelationValues;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(
-                kmipkit::protocol::operations::AsynchronousCorrelationValues {
-                    values: get::bytes_list(&self.values, context)
-                        .map_err(|failure| failure.at("values"))?,
-                },
-            )
+            Ok({
+                let mut made =
+                    kmipkit::protocol::operations::AsynchronousCorrelationValues::default();
+                made.values = get::bytes_list(&self.values, context)
+                    .map_err(|failure| failure.at("values"))?;
+                made
+            })
         }
 
         fn write(
@@ -12075,18 +12352,25 @@ pub mod types {
         type Rust = kmipkit::protocol::operations::AsynchronousRequest;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::operations::AsynchronousRequest {
-                asynchronous_correlation_value: get::bytes(
-                    &self.asynchronous_correlation_value,
-                    context,
+            Ok({
+                let asynchronous_correlation_value: Vec<u8> =
+                    get::bytes(&self.asynchronous_correlation_value, context)
+                        .map_err(|failure| failure.at("asynchronous_correlation_value"))?;
+                let operation: kmipkit::protocol::Enumerated<kmipkit::spec::Operation> =
+                    get::enumeration(&self.operation, context)
+                        .map_err(|failure| failure.at("operation"))?;
+                let submission_date: i64 = get::value(&self.submission_date, context)
+                    .map_err(|failure| failure.at("submission_date"))?;
+                let processing_stage: kmipkit::protocol::Enumerated<
+                    kmipkit::spec::ProcessingStage,
+                > = get::enumeration(&self.processing_stage, context)
+                    .map_err(|failure| failure.at("processing_stage"))?;
+                kmipkit::protocol::operations::AsynchronousRequest::new(
+                    asynchronous_correlation_value,
+                    operation,
+                    submission_date,
+                    processing_stage,
                 )
-                .map_err(|failure| failure.at("asynchronous_correlation_value"))?,
-                operation: get::enumeration(&self.operation, context)
-                    .map_err(|failure| failure.at("operation"))?,
-                submission_date: get::value(&self.submission_date, context)
-                    .map_err(|failure| failure.at("submission_date"))?,
-                processing_stage: get::enumeration(&self.processing_stage, context)
-                    .map_err(|failure| failure.at("processing_stage"))?,
             })
         }
 
@@ -12127,13 +12411,18 @@ pub mod types {
         type Rust = kmipkit::protocol::message::MessageExtension;
 
         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
-            Ok(kmipkit::protocol::message::MessageExtension {
-                vendor_identification: get::text(&self.vendor_identification, context)
-                    .map_err(|failure| failure.at("vendor_identification"))?,
-                criticality_indicator: get::value(&self.criticality_indicator, context)
-                    .map_err(|failure| failure.at("criticality_indicator"))?,
-                vendor_extension: get::items(&self.vendor_extension, context)
-                    .map_err(|failure| failure.at("vendor_extension"))?,
+            Ok({
+                let vendor_identification: String = get::text(&self.vendor_identification, context)
+                    .map_err(|failure| failure.at("vendor_identification"))?;
+                let criticality_indicator: bool = get::value(&self.criticality_indicator, context)
+                    .map_err(|failure| failure.at("criticality_indicator"))?;
+                let mut made = kmipkit::protocol::message::MessageExtension::new(
+                    vendor_identification,
+                    criticality_indicator,
+                );
+                made.vendor_extension = get::items(&self.vendor_extension, context)
+                    .map_err(|failure| failure.at("vendor_extension"))?;
+                made
             })
         }
 

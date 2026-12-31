@@ -46,10 +46,9 @@ impl Transport for Canned {
 /// A client whose server answers a Create with these payload fields, and
 /// the messages it sends.
 fn client_answered(payload: Vec<Ttlv>) -> (Client, Arc<Mutex<Vec<Ttlv>>>) {
-    let message = ResponseMessage {
-        header: ResponseHeader::new(VERSION, 0),
-        batch_items: vec![ResponseBatchItem::success(Operation::Create, payload)],
-    };
+    let message = ResponseMessage::new(ResponseHeader::new(VERSION, 0)).with(|made| {
+        made.batch_items = vec![ResponseBatchItem::success(Operation::Create, payload)]
+    });
     let sent = Arc::new(Mutex::new(Vec::new()));
     let transport = Canned {
         answer: ttlv::encode(&message.encode().unwrap()).unwrap(),
@@ -59,18 +58,9 @@ fn client_answered(payload: Vec<Ttlv>) -> (Client, Arc<Mutex<Vec<Ttlv>>>) {
 }
 
 fn created() -> Vec<Ttlv> {
-    CreateResponse {
-        object_type: ObjectType::SymmetricKey.into(),
-        unique_identifier: "id-1".into(),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: Vec::new(),
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
-    }
-    .encode(VERSION)
-    .unwrap()
+    CreateResponse::new(ObjectType::SymmetricKey, "id-1")
+        .encode(VERSION)
+        .unwrap()
 }
 
 fn text(tag: impl Into<TagId>, value: &str) -> Ttlv {
@@ -247,9 +237,7 @@ async fn a_product_told_to_an_asynchronous_pool_is_checked_too() {
             panic!("nothing is sent")
         }
     }
-    let request = DiscoverVersionsRequest {
-        protocol_versions: Vec::new(),
-    };
+    let request = DiscoverVersionsRequest::default();
     let options = CallOptions::new().extension_field(text(EXAMPLE_TAGS[0].id(), "a tenant"));
     let pool = Pool::over(Unused, VERSION);
     pool.validate_request(&request, &options).unwrap();

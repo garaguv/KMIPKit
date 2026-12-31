@@ -1013,12 +1013,13 @@ fn create(
                     Attribute::CryptographicUsageMask(one.usage),
                 ]
             };
-            let made = client.send(&kmipkit::protocol::operations::CreateKeyPairRequest {
-                common_attributes: Some(common),
-                private_key_attributes: Some(own(private)),
-                public_key_attributes: Some(own(public)),
-                ..Default::default()
-            })?;
+            let made = client.send(
+                &kmipkit::protocol::operations::CreateKeyPairRequest::default().with(|made| {
+                    made.common_attributes = Some(common);
+                    made.private_key_attributes = Some(own(private));
+                    made.public_key_attributes = Some(own(public));
+                }),
+            )?;
             Ok(vec![
                 made.private_key_unique_identifier,
                 made.public_key_unique_identifier,

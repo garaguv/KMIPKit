@@ -542,11 +542,11 @@ impl Visitor for FromPoll {
             Some(message) => Ok::<_, Failure>(Raw::new(message.to_vec())),
             None => Ok(Raw::default()),
         };
-        polled.set_raw(RawMessages {
-            ttlv: raw(c.raw_ttlv)?,
-            json: raw(c.raw_json)?,
-            xml: raw(c.raw_xml)?,
-        });
+        let mut messages = RawMessages::default();
+        messages.ttlv = raw(c.raw_ttlv)?;
+        messages.json = raw(c.raw_json)?;
+        messages.xml = raw(c.raw_xml)?;
+        polled.set_raw(messages);
         let version = self.version;
         let answer = polled.response::<Rs::Rust>(version);
         let answer = answer.map_err(|why| Failure::detailed(&why))?;
@@ -1191,14 +1191,7 @@ mod tests {
     use crate::status::{KMIP_STATUS_INTERNAL, KMIP_STATUS_INVALID_ARGUMENT};
 
     fn nothing_asked() -> LocateRequest {
-        LocateRequest {
-            maximum_items: None,
-            offset_items: None,
-            storage_status_mask: None,
-            object_group_member: None,
-            object_class_mask: None,
-            attributes: Vec::new(),
-        }
+        LocateRequest::default()
     }
 
     /// What a payload becomes in C, and back.
@@ -1255,10 +1248,7 @@ mod tests {
         };
         let mut owner = kmip_owner::default();
         let mut structure = kmip_locate_request::empty();
-        let asked = LocateRequest {
-            attributes: vec![later],
-            ..nothing_asked()
-        };
+        let asked = nothing_asked().with(|made| made.attributes = vec![later]);
         structure.write(&asked, &mut owner, context).unwrap();
         let read = structure.read(context).unwrap();
         assert!(read.attributes[0].encode(Version::V2_1).is_err());
@@ -1485,42 +1475,39 @@ mod tests {
     fn a_payload_is_the_same_after_crossing_to_c_and_back() {
         for &version in Version::ALL {
             // Numbers, a mask, an enumeration and attributes.
-            let locate = LocateRequest {
-                maximum_items: Some(10),
-                storage_status_mask: Some(StorageStatusMask::ON_LINE_STORAGE),
-                attributes: vec![
+            let locate = nothing_asked().with(|made| {
+                made.maximum_items = Some(10);
+                made.storage_status_mask = Some(StorageStatusMask::ON_LINE_STORAGE);
+                made.attributes = vec![
                     Attribute::Name(Name::new("a key")),
                     Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
                     Attribute::CryptographicLength(256),
-                ],
-                ..nothing_asked()
-            };
+                ];
+            });
             assert_eq!(
                 there_and_back::<kmip_locate_request>(&locate, version),
                 locate
             );
 
             // A list of identifiers.
-            let located = LocateResponse {
-                located_items: Some(2),
-                unique_identifiers: vec![Identifier::from("one"), Identifier::from("two")],
-                ..LocateResponse::default()
-            };
+            let located = LocateResponse::default().with(|made| {
+                made.located_items = Some(2);
+                made.unique_identifiers = vec![Identifier::from("one"), Identifier::from("two")];
+            });
             let back = there_and_back::<kmip_locate_response>(&located, version);
             assert_eq!(back.unique_identifiers, located.unique_identifiers);
             assert_eq!(back.located_items, Some(2));
 
             // Lists of enumerations and of text, and a structure.
-            let query = QueryResponse {
-                operations: vec![OperationName::Create.into(), OperationName::Get.into()],
-                object_types: vec![ObjectType::SymmetricKey.into()],
-                vendor_identification: Some("a vendor".into()),
-                server_information: Some(ServerInformation {
-                    server_name: Some("a server".into()),
-                    ..ServerInformation::default()
-                }),
-                ..QueryResponse::default()
-            };
+            let query = QueryResponse::default().with(|made| {
+                made.operations = vec![OperationName::Create.into(), OperationName::Get.into()];
+                made.object_types = vec![ObjectType::SymmetricKey.into()];
+                made.vendor_identification = Some("a vendor".into());
+                made.server_information = Some(
+                    ServerInformation::default()
+                        .with(|made| made.server_name = Some("a server".into())),
+                );
+            });
             let back = there_and_back::<kmip_query_response>(&query, version);
             assert_eq!(back.operations, query.operations);
             assert_eq!(back.vendor_identification, query.vendor_identification);
@@ -1528,12 +1515,9 @@ mod tests {
 
             // An object, in a payload written by hand.
             let key = KeyBlock::raw([7u8; 16], CryptographicAlgorithm::Aes, 128);
-            let register = RegisterRequest {
-                object_type: ObjectType::SymmetricKey.into(),
-                attributes: vec![Attribute::Sensitive(true)],
-                object: ManagedObject::SymmetricKey(key),
-                protection_storage_masks: None,
-            };
+            let register =
+                RegisterRequest::new(ObjectType::SymmetricKey, ManagedObject::SymmetricKey(key))
+                    .with(|made| made.attributes = vec![Attribute::Sensitive(true)]);
             assert_eq!(
                 there_and_back::<kmip_register_request>(&register, version),
                 register
@@ -1548,10 +1532,7 @@ mod tests {
         };
         let mut owner = kmip_owner::default();
         let mut full = kmip_locate_request::empty();
-        let request = LocateRequest {
-            maximum_items: Some(3),
-            ..nothing_asked()
-        };
+        let request = nothing_asked().with(|made| made.maximum_items = Some(3));
         full.write(&request, &mut owner, context).unwrap();
         let read = |structure: &kmip_locate_request| {
             let pointer: *const kmip_locate_request = structure;

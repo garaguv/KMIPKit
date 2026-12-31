@@ -94,10 +94,7 @@ fn lifecycle(port: u16, certificates: &Certificates) {
     assert_eq!(got.object.key_bytes(), Some(&KEY[..]));
     let refused = client.get("no-such-object").send().unwrap_err();
     assert_eq!(refused.origin(), Origin::Server);
-    let reason = RevocationReason {
-        code: RevocationReasonCode::CessationOfOperation.into(),
-        message: None,
-    };
+    let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
     client.retire(&id, reason).send().unwrap();
 }
 

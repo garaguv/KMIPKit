@@ -120,13 +120,12 @@ fn an_altered_encapsulation_gives_another_secret() {
         .connect()
         .unwrap();
     let pair = client
-        .send(&CreateKeyPairRequest {
-            common_attributes: Some(vec![
+        .send(&CreateKeyPairRequest::default().with(|made| {
+            made.common_attributes = Some(vec![
                 Attribute::CryptographicAlgorithm(CryptographicAlgorithm::MlKem768.into()),
                 Attribute::CryptographicUsageMask(CryptographicUsageMask::KEY_AGREEMENT),
-            ]),
-            ..CreateKeyPairRequest::default()
-        })
+            ])
+        }))
         .unwrap();
     let (private, public) = (
         pair.private_key_unique_identifier,

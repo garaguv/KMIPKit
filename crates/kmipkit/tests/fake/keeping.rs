@@ -47,26 +47,17 @@ impl FakeServer {
                 false => real::random_key(length),
             };
             last = xor(&last, &bytes);
-            let split = SplitKey {
-                split_key_parts: parts,
-                key_part_identifier: part,
-                split_key_threshold: parts,
-                split_key_method: SplitKeyMethod::Xor.into(),
-                prime_field_size: None,
-                key_block: KeyBlock::raw(bytes, CryptographicAlgorithm::Aes, length),
-            };
+            let split = SplitKey::new(
+                parts,
+                part,
+                parts,
+                SplitKeyMethod::Xor,
+                KeyBlock::raw(bytes, CryptographicAlgorithm::Aes, length),
+            );
             let object = ManagedObject::SplitKey(split);
             ids.push(self.store(object, request.attributes.clone()).into());
         }
-        let response = CreateSplitKeyResponse {
-            unique_identifiers: ids,
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = CreateSplitKeyResponse::default().with(|made| made.unique_identifiers = ids);
         response.encode(version).map_err(invalid)
     }
 
@@ -98,15 +89,7 @@ impl FakeServer {
         let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, length);
         let attributes = request.attributes.unwrap_or_default();
         let id = self.store(ManagedObject::SymmetricKey(key), attributes);
-        let response = JoinSplitKeyResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = JoinSplitKeyResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -131,19 +114,10 @@ impl FakeServer {
         let valid = all.iter().all(|der| {
             X509::from_der(der).is_ok_and(|one| one.not_before() <= at && one.not_after() >= at)
         });
-        let response = ValidateResponse {
-            validity_indicator: match valid {
-                true => ValidityIndicator::Valid,
-                false => ValidityIndicator::Invalid,
-            }
-            .into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = ValidateResponse::new(match valid {
+            true => ValidityIndicator::Valid,
+            false => ValidityIndicator::Invalid,
+        });
         response.encode(version).map_err(invalid)
     }
 }

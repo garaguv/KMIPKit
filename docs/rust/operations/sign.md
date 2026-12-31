@@ -62,20 +62,19 @@ loop {
     hasher.update(&chunk[..size]);
 }
 
-let request = SignRequest {
-    unique_identifier: Some(private_key),
-    cryptographic_parameters: Some(
+let request = SignRequest::default().with(|made| {
+    made.unique_identifier = Some(private_key);
+    made.cryptographic_parameters = Some(
         CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
             .padding_method(PaddingMethod::Pss)
             .hashing_algorithm(HashingAlgorithm::Sha256)
-            .salt_length(32) // that of the digest
+            .salt_length(32)
             .mask_generator(MaskGenerator::Mgf1)
             .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-    ),
-    digested_data: Some(hasher.finish().to_vec()),
-    ..SignRequest::default()
-};
+    ); // that of the digest
+    made.digested_data = Some(hasher.finish().to_vec());
+});
 let signature = client.send(&request)?.signature_data.ok_or("no signature")?;
 std::fs::write("release.tar.gz.sig", signature)?;
 ```

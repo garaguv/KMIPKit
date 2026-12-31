@@ -137,11 +137,10 @@ pub unsafe extern "C" fn kmip_profile_identify(
         if let Some(failure) = failure {
             return Err(Failure::detailed(&failure).at("server_information"));
         }
-        let rust = QueryResponse {
-            vendor_identification,
-            server_information: information,
-            ..QueryResponse::default()
-        };
+        let rust = QueryResponse::default().with(|made| {
+            made.vendor_identification = vendor_identification;
+            made.server_information = information;
+        });
         hand_over(detected, profiles::identify(&rust))
     })
 }

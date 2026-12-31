@@ -364,7 +364,9 @@ fn constraints_get(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answe
     let version = client.version();
     let constraints = client.get_constraints().send()?.constraints;
     let rules = told(&of_constraints(constraints.as_ref()), args, version)?;
-    let item = SetConstraintsRequest { constraints }.encode(version);
+    let item = SetConstraintsRequest::default()
+        .with(|made| made.constraints = constraints)
+        .encode(version);
     have(
         args,
         "constraints",
@@ -399,10 +401,9 @@ fn defaults_get(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
     let version = client.version();
     let defaults_information = read_defaults(client)?;
     let rules = told(&of_defaults(defaults_information.as_ref()), args, version)?;
-    let item = SetDefaultsRequest {
-        defaults_information,
-    }
-    .encode(version);
+    let item = SetDefaultsRequest::default()
+        .with(|made| made.defaults_information = defaults_information)
+        .encode(version);
     have(
         args,
         "defaults",
@@ -499,15 +500,18 @@ fn operations(args: &Args) -> Result<Option<Operations>, Failure> {
     let operations: Vec<_> = list(text).map(read).collect::<Result<_, _>>()?;
     match operations.is_empty() {
         true => Err(Failure::Usage("--operations names none".into())),
-        false => Ok(Some(Operations { operations })),
+        false => Ok(Some(
+            Operations::default().with(|made| made.operations = operations),
+        )),
     }
 }
 
 fn delegate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
     args.needed("operations")?;
     let (lease, count) = (lease(args)?, positive(args, "requests")?);
-    let objects = args.value("objects").map(|text| Objects {
-        unique_identifiers: list(text).map(Identifier::from).collect(),
+    let objects = args.value("objects").map(|text| {
+        Objects::default()
+            .with(|made| made.unique_identifiers = list(text).map(Identifier::from).collect())
     });
     // An empty list could be read as any object.
     if (objects.iter()).any(|objects| objects.unique_identifiers.is_empty()) {
@@ -518,18 +522,17 @@ fn delegate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
         true => Identifier::Id(group.into()),
         false => Identifier::Reference(group.into()),
     };
-    let right = Right {
-        usage_limits: None,
-        operations: operations(args)?,
-        objects,
-        object_groups: args.value("group").map(|name| ObjectGroups {
-            groups: vec![group(name)],
-        }),
+    let right = {
+        let mut made = Right::default();
+        made.operations = operations(args)?;
+        made.objects = objects;
+        made.object_groups = args
+            .value("group")
+            .map(|name| ObjectGroups::default().with(|made| made.groups = vec![group(name)]));
+        made
     };
     ticket(args, client, |client| {
-        let rights = Rights {
-            rights: vec![right],
-        };
+        let rights = Rights::default().with(|made| made.rights = vec![right]);
         let call = client.delegated_login(rights).with(|login| {
             (login.lease_time, login.request_count) = (lease, count);
         });
@@ -609,22 +612,18 @@ fn credential_of(
             if password.is_empty() {
                 return Err(wrong("it is empty"));
             }
-            ManagedObject::PasswordCredential(PasswordCredential {
-                password: Some(password.into()),
-                password_salt: None,
-                password_salt_algorithm: None,
-                salted_password: None,
-                iteration_count: None,
-            })
+            ManagedObject::PasswordCredential(
+                PasswordCredential::default().with(|made| made.password = Some(password.into())),
+            )
         }
         Some("certificate") => {
             use openssl::x509::X509;
             let read = X509::from_pem(&bytes).or_else(|_| X509::from_der(&bytes));
             let der = read.and_then(|certificate| certificate.to_der());
-            ManagedObject::Certificate(Certificate {
-                certificate_type: CertificateType::X509.into(),
-                certificate_value: der.map_err(|_| wrong("it is not a certificate"))?,
-            })
+            ManagedObject::Certificate(Certificate::new(
+                CertificateType::X509,
+                der.map_err(|_| wrong("it is not a certificate"))?,
+            ))
         }
         Some(other) => {
             return Err(Failure::Usage(format!(
@@ -681,9 +680,10 @@ fn correlation(args: &Args) -> Result<(String, Vec<u8>), Failure> {
 }
 
 fn pending(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
-    let found = client.send(&QueryAsynchronousRequestsRequest {
-        asynchronous_correlation_values: None,
-        operations: operations(args)?,
+    let found = client.send(&{
+        let mut made = QueryAsynchronousRequestsRequest::default();
+        made.operations = operations(args)?;
+        made
     })?;
     let found = found.asynchronous_requests;
     if args.on("ids") {

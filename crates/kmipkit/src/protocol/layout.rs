@@ -358,16 +358,88 @@ impl Field for Target {
 
 // --- The tables -------------------------------------------------------------------
 
+/// How a structure is made outside the crate, where it is `#[non_exhaustive]`:
+/// `new`, with what every version of KMIP requires, and `with`. One that requires
+/// nothing has its `Default`, and no `new`.
+///
+/// `new` never gets another argument: what a later version requires is an
+/// `Option` here.
+macro_rules! made {
+    ($name:ident) => {
+        impl $name {
+            /// The same, with what `change` puts in its fields.
+            #[must_use]
+            pub fn with(mut self, change: impl FnOnce(&mut Self)) -> Self {
+                change(&mut self);
+                self
+            }
+        }
+    };
+    ($name:ident {} [$($rest:ident)*] [$($extra:tt)*]) => {
+        made! { $name }
+    };
+    ($name:ident { $($field:ident: $value:ty,)+ } [$($rest:ident)*] [$($extra:tt)*]) => {
+        impl $name {
+            /// With what it always needs. The rest, which is absent, is by field.
+            #[must_use]
+            pub fn new($($field: impl Into<$value>),+) -> $name {
+                $name {
+                    $( $field: $field.into(), )+
+                    $( $rest: ::std::default::Default::default(), )*
+                    $($extra)*
+                }
+            }
+        }
+
+        made! { $name }
+    };
+}
+
+/// [`made!`] of the table of a structure: what is `Required` goes in `new`, but
+/// for a list of attributes, which may be empty.
+macro_rules! made_of {
+    ($name:ident [$($needs:tt)*] [$($rest:ident)*] [$($extra:tt)*] {}) => {
+        made! { $name { $($needs)* } [$($rest)*] [$($extra)*] }
+    };
+    ($name:ident [$($needs:tt)*] [$($rest:ident)*] $extra:tt {
+        $(#[$meta:meta])* pub $field:ident: Vec<Attribute> = $($more:tt)*
+    }) => {
+        made_of! { @kind $name [$($needs)*] [$($rest)* $field] $extra { $($more)* } }
+    };
+    ($name:ident [$($needs:tt)*] [$($rest:ident)*] $extra:tt {
+        $(#[$meta:meta])* pub $field:ident: $value:ty = Required $($more:tt)*
+    }) => {
+        made_of! { @kind $name [$($needs)* $field: $value,] [$($rest)*] $extra { $($more)* } }
+    };
+    ($name:ident [$($needs:tt)*] [$($rest:ident)*] $extra:tt {
+        $(#[$meta:meta])* pub $field:ident: $value:ty = $($more:tt)*
+    }) => {
+        made_of! { @kind $name [$($needs)*] [$($rest)* $field] $extra { $($more)* } }
+    };
+    // What is left of the kind of a field, up to its tag.
+    (@kind $name:ident $needs:tt $rest:tt $extra:tt { [$tag:ident], $($more:tt)* }) => {
+        made_of! { $name $needs $rest $extra { $($more)* } }
+    };
+    (@kind $name:ident $needs:tt $rest:tt $extra:tt { $skipped:tt $($more:tt)* }) => {
+        made_of! { @kind $name $needs $rest $extra { $($more)* } }
+    };
+}
+
 /// Declares a structure and its `Item` implementation from a table of
 /// fields. See the [module documentation](self).
 macro_rules! structure {
+    ($(#[$meta:meta])* pub struct $name:ident { $($fields:tt)* }) => {
+        structure! { @declare $(#[$meta])* pub struct $name { $($fields)* } }
+        made_of! { $name [] [] [] { $($fields)* } }
+    };
     (
-        $(#[$meta:meta])*
+        @declare $(#[$meta:meta])*
         pub struct $name:ident {
             $( $(#[$field_meta:meta])* pub $field:ident: $value:ty = $kind:ty [$tag:ident], )*
         }
     ) => {
         $(#[$meta])*
+        #[non_exhaustive]
         #[derive(Debug, Clone, PartialEq, Eq)]
         pub struct $name {
             $( $(#[$field_meta])* pub $field: $value, )*
@@ -453,6 +525,15 @@ macro_rules! payload {
             { $($fields)* }
         }
 
+        made_of! { $name [] [] [
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
+            raw_ttlv: $crate::protocol::operations::Raw::default(),
+            raw_json: $crate::protocol::operations::Raw::default(),
+            raw_xml: $crate::protocol::operations::Raw::default(),
+        ] { $($fields)* } }
+
         impl $crate::protocol::operations::Response for $name {
             fn set_raw(&mut self, raw: $crate::protocol::operations::RawMessages) {
                 self.raw_ttlv = raw.ttlv;
@@ -509,6 +590,7 @@ macro_rules! payload {
         pub struct $name:ident in RequestPayload { $($fields:tt)* }
     ) => {
         payload! { @declare [$(#[$meta])*] $name RequestPayload [] [] { $($fields)* } }
+        made_of! { $name [] [] [] { $($fields)* } }
     };
     (
         @declare [$(#[$meta:meta])*] $name:ident $payload:ident
@@ -518,6 +600,7 @@ macro_rules! payload {
         }
     ) => {
         $(#[$meta])*
+        #[non_exhaustive]
         #[derive(Clone, PartialEq, Eq)]
         pub struct $name {
             $( $(#[$field_meta])* pub $field: $value, )*

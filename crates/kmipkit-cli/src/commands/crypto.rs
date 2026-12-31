@@ -553,16 +553,16 @@ fn encrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let data = kept(args, || {
         let mut all = Vec::new();
         feed(path, size, |data, part| {
-            let answer = client.send(&EncryptRequest {
-                unique_identifier: Some(id.into()),
-                cryptographic_parameters: part.once(&parameters),
-                data: Some(data.into()),
-                iv_counter_nonce: part.once(&given),
-                authenticated_encryption_additional_data: part.once(&additional),
-                correlation_value: part.correlation,
-                init_indicator: part.first,
-                final_indicator: part.last,
-            })?;
+            let answer = client.send(&EncryptRequest::default().with(|made| {
+                made.unique_identifier = Some(id.into());
+                made.cryptographic_parameters = part.once(&parameters);
+                made.data = Some(data.into());
+                made.iv_counter_nonce = part.once(&given);
+                made.authenticated_encryption_additional_data = part.once(&additional);
+                made.correlation_value = part.correlation;
+                made.init_indicator = part.first;
+                made.final_indicator = part.last;
+            }))?;
             all.extend(answer.data);
             iv = answer.iv_counter_nonce.or(iv.take());
             tag = answer.authenticated_encryption_tag.or(tag.take());
@@ -616,17 +616,17 @@ fn decrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let data = kept(args, || {
         let mut all = Vec::new();
         feed(path, size, |data, part| {
-            let answer = client.send(&DecryptRequest {
-                unique_identifier: Some(id.into()),
-                cryptographic_parameters: part.once(&parameters),
-                data: Some(data.into()),
-                iv_counter_nonce: part.once(&iv),
-                authenticated_encryption_additional_data: part.once(&additional),
-                authenticated_encryption_tag: part.once(&tag),
-                correlation_value: part.correlation,
-                init_indicator: part.first,
-                final_indicator: part.last,
-            })?;
+            let answer = client.send(&DecryptRequest::default().with(|made| {
+                made.unique_identifier = Some(id.into());
+                made.cryptographic_parameters = part.once(&parameters);
+                made.data = Some(data.into());
+                made.iv_counter_nonce = part.once(&iv);
+                made.authenticated_encryption_additional_data = part.once(&additional);
+                made.authenticated_encryption_tag = part.once(&tag);
+                made.correlation_value = part.correlation;
+                made.init_indicator = part.first;
+                made.final_indicator = part.last;
+            }))?;
             all.extend(answer.data);
             Ok(answer.correlation_value)
         })?;
@@ -698,15 +698,15 @@ fn sign(args: &Args, settings: &Settings) -> Result<Done, Failure> {
         let mut signature = None;
         feed(path, size, |data, part| {
             let (data, digested_data) = data_or_digest(args, data);
-            let answer = client.send(&SignRequest {
-                unique_identifier: Some(id.into()),
-                cryptographic_parameters: part.once(&parameters),
-                data,
-                digested_data,
-                correlation_value: part.correlation,
-                init_indicator: part.first,
-                final_indicator: part.last,
-            })?;
+            let answer = client.send(&SignRequest::default().with(|made| {
+                made.unique_identifier = Some(id.into());
+                made.cryptographic_parameters = part.once(&parameters);
+                made.data = data;
+                made.digested_data = digested_data;
+                made.correlation_value = part.correlation;
+                made.init_indicator = part.first;
+                made.final_indicator = part.last;
+            }))?;
             signature = answer.signature_data;
             Ok(answer.correlation_value)
         })?;
@@ -726,16 +726,16 @@ fn verify(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let mut validity = None;
     feed(path, size, |data, part| {
         let (data, digested_data) = data_or_digest(args, data);
-        let answer = client.send(&SignatureVerifyRequest {
-            unique_identifier: Some(id.into()),
-            cryptographic_parameters: part.once(&parameters),
-            data,
-            digested_data,
-            signature_data: part.once(&signature),
-            correlation_value: part.correlation,
-            init_indicator: part.first,
-            final_indicator: part.last,
-        })?;
+        let answer = client.send(&SignatureVerifyRequest::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.cryptographic_parameters = part.once(&parameters);
+            made.data = data;
+            made.digested_data = digested_data;
+            made.signature_data = part.once(&signature);
+            made.correlation_value = part.correlation;
+            made.init_indicator = part.first;
+            made.final_indicator = part.last;
+        }))?;
         validity = answer.validity_indicator;
         Ok(answer.correlation_value)
     })?;
@@ -751,14 +751,14 @@ fn mac(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let code = kept(args, || {
         let mut code = None;
         feed(path, size, |data, part| {
-            let answer = client.send(&MacRequest {
-                unique_identifier: Some(id.into()),
-                cryptographic_parameters: part.once(&parameters),
-                data: Some(data.into()),
-                correlation_value: part.correlation,
-                init_indicator: part.first,
-                final_indicator: part.last,
-            })?;
+            let answer = client.send(&MacRequest::default().with(|made| {
+                made.unique_identifier = Some(id.into());
+                made.cryptographic_parameters = part.once(&parameters);
+                made.data = Some(data.into());
+                made.correlation_value = part.correlation;
+                made.init_indicator = part.first;
+                made.final_indicator = part.last;
+            }))?;
             code = answer.mac_data;
             Ok(answer.correlation_value)
         })?;
@@ -777,15 +777,15 @@ fn mac_verify(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (mut client, _) = settings.connect(args)?;
     let mut validity = None;
     feed(path, size, |data, part| {
-        let answer = client.send(&MacVerifyRequest {
-            unique_identifier: Some(id.into()),
-            cryptographic_parameters: part.once(&parameters),
-            data: Some(data.into()),
-            mac_data: part.once(&code),
-            correlation_value: part.correlation,
-            init_indicator: part.first,
-            final_indicator: part.last,
-        })?;
+        let answer = client.send(&MacVerifyRequest::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.cryptographic_parameters = part.once(&parameters);
+            made.data = Some(data.into());
+            made.mac_data = part.once(&code);
+            made.correlation_value = part.correlation;
+            made.init_indicator = part.first;
+            made.final_indicator = part.last;
+        }))?;
         validity = answer.validity_indicator;
         Ok(answer.correlation_value)
     })?;
@@ -802,13 +802,12 @@ fn hash(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let digest = kept(args, || {
         let mut digest = None;
         feed(path, size, |data, part| {
-            let answer = client.send(&HashRequest {
-                cryptographic_parameters: parameters.clone(),
-                data: Some(data.into()),
-                correlation_value: part.correlation,
-                init_indicator: part.first,
-                final_indicator: part.last,
-            })?;
+            let answer = client.send(&HashRequest::new(parameters.clone()).with(|made| {
+                made.data = Some(data.into());
+                made.correlation_value = part.correlation;
+                made.init_indicator = part.first;
+                made.final_indicator = part.last;
+            }))?;
             digest = answer.data;
             Ok(answer.correlation_value)
         })?;
@@ -870,11 +869,10 @@ fn encapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let attributes = attributes(args, &client)?;
     let mut made = String::new();
     let data = kept(args, || {
-        let answer = client.send(&EncapsulateRequest {
-            unique_identifier: id.into(),
-            cryptographic_parameters: parameters,
-            attributes,
-        })?;
+        let answer = client.send(&EncapsulateRequest::new(id).with(|made| {
+            made.cryptographic_parameters = parameters;
+            made.attributes = attributes;
+        }))?;
         made = answer.unique_identifier.to_string();
         Ok(answer.data)
     })
@@ -903,12 +901,10 @@ fn decapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let data = items::bytes(path)?;
     let (mut client, _) = settings.connect(args)?;
     let attributes = attributes(args, &client)?;
-    let answer = client.send(&DecapsulateRequest {
-        unique_identifier: id.into(),
-        cryptographic_parameters: parameters,
-        data,
-        attributes,
-    })?;
+    let answer = client.send(&DecapsulateRequest::new(id, data).with(|made| {
+        made.cryptographic_parameters = parameters;
+        made.attributes = attributes;
+    }))?;
     let made = answer.unique_identifier.to_string();
     Ok(Done::ok(
         json!({"id": made, "private_key": id}),

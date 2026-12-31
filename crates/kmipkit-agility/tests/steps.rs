@@ -352,19 +352,17 @@ fn common_agility_task_a_request_at_a_time() {
     let version = Version::V2_1;
     let (mut client, shared, guard) = with_key("dek", version);
     shared.0.lock().unwrap().authenticates = true;
-    let gcm = CryptographicParameters {
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        tag_length: Some(16),
-        random_iv: Some(true),
-        ..Default::default()
-    };
+    let gcm = CryptographicParameters::default().with(|made| {
+        made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+        made.tag_length = Some(16);
+        made.random_iv = Some(true);
+    });
     let old = guard.key(&mut client, "k").unwrap();
-    let request = operations::EncryptRequest {
-        unique_identifier: Some(old.clone()),
-        data: Some(b"a text".into()),
-        cryptographic_parameters: Some(gcm.clone()),
-        ..Default::default()
-    };
+    let request = operations::EncryptRequest::default().with(|made| {
+        made.unique_identifier = Some(old.clone());
+        made.data = Some(b"a text".into());
+        made.cryptographic_parameters = Some(gcm.clone());
+    });
     let kept = Encrypted::try_from(client.send(&request).unwrap()).unwrap();
     let kept = kept.parameters(gcm.clone());
 
@@ -641,15 +639,12 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
         )
         .unwrap();
     let public = pair.send().unwrap().public_key_unique_identifier;
-    let link = Attribute::Link(Link {
-        link_type: LinkType::CertificateLink.into(),
-        linked_object: "unknown".into(),
-    });
+    let link = Attribute::Link(Link::new(LinkType::CertificateLink, "unknown"));
     client
-        .send(&operations::AddAttributeRequest {
-            unique_identifier: Some(public.clone()),
-            new_attribute: link,
-        })
+        .send(
+            &operations::AddAttributeRequest::new(link)
+                .with(|made| made.unique_identifier = Some(public.clone())),
+        )
         .unwrap();
 
     let options = RenewOptions::default().public_key(public);

@@ -24,6 +24,7 @@ use crate::ttlv::Ttlv;
 
 /// *Server Information*: what a server says about itself. All of it is for
 /// people to read; none of it has a format.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq, Default)]
 pub struct ServerInformation {
     /// *Server Name*.
@@ -47,6 +48,8 @@ pub struct ServerInformation {
     /// Any other items, which each vendor defines.
     pub vendor_specific: Vec<Ttlv>,
 }
+
+made! { ServerInformation }
 
 // The vendor's items are raw: of their bytes, only how many.
 impl std::fmt::Debug for ServerInformation {

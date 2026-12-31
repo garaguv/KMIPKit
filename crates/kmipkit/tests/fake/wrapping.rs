@@ -135,16 +135,12 @@ impl FakeServer {
         if let (Wraps::SaysReference, Some(with)) = (self.wraps, &mut with) {
             with.unique_identifier = Identifier::Reference(wrapping_id);
         }
-        block.key_wrapping_data = Some(KeyWrappingData {
-            wrapping_method: asked.wrapping_method,
-            encryption_key_information: with,
-            mac_signature_key_information: None,
-            mac_signature: None,
-            iv_counter_nonce: None,
-            encoding_option: asked
+        block.key_wrapping_data = Some(KeyWrappingData::new(asked.wrapping_method).with(|made| {
+            made.encryption_key_information = with;
+            made.encoding_option = asked
                 .encoding_option
-                .filter(|_| self.wraps != Wraps::WithoutEncodingOption),
-        });
+                .filter(|_| self.wraps != Wraps::WithoutEncodingOption);
+        }));
         Ok(object)
     }
 

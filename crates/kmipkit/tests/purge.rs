@@ -131,11 +131,10 @@ fn line(state: State) -> Line {
     let mut server = FakeServer::new(&[Version::V3_0, Version::V2_1]);
     server.units = Some(0);
     server.vendor_identification = Some("a vendor".into());
-    server.server_information = Some(ServerInformation {
-        server_name: Some("a server".into()),
-        server_serial_number: Some("7".into()),
-        ..ServerInformation::default()
-    });
+    server.server_information = Some(ServerInformation::default().with(|made| {
+        made.server_name = Some("a server".into());
+        made.server_serial_number = Some("7".into());
+    }));
     put(&mut server, "k", "orders", state);
     put(&mut server, "other", "payments", State::Active);
     Line::new(server)

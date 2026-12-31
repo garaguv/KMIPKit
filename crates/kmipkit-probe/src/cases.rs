@@ -130,22 +130,22 @@ impl Case {
         let settings = choice.settings();
         match self {
             Case::Query => {
-                let request = QueryRequest {
-                    query_functions: vec![
+                let request = QueryRequest::default().with(|made| {
+                    made.query_functions = vec![
                         QueryFunction::QueryOperations.into(),
                         QueryFunction::QueryObjects.into(),
-                    ],
-                    ..QueryRequest::default()
-                };
+                    ]
+                });
                 answer(session.send(channel, version, what, &forms, &request, settings, false))
             }
             Case::Placeholder => {
                 let name = object.map_or_else(|| absent.clone(), str::to_string);
                 let locate = locate(vec![Attribute::Name(Name::new(name))], None);
-                let request = GetAttributesRequest {
-                    unique_identifier: Some(Identifier::placeholder()),
-                    attribute_references: vec![AttributeReference::Standard(Tag::State.into())],
-                };
+                let request = GetAttributesRequest::default().with(|made| {
+                    made.unique_identifier = Some(Identifier::placeholder());
+                    made.attribute_references =
+                        vec![AttributeReference::Standard(Tag::State.into())];
+                });
                 // What is measured is how the request is written: an
                 // attribute of the answer that cannot be read is set apart.
                 let settings = settings.unreadable_attributes(UnreadableAttributes::Keep);
@@ -155,11 +155,10 @@ impl Case {
             }
             Case::Get | Case::GetPkcs8 => {
                 let format = (self == Case::GetPkcs8).then_some(KeyFormatType::Pkcs8);
-                let request = GetRequest {
-                    unique_identifier: Some(absent.clone().into()),
-                    key_format_type: format.map(Into::into),
-                    ..GetRequest::default()
-                };
+                let request = GetRequest::default().with(|made| {
+                    made.unique_identifier = Some(absent.clone().into());
+                    made.key_format_type = format.map(Into::into);
+                });
                 answer(session.send(channel, version, what, &forms, &request, settings, false))
             }
             Case::LocateName
@@ -208,24 +207,20 @@ fn answer<T>((number, result): (usize, Result<T, kmipkit::Error>)) -> (usize, An
 
 /// *Locate* by `attributes`, with at most `maximum_items` found.
 pub(crate) fn locate(attributes: Vec<Attribute>, maximum_items: Option<i32>) -> LocateRequest {
-    LocateRequest {
-        maximum_items,
-        offset_items: None,
-        storage_status_mask: None,
-        object_group_member: None,
-        object_class_mask: None,
-        attributes,
-    }
+    LocateRequest::default().with(|made| {
+        made.maximum_items = maximum_items;
+        made.attributes = attributes;
+    })
 }
 
 /// *Get Attributes* (its *State*) at `place` of the identifier no object has
 /// ([`absent`]): the only request sent with it until the server has said that
 /// there is none.
 pub(crate) fn get_absent(session: &mut Session, place: Place, run: &str) -> (usize, Answer) {
-    let request = GetAttributesRequest {
-        unique_identifier: Some(absent(run).into()),
-        attribute_references: vec![AttributeReference::Standard(Tag::State.into())],
-    };
+    let request = GetAttributesRequest::default().with(|made| {
+        made.unique_identifier = Some(absent(run).into());
+        made.attribute_references = vec![AttributeReference::Standard(Tag::State.into())];
+    });
     answer(
         session.send(
             place.channel,

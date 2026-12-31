@@ -34,11 +34,10 @@ pub(super) fn place_kek(lab: &Lab, id: &str) {
     let usage = CryptographicUsageMask::WRAP_KEY | CryptographicUsageMask::UNWRAP_KEY;
     let mut its = key_attributes(id, aes, 256, usage);
     its.push(Attribute::CryptographicParameters(
-        CryptographicParameters {
-            cryptographic_algorithm: Some(aes.into()),
-            block_cipher_mode: Some(BlockCipherMode::AESKeyWrapPadding.into()),
-            ..Default::default()
-        },
+        CryptographicParameters::default().with(|made| {
+            made.cryptographic_algorithm = Some(aes.into());
+            made.block_cipher_mode = Some(BlockCipherMode::AESKeyWrapPadding.into());
+        }),
     ));
     let key = ManagedObject::SymmetricKey(KeyBlock::raw(KEK.to_vec(), aes, 256));
     let mut state = lab.server.state.lock().unwrap();

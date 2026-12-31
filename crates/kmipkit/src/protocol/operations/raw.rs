@@ -87,6 +87,7 @@ impl fmt::Debug for Raw {
 
 /// The three raw messages of a response: what the `raw_ttlv`, `raw_json`
 /// and `raw_xml` fields are set from.
+#[non_exhaustive]
 #[derive(Debug, Clone, Default)]
 pub struct RawMessages {
     /// The message in TTLV.
@@ -96,3 +97,5 @@ pub struct RawMessages {
     /// The message in XML.
     pub xml: Raw,
 }
+
+made! { RawMessages }

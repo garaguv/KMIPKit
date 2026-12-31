@@ -114,10 +114,10 @@ fn in_the_kms(s: &mut Session) {
 
 /// Keeps a policy in the server under exactly this name.
 pub fn publish(s: &mut Session, name: &str, text: &str) -> Checked<Identifier> {
-    let object = ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: POLICY_DATA_TYPE,
-        opaque_data_value: text.as_bytes().to_vec().into(),
-    });
+    let object = ManagedObject::OpaqueObject(OpaqueObject::new(
+        POLICY_DATA_TYPE,
+        text.as_bytes().to_vec(),
+    ));
     let kept = s.go("Register a policy", |c| c.register(object).name(name))?;
     s.track(&kept.unique_identifier);
     Ok(kept.unique_identifier)

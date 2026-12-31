@@ -615,10 +615,8 @@ impl<'a> Measure<'a> {
         id: &Identifier,
         choice: Choice,
     ) -> (usize, Answer, Option<(usize, Answer)>, Vec<Ttlv>) {
-        let request = GetAttributesRequest {
-            unique_identifier: Some(id.clone()),
-            attribute_references: Vec::new(),
-        };
+        let request =
+            GetAttributesRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
         let what = "Get Attributes (the probe's own key, every attribute)";
         let failing = choice
             .with(

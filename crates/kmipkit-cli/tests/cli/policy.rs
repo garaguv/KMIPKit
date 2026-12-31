@@ -170,10 +170,7 @@ fn what_is_signed_is_a_policy_with_a_digest_of_its_own() {
 
 /// Keeps `text` in the server as the *Opaque Object* `name`.
 fn keep(lab: &Lab, name: &str, text: &str, kind: u32) {
-    let object = ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: kind,
-        opaque_data_value: text.as_bytes().into(),
-    });
+    let object = ManagedObject::OpaqueObject(OpaqueObject::new(kind, text.as_bytes()));
     let mut client = Client::builder("localhost")
         .port(lab.server.port)
         .tls(lab.certificates.config())
@@ -897,10 +894,10 @@ fn due_key(lab: &Lab, policy: &str) -> String {
         "data",
     ]);
     let id = made["id"].as_str().unwrap().to_string();
-    let long_ago = kmipkit::protocol::operations::SetAttributeRequest {
-        unique_identifier: Some(id.as_str().into()),
-        new_attribute: Attribute::InitialDate(978_307_200),
-    };
+    let long_ago = kmipkit::protocol::operations::SetAttributeRequest::new(Attribute::InitialDate(
+        978_307_200,
+    ))
+    .with(|made| made.unique_identifier = Some(id.as_str().into()));
     lab.client().send(&long_ago).unwrap();
     id
 }

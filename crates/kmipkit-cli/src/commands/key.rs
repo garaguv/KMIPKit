@@ -383,15 +383,11 @@ fn revoke(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
             .send()?;
     } else {
         // KMIP has fewer reasons to deactivate: this one goes in the message.
-        let why = DeactivationReason {
-            code: DeactivationReasonCode::Unspecified.into(),
-            message: Some(why.message.unwrap_or_else(|| why.code.to_string())),
-        };
-        client.send(&DeactivateRequest {
-            unique_identifier: id.clone(),
-            deactivation_reason: Some(why),
-            deactivation_date: None,
-        })?;
+        let why = DeactivationReason::new(DeactivationReasonCode::Unspecified)
+            .with(|made| made.message = Some(why.message.unwrap_or_else(|| why.code.to_string())));
+        client.send(
+            &DeactivateRequest::new(id.clone()).with(|made| made.deactivation_reason = Some(why)),
+        )?;
     }
     let state = state_left(client, &id);
     let left = state.as_str().map(|state| format!(", now {state}"));
@@ -436,9 +432,8 @@ fn obliterate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
 
 fn archive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let id = args.operand()?;
-    client.send(&ArchiveRequest {
-        unique_identifier: Some(id.into()),
-    })?;
+    client
+        .send(&ArchiveRequest::default().with(|made| made.unique_identifier = Some(id.into())))?;
     Ok(Done::ok(
         json!({"id": id, "may_archive": true}),
         format!("{id}: the server may archive it\n"),
@@ -447,9 +442,8 @@ fn archive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
 
 fn recover(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let id = args.operand()?;
-    client.send(&RecoverRequest {
-        unique_identifier: Some(id.into()),
-    })?;
+    client
+        .send(&RecoverRequest::default().with(|made| made.unique_identifier = Some(id.into())))?;
     Ok(Done::ok(
         json!({"id": id, "recovered": true}),
         format!("{id}: recovered\n"),
@@ -517,9 +511,9 @@ fn check(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
 
 fn lease(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let id = args.operand()?;
-    let given = client.send(&ObtainLeaseRequest {
-        unique_identifier: Some(id.into()),
-    })?;
+    let given = client.send(
+        &ObtainLeaseRequest::default().with(|made| made.unique_identifier = Some(id.into())),
+    )?;
     let changed = ttlv::Value::DateTime(given.last_change_date);
     let changed = Ttlv::new(Tag::LastChangeDate, changed);
     let changed = items::shown_value(&changed, &Naming::default());
