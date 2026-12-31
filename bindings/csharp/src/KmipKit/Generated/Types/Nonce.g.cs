@@ -30,11 +30,25 @@ public sealed class Nonce : KmipStructure
     /// </summary>
     public byte[] Id { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Id"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Nonce WithId(byte[] value)
+    {
+        Id = value;
+        return this;
+    }
+
     /// <summary>
     /// *Nonce Value*.
     /// Required.
     /// </summary>
     public byte[] Value { get; set; } = null!;
+
+    /// <summary>Sets <see cref="Value"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Nonce WithValue(byte[] value)
+    {
+        Value = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

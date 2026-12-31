@@ -71,4 +71,14 @@ public final class GetCall<T> extends Shortcut<GetRequest, T, GetCall<T>> {
         request().keyWrappingSpecification(Objects.requireNonNull(specification, "specification"));
         return this;
     }
+
+    /**
+     * {@link #wrappedWith(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param specification the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public GetCall<T> wrappedWith(ItemSource specification) {
+        return wrappedWith(Starts.item(specification));
+    }
 }

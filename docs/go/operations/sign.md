@@ -24,9 +24,9 @@ Signs data with an RSA key. The server computes the SHA-256.
 ```go
 func sign(ctx context.Context, client *kmipkit.Client, privateKey kmipkit.ID, data []byte) ([]byte, error) {
 	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(privateKey, data,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			DigitalSignatureAlgorithm: kmipkit.DigitalSignatureAlgorithmSHA256WithRSAEncryption,
-		}.Item())))
+		}))
 	if err != nil {
 		return nil, err
 	}

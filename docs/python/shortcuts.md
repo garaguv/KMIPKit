@@ -145,7 +145,7 @@ the request, named as the specification names them.
 | `.attribute(tag)` | `get_attributes` | `attribute_references=[Tag.STATE, Tag.NAME]`: tags, or *Attribute Reference* items |
 | `.compromised_at(seconds)` | `revoke` | `compromise_occurrence_date=` |
 | `.replacing(current)` | `modify_attribute` | `current_attribute=` |
-| `.parameters(parameters)` | `encrypt`, `decrypt`, `sign`, `signature_verify`, `mac`, `mac_verify` | `cryptographic_parameters=CryptographicParameters(...).to_item()` |
+| `.parameters(parameters)` | `encrypt`, `decrypt`, `sign`, `signature_verify`, `mac`, `mac_verify` | `cryptographic_parameters=CryptographicParameters(...)` |
 | `.iv(bytes)` | `encrypt`, `decrypt` | `iv_counter_nonce=` |
 | `.additional_data(bytes)` | `encrypt`, `decrypt` | `authenticated_encryption_additional_data=` |
 | `.tag(bytes)` | `decrypt` | `authenticated_encryption_tag=` |

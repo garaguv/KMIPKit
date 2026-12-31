@@ -62,6 +62,21 @@ public final class ValidateRequest extends Request<ValidateResponse> {
     }
 
     /**
+     * <em>Certificate</em>: certificates of the chain, given by value.
+     * Items with tag {@code Certificate}.
+     * Null if absent, which is not the same as empty.
+     *
+     * The same, from each: an item, or a structure. From 1.7.0 on.
+     *
+     * @param first the first
+     * @param more the others
+     * @return this request
+     */
+    public ValidateRequest certificates(ItemSource first, ItemSource... more) {
+        return certificates(Starts.items(first, more));
+    }
+
+    /**
      * <em>Unique Identifier</em> of certificates of the chain the server holds.
      * Null if absent, which is not the same as empty.
      *

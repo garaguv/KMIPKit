@@ -27,7 +27,7 @@ from kmipkit import CryptographicParameters
 from kmipkit.constants import HashingAlgorithm
 
 sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256)
-answer = client.hash(cryptographic_parameters=sha256.to_item(), data=b"order 1234")
+answer = client.hash(cryptographic_parameters=sha256, data=b"order 1234")
 print("digest:", (answer.data or b"").hex())
 ```
 
@@ -48,7 +48,7 @@ PART = 1024 * 1024
 
 def hash_file(path: Path) -> bytes:
     # Hash wants the parameters in every request, not only in the first.
-    sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256).to_item()
+    sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256)
     correlation_value = None
     with path.open("rb") as file:
         part, first = file.read(PART), True

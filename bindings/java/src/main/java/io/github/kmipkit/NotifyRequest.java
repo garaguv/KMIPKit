@@ -117,6 +117,21 @@ public final class NotifyRequest extends Request<NotifyResponse> {
         return this;
     }
 
+    /**
+     * <em>Attribute Reference</em>, once for each attribute that was deleted.
+     * Items with tag {@code AttributeReference}.
+     * Null if absent, which is not the same as empty.
+     *
+     * The same, from each: an item, or a structure. From 1.7.0 on.
+     *
+     * @param first the first
+     * @param more the others
+     * @return this request
+     */
+    public NotifyRequest deletedAttributes(ItemSource first, ItemSource... more) {
+        return deletedAttributes(Starts.items(first, more));
+    }
+
     @Override
     public int operation() {
         return Operation.NOTIFY;

@@ -272,6 +272,16 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
     }
 
     /**
+     * {@link #addItem(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param item the item, or the structure
+     * @return this list
+     */
+    public Attributes addItem(ItemSource item) {
+        return addItem(Starts.item(item));
+    }
+
+    /**
      * Adds a vendor attribute, by its name and its value:
      *
      * <pre>{@code

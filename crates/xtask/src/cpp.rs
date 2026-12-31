@@ -935,6 +935,7 @@ fn generate_operations_hpp(
          #include <cstdint>\n\
          #include <optional>\n\
          #include <string>\n\
+         #include <utility>\n\
          #include <vector>\n\n\
          #include \"kmipkit/attributes.hpp\"\n\
          #include \"kmipkit/generated/constants.hpp\"\n\
@@ -996,6 +997,20 @@ pub(crate) fn member(name: &str) -> &str {
     }
 }
 
+/// A method for each member of the structure `name`, to give them in a chain.
+fn setters(out: &mut String, name: &str, members: &[(String, &str)]) {
+    if !members.is_empty() {
+        out.push_str("\n    // Each gives the member of its name, and returns the structure. From 1.7.0 on.\n");
+    }
+    for (member, cpp_type) in members {
+        let _ = writeln!(
+            out,
+            "    {name}& with_{member}({cpp_type} value_) {{\n        \
+             this->{member} = std::move(value_);\n        return *this;\n    }}"
+        );
+    }
+}
+
 fn write_payload_struct(
     out: &mut String,
     name: &str,
@@ -1022,6 +1037,15 @@ fn write_payload_struct(
             "    /// Raw response bytes, vendor extensions and unreadable attributes.\n\
              \x20   ResponseInfo info{};\n",
         );
+    } else {
+        let set: Vec<(String, &str)> = fields
+            .iter()
+            .map(|each| {
+                let name = member(&each.field.name).to_string();
+                (name, each.crossing.cpp_type.as_str())
+            })
+            .collect();
+        setters(out, name, &set);
     }
     if is_response && op_pascal != "Poll" {
         let _ = writeln!(

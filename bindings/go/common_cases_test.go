@@ -544,6 +544,83 @@ func (c *cannedTransport) Exchange(request []byte) ([]byte, error) {
 	return c.answer, nil
 }
 
+func TestCommonStructureWhereAnItemIsAsked(t *testing.T) {
+	transport := &cannedTransport{}
+	client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
+	defer client.Close()
+	id := kmipkit.TextID("a-key")
+	get := new(kmipkit.GetRequest).WithUniqueIdentifier(id).WithKeyFormatType(kmipkit.KeyFormatTypeRaw).
+		WithKeyWrappingSpecification(new(kmipkit.KeyWrappingSpecification).
+			WithWrappingMethod(kmipkit.WrappingMethodEncrypt).
+			WithEncryptionKeyInformation(new(kmipkit.KeyInformation).WithUniqueIdentifier(kmipkit.TextID("kek"))))
+	_, _ = client.Get(t.Context(), get)
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded, Message: "old"}
+	_, _ = client.Revoke(t.Context(), new(kmipkit.RevokeRequest).WithUniqueIdentifier(id).WithRevocationReason(reason))
+	_, _ = client.Retire(t.Context(), id, reason.Item(), kmipkit.WithState(kmipkit.StateActive))
+	name := new(kmipkit.ObjectName).WithValue("b-key").WithNameType(kmipkit.NameTypeUninterpretedTextString)
+	_, _ = client.AddAttribute(t.Context(), new(kmipkit.AddAttributeRequest).WithUniqueIdentifier(id).WithNewAttribute(name))
+	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte{1, 2}}
+	_, _ = client.CreateAESKeyFor(t.Context(), 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(must(name.ToItem())))
+	_, _ = client.Validate(t.Context(), new(kmipkit.ValidateRequest).WithCertificates(certificate))
+	password := kmipkit.SecretText("pass")
+	user := must(kmipkit.CredentialUsernameAndPassword{Username: "user", Password: &password}.ToItem())
+	expect(t, client.AddCredential(user) == nil, "a credential")
+	_, _ = client.Get(t.Context(), get)
+	expect(t, must(client.RemoveCredential(user)), "a credential")
+	rows := commonRows(t, "structure_where_an_item_is_asked")
+	expect(t, len(transport.sent) == len(rows), fmt.Sprint(len(transport.sent)))
+	last := len(rows) - 1
+	expect(t, bytes.Contains(transport.sent[last], commonHex(rows[last][1])), fmt.Sprintf("%x", transport.sent[last]))
+	for i, row := range rows[:last] {
+		expect(t, bytes.HasSuffix(transport.sent[i], commonHex(row[1])), fmt.Sprintf("%x", transport.sent[i]))
+	}
+	// Two of them are options of the shortcuts too.
+	specification := kmipkit.KeyWrappingSpecification{WrappingMethod: kmipkit.WrappingMethodEncrypt,
+		EncryptionKeyInformation: &kmipkit.KeyInformation{UniqueIdentifier: kmipkit.TextID("kek")}}
+	_, _ = client.Get(t.Context(), kmipkit.NewGetRequest(id, kmipkit.WithKeyFormat(kmipkit.KeyFormatTypeRaw), specification))
+	expect(t, bytes.HasSuffix(transport.sent[last+1], commonHex(rows[0][1])), fmt.Sprintf("%x", transport.sent[last+1]))
+	gcm := kmipkit.AESGCMParameters(true)
+	expected := kmipkit.NewEncryptRequest(id, nil, kmipkit.WithParameters(gcm.Item())).CryptographicParameters
+	for name, given := range map[string]*kmipkit.Item{
+		"Encrypt":          kmipkit.NewEncryptRequest(id, nil, gcm).CryptographicParameters,
+		"Decrypt":          kmipkit.NewDecryptRequest(id, nil, gcm).CryptographicParameters,
+		"Sign":             kmipkit.NewSignRequest(id, nil, gcm).CryptographicParameters,
+		"Signature Verify": kmipkit.NewSignatureVerifyRequest(id, nil, nil, gcm).CryptographicParameters,
+		"MAC":              kmipkit.NewMACRequest(id, nil, gcm).CryptographicParameters,
+		"MAC Verify":       kmipkit.NewMACVerifyRequest(id, nil, nil, gcm).CryptographicParameters,
+	} {
+		expect(t, given.Equal(expected), name)
+	}
+	// A structure that is not there is no item, and one that cannot be written says why.
+	var none *kmipkit.KeyWrappingSpecification
+	expect(t, new(kmipkit.GetRequest).WithKeyWrappingSpecification(none).KeyWrappingSpecification == nil, "nil")
+	_, err := client.Get(t.Context(), new(kmipkit.GetRequest).WithKeyWrappingSpecification(kmipkit.KeyWrappingSpecification{}))
+	expect(t, err != nil && strings.Contains(err.Error(), "WrappingMethod: is required"), fmt.Sprint(err))
+}
+
+func TestCommonStructureThatIsRegistered(t *testing.T) {
+	transport := &cannedTransport{}
+	client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
+	defer client.Close()
+	key := make([]byte, 16)
+	for i := range key {
+		key[i] = byte(i)
+	}
+	length := int32(128)
+	object := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
+		KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: key,
+		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, CryptographicLength: &length,
+	}}
+	register := new(kmipkit.RegisterRequest).WithObject(object)
+	_, _ = client.Register(t.Context(), register)
+	expect(t, len(transport.sent) == 1, fmt.Sprint(len(transport.sent)))
+	expected := commonHex(commonRows(t, "structure_that_is_registered")[0][0])
+	expect(t, bytes.HasSuffix(transport.sent[0], expected), fmt.Sprintf("%x", transport.sent[0]))
+	// What is wrong is the object, and not the type that is read from it.
+	_, err := client.Register(t.Context(), new(kmipkit.RegisterRequest).WithObject(kmipkit.SymmetricKey{}))
+	expect(t, err != nil && !strings.Contains(err.Error(), "ObjectType"), fmt.Sprint(err))
+}
+
 func TestCommonMessageExtensions(t *testing.T) {
 	written := map[string][]byte{}
 	for _, row := range commonRows(t, "message_extensions") {

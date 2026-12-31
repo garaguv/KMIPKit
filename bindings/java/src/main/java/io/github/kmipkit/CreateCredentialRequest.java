@@ -105,6 +105,20 @@ public final class CreateCredentialRequest extends Request<CreateCredentialRespo
         return this;
     }
 
+    /**
+     * The credential: a <em>Password Credential</em>, <em>Device Credential</em>, <em>Hashed</em>
+     * Password Credential*, <em>OTP Credential</em> or <em>Certificate</em>.
+     * An item whose tag is the type of the object.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public CreateCredentialRequest credential(ItemSource value) {
+        return credential(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.CREATE_CREDENTIAL;

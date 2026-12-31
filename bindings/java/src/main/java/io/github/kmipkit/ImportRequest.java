@@ -192,6 +192,19 @@ public final class ImportRequest extends Request<ImportResponse> {
         return this;
     }
 
+    /**
+     * The object.
+     * An item whose tag is the type of the object.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public ImportRequest object(ItemSource value) {
+        return object(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.IMPORT;

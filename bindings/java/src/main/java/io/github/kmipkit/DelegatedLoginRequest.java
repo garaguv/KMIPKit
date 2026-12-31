@@ -65,6 +65,20 @@ public final class DelegatedLoginRequest extends Request<DelegatedLoginResponse>
     }
 
     /**
+     * <em>Lease Time</em>: how long the ticket should last.
+     * An item with tag {@code LeaseTime}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public DelegatedLoginRequest leaseTime(ItemSource value) {
+        return leaseTime(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Request Count</em>: how many requests may be made with the ticket.
      * Null if absent.
      *
@@ -111,6 +125,20 @@ public final class DelegatedLoginRequest extends Request<DelegatedLoginResponse>
     }
 
     /**
+     * <em>Usage Limits</em> for the operations performed with the ticket.
+     * An item with tag {@code UsageLimits}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public DelegatedLoginRequest usageLimits(ItemSource value) {
+        return usageLimits(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Rights</em> the ticket gives its holder.
      * An item with tag {@code Rights}.
      *
@@ -130,6 +158,19 @@ public final class DelegatedLoginRequest extends Request<DelegatedLoginResponse>
     public DelegatedLoginRequest rights(Item value) {
         this.rights = value;
         return this;
+    }
+
+    /**
+     * <em>Rights</em> the ticket gives its holder.
+     * An item with tag {@code Rights}.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public DelegatedLoginRequest rights(ItemSource value) {
+        return rights(value == null ? null : value.item());
     }
 
     @Override

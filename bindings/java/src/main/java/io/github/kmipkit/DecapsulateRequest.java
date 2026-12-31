@@ -99,6 +99,21 @@ public final class DecapsulateRequest extends Request<DecapsulateResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em> (mode, padding, hashing algorithm...);
+     * if absent, those of the key are used.
+     * An item with tag {@code CryptographicParameters}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public DecapsulateRequest cryptographicParameters(ItemSource value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Data</em>: the encapsulated secret received from the peer.
      *
      * @return the value, as set

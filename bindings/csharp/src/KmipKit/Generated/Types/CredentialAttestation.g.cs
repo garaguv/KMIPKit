@@ -32,6 +32,13 @@ public sealed class CredentialAttestation : KmipStructure
     /// </summary>
     public Nonce Nonce { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Nonce"/>, and returns the structure. From 1.7.0 on.</summary>
+    public CredentialAttestation WithNonce(Nonce value)
+    {
+        Nonce = value;
+        return this;
+    }
+
     /// <summary>
     /// *Attestation Type*.
     /// Values of <c>KmipKit.Spec.AttestationType</c>.
@@ -39,17 +46,38 @@ public sealed class CredentialAttestation : KmipStructure
     /// </summary>
     public uint AttestationType { get; set; }
 
+    /// <summary>Sets <see cref="AttestationType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public CredentialAttestation WithAttestationType(uint value)
+    {
+        AttestationType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Attestation Measurement*.
     /// Null if absent.
     /// </summary>
     public byte[]? AttestationMeasurement { get; set; }
 
+    /// <summary>Sets <see cref="AttestationMeasurement"/>, and returns the structure. From 1.7.0 on.</summary>
+    public CredentialAttestation WithAttestationMeasurement(byte[]? value)
+    {
+        AttestationMeasurement = value;
+        return this;
+    }
+
     /// <summary>
     /// *Attestation Assertion*.
     /// Null if absent.
     /// </summary>
     public byte[]? AttestationAssertion { get; set; }
+
+    /// <summary>Sets <see cref="AttestationAssertion"/>, and returns the structure. From 1.7.0 on.</summary>
+    public CredentialAttestation WithAttestationAssertion(byte[]? value)
+    {
+        AttestationAssertion = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

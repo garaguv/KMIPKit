@@ -28,7 +28,7 @@ from kmipkit.constants import CryptographicAlgorithm, ValidityIndicator
 
 def is_authentic(data: bytes, code: bytes) -> bool:
     hmac = CryptographicParameters(cryptographic_algorithm=CryptographicAlgorithm.HMAC_SHA256)
-    verified = client.mac_verify(key, data, code, cryptographic_parameters=hmac.to_item())
+    verified = client.mac_verify(key, data, code, cryptographic_parameters=hmac)
     return verified.validity_indicator == ValidityIndicator.VALID
 ```
 
@@ -59,7 +59,7 @@ def read_token(token: str) -> bytes | None:
 
     hmac = CryptographicParameters(cryptographic_algorithm=CryptographicAlgorithm.HMAC_SHA256)
     try:
-        verified = client.mac_verify(key, data, code, cryptographic_parameters=hmac.to_item())
+        verified = client.mac_verify(key, data, code, cryptographic_parameters=hmac)
     except KmipError as error:
         print("token not checked:", error.message)
         return None

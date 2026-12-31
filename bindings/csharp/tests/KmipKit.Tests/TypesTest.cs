@@ -195,4 +195,41 @@ public sealed class TypesTest
         var unset = Assert.ThrowsAny<KmipException>(() => new KeyInformation().ToItem());
         Assert.Contains("UniqueIdentifier: is required", unset.Message);
     }
+
+    /// <summary>Each With method of a structure sets the property of its name, and returns the structure.</summary>
+    [Fact]
+    public void TheMethodsOfAStructureSetItsProperties()
+    {
+        int tried = 0;
+        foreach (Type type in typeof(KmipStructure).Assembly.GetExportedTypes())
+        {
+            if (!type.IsSubclassOf(typeof(KmipStructure)) || type.IsAbstract)
+            {
+                continue;
+            }
+            foreach (PropertyInfo property in type.GetProperties().Where(each => each.SetMethod is { IsPublic: true }))
+            {
+                MethodInfo method = type.GetMethod("With" + property.Name)
+                    ?? throw new InvalidOperationException($"{type.Name} has no With{property.Name}");
+                object structure = Activator.CreateInstance(type)!;
+                Type of = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+                object? value = of switch
+                {
+                    _ when of == typeof(string) => "x",
+                    _ when of == typeof(bool) => true,
+                    _ when of.IsPrimitive => Convert.ChangeType(3, of, System.Globalization.CultureInfo.InvariantCulture),
+                    _ when of.IsEnum => Enum.ToObject(of, 3),
+                    _ when of == typeof(Item) => Item.Text(Tag.Comment, "x"),
+                    _ when of == typeof(Id) => Id.Of("x"),
+                    _ when of.IsArray => Array.CreateInstance(of.GetElementType()!, 1),
+                    _ when of.IsGenericType => Array.CreateInstance(of.GetGenericArguments()[0], 1),
+                    _ => Activator.CreateInstance(of),
+                };
+                Assert.Same(structure, method.Invoke(structure, [value]));
+                Assert.Equal(value, property.GetValue(structure));
+                tried++;
+            }
+        }
+        Assert.True(tried > 200, $"{tried}");
+    }
 }

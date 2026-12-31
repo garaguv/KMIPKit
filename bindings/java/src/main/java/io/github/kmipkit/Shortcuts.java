@@ -201,6 +201,16 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
     }
 
     /**
+     * {@link #register(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param object the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default RegisterCall<RegisterResponse> register(ItemSource object) {
+        return register(Starts.item(object));
+    }
+
+    /**
      * <em>Locate</em>, with no condition yet: the objects that have the attributes
      * given with the methods of the shortcut, or every object if none is.
      * Rust: {@code client.locate()}.
@@ -288,6 +298,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
     }
 
     /**
+     * {@link #revoke(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param reason the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default RevokeCall<RevokeResponse> revoke(String id, ItemSource reason) {
+        return revoke(id, Starts.item(reason));
+    }
+
+    /**
      * {@link #revoke(String, Item)} with an {@link Id}. Rust: {@code client.revoke(id, reason)}.
      *
      * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
@@ -296,6 +317,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      */
     default RevokeCall<RevokeResponse> revoke(Id id, Item reason) {
         return new RevokeCall<>(Starts.revoke(id, reason), via());
+    }
+
+    /**
+     * {@link #revoke(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param reason the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default RevokeCall<RevokeResponse> revoke(Id id, ItemSource reason) {
+        return revoke(id, Starts.item(reason));
     }
 
     /**
@@ -333,6 +365,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
     }
 
     /**
+     * {@link #addAttribute(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<AddAttributeRequest, AddAttributeResponse> addAttribute(String id, ItemSource attribute) {
+        return addAttribute(id, Starts.item(attribute));
+    }
+
+    /**
      * {@link #addAttribute(String, Item)} with an {@link Id}. Rust: {@code client.add_attribute(id, attribute)}.
      *
      * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
@@ -341,6 +384,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      */
     default OperationCall<AddAttributeRequest, AddAttributeResponse> addAttribute(Id id, Item attribute) {
         return new OperationCall<>(Starts.addAttribute(id, attribute), via());
+    }
+
+    /**
+     * {@link #addAttribute(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<AddAttributeRequest, AddAttributeResponse> addAttribute(Id id, ItemSource attribute) {
+        return addAttribute(id, Starts.item(attribute));
     }
 
     /**
@@ -357,6 +411,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
     }
 
     /**
+     * {@link #setAttribute(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<SetAttributeRequest, SetAttributeResponse> setAttribute(String id, ItemSource attribute) {
+        return setAttribute(id, Starts.item(attribute));
+    }
+
+    /**
      * {@link #setAttribute(String, Item)} with an {@link Id}. Rust: {@code client.set_attribute(id, attribute)}.
      *
      * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
@@ -365,6 +430,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      */
     default OperationCall<SetAttributeRequest, SetAttributeResponse> setAttribute(Id id, Item attribute) {
         return new OperationCall<>(Starts.setAttribute(id, attribute), via());
+    }
+
+    /**
+     * {@link #setAttribute(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<SetAttributeRequest, SetAttributeResponse> setAttribute(Id id, ItemSource attribute) {
+        return setAttribute(id, Starts.item(attribute));
     }
 
     /**
@@ -380,6 +456,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
     }
 
     /**
+     * {@link #modifyAttribute(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default ModifyAttributeCall<ModifyAttributeResponse> modifyAttribute(String id, ItemSource attribute) {
+        return modifyAttribute(id, Starts.item(attribute));
+    }
+
+    /**
      * {@link #modifyAttribute(String, Item)} with an {@link Id}. Rust: {@code client.modify_attribute(id, attribute)}.
      *
      * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
@@ -388,6 +475,17 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      */
     default ModifyAttributeCall<ModifyAttributeResponse> modifyAttribute(Id id, Item attribute) {
         return new ModifyAttributeCall<>(Starts.modifyAttribute(id, attribute), via());
+    }
+
+    /**
+     * {@link #modifyAttribute(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default ModifyAttributeCall<ModifyAttributeResponse> modifyAttribute(Id id, ItemSource attribute) {
+        return modifyAttribute(id, Starts.item(attribute));
     }
 
     /**

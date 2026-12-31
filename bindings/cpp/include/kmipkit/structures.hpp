@@ -5,6 +5,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "kmipkit/generated/constants.hpp"
@@ -44,11 +45,115 @@ struct CryptographicParameters {
     std::optional<Secret> random{};
 
     [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says: a field of a response, an attribute. Throws `InvalidArgumentError` if it
     /// is another structure or has a field this one has no place for.
     [[nodiscard]] static CryptographicParameters from_item(const Item& item);
     /// Overwrites its secrets with zeros.
     void wipe() noexcept;
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CryptographicParameters& with_block_cipher_mode(std::optional<spec::BlockCipherMode> value_) {
+        this->block_cipher_mode = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_padding_method(std::optional<spec::PaddingMethod> value_) {
+        this->padding_method = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> value_) {
+        this->hashing_algorithm = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_key_role_type(std::optional<spec::KeyRoleType> value_) {
+        this->key_role_type = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_digital_signature_algorithm(std::optional<spec::DigitalSignatureAlgorithm> value_) {
+        this->digital_signature_algorithm = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_cryptographic_algorithm(std::optional<spec::CryptographicAlgorithm> value_) {
+        this->cryptographic_algorithm = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_random_iv(std::optional<bool> value_) {
+        this->random_iv = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_iv_length(std::optional<std::int32_t> value_) {
+        this->iv_length = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_tag_length(std::optional<std::int32_t> value_) {
+        this->tag_length = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_fixed_field_length(std::optional<std::int32_t> value_) {
+        this->fixed_field_length = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_invocation_field_length(std::optional<std::int32_t> value_) {
+        this->invocation_field_length = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_counter_length(std::optional<std::int32_t> value_) {
+        this->counter_length = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_initial_counter_value(std::optional<std::int32_t> value_) {
+        this->initial_counter_value = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_salt_length(std::optional<std::int32_t> value_) {
+        this->salt_length = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_mask_generator(std::optional<spec::MaskGenerator> value_) {
+        this->mask_generator = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_mask_generator_hashing_algorithm(std::optional<spec::HashingAlgorithm> value_) {
+        this->mask_generator_hashing_algorithm = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_p_source(std::optional<std::vector<std::uint8_t>> value_) {
+        this->p_source = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_trailer_field(std::optional<std::int32_t> value_) {
+        this->trailer_field = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_kem_algorithm(std::optional<spec::KEMAlgorithm> value_) {
+        this->kem_algorithm = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_deterministic(std::optional<bool> value_) {
+        this->deterministic = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_context_string(std::optional<std::vector<std::uint8_t>> value_) {
+        this->context_string = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_input_key_material(std::optional<Secret> value_) {
+        this->input_key_material = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_internal(std::optional<bool> value_) {
+        this->internal = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_external_mu(std::optional<bool> value_) {
+        this->external_mu = std::move(value_);
+        return *this;
+    }
+    CryptographicParameters& with_random(std::optional<Secret> value_) {
+        this->random = std::move(value_);
+        return *this;
+    }
 };
 
 /// Helpers for constructing and inspecting standard KMIP composite structures.

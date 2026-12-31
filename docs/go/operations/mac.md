@@ -24,9 +24,9 @@ An HMAC-SHA256 of some data.
 ```go
 func authenticate(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) ([]byte, error) {
 	made, err := client.MAC(ctx, kmipkit.NewMACRequest(key, data,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmHMACSHA256,
-		}.Item())))
+		}))
 	if err != nil {
 		return nil, err
 	}
@@ -45,9 +45,9 @@ func authenticateStream(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, in io.Reader,
 ) ([]byte, error) {
 	options := []kmipkit.MACOption{
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmHMACSHA256,
-		}.Item()),
+		},
 		kmipkit.WithFirstPart(),
 	}
 	part := make([]byte, 1<<20)

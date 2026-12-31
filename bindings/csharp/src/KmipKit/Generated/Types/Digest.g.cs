@@ -31,11 +31,25 @@ public sealed class Digest : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Digest WithHashingAlgorithm(uint value)
+    {
+        HashingAlgorithm = value;
+        return this;
+    }
+
     /// <summary>
     /// *Digest Value*: present if the server has the key material.
     /// Null if absent.
     /// </summary>
     public byte[]? DigestValue { get; set; }
+
+    /// <summary>Sets <see cref="DigestValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Digest WithDigestValue(byte[]? value)
+    {
+        DigestValue = value;
+        return this;
+    }
 
     /// <summary>
     /// *Key Format Type*: the format that was hashed, for keys and secret
@@ -44,6 +58,13 @@ public sealed class Digest : KmipStructure
     /// 0 if absent.
     /// </summary>
     public uint KeyFormatType { get; set; }
+
+    /// <summary>Sets <see cref="KeyFormatType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Digest WithKeyFormatType(uint value)
+    {
+        KeyFormatType = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

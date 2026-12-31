@@ -27,7 +27,7 @@ import weakref
 from collections.abc import Callable, Iterator
 from ctypes import c_int32, c_int64, c_uint32
 from datetime import datetime
-from typing import Any, NoReturn
+from typing import TYPE_CHECKING, Any, NoReturn
 
 from . import _library
 from ._attributes import StandardAttributes
@@ -43,6 +43,9 @@ from .item import (
     _vendor_name,
 )
 
+if TYPE_CHECKING:
+    from ._convert import Structure
+
 
 def _lib() -> Any:
     return _library.lib()
@@ -53,7 +56,7 @@ class Attributes(StandardAttributes):
 
     __slots__ = ("__weakref__", "_as_they_are", "_finalizer", "_handle", "_lock")
 
-    def __init__(self, *items: Item) -> None:
+    def __init__(self, *items: Item | Structure) -> None:
         """An empty list, or one with copies of `items` (added with
         `add_item`)."""
         handle = _lib().kmip_attributes_new()
@@ -214,10 +217,13 @@ class Attributes(StandardAttributes):
             ),
         )
 
-    def add_item(self, item: Item) -> Attributes:
+    def add_item(self, item: Item | Structure) -> Attributes:
         """An attribute that is any item (a copy of it): a structure
         (*Cryptographic Parameters*, *Link*, a vendor's attribute...) or a
         value built with `Item`."""
+        from ._convert import as_items
+
+        item = as_items(item)
         if not isinstance(item, Item):
             raise TypeError(f"an attribute is an Item, not {type(item).__name__}")
         return self._add(

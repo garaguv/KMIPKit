@@ -41,6 +41,13 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public uint KeyFormatType { get; set; }
 
+    /// <summary>Sets <see cref="KeyFormatType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithKeyFormatType(uint value)
+    {
+        KeyFormatType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Key Compression Type*, for elliptic curve public keys.
     /// Values of <c>KmipKit.Spec.KeyCompressionType</c>.
@@ -48,11 +55,25 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public uint KeyCompressionType { get; set; }
 
+    /// <summary>Sets <see cref="KeyCompressionType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithKeyCompressionType(uint value)
+    {
+        KeyCompressionType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Key Material* in the clear, in a format that is bytes.
     /// Null if absent.
     /// </summary>
     public byte[]? KeyMaterial { get; set; }
+
+    /// <summary>Sets <see cref="KeyMaterial"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithKeyMaterial(byte[]? value)
+    {
+        KeyMaterial = value;
+        return this;
+    }
 
     /// <summary>
     /// *Key Material* in the clear, in a format that is a structure:
@@ -62,11 +83,25 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public Item? KeyMaterialStructure { get; set; }
 
+    /// <summary>Sets <see cref="KeyMaterialStructure"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithKeyMaterialStructure(Item? value)
+    {
+        KeyMaterialStructure = value;
+        return this;
+    }
+
     /// <summary>
     /// *Attributes* that travel with a key in the clear; usually none.
     /// Null if absent.
     /// </summary>
     public Attributes? Attributes { get; set; }
+
+    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithAttributes(Attributes? value)
+    {
+        Attributes = value;
+        return this;
+    }
 
     /// <summary>
     /// The whole *Key Value* of a wrapped key: bytes only the holder of the
@@ -75,6 +110,13 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public byte[]? WrappedKeyValue { get; set; }
 
+    /// <summary>Sets <see cref="WrappedKeyValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithWrappedKeyValue(byte[]? value)
+    {
+        WrappedKeyValue = value;
+        return this;
+    }
+
     /// <summary>
     /// *Cryptographic Algorithm*.
     /// Values of <c>KmipKit.Spec.CryptographicAlgorithm</c>.
@@ -82,17 +124,38 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public uint CryptographicAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="CryptographicAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithCryptographicAlgorithm(uint value)
+    {
+        CryptographicAlgorithm = value;
+        return this;
+    }
+
     /// <summary>
     /// *Cryptographic Length*, in bits.
     /// Null if absent.
     /// </summary>
     public int? CryptographicLength { get; set; }
 
+    /// <summary>Sets <see cref="CryptographicLength"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithCryptographicLength(int? value)
+    {
+        CryptographicLength = value;
+        return this;
+    }
+
     /// <summary>
     /// *Key Wrapping Data*: present if, and only if, the key is wrapped.
     /// Null if absent.
     /// </summary>
     public KeyWrappingData? KeyWrappingData { get; set; }
+
+    /// <summary>Sets <see cref="KeyWrappingData"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyBlock WithKeyWrappingData(KeyWrappingData? value)
+    {
+        KeyWrappingData = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

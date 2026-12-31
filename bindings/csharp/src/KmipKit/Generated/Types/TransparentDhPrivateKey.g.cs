@@ -33,11 +33,25 @@ public sealed class TransparentDhPrivateKey : KmipStructure
     /// </summary>
     public byte[] P { get; set; } = null!;
 
+    /// <summary>Sets <see cref="P"/>, and returns the structure. From 1.7.0 on.</summary>
+    public TransparentDhPrivateKey WithP(byte[] value)
+    {
+        P = value;
+        return this;
+    }
+
     /// <summary>
     /// *Q*.
     /// Null if absent.
     /// </summary>
     public byte[]? Q { get; set; }
+
+    /// <summary>Sets <see cref="Q"/>, and returns the structure. From 1.7.0 on.</summary>
+    public TransparentDhPrivateKey WithQ(byte[]? value)
+    {
+        Q = value;
+        return this;
+    }
 
     /// <summary>
     /// *G*.
@@ -45,17 +59,38 @@ public sealed class TransparentDhPrivateKey : KmipStructure
     /// </summary>
     public byte[] G { get; set; } = null!;
 
+    /// <summary>Sets <see cref="G"/>, and returns the structure. From 1.7.0 on.</summary>
+    public TransparentDhPrivateKey WithG(byte[] value)
+    {
+        G = value;
+        return this;
+    }
+
     /// <summary>
     /// *J*.
     /// Null if absent.
     /// </summary>
     public byte[]? J { get; set; }
 
+    /// <summary>Sets <see cref="J"/>, and returns the structure. From 1.7.0 on.</summary>
+    public TransparentDhPrivateKey WithJ(byte[]? value)
+    {
+        J = value;
+        return this;
+    }
+
     /// <summary>
     /// *X*.
     /// Required.
     /// </summary>
     public byte[] X { get; set; } = null!;
+
+    /// <summary>Sets <see cref="X"/>, and returns the structure. From 1.7.0 on.</summary>
+    public TransparentDhPrivateKey WithX(byte[] value)
+    {
+        X = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

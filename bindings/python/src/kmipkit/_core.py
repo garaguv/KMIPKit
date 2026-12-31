@@ -415,7 +415,9 @@ class Request(Generic[_R]):
         # They go together: C reads the structure as that of the operation.
         if name in ("OPERATION", "_RESPONSE", "_C", "_FIELDS"):
             raise AttributeError(f"{name} is of the class of the request, and does not change")
-        super().__setattr__(name, value)
+        from . import _convert
+
+        super().__setattr__(name, _convert.as_items(value))
 
     def to_item(self, version: int) -> Item:
         """The payload of this request as an item (*Request Payload*), as `version`

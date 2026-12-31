@@ -94,6 +94,19 @@ public final class SetAttributeRequest extends Request<SetAttributeResponse> {
         return this;
     }
 
+    /**
+     * <em>New Attribute</em>: the attribute and its new value.
+     * The item of one attribute.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public SetAttributeRequest newAttribute(ItemSource value) {
+        return newAttribute(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.SET_ATTRIBUTE;

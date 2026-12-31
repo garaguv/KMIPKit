@@ -241,3 +241,79 @@ func TestTheNamesOfTheConstants(t *testing.T) {
 	namesOf[kmipkit.ValidityIndicator](t, kmipkit.TagValidityIndicator)
 	namesOf[kmipkit.WrappingMethod](t, kmipkit.TagWrappingMethod)
 }
+
+// Each With method of a request and of a structure gives the field of its name, and
+// no other.
+func TestTheMethodsOfAStructureGiveItsFields(t *testing.T) {
+	item := kmipkit.Text(kmipkit.TagComment, "x")
+	source := reflect.TypeFor[kmipkit.ItemSource]()
+	tried := 0
+	for name, of := range withMethods(t) {
+		for i := range of.NumField() {
+			field := of.Field(i)
+			method, there := reflect.PointerTo(of).MethodByName("With" + field.Name)
+			expect(t, there, name+" has no method for "+field.Name)
+			made, expected := reflect.New(of), reflect.New(of)
+			takes := method.Type.In(1)
+			var given []reflect.Value
+			switch {
+			case method.Type.IsVariadic() && takes.Elem() == source:
+				given = []reflect.Value{reflect.ValueOf(item), reflect.ValueOf(item)}
+				expected.Elem().Field(i).Set(reflect.ValueOf([]*kmipkit.Item{item, item}))
+			case takes == source:
+				given = []reflect.Value{reflect.ValueOf(item)}
+				expected.Elem().Field(i).Set(given[0])
+			default:
+				value := someValue(takes)
+				given = []reflect.Value{value}
+				expected.Elem().Field(i).Set(value)
+			}
+			back := made.MethodByName("With" + field.Name).Call(given)[0]
+			expect(t, back.Pointer() == made.Pointer(), name+" is not returned")
+			expect(t, !expected.Elem().IsZero(), name+"."+field.Name+" was given nothing")
+			expect(t, reflect.DeepEqual(made.Interface(), expected.Interface()), name+"."+field.Name)
+			tried++
+		}
+	}
+	expect(t, tried > 400, fmt.Sprint(tried))
+}
+
+// someValue is a value of the type that is not its zero.
+func someValue(of reflect.Type) reflect.Value {
+	value := reflect.New(of).Elem()
+	switch of.Kind() {
+	case reflect.Pointer:
+		value.Set(reflect.New(of.Elem()))
+	case reflect.Slice:
+		value.Set(reflect.MakeSlice(of, 2, 2))
+	case reflect.String:
+		value.SetString("x")
+	case reflect.Bool:
+		value.SetBool(true)
+	case reflect.Struct:
+		value.Field(0).Set(someValue(of.Field(0).Type))
+	case reflect.Int32, reflect.Int64:
+		value.SetInt(3)
+	default:
+		value.SetUint(3)
+	}
+	return value
+}
+
+// withMethods are the requests and the structures.
+func withMethods(t *testing.T) map[string]reflect.Type {
+	t.Helper()
+	all := payloads(t)
+	for name := range all {
+		if !strings.HasSuffix(name, "Request") {
+			delete(all, name)
+		}
+	}
+	for name := range structureSamples(t) {
+		if one := structureOf(strings.Fields(name)[0]); one != nil {
+			of := reflect.TypeOf(one).Elem()
+			all[of.Name()] = of
+		}
+	}
+	return all
+}

@@ -1244,3 +1244,139 @@ fn retire_refuses_a_place_in_a_batch_before_it_sends() {
     }
     assert_eq!(server.0.lock().unwrap().received.len(), sent);
 }
+
+/// Each method of a call gives the field of its name, and no other: the request is
+/// that of the call without it, but for that field.
+#[test]
+fn a_method_of_a_call_gives_its_field() {
+    use kmipkit::protocol::attributes::{DeactivationReason, UsageLimits};
+    use kmipkit::protocol::objects::{Certificate, CertificateRequest};
+    use kmipkit::protocol::operations::{
+        AsynchronousCorrelationValues, AttributeReference, ObjectGroups, Operations,
+        ProtocolVersion,
+    };
+    use kmipkit::spec::{
+        CertificateRequestType, CertificateType, DeactivationReasonCode, KeyWrapType,
+        ObjectClassMask, ObjectGroupMember, ProtectionStorageMask, PutFunction, SecretDataType,
+        StorageStatusMask, UsageLimitsUnit,
+    };
+
+    macro_rules! gives {
+        ($start:expr, $($method:ident($($given:expr),*))+ => $($field:ident: $value:expr),+) => {{
+            let mut expected = $start.into_request();
+            $(expected.$field = $value;)+
+            let made = $start$(.$method($($given),*))+.into_request();
+            assert_eq!(made, expected, "{}", stringify!($($method)+));
+        }};
+    }
+    let shared = Shared::new(&[Version::V3_0]);
+    let client = &mut Client::over(shared, Version::V3_0);
+    let object = || {
+        ManagedObject::SymmetricKey(KeyBlock::raw(vec![7; 16], CryptographicAlgorithm::Aes, 128))
+    };
+    let comment = |text: &str| Attribute::Comment(text.into());
+    let mask = ProtectionStorageMask::SOFTWARE;
+    let hardware = ProtectionStorageMask::HARDWARE;
+    let pair = CryptographicAlgorithm::Rsa;
+    let certificate = || Certificate::new(CertificateType::X509, vec![1]);
+
+    gives!(client.create_aes_key(128), protection_storage_masks([mask]) => protection_storage_masks: Some(vec![mask]));
+    gives!(client.register(object()), protection_storage_masks([mask]) => protection_storage_masks: Some(vec![mask]));
+    gives!(client.re_key("k"), protection_storage_masks([mask]) offset(9) => protection_storage_masks: Some(vec![mask]), offset: Some(9));
+    gives!(client.certify("k"), protection_storage_masks([mask]) => protection_storage_masks: Some(vec![mask]));
+    gives!(client.certify("k"), certificate_request_type(CertificateRequestType::Pkcs10) certificate_request_value([3]) =>
+        certificate_request_type: Some(CertificateRequestType::Pkcs10.into()), certificate_request_value: Some(vec![3]));
+    gives!(client.re_certify("k"), protection_storage_masks([mask]) offset(9) => protection_storage_masks: Some(vec![mask]), offset: Some(9));
+    gives!(client.re_certify("k"), certificate_request_type(CertificateRequestType::Pkcs10) certificate_request_value([3]) =>
+        certificate_request_type: Some(CertificateRequestType::Pkcs10.into()), certificate_request_value: Some(vec![3]));
+    gives!(client.re_certify("k"), certificate_request_unique_identifier("csr") => certificate_request_unique_identifier: Some("csr".into()));
+    gives!(client.create_split_key(3, 2, SplitKeyMethod::Xor), protection_storage_masks([mask]) prime_field_size([5]) =>
+        protection_storage_masks: Some(vec![mask]), prime_field_size: Some(vec![5]));
+    gives!(client.join_split_key(ObjectType::SecretData, ["a", "b"]), protection_storage_masks([mask]) secret_data_type(SecretDataType::Seed) =>
+        protection_storage_masks: Some(vec![mask]), secret_data_type: Some(SecretDataType::Seed.into()));
+    gives!(client.create_key_pair(pair, 2048),
+        common_protection_storage_masks([mask]) private_protection_storage_masks([hardware]) public_protection_storage_masks([mask, hardware]) seed(vec![4]) =>
+        common_protection_storage_masks: Some(vec![mask]), private_protection_storage_masks: Some(vec![hardware]),
+        public_protection_storage_masks: Some(vec![mask, hardware]), seed: Some(vec![4].into()));
+    gives!(client.re_key_key_pair("k"),
+        common_protection_storage_masks([mask]) private_protection_storage_masks([hardware]) public_protection_storage_masks([mask, hardware]) offset(9) =>
+        common_protection_storage_masks: Some(vec![mask]), private_protection_storage_masks: Some(vec![hardware]),
+        public_protection_storage_masks: Some(vec![mask, hardware]), offset: Some(9));
+    gives!(client.re_key_key_pair("k"), attribute(comment("c")) private_key_attribute(comment("p")) public_key_attribute(comment("q")) =>
+        common_attributes: Some(vec![comment("c")]), private_key_attributes: Some(vec![comment("p")]), public_key_attributes: Some(vec![comment("q")]));
+    gives!(client.import("k", object()), key_wrap_type(KeyWrapType::AsRegistered) => key_wrap_type: Some(KeyWrapType::AsRegistered.into()));
+    gives!(client.locate(), storage_status_mask(StorageStatusMask::ON_LINE_STORAGE) object_group_member(ObjectGroupMember::GroupMemberFresh)
+        object_class_mask(ObjectClassMask::USER) => storage_status_mask: Some(StorageStatusMask::ON_LINE_STORAGE),
+        object_group_member: Some(ObjectGroupMember::GroupMemberFresh.into()), object_class_mask: Some(ObjectClassMask::USER));
+    gives!(client.check("k"), usage_limits_count(5) lease_time(60) => usage_limits_count: Some(5), lease_time: Some(60));
+    let why = || DeactivationReason {
+        code: DeactivationReasonCode::UsageLimit.into(),
+        message: None,
+    };
+    gives!(client.deactivate("k"), reason(why()) deactivation_date(77) => deactivation_reason: Some(why()), deactivation_date: Some(77));
+    let derive = |client: &mut Client| {
+        let parameters = DerivationParameters::default();
+        client
+            .derive_key(
+                ObjectType::SymmetricKey,
+                "k",
+                DerivationMethod::Hmac,
+                parameters,
+            )
+            .into_request()
+    };
+    let mut expected = derive(client);
+    expected.unique_identifiers.extend(["l".into(), "m".into()]);
+    let parameters = DerivationParameters::default();
+    let made = client.derive_key(
+        ObjectType::SymmetricKey,
+        "k",
+        DerivationMethod::Hmac,
+        parameters,
+    );
+    assert_eq!(
+        made.source("l").unique_identifiers(["m"]).into_request(),
+        expected
+    );
+    let request = || CertificateRequest {
+        certificate_request_type: CertificateRequestType::Pkcs10.into(),
+        certificate_request_value: vec![3],
+    };
+    gives!(client.re_provision(), certificate_request(request()) => certificate_request: Some(request()));
+    gives!(client.re_provision(), certificate(certificate()) => certificate: Some(certificate()));
+    gives!(client.validate(), certificate(certificate()) certificates([certificate()]) unique_identifier("a")
+        unique_identifiers(["b"]) validity_date(77) => certificates: vec![certificate(), certificate()],
+        unique_identifiers: vec!["a".into(), "b".into()], validity_date: Some(77));
+    gives!(client.put("k", object()), replacing("old") attribute(comment("c")) => put_function: PutFunction::Replace.into(),
+        replaced_unique_identifier: Some("old".into()), attributes: Some(vec![comment("c")]));
+    let named = || AttributeReference::from(Tag::Comment);
+    gives!(client.notify("k", [comment("c")]), deleted_attribute(Tag::Comment) deleted_attributes([Tag::Comment]) => deleted_attributes: vec![named(), named()]);
+    gives!(client.encapsulate("k"), attribute(comment("c")) => attributes: Some(vec![comment("c")]));
+    gives!(client.decapsulate("k", vec![1]), attribute(comment("c")) => attributes: Some(vec![comment("c")]));
+    gives!(client.get_attributes("k"), attributes([Tag::Comment, Tag::Comment]) => attribute_references: vec![named(), named()]);
+    gives!(client.delete_attribute("k", Tag::Comment), current_attribute(comment("c")) => current_attribute: Some(comment("c")));
+    gives!(client.sign("k", vec![1]), digested_data([2]) => data: None, digested_data: Some(vec![2]));
+    gives!(client.signature_verify("k", vec![1], vec![9]), digested_data([2]) => data: None, digested_data: Some(vec![2]));
+    let limits = || UsageLimits {
+        total: 5,
+        count: None,
+        unit: UsageLimitsUnit::Byte.into(),
+    };
+    gives!(client.login(), usage_limits(limits()) => usage_limits: Some(limits()));
+    gives!(client.delegated_login(Rights::default()), usage_limits(limits()) => usage_limits: Some(limits()));
+    let version = || ProtocolVersion::from(Version::V2_1);
+    gives!(client.discover_versions(), protocol_version(Version::V2_1) protocol_versions([Version::V2_1]) => protocol_versions: vec![version(), version()]);
+    let groups = || ObjectGroups {
+        groups: vec!["g".into()],
+    };
+    gives!(client.query([QueryFunction::QueryOperations]), object_groups(groups()) => object_groups: Some(groups()));
+    let values = || AsynchronousCorrelationValues {
+        values: vec![vec![1]],
+    };
+    let operations = || Operations {
+        operations: vec![Operation::Create.into()],
+    };
+    gives!(client.query_asynchronous_requests(), asynchronous_correlation_values(values()) operations(operations()) =>
+        asynchronous_correlation_values: Some(values()), operations: Some(operations()));
+    gives!(client.pkcs11(1), interface("PKCS 11") => interface: Some("PKCS 11".into()));
+}

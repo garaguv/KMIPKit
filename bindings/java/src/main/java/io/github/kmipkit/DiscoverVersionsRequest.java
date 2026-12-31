@@ -59,6 +59,23 @@ public final class DiscoverVersionsRequest extends Request<DiscoverVersionsRespo
         return this;
     }
 
+    /**
+     * <em>Protocol Version</em>: the versions the sender supports, the
+     * preferred one first. If empty, the receiver answers with all of
+     * its own.
+     * Items with tag {@code ProtocolVersion}.
+     * Null if absent, which is not the same as empty.
+     *
+     * The same, from each: an item, or a structure. From 1.7.0 on.
+     *
+     * @param first the first
+     * @param more the others
+     * @return this request
+     */
+    public DiscoverVersionsRequest protocolVersions(ItemSource first, ItemSource... more) {
+        return protocolVersions(Starts.items(first, more));
+    }
+
     @Override
     public int operation() {
         return Operation.DISCOVER_VERSIONS;

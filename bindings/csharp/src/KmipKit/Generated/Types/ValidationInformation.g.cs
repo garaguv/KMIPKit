@@ -40,11 +40,25 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public uint ValidationAuthorityType { get; set; }
 
+    /// <summary>Sets <see cref="ValidationAuthorityType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationAuthorityType(uint value)
+    {
+        ValidationAuthorityType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Validation Authority Country*.
     /// Null if absent.
     /// </summary>
     public string? ValidationAuthorityCountry { get; set; }
+
+    /// <summary>Sets <see cref="ValidationAuthorityCountry"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationAuthorityCountry(string? value)
+    {
+        ValidationAuthorityCountry = value;
+        return this;
+    }
 
     /// <summary>
     /// *Validation Authority URI*.
@@ -52,16 +66,37 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationAuthorityUri { get; set; }
 
+    /// <summary>Sets <see cref="ValidationAuthorityUri"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationAuthorityUri(string? value)
+    {
+        ValidationAuthorityUri = value;
+        return this;
+    }
+
     /// <summary>
     /// *Validation Version Major*.
     /// </summary>
     public int ValidationVersionMajor { get; set; }
+
+    /// <summary>Sets <see cref="ValidationVersionMajor"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationVersionMajor(int value)
+    {
+        ValidationVersionMajor = value;
+        return this;
+    }
 
     /// <summary>
     /// *Validation Version Minor*.
     /// Null if absent.
     /// </summary>
     public int? ValidationVersionMinor { get; set; }
+
+    /// <summary>Sets <see cref="ValidationVersionMinor"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationVersionMinor(int? value)
+    {
+        ValidationVersionMinor = value;
+        return this;
+    }
 
     /// <summary>
     /// *Validation Type*.
@@ -70,10 +105,24 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public uint ValidationType { get; set; }
 
+    /// <summary>Sets <see cref="ValidationType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationType(uint value)
+    {
+        ValidationType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Validation Level*.
     /// </summary>
     public int ValidationLevel { get; set; }
+
+    /// <summary>Sets <see cref="ValidationLevel"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationLevel(int value)
+    {
+        ValidationLevel = value;
+        return this;
+    }
 
     /// <summary>
     /// *Validation Certificate Identifier*.
@@ -81,11 +130,25 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationCertificateIdentifier { get; set; }
 
+    /// <summary>Sets <see cref="ValidationCertificateIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationCertificateIdentifier(string? value)
+    {
+        ValidationCertificateIdentifier = value;
+        return this;
+    }
+
     /// <summary>
     /// *Validation Certificate URI*.
     /// Null if absent.
     /// </summary>
     public string? ValidationCertificateUri { get; set; }
+
+    /// <summary>Sets <see cref="ValidationCertificateUri"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationCertificateUri(string? value)
+    {
+        ValidationCertificateUri = value;
+        return this;
+    }
 
     /// <summary>
     /// *Validation Vendor URI*.
@@ -93,11 +156,25 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationVendorUri { get; set; }
 
+    /// <summary>Sets <see cref="ValidationVendorUri"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationVendorUri(string? value)
+    {
+        ValidationVendorUri = value;
+        return this;
+    }
+
     /// <summary>
     /// *Validation Profile*, once for each.
     /// Empty if there are none.
     /// </summary>
     public IReadOnlyList<string> ValidationProfiles { get; set; } = [];
+
+    /// <summary>Sets <see cref="ValidationProfiles"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ValidationInformation WithValidationProfiles(IReadOnlyList<string> value)
+    {
+        ValidationProfiles = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

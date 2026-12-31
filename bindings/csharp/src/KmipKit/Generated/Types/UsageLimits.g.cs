@@ -34,11 +34,25 @@ public sealed class UsageLimits : KmipStructure
     /// </summary>
     public long Total { get; set; }
 
+    /// <summary>Sets <see cref="Total"/>, and returns the structure. From 1.7.0 on.</summary>
+    public UsageLimits WithTotal(long value)
+    {
+        Total = value;
+        return this;
+    }
+
     /// <summary>
     /// *Usage Limits Count*: what remains of it.
     /// Null if absent.
     /// </summary>
     public long? Count { get; set; }
+
+    /// <summary>Sets <see cref="Count"/>, and returns the structure. From 1.7.0 on.</summary>
+    public UsageLimits WithCount(long? value)
+    {
+        Count = value;
+        return this;
+    }
 
     /// <summary>
     /// *Usage Limits Unit*.
@@ -46,6 +60,13 @@ public sealed class UsageLimits : KmipStructure
     /// Required: 0 is none.
     /// </summary>
     public uint Unit { get; set; }
+
+    /// <summary>Sets <see cref="Unit"/>, and returns the structure. From 1.7.0 on.</summary>
+    public UsageLimits WithUnit(uint value)
+    {
+        Unit = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

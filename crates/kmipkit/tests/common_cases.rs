@@ -27,13 +27,15 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
     MessageExtension, RequestBatchItem, RequestMessage, ResponseMessage,
 };
-use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
+use kmipkit::protocol::objects::{
+    Certificate, KeyBlock, KeyInformation, ManagedObject, SecretData,
+};
 use kmipkit::protocol::operations::{
     AttributeReference, CreateRequest, CredentialInformation, DefaultsInformation,
     DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
     DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetRequest, GetResponse, KeyPurpose,
-    NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse, RegisterRequest,
-    SetEndpointRoleRequest, SetEndpointRoleResponse,
+    KeyWrappingSpecification, NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse,
+    RegisterRequest, SetEndpointRoleRequest, SetEndpointRoleResponse,
 };
 use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
@@ -41,9 +43,10 @@ use kmipkit::spec::{
     AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType,
     BatchErrorContinuationOption, CertificateType, CredentialType, CryptographicAlgorithm,
     CryptographicUsageMask, DerivationMethod, EndpointRole, Enumeration, HashingAlgorithm,
-    InteropFunction, LinkType, ObjectType, Operation, ProtectionStorageMask, QueryFunction,
-    ResultReason, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod, Tag,
-    value_from_name, value_in_version, value_name, value_wire_name, values_of,
+    InteropFunction, KeyFormatType, LinkType, ObjectType, Operation, ProtectionStorageMask,
+    QueryFunction, ResultReason, ResultStatus, RevocationReasonCode, SecretDataType,
+    SplitKeyMethod, State, Tag, WrappingMethod, value_from_name, value_in_version, value_name,
+    value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
@@ -371,6 +374,89 @@ fn common_answers_of_a_handler() {
         let said = [answer, role, handler.1.to_string()];
         assert_eq!(said, row[2..], "{row:?}");
     }
+}
+
+/// What a call of a client over a transport of the program sends.
+fn sends(send: impl FnOnce(&mut Client)) -> Vec<u8> {
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let transport = Canned(Vec::new(), sent.clone());
+    send(&mut Client::over(transport, Version::V2_1));
+    let mut sent = sent.lock().unwrap();
+    assert_eq!(sent.len(), 1);
+    sent.remove(0)
+}
+
+#[test]
+fn common_structure_where_an_item_is_asked() {
+    for row in rows("structure_where_an_item_is_asked") {
+        let reason = RevocationReason {
+            code: RevocationReasonCode::Superseded.into(),
+            message: Some("old".into()),
+        };
+        let sent = sends(|client| match row[0] {
+            "get" => {
+                let specification = KeyWrappingSpecification {
+                    wrapping_method: WrappingMethod::Encrypt.into(),
+                    encryption_key_information: Some(KeyInformation {
+                        unique_identifier: "kek".into(),
+                        cryptographic_parameters: None,
+                    }),
+                    mac_signature_key_information: None,
+                    attribute_names: Vec::new(),
+                    encoding_option: None,
+                };
+                let call = client.get("a-key").key_format(KeyFormatType::Raw);
+                call.wrapped_with(specification).send().unwrap_err();
+            }
+            "revoke" => drop(client.revoke("a-key", reason).send().unwrap_err()),
+            "retire" => {
+                let call = client.retire("a-key", reason).state(State::Active);
+                call.send().unwrap_err();
+            }
+            "add-attribute" => {
+                let name = Attribute::Name(Name::new("b-key"));
+                client.add_attribute("a-key", name).send().unwrap_err();
+            }
+            "create-aes-key-for" => {
+                let call = client.create_aes_key_for(128, KeyPurpose::Encrypt).unwrap();
+                let name = Attribute::Name(Name::new("b-key"));
+                call.attribute(name).send().unwrap_err();
+            }
+            "validate" => {
+                let certificate = Certificate {
+                    certificate_type: CertificateType::X509.into(),
+                    certificate_value: vec![1, 2],
+                };
+                let call = client.validate().certificates([certificate]);
+                call.send().unwrap_err();
+            }
+            _ => {
+                client.add_credential(Credential::UsernameAndPassword {
+                    username: "user".into(),
+                    password: Some("pass".to_string().into()),
+                });
+                client.get("a-key").send().unwrap_err();
+            }
+        });
+        let bytes = hex(row[1]);
+        if row[0] == "credential" {
+            assert!(sent.windows(bytes.len()).any(|part| part == bytes));
+            continue;
+        }
+        assert!(sent.ends_with(&bytes), "{sent:02x?}");
+    }
+}
+
+#[test]
+fn common_structure_that_is_registered() {
+    let key: Vec<u8> = (0..16).collect();
+    let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, 128);
+    let sent = sends(|client| {
+        let call = client.register(ManagedObject::SymmetricKey(key));
+        call.send().unwrap_err();
+    });
+    let row = &rows("structure_that_is_registered")[0];
+    assert!(sent.ends_with(&hex(row[0])), "{sent:02x?}");
 }
 
 #[test]

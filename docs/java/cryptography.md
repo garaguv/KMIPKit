@@ -88,7 +88,7 @@ can still be changed after, with its method. They send nothing.
 ```java
 // RSA-PSS with SHA-256: its mask too, and a salt as long as the hash.
 CryptographicParameters pss = Parameters.rsaPss(HashingAlgorithm.SHA_256, 32);
-SignResponse signed = client.sign(privateKey, data).parameters(pss.item()).send();
+SignResponse signed = client.sign(privateKey, data).parameters(pss).send();
 ```
 
 | | |

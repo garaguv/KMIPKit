@@ -30,7 +30,7 @@ from kmipkit import CryptographicParameters
 from kmipkit.constants import KemAlgorithm
 
 kem = CryptographicParameters(kem_algorithm=KemAlgorithm.MLKEM)
-made = client.encapsulate(unique_identifier=public_key, cryptographic_parameters=kem.to_item())
+made = client.encapsulate(unique_identifier=public_key, cryptographic_parameters=kem)
 
 print("stays here, the secret:", made.unique_identifier)
 print("send to the other side:", len(made.data), "bytes")
@@ -66,14 +66,14 @@ def agree(
     """The identifier of the secret on each side."""
     made = sender.encapsulate(
         unique_identifier=public_key,
-        cryptographic_parameters=KEM.to_item(),
+        cryptographic_parameters=KEM,
         attributes=secret_attributes(),
     )
     # `made.data` is the only thing that travels.
     recovered = receiver.decapsulate(
         unique_identifier=private_key,
         data=made.data,
-        cryptographic_parameters=KEM.to_item(),
+        cryptographic_parameters=KEM,
         attributes=secret_attributes(),
     )
 
@@ -81,7 +81,7 @@ def agree(
     codes = []
     for side, secret in ((sender, made.unique_identifier), (receiver, recovered.unique_identifier)):
         side.activate(secret)
-        answer = side.mac(secret, challenge, cryptographic_parameters=HMAC.to_item())
+        answer = side.mac(secret, challenge, cryptographic_parameters=HMAC)
         codes.append(answer.mac_data or b"")
     if not codes[0] or not hmac.compare_digest(codes[0], codes[1]):
         raise ValueError("the two sides have different secrets")

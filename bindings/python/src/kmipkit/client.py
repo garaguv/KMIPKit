@@ -79,6 +79,7 @@ from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
 
 if TYPE_CHECKING:
+    from ._convert import Structure
     from .batch import Batch, BatchResults
     from .serve import Handler
 
@@ -682,6 +683,15 @@ def _read_detected(handle: int) -> DetectedProfile:
     )
 
 
+if TYPE_CHECKING:
+
+    class _Credentials:
+        """Given as items or structures, read as items."""
+
+        def __get__(self, instance: object, owner: type | None = None) -> Sequence[Item]: ...
+        def __set__(self, instance: object, value: Sequence[Item | Structure]) -> None: ...
+
+
 @dataclass(kw_only=True)
 class Options:
     """Everything that can be said of a connection. Only `host` is required
@@ -889,7 +899,10 @@ class Options:
     pool_wait_ms: int | None = None
     username: str | None = None
     password: str | None = field(default=None, repr=False)
-    credentials: Sequence[Item] = field(default_factory=tuple, repr=False)
+    if TYPE_CHECKING:
+        credentials: _Credentials = _Credentials()
+    else:
+        credentials: Sequence[Item] = field(default_factory=tuple, repr=False)
     vendors: Sequence[Vendor | str] = field(default_factory=tuple)
     extension_names: int = 0
     enumeration_names: int = 0
@@ -919,6 +932,11 @@ class Options:
     max_message_items: int = 0
     disable_tls_session_reuse: bool = False
     require_subject_alt_name: bool = False
+
+    def __setattr__(self, name: str, value: object) -> None:
+        if name == "credentials":
+            value = _convert.as_items(value)
+        super().__setattr__(name, value)
 
     def __repr__(self) -> str:
         """The options without the secrets, and `https_path` without its query,
@@ -1477,22 +1495,24 @@ class _Changeable(Uncopied):
             status = getattr(_lib(), self._CHANGES[what])(handle, *arguments, byref(error))
         check(status, error)
 
-    def add_credential(self, credential: Item) -> None:
+    def add_credential(self, credential: Item | Structure) -> None:
         """Adds a credential sent with every request from now on: a
         *Credential* structure. For one the program gets once connected, such
         as the ticket of a *Login*; one it has from the start goes in
         `Options.credentials`."""
+        credential = _convert.as_items(credential)
         if not isinstance(credential, Item):
             raise TypeError(f"a credential is an Item, not {type(credential).__name__}")
         # A copy: another thread may be changing it.
         given = credential.clone()
         self._change("add_credential", given._handle)
 
-    def remove_credential(self, credential: Item) -> bool:
+    def remove_credential(self, credential: Item | Structure) -> bool:
         """Stops sending a credential added with `add_credential` or given
         in the options: every one equal to `credential` is removed. Returns
         whether there was one. For the ticket of a *Login* after *Logout*,
         or a credential that changed."""
+        credential = _convert.as_items(credential)
         if not isinstance(credential, Item):
             raise TypeError(f"a credential is an Item, not {type(credential).__name__}")
         removed = c_bool()
@@ -1924,7 +1944,7 @@ class Client(_Changeable, Operations):
     # ---- Retiring an object ---------------------------------------------
 
     def retire(
-        self, unique_identifier: str | Id, reason: Item, state: int | None = None
+        self, unique_identifier: str | Id, reason: Item | Structure, state: int | None = None
     ) -> DestroyResponse:
         """Revokes the object if it is Active, then destroys it: what a
         program does to take an object out of use whatever state it is in.
@@ -1944,7 +1964,7 @@ class Client(_Changeable, Operations):
            attribute of the answer that cannot be read is set aside
            (`UnreadableAttributes.KEEP`) whatever the options say;
         2. only if the state is *Active*, *Revoke* with `reason`
-           (`RevocationReason(code).to_item()`); in KMIP 3.0, where *Revoke*
+           (`RevocationReason(code)`); in KMIP 3.0, where *Revoke*
            always makes the object Compromised (§6.1.51), *Deactivate*
            unless `reason` is a compromise, with the message of `reason` or
            the name of its code;
@@ -1959,14 +1979,14 @@ class Client(_Changeable, Operations):
         and what was done stays done: an object revoked and not destroyed
         is Deactivated (or Compromised, as `reason` says).
         """
-        known = _retire_arguments(reason, state)
+        why, known = _retire_arguments(reason, state)
         keep = _convert.Keep()
         c_response = DestroyResponse._C()
         c_response.size = sizeof(DestroyResponse._C)  # as its _INIT macro sets it
         error = c_void_p()
         try:
             identifier = _convert.id_pointer(unique_identifier, "unique_identifier")
-            given = keep.item(reason)
+            given = keep.item(why)
             with self._life.call() as handle:
                 status = _lib().kmip_retire(
                     handle, identifier, given, known, byref(c_response), byref(error)
@@ -2044,15 +2064,17 @@ def _expect_client(client: object) -> None:
         raise TypeError(f"expected a Client, not {type(client).__name__}")
 
 
-def _retire_arguments(reason: object, state: int | None) -> int:
+def _retire_arguments(reason: object, state: int | None) -> tuple[Item, int]:
     """Checks the arguments of `retire` (`Client.retire`, `AsyncPool.retire`)
-    and gives the state as C takes it: 0 to read it from the server."""
+    and gives the item of the reason, and the state as C takes it: 0 to read it
+    from the server."""
+    reason = _convert.as_items(reason)
     if not isinstance(reason, Item):
         raise TypeError(f"reason is an Item (a Revocation Reason), not {type(reason).__name__}")
     known = 0 if state is None else number(state, c_uint32, "state")
     if state is not None and known == 0:
         raise ValueError("state is a State, not 0: None reads it from the server")
-    return known
+    return reason, known
 
 
 # ---------------------------------------------------------------------------

@@ -158,6 +158,19 @@ public final class PutRequest extends Request<PutResponse> {
     }
 
     /**
+     * The object.
+     * An item whose tag is the type of the object.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public PutRequest object(ItemSource value) {
+        return object(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Attributes</em> the server sends with the object.
      * Null if absent.
      *

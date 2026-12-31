@@ -304,6 +304,18 @@ console.log(keyBlock.wrappedKeyValue?.length, keyBlock.keyWrappingData?.wrapping
 const limits = types.usageLimits.toItem({ total: 1000, unit: UsageLimitsUnit.OBJECT });
 ```
 
+From 1.7.0 on the fields of a structure can be given where its item is asked for, in a
+request or in a shortcut, with no `toItem`. A managed object, an attribute and a
+credential are still given as an item, because their fields do not say which they are:
+
+```ts
+import { RevocationReasonCode } from 'kmipkit';
+
+await client.revoke(key, { code: RevocationReasonCode.SUPERSEDED, message: 'a newer one' });
+```
+
+What is read from a request is the `Item`.
+
 What to know of them
 ([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 

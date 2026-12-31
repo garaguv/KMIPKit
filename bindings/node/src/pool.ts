@@ -61,6 +61,8 @@ import { DestroyResponse, Operations } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
+import type { Given } from './structure.ts';
+import type { RevocationReason } from './types.ts';
 import {
   bytes,
   callable,
@@ -999,7 +1001,7 @@ export class AsyncPool extends Operations<'client'> {
    * a `Call`: the requests it had not sent yet are not sent. */
   async retire(
     uniqueIdentifier: string | Id,
-    reason: Item,
+    reason: Item | Given<RevocationReason>,
     state?: State | null,
     { signal }: Pick<Call, 'signal'> = {},
   ): Promise<DestroyResponse> {

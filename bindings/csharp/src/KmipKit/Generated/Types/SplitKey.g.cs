@@ -32,15 +32,36 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public int SplitKeyParts { get; set; }
 
+    /// <summary>Sets <see cref="SplitKeyParts"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SplitKey WithSplitKeyParts(int value)
+    {
+        SplitKeyParts = value;
+        return this;
+    }
+
     /// <summary>
     /// *Key Part Identifier*: which part this is.
     /// </summary>
     public int KeyPartIdentifier { get; set; }
 
+    /// <summary>Sets <see cref="KeyPartIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SplitKey WithKeyPartIdentifier(int value)
+    {
+        KeyPartIdentifier = value;
+        return this;
+    }
+
     /// <summary>
     /// *Split Key Threshold*: how many parts rebuild the key.
     /// </summary>
     public int SplitKeyThreshold { get; set; }
+
+    /// <summary>Sets <see cref="SplitKeyThreshold"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SplitKey WithSplitKeyThreshold(int value)
+    {
+        SplitKeyThreshold = value;
+        return this;
+    }
 
     /// <summary>
     /// *Split Key Method*.
@@ -49,17 +70,38 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public uint SplitKeyMethod { get; set; }
 
+    /// <summary>Sets <see cref="SplitKeyMethod"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SplitKey WithSplitKeyMethod(uint value)
+    {
+        SplitKeyMethod = value;
+        return this;
+    }
+
     /// <summary>
     /// *Prime Field Size*, a big integer; only for the methods that use one.
     /// Null if absent.
     /// </summary>
     public byte[]? PrimeFieldSize { get; set; }
 
+    /// <summary>Sets <see cref="PrimeFieldSize"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SplitKey WithPrimeFieldSize(byte[]? value)
+    {
+        PrimeFieldSize = value;
+        return this;
+    }
+
     /// <summary>
     /// *Key Block*.
     /// Required.
     /// </summary>
     public KeyBlock KeyBlock { get; set; } = null!;
+
+    /// <summary>Sets <see cref="KeyBlock"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SplitKey WithKeyBlock(KeyBlock value)
+    {
+        KeyBlock = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

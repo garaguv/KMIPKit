@@ -117,6 +117,21 @@ public final class EncryptRequest extends Request<EncryptResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em> (mode, padding, hashing algorithm...);
+     * if absent, those of the key are used.
+     * An item with tag {@code CryptographicParameters}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public EncryptRequest cryptographicParameters(ItemSource value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Data</em> to encrypt.
      * Null if absent.
      *

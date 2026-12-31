@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -812,3 +812,21 @@ def test_a_pool_checks_a_request_without_a_connection() -> None:
         assert pool.idle == 0
     with pytest.raises(kmipkit.ClosedError):
         pool.preview_request(ask)
+
+
+def test_the_fields_of_a_class_are_in_the_table_of_names() -> None:
+    from kmipkit._names import NAMES
+
+    seen = 0
+    for c, name in NAMES.items():
+        structure: Any = getattr(_ffi, c, None)
+        python = getattr(kmipkit, name, None)
+        if not hasattr(structure, "_fields_") or not dataclasses.is_dataclass(python):
+            continue
+        in_c = {field[0] for field in structure._fields_}
+        for field in dataclasses.fields(python):
+            if field.name in in_c:
+                assert f"{c}.{field.name}" in NAMES, f"{name}.{field.name}"
+                seen += 1
+    assert NAMES["kmip_options.credentials"] == "Options.credentials"
+    assert seen > 50

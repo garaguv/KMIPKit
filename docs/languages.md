@@ -99,6 +99,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | Each common request from the few values it needs, without writing its items by hand [(2)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Cryptographic Parameters* ready to use for AES, ChaCha20-Poly1305, RSA, ECDSA, HMAC, CMAC, ML-DSA and SLH-DSA, and the post-quantum algorithms by their security category | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key, or a pair, of one kind made in one call, with the usage that its purpose needs and nothing else, and *Active* in the same request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A structure by its fields where an item is asked for, in a request and in a shortcut [(33)](#notes) | ✅ | ❌ (33) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The error of one request of a batch as a value, without an exception | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of an answer of a batch that could not be read, by its receipt [(3)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -387,6 +388,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Each common request from the few values it needs: `shortcut_of_each_operation`.
 - *Cryptographic Parameters* ready to use: `parameters_ready_to_use`, `parameters_in_a_request`.
 - A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`, `usage_and_date_said_again`.
+- A structure by its fields where an item is asked for: `structure_where_an_item_is_asked`, `structure_that_is_registered`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`.
 - The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.
 - A receipt of another batch is refused: `batch_with_the_receipt_of_another`.
@@ -535,6 +537,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module.
 - **(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library.
 - **(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js.
+- **(33)** In C a structure is made an item by `kmip_<structure>_to_item`, or by the functions of the common ones (`kmip_item_revocation_reason`). In Go it is the methods of a request (`WithRevocationReason`) that take a structure, and `CryptographicParameters` and `KeyWrappingSpecification` are options of the shortcuts; the functions that make one, `Retire` and `AddCredential` take its item (`Item()` or `ToItem()`). In Node.js a structure is a plain object, so a managed object, an attribute and a credential, whose fields do not say which they are, are given as an item (`types.symmetricKey.toItem(...)`).
 
 ## How it is known
 

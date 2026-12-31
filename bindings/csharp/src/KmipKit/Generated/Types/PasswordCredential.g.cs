@@ -33,11 +33,25 @@ public sealed class PasswordCredential : KmipStructure
     /// </summary>
     public string? Password { get; set; }
 
+    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 1.7.0 on.</summary>
+    public PasswordCredential WithPassword(string? value)
+    {
+        Password = value;
+        return this;
+    }
+
     /// <summary>
     /// *Password Salt*.
     /// Null if absent.
     /// </summary>
     public byte[]? PasswordSalt { get; set; }
+
+    /// <summary>Sets <see cref="PasswordSalt"/>, and returns the structure. From 1.7.0 on.</summary>
+    public PasswordCredential WithPasswordSalt(byte[]? value)
+    {
+        PasswordSalt = value;
+        return this;
+    }
 
     /// <summary>
     /// *Password Salt Algorithm*.
@@ -46,17 +60,38 @@ public sealed class PasswordCredential : KmipStructure
     /// </summary>
     public uint PasswordSaltAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="PasswordSaltAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    public PasswordCredential WithPasswordSaltAlgorithm(uint value)
+    {
+        PasswordSaltAlgorithm = value;
+        return this;
+    }
+
     /// <summary>
     /// *Salted Password*.
     /// Null if absent.
     /// </summary>
     public byte[]? SaltedPassword { get; set; }
 
+    /// <summary>Sets <see cref="SaltedPassword"/>, and returns the structure. From 1.7.0 on.</summary>
+    public PasswordCredential WithSaltedPassword(byte[]? value)
+    {
+        SaltedPassword = value;
+        return this;
+    }
+
     /// <summary>
     /// *Iteration Count*.
     /// Null if absent.
     /// </summary>
     public int? IterationCount { get; set; }
+
+    /// <summary>Sets <see cref="IterationCount"/>, and returns the structure. From 1.7.0 on.</summary>
+    public PasswordCredential WithIterationCount(int? value)
+    {
+        IterationCount = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

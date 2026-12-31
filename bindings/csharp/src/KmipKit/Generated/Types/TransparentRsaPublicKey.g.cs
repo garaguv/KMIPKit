@@ -30,11 +30,25 @@ public sealed class TransparentRsaPublicKey : KmipStructure
     /// </summary>
     public byte[] Modulus { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Modulus"/>, and returns the structure. From 1.7.0 on.</summary>
+    public TransparentRsaPublicKey WithModulus(byte[] value)
+    {
+        Modulus = value;
+        return this;
+    }
+
     /// <summary>
     /// *Public Exponent*.
     /// Required.
     /// </summary>
     public byte[] PublicExponent { get; set; } = null!;
+
+    /// <summary>Sets <see cref="PublicExponent"/>, and returns the structure. From 1.7.0 on.</summary>
+    public TransparentRsaPublicKey WithPublicExponent(byte[] value)
+    {
+        PublicExponent = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

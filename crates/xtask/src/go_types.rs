@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use super::{Crossing, GoField, NOTICE, Names, comment, crossing, first_doc, getters};
-use super::{c_field, structure_fields, wipe_fields};
+use super::{c_field, setters, structure_fields, wipe_fields};
 use crate::ffi::{self, Kind, Type};
 
 /// Written by hand in `structures.go` before the others were generated: the
@@ -155,6 +155,7 @@ pub(super) fn file(types: &[Type], names: &Names) -> Result<String, String> {
             out.push_str("}\n\n");
             getters(&mut out, &name, &fields);
         }
+        setters(&mut out, &name, &fields);
         crossings(&mut out, each, &name, &fields);
         for field in &each.payload.fields {
             if matches!(field.kind()?, Kind::NestedList) {

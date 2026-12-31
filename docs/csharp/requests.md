@@ -312,6 +312,20 @@ SymmetricKey wrapped = SymmetricKey.Of(got.Object!);
 Console.WriteLine($"{wrapped.KeyBlock.WrappedKeyValue?.Length} bytes of wrapped key");
 ```
 
+From 1.7.0 on a structure can be given where an item is asked for, in a request, a
+shortcut or a list of attributes, with no `ToItem()`; and each of its properties has a
+method, `With` and its name, that returns the structure, as those of the requests:
+
+```csharp
+client.Revoke(key, new RevocationReason()
+    .WithCode(RevocationReasonCode.Superseded)
+    .WithMessage("a newer one")).Send();
+```
+
+What to look at in a program of before: a structure becomes an `Item` by itself, so
+where the program has one method for `object` and another for `Item`, a structure goes
+now to the second.
+
 What to know of them
 ([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 

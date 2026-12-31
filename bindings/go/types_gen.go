@@ -26,6 +26,18 @@ type ObjectName struct {
 	NameType NameType
 }
 
+// WithValue gives Value, and returns the structure. From 1.7.0 on.
+func (r *ObjectName) WithValue(value string) *ObjectName {
+	r.Value = value
+	return r
+}
+
+// WithNameType gives NameType, and returns the structure. From 1.7.0 on.
+func (r *ObjectName) WithNameType(value NameType) *ObjectName {
+	r.NameType = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r ObjectName) ToItem() (*Item, error) {
@@ -79,6 +91,18 @@ type RotateName struct {
 	NameType RotateNameType
 }
 
+// WithValue gives Value, and returns the structure. From 1.7.0 on.
+func (r *RotateName) WithValue(value string) *RotateName {
+	r.Value = value
+	return r
+}
+
+// WithNameType gives NameType, and returns the structure. From 1.7.0 on.
+func (r *RotateName) WithNameType(value RotateNameType) *RotateName {
+	r.NameType = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r RotateName) ToItem() (*Item, error) {
@@ -128,6 +152,18 @@ type AlternativeName struct {
 
 	// *Alternative Name Type*.
 	NameType AlternativeNameType
+}
+
+// WithValue gives Value, and returns the structure. From 1.7.0 on.
+func (r *AlternativeName) WithValue(value string) *AlternativeName {
+	r.Value = value
+	return r
+}
+
+// WithNameType gives NameType, and returns the structure. From 1.7.0 on.
+func (r *AlternativeName) WithNameType(value AlternativeNameType) *AlternativeName {
+	r.NameType = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -191,6 +227,18 @@ func (r *ApplicationSpecificInformation) GetData() string {
 	return *r.Data
 }
 
+// WithNamespace gives Namespace, and returns the structure. From 1.7.0 on.
+func (r *ApplicationSpecificInformation) WithNamespace(value string) *ApplicationSpecificInformation {
+	r.Namespace = value
+	return r
+}
+
+// WithData gives Data, and returns the structure. From 1.7.0 on.
+func (r *ApplicationSpecificInformation) WithData(value *string) *ApplicationSpecificInformation {
+	r.Data = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r ApplicationSpecificInformation) ToItem() (*Item, error) {
@@ -232,6 +280,18 @@ func (r *ApplicationSpecificInformation) Wipe() {
 	}
 }
 
+// WithQLength gives QLength, and returns the structure. From 1.7.0 on.
+func (r *CryptographicDomainParameters) WithQLength(value *int32) *CryptographicDomainParameters {
+	r.QLength = value
+	return r
+}
+
+// WithRecommendedCurve gives RecommendedCurve, and returns the structure. From 1.7.0 on.
+func (r *CryptographicDomainParameters) WithRecommendedCurve(value RecommendedCurve) *CryptographicDomainParameters {
+	r.RecommendedCurve = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CryptographicDomainParameters) ToItem() (*Item, error) {
@@ -271,6 +331,156 @@ func (r *CryptographicDomainParameters) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithBlockCipherMode gives BlockCipherMode, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithBlockCipherMode(value BlockCipherMode) *CryptographicParameters {
+	r.BlockCipherMode = value
+	return r
+}
+
+// WithPaddingMethod gives PaddingMethod, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithPaddingMethod(value PaddingMethod) *CryptographicParameters {
+	r.PaddingMethod = value
+	return r
+}
+
+// WithHashingAlgorithm gives HashingAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithHashingAlgorithm(value HashingAlgorithm) *CryptographicParameters {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithKeyRoleType gives KeyRoleType, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithKeyRoleType(value KeyRoleType) *CryptographicParameters {
+	r.KeyRoleType = value
+	return r
+}
+
+// WithDigitalSignatureAlgorithm gives DigitalSignatureAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithDigitalSignatureAlgorithm(value DigitalSignatureAlgorithm) *CryptographicParameters {
+	r.DigitalSignatureAlgorithm = value
+	return r
+}
+
+// WithCryptographicAlgorithm gives CryptographicAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithCryptographicAlgorithm(value CryptographicAlgorithm) *CryptographicParameters {
+	r.CryptographicAlgorithm = value
+	return r
+}
+
+// WithRandomIV gives RandomIV, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithRandomIV(value *bool) *CryptographicParameters {
+	r.RandomIV = value
+	return r
+}
+
+// WithIVLength gives IVLength, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithIVLength(value *int32) *CryptographicParameters {
+	r.IVLength = value
+	return r
+}
+
+// WithTagLength gives TagLength, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithTagLength(value *int32) *CryptographicParameters {
+	r.TagLength = value
+	return r
+}
+
+// WithFixedFieldLength gives FixedFieldLength, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithFixedFieldLength(value *int32) *CryptographicParameters {
+	r.FixedFieldLength = value
+	return r
+}
+
+// WithInvocationFieldLength gives InvocationFieldLength, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithInvocationFieldLength(value *int32) *CryptographicParameters {
+	r.InvocationFieldLength = value
+	return r
+}
+
+// WithCounterLength gives CounterLength, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithCounterLength(value *int32) *CryptographicParameters {
+	r.CounterLength = value
+	return r
+}
+
+// WithInitialCounterValue gives InitialCounterValue, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithInitialCounterValue(value *int32) *CryptographicParameters {
+	r.InitialCounterValue = value
+	return r
+}
+
+// WithSaltLength gives SaltLength, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithSaltLength(value *int32) *CryptographicParameters {
+	r.SaltLength = value
+	return r
+}
+
+// WithMaskGenerator gives MaskGenerator, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithMaskGenerator(value MaskGenerator) *CryptographicParameters {
+	r.MaskGenerator = value
+	return r
+}
+
+// WithMaskGeneratorHashingAlgorithm gives MaskGeneratorHashingAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithMaskGeneratorHashingAlgorithm(value HashingAlgorithm) *CryptographicParameters {
+	r.MaskGeneratorHashingAlgorithm = value
+	return r
+}
+
+// WithPSource gives PSource, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithPSource(value []byte) *CryptographicParameters {
+	r.PSource = value
+	return r
+}
+
+// WithTrailerField gives TrailerField, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithTrailerField(value *int32) *CryptographicParameters {
+	r.TrailerField = value
+	return r
+}
+
+// WithKEMAlgorithm gives KEMAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithKEMAlgorithm(value KEMAlgorithm) *CryptographicParameters {
+	r.KEMAlgorithm = value
+	return r
+}
+
+// WithDeterministic gives Deterministic, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithDeterministic(value *bool) *CryptographicParameters {
+	r.Deterministic = value
+	return r
+}
+
+// WithContextString gives ContextString, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithContextString(value []byte) *CryptographicParameters {
+	r.ContextString = value
+	return r
+}
+
+// WithInputKeyMaterial gives InputKeyMaterial, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithInputKeyMaterial(value Secret) *CryptographicParameters {
+	r.InputKeyMaterial = value
+	return r
+}
+
+// WithInternal gives Internal, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithInternal(value *bool) *CryptographicParameters {
+	r.Internal = value
+	return r
+}
+
+// WithExternalMu gives ExternalMu, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithExternalMu(value *bool) *CryptographicParameters {
+	r.ExternalMu = value
+	return r
+}
+
+// WithRandom gives Random, and returns the structure. From 1.7.0 on.
+func (r *CryptographicParameters) WithRandom(value Secret) *CryptographicParameters {
+	r.Random = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -377,6 +587,24 @@ type Digest struct {
 	KeyFormatType KeyFormatType
 }
 
+// WithHashingAlgorithm gives HashingAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *Digest) WithHashingAlgorithm(value HashingAlgorithm) *Digest {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithDigestValue gives DigestValue, and returns the structure. From 1.7.0 on.
+func (r *Digest) WithDigestValue(value []byte) *Digest {
+	r.DigestValue = value
+	return r
+}
+
+// WithKeyFormatType gives KeyFormatType, and returns the structure. From 1.7.0 on.
+func (r *Digest) WithKeyFormatType(value KeyFormatType) *Digest {
+	r.KeyFormatType = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Digest) ToItem() (*Item, error) {
@@ -430,6 +658,18 @@ type KeyValueLocation struct {
 	LocationType KeyValueLocationType
 }
 
+// WithValue gives Value, and returns the structure. From 1.7.0 on.
+func (r *KeyValueLocation) WithValue(value string) *KeyValueLocation {
+	r.Value = value
+	return r
+}
+
+// WithLocationType gives LocationType, and returns the structure. From 1.7.0 on.
+func (r *KeyValueLocation) WithLocationType(value KeyValueLocationType) *KeyValueLocation {
+	r.LocationType = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r KeyValueLocation) ToItem() (*Item, error) {
@@ -481,6 +721,18 @@ type Link struct {
 
 	// *Linked Object Identifier*.
 	LinkedObject ID
+}
+
+// WithLinkType gives LinkType, and returns the structure. From 1.7.0 on.
+func (r *Link) WithLinkType(value LinkType) *Link {
+	r.LinkType = value
+	return r
+}
+
+// WithLinkedObject gives LinkedObject, and returns the structure. From 1.7.0 on.
+func (r *Link) WithLinkedObject(value ID) *Link {
+	r.LinkedObject = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -582,6 +834,60 @@ func (r *RNGParameters) GetPredictionResistance() bool {
 	return *r.PredictionResistance
 }
 
+// WithRNGAlgorithm gives RNGAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithRNGAlgorithm(value RNGAlgorithm) *RNGParameters {
+	r.RNGAlgorithm = value
+	return r
+}
+
+// WithCryptographicAlgorithm gives CryptographicAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithCryptographicAlgorithm(value CryptographicAlgorithm) *RNGParameters {
+	r.CryptographicAlgorithm = value
+	return r
+}
+
+// WithCryptographicLength gives CryptographicLength, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithCryptographicLength(value *int32) *RNGParameters {
+	r.CryptographicLength = value
+	return r
+}
+
+// WithHashingAlgorithm gives HashingAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithHashingAlgorithm(value HashingAlgorithm) *RNGParameters {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithDRBGAlgorithm gives DRBGAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithDRBGAlgorithm(value DRBGAlgorithm) *RNGParameters {
+	r.DRBGAlgorithm = value
+	return r
+}
+
+// WithRecommendedCurve gives RecommendedCurve, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithRecommendedCurve(value RecommendedCurve) *RNGParameters {
+	r.RecommendedCurve = value
+	return r
+}
+
+// WithFIPS186Variation gives FIPS186Variation, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithFIPS186Variation(value FIPS186Variation) *RNGParameters {
+	r.FIPS186Variation = value
+	return r
+}
+
+// WithPredictionResistance gives PredictionResistance, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithPredictionResistance(value *bool) *RNGParameters {
+	r.PredictionResistance = value
+	return r
+}
+
+// WithTag gives Tag, and returns the structure. From 1.7.0 on.
+func (r *RNGParameters) WithTag(value Tag) *RNGParameters {
+	r.Tag = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r RNGParameters) ToItem() (*Item, error) {
@@ -635,6 +941,18 @@ func (r *RNGParameters) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithCode gives Code, and returns the structure. From 1.7.0 on.
+func (r *RevocationReason) WithCode(value RevocationReasonCode) *RevocationReason {
+	r.Code = value
+	return r
+}
+
+// WithMessage gives Message, and returns the structure. From 1.7.0 on.
+func (r *RevocationReason) WithMessage(value string) *RevocationReason {
+	r.Message = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -695,6 +1013,18 @@ func (r *DeactivationReason) GetMessage() string {
 		return zero
 	}
 	return *r.Message
+}
+
+// WithCode gives Code, and returns the structure. From 1.7.0 on.
+func (r *DeactivationReason) WithCode(value DeactivationReasonCode) *DeactivationReason {
+	r.Code = value
+	return r
+}
+
+// WithMessage gives Message, and returns the structure. From 1.7.0 on.
+func (r *DeactivationReason) WithMessage(value *string) *DeactivationReason {
+	r.Message = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -765,6 +1095,24 @@ func (r *UsageLimits) GetCount() int64 {
 	return *r.Count
 }
 
+// WithTotal gives Total, and returns the structure. From 1.7.0 on.
+func (r *UsageLimits) WithTotal(value int64) *UsageLimits {
+	r.Total = value
+	return r
+}
+
+// WithCount gives Count, and returns the structure. From 1.7.0 on.
+func (r *UsageLimits) WithCount(value *int64) *UsageLimits {
+	r.Count = value
+	return r
+}
+
+// WithUnit gives Unit, and returns the structure. From 1.7.0 on.
+func (r *UsageLimits) WithUnit(value UsageLimitsUnit) *UsageLimits {
+	r.Unit = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r UsageLimits) ToItem() (*Item, error) {
@@ -818,6 +1166,18 @@ type X509CertificateIdentifier struct {
 	CertificateSerialNumber []byte
 }
 
+// WithIssuerDistinguishedName gives IssuerDistinguishedName, and returns the structure. From 1.7.0 on.
+func (r *X509CertificateIdentifier) WithIssuerDistinguishedName(value []byte) *X509CertificateIdentifier {
+	r.IssuerDistinguishedName = value
+	return r
+}
+
+// WithCertificateSerialNumber gives CertificateSerialNumber, and returns the structure. From 1.7.0 on.
+func (r *X509CertificateIdentifier) WithCertificateSerialNumber(value []byte) *X509CertificateIdentifier {
+	r.CertificateSerialNumber = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r X509CertificateIdentifier) ToItem() (*Item, error) {
@@ -868,6 +1228,18 @@ type X509CertificateIssuer struct {
 	IssuerAlternativeNames [][]byte
 }
 
+// WithIssuerDistinguishedName gives IssuerDistinguishedName, and returns the structure. From 1.7.0 on.
+func (r *X509CertificateIssuer) WithIssuerDistinguishedName(value []byte) *X509CertificateIssuer {
+	r.IssuerDistinguishedName = value
+	return r
+}
+
+// WithIssuerAlternativeNames gives IssuerAlternativeNames, and returns the structure. From 1.7.0 on.
+func (r *X509CertificateIssuer) WithIssuerAlternativeNames(value [][]byte) *X509CertificateIssuer {
+	r.IssuerAlternativeNames = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r X509CertificateIssuer) ToItem() (*Item, error) {
@@ -916,6 +1288,18 @@ type X509CertificateSubject struct {
 
 	// *Subject Alternative Name*, any number of them.
 	SubjectAlternativeNames [][]byte
+}
+
+// WithSubjectDistinguishedName gives SubjectDistinguishedName, and returns the structure. From 1.7.0 on.
+func (r *X509CertificateSubject) WithSubjectDistinguishedName(value []byte) *X509CertificateSubject {
+	r.SubjectDistinguishedName = value
+	return r
+}
+
+// WithSubjectAlternativeNames gives SubjectAlternativeNames, and returns the structure. From 1.7.0 on.
+func (r *X509CertificateSubject) WithSubjectAlternativeNames(value [][]byte) *X509CertificateSubject {
+	r.SubjectAlternativeNames = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -972,6 +1356,24 @@ type VendorAttribute struct {
 	// tag. Absent only in *Notify*.
 	// Nil if absent.
 	AttributeValue *Item
+}
+
+// WithVendorIdentification gives VendorIdentification, and returns the structure. From 1.7.0 on.
+func (r *VendorAttribute) WithVendorIdentification(value string) *VendorAttribute {
+	r.VendorIdentification = value
+	return r
+}
+
+// WithAttributeName gives AttributeName, and returns the structure. From 1.7.0 on.
+func (r *VendorAttribute) WithAttributeName(value string) *VendorAttribute {
+	r.AttributeName = value
+	return r
+}
+
+// WithAttributeValue gives AttributeValue, and returns the structure. From 1.7.0 on.
+func (r *VendorAttribute) WithAttributeValue(value ItemSource) *VendorAttribute {
+	r.AttributeValue = itemOf(value)
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1032,6 +1434,24 @@ type KeyInformation struct {
 	// Inside another structure the field decides it, not this.
 	// 0 if absent.
 	Tag Tag
+}
+
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+func (r *KeyInformation) WithUniqueIdentifier(value ID) *KeyInformation {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+func (r *KeyInformation) WithCryptographicParameters(value *CryptographicParameters) *KeyInformation {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithTag gives Tag, and returns the structure. From 1.7.0 on.
+func (r *KeyInformation) WithTag(value Tag) *KeyInformation {
+	r.Tag = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1103,6 +1523,42 @@ type KeyWrappingData struct {
 	// (TTLV if absent).
 	// 0 if absent.
 	EncodingOption EncodingOption
+}
+
+// WithWrappingMethod gives WrappingMethod, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingData) WithWrappingMethod(value WrappingMethod) *KeyWrappingData {
+	r.WrappingMethod = value
+	return r
+}
+
+// WithEncryptionKeyInformation gives EncryptionKeyInformation, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingData) WithEncryptionKeyInformation(value *KeyInformation) *KeyWrappingData {
+	r.EncryptionKeyInformation = value
+	return r
+}
+
+// WithMACSignatureKeyInformation gives MACSignatureKeyInformation, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingData) WithMACSignatureKeyInformation(value *KeyInformation) *KeyWrappingData {
+	r.MACSignatureKeyInformation = value
+	return r
+}
+
+// WithMACSignature gives MACSignature, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingData) WithMACSignature(value []byte) *KeyWrappingData {
+	r.MACSignature = value
+	return r
+}
+
+// WithIVCounterNonce gives IVCounterNonce, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingData) WithIVCounterNonce(value []byte) *KeyWrappingData {
+	r.IVCounterNonce = value
+	return r
+}
+
+// WithEncodingOption gives EncodingOption, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingData) WithEncodingOption(value EncodingOption) *KeyWrappingData {
+	r.EncodingOption = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1182,6 +1638,36 @@ type KeyWrappingSpecification struct {
 	EncodingOption EncodingOption
 }
 
+// WithWrappingMethod gives WrappingMethod, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingSpecification) WithWrappingMethod(value WrappingMethod) *KeyWrappingSpecification {
+	r.WrappingMethod = value
+	return r
+}
+
+// WithEncryptionKeyInformation gives EncryptionKeyInformation, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingSpecification) WithEncryptionKeyInformation(value *KeyInformation) *KeyWrappingSpecification {
+	r.EncryptionKeyInformation = value
+	return r
+}
+
+// WithMACSignatureKeyInformation gives MACSignatureKeyInformation, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingSpecification) WithMACSignatureKeyInformation(value *KeyInformation) *KeyWrappingSpecification {
+	r.MACSignatureKeyInformation = value
+	return r
+}
+
+// WithAttributeNames gives AttributeNames, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingSpecification) WithAttributeNames(value []string) *KeyWrappingSpecification {
+	r.AttributeNames = value
+	return r
+}
+
+// WithEncodingOption gives EncodingOption, and returns the structure. From 1.7.0 on.
+func (r *KeyWrappingSpecification) WithEncodingOption(value EncodingOption) *KeyWrappingSpecification {
+	r.EncodingOption = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r KeyWrappingSpecification) ToItem() (*Item, error) {
@@ -1235,6 +1721,12 @@ func (r *KeyWrappingSpecification) Wipe() {
 type TransparentSymmetricKey struct {
 	// *Key*.
 	Key Secret
+}
+
+// WithKey gives Key, and returns the structure. From 1.7.0 on.
+func (r *TransparentSymmetricKey) WithKey(value Secret) *TransparentSymmetricKey {
+	r.Key = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1291,6 +1783,30 @@ type TransparentDSAPrivateKey struct {
 
 	// *X*.
 	X Secret
+}
+
+// WithP gives P, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPrivateKey) WithP(value []byte) *TransparentDSAPrivateKey {
+	r.P = value
+	return r
+}
+
+// WithQ gives Q, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPrivateKey) WithQ(value []byte) *TransparentDSAPrivateKey {
+	r.Q = value
+	return r
+}
+
+// WithG gives G, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPrivateKey) WithG(value []byte) *TransparentDSAPrivateKey {
+	r.G = value
+	return r
+}
+
+// WithX gives X, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPrivateKey) WithX(value Secret) *TransparentDSAPrivateKey {
+	r.X = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1353,6 +1869,30 @@ type TransparentDSAPublicKey struct {
 
 	// *Y*.
 	Y []byte
+}
+
+// WithP gives P, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPublicKey) WithP(value []byte) *TransparentDSAPublicKey {
+	r.P = value
+	return r
+}
+
+// WithQ gives Q, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPublicKey) WithQ(value []byte) *TransparentDSAPublicKey {
+	r.Q = value
+	return r
+}
+
+// WithG gives G, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPublicKey) WithG(value []byte) *TransparentDSAPublicKey {
+	r.G = value
+	return r
+}
+
+// WithY gives Y, and returns the structure. From 1.7.0 on.
+func (r *TransparentDSAPublicKey) WithY(value []byte) *TransparentDSAPublicKey {
+	r.Y = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1435,6 +1975,54 @@ type TransparentRSAPrivateKey struct {
 	CRTCoefficient Secret
 }
 
+// WithModulus gives Modulus, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithModulus(value []byte) *TransparentRSAPrivateKey {
+	r.Modulus = value
+	return r
+}
+
+// WithPrivateExponent gives PrivateExponent, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithPrivateExponent(value Secret) *TransparentRSAPrivateKey {
+	r.PrivateExponent = value
+	return r
+}
+
+// WithPublicExponent gives PublicExponent, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithPublicExponent(value []byte) *TransparentRSAPrivateKey {
+	r.PublicExponent = value
+	return r
+}
+
+// WithP gives P, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithP(value Secret) *TransparentRSAPrivateKey {
+	r.P = value
+	return r
+}
+
+// WithQ gives Q, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithQ(value Secret) *TransparentRSAPrivateKey {
+	r.Q = value
+	return r
+}
+
+// WithPrimeExponentP gives PrimeExponentP, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithPrimeExponentP(value Secret) *TransparentRSAPrivateKey {
+	r.PrimeExponentP = value
+	return r
+}
+
+// WithPrimeExponentQ gives PrimeExponentQ, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithPrimeExponentQ(value Secret) *TransparentRSAPrivateKey {
+	r.PrimeExponentQ = value
+	return r
+}
+
+// WithCRTCoefficient gives CRTCoefficient, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPrivateKey) WithCRTCoefficient(value Secret) *TransparentRSAPrivateKey {
+	r.CRTCoefficient = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r TransparentRSAPrivateKey) ToItem() (*Item, error) {
@@ -1504,6 +2092,18 @@ type TransparentRSAPublicKey struct {
 	PublicExponent []byte
 }
 
+// WithModulus gives Modulus, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPublicKey) WithModulus(value []byte) *TransparentRSAPublicKey {
+	r.Modulus = value
+	return r
+}
+
+// WithPublicExponent gives PublicExponent, and returns the structure. From 1.7.0 on.
+func (r *TransparentRSAPublicKey) WithPublicExponent(value []byte) *TransparentRSAPublicKey {
+	r.PublicExponent = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r TransparentRSAPublicKey) ToItem() (*Item, error) {
@@ -1564,6 +2164,36 @@ type TransparentDHPrivateKey struct {
 
 	// *X*.
 	X Secret
+}
+
+// WithP gives P, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPrivateKey) WithP(value []byte) *TransparentDHPrivateKey {
+	r.P = value
+	return r
+}
+
+// WithQ gives Q, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPrivateKey) WithQ(value []byte) *TransparentDHPrivateKey {
+	r.Q = value
+	return r
+}
+
+// WithG gives G, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPrivateKey) WithG(value []byte) *TransparentDHPrivateKey {
+	r.G = value
+	return r
+}
+
+// WithJ gives J, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPrivateKey) WithJ(value []byte) *TransparentDHPrivateKey {
+	r.J = value
+	return r
+}
+
+// WithX gives X, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPrivateKey) WithX(value Secret) *TransparentDHPrivateKey {
+	r.X = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1635,6 +2265,36 @@ type TransparentDHPublicKey struct {
 	Y []byte
 }
 
+// WithP gives P, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPublicKey) WithP(value []byte) *TransparentDHPublicKey {
+	r.P = value
+	return r
+}
+
+// WithQ gives Q, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPublicKey) WithQ(value []byte) *TransparentDHPublicKey {
+	r.Q = value
+	return r
+}
+
+// WithG gives G, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPublicKey) WithG(value []byte) *TransparentDHPublicKey {
+	r.G = value
+	return r
+}
+
+// WithJ gives J, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPublicKey) WithJ(value []byte) *TransparentDHPublicKey {
+	r.J = value
+	return r
+}
+
+// WithY gives Y, and returns the structure. From 1.7.0 on.
+func (r *TransparentDHPublicKey) WithY(value []byte) *TransparentDHPublicKey {
+	r.Y = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r TransparentDHPublicKey) ToItem() (*Item, error) {
@@ -1691,6 +2351,18 @@ type TransparentECPrivateKey struct {
 	D Secret
 }
 
+// WithRecommendedCurve gives RecommendedCurve, and returns the structure. From 1.7.0 on.
+func (r *TransparentECPrivateKey) WithRecommendedCurve(value RecommendedCurve) *TransparentECPrivateKey {
+	r.RecommendedCurve = value
+	return r
+}
+
+// WithD gives D, and returns the structure. From 1.7.0 on.
+func (r *TransparentECPrivateKey) WithD(value Secret) *TransparentECPrivateKey {
+	r.D = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r TransparentECPrivateKey) ToItem() (*Item, error) {
@@ -1740,6 +2412,18 @@ type TransparentECPublicKey struct {
 
 	// *Q String*: the public point, as a Byte String.
 	QString []byte
+}
+
+// WithRecommendedCurve gives RecommendedCurve, and returns the structure. From 1.7.0 on.
+func (r *TransparentECPublicKey) WithRecommendedCurve(value RecommendedCurve) *TransparentECPublicKey {
+	r.RecommendedCurve = value
+	return r
+}
+
+// WithQString gives QString, and returns the structure. From 1.7.0 on.
+func (r *TransparentECPublicKey) WithQString(value []byte) *TransparentECPublicKey {
+	r.QString = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1795,6 +2479,18 @@ type SeedPrivateKey struct {
 	Key Secret
 }
 
+// WithSeed gives Seed, and returns the structure. From 1.7.0 on.
+func (r *SeedPrivateKey) WithSeed(value Secret) *SeedPrivateKey {
+	r.Seed = value
+	return r
+}
+
+// WithKey gives Key, and returns the structure. From 1.7.0 on.
+func (r *SeedPrivateKey) WithKey(value Secret) *SeedPrivateKey {
+	r.Key = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r SeedPrivateKey) ToItem() (*Item, error) {
@@ -1836,6 +2532,60 @@ func (r *SeedPrivateKey) Wipe() {
 	}
 	r.Seed.Wipe()
 	r.Key.Wipe()
+}
+
+// WithKeyFormatType gives KeyFormatType, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithKeyFormatType(value KeyFormatType) *KeyBlock {
+	r.KeyFormatType = value
+	return r
+}
+
+// WithKeyCompressionType gives KeyCompressionType, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithKeyCompressionType(value KeyCompressionType) *KeyBlock {
+	r.KeyCompressionType = value
+	return r
+}
+
+// WithKeyMaterial gives KeyMaterial, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithKeyMaterial(value Secret) *KeyBlock {
+	r.KeyMaterial = value
+	return r
+}
+
+// WithKeyMaterialStructure gives KeyMaterialStructure, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithKeyMaterialStructure(value ItemSource) *KeyBlock {
+	r.KeyMaterialStructure = itemOf(value)
+	return r
+}
+
+// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithAttributes(value *Attributes) *KeyBlock {
+	r.Attributes = value
+	return r
+}
+
+// WithWrappedKeyValue gives WrappedKeyValue, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithWrappedKeyValue(value Secret) *KeyBlock {
+	r.WrappedKeyValue = value
+	return r
+}
+
+// WithCryptographicAlgorithm gives CryptographicAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithCryptographicAlgorithm(value CryptographicAlgorithm) *KeyBlock {
+	r.CryptographicAlgorithm = value
+	return r
+}
+
+// WithCryptographicLength gives CryptographicLength, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithCryptographicLength(value *int32) *KeyBlock {
+	r.CryptographicLength = value
+	return r
+}
+
+// WithKeyWrappingData gives KeyWrappingData, and returns the structure. From 1.7.0 on.
+func (r *KeyBlock) WithKeyWrappingData(value *KeyWrappingData) *KeyBlock {
+	r.KeyWrappingData = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1898,6 +2648,18 @@ func (r *KeyBlock) Wipe() {
 	r.KeyWrappingData.Wipe()
 }
 
+// WithCertificateType gives CertificateType, and returns the structure. From 1.7.0 on.
+func (r *Certificate) WithCertificateType(value CertificateType) *Certificate {
+	r.CertificateType = value
+	return r
+}
+
+// WithCertificateValue gives CertificateValue, and returns the structure. From 1.7.0 on.
+func (r *Certificate) WithCertificateValue(value []byte) *Certificate {
+	r.CertificateValue = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Certificate) ToItem() (*Item, error) {
@@ -1946,6 +2708,18 @@ type CertificateRequest struct {
 
 	// *Certificate Request Value*.
 	CertificateRequestValue []byte
+}
+
+// WithCertificateRequestType gives CertificateRequestType, and returns the structure. From 1.7.0 on.
+func (r *CertificateRequest) WithCertificateRequestType(value CertificateRequestType) *CertificateRequest {
+	r.CertificateRequestType = value
+	return r
+}
+
+// WithCertificateRequestValue gives CertificateRequestValue, and returns the structure. From 1.7.0 on.
+func (r *CertificateRequest) WithCertificateRequestValue(value []byte) *CertificateRequest {
+	r.CertificateRequestValue = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1999,6 +2773,18 @@ type OpaqueObject struct {
 	OpaqueDataValue Secret
 }
 
+// WithOpaqueDataType gives OpaqueDataType, and returns the structure. From 1.7.0 on.
+func (r *OpaqueObject) WithOpaqueDataType(value uint32) *OpaqueObject {
+	r.OpaqueDataType = value
+	return r
+}
+
+// WithOpaqueDataValue gives OpaqueDataValue, and returns the structure. From 1.7.0 on.
+func (r *OpaqueObject) WithOpaqueDataValue(value Secret) *OpaqueObject {
+	r.OpaqueDataValue = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r OpaqueObject) ToItem() (*Item, error) {
@@ -2050,6 +2836,18 @@ type PGPKey struct {
 	KeyBlock KeyBlock
 }
 
+// WithPGPKeyVersion gives PGPKeyVersion, and returns the structure. From 1.7.0 on.
+func (r *PGPKey) WithPGPKeyVersion(value int32) *PGPKey {
+	r.PGPKeyVersion = value
+	return r
+}
+
+// WithKeyBlock gives KeyBlock, and returns the structure. From 1.7.0 on.
+func (r *PGPKey) WithKeyBlock(value KeyBlock) *PGPKey {
+	r.KeyBlock = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r PGPKey) ToItem() (*Item, error) {
@@ -2092,6 +2890,12 @@ func (r *PGPKey) Wipe() {
 	r.KeyBlock.Wipe()
 }
 
+// WithKeyBlock gives KeyBlock, and returns the structure. From 1.7.0 on.
+func (r *PrivateKey) WithKeyBlock(value KeyBlock) *PrivateKey {
+	r.KeyBlock = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r PrivateKey) ToItem() (*Item, error) {
@@ -2132,6 +2936,12 @@ func (r *PrivateKey) Wipe() {
 	r.KeyBlock.Wipe()
 }
 
+// WithKeyBlock gives KeyBlock, and returns the structure. From 1.7.0 on.
+func (r *PublicKey) WithKeyBlock(value KeyBlock) *PublicKey {
+	r.KeyBlock = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r PublicKey) ToItem() (*Item, error) {
@@ -2170,6 +2980,18 @@ func (r *PublicKey) Wipe() {
 		return
 	}
 	r.KeyBlock.Wipe()
+}
+
+// WithSecretDataType gives SecretDataType, and returns the structure. From 1.7.0 on.
+func (r *SecretData) WithSecretDataType(value SecretDataType) *SecretData {
+	r.SecretDataType = value
+	return r
+}
+
+// WithKeyBlock gives KeyBlock, and returns the structure. From 1.7.0 on.
+func (r *SecretData) WithKeyBlock(value KeyBlock) *SecretData {
+	r.KeyBlock = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -2236,6 +3058,42 @@ type SplitKey struct {
 	KeyBlock KeyBlock
 }
 
+// WithSplitKeyParts gives SplitKeyParts, and returns the structure. From 1.7.0 on.
+func (r *SplitKey) WithSplitKeyParts(value int32) *SplitKey {
+	r.SplitKeyParts = value
+	return r
+}
+
+// WithKeyPartIdentifier gives KeyPartIdentifier, and returns the structure. From 1.7.0 on.
+func (r *SplitKey) WithKeyPartIdentifier(value int32) *SplitKey {
+	r.KeyPartIdentifier = value
+	return r
+}
+
+// WithSplitKeyThreshold gives SplitKeyThreshold, and returns the structure. From 1.7.0 on.
+func (r *SplitKey) WithSplitKeyThreshold(value int32) *SplitKey {
+	r.SplitKeyThreshold = value
+	return r
+}
+
+// WithSplitKeyMethod gives SplitKeyMethod, and returns the structure. From 1.7.0 on.
+func (r *SplitKey) WithSplitKeyMethod(value SplitKeyMethod) *SplitKey {
+	r.SplitKeyMethod = value
+	return r
+}
+
+// WithPrimeFieldSize gives PrimeFieldSize, and returns the structure. From 1.7.0 on.
+func (r *SplitKey) WithPrimeFieldSize(value []byte) *SplitKey {
+	r.PrimeFieldSize = value
+	return r
+}
+
+// WithKeyBlock gives KeyBlock, and returns the structure. From 1.7.0 on.
+func (r *SplitKey) WithKeyBlock(value KeyBlock) *SplitKey {
+	r.KeyBlock = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r SplitKey) ToItem() (*Item, error) {
@@ -2284,6 +3142,12 @@ func (r *SplitKey) Wipe() {
 		return
 	}
 	r.KeyBlock.Wipe()
+}
+
+// WithKeyBlock gives KeyBlock, and returns the structure. From 1.7.0 on.
+func (r *SymmetricKey) WithKeyBlock(value KeyBlock) *SymmetricKey {
+	r.KeyBlock = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -2366,6 +3230,36 @@ func (r *PasswordCredential) GetIterationCount() int32 {
 		return zero
 	}
 	return *r.IterationCount
+}
+
+// WithPassword gives Password, and returns the structure. From 1.7.0 on.
+func (r *PasswordCredential) WithPassword(value *SecretText) *PasswordCredential {
+	r.Password = value
+	return r
+}
+
+// WithPasswordSalt gives PasswordSalt, and returns the structure. From 1.7.0 on.
+func (r *PasswordCredential) WithPasswordSalt(value []byte) *PasswordCredential {
+	r.PasswordSalt = value
+	return r
+}
+
+// WithPasswordSaltAlgorithm gives PasswordSaltAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *PasswordCredential) WithPasswordSaltAlgorithm(value CryptographicAlgorithm) *PasswordCredential {
+	r.PasswordSaltAlgorithm = value
+	return r
+}
+
+// WithSaltedPassword gives SaltedPassword, and returns the structure. From 1.7.0 on.
+func (r *PasswordCredential) WithSaltedPassword(value Secret) *PasswordCredential {
+	r.SaltedPassword = value
+	return r
+}
+
+// WithIterationCount gives IterationCount, and returns the structure. From 1.7.0 on.
+func (r *PasswordCredential) WithIterationCount(value *int32) *PasswordCredential {
+	r.IterationCount = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -2485,6 +3379,36 @@ func (r *DeviceCredential) GetMediaIdentifier() string {
 	return *r.MediaIdentifier
 }
 
+// WithDeviceSerialNumber gives DeviceSerialNumber, and returns the structure. From 1.7.0 on.
+func (r *DeviceCredential) WithDeviceSerialNumber(value *string) *DeviceCredential {
+	r.DeviceSerialNumber = value
+	return r
+}
+
+// WithDeviceIdentifier gives DeviceIdentifier, and returns the structure. From 1.7.0 on.
+func (r *DeviceCredential) WithDeviceIdentifier(value *string) *DeviceCredential {
+	r.DeviceIdentifier = value
+	return r
+}
+
+// WithNetworkIdentifier gives NetworkIdentifier, and returns the structure. From 1.7.0 on.
+func (r *DeviceCredential) WithNetworkIdentifier(value *string) *DeviceCredential {
+	r.NetworkIdentifier = value
+	return r
+}
+
+// WithMachineIdentifier gives MachineIdentifier, and returns the structure. From 1.7.0 on.
+func (r *DeviceCredential) WithMachineIdentifier(value *string) *DeviceCredential {
+	r.MachineIdentifier = value
+	return r
+}
+
+// WithMediaIdentifier gives MediaIdentifier, and returns the structure. From 1.7.0 on.
+func (r *DeviceCredential) WithMediaIdentifier(value *string) *DeviceCredential {
+	r.MediaIdentifier = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r DeviceCredential) ToItem() (*Item, error) {
@@ -2586,6 +3510,42 @@ func (r *OTPCredential) GetOTPDigits() int32 {
 	return *r.OTPDigits
 }
 
+// WithOTPAlgorithm gives OTPAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *OTPCredential) WithOTPAlgorithm(value OTPAlgorithm) *OTPCredential {
+	r.OTPAlgorithm = value
+	return r
+}
+
+// WithOTPDigest gives OTPDigest, and returns the structure. From 1.7.0 on.
+func (r *OTPCredential) WithOTPDigest(value CryptographicAlgorithm) *OTPCredential {
+	r.OTPDigest = value
+	return r
+}
+
+// WithOTPSerial gives OTPSerial, and returns the structure. From 1.7.0 on.
+func (r *OTPCredential) WithOTPSerial(value *string) *OTPCredential {
+	r.OTPSerial = value
+	return r
+}
+
+// WithOTPSeed gives OTPSeed, and returns the structure. From 1.7.0 on.
+func (r *OTPCredential) WithOTPSeed(value Secret) *OTPCredential {
+	r.OTPSeed = value
+	return r
+}
+
+// WithOTPInterval gives OTPInterval, and returns the structure. From 1.7.0 on.
+func (r *OTPCredential) WithOTPInterval(value *uint32) *OTPCredential {
+	r.OTPInterval = value
+	return r
+}
+
+// WithOTPDigits gives OTPDigits, and returns the structure. From 1.7.0 on.
+func (r *OTPCredential) WithOTPDigits(value *int32) *OTPCredential {
+	r.OTPDigits = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r OTPCredential) ToItem() (*Item, error) {
@@ -2650,6 +3610,24 @@ type HashedPasswordCredential struct {
 	HashedPasswordUsername Secret
 }
 
+// WithHashingAlgorithm gives HashingAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *HashedPasswordCredential) WithHashingAlgorithm(value HashingAlgorithm) *HashedPasswordCredential {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithHashedUsernamePassword gives HashedUsernamePassword, and returns the structure. From 1.7.0 on.
+func (r *HashedPasswordCredential) WithHashedUsernamePassword(value Secret) *HashedPasswordCredential {
+	r.HashedUsernamePassword = value
+	return r
+}
+
+// WithHashedPasswordUsername gives HashedPasswordUsername, and returns the structure. From 1.7.0 on.
+func (r *HashedPasswordCredential) WithHashedPasswordUsername(value Secret) *HashedPasswordCredential {
+	r.HashedPasswordUsername = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r HashedPasswordCredential) ToItem() (*Item, error) {
@@ -2705,6 +3683,18 @@ type Nonce struct {
 	Value []byte
 }
 
+// WithId gives Id, and returns the structure. From 1.7.0 on.
+func (r *Nonce) WithId(value []byte) *Nonce {
+	r.Id = value
+	return r
+}
+
+// WithValue gives Value, and returns the structure. From 1.7.0 on.
+func (r *Nonce) WithValue(value []byte) *Nonce {
+	r.Value = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Nonce) ToItem() (*Item, error) {
@@ -2753,6 +3743,18 @@ type Ticket struct {
 
 	// *Ticket Value*.
 	TicketValue Secret
+}
+
+// WithTicketType gives TicketType, and returns the structure. From 1.7.0 on.
+func (r *Ticket) WithTicketType(value TicketType) *Ticket {
+	r.TicketType = value
+	return r
+}
+
+// WithTicketValue gives TicketValue, and returns the structure. From 1.7.0 on.
+func (r *Ticket) WithTicketValue(value Secret) *Ticket {
+	r.TicketValue = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -2814,6 +3816,18 @@ func (r *CredentialUsernameAndPassword) GetPassword() SecretText {
 		return zero
 	}
 	return *r.Password
+}
+
+// WithUsername gives Username, and returns the structure. From 1.7.0 on.
+func (r *CredentialUsernameAndPassword) WithUsername(value string) *CredentialUsernameAndPassword {
+	r.Username = value
+	return r
+}
+
+// WithPassword gives Password, and returns the structure. From 1.7.0 on.
+func (r *CredentialUsernameAndPassword) WithPassword(value *SecretText) *CredentialUsernameAndPassword {
+	r.Password = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -2940,6 +3954,42 @@ func (r *CredentialDevice) GetMediaIdentifier() string {
 	return *r.MediaIdentifier
 }
 
+// WithDeviceSerialNumber gives DeviceSerialNumber, and returns the structure. From 1.7.0 on.
+func (r *CredentialDevice) WithDeviceSerialNumber(value *string) *CredentialDevice {
+	r.DeviceSerialNumber = value
+	return r
+}
+
+// WithPassword gives Password, and returns the structure. From 1.7.0 on.
+func (r *CredentialDevice) WithPassword(value *SecretText) *CredentialDevice {
+	r.Password = value
+	return r
+}
+
+// WithDeviceIdentifier gives DeviceIdentifier, and returns the structure. From 1.7.0 on.
+func (r *CredentialDevice) WithDeviceIdentifier(value *string) *CredentialDevice {
+	r.DeviceIdentifier = value
+	return r
+}
+
+// WithNetworkIdentifier gives NetworkIdentifier, and returns the structure. From 1.7.0 on.
+func (r *CredentialDevice) WithNetworkIdentifier(value *string) *CredentialDevice {
+	r.NetworkIdentifier = value
+	return r
+}
+
+// WithMachineIdentifier gives MachineIdentifier, and returns the structure. From 1.7.0 on.
+func (r *CredentialDevice) WithMachineIdentifier(value *string) *CredentialDevice {
+	r.MachineIdentifier = value
+	return r
+}
+
+// WithMediaIdentifier gives MediaIdentifier, and returns the structure. From 1.7.0 on.
+func (r *CredentialDevice) WithMediaIdentifier(value *string) *CredentialDevice {
+	r.MediaIdentifier = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CredentialDevice) ToItem() (*Item, error) {
@@ -3006,6 +4056,30 @@ type CredentialAttestation struct {
 	// *Attestation Assertion*.
 	// Nil if absent.
 	AttestationAssertion []byte
+}
+
+// WithNonce gives Nonce, and returns the structure. From 1.7.0 on.
+func (r *CredentialAttestation) WithNonce(value Nonce) *CredentialAttestation {
+	r.Nonce = value
+	return r
+}
+
+// WithAttestationType gives AttestationType, and returns the structure. From 1.7.0 on.
+func (r *CredentialAttestation) WithAttestationType(value AttestationType) *CredentialAttestation {
+	r.AttestationType = value
+	return r
+}
+
+// WithAttestationMeasurement gives AttestationMeasurement, and returns the structure. From 1.7.0 on.
+func (r *CredentialAttestation) WithAttestationMeasurement(value []byte) *CredentialAttestation {
+	r.AttestationMeasurement = value
+	return r
+}
+
+// WithAttestationAssertion gives AttestationAssertion, and returns the structure. From 1.7.0 on.
+func (r *CredentialAttestation) WithAttestationAssertion(value []byte) *CredentialAttestation {
+	r.AttestationAssertion = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -3076,6 +4150,24 @@ func (r *CredentialOneTimePassword) GetPassword() SecretText {
 	return *r.Password
 }
 
+// WithUsername gives Username, and returns the structure. From 1.7.0 on.
+func (r *CredentialOneTimePassword) WithUsername(value string) *CredentialOneTimePassword {
+	r.Username = value
+	return r
+}
+
+// WithPassword gives Password, and returns the structure. From 1.7.0 on.
+func (r *CredentialOneTimePassword) WithPassword(value *SecretText) *CredentialOneTimePassword {
+	r.Password = value
+	return r
+}
+
+// WithOneTimePassword gives OneTimePassword, and returns the structure. From 1.7.0 on.
+func (r *CredentialOneTimePassword) WithOneTimePassword(value SecretText) *CredentialOneTimePassword {
+	r.OneTimePassword = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CredentialOneTimePassword) ToItem() (*Item, error) {
@@ -3137,6 +4229,30 @@ type CredentialHashedPassword struct {
 	HashedPassword Secret
 }
 
+// WithUsername gives Username, and returns the structure. From 1.7.0 on.
+func (r *CredentialHashedPassword) WithUsername(value string) *CredentialHashedPassword {
+	r.Username = value
+	return r
+}
+
+// WithTimeStamp gives TimeStamp, and returns the structure. From 1.7.0 on.
+func (r *CredentialHashedPassword) WithTimeStamp(value int64) *CredentialHashedPassword {
+	r.TimeStamp = value
+	return r
+}
+
+// WithHashingAlgorithm gives HashingAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CredentialHashedPassword) WithHashingAlgorithm(value HashingAlgorithm) *CredentialHashedPassword {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithHashedPassword gives HashedPassword, and returns the structure. From 1.7.0 on.
+func (r *CredentialHashedPassword) WithHashedPassword(value Secret) *CredentialHashedPassword {
+	r.HashedPassword = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CredentialHashedPassword) ToItem() (*Item, error) {
@@ -3188,6 +4304,12 @@ func (r *CredentialHashedPassword) Wipe() {
 type CredentialTicket struct {
 	// The *Ticket*.
 	Ticket Ticket
+}
+
+// WithTicket gives Ticket, and returns the structure. From 1.7.0 on.
+func (r *CredentialTicket) WithTicket(value Ticket) *CredentialTicket {
+	r.Ticket = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -3274,6 +4396,36 @@ func (r *CredentialPassword) GetIterationCount() int32 {
 	return *r.IterationCount
 }
 
+// WithPassword gives Password, and returns the structure. From 1.7.0 on.
+func (r *CredentialPassword) WithPassword(value *SecretText) *CredentialPassword {
+	r.Password = value
+	return r
+}
+
+// WithPasswordSalt gives PasswordSalt, and returns the structure. From 1.7.0 on.
+func (r *CredentialPassword) WithPasswordSalt(value []byte) *CredentialPassword {
+	r.PasswordSalt = value
+	return r
+}
+
+// WithPasswordSaltAlgorithm gives PasswordSaltAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CredentialPassword) WithPasswordSaltAlgorithm(value CryptographicAlgorithm) *CredentialPassword {
+	r.PasswordSaltAlgorithm = value
+	return r
+}
+
+// WithSaltedPassword gives SaltedPassword, and returns the structure. From 1.7.0 on.
+func (r *CredentialPassword) WithSaltedPassword(value Secret) *CredentialPassword {
+	r.SaltedPassword = value
+	return r
+}
+
+// WithIterationCount gives IterationCount, and returns the structure. From 1.7.0 on.
+func (r *CredentialPassword) WithIterationCount(value *int32) *CredentialPassword {
+	r.IterationCount = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CredentialPassword) ToItem() (*Item, error) {
@@ -3333,6 +4485,18 @@ type CredentialCertificate struct {
 	// *Certificate Value*: the certificate, in the encoding of its type (DER
 	// for X.509).
 	CertificateValue []byte
+}
+
+// WithCertificateType gives CertificateType, and returns the structure. From 1.7.0 on.
+func (r *CredentialCertificate) WithCertificateType(value CertificateType) *CredentialCertificate {
+	r.CertificateType = value
+	return r
+}
+
+// WithCertificateValue gives CertificateValue, and returns the structure. From 1.7.0 on.
+func (r *CredentialCertificate) WithCertificateValue(value []byte) *CredentialCertificate {
+	r.CertificateValue = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -3409,6 +4573,36 @@ func (r *DerivationParameters) GetIterationCount() int32 {
 	return *r.IterationCount
 }
 
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+func (r *DerivationParameters) WithCryptographicParameters(value *CryptographicParameters) *DerivationParameters {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithInitializationVector gives InitializationVector, and returns the structure. From 1.7.0 on.
+func (r *DerivationParameters) WithInitializationVector(value []byte) *DerivationParameters {
+	r.InitializationVector = value
+	return r
+}
+
+// WithDerivationData gives DerivationData, and returns the structure. From 1.7.0 on.
+func (r *DerivationParameters) WithDerivationData(value []Secret) *DerivationParameters {
+	r.DerivationData = value
+	return r
+}
+
+// WithSalt gives Salt, and returns the structure. From 1.7.0 on.
+func (r *DerivationParameters) WithSalt(value []byte) *DerivationParameters {
+	r.Salt = value
+	return r
+}
+
+// WithIterationCount gives IterationCount, and returns the structure. From 1.7.0 on.
+func (r *DerivationParameters) WithIterationCount(value *int32) *DerivationParameters {
+	r.IterationCount = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r DerivationParameters) ToItem() (*Item, error) {
@@ -3466,6 +4660,12 @@ type Operations struct {
 	Operations []Operation
 }
 
+// WithOperations gives Operations, and returns the structure. From 1.7.0 on.
+func (r *Operations) WithOperations(value []Operation) *Operations {
+	r.Operations = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Operations) ToItem() (*Item, error) {
@@ -3509,6 +4709,12 @@ func (r *Operations) Wipe() {
 type ObjectTypes struct {
 	// *Object Type*, once for each.
 	ObjectTypes []ObjectType
+}
+
+// WithObjectTypes gives ObjectTypes, and returns the structure. From 1.7.0 on.
+func (r *ObjectTypes) WithObjectTypes(value []ObjectType) *ObjectTypes {
+	r.ObjectTypes = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -3559,6 +4765,12 @@ func (r *ObjectTypes) Wipe() {
 type ObjectGroups struct {
 	// The groups.
 	Groups []ID
+}
+
+// WithGroups gives Groups, and returns the structure. From 1.7.0 on.
+func (r *ObjectGroups) WithGroups(value []ID) *ObjectGroups {
+	r.Groups = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -3623,6 +4835,30 @@ type ObjectDefaults struct {
 	ObjectGroups *ObjectGroups
 }
 
+// WithObjectType gives ObjectType, and returns the structure. From 1.7.0 on.
+func (r *ObjectDefaults) WithObjectType(value ObjectType) *ObjectDefaults {
+	r.ObjectType = value
+	return r
+}
+
+// WithObjectTypes gives ObjectTypes, and returns the structure. From 1.7.0 on.
+func (r *ObjectDefaults) WithObjectTypes(value *ObjectTypes) *ObjectDefaults {
+	r.ObjectTypes = value
+	return r
+}
+
+// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+func (r *ObjectDefaults) WithAttributes(value *Attributes) *ObjectDefaults {
+	r.Attributes = value
+	return r
+}
+
+// WithObjectGroups gives ObjectGroups, and returns the structure. From 1.7.0 on.
+func (r *ObjectDefaults) WithObjectGroups(value *ObjectGroups) *ObjectDefaults {
+	r.ObjectGroups = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r ObjectDefaults) ToItem() (*Item, error) {
@@ -3675,6 +4911,12 @@ func (r *ObjectDefaults) Wipe() {
 type DefaultsInformation struct {
 	// *Object Defaults*, once for each set of object types.
 	ObjectDefaults []ObjectDefaults
+}
+
+// WithObjectDefaults gives ObjectDefaults, and returns the structure. From 1.7.0 on.
+func (r *DefaultsInformation) WithObjectDefaults(value []ObjectDefaults) *DefaultsInformation {
+	r.ObjectDefaults = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -3734,6 +4976,24 @@ type Constraint struct {
 	Attributes *Attributes
 }
 
+// WithObjectTypes gives ObjectTypes, and returns the structure. From 1.7.0 on.
+func (r *Constraint) WithObjectTypes(value *ObjectTypes) *Constraint {
+	r.ObjectTypes = value
+	return r
+}
+
+// WithObjectGroups gives ObjectGroups, and returns the structure. From 1.7.0 on.
+func (r *Constraint) WithObjectGroups(value *ObjectGroups) *Constraint {
+	r.ObjectGroups = value
+	return r
+}
+
+// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+func (r *Constraint) WithAttributes(value *Attributes) *Constraint {
+	r.Attributes = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Constraint) ToItem() (*Item, error) {
@@ -3786,6 +5046,12 @@ type Constraints struct {
 	Constraints []Constraint
 }
 
+// WithConstraints gives Constraints, and returns the structure. From 1.7.0 on.
+func (r *Constraints) WithConstraints(value []Constraint) *Constraints {
+	r.Constraints = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Constraints) ToItem() (*Item, error) {
@@ -3832,6 +5098,12 @@ func (r *Constraints) Wipe() {
 type Objects struct {
 	// *Unique Identifier*, once for each.
 	UniqueIdentifiers []ID
+}
+
+// WithUniqueIdentifiers gives UniqueIdentifiers, and returns the structure. From 1.7.0 on.
+func (r *Objects) WithUniqueIdentifiers(value []ID) *Objects {
+	r.UniqueIdentifiers = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -3892,6 +5164,30 @@ type Right struct {
 	ObjectGroups *ObjectGroups
 }
 
+// WithUsageLimits gives UsageLimits, and returns the structure. From 1.7.0 on.
+func (r *Right) WithUsageLimits(value *UsageLimits) *Right {
+	r.UsageLimits = value
+	return r
+}
+
+// WithOperations gives Operations, and returns the structure. From 1.7.0 on.
+func (r *Right) WithOperations(value *Operations) *Right {
+	r.Operations = value
+	return r
+}
+
+// WithObjects gives Objects, and returns the structure. From 1.7.0 on.
+func (r *Right) WithObjects(value *Objects) *Right {
+	r.Objects = value
+	return r
+}
+
+// WithObjectGroups gives ObjectGroups, and returns the structure. From 1.7.0 on.
+func (r *Right) WithObjectGroups(value *ObjectGroups) *Right {
+	r.ObjectGroups = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Right) ToItem() (*Item, error) {
@@ -3945,6 +5241,12 @@ func (r *Right) Wipe() {
 type Rights struct {
 	// *Right*, once for each.
 	Rights []Right
+}
+
+// WithRights gives Rights, and returns the structure. From 1.7.0 on.
+func (r *Rights) WithRights(value []Right) *Rights {
+	r.Rights = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -4103,6 +5405,66 @@ func (r *ServerInformation) GetClusterInfo() string {
 	return *r.ClusterInfo
 }
 
+// WithServerName gives ServerName, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithServerName(value *string) *ServerInformation {
+	r.ServerName = value
+	return r
+}
+
+// WithServerSerialNumber gives ServerSerialNumber, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithServerSerialNumber(value *string) *ServerInformation {
+	r.ServerSerialNumber = value
+	return r
+}
+
+// WithServerVersion gives ServerVersion, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithServerVersion(value *string) *ServerInformation {
+	r.ServerVersion = value
+	return r
+}
+
+// WithServerLoad gives ServerLoad, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithServerLoad(value *string) *ServerInformation {
+	r.ServerLoad = value
+	return r
+}
+
+// WithProductName gives ProductName, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithProductName(value *string) *ServerInformation {
+	r.ProductName = value
+	return r
+}
+
+// WithBuildLevel gives BuildLevel, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithBuildLevel(value *string) *ServerInformation {
+	r.BuildLevel = value
+	return r
+}
+
+// WithBuildDate gives BuildDate, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithBuildDate(value *string) *ServerInformation {
+	r.BuildDate = value
+	return r
+}
+
+// WithClusterInfo gives ClusterInfo, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithClusterInfo(value *string) *ServerInformation {
+	r.ClusterInfo = value
+	return r
+}
+
+// WithAlternateFailoverEndpoints gives AlternateFailoverEndpoints, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithAlternateFailoverEndpoints(value []string) *ServerInformation {
+	r.AlternateFailoverEndpoints = value
+	return r
+}
+
+// WithVendorSpecific gives VendorSpecific, and returns the structure. From 1.7.0 on.
+func (r *ServerInformation) WithVendorSpecific(values ...ItemSource) *ServerInformation {
+	r.VendorSpecific = itemsOf(values)
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r ServerInformation) ToItem() (*Item, error) {
@@ -4238,6 +5600,48 @@ func (r *ExtensionInformation) GetExtensionDescription() string {
 	return *r.ExtensionDescription
 }
 
+// WithExtensionName gives ExtensionName, and returns the structure. From 1.7.0 on.
+func (r *ExtensionInformation) WithExtensionName(value string) *ExtensionInformation {
+	r.ExtensionName = value
+	return r
+}
+
+// WithExtensionTag gives ExtensionTag, and returns the structure. From 1.7.0 on.
+func (r *ExtensionInformation) WithExtensionTag(value *int32) *ExtensionInformation {
+	r.ExtensionTag = value
+	return r
+}
+
+// WithExtensionType gives ExtensionType, and returns the structure. From 1.7.0 on.
+func (r *ExtensionInformation) WithExtensionType(value ItemType) *ExtensionInformation {
+	r.ExtensionType = value
+	return r
+}
+
+// WithExtensionEnumeration gives ExtensionEnumeration, and returns the structure. From 1.7.0 on.
+func (r *ExtensionInformation) WithExtensionEnumeration(value *int32) *ExtensionInformation {
+	r.ExtensionEnumeration = value
+	return r
+}
+
+// WithExtensionAttribute gives ExtensionAttribute, and returns the structure. From 1.7.0 on.
+func (r *ExtensionInformation) WithExtensionAttribute(value *bool) *ExtensionInformation {
+	r.ExtensionAttribute = value
+	return r
+}
+
+// WithExtensionParentStructureTag gives ExtensionParentStructureTag, and returns the structure. From 1.7.0 on.
+func (r *ExtensionInformation) WithExtensionParentStructureTag(value *int32) *ExtensionInformation {
+	r.ExtensionParentStructureTag = value
+	return r
+}
+
+// WithExtensionDescription gives ExtensionDescription, and returns the structure. From 1.7.0 on.
+func (r *ExtensionInformation) WithExtensionDescription(value *string) *ExtensionInformation {
+	r.ExtensionDescription = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r ExtensionInformation) ToItem() (*Item, error) {
@@ -4296,6 +5700,18 @@ type ProfileVersion struct {
 
 	// *Profile Version Minor*.
 	Minor int32
+}
+
+// WithMajor gives Major, and returns the structure. From 1.7.0 on.
+func (r *ProfileVersion) WithMajor(value int32) *ProfileVersion {
+	r.Major = value
+	return r
+}
+
+// WithMinor gives Minor, and returns the structure. From 1.7.0 on.
+func (r *ProfileVersion) WithMinor(value int32) *ProfileVersion {
+	r.Minor = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -4373,6 +5789,30 @@ func (r *ProfileInformation) GetServerPort() int32 {
 		return zero
 	}
 	return *r.ServerPort
+}
+
+// WithProfileName gives ProfileName, and returns the structure. From 1.7.0 on.
+func (r *ProfileInformation) WithProfileName(value ProfileName) *ProfileInformation {
+	r.ProfileName = value
+	return r
+}
+
+// WithProfileVersion gives ProfileVersion, and returns the structure. From 1.7.0 on.
+func (r *ProfileInformation) WithProfileVersion(value *ProfileVersion) *ProfileInformation {
+	r.ProfileVersion = value
+	return r
+}
+
+// WithServerURI gives ServerURI, and returns the structure. From 1.7.0 on.
+func (r *ProfileInformation) WithServerURI(value *string) *ProfileInformation {
+	r.ServerURI = value
+	return r
+}
+
+// WithServerPort gives ServerPort, and returns the structure. From 1.7.0 on.
+func (r *ProfileInformation) WithServerPort(value *int32) *ProfileInformation {
+	r.ServerPort = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -4516,6 +5956,72 @@ func (r *ValidationInformation) GetValidationVendorURI() string {
 		return zero
 	}
 	return *r.ValidationVendorURI
+}
+
+// WithValidationAuthorityType gives ValidationAuthorityType, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationAuthorityType(value ValidationAuthorityType) *ValidationInformation {
+	r.ValidationAuthorityType = value
+	return r
+}
+
+// WithValidationAuthorityCountry gives ValidationAuthorityCountry, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationAuthorityCountry(value *string) *ValidationInformation {
+	r.ValidationAuthorityCountry = value
+	return r
+}
+
+// WithValidationAuthorityURI gives ValidationAuthorityURI, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationAuthorityURI(value *string) *ValidationInformation {
+	r.ValidationAuthorityURI = value
+	return r
+}
+
+// WithValidationVersionMajor gives ValidationVersionMajor, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationVersionMajor(value int32) *ValidationInformation {
+	r.ValidationVersionMajor = value
+	return r
+}
+
+// WithValidationVersionMinor gives ValidationVersionMinor, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationVersionMinor(value *int32) *ValidationInformation {
+	r.ValidationVersionMinor = value
+	return r
+}
+
+// WithValidationType gives ValidationType, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationType(value ValidationType) *ValidationInformation {
+	r.ValidationType = value
+	return r
+}
+
+// WithValidationLevel gives ValidationLevel, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationLevel(value int32) *ValidationInformation {
+	r.ValidationLevel = value
+	return r
+}
+
+// WithValidationCertificateIdentifier gives ValidationCertificateIdentifier, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationCertificateIdentifier(value *string) *ValidationInformation {
+	r.ValidationCertificateIdentifier = value
+	return r
+}
+
+// WithValidationCertificateURI gives ValidationCertificateURI, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationCertificateURI(value *string) *ValidationInformation {
+	r.ValidationCertificateURI = value
+	return r
+}
+
+// WithValidationVendorURI gives ValidationVendorURI, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationVendorURI(value *string) *ValidationInformation {
+	r.ValidationVendorURI = value
+	return r
+}
+
+// WithValidationProfiles gives ValidationProfiles, and returns the structure. From 1.7.0 on.
+func (r *ValidationInformation) WithValidationProfiles(value []string) *ValidationInformation {
+	r.ValidationProfiles = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -4687,6 +6193,72 @@ func (r *CapabilityInformation) GetPerformsCRLChecks() bool {
 	return *r.PerformsCRLChecks
 }
 
+// WithStreamingCapability gives StreamingCapability, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithStreamingCapability(value *bool) *CapabilityInformation {
+	r.StreamingCapability = value
+	return r
+}
+
+// WithAsynchronousCapability gives AsynchronousCapability, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithAsynchronousCapability(value *bool) *CapabilityInformation {
+	r.AsynchronousCapability = value
+	return r
+}
+
+// WithAttestationCapability gives AttestationCapability, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithAttestationCapability(value *bool) *CapabilityInformation {
+	r.AttestationCapability = value
+	return r
+}
+
+// WithBatchUndoCapability gives BatchUndoCapability, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithBatchUndoCapability(value *bool) *CapabilityInformation {
+	r.BatchUndoCapability = value
+	return r
+}
+
+// WithBatchContinueCapability gives BatchContinueCapability, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithBatchContinueCapability(value *bool) *CapabilityInformation {
+	r.BatchContinueCapability = value
+	return r
+}
+
+// WithUnwrapMode gives UnwrapMode, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithUnwrapMode(value UnwrapMode) *CapabilityInformation {
+	r.UnwrapMode = value
+	return r
+}
+
+// WithDestroyAction gives DestroyAction, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithDestroyAction(value DestroyAction) *CapabilityInformation {
+	r.DestroyAction = value
+	return r
+}
+
+// WithShreddingAlgorithm gives ShreddingAlgorithm, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithShreddingAlgorithm(value ShreddingAlgorithm) *CapabilityInformation {
+	r.ShreddingAlgorithm = value
+	return r
+}
+
+// WithRNGMode gives RNGMode, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithRNGMode(value RNGMode) *CapabilityInformation {
+	r.RNGMode = value
+	return r
+}
+
+// WithQuantumSafeCapability gives QuantumSafeCapability, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithQuantumSafeCapability(value *bool) *CapabilityInformation {
+	r.QuantumSafeCapability = value
+	return r
+}
+
+// WithPerformsCRLChecks gives PerformsCRLChecks, and returns the structure. From 1.7.0 on.
+func (r *CapabilityInformation) WithPerformsCRLChecks(value *bool) *CapabilityInformation {
+	r.PerformsCRLChecks = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CapabilityInformation) ToItem() (*Item, error) {
@@ -4753,6 +6325,12 @@ type CredentialInformation struct {
 	CredentialTypes []CredentialType
 }
 
+// WithCredentialTypes gives CredentialTypes, and returns the structure. From 1.7.0 on.
+func (r *CredentialInformation) WithCredentialTypes(value []CredentialType) *CredentialInformation {
+	r.CredentialTypes = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CredentialInformation) ToItem() (*Item, error) {
@@ -4796,6 +6374,12 @@ func (r *CredentialInformation) Wipe() {
 type AsynchronousCorrelationValues struct {
 	// *Asynchronous Correlation Value*, once for each.
 	Values [][]byte
+}
+
+// WithValues gives Values, and returns the structure. From 1.7.0 on.
+func (r *AsynchronousCorrelationValues) WithValues(value [][]byte) *AsynchronousCorrelationValues {
+	r.Values = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -4854,6 +6438,30 @@ type AsynchronousRequest struct {
 	ProcessingStage ProcessingStage
 }
 
+// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 1.7.0 on.
+func (r *AsynchronousRequest) WithAsynchronousCorrelationValue(value []byte) *AsynchronousRequest {
+	r.AsynchronousCorrelationValue = value
+	return r
+}
+
+// WithOperation gives Operation, and returns the structure. From 1.7.0 on.
+func (r *AsynchronousRequest) WithOperation(value Operation) *AsynchronousRequest {
+	r.Operation = value
+	return r
+}
+
+// WithSubmissionDate gives SubmissionDate, and returns the structure. From 1.7.0 on.
+func (r *AsynchronousRequest) WithSubmissionDate(value int64) *AsynchronousRequest {
+	r.SubmissionDate = value
+	return r
+}
+
+// WithProcessingStage gives ProcessingStage, and returns the structure. From 1.7.0 on.
+func (r *AsynchronousRequest) WithProcessingStage(value ProcessingStage) *AsynchronousRequest {
+	r.ProcessingStage = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r AsynchronousRequest) ToItem() (*Item, error) {
@@ -4910,6 +6518,24 @@ type MessageExtension struct {
 
 	// The fields of the *Vendor Extension* structure.
 	VendorExtension []*Item
+}
+
+// WithVendorIdentification gives VendorIdentification, and returns the structure. From 1.7.0 on.
+func (r *MessageExtension) WithVendorIdentification(value string) *MessageExtension {
+	r.VendorIdentification = value
+	return r
+}
+
+// WithCriticalityIndicator gives CriticalityIndicator, and returns the structure. From 1.7.0 on.
+func (r *MessageExtension) WithCriticalityIndicator(value bool) *MessageExtension {
+	r.CriticalityIndicator = value
+	return r
+}
+
+// WithVendorExtension gives VendorExtension, and returns the structure. From 1.7.0 on.
+func (r *MessageExtension) WithVendorExtension(values ...ItemSource) *MessageExtension {
+	r.VendorExtension = itemsOf(values)
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the

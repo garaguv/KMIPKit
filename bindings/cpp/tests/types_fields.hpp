@@ -580,6 +580,654 @@ void each_field(types::MessageExtension& value, Visit&& visit) {
     visit("vendor_extension", value.vendor_extension);
 }
 
+// The same value, given by the method of each member in a chain.
+inline types::Name by_methods(const types::Name& from) {
+    types::Name made{};
+    made
+        .with_value(from.value)
+        .with_name_type(from.name_type);
+    return made;
+}
+inline types::RotateName by_methods(const types::RotateName& from) {
+    types::RotateName made{};
+    made
+        .with_value(from.value)
+        .with_name_type(from.name_type);
+    return made;
+}
+inline types::AlternativeName by_methods(const types::AlternativeName& from) {
+    types::AlternativeName made{};
+    made
+        .with_value(from.value)
+        .with_name_type(from.name_type);
+    return made;
+}
+inline types::ApplicationSpecificInformation by_methods(const types::ApplicationSpecificInformation& from) {
+    types::ApplicationSpecificInformation made{};
+    made
+        .with_namespace_(from.namespace_)
+        .with_data(from.data);
+    return made;
+}
+inline types::CryptographicDomainParameters by_methods(const types::CryptographicDomainParameters& from) {
+    types::CryptographicDomainParameters made{};
+    made
+        .with_qlength(from.qlength)
+        .with_recommended_curve(from.recommended_curve);
+    return made;
+}
+inline types::CryptographicParameters by_methods(const types::CryptographicParameters& from) {
+    types::CryptographicParameters made{};
+    made
+        .with_block_cipher_mode(from.block_cipher_mode)
+        .with_padding_method(from.padding_method)
+        .with_hashing_algorithm(from.hashing_algorithm)
+        .with_key_role_type(from.key_role_type)
+        .with_digital_signature_algorithm(from.digital_signature_algorithm)
+        .with_cryptographic_algorithm(from.cryptographic_algorithm)
+        .with_random_iv(from.random_iv)
+        .with_iv_length(from.iv_length)
+        .with_tag_length(from.tag_length)
+        .with_fixed_field_length(from.fixed_field_length)
+        .with_invocation_field_length(from.invocation_field_length)
+        .with_counter_length(from.counter_length)
+        .with_initial_counter_value(from.initial_counter_value)
+        .with_salt_length(from.salt_length)
+        .with_mask_generator(from.mask_generator)
+        .with_mask_generator_hashing_algorithm(from.mask_generator_hashing_algorithm)
+        .with_p_source(from.p_source)
+        .with_trailer_field(from.trailer_field)
+        .with_kem_algorithm(from.kem_algorithm)
+        .with_deterministic(from.deterministic)
+        .with_context_string(from.context_string)
+        .with_input_key_material(from.input_key_material)
+        .with_internal(from.internal)
+        .with_external_mu(from.external_mu)
+        .with_random(from.random);
+    return made;
+}
+inline types::Digest by_methods(const types::Digest& from) {
+    types::Digest made{};
+    made
+        .with_hashing_algorithm(from.hashing_algorithm)
+        .with_digest_value(from.digest_value)
+        .with_key_format_type(from.key_format_type);
+    return made;
+}
+inline types::KeyValueLocation by_methods(const types::KeyValueLocation& from) {
+    types::KeyValueLocation made{};
+    made
+        .with_value(from.value)
+        .with_location_type(from.location_type);
+    return made;
+}
+inline types::Link by_methods(const types::Link& from) {
+    types::Link made{};
+    made
+        .with_link_type(from.link_type)
+        .with_linked_object(from.linked_object);
+    return made;
+}
+inline types::RngParameters by_methods(const types::RngParameters& from) {
+    types::RngParameters made{};
+    made
+        .with_rng_algorithm(from.rng_algorithm)
+        .with_cryptographic_algorithm(from.cryptographic_algorithm)
+        .with_cryptographic_length(from.cryptographic_length)
+        .with_hashing_algorithm(from.hashing_algorithm)
+        .with_drbg_algorithm(from.drbg_algorithm)
+        .with_recommended_curve(from.recommended_curve)
+        .with_fips186_variation(from.fips186_variation)
+        .with_prediction_resistance(from.prediction_resistance)
+        .with_tag(from.tag);
+    return made;
+}
+inline types::RevocationReason by_methods(const types::RevocationReason& from) {
+    types::RevocationReason made{};
+    made
+        .with_code(from.code)
+        .with_message(from.message);
+    return made;
+}
+inline types::DeactivationReason by_methods(const types::DeactivationReason& from) {
+    types::DeactivationReason made{};
+    made
+        .with_code(from.code)
+        .with_message(from.message);
+    return made;
+}
+inline types::UsageLimits by_methods(const types::UsageLimits& from) {
+    types::UsageLimits made{};
+    made
+        .with_total(from.total)
+        .with_count(from.count)
+        .with_unit(from.unit);
+    return made;
+}
+inline types::X509CertificateIdentifier by_methods(const types::X509CertificateIdentifier& from) {
+    types::X509CertificateIdentifier made{};
+    made
+        .with_issuer_distinguished_name(from.issuer_distinguished_name)
+        .with_certificate_serial_number(from.certificate_serial_number);
+    return made;
+}
+inline types::X509CertificateIssuer by_methods(const types::X509CertificateIssuer& from) {
+    types::X509CertificateIssuer made{};
+    made
+        .with_issuer_distinguished_name(from.issuer_distinguished_name)
+        .with_issuer_alternative_names(from.issuer_alternative_names);
+    return made;
+}
+inline types::X509CertificateSubject by_methods(const types::X509CertificateSubject& from) {
+    types::X509CertificateSubject made{};
+    made
+        .with_subject_distinguished_name(from.subject_distinguished_name)
+        .with_subject_alternative_names(from.subject_alternative_names);
+    return made;
+}
+inline types::VendorAttribute by_methods(const types::VendorAttribute& from) {
+    types::VendorAttribute made{};
+    made
+        .with_vendor_identification(from.vendor_identification)
+        .with_attribute_name(from.attribute_name)
+        .with_attribute_value(from.attribute_value);
+    return made;
+}
+inline types::KeyInformation by_methods(const types::KeyInformation& from) {
+    types::KeyInformation made{};
+    made
+        .with_unique_identifier(from.unique_identifier)
+        .with_cryptographic_parameters(from.cryptographic_parameters)
+        .with_tag(from.tag);
+    return made;
+}
+inline types::KeyWrappingData by_methods(const types::KeyWrappingData& from) {
+    types::KeyWrappingData made{};
+    made
+        .with_wrapping_method(from.wrapping_method)
+        .with_encryption_key_information(from.encryption_key_information)
+        .with_mac_signature_key_information(from.mac_signature_key_information)
+        .with_mac_signature(from.mac_signature)
+        .with_iv_counter_nonce(from.iv_counter_nonce)
+        .with_encoding_option(from.encoding_option);
+    return made;
+}
+inline types::KeyWrappingSpecification by_methods(const types::KeyWrappingSpecification& from) {
+    types::KeyWrappingSpecification made{};
+    made
+        .with_wrapping_method(from.wrapping_method)
+        .with_encryption_key_information(from.encryption_key_information)
+        .with_mac_signature_key_information(from.mac_signature_key_information)
+        .with_attribute_names(from.attribute_names)
+        .with_encoding_option(from.encoding_option);
+    return made;
+}
+inline types::TransparentSymmetricKey by_methods(const types::TransparentSymmetricKey& from) {
+    types::TransparentSymmetricKey made{};
+    made
+        .with_key(from.key);
+    return made;
+}
+inline types::TransparentDsaPrivateKey by_methods(const types::TransparentDsaPrivateKey& from) {
+    types::TransparentDsaPrivateKey made{};
+    made
+        .with_p(from.p)
+        .with_q(from.q)
+        .with_g(from.g)
+        .with_x(from.x);
+    return made;
+}
+inline types::TransparentDsaPublicKey by_methods(const types::TransparentDsaPublicKey& from) {
+    types::TransparentDsaPublicKey made{};
+    made
+        .with_p(from.p)
+        .with_q(from.q)
+        .with_g(from.g)
+        .with_y(from.y);
+    return made;
+}
+inline types::TransparentRsaPrivateKey by_methods(const types::TransparentRsaPrivateKey& from) {
+    types::TransparentRsaPrivateKey made{};
+    made
+        .with_modulus(from.modulus)
+        .with_private_exponent(from.private_exponent)
+        .with_public_exponent(from.public_exponent)
+        .with_p(from.p)
+        .with_q(from.q)
+        .with_prime_exponent_p(from.prime_exponent_p)
+        .with_prime_exponent_q(from.prime_exponent_q)
+        .with_crt_coefficient(from.crt_coefficient);
+    return made;
+}
+inline types::TransparentRsaPublicKey by_methods(const types::TransparentRsaPublicKey& from) {
+    types::TransparentRsaPublicKey made{};
+    made
+        .with_modulus(from.modulus)
+        .with_public_exponent(from.public_exponent);
+    return made;
+}
+inline types::TransparentDhPrivateKey by_methods(const types::TransparentDhPrivateKey& from) {
+    types::TransparentDhPrivateKey made{};
+    made
+        .with_p(from.p)
+        .with_q(from.q)
+        .with_g(from.g)
+        .with_j(from.j)
+        .with_x(from.x);
+    return made;
+}
+inline types::TransparentDhPublicKey by_methods(const types::TransparentDhPublicKey& from) {
+    types::TransparentDhPublicKey made{};
+    made
+        .with_p(from.p)
+        .with_q(from.q)
+        .with_g(from.g)
+        .with_j(from.j)
+        .with_y(from.y);
+    return made;
+}
+inline types::TransparentEcPrivateKey by_methods(const types::TransparentEcPrivateKey& from) {
+    types::TransparentEcPrivateKey made{};
+    made
+        .with_recommended_curve(from.recommended_curve)
+        .with_d(from.d);
+    return made;
+}
+inline types::TransparentEcPublicKey by_methods(const types::TransparentEcPublicKey& from) {
+    types::TransparentEcPublicKey made{};
+    made
+        .with_recommended_curve(from.recommended_curve)
+        .with_q_string(from.q_string);
+    return made;
+}
+inline types::SeedPrivateKey by_methods(const types::SeedPrivateKey& from) {
+    types::SeedPrivateKey made{};
+    made
+        .with_seed(from.seed)
+        .with_key(from.key);
+    return made;
+}
+inline types::KeyBlock by_methods(const types::KeyBlock& from) {
+    types::KeyBlock made{};
+    made
+        .with_key_format_type(from.key_format_type)
+        .with_key_compression_type(from.key_compression_type)
+        .with_key_material(from.key_material)
+        .with_key_material_structure(from.key_material_structure)
+        .with_attributes(from.attributes)
+        .with_wrapped_key_value(from.wrapped_key_value)
+        .with_cryptographic_algorithm(from.cryptographic_algorithm)
+        .with_cryptographic_length(from.cryptographic_length)
+        .with_key_wrapping_data(from.key_wrapping_data);
+    return made;
+}
+inline types::Certificate by_methods(const types::Certificate& from) {
+    types::Certificate made{};
+    made
+        .with_certificate_type(from.certificate_type)
+        .with_certificate_value(from.certificate_value);
+    return made;
+}
+inline types::CertificateRequest by_methods(const types::CertificateRequest& from) {
+    types::CertificateRequest made{};
+    made
+        .with_certificate_request_type(from.certificate_request_type)
+        .with_certificate_request_value(from.certificate_request_value);
+    return made;
+}
+inline types::OpaqueObject by_methods(const types::OpaqueObject& from) {
+    types::OpaqueObject made{};
+    made
+        .with_opaque_data_type(from.opaque_data_type)
+        .with_opaque_data_value(from.opaque_data_value);
+    return made;
+}
+inline types::PgpKey by_methods(const types::PgpKey& from) {
+    types::PgpKey made{};
+    made
+        .with_pgp_key_version(from.pgp_key_version)
+        .with_key_block(from.key_block);
+    return made;
+}
+inline types::PrivateKey by_methods(const types::PrivateKey& from) {
+    types::PrivateKey made{};
+    made
+        .with_key_block(from.key_block);
+    return made;
+}
+inline types::PublicKey by_methods(const types::PublicKey& from) {
+    types::PublicKey made{};
+    made
+        .with_key_block(from.key_block);
+    return made;
+}
+inline types::SecretData by_methods(const types::SecretData& from) {
+    types::SecretData made{};
+    made
+        .with_secret_data_type(from.secret_data_type)
+        .with_key_block(from.key_block);
+    return made;
+}
+inline types::SplitKey by_methods(const types::SplitKey& from) {
+    types::SplitKey made{};
+    made
+        .with_split_key_parts(from.split_key_parts)
+        .with_key_part_identifier(from.key_part_identifier)
+        .with_split_key_threshold(from.split_key_threshold)
+        .with_split_key_method(from.split_key_method)
+        .with_prime_field_size(from.prime_field_size)
+        .with_key_block(from.key_block);
+    return made;
+}
+inline types::SymmetricKey by_methods(const types::SymmetricKey& from) {
+    types::SymmetricKey made{};
+    made
+        .with_key_block(from.key_block);
+    return made;
+}
+inline types::PasswordCredential by_methods(const types::PasswordCredential& from) {
+    types::PasswordCredential made{};
+    made
+        .with_password(from.password)
+        .with_password_salt(from.password_salt)
+        .with_password_salt_algorithm(from.password_salt_algorithm)
+        .with_salted_password(from.salted_password)
+        .with_iteration_count(from.iteration_count);
+    return made;
+}
+inline types::DeviceCredential by_methods(const types::DeviceCredential& from) {
+    types::DeviceCredential made{};
+    made
+        .with_device_serial_number(from.device_serial_number)
+        .with_device_identifier(from.device_identifier)
+        .with_network_identifier(from.network_identifier)
+        .with_machine_identifier(from.machine_identifier)
+        .with_media_identifier(from.media_identifier);
+    return made;
+}
+inline types::OtpCredential by_methods(const types::OtpCredential& from) {
+    types::OtpCredential made{};
+    made
+        .with_otp_algorithm(from.otp_algorithm)
+        .with_otp_digest(from.otp_digest)
+        .with_otp_serial(from.otp_serial)
+        .with_otp_seed(from.otp_seed)
+        .with_otp_interval(from.otp_interval)
+        .with_otp_digits(from.otp_digits);
+    return made;
+}
+inline types::HashedPasswordCredential by_methods(const types::HashedPasswordCredential& from) {
+    types::HashedPasswordCredential made{};
+    made
+        .with_hashing_algorithm(from.hashing_algorithm)
+        .with_hashed_username_password(from.hashed_username_password)
+        .with_hashed_password_username(from.hashed_password_username);
+    return made;
+}
+inline types::Nonce by_methods(const types::Nonce& from) {
+    types::Nonce made{};
+    made
+        .with_id(from.id)
+        .with_value(from.value);
+    return made;
+}
+inline types::Ticket by_methods(const types::Ticket& from) {
+    types::Ticket made{};
+    made
+        .with_ticket_type(from.ticket_type)
+        .with_ticket_value(from.ticket_value);
+    return made;
+}
+inline types::CredentialUsernameAndPassword by_methods(const types::CredentialUsernameAndPassword& from) {
+    types::CredentialUsernameAndPassword made{};
+    made
+        .with_username(from.username)
+        .with_password(from.password);
+    return made;
+}
+inline types::CredentialDevice by_methods(const types::CredentialDevice& from) {
+    types::CredentialDevice made{};
+    made
+        .with_device_serial_number(from.device_serial_number)
+        .with_password(from.password)
+        .with_device_identifier(from.device_identifier)
+        .with_network_identifier(from.network_identifier)
+        .with_machine_identifier(from.machine_identifier)
+        .with_media_identifier(from.media_identifier);
+    return made;
+}
+inline types::CredentialAttestation by_methods(const types::CredentialAttestation& from) {
+    types::CredentialAttestation made{};
+    made
+        .with_nonce(from.nonce)
+        .with_attestation_type(from.attestation_type)
+        .with_attestation_measurement(from.attestation_measurement)
+        .with_attestation_assertion(from.attestation_assertion);
+    return made;
+}
+inline types::CredentialOneTimePassword by_methods(const types::CredentialOneTimePassword& from) {
+    types::CredentialOneTimePassword made{};
+    made
+        .with_username(from.username)
+        .with_password(from.password)
+        .with_one_time_password(from.one_time_password);
+    return made;
+}
+inline types::CredentialHashedPassword by_methods(const types::CredentialHashedPassword& from) {
+    types::CredentialHashedPassword made{};
+    made
+        .with_username(from.username)
+        .with_timestamp(from.timestamp)
+        .with_hashing_algorithm(from.hashing_algorithm)
+        .with_hashed_password(from.hashed_password);
+    return made;
+}
+inline types::CredentialTicket by_methods(const types::CredentialTicket& from) {
+    types::CredentialTicket made{};
+    made
+        .with_ticket(from.ticket);
+    return made;
+}
+inline types::CredentialPassword by_methods(const types::CredentialPassword& from) {
+    types::CredentialPassword made{};
+    made
+        .with_password(from.password)
+        .with_password_salt(from.password_salt)
+        .with_password_salt_algorithm(from.password_salt_algorithm)
+        .with_salted_password(from.salted_password)
+        .with_iteration_count(from.iteration_count);
+    return made;
+}
+inline types::CredentialCertificate by_methods(const types::CredentialCertificate& from) {
+    types::CredentialCertificate made{};
+    made
+        .with_certificate_type(from.certificate_type)
+        .with_certificate_value(from.certificate_value);
+    return made;
+}
+inline types::DerivationParameters by_methods(const types::DerivationParameters& from) {
+    types::DerivationParameters made{};
+    made
+        .with_cryptographic_parameters(from.cryptographic_parameters)
+        .with_initialization_vector(from.initialization_vector)
+        .with_derivation_data(from.derivation_data)
+        .with_salt(from.salt)
+        .with_iteration_count(from.iteration_count);
+    return made;
+}
+inline types::Operations by_methods(const types::Operations& from) {
+    types::Operations made{};
+    made
+        .with_operations(from.operations);
+    return made;
+}
+inline types::ObjectTypes by_methods(const types::ObjectTypes& from) {
+    types::ObjectTypes made{};
+    made
+        .with_object_types(from.object_types);
+    return made;
+}
+inline types::ObjectGroups by_methods(const types::ObjectGroups& from) {
+    types::ObjectGroups made{};
+    made
+        .with_groups(from.groups);
+    return made;
+}
+inline types::ObjectDefaults by_methods(const types::ObjectDefaults& from) {
+    types::ObjectDefaults made{};
+    made
+        .with_object_type(from.object_type)
+        .with_object_types(from.object_types)
+        .with_attributes(from.attributes)
+        .with_object_groups(from.object_groups);
+    return made;
+}
+inline types::DefaultsInformation by_methods(const types::DefaultsInformation& from) {
+    types::DefaultsInformation made{};
+    made
+        .with_object_defaults(from.object_defaults);
+    return made;
+}
+inline types::Constraint by_methods(const types::Constraint& from) {
+    types::Constraint made{};
+    made
+        .with_object_types(from.object_types)
+        .with_object_groups(from.object_groups)
+        .with_attributes(from.attributes);
+    return made;
+}
+inline types::Constraints by_methods(const types::Constraints& from) {
+    types::Constraints made{};
+    made
+        .with_constraints(from.constraints);
+    return made;
+}
+inline types::Objects by_methods(const types::Objects& from) {
+    types::Objects made{};
+    made
+        .with_unique_identifiers(from.unique_identifiers);
+    return made;
+}
+inline types::Right by_methods(const types::Right& from) {
+    types::Right made{};
+    made
+        .with_usage_limits(from.usage_limits)
+        .with_operations(from.operations)
+        .with_objects(from.objects)
+        .with_object_groups(from.object_groups);
+    return made;
+}
+inline types::Rights by_methods(const types::Rights& from) {
+    types::Rights made{};
+    made
+        .with_rights(from.rights);
+    return made;
+}
+inline types::ServerInformation by_methods(const types::ServerInformation& from) {
+    types::ServerInformation made{};
+    made
+        .with_server_name(from.server_name)
+        .with_server_serial_number(from.server_serial_number)
+        .with_server_version(from.server_version)
+        .with_server_load(from.server_load)
+        .with_product_name(from.product_name)
+        .with_build_level(from.build_level)
+        .with_build_date(from.build_date)
+        .with_cluster_info(from.cluster_info)
+        .with_alternate_failover_endpoints(from.alternate_failover_endpoints)
+        .with_vendor_specific(from.vendor_specific);
+    return made;
+}
+inline types::ExtensionInformation by_methods(const types::ExtensionInformation& from) {
+    types::ExtensionInformation made{};
+    made
+        .with_extension_name(from.extension_name)
+        .with_extension_tag(from.extension_tag)
+        .with_extension_type(from.extension_type)
+        .with_extension_enumeration(from.extension_enumeration)
+        .with_extension_attribute(from.extension_attribute)
+        .with_extension_parent_structure_tag(from.extension_parent_structure_tag)
+        .with_extension_description(from.extension_description);
+    return made;
+}
+inline types::ProfileVersion by_methods(const types::ProfileVersion& from) {
+    types::ProfileVersion made{};
+    made
+        .with_major(from.major)
+        .with_minor(from.minor);
+    return made;
+}
+inline types::ProfileInformation by_methods(const types::ProfileInformation& from) {
+    types::ProfileInformation made{};
+    made
+        .with_profile_name(from.profile_name)
+        .with_profile_version(from.profile_version)
+        .with_server_uri(from.server_uri)
+        .with_server_port(from.server_port);
+    return made;
+}
+inline types::ValidationInformation by_methods(const types::ValidationInformation& from) {
+    types::ValidationInformation made{};
+    made
+        .with_validation_authority_type(from.validation_authority_type)
+        .with_validation_authority_country(from.validation_authority_country)
+        .with_validation_authority_uri(from.validation_authority_uri)
+        .with_validation_version_major(from.validation_version_major)
+        .with_validation_version_minor(from.validation_version_minor)
+        .with_validation_type(from.validation_type)
+        .with_validation_level(from.validation_level)
+        .with_validation_certificate_identifier(from.validation_certificate_identifier)
+        .with_validation_certificate_uri(from.validation_certificate_uri)
+        .with_validation_vendor_uri(from.validation_vendor_uri)
+        .with_validation_profiles(from.validation_profiles);
+    return made;
+}
+inline types::CapabilityInformation by_methods(const types::CapabilityInformation& from) {
+    types::CapabilityInformation made{};
+    made
+        .with_streaming_capability(from.streaming_capability)
+        .with_asynchronous_capability(from.asynchronous_capability)
+        .with_attestation_capability(from.attestation_capability)
+        .with_batch_undo_capability(from.batch_undo_capability)
+        .with_batch_continue_capability(from.batch_continue_capability)
+        .with_unwrap_mode(from.unwrap_mode)
+        .with_destroy_action(from.destroy_action)
+        .with_shredding_algorithm(from.shredding_algorithm)
+        .with_rng_mode(from.rng_mode)
+        .with_quantum_safe_capability(from.quantum_safe_capability)
+        .with_performs_crl_checks(from.performs_crl_checks);
+    return made;
+}
+inline types::CredentialInformation by_methods(const types::CredentialInformation& from) {
+    types::CredentialInformation made{};
+    made
+        .with_credential_types(from.credential_types);
+    return made;
+}
+inline types::AsynchronousCorrelationValues by_methods(const types::AsynchronousCorrelationValues& from) {
+    types::AsynchronousCorrelationValues made{};
+    made
+        .with_values(from.values);
+    return made;
+}
+inline types::AsynchronousRequest by_methods(const types::AsynchronousRequest& from) {
+    types::AsynchronousRequest made{};
+    made
+        .with_asynchronous_correlation_value(from.asynchronous_correlation_value)
+        .with_operation(from.operation)
+        .with_submission_date(from.submission_date)
+        .with_processing_stage(from.processing_stage);
+    return made;
+}
+inline types::MessageExtension by_methods(const types::MessageExtension& from) {
+    types::MessageExtension made{};
+    made
+        .with_vendor_identification(from.vendor_identification)
+        .with_criticality_indicator(from.criticality_indicator)
+        .with_vendor_extension(from.vendor_extension);
+    return made;
+}
+
 /// Calls `use` with an empty value of the type named.
 template <typename Use>
 void with_type(std::string_view name, Use&& use) {

@@ -3,6 +3,7 @@
 #pragma once
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "kmipkit/item.hpp"
@@ -19,9 +20,25 @@ struct MessageExtension {
     /// The fields of the *Vendor Extension* structure.
     std::vector<Item> vendor_extension{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    MessageExtension& with_vendor_identification(std::string value_) {
+        this->vendor_identification = std::move(value_);
+        return *this;
+    }
+    MessageExtension& with_criticality_indicator(bool value_) {
+        this->criticality_indicator = std::move(value_);
+        return *this;
+    }
+    MessageExtension& with_vendor_extension(std::vector<Item> value_) {
+        this->vendor_extension = std::move(value_);
+        return *this;
+    }
+
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
     [[nodiscard]] static MessageExtension from_item(const Item& item);

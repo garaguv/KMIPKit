@@ -739,3 +739,13 @@ def response_from_poll(cls: type[_P], polled: Response, version: int) -> _P:
         return payload_from_c(cls, c, (polled.raw_ttlv, polled.raw_json, polled.raw_xml))
     finally:
         lib.kmip_response_free(byref(c))
+
+
+def as_items(value: Any) -> Any:
+    """`value` as a request keeps it: the item of a structure, and that of each
+    structure of a list."""
+    if isinstance(value, Structure):
+        return value.to_item()
+    if isinstance(value, (list, tuple)) and any(isinstance(each, Structure) for each in value):
+        return type(value)(as_items(each) for each in value)
+    return value

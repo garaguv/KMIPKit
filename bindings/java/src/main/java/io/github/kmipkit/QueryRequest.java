@@ -82,6 +82,20 @@ public final class QueryRequest extends Request<QueryResponse> {
         return this;
     }
 
+    /**
+     * <em>Object Groups</em>: answer for the members of these groups only.
+     * An item with tag {@code ObjectGroups}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public QueryRequest objectGroups(ItemSource value) {
+        return objectGroups(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.QUERY;

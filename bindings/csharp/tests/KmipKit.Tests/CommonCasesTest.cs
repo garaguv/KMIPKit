@@ -444,6 +444,69 @@ public sealed class CommonCasesTest
     private static string Hex(Item item) => Convert.ToHexString(item.Encode(Encoding.Ttlv)).ToLowerInvariant();
 
     [Fact]
+    public void CommonStructureWhereAnItemIsAsked()
+    {
+        var sent = new List<string>();
+        (Client client, _) = Connected(request =>
+        {
+            sent.Add(Convert.ToHexString(request).ToLowerInvariant());
+            return [];
+        });
+        GetRequest get = new GetRequest()
+            .WithUniqueIdentifier("a-key")
+            .WithKeyFormatType(KeyFormatType.Raw)
+            .WithKeyWrappingSpecification(new KeyWrappingSpecification()
+                .WithWrappingMethod(WrappingMethod.Encrypt)
+                .WithEncryptionKeyInformation(new KeyInformation().WithUniqueIdentifier("kek")));
+        // What a program of before wrote goes on compiling: null is that of an item.
+        Assert.Null(new GetRequest().WithKeyWrappingSpecification(null).KeyWrappingSpecification);
+        Assert.Null((Item?)(KmipStructure?)null);
+        RevocationReason reason = new RevocationReason().WithCode(RevocationReasonCode.Superseded).WithMessage("old");
+        using (client)
+        {
+            Assert.ThrowsAny<KmipException>(() => client.Get(get));
+            Assert.ThrowsAny<KmipException>(() => client.Revoke("a-key", reason).Send());
+            Assert.ThrowsAny<KmipException>(() => client.Retire("a-key", reason).WithState(State.Active).Send());
+            Name name = new Name().WithValue("b-key").WithNameType(NameType.UninterpretedTextString);
+            Assert.ThrowsAny<KmipException>(() => client.AddAttribute("a-key", name).Send());
+            Assert.ThrowsAny<KmipException>(() => client.CreateAesKeyFor(128, KeyPurpose.Encrypt).WithAttribute(name).Send());
+            Certificate certificate = new Certificate()
+                .WithCertificateType(CertificateType.X509).WithCertificateValue([1, 2]);
+            Assert.ThrowsAny<KmipException>(() => client.Validate(new ValidateRequest().WithCertificates([certificate])));
+            client.AddCredential(new CredentialUsernameAndPassword().WithUsername("user").WithPassword("pass"));
+            Assert.ThrowsAny<KmipException>(() => client.Get(get));
+        }
+        string[] expected = Rows("structure_where_an_item_is_asked").Select(row => row[1]).ToArray();
+        Assert.Equal(expected.Length, sent.Count);
+        Assert.Contains(expected[^1], sent[^1], StringComparison.Ordinal);
+        foreach ((string message, string end) in sent.Zip(expected[..^1]))
+        {
+            Assert.EndsWith(end, message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void CommonStructureThatIsRegistered()
+    {
+        string sent = "";
+        (Client client, _) = Connected(request =>
+        {
+            sent = Convert.ToHexString(request).ToLowerInvariant();
+            return [];
+        });
+        SymmetricKey key = new SymmetricKey().WithKeyBlock(new KeyBlock()
+            .WithKeyFormatType(KeyFormatType.Raw)
+            .WithKeyMaterial(Enumerable.Range(0, 16).Select(each => (byte)each).ToArray())
+            .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
+            .WithCryptographicLength(128));
+        using (client)
+        {
+            Assert.ThrowsAny<KmipException>(() => client.Register(key).Send());
+        }
+        Assert.EndsWith(Rows("structure_that_is_registered").Single()[0], sent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CommonMessageExtensions()
     {
         Dictionary<string, string> written = Rows("message_extensions").ToDictionary(row => row[0], row => row[1]);

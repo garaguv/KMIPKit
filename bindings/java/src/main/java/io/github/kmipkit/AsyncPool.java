@@ -677,6 +677,17 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
+     * {@link #retire(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param reason the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public RetireCall<CompletableFuture<DestroyResponse>> retire(String id, ItemSource reason) {
+        return retire(id, Starts.item(reason));
+    }
+
+    /**
      * {@link #retire(String, Item)} with an {@link Id}: in KMIP 3.0, also a
      * <em>Reference</em> or a <em>Name</em>.
      *
@@ -688,6 +699,17 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      */
     public RetireCall<CompletableFuture<DestroyResponse>> retire(Id id, Item reason) {
         return new RetireCall<>(this::sendRetire, id, reason);
+    }
+
+    /**
+     * {@link #retire(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param reason the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public RetireCall<CompletableFuture<DestroyResponse>> retire(Id id, ItemSource reason) {
+        return retire(id, Starts.item(reason));
     }
 
     /** What {@link RetireCall#send()} does on this pool. */
@@ -912,6 +934,15 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
+     * {@link #addCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param credential the item, or the structure
+     */
+    public void addCredential(ItemSource credential) {
+        addCredential(Starts.item(credential));
+    }
+
+    /**
      * Stops sending a credential added with {@link #addCredential} or given
      * in the options, as {@link Client#removeCredential}. To renew a ticket,
      * add the new one first, so that no request goes without.
@@ -929,6 +960,16 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             return status;
         });
         return was[0];
+    }
+
+    /**
+     * {@link #removeCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param credential the item, or the structure
+     * @return whether there was one
+     */
+    public boolean removeCredential(ItemSource credential) {
+        return removeCredential(Starts.item(credential));
     }
 
     /**

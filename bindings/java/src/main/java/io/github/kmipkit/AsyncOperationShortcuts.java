@@ -214,6 +214,20 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
     }
 
     /**
+     * Starts <em>Create Credential</em>.
+     *
+     * @param credentialType {@link CreateCredentialRequest#credentialType}
+     * @param credential {@link CreateCredentialRequest#credential}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<CreateCredentialRequest, CompletableFuture<CreateCredentialResponse>> createCredential(int credentialType, ItemSource credential) {
+        return new OperationCall<>(new CreateCredentialRequest()
+            .credentialType(credentialType)
+            .credential(Starts.item(credential)),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
      * Starts <em>Create Group</em>.
      *
      * @return the shortcut, to refine and {@code send()}
@@ -315,6 +329,18 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
     }
 
     /**
+     * Starts <em>Delegated Login</em>.
+     *
+     * @param rights {@link DelegatedLoginRequest#rights}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<DelegatedLoginRequest, CompletableFuture<DelegatedLoginResponse>> delegatedLogin(ItemSource rights) {
+        return new OperationCall<>(new DelegatedLoginRequest()
+            .rights(Starts.item(rights)),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
      * Starts <em>Derive Key</em>.
      *
      * @param objectType {@link DeriveKeyRequest#objectType}
@@ -341,12 +367,48 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
      * @param derivationParameters {@link DeriveKeyRequest#derivationParameters}
      * @return the shortcut, to refine and {@code send()}
      */
+    default OperationCall<DeriveKeyRequest, CompletableFuture<DeriveKeyResponse>> deriveKey(int objectType, String id, int derivationMethod, ItemSource derivationParameters) {
+        return new OperationCall<>(new DeriveKeyRequest()
+            .objectType(objectType)
+            .uniqueIdentifiers(List.of(Id.of(id)))
+            .derivationMethod(derivationMethod)
+            .derivationParameters(Starts.item(derivationParameters)),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Derive Key</em>.
+     *
+     * @param objectType {@link DeriveKeyRequest#objectType}
+     * @param id {@link DeriveKeyRequest#uniqueIdentifiers}
+     * @param derivationMethod {@link DeriveKeyRequest#derivationMethod}
+     * @param derivationParameters {@link DeriveKeyRequest#derivationParameters}
+     * @return the shortcut, to refine and {@code send()}
+     */
     default OperationCall<DeriveKeyRequest, CompletableFuture<DeriveKeyResponse>> deriveKey(int objectType, Id id, int derivationMethod, Item derivationParameters) {
         return new OperationCall<>(new DeriveKeyRequest()
             .objectType(objectType)
             .uniqueIdentifiers(List.of(id))
             .derivationMethod(derivationMethod)
             .derivationParameters(derivationParameters),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Derive Key</em>.
+     *
+     * @param objectType {@link DeriveKeyRequest#objectType}
+     * @param id {@link DeriveKeyRequest#uniqueIdentifiers}
+     * @param derivationMethod {@link DeriveKeyRequest#derivationMethod}
+     * @param derivationParameters {@link DeriveKeyRequest#derivationParameters}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<DeriveKeyRequest, CompletableFuture<DeriveKeyResponse>> deriveKey(int objectType, Id id, int derivationMethod, ItemSource derivationParameters) {
+        return new OperationCall<>(new DeriveKeyRequest()
+            .objectType(objectType)
+            .uniqueIdentifiers(List.of(id))
+            .derivationMethod(derivationMethod)
+            .derivationParameters(Starts.item(derivationParameters)),
             new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
     }
 
@@ -499,6 +561,34 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
     }
 
     /**
+     * Starts <em>Hash</em>.
+     *
+     * @param cryptographicParameters {@link HashRequest#cryptographicParameters}
+     * @param data {@link HashRequest#data}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<HashRequest, CompletableFuture<HashResponse>> hash(ItemSource cryptographicParameters, byte[] data) {
+        return new OperationCall<>(new HashRequest()
+            .cryptographicParameters(Starts.item(cryptographicParameters))
+            .data(Starts.data(data)),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Hash</em>.
+     *
+     * @param cryptographicParameters {@link HashRequest#cryptographicParameters}
+     * @param data {@link HashRequest#data}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<HashRequest, CompletableFuture<HashResponse>> hash(ItemSource cryptographicParameters, OperationData data) {
+        return new OperationCall<>(new HashRequest()
+            .cryptographicParameters(Starts.item(cryptographicParameters))
+            .data(data),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
      * Starts <em>Import</em>.
      *
      * @param id {@link ImportRequest#uniqueIdentifier}
@@ -520,10 +610,40 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
      * @param object {@link ImportRequest#object}
      * @return the shortcut, to refine and {@code send()}
      */
+    default OperationCall<ImportRequest, CompletableFuture<ImportResponse>> import_(String id, ItemSource object) {
+        return new OperationCall<>(new ImportRequest()
+            .uniqueIdentifier(Id.of(id))
+            .object(Starts.item(object))
+            .objectType(Starts.objectTypeOf(object)),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Import</em>.
+     *
+     * @param id {@link ImportRequest#uniqueIdentifier}
+     * @param object {@link ImportRequest#object}
+     * @return the shortcut, to refine and {@code send()}
+     */
     default OperationCall<ImportRequest, CompletableFuture<ImportResponse>> import_(Id id, Item object) {
         return new OperationCall<>(new ImportRequest()
             .uniqueIdentifier(Starts.required(id))
             .object(object)
+            .objectType(Starts.objectTypeOf(object)),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Import</em>.
+     *
+     * @param id {@link ImportRequest#uniqueIdentifier}
+     * @param object {@link ImportRequest#object}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<ImportRequest, CompletableFuture<ImportResponse>> import_(Id id, ItemSource object) {
+        return new OperationCall<>(new ImportRequest()
+            .uniqueIdentifier(Starts.required(id))
+            .object(Starts.item(object))
             .objectType(Starts.objectTypeOf(object)),
             new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
     }
@@ -587,6 +707,18 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
     default OperationCall<LogoutRequest, CompletableFuture<LogoutResponse>> logout(Item ticket) {
         return new OperationCall<>(new LogoutRequest()
             .ticket(ticket),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Logout</em>.
+     *
+     * @param ticket {@link LogoutRequest#ticket}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<LogoutRequest, CompletableFuture<LogoutResponse>> logout(ItemSource ticket) {
+        return new OperationCall<>(new LogoutRequest()
+            .ticket(Starts.item(ticket)),
             new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
     }
 
@@ -734,10 +866,40 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
      * @param object {@link PutRequest#object}
      * @return the shortcut, to refine and {@code send()}
      */
+    default OperationCall<PutRequest, CompletableFuture<PutResponse>> put(String id, ItemSource object) {
+        return new OperationCall<>(new PutRequest()
+            .uniqueIdentifier(Id.of(id))
+            .object(Starts.item(object))
+            .putFunction(PutFunction.NEW),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Put</em>.
+     *
+     * @param id {@link PutRequest#uniqueIdentifier}
+     * @param object {@link PutRequest#object}
+     * @return the shortcut, to refine and {@code send()}
+     */
     default OperationCall<PutRequest, CompletableFuture<PutResponse>> put(Id id, Item object) {
         return new OperationCall<>(new PutRequest()
             .uniqueIdentifier(Starts.required(id))
             .object(object)
+            .putFunction(PutFunction.NEW),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Put</em>.
+     *
+     * @param id {@link PutRequest#uniqueIdentifier}
+     * @param object {@link PutRequest#object}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<PutRequest, CompletableFuture<PutResponse>> put(Id id, ItemSource object) {
+        return new OperationCall<>(new PutRequest()
+            .uniqueIdentifier(Starts.required(id))
+            .object(Starts.item(object))
             .putFunction(PutFunction.NEW),
             new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
     }
@@ -859,6 +1021,18 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
     }
 
     /**
+     * Starts <em>Set Constraints</em>.
+     *
+     * @param constraints {@link SetConstraintsRequest#constraints}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<SetConstraintsRequest, CompletableFuture<SetConstraintsResponse>> setConstraints(ItemSource constraints) {
+        return new OperationCall<>(new SetConstraintsRequest()
+            .constraints(Starts.item(constraints)),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
      * Starts <em>Set Defaults</em>.
      *
      * @param defaultsInformation {@link SetDefaultsRequest#defaultsInformation}
@@ -867,6 +1041,18 @@ public sealed interface AsyncOperationShortcuts permits AsyncShortcuts {
     default OperationCall<SetDefaultsRequest, CompletableFuture<SetDefaultsResponse>> setDefaults(Item defaultsInformation) {
         return new OperationCall<>(new SetDefaultsRequest()
             .defaultsInformation(defaultsInformation),
+            new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
+    }
+
+    /**
+     * Starts <em>Set Defaults</em>.
+     *
+     * @param defaultsInformation {@link SetDefaultsRequest#defaultsInformation}
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<SetDefaultsRequest, CompletableFuture<SetDefaultsResponse>> setDefaults(ItemSource defaultsInformation) {
+        return new OperationCall<>(new SetDefaultsRequest()
+            .defaultsInformation(Starts.item(defaultsInformation)),
             new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));
     }
 

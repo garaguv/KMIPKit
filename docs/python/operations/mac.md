@@ -26,7 +26,7 @@ from kmipkit import CryptographicParameters
 from kmipkit.constants import CryptographicAlgorithm
 
 hmac = CryptographicParameters(cryptographic_algorithm=CryptographicAlgorithm.HMAC_SHA256)
-answer = client.mac(key, b"order 1234", cryptographic_parameters=hmac.to_item())
+answer = client.mac(key, b"order 1234", cryptographic_parameters=hmac)
 print("code:", (answer.mac_data or b"").hex())
 ```
 
@@ -52,7 +52,7 @@ def mac_stream(parts: Iterable[bytes]) -> bytes:
         answer = client.mac(
             key,
             part,
-            cryptographic_parameters=hmac.to_item() if correlation_value is None else None,
+            cryptographic_parameters=hmac if correlation_value is None else None,
             init_indicator=True if correlation_value is None else None,
             correlation_value=correlation_value,
         )

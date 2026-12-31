@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "kmipkit/attributes.hpp"
@@ -29,6 +30,12 @@ struct ActivateRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ActivateRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -87,6 +94,16 @@ struct AddAttributeRequest {
     /// *New Attribute*: the attribute to add.
     /// The item of one attribute.
     Item new_attribute{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    AddAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    AddAttributeRequest& with_new_attribute(Item value_) {
+        this->new_attribute = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -151,6 +168,24 @@ struct AdjustAttributeRequest {
     /// An item with tag `Tag::AdjustmentValue`; `std::nullopt` if absent.
     std::optional<Item> adjustment_value{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    AdjustAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    AdjustAttributeRequest& with_attribute_reference(Item value_) {
+        this->attribute_reference = std::move(value_);
+        return *this;
+    }
+    AdjustAttributeRequest& with_adjustment_type(spec::AdjustmentType value_) {
+        this->adjustment_type = std::move(value_);
+        return *this;
+    }
+    AdjustAttributeRequest& with_adjustment_value(std::optional<Item> value_) {
+        this->adjustment_value = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -206,6 +241,12 @@ struct ArchiveRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ArchiveRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -258,6 +299,12 @@ struct OperationTraits<ArchiveRequest> {
 struct CancelRequest {
     /// *Asynchronous Correlation Value* of the request to cancel.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CancelRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value_) {
+        this->asynchronous_correlation_value = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -330,6 +377,28 @@ struct CertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CertifyRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    CertifyRequest& with_certificate_request_type(std::optional<spec::CertificateRequestType> value_) {
+        this->certificate_request_type = std::move(value_);
+        return *this;
+    }
+    CertifyRequest& with_certificate_request_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->certificate_request_value = std::move(value_);
+        return *this;
+    }
+    CertifyRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    CertifyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->protection_storage_masks = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -393,6 +462,24 @@ struct CheckRequest {
     /// *Lease Time* the client wants, in seconds.
     /// `std::nullopt` if absent.
     std::optional<std::uint32_t> lease_time{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CheckRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    CheckRequest& with_usage_limits_count(std::optional<std::int64_t> value_) {
+        this->usage_limits_count = std::move(value_);
+        return *this;
+    }
+    CheckRequest& with_cryptographic_usage_mask(std::optional<spec::CryptographicUsageMask> value_) {
+        this->cryptographic_usage_mask = std::move(value_);
+        return *this;
+    }
+    CheckRequest& with_lease_time(std::optional<std::uint32_t> value_) {
+        this->lease_time = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -466,6 +553,20 @@ struct CreateRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CreateRequest& with_object_type(spec::ObjectType value_) {
+        this->object_type = std::move(value_);
+        return *this;
+    }
+    CreateRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    CreateRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->protection_storage_masks = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -527,6 +628,20 @@ struct CreateCredentialRequest {
     /// An item whose tag is the type of the object.
     Item credential{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CreateCredentialRequest& with_credential_type(spec::CredentialType value_) {
+        this->credential_type = std::move(value_);
+        return *this;
+    }
+    CreateCredentialRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    CreateCredentialRequest& with_credential(Item value_) {
+        this->credential = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -579,6 +694,12 @@ struct OperationTraits<CreateCredentialRequest> {
 struct CreateGroupRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CreateGroupRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -654,6 +775,36 @@ struct CreateKeyPairRequest {
     /// `std::nullopt` if absent.
     std::optional<Secret> seed{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CreateKeyPairRequest& with_common_attributes(std::optional<Attributes> value_) {
+        this->common_attributes = std::move(value_);
+        return *this;
+    }
+    CreateKeyPairRequest& with_private_key_attributes(std::optional<Attributes> value_) {
+        this->private_key_attributes = std::move(value_);
+        return *this;
+    }
+    CreateKeyPairRequest& with_public_key_attributes(std::optional<Attributes> value_) {
+        this->public_key_attributes = std::move(value_);
+        return *this;
+    }
+    CreateKeyPairRequest& with_common_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->common_protection_storage_masks = std::move(value_);
+        return *this;
+    }
+    CreateKeyPairRequest& with_private_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->private_protection_storage_masks = std::move(value_);
+        return *this;
+    }
+    CreateKeyPairRequest& with_public_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->public_protection_storage_masks = std::move(value_);
+        return *this;
+    }
+    CreateKeyPairRequest& with_seed(std::optional<Secret> value_) {
+        this->seed = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -728,6 +879,40 @@ struct CreateSplitKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CreateSplitKeyRequest& with_object_type(spec::ObjectType value_) {
+        this->object_type = std::move(value_);
+        return *this;
+    }
+    CreateSplitKeyRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    CreateSplitKeyRequest& with_split_key_parts(std::int32_t value_) {
+        this->split_key_parts = std::move(value_);
+        return *this;
+    }
+    CreateSplitKeyRequest& with_split_key_threshold(std::int32_t value_) {
+        this->split_key_threshold = std::move(value_);
+        return *this;
+    }
+    CreateSplitKeyRequest& with_split_key_method(spec::SplitKeyMethod value_) {
+        this->split_key_method = std::move(value_);
+        return *this;
+    }
+    CreateSplitKeyRequest& with_prime_field_size(std::optional<std::vector<std::uint8_t>> value_) {
+        this->prime_field_size = std::move(value_);
+        return *this;
+    }
+    CreateSplitKeyRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    CreateSplitKeyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->protection_storage_masks = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -780,6 +965,12 @@ struct OperationTraits<CreateSplitKeyRequest> {
 struct CreateUserRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    CreateUserRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -840,6 +1031,20 @@ struct DeactivateRequest {
     /// since the Unix epoch.
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> deactivation_date{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DeactivateRequest& with_unique_identifier(Id value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    DeactivateRequest& with_deactivation_reason(std::optional<Item> value_) {
+        this->deactivation_reason = std::move(value_);
+        return *this;
+    }
+    DeactivateRequest& with_deactivation_date(std::optional<std::int64_t> value_) {
+        this->deactivation_date = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -902,6 +1107,24 @@ struct DecapsulateRequest {
     /// *Attributes* of the new secret.
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DecapsulateRequest& with_unique_identifier(Id value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    DecapsulateRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    DecapsulateRequest& with_data(Secret value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    DecapsulateRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -988,6 +1211,44 @@ struct DecryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_tag{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DecryptRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_data(std::optional<OperationData> value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_iv_counter_nonce(std::optional<std::vector<std::uint8_t>> value_) {
+        this->iv_counter_nonce = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_init_indicator(std::optional<bool> value_) {
+        this->init_indicator = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_final_indicator(std::optional<bool> value_) {
+        this->final_indicator = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_authenticated_encryption_additional_data(std::optional<std::vector<std::uint8_t>> value_) {
+        this->authenticated_encryption_additional_data = std::move(value_);
+        return *this;
+    }
+    DecryptRequest& with_authenticated_encryption_tag(std::optional<std::vector<std::uint8_t>> value_) {
+        this->authenticated_encryption_tag = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1060,6 +1321,24 @@ struct DelegatedLoginRequest {
     /// An item with tag `Tag::Rights`.
     Item rights{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DelegatedLoginRequest& with_lease_time(std::optional<Item> value_) {
+        this->lease_time = std::move(value_);
+        return *this;
+    }
+    DelegatedLoginRequest& with_request_count(std::optional<std::int32_t> value_) {
+        this->request_count = std::move(value_);
+        return *this;
+    }
+    DelegatedLoginRequest& with_usage_limits(std::optional<Item> value_) {
+        this->usage_limits = std::move(value_);
+        return *this;
+    }
+    DelegatedLoginRequest& with_rights(Item value_) {
+        this->rights = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1123,6 +1402,20 @@ struct DeleteAttributeRequest {
     /// An item with tag `Tag::AttributeReference`; `std::nullopt` if absent.
     std::optional<Item> attribute_reference{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DeleteAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    DeleteAttributeRequest& with_current_attribute(std::optional<Item> value_) {
+        this->current_attribute = std::move(value_);
+        return *this;
+    }
+    DeleteAttributeRequest& with_attribute_reference(std::optional<Item> value_) {
+        this->attribute_reference = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1185,6 +1478,28 @@ struct DeriveKeyRequest {
     /// *Attributes* of the new object; its length must be among them.
     Attributes attributes{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DeriveKeyRequest& with_object_type(spec::ObjectType value_) {
+        this->object_type = std::move(value_);
+        return *this;
+    }
+    DeriveKeyRequest& with_unique_identifiers(std::vector<Id> value_) {
+        this->unique_identifiers = std::move(value_);
+        return *this;
+    }
+    DeriveKeyRequest& with_derivation_method(spec::DerivationMethod value_) {
+        this->derivation_method = std::move(value_);
+        return *this;
+    }
+    DeriveKeyRequest& with_derivation_parameters(Item value_) {
+        this->derivation_parameters = std::move(value_);
+        return *this;
+    }
+    DeriveKeyRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1239,6 +1554,12 @@ struct DestroyRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DestroyRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1295,6 +1616,12 @@ struct DiscoverVersionsRequest {
     /// its own.
     /// Items with tag `Tag::ProtocolVersion`.
     std::vector<Item> protocol_versions{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    DiscoverVersionsRequest& with_protocol_versions(std::vector<Item> value_) {
+        this->protocol_versions = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1357,6 +1684,20 @@ struct EncapsulateRequest {
     /// *Attributes* of the new secret.
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    EncapsulateRequest& with_unique_identifier(Id value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    EncapsulateRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    EncapsulateRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1442,6 +1783,40 @@ struct EncryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_additional_data{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    EncryptRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    EncryptRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    EncryptRequest& with_data(std::optional<OperationData> value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    EncryptRequest& with_iv_counter_nonce(std::optional<std::vector<std::uint8_t>> value_) {
+        this->iv_counter_nonce = std::move(value_);
+        return *this;
+    }
+    EncryptRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    EncryptRequest& with_init_indicator(std::optional<bool> value_) {
+        this->init_indicator = std::move(value_);
+        return *this;
+    }
+    EncryptRequest& with_final_indicator(std::optional<bool> value_) {
+        this->final_indicator = std::move(value_);
+        return *this;
+    }
+    EncryptRequest& with_authenticated_encryption_additional_data(std::optional<std::vector<std::uint8_t>> value_) {
+        this->authenticated_encryption_additional_data = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1525,6 +1900,28 @@ struct ExportRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ExportRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    ExportRequest& with_key_format_type(std::optional<spec::KeyFormatType> value_) {
+        this->key_format_type = std::move(value_);
+        return *this;
+    }
+    ExportRequest& with_key_wrap_type(std::optional<spec::KeyWrapType> value_) {
+        this->key_wrap_type = std::move(value_);
+        return *this;
+    }
+    ExportRequest& with_key_compression_type(std::optional<spec::KeyCompressionType> value_) {
+        this->key_compression_type = std::move(value_);
+        return *this;
+    }
+    ExportRequest& with_key_wrapping_specification(std::optional<Item> value_) {
+        this->key_wrapping_specification = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1600,6 +1997,28 @@ struct GetRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    GetRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    GetRequest& with_key_format_type(std::optional<spec::KeyFormatType> value_) {
+        this->key_format_type = std::move(value_);
+        return *this;
+    }
+    GetRequest& with_key_wrap_type(std::optional<spec::KeyWrapType> value_) {
+        this->key_wrap_type = std::move(value_);
+        return *this;
+    }
+    GetRequest& with_key_compression_type(std::optional<spec::KeyCompressionType> value_) {
+        this->key_compression_type = std::move(value_);
+        return *this;
+    }
+    GetRequest& with_key_wrapping_specification(std::optional<Item> value_) {
+        this->key_wrapping_specification = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1659,6 +2078,12 @@ struct GetAttributeListRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    GetAttributeListRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1721,6 +2146,16 @@ struct GetAttributesRequest {
     /// empty.
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> attribute_references{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    GetAttributesRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    GetAttributesRequest& with_attribute_references(std::vector<Item> value_) {
+        this->attribute_references = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1835,6 +2270,16 @@ struct GetUsageAllocationRequest {
     /// the object's *Usage Limits*.
     std::int64_t usage_limits_count{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    GetUsageAllocationRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    GetUsageAllocationRequest& with_usage_limits_count(std::int64_t value_) {
+        this->usage_limits_count = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1903,6 +2348,28 @@ struct HashRequest {
     /// operation.
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    HashRequest& with_cryptographic_parameters(Item value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    HashRequest& with_data(std::optional<OperationData> value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    HashRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    HashRequest& with_init_indicator(std::optional<bool> value_) {
+        this->init_indicator = std::move(value_);
+        return *this;
+    }
+    HashRequest& with_final_indicator(std::optional<bool> value_) {
+        this->final_indicator = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1977,6 +2444,32 @@ struct ImportRequest {
     /// An item whose tag is the type of the object.
     Item object{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ImportRequest& with_unique_identifier(Id value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    ImportRequest& with_object_type(spec::ObjectType value_) {
+        this->object_type = std::move(value_);
+        return *this;
+    }
+    ImportRequest& with_replace_existing(std::optional<bool> value_) {
+        this->replace_existing = std::move(value_);
+        return *this;
+    }
+    ImportRequest& with_key_wrap_type(std::optional<spec::KeyWrapType> value_) {
+        this->key_wrap_type = std::move(value_);
+        return *this;
+    }
+    ImportRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    ImportRequest& with_object(Item value_) {
+        this->object = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2031,6 +2524,16 @@ struct InteropRequest {
     spec::InteropFunction interop_function{};
     /// *Interop Identifier*: the name of the test case.
     std::string interop_identifier{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    InteropRequest& with_interop_function(spec::InteropFunction value_) {
+        this->interop_function = std::move(value_);
+        return *this;
+    }
+    InteropRequest& with_interop_identifier(std::string value_) {
+        this->interop_identifier = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2094,6 +2597,28 @@ struct JoinSplitKeyRequest {
     /// new object in storage, any of which the server may use.
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    JoinSplitKeyRequest& with_object_type(spec::ObjectType value_) {
+        this->object_type = std::move(value_);
+        return *this;
+    }
+    JoinSplitKeyRequest& with_unique_identifiers(std::vector<Id> value_) {
+        this->unique_identifiers = std::move(value_);
+        return *this;
+    }
+    JoinSplitKeyRequest& with_secret_data_type(std::optional<spec::SecretDataType> value_) {
+        this->secret_data_type = std::move(value_);
+        return *this;
+    }
+    JoinSplitKeyRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    JoinSplitKeyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->protection_storage_masks = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2167,6 +2692,32 @@ struct LocateRequest {
     /// empty.
     Attributes attributes{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    LocateRequest& with_maximum_items(std::optional<std::int32_t> value_) {
+        this->maximum_items = std::move(value_);
+        return *this;
+    }
+    LocateRequest& with_offset_items(std::optional<std::int32_t> value_) {
+        this->offset_items = std::move(value_);
+        return *this;
+    }
+    LocateRequest& with_storage_status_mask(std::optional<spec::StorageStatusMask> value_) {
+        this->storage_status_mask = std::move(value_);
+        return *this;
+    }
+    LocateRequest& with_object_group_member(std::optional<spec::ObjectGroupMember> value_) {
+        this->object_group_member = std::move(value_);
+        return *this;
+    }
+    LocateRequest& with_object_class_mask(std::optional<spec::ObjectClassMask> value_) {
+        this->object_class_mask = std::move(value_);
+        return *this;
+    }
+    LocateRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2223,6 +2774,12 @@ struct OperationTraits<LocateRequest> {
 struct LogRequest {
     /// *Log Message*: the message.
     std::string log_message{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    LogRequest& with_log_message(std::string value_) {
+        this->log_message = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2282,6 +2839,20 @@ struct LoginRequest {
     /// An item with tag `Tag::UsageLimits`; `std::nullopt` if absent.
     std::optional<Item> usage_limits{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    LoginRequest& with_lease_time(std::optional<Item> value_) {
+        this->lease_time = std::move(value_);
+        return *this;
+    }
+    LoginRequest& with_request_count(std::optional<std::int32_t> value_) {
+        this->request_count = std::move(value_);
+        return *this;
+    }
+    LoginRequest& with_usage_limits(std::optional<Item> value_) {
+        this->usage_limits = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2336,6 +2907,12 @@ struct LogoutRequest {
     /// *Ticket* to invalidate.
     /// An item with tag `Tag::Ticket`.
     Item ticket{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    LogoutRequest& with_ticket(Item value_) {
+        this->ticket = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2408,6 +2985,32 @@ struct MACRequest {
     /// operation.
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    MACRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    MACRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    MACRequest& with_data(std::optional<OperationData> value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    MACRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    MACRequest& with_init_indicator(std::optional<bool> value_) {
+        this->init_indicator = std::move(value_);
+        return *this;
+    }
+    MACRequest& with_final_indicator(std::optional<bool> value_) {
+        this->final_indicator = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2495,6 +3098,36 @@ struct MACVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    MACVerifyRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    MACVerifyRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    MACVerifyRequest& with_data(std::optional<OperationData> value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    MACVerifyRequest& with_mac_data(std::optional<std::vector<std::uint8_t>> value_) {
+        this->mac_data = std::move(value_);
+        return *this;
+    }
+    MACVerifyRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    MACVerifyRequest& with_init_indicator(std::optional<bool> value_) {
+        this->init_indicator = std::move(value_);
+        return *this;
+    }
+    MACVerifyRequest& with_final_indicator(std::optional<bool> value_) {
+        this->final_indicator = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2566,6 +3199,20 @@ struct ModifyAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ModifyAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    ModifyAttributeRequest& with_current_attribute(std::optional<Item> value_) {
+        this->current_attribute = std::move(value_);
+        return *this;
+    }
+    ModifyAttributeRequest& with_new_attribute(Item value_) {
+        this->new_attribute = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2626,6 +3273,20 @@ struct NotifyRequest {
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> deleted_attributes{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    NotifyRequest& with_unique_identifier(Id value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    NotifyRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    NotifyRequest& with_deleted_attributes(std::vector<Item> value_) {
+        this->deleted_attributes = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2676,6 +3337,12 @@ struct OperationTraits<NotifyRequest> {
 struct ObliterateRequest {
     /// *Unique Identifier* of the object to obliterate.
     Id unique_identifier{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ObliterateRequest& with_unique_identifier(Id value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2729,6 +3396,12 @@ struct ObtainLeaseRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ObtainLeaseRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2850,6 +3523,24 @@ struct PKCS11Request {
     /// `std::nullopt` if absent.
     std::optional<Secret> input_parameters{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    PKCS11Request& with_interface_(std::optional<std::string> value_) {
+        this->interface_ = std::move(value_);
+        return *this;
+    }
+    PKCS11Request& with_function(std::uint32_t value_) {
+        this->function = std::move(value_);
+        return *this;
+    }
+    PKCS11Request& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    PKCS11Request& with_input_parameters(std::optional<Secret> value_) {
+        this->input_parameters = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2917,6 +3608,12 @@ struct PollRequest {
     /// *Asynchronous Correlation Value* of the request polled.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    PollRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value_) {
+        this->asynchronous_correlation_value = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2965,6 +3662,12 @@ struct OperationTraits<PollRequest> {
 struct ProcessRequest {
     /// *Asynchronous Correlation Value* of the request to process.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ProcessRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value_) {
+        this->asynchronous_correlation_value = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3032,6 +3735,28 @@ struct PutRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    PutRequest& with_unique_identifier(Id value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    PutRequest& with_put_function(spec::PutFunction value_) {
+        this->put_function = std::move(value_);
+        return *this;
+    }
+    PutRequest& with_replaced_unique_identifier(std::optional<Id> value_) {
+        this->replaced_unique_identifier = std::move(value_);
+        return *this;
+    }
+    PutRequest& with_object(Item value_) {
+        this->object = std::move(value_);
+        return *this;
+    }
+    PutRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3085,6 +3810,16 @@ struct QueryRequest {
     /// *Object Groups*: answer for the members of these groups only.
     /// An item with tag `Tag::ObjectGroups`; `std::nullopt` if absent.
     std::optional<Item> object_groups{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    QueryRequest& with_query_functions(std::vector<spec::QueryFunction> value_) {
+        this->query_functions = std::move(value_);
+        return *this;
+    }
+    QueryRequest& with_object_groups(std::optional<Item> value_) {
+        this->object_groups = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3183,6 +3918,16 @@ struct QueryAsynchronousRequestsRequest {
     /// An item with tag `Tag::Operations`; `std::nullopt` if absent.
     std::optional<Item> operations{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    QueryAsynchronousRequestsRequest& with_asynchronous_correlation_values(std::optional<Item> value_) {
+        this->asynchronous_correlation_values = std::move(value_);
+        return *this;
+    }
+    QueryAsynchronousRequestsRequest& with_operations(std::optional<Item> value_) {
+        this->operations = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3261,6 +4006,36 @@ struct ReCertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ReCertifyRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    ReCertifyRequest& with_certificate_request_unique_identifier(std::optional<Id> value_) {
+        this->certificate_request_unique_identifier = std::move(value_);
+        return *this;
+    }
+    ReCertifyRequest& with_certificate_request_type(std::optional<spec::CertificateRequestType> value_) {
+        this->certificate_request_type = std::move(value_);
+        return *this;
+    }
+    ReCertifyRequest& with_certificate_request_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->certificate_request_value = std::move(value_);
+        return *this;
+    }
+    ReCertifyRequest& with_offset(std::optional<std::uint32_t> value_) {
+        this->offset = std::move(value_);
+        return *this;
+    }
+    ReCertifyRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    ReCertifyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->protection_storage_masks = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3326,6 +4101,24 @@ struct ReKeyRequest {
     /// new object in storage, any of which the server may use.
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ReKeyRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    ReKeyRequest& with_offset(std::optional<std::uint32_t> value_) {
+        this->offset = std::move(value_);
+        return *this;
+    }
+    ReKeyRequest& with_attributes(std::optional<Attributes> value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    ReKeyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->protection_storage_masks = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3405,6 +4198,40 @@ struct ReKeyKeyPairRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> public_protection_storage_masks{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ReKeyKeyPairRequest& with_private_key_unique_identifier(std::optional<Id> value_) {
+        this->private_key_unique_identifier = std::move(value_);
+        return *this;
+    }
+    ReKeyKeyPairRequest& with_offset(std::optional<std::uint32_t> value_) {
+        this->offset = std::move(value_);
+        return *this;
+    }
+    ReKeyKeyPairRequest& with_common_attributes(std::optional<Attributes> value_) {
+        this->common_attributes = std::move(value_);
+        return *this;
+    }
+    ReKeyKeyPairRequest& with_private_key_attributes(std::optional<Attributes> value_) {
+        this->private_key_attributes = std::move(value_);
+        return *this;
+    }
+    ReKeyKeyPairRequest& with_public_key_attributes(std::optional<Attributes> value_) {
+        this->public_key_attributes = std::move(value_);
+        return *this;
+    }
+    ReKeyKeyPairRequest& with_common_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->common_protection_storage_masks = std::move(value_);
+        return *this;
+    }
+    ReKeyKeyPairRequest& with_private_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->private_protection_storage_masks = std::move(value_);
+        return *this;
+    }
+    ReKeyKeyPairRequest& with_public_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->public_protection_storage_masks = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3464,6 +4291,16 @@ struct ReProvisionRequest {
     /// An item with tag `Tag::Certificate`; `std::nullopt` if absent.
     std::optional<Item> certificate{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ReProvisionRequest& with_certificate_request(std::optional<Item> value_) {
+        this->certificate_request = std::move(value_);
+        return *this;
+    }
+    ReProvisionRequest& with_certificate(std::optional<Item> value_) {
+        this->certificate = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3519,6 +4356,12 @@ struct RecoverRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    RecoverRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3581,6 +4424,24 @@ struct RegisterRequest {
     /// object in storage, any of which the server may use.
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    RegisterRequest& with_object_type(spec::ObjectType value_) {
+        this->object_type = std::move(value_);
+        return *this;
+    }
+    RegisterRequest& with_attributes(Attributes value_) {
+        this->attributes = std::move(value_);
+        return *this;
+    }
+    RegisterRequest& with_object(Item value_) {
+        this->object = std::move(value_);
+        return *this;
+    }
+    RegisterRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> value_) {
+        this->protection_storage_masks = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3645,6 +4506,20 @@ struct RevokeRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> compromise_occurrence_date{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    RevokeRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    RevokeRequest& with_revocation_reason(std::optional<Item> value_) {
+        this->revocation_reason = std::move(value_);
+        return *this;
+    }
+    RevokeRequest& with_compromise_occurrence_date(std::optional<std::int64_t> value_) {
+        this->compromise_occurrence_date = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3698,6 +4573,12 @@ struct RNGRetrieveRequest {
     /// *Data Length*: how many bytes.
     std::int32_t data_length{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    RNGRetrieveRequest& with_data_length(std::int32_t value_) {
+        this->data_length = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3750,6 +4631,12 @@ struct OperationTraits<RNGRetrieveRequest> {
 struct RNGSeedRequest {
     /// *Data*: the seed material.
     Secret data{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    RNGSeedRequest& with_data(Secret value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3809,6 +4696,16 @@ struct SetAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    SetAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    SetAttributeRequest& with_new_attribute(Item value_) {
+        this->new_attribute = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3863,6 +4760,12 @@ struct SetConstraintsRequest {
     /// An item with tag `Tag::Constraints`; `std::nullopt` if absent.
     std::optional<Item> constraints{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    SetConstraintsRequest& with_constraints(std::optional<Item> value_) {
+        this->constraints = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3916,6 +4819,12 @@ struct SetDefaultsRequest {
     /// An item with tag `Tag::DefaultsInformation`; `std::nullopt` if absent.
     std::optional<Item> defaults_information{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    SetDefaultsRequest& with_defaults_information(std::optional<Item> value_) {
+        this->defaults_information = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3966,6 +4875,12 @@ struct OperationTraits<SetDefaultsRequest> {
 struct SetEndpointRoleRequest {
     /// *Endpoint Role* the receiver should take.
     spec::EndpointRole endpoint_role{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    SetEndpointRoleRequest& with_endpoint_role(spec::EndpointRole value_) {
+        this->endpoint_role = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -4043,6 +4958,36 @@ struct SignRequest {
     /// operation.
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    SignRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    SignRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    SignRequest& with_data(std::optional<OperationData> value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    SignRequest& with_digested_data(std::optional<std::vector<std::uint8_t>> value_) {
+        this->digested_data = std::move(value_);
+        return *this;
+    }
+    SignRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    SignRequest& with_init_indicator(std::optional<bool> value_) {
+        this->init_indicator = std::move(value_);
+        return *this;
+    }
+    SignRequest& with_final_indicator(std::optional<bool> value_) {
+        this->final_indicator = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -4133,6 +5078,40 @@ struct SignatureVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    SignatureVerifyRequest& with_unique_identifier(std::optional<Id> value_) {
+        this->unique_identifier = std::move(value_);
+        return *this;
+    }
+    SignatureVerifyRequest& with_cryptographic_parameters(std::optional<Item> value_) {
+        this->cryptographic_parameters = std::move(value_);
+        return *this;
+    }
+    SignatureVerifyRequest& with_data(std::optional<OperationData> value_) {
+        this->data = std::move(value_);
+        return *this;
+    }
+    SignatureVerifyRequest& with_digested_data(std::optional<std::vector<std::uint8_t>> value_) {
+        this->digested_data = std::move(value_);
+        return *this;
+    }
+    SignatureVerifyRequest& with_signature_data(std::optional<std::vector<std::uint8_t>> value_) {
+        this->signature_data = std::move(value_);
+        return *this;
+    }
+    SignatureVerifyRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->correlation_value = std::move(value_);
+        return *this;
+    }
+    SignatureVerifyRequest& with_init_indicator(std::optional<bool> value_) {
+        this->init_indicator = std::move(value_);
+        return *this;
+    }
+    SignatureVerifyRequest& with_final_indicator(std::optional<bool> value_) {
+        this->final_indicator = std::move(value_);
+        return *this;
+    }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -4205,6 +5184,20 @@ struct ValidateRequest {
     /// absent), in seconds since the Unix epoch.
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> validity_date{};
+
+    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    ValidateRequest& with_certificates(std::vector<Item> value_) {
+        this->certificates = std::move(value_);
+        return *this;
+    }
+    ValidateRequest& with_unique_identifiers(std::vector<Id> value_) {
+        this->unique_identifiers = std::move(value_);
+        return *this;
+    }
+    ValidateRequest& with_validity_date(std::optional<std::int64_t> value_) {
+        this->validity_date = std::move(value_);
+        return *this;
+    }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.

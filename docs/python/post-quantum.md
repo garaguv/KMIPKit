@@ -51,7 +51,7 @@ if signed is not None:
 from kmipkit import Attributes, CryptographicParameters
 from kmipkit.constants import CryptographicUsageMask, KemAlgorithm
 
-kem = CryptographicParameters(kem_algorithm=KemAlgorithm.MLKEM).to_item()
+kem = CryptographicParameters(kem_algorithm=KemAlgorithm.MLKEM)
 to_derive = Attributes().add_usage(CryptographicUsageMask.DERIVE_KEY)
 sent = client.encapsulate(
     unique_identifier=public_key, cryptographic_parameters=kem, attributes=to_derive

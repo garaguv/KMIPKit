@@ -306,6 +306,12 @@ workflows, not the Java or the C; what it does with the C# and the C++ has
 not been checked. Its quality gate is on the code that is
 new since the previous version.
 
+Two files are left out of its search for duplicated code, and of nothing else
+([`.sonarcloud.properties`](../../.sonarcloud.properties)): the YAML reader of
+crypto-agility, adapted on purpose from the one of the core, and the operations of
+the Python package, which `cargo xtask python` writes from one table with the typed
+parameters of each call in its blocking, asynchronous and batch forms.
+
 A finding is fixed, unless it is not a fault. Then it is kept from being
 reported, and the reason is written down:
 

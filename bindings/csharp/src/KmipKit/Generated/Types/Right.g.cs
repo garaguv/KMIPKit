@@ -31,11 +31,25 @@ public sealed class Right : KmipStructure
     /// </summary>
     public UsageLimits? UsageLimits { get; set; }
 
+    /// <summary>Sets <see cref="UsageLimits"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Right WithUsageLimits(UsageLimits? value)
+    {
+        UsageLimits = value;
+        return this;
+    }
+
     /// <summary>
     /// *Operations* allowed.
     /// Null if absent.
     /// </summary>
     public Operations? Operations { get; set; }
+
+    /// <summary>Sets <see cref="Operations"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Right WithOperations(Operations? value)
+    {
+        Operations = value;
+        return this;
+    }
 
     /// <summary>
     /// *Objects* they are allowed on.
@@ -43,11 +57,25 @@ public sealed class Right : KmipStructure
     /// </summary>
     public Objects? Objects { get; set; }
 
+    /// <summary>Sets <see cref="Objects"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Right WithObjects(Objects? value)
+    {
+        Objects = value;
+        return this;
+    }
+
     /// <summary>
     /// *Object Groups* on whose members they are allowed.
     /// Null if absent.
     /// </summary>
     public ObjectGroups? ObjectGroups { get; set; }
+
+    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Right WithObjectGroups(ObjectGroups? value)
+    {
+        ObjectGroups = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

@@ -539,6 +539,15 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
+     * {@link #addCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param credential the item, or the structure
+     */
+    public void addCredential(ItemSource credential) {
+        addCredential(Starts.item(credential));
+    }
+
+    /**
      * Stops sending a credential added with {@link #addCredential} or given
      * in the options: every one equal to {@code credential} is removed. For
      * the ticket of a <em>Login</em> after <em>Logout</em>, or a credential
@@ -558,6 +567,16 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
                 return removed.get(java.lang.foreign.ValueLayout.JAVA_BOOLEAN, 0);
             }
         });
+    }
+
+    /**
+     * {@link #removeCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param credential the item, or the structure
+     * @return whether there was one
+     */
+    public boolean removeCredential(ItemSource credential) {
+        return removeCredential(Starts.item(credential));
     }
 
     /**
@@ -712,6 +731,17 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
+     * {@link #retire(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param reason the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public RetireCall<DestroyResponse> retire(String id, ItemSource reason) {
+        return retire(id, Starts.item(reason));
+    }
+
+    /**
      * {@link #retire(String, Item)} with an {@link Id}: in KMIP 3.0, also a
      * <em>Reference</em> or a <em>Name</em>. Rust: {@code client.retire(id, reason)}.
      *
@@ -723,6 +753,17 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      */
     public RetireCall<DestroyResponse> retire(Id id, Item reason) {
         return new RetireCall<>(this::sendRetire, id, reason);
+    }
+
+    /**
+     * {@link #retire(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param id the identifier of the object
+     * @param reason the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public RetireCall<DestroyResponse> retire(Id id, ItemSource reason) {
+        return retire(id, Starts.item(reason));
     }
 
     /** What {@link RetireCall#send()} does on this client. */

@@ -41,11 +41,21 @@ import java.util.Objects;
  * nor a password: only how many there are. {@link #describe()} is what the library writes for
  * a person.
  */
-public final class Item {
+public final class Item implements ItemSource {
     private final int tag;
     private final int type;
     /** Integer, Long, Boolean, String, byte[] or List of Item, by type. */
     private final Object value;
+
+    /**
+     * This item: with it, an item is an {@link ItemSource}. From 1.7.0 on.
+     *
+     * @return this item
+     */
+    @Override
+    public Item item() {
+        return this;
+    }
 
     private Item(int tag, int type, Object value) {
         this.tag = tag;

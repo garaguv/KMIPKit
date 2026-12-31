@@ -100,6 +100,20 @@ public final class RevokeRequest extends Request<RevokeResponse> {
     }
 
     /**
+     * <em>Revocation Reason</em>. Required in KMIP 2.x.
+     * An item with tag {@code RevocationReason}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public RevokeRequest revocationReason(ItemSource value) {
+        return revocationReason(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Compromise Occurrence Date</em>: when the key was compromised, if
      * that is the reason and it is known; in seconds since the Unix
      * epoch.

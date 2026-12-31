@@ -57,6 +57,21 @@ public final class SetDefaultsRequest extends Request<SetDefaultsResponse> {
         return this;
     }
 
+    /**
+     * <em>Defaults Information</em>: the new defaults. If absent, the server
+     * removes every default it had.
+     * An item with tag {@code DefaultsInformation}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public SetDefaultsRequest defaultsInformation(ItemSource value) {
+        return defaultsInformation(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.SET_DEFAULTS;

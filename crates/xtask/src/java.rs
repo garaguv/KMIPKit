@@ -2076,12 +2076,17 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         let shortcut = match field.kind {
             Kind::Id => Some(("String", "the text of the identifier", "Id.of(value)")),
             Kind::Data => Some(("byte[]", "the bytes", "OperationData.of(value)")),
+            Kind::Item => Some(("ItemSource", "an item, or a structure", "value.item()")),
             _ => None,
         };
         if let Some((java, what, wrap)) = shortcut {
             let mut docs = docs.clone();
             docs.push(String::new());
-            docs.push(format!("The same, from {what}."));
+            let since = match field.kind {
+                Kind::Item => " From 1.7.0 on.",
+                _ => "",
+            };
+            docs.push(format!("The same, from {what}.{since}"));
             method_doc(
                 &mut out,
                 &docs,
@@ -2092,6 +2097,22 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
                 out,
                 "    public {class} {name}({java} value) {{\n        \
                  return {name}(value == null ? null : {wrap});\n    }}\n"
+            );
+        }
+        if field.kind == Kind::Items {
+            let mut docs = docs.clone();
+            docs.push(String::new());
+            docs.push("The same, from each: an item, or a structure. From 1.7.0 on.".into());
+            method_doc(
+                &mut out,
+                &docs,
+                Some("first the first\n     * @param more the others"),
+                "this request",
+            );
+            let _ = writeln!(
+                out,
+                "    public {class} {name}(ItemSource first, ItemSource... more) {{\n        \
+                 return {name}(Starts.items(first, more));\n    }}\n"
             );
         }
     }
@@ -2816,6 +2837,10 @@ fn operation_shortcuts(operations: &[Operation], asynchronous: bool) -> Result<S
                         .map(|java| given(java, format!("Starts.attributeReference({parameter})")))
                         .to_vec()
                 }
+                Kind::Item => vec![
+                    given("Item", parameter.clone()),
+                    given("ItemSource", format!("Starts.item({parameter})")),
+                ],
                 kind => vec![given(kind.java(), parameter.clone())],
             });
         }

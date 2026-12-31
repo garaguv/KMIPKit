@@ -37,7 +37,7 @@ def decrypt(ciphertext: bytes, iv: bytes, tag: bytes) -> bytes:
     decrypted = client.decrypt(
         key,
         ciphertext,
-        cryptographic_parameters=gcm.to_item(),
+        cryptographic_parameters=gcm,
         iv_counter_nonce=iv,
         authenticated_encryption_tag=tag,
     )

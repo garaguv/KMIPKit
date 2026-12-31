@@ -25,6 +25,7 @@ use std::path::Path;
 
 use crate::attributes;
 use crate::codegen::Spec;
+use crate::ffi;
 use crate::ident;
 use crate::python::{self, Operation, Payload, PayloadField, Shortcut};
 use crate::python_c::{self, Declaration, Structure};
@@ -727,8 +728,12 @@ const BUILT: &[&str] = &[
 fn node_names(python: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     python
         .iter()
-        // `fromPoll` and `fromItem` are of each request or response, not of their base class.
-        .filter(|(c, python)| !c.starts_with("kmip_from_poll") && !python.ends_with(".from_item"))
+        // `fromPoll`, `fromItem` and the `toItem` of a structure are of each, not of a base class.
+        .filter(|(c, python)| {
+            !c.starts_with("kmip_from_poll")
+                && !python.ends_with(".from_item")
+                && python.as_str() != "Structure.to_item"
+        })
         .map(|(c, python)| (c.clone(), node_name(c, python)))
         // Which Python has in asyncio, not in the package.
         .chain([("kmip_async_pool_cancel".into(), "Call.signal".into())])
@@ -1157,6 +1162,34 @@ fn field_type(field: &PayloadField, response: bool) -> Result<(String, bool), St
     })
 }
 
+/// The structure of `types.ts` that a field of a request has as an item, as its
+/// documentation says with the tag of the item; and whether it has several.
+fn structure_of(field: &PayloadField) -> Option<(&str, bool)> {
+    let many = match field.crossing.as_str() {
+        "structure" | "optional_structure" => false,
+        "structures" => true,
+        _ => return None,
+    };
+    let (_, rest) = field
+        .docs
+        .iter()
+        .find_map(|line| line.split_once("with tag `"))?;
+    let name = rest.split('`').next()?.trim_start_matches("Tag.");
+    // The versions of a Discover Versions are made with `Item.protocolVersion`.
+    (ffi::is_type(name) && name != "ProtocolVersion").then_some((name, many))
+}
+
+/// The type of what a program gives for a field, without what says that it may be
+/// absent, and whether it may be: a structure by its fields too.
+fn given_type(field: &PayloadField) -> Result<(String, bool), String> {
+    let (kind, absent) = field_type(field, false)?;
+    Ok(match structure_of(field) {
+        Some((name, false)) => (format!("Item | Given<types.{name}>"), absent),
+        Some((name, true)) => (format!("readonly (Item | Given<types.{name}>)[]"), absent),
+        None => (kind, absent),
+    })
+}
+
 /// What stands in TypeScript for an expression of the shortcuts of Python.
 fn shortcut_expression(python: &str) -> Result<&'static str, String> {
     Ok(match python {
@@ -1275,10 +1308,11 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
             let _ = writeln!(
                 methods,
                 "\n  /** *{}*: the options are the fields of `{variant}Request`. */\n  \
-                 {method}(options?: {variant}Fields & Sent<M>): Answer<M, {variant}Response> {{\n    \
+                 {method}(options?: {given} & Sent<M>): Answer<M, {variant}Response> {{\n    \
                  const [fields, call] = split(options);\n    \
                  return this.perform(new {variant}Request(fields), call);\n  }}",
-                operation.title
+                operation.title,
+                given = given_name(&operation.request, variant),
             );
         }
         for shortcut in shortcuts {
@@ -1306,7 +1340,10 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
          import type {{ Item, VendorAttributeName }} from './item.ts';\n\
-         import * as shortcuts from './shortcuts.ts';\n\n\
+         import * as shortcuts from './shortcuts.ts';\n\
+         import type {{ Given }} from './structure.ts';\n\
+         import {{ structured }} from './structure.ts';\n\
+         import * as types from './types.ts';\n\n\
          {body}\
          /** The class of the request of each operation. */\n\
          export const REQUESTS: ReadonlyMap<\n  Open<typeof Operation>,\n  \
@@ -1365,6 +1402,34 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     );
     members(out, payload, false)?;
     out.push_str("}\n\n");
+    let structures: Vec<(&PayloadField, &str, bool)> = payload
+        .fields
+        .iter()
+        .filter_map(|field| structure_of(field).map(|(name, many)| (field, name, many)))
+        .collect();
+    let given = given_name(payload, v);
+    if !structures.is_empty() {
+        let named: Vec<String> = structures
+            .iter()
+            .map(|(field, ..)| format!("'{}'", camel(&field.name)))
+            .collect();
+        let _ = writeln!(
+            out,
+            "/** What `{v}Request` is made with: its fields, where a structure is an item or its own\n \
+             * fields. From 1.7.0 on. */\n\
+             export type {given} = Omit<{v}Fields, {}> & {{",
+            named.join(" | ")
+        );
+        for (field, ..) in &structures {
+            let _ = writeln!(
+                out,
+                "  {}?: {} | null | undefined;",
+                camel(&field.name),
+                given_type(field)?.0
+            );
+        }
+        out.push_str("};\n\n");
+    }
     comment(out, "", &payload.docs);
     let _ = writeln!(
         out,
@@ -1376,7 +1441,19 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     specification(out, &operation.snake, "request", payload);
     let _ = writeln!(
         out,
-        "  }} as const;\n  constructor(fields: {v}Fields = {{}}) {{\n    super(fields);\n  }}\n"
+        "  }} as const;\n  constructor(fields: {given} = {{}}) {{\n    super({});\n  }}\n",
+        match structures.is_empty() {
+            true => "fields".to_string(),
+            false => {
+                let each: Vec<String> = structures
+                    .iter()
+                    .map(|(field, name, _)| {
+                        format!("{}: types.{}", camel(&field.name), types::lower_first(name))
+                    })
+                    .collect();
+                format!("structured(fields, {{ {} }})", each.join(", "))
+            }
+        }
     );
     items(out, v, "Request", &operation.member);
     let _ = writeln!(
@@ -1384,6 +1461,18 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
         "}}\nexport interface {v}Request extends {v}Fields {{}}\n"
     );
     Ok(())
+}
+
+/// The name of the type of what a request is made with.
+fn given_name(payload: &Payload, variant: &str) -> String {
+    match payload
+        .fields
+        .iter()
+        .any(|field| structure_of(field).is_some())
+    {
+        true => format!("{variant}Given"),
+        false => format!("{variant}Fields"),
+    }
 }
 
 /// The payload of a request or of a response as an item, and back.
@@ -1465,7 +1554,7 @@ fn shortcut_code(
         let field = find(name)?;
         let kind = match accepted(name)? {
             Some(kind) => kind.to_string(),
-            None => match field_type(field, false)? {
+            None => match given_type(field)? {
                 (kind, true)
                     if python::refused_if_missing(name, fields)
                         .is_none_or(|(_, instead)| !instead.is_empty()) =>
@@ -1503,14 +1592,21 @@ fn shortcut_code(
             shortcut_type(parameter.annotation)?
         );
     }
-    let mut options = if left_out.is_empty() {
-        format!("{v}Fields")
-    } else {
-        format!("Omit<{v}Fields, {}>", left_out.join(" | "))
+    let of = |fields: &str| {
+        let mut options = match left_out.is_empty() {
+            true => fields.to_string(),
+            false => format!("Omit<{fields}, {}>", left_out.join(" | ")),
+        };
+        if !extra.is_empty() {
+            let _ = write!(options, " & {{{extra} }}");
+        }
+        options
     };
-    if !extra.is_empty() {
-        let _ = write!(options, " & {{{extra} }}");
-    }
+    let options = of(&format!("{v}Fields"));
+    // What the program gives is wider than what it reads, if a structure is among it.
+    let wider = operation.request.fields.iter().any(|field| {
+        structure_of(field).is_some() && !left_out.contains(&format!("'{}'", camel(&field.name)))
+    });
     let upper = {
         let mut chars = method.chars();
         chars.next().map_or_else(String::new, |first| {
@@ -1574,6 +1670,17 @@ fn shortcut_code(
         functions,
         "/** What `{method}` takes besides what goes before it. */\nexport type {upper}Options = {options};\n"
     );
+    let takes = if wider {
+        let _ = writeln!(
+            functions,
+            "/** What `{method}` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */\n\
+             export type {upper}OptionsGiven = {};\n",
+            of(&format!("{v}Given"))
+        );
+        format!("{upper}OptionsGiven")
+    } else {
+        format!("{upper}Options")
+    };
     comment(
         functions,
         "",
@@ -1594,7 +1701,7 @@ fn shortcut_code(
     };
     let _ = writeln!(
         functions,
-        "export function {method}Request(\n  {}options: {upper}Options = {{}},\n): {v}Request {{\n\
+        "export function {method}Request(\n  {}options: {takes} = {{}},\n): {v}Request {{\n\
          {take}  return new {v}Request({{\n{rest}{fills}  }});\n}}\n",
         before(&parameters)
     );
@@ -1616,7 +1723,7 @@ fn shortcut_code(
     );
     let _ = writeln!(
         methods,
-        "  {method}(\n    {}options?: {upper}Options & Sent<M>,\n  ): Answer<M, {v}Response> {{\n    \
+        "  {method}(\n    {}options?: {takes} & Sent<M>,\n  ): Answer<M, {v}Response> {{\n    \
          const [fields, call] = split(options);\n    \
          return this.perform({made}{method}Request({}fields), call);\n  }}",
         before(&parameters),

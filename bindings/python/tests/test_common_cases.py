@@ -47,7 +47,6 @@ from kmipkit import (
     Refused,
     Retry,
     SecretData,
-    SymmetricKey,
     TlsDetails,
     byok,
     parameters,
@@ -87,6 +86,7 @@ from kmipkit.constants import (
     RevocationReasonCode,
     SecretDataType,
     SplitKeyMethod,
+    State,
     Status,
     StructureTypes,
     Tag,
@@ -95,6 +95,7 @@ from kmipkit.constants import (
     TextReading,
     TimeStamp,
     Version,
+    WrappingMethod,
     XmlNamespace,
 )
 from kmipkit.constants import Connection as ConnectionMode
@@ -119,9 +120,12 @@ from kmipkit.structures import (
     Certificate,
     CredentialDevice,
     CredentialUsernameAndPassword,
+    KeyInformation,
+    KeyWrappingSpecification,
     MessageExtension,
     Nonce,
     RevocationReason,
+    SymmetricKey,
 )
 
 from .cases import LIST, rows, unhex
@@ -462,6 +466,61 @@ def test_common_message_extensions() -> None:
         for message in transport.sent:
             assert message.endswith(written["request"])
             assert message.count(written["request"]) == 1
+
+
+def test_common_structure_where_an_item_is_asked() -> None:
+    expected = {row[0]: unhex(row[1]) for row in rows("structure_where_an_item_is_asked")}
+    specification = KeyWrappingSpecification(
+        wrapping_method=WrappingMethod.ENCRYPT,
+        encryption_key_information=KeyInformation(unique_identifier="kek"),
+    )
+    get = GetRequest(
+        unique_identifier="a-key",
+        key_format_type=KeyFormatType.RAW,
+        key_wrapping_specification=specification,
+    )
+    # What a program reads is the item, as before.
+    read = get.key_wrapping_specification
+    assert read is not None
+    assert read.encode() == specification.to_item().encode()
+    reason = RevocationReason(RevocationReasonCode.SUPERSEDED, "old")
+    user = CredentialUsernameAndPassword(username="user", password="pass")
+    transport = Canned(b"")
+    with Client.over(transport, Version.V2_1) as client:
+        with contextlib.suppress(KmipError):
+            client.send(get)
+        with contextlib.suppress(KmipError):
+            client.revoke("a-key", reason)
+        with contextlib.suppress(KmipError):
+            client.retire("a-key", reason, state=State.ACTIVE)
+        with contextlib.suppress(KmipError):
+            client.add_attribute("a-key", Name("b-key"))
+        with contextlib.suppress(KmipError):
+            attributes = Attributes(Name("b-key"))
+            client.create_aes_key_for(128, KeyPurpose.ENCRYPT, attributes=attributes)
+        with contextlib.suppress(KmipError):
+            client.validate(certificates=[Certificate(CertificateType.X_509, b"\1\2")])
+        client.add_credential(user)
+        with contextlib.suppress(KmipError):
+            client.send(get)
+    header = expected.pop("credential")
+    assert header in transport.sent.pop()
+    assert len(transport.sent) == len(expected)
+    for message, end in zip(transport.sent, expected.values(), strict=True):
+        assert message.endswith(end)
+    # In the options too, where what is read is the item, as before.
+    options = kmipkit.Options(host="kms.example", credentials=[user])
+    assert [each.encode() for each in options.credentials] == [user.to_item().encode()]
+
+
+def test_common_structure_that_is_registered() -> None:
+    key = SymmetricKey(
+        KeyBlock(KeyFormatType.RAW, bytes(range(16)), CryptographicAlgorithm.AES, 128)
+    )
+    transport = Canned(b"")
+    with Client.over(transport, Version.V2_1) as client, contextlib.suppress(KmipError):
+        client.register(key)
+    assert transport.sent[0].endswith(unhex(rows("structure_that_is_registered")[0][0]))
 
 
 def test_common_refusal_in_another_version() -> None:

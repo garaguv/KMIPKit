@@ -10,6 +10,7 @@ import "C"
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -45,6 +46,39 @@ type Item struct {
 	Text   string
 	Bytes  []byte
 	Items  []*Item
+}
+
+// ItemSource is what can be given where an item is asked for: an item, or a
+// structure of KMIP by its fields (CryptographicParameters, KeyBlock...). From
+// 1.7.0 on.
+type ItemSource interface{ ToItem() (*Item, error) }
+
+// ToItem is the item itself: with it an item is an ItemSource, as the
+// structures are. From 1.7.0 on.
+func (i *Item) ToItem() (*Item, error) { return i, nil }
+
+// itemOf is the item of source; nil for nil, a structure too. If the structure
+// cannot be written, the item has no type and says why: sending it fails with it.
+func itemOf(source ItemSource) *Item {
+	if source == nil {
+		return nil
+	}
+	if value := reflect.ValueOf(source); value.Kind() == reflect.Pointer && value.IsNil() {
+		return nil
+	}
+	item, err := source.ToItem()
+	if err != nil {
+		return &Item{Text: unprefixed(err)}
+	}
+	return item
+}
+
+func itemsOf(sources []ItemSource) []*Item {
+	items := make([]*Item, len(sources))
+	for i, source := range sources {
+		items[i] = itemOf(source)
+	}
+	return items
 }
 
 // Structure is a structure with the items given. The items can be in any
@@ -473,6 +507,10 @@ func (a *arena) ownedItem(i *Item) *C.kmip_item {
 	case ItemTypeDateTimeExtended:
 		item = C.kmip_item_date_time_extended(tag, C.int64_t(i.Number))
 	default:
+		if i.Type == 0 && i.Tag == 0 && i.Text != "" { // of itemOf
+			a.fail(argumentError("%s", i.Text))
+			return nil
+		}
 		a.fail(argumentError("item %v has no type the library knows (%v)", i.Tag, i.Type))
 		return nil
 	}

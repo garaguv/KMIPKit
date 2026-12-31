@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace KmipKit;
@@ -50,6 +51,14 @@ public abstract class KmipStructure
         KmipException.Check(Native.kmip_type_to_item(StructureType, Write(arena), made, error), error);
         return Item.TakeNative(*(nint*)made, $"invalid {GetType().Name}");
     }
+
+    /// <summary>
+    /// <see cref="ToItem"/>, where an <see cref="Item"/> is asked for: a request, a shortcut, an attribute. Null for
+    /// null. From 1.7.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">As <see cref="ToItem"/>.</exception>
+    [return: NotNullIfNotNull(nameof(structure))]
+    public static implicit operator Item?(KmipStructure? structure) => structure?.ToItem();
 
     /// <summary>The structure of C, in memory of <paramref name="arena"/>.</summary>
     internal unsafe nint Write(MarshalArena arena)

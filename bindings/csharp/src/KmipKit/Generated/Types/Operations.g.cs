@@ -29,6 +29,13 @@ public sealed class Operations : KmipStructure
     /// </summary>
     public IReadOnlyList<uint> Values { get; set; } = [];
 
+    /// <summary>Sets <see cref="Values"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Operations WithValues(IReadOnlyList<uint> value)
+    {
+        Values = value;
+        return this;
+    }
+
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field
     /// or has one this class has no place for: the message names it.</exception>

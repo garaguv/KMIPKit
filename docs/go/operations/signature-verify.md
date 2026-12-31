@@ -27,9 +27,9 @@ func verify(
 	ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID, data, signature []byte,
 ) (bool, error) {
 	verified, err := client.SignatureVerify(ctx, kmipkit.NewSignatureVerifyRequest(publicKey, data, signature,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			DigitalSignatureAlgorithm: kmipkit.DigitalSignatureAlgorithmSHA256WithRSAEncryption,
-		}.Item())))
+		}))
 	if err != nil {
 		return false, err
 	}

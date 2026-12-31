@@ -73,7 +73,9 @@ for_both_clients! {
         })
     }
 
-    /// *Delete Attribute*: removes an attribute from an object.
+    /// *Delete Attribute*: removes an attribute from an object, with all its
+    /// values; or one of them, with
+    /// [`current_attribute`](Call::current_attribute).
     pub fn delete_attribute(
         &mut self,
         unique_identifier: impl Into<Identifier>,
@@ -109,12 +111,31 @@ impl<C> Call<'_, GetAttributesRequest, C> {
         self.request.attribute_references.push(attribute.into());
         self
     }
+
+    /// Asks for multiple attributes at once.
+    pub fn attributes<A: Into<AttributeReference>>(
+        mut self,
+        attributes: impl IntoIterator<Item = A>,
+    ) -> Self {
+        self.request
+            .attribute_references
+            .extend(attributes.into_iter().map(Into::into));
+        self
+    }
 }
 
 impl<C> Call<'_, ModifyAttributeRequest, C> {
     /// Says which value to change, for an attribute that has several.
     pub fn replacing(mut self, current: Attribute) -> Self {
         self.request.current_attribute = Some(current);
+        self
+    }
+}
+
+impl<C> Call<'_, DeleteAttributeRequest, C> {
+    /// Deletes this value alone, of an attribute that has several.
+    pub fn current_attribute(mut self, current: impl Into<Attribute>) -> Self {
+        self.request.current_attribute = Some(current.into());
         self
     }
 }

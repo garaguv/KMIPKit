@@ -118,6 +118,7 @@ pub(super) fn header(types: &[Type], names: &Names) -> Result<String, String> {
          #include <cstdint>\n\
          #include <optional>\n\
          #include <string>\n\
+         #include <utility>\n\
          #include <vector>\n\n\
          #include \"kmipkit/attributes.hpp\"\n\
          #include \"kmipkit/generated/constants.hpp\"\n\
@@ -149,6 +150,7 @@ pub(super) fn alone(types: &[Type], names: &Names) -> Result<String, String> {
         "{NOTICE}\n\n\
          #pragma once\n\n\
          #include <string>\n\
+         #include <utility>\n\
          #include <vector>\n\n\
          #include \"kmipkit/item.hpp\"\n\n\
          namespace kmipkit::types {{\n"
@@ -165,17 +167,25 @@ fn structure(out: &mut String, each: &Type, names: &Names) -> Result<(), String>
     out.push('\n');
     doc_comment(out, "", &each.payload.docs);
     let _ = writeln!(out, "struct {name} {{");
-    for TypeField { field, crossing } in &type_fields(each, names)? {
+    let fields = type_fields(each, names)?;
+    for TypeField { field, crossing } in &fields {
         let mut docs = field.docs.clone();
         docs.extend(crossing.note.clone());
         doc_comment(out, "    ", &docs);
         let _ = writeln!(out, "    {} {}{{}};", crossing.cpp_type, name_of(field));
     }
+    let set: Vec<(String, &str)> = fields
+        .iter()
+        .map(|each| (name_of(each.field), each.crossing.cpp_type.as_str()))
+        .collect();
+    super::setters(out, name, &set);
     let _ = writeln!(
         out,
         "\n    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or\n    \
          /// `InvalidRequestError` if the fields cannot go together.\n    \
          [[nodiscard]] Item to_item() const;\n    \
+         /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.\n    \
+         [[nodiscard]] operator Item() const {{ return to_item(); }}\n    \
          /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another\n    \
          /// structure, lacks a required field or has one this one has no place for.\n    \
          [[nodiscard]] static {name} from_item(const Item& item);\n    \
@@ -394,6 +404,20 @@ pub(super) fn test_header(types: &[Type]) -> String {
             );
         }
         out.push_str("}\n");
+    }
+    out.push_str("\n// The same value, given by the method of each member in a chain.\n");
+    for each in &types {
+        let name = &each.payload.name;
+        let _ = write!(
+            out,
+            "inline types::{name} by_methods(const types::{name}& from) {{\n    \
+             types::{name} made{{}};\n    made"
+        );
+        for field in &each.payload.fields {
+            let member = name_of(field);
+            let _ = write!(out, "\n        .with_{member}(from.{member})");
+        }
+        out.push_str(";\n    return made;\n}\n");
     }
     out.push_str(
         "\n/// Calls `use` with an empty value of the type named.\n\

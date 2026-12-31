@@ -44,7 +44,7 @@ fn field_type(field: &Field) -> Result<(String, String), String> {
     Ok((format!("{kind}{absent}"), crossing))
 }
 
-fn lower_first(name: &str) -> String {
+pub(super) fn lower_first(name: &str) -> String {
     let (first, rest) = name.split_at(1);
     format!("{}{rest}", first.to_ascii_lowercase())
 }

@@ -12,6 +12,7 @@
 #include <future>
 #include <iterator>
 #include <map>
+#include <numeric>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -573,6 +574,75 @@ int main() {
             KMIP_CHECK(bytes_of(on.sent->at(1)).find(written["reference"]) != std::string::npos);
             KMIP_CHECK(bytes_of(on.sent->at(2)).find(written["reference"]) != std::string::npos);
             fails([&] { (void)Structures::vendor_attribute(name, Item::integer(Tag::Comment, 1)); });
+        }},
+        {"common_structure_where_an_item_is_asked", [] {
+            std::vector<std::string> sent;
+            Connected on([&](std::span<const std::uint8_t> request) {
+                sent.push_back(hex(request));
+                return Bytes{};
+            });
+            types::KeyInformation kek{};
+            kek.with_unique_identifier(Id("kek"));
+            types::KeyWrappingSpecification specification{};
+            specification.with_wrapping_method(spec::WrappingMethod::Encrypt)
+                .with_encryption_key_information(kek);
+            GetRequest get{};
+            get.with_unique_identifier(Id("a-key"))
+                .with_key_format_type(spec::KeyFormatType::Raw)
+                .with_key_wrapping_specification(specification);
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.get(get); }, ErrorKind::InvalidResponse);
+            types::RevocationReason reason{};
+            reason.with_code(spec::RevocationReasonCode::Superseded).with_message("old");
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.revoke("a-key", reason).send(); }, ErrorKind::InvalidResponse);
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.retire("a-key", reason, spec::State::Active); },
+                ErrorKind::InvalidResponse);
+            types::Name name{};
+            name.with_value("b-key").with_name_type(spec::NameType::UninterpretedTextString);
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.add_attribute("a-key", name).send(); }, ErrorKind::InvalidResponse);
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.create_aes_key_for(128, KeyPurpose::Encrypt).attribute(name).send(); },
+                ErrorKind::InvalidResponse);
+            types::Certificate certificate{};
+            certificate.with_certificate_type(spec::CertificateType::X509)
+                .with_certificate_value(Bytes{1, 2});
+            ValidateRequest validate{};
+            validate.with_certificates({certificate});
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.validate(validate); }, ErrorKind::InvalidResponse);
+            types::CredentialUsernameAndPassword user{};
+            user.with_username("user").with_password(Secret("pass"));
+            on.client.add_credential(user);
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.get(get); }, ErrorKind::InvalidResponse);
+            const auto expected = rows("structure_where_an_item_is_asked");
+            KMIP_CHECK_EQ(sent.size(), expected.size());
+            for (std::size_t at = 0; at + 1 < sent.size(); ++at) {
+                KMIP_CHECK(sent[at].ends_with(expected[at].at(1)));
+            }
+            KMIP_CHECK(sent.back().find(expected.back().at(1)) != std::string::npos);
+        }},
+        {"common_structure_that_is_registered", [] {
+            std::string sent;
+            Connected on([&](std::span<const std::uint8_t> request) {
+                sent = hex(request);
+                return Bytes{};
+            });
+            std::vector<std::uint8_t> bytes(16);
+            std::iota(bytes.begin(), bytes.end(), std::uint8_t{0});
+            types::KeyBlock block{};
+            block.with_key_format_type(spec::KeyFormatType::Raw)
+                .with_key_material(Secret(bytes))
+                .with_cryptographic_algorithm(spec::CryptographicAlgorithm::AES)
+                .with_cryptographic_length(128);
+            types::SymmetricKey key{};
+            key.with_key_block(block);
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)on.client.register_object(key).send(); }, ErrorKind::InvalidResponse);
+            KMIP_CHECK(sent.ends_with(rows("structure_that_is_registered").at(0).at(0)));
         }},
         {"common_message_extensions", [] {
             std::map<std::string, std::string> written;

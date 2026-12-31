@@ -29,7 +29,7 @@ from kmipkit.constants import DigitalSignatureAlgorithm
 rsa = CryptographicParameters(
     digital_signature_algorithm=DigitalSignatureAlgorithm.SHA_256_WITH_RSA_ENCRYPTION
 )
-signed = client.sign(private_key, b"order 1234", cryptographic_parameters=rsa.to_item())
+signed = client.sign(private_key, b"order 1234", cryptographic_parameters=rsa)
 signature = signed.signature_data or b""
 print(len(signature), "bytes:", signature.hex())
 ```
@@ -72,7 +72,7 @@ def sign_file(path: Path) -> bytes:
         private_key,
         None,  # no data: its digest is given instead
         digested_data=digest.digest(),
-        cryptographic_parameters=pss.to_item(),
+        cryptographic_parameters=pss,
     )
     if not signed.signature_data:
         raise ValueError("the answer has no signature")
