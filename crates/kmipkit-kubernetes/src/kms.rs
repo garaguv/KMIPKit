@@ -172,9 +172,16 @@ impl Credentials {
             ));
         }
         let [serial, identifier, network, machine, media] = device;
-        let device = any.then_some(Credential::device(serial, password
+        let device = any.then_some(Credential::device(
+            serial,
+            password
                 .map(|value| text("device-password", value).map(Secret::new))
-                .transpose()?, identifier, network, machine, media));
+                .transpose()?,
+            identifier,
+            network,
+            machine,
+            media,
+        ));
         let identity = match (data.remove("tls.crt"), data.remove("tls.key")) {
             (Some(certificate), Some(key)) => Some((certificate.to_vec(), key)),
             (None, None) if data.contains_key("username") || any => None,

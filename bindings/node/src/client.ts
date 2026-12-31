@@ -387,7 +387,10 @@ export class Client extends inParts(Daily) {
             });
           }),
         'kmip_transport.close': () => {
-          closed.abort();
+          // What listens to the signal, which nobody waits for.
+          tell('Transport.close', () => {
+            closed.abort();
+          });
           closeTransport(transport);
         },
         'kmip_transport.limit_next_exchange': async (timeoutMs: bigint) => {

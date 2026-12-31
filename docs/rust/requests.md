@@ -51,6 +51,9 @@ built by hand is checked as a call is, before anything is sent: a field or
 value the connection's KMIP version does not have is refused with kind
 `InvalidRequest` ([versioning](../versioning.md)).
 
+In `OpaqueObject::new` and `Pkcs11Request::new` a number written alone says
+its type, as the field may be any `u32`: `Pkcs11Request::new(1_u32)`.
+
 ## Identifiers
 
 `Identifier` names an object. Each operation takes it where KMIP has a

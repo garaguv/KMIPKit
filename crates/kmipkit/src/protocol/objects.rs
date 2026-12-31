@@ -315,8 +315,6 @@ impl Item for CertificateRequest {
 }
 
 /// *Opaque Object*.
-///
-/// In `new`, a number written alone says its type: `OpaqueObject::new(0x8000_0001_u32, data)`.
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpaqueObject {

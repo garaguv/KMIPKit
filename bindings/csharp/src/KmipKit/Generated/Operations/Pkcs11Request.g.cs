@@ -11,8 +11,6 @@ namespace KmipKit;
 /// <summary>
 /// The request payload of *PKCS#11*.
 ///
-/// In <c>new</c>, a number written alone says its type: <c>Pkcs11Request::new(1_u32)</c>.
-///
 /// Every field starts unset (null; 0 for a number or an enumeration; false for a boolean); set properties directly or chain fluent With... methods. Sent with Client.Send, it returns a Pkcs11Response.
 /// </summary>
 public sealed class Pkcs11Request : Request<Pkcs11Response>

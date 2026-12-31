@@ -2235,8 +2235,6 @@ class PingResponse(Response):
 class Pkcs11Request(Request["Pkcs11Response"]):
     """The request payload of *PKCS#11*.
 
-    In `new`, a number written alone says its type: `Pkcs11Request::new(1_u32)`.
-
     Attributes:
         interface: *PKCS#11 Interface*: the name of the interface (the default one of
             PKCS#11 3.0, if absent).

@@ -321,3 +321,37 @@ test('what is only told something is not inside the call that tells it, also aft
   assert.deepEqual(told, [false, false]);
   await life.close();
 });
+
+test('what listens to a warning, or to the end of an exchange, may close the client', async () => {
+  const life = new Life({}, 1n, () => Promise.resolve(), 'thing');
+  const heard = await life.during(
+    () =>
+      new Promise<boolean>((resolve) => {
+        process.once('warning', () => {
+          resolve(life.inside);
+        });
+        tell('a listener', () => {
+          throw new Error('it is gone');
+        });
+      }),
+  );
+  assert.equal(heard, false);
+  await life.close();
+
+  let closed: Promise<void> | undefined;
+  const client = await kmipkit.Client.over(
+    {
+      exchange: (_request, signal) => {
+        signal.addEventListener('abort', () => {
+          closed = client.close();
+          closed.catch(() => undefined);
+        });
+        throw new Error('it is gone');
+      },
+    },
+    kmipkit.Version.V2_1,
+  );
+  await assert.rejects(client.discoverVersions(), kmipkit.ConnectionFailure);
+  assert.ok(closed);
+  await closed;
+});

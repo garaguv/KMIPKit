@@ -30,7 +30,8 @@ impl Transport for Hostile {
             let request = RequestMessage::decode(&ttlv::decode(request).ok()?).ok()?;
             let payload = ttlv::decode(&self.answer).ok()?;
             let version = request.header.version;
-            let response = ResponseMessage::new(ResponseHeader::new(version, 0)).with(|made| made.batch_items = request
+            let response = ResponseMessage::new(ResponseHeader::new(version, 0)).with(|made| {
+                made.batch_items = request
                     .batch_items
                     .iter()
                     .map(|item| {
@@ -39,7 +40,8 @@ impl Transport for Hostile {
                         answer.unique_batch_item_id = item.unique_batch_item_id.clone();
                         answer
                     })
-                    .collect());
+                    .collect()
+            });
             ttlv::encode(&response.encode().ok()?).ok()
         };
         Ok(wrapped().unwrap_or_else(|| self.answer.clone()))

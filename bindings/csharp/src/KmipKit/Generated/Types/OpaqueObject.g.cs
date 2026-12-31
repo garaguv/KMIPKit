@@ -10,8 +10,6 @@ namespace KmipKit.Types;
 /// <summary>
 /// *Opaque Object*.
 ///
-/// In <c>new</c>, a number written alone says its type: <c>OpaqueObject::new(0x8000_0001_u32, data)</c>.
-///
 /// <c>ToItem</c> gives its item and <c>Of</c> reads one; <c>KmipStructure</c> says the rest.
 /// </summary>
 public sealed class OpaqueObject : KmipStructure

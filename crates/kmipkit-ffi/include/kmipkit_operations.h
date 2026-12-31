@@ -2127,8 +2127,6 @@ static inline void kmip_certificate_request_free(kmip_certificate_request *value
 
 /**
  * *Opaque Object*.
- *
- * In `new`, a number written alone says its type: `OpaqueObject::new(0x8000_0001_u32, data)`.
  */
 typedef struct kmip_opaque_object {
     /** sizeof this structure: set by the _INIT macro. */
@@ -12371,8 +12369,6 @@ static inline kmip_status kmip_batch_get_ping(const kmip_batch_results *results,
 
 /**
  * The request payload of *PKCS#11*.
- *
- * In `new`, a number written alone says its type: `Pkcs11Request::new(1_u32)`.
  */
 typedef struct kmip_pkcs11_request {
     /** sizeof this structure: set by the _INIT macro. */

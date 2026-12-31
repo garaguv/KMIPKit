@@ -15,8 +15,6 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 /**
  * The request payload of <em>PKCS#11</em>.
  *
- * In {@code new}, a number written alone says its type: {@code Pkcs11Request::new(1_u32)}.
- *
  * Every field starts unset (null; 0 for a number or an enumeration; false for a boolean); each is set with the method of its name, which returns the request, and read with the one without argument. Sent with {@link Client#send(Request)}, it gives a {@link Pkcs11Response}.
  */
 @SuppressWarnings("unused")

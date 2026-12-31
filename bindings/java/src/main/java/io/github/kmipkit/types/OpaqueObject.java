@@ -8,8 +8,6 @@ import io.github.kmipkit.KmipStructure;
 /**
  * <em>Opaque Object</em>.
  *
- * In {@code new}, a number written alone says its type: {@code OpaqueObject::new(0x8000_0001_u32, data)}.
- *
  * <p>{@link #item()} gives its item and {@link #of(Item)} reads one; {@link io.github.kmipkit.KmipStructure} says the rest.
  */
 public final class OpaqueObject extends KmipStructure {

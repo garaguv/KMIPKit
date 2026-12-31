@@ -255,12 +255,15 @@ export function tell<A extends unknown[]>(
       detail: stackOf(error).replace(reason, onOneLine).split('\n').map(onOneLine).join('\n'),
     });
   };
-  try {
-    const returned = inside.run(nobodyWaits, body, ...given);
-    if (returned instanceof Promise) returned.catch(failed);
-  } catch (error) {
-    failed(error);
-  }
+  // The warning too: a listener of the process hears it where it was made.
+  inside.run(nobodyWaits, () => {
+    try {
+      const returned = body(...given);
+      if (returned instanceof Promise) returned.catch(failed);
+    } catch (error) {
+      failed(error);
+    }
+  });
 }
 
 /** The stack of what was thrown, if it is a text: `Error.prepareStackTrace` makes it anything. */

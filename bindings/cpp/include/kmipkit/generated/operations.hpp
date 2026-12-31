@@ -3507,8 +3507,6 @@ struct OperationTraits<PingRequest> {
 // ---- PKCS11 ----
 
 /// The request payload of *PKCS#11*.
-///
-/// In `new`, a number written alone says its type: `Pkcs11Request::new(1_u32)`.
 struct PKCS11Request {
     /// *PKCS#11 Interface*: the name of the interface (the default one of
     /// PKCS#11 3.0, if absent).
