@@ -96,7 +96,7 @@ request of the ticket.
 |---|---|---|
 | `leaseTime` | `Item` | *Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`. |
 | `requestCount` | `number` | *Request Count*: how many requests may be made with the ticket. |
-| `usageLimits` | `Item` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`. |
+| `usageLimits` | `Item \| Given<types.UsageLimits>` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`. |
 
 ## The response
 

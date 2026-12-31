@@ -339,11 +339,20 @@ test('common_structure_where_an_item_is_asked', async () => {
       encryptionKeyInformation: { uniqueIdentifier: 'kek' },
     },
   });
-  // What a program reads is the item, as before, and what it wrote of the options compiles.
-  assert.equal(get.keyWrappingSpecification?.tag, k.Tag.KEY_WRAPPING_SPECIFICATION);
-  const options: k.GetOptions = { keyWrappingSpecification: get.keyWrappingSpecification };
-  const fields: k.GetFields = { uniqueIdentifier: 'a-key', ...options };
-  assert.equal(options.keyWrappingSpecification?.tag, fields.keyWrappingSpecification?.tag);
+  // What a program reads is the item, and the two types take an item or its fields.
+  const read: k.Item | null | undefined = get.keyWrappingSpecification;
+  assert.equal(read?.tag, k.Tag.KEY_WRAPPING_SPECIFICATION);
+  const options: k.GetOptions = { keyWrappingSpecification: read };
+  const fields: k.GetFields = {
+    ...options,
+    keyWrappingSpecification: { wrappingMethod: k.WrappingMethod.ENCRYPT },
+  };
+  assert.equal(new k.GetRequest(fields).keyWrappingSpecification?.tag, read?.tag);
+  const plain: k.GetOptions = { keyWrappingSpecification: fields.keyWrappingSpecification };
+  assert.ok(plain.keyWrappingSpecification);
+  // The types of before are gone, of every operation.
+  const source = readFileSync(new URL('../src/operations.ts', import.meta.url), 'utf8');
+  assert.deepEqual(source.match(/export (type|interface) \w+Given\b/g), null);
   await assert.rejects(client.send(get), k.KmipError);
   const reason = { code: k.RevocationReasonCode.SUPERSEDED, message: 'old' };
   await assert.rejects(client.revoke('a-key', reason), k.KmipError);

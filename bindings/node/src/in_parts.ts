@@ -3,12 +3,12 @@
 import type { Call, Identifier, Request, Response } from './core.ts';
 import { Item } from './item.ts';
 import type {
-  DecryptOptionsGiven,
-  EncryptOptionsGiven,
-  MacOptionsGiven,
-  MacVerifyOptionsGiven,
-  SignatureVerifyOptionsGiven,
-  SignOptionsGiven,
+  DecryptOptions,
+  EncryptOptions,
+  MacOptions,
+  MacVerifyOptions,
+  SignatureVerifyOptions,
+  SignOptions,
 } from './operations.ts';
 import {
   DecryptResponse,
@@ -45,7 +45,7 @@ export abstract class InParts {
    * Rust: `client.encrypt(id, data).in_parts()`. */
   async encryptParts(
     uniqueIdentifier: Identifier,
-    options?: EncryptOptionsGiven & { readonly call?: Call | null },
+    options?: EncryptOptions & { readonly call?: Call | null },
   ): Promise<EncryptParts> {
     const { call, ...fields } = options ?? {};
     return new EncryptParts(
@@ -60,7 +60,7 @@ export abstract class InParts {
    * Rust: `client.decrypt(id, data).in_parts()`. */
   async decryptParts(
     uniqueIdentifier: Identifier,
-    options?: DecryptOptionsGiven & { readonly call?: Call | null },
+    options?: DecryptOptions & { readonly call?: Call | null },
   ): Promise<DecryptParts> {
     const { call, ...fields } = options ?? {};
     return new DecryptParts(
@@ -74,7 +74,7 @@ export abstract class InParts {
    * Rust: `client.sign(id, data).in_parts()`. */
   async signParts(
     uniqueIdentifier: Identifier,
-    options?: SignOptionsGiven & { readonly call?: Call | null },
+    options?: SignOptions & { readonly call?: Call | null },
   ): Promise<Parts<SignResponse>> {
     const { call, ...fields } = options ?? {};
     return new Parts(
@@ -89,7 +89,7 @@ export abstract class InParts {
   async signatureVerifyParts(
     uniqueIdentifier: Identifier,
     signatureData: Uint8Array,
-    options?: SignatureVerifyOptionsGiven & { readonly call?: Call | null },
+    options?: SignatureVerifyOptions & { readonly call?: Call | null },
   ): Promise<Parts<SignatureVerifyResponse>> {
     const { call, ...fields } = options ?? {};
     return new Parts(
@@ -106,7 +106,7 @@ export abstract class InParts {
    * Rust: `client.mac(id, data).in_parts()`. */
   async macParts(
     uniqueIdentifier: Identifier,
-    options?: MacOptionsGiven & { readonly call?: Call | null },
+    options?: MacOptions & { readonly call?: Call | null },
   ): Promise<Parts<MacResponse>> {
     const { call, ...fields } = options ?? {};
     return new Parts(
@@ -121,7 +121,7 @@ export abstract class InParts {
   async macVerifyParts(
     uniqueIdentifier: Identifier,
     macData: Uint8Array,
-    options?: MacVerifyOptionsGiven & { readonly call?: Call | null },
+    options?: MacVerifyOptions & { readonly call?: Call | null },
   ): Promise<Parts<MacVerifyResponse>> {
     const { call, ...fields } = options ?? {};
     return new Parts(

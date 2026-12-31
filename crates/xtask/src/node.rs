@@ -1326,11 +1326,10 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
             let _ = writeln!(
                 methods,
                 "\n  /** *{}*: the options are the fields of `{variant}Request`. */\n  \
-                 {method}(options?: {given} & Sent<M>): Answer<M, {variant}Response> {{\n    \
+                 {method}(options?: {variant}Fields & Sent<M>): Answer<M, {variant}Response> {{\n    \
                  const [fields, call] = split(options);\n    \
                  return this.perform(new {variant}Request(fields), call);\n  }}",
                 operation.title,
-                given = given_name(&operation.request, variant),
             );
         }
         for shortcut in shortcuts {
@@ -1380,11 +1379,15 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
     Ok(out)
 }
 
-/// The fields of a payload as members of an interface.
+/// The fields of a payload as members of an interface: those of a request as a
+/// program gives them.
 fn members(out: &mut String, payload: &Payload, response: bool) -> Result<(), String> {
     for field in &payload.fields {
         comment(out, "  ", &field.docs);
-        let (kind, absent) = field_type(field, response)?;
+        let (kind, absent) = match response {
+            true => field_type(field, true)?,
+            false => given_type(field)?,
+        };
         let name = camel(&field.name);
         if response {
             let or = if absent { " | null" } else { "" };
@@ -1415,8 +1418,15 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     let payload = &operation.request;
     let _ = writeln!(
         out,
-        "/** The fields of a request of *{}*. */\nexport interface {v}Fields {{",
-        operation.title
+        "/** What `{v}Request` is made with: its fields{}. */\nexport interface {v}Fields {{",
+        match payload
+            .fields
+            .iter()
+            .any(|field| structure_of(field).is_some())
+        {
+            true => ", where a structure is an item or its own fields",
+            false => "",
+        }
     );
     members(out, payload, false)?;
     out.push_str("}\n\n");
@@ -1425,29 +1435,6 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
         .iter()
         .filter_map(|field| structure_of(field).map(|(name, many)| (field, name, many)))
         .collect();
-    let given = given_name(payload, v);
-    if !structures.is_empty() {
-        let named: Vec<String> = structures
-            .iter()
-            .map(|(field, ..)| format!("'{}'", camel(&field.name)))
-            .collect();
-        let _ = writeln!(
-            out,
-            "/** What `{v}Request` is made with: its fields, where a structure is an item or its own\n \
-             * fields. From 1.7.0 on. */\n\
-             export type {given} = Omit<{v}Fields, {}> & {{",
-            named.join(" | ")
-        );
-        for (field, ..) in &structures {
-            let _ = writeln!(
-                out,
-                "  {}?: {} | null | undefined;",
-                camel(&field.name),
-                given_type(field)?.0
-            );
-        }
-        out.push_str("};\n\n");
-    }
     comment(out, "", &payload.docs);
     let _ = writeln!(
         out,
@@ -1459,7 +1446,7 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     specification(out, &operation.snake, "request", payload);
     let _ = writeln!(
         out,
-        "  }} as const;\n  constructor(fields: {given} = {{}}) {{\n    super({});\n  }}\n",
+        "  }} as const;\n  constructor(fields: {v}Fields = {{}}) {{\n    super({});\n  }}\n",
         match structures.is_empty() {
             true => "fields".to_string(),
             false => {
@@ -1474,23 +1461,30 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
         }
     );
     items(out, v, "Request", &operation.member);
+    if structures.is_empty() {
+        let _ = writeln!(
+            out,
+            "}}\nexport interface {v}Request extends {v}Fields {{}}\n"
+        );
+        return Ok(());
+    }
+    // What is read is the item, whatever it was made with.
+    let named: Vec<String> = structures
+        .iter()
+        .map(|(field, ..)| format!("'{}'", camel(&field.name)))
+        .collect();
     let _ = writeln!(
         out,
-        "}}\nexport interface {v}Request extends {v}Fields {{}}\n"
+        "}}\nexport interface {v}Request extends Omit<{v}Fields, {}> {{",
+        named.join(" | ")
     );
-    Ok(())
-}
-
-/// The name of the type of what a request is made with.
-fn given_name(payload: &Payload, variant: &str) -> String {
-    match payload
-        .fields
-        .iter()
-        .any(|field| structure_of(field).is_some())
-    {
-        true => format!("{variant}Given"),
-        false => format!("{variant}Fields"),
+    for (field, ..) in &structures {
+        comment(out, "  ", &field.docs);
+        let (kind, _) = field_type(field, false)?;
+        let _ = writeln!(out, "  {}?: {kind} | null | undefined;", camel(&field.name));
     }
+    out.push_str("}\n\n");
+    Ok(())
 }
 
 /// The payload of a request or of a response as an item, and back.
@@ -1610,21 +1604,13 @@ fn shortcut_code(
             shortcut_type(parameter.annotation)?
         );
     }
-    let of = |fields: &str| {
-        let mut options = match left_out.is_empty() {
-            true => fields.to_string(),
-            false => format!("Omit<{fields}, {}>", left_out.join(" | ")),
-        };
-        if !extra.is_empty() {
-            let _ = write!(options, " & {{{extra} }}");
-        }
-        options
+    let mut options = match left_out.is_empty() {
+        true => format!("{v}Fields"),
+        false => format!("Omit<{v}Fields, {}>", left_out.join(" | ")),
     };
-    let options = of(&format!("{v}Fields"));
-    // What the program gives is wider than what it reads, if a structure is among it.
-    let wider = operation.request.fields.iter().any(|field| {
-        structure_of(field).is_some() && !left_out.contains(&format!("'{}'", camel(&field.name)))
-    });
+    if !extra.is_empty() {
+        let _ = write!(options, " & {{{extra} }}");
+    }
     let upper = {
         let mut chars = method.chars();
         chars.next().map_or_else(String::new, |first| {
@@ -1692,17 +1678,7 @@ fn shortcut_code(
         functions,
         "/** What `{method}` takes besides what goes before it. */\nexport type {upper}Options = {options};\n"
     );
-    let takes = if wider {
-        let _ = writeln!(
-            functions,
-            "/** What `{method}` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */\n\
-             export type {upper}OptionsGiven = {};\n",
-            of(&format!("{v}Given"))
-        );
-        format!("{upper}OptionsGiven")
-    } else {
-        format!("{upper}Options")
-    };
+    let takes = format!("{upper}Options");
     comment(
         functions,
         "",
