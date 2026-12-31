@@ -10,7 +10,7 @@ and the promises that hold for every language are in
 | | Today |
 |---|---|
 | Version | `1.6.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](../releases.md)). |
-| ABI | `2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library. |
+| ABI | `3` from 2.0.0 on, `2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library. |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, [`v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1). 1.5.0, 1.5.1, 1.6.0 and 1.6.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](../releases.md#what-a-release-contains)). The library can also be built from a clone ([building](building.md)). No package for a system. |
 | Changelog | [`crates/kmipkit-ffi/CHANGELOG.md`](../../crates/kmipkit-ffi/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
 | Compatibility promise | The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](../releases.md#what-a-version-number-says)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). |
@@ -47,10 +47,10 @@ ABI may lack a function the program calls (the loader refuses to start it) or no
 field it sets ([what it does then](#how-the-interface-grows-without-breaking)).
 
 The installed shared library is named for the ABI: `make install` puts
-the library in `libkmipkit_c.so.2`, which is also its soname, with
-`libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.2.dylib`). A
+the library in `libkmipkit_c.so.3`, which is also its soname, with
+`libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.3.dylib`). A
 program linked against it asks the system's loader for
-`libkmipkit_c.so.2`, so it never gets a library of another ABI; two
+`libkmipkit_c.so.3`, so it never gets a library of another ABI; two
 releases of one ABI replace each other.
 
 What holds the number: `cargo xtask ffi` writes the interface as a list

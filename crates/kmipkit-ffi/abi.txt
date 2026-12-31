@@ -3,7 +3,7 @@
 # headers expects of the library. docs/decisions/0021-versions-and-releases.md
 # says which changes need another KMIP_ABI_VERSION.
 
-abi 2
+abi 3
 number KMIP_CLOUD_AWS 1
 number KMIP_CLOUD_AZURE 2
 number KMIP_CLOUD_GOOGLE 3

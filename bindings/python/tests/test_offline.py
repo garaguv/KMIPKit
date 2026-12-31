@@ -266,10 +266,10 @@ def test_on_macos_only_whole_paths_are_opened(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(_library, "_privileged", lambda: False)
     monkeypatch.setattr(ctypes, "CDLL", lambda path: path)
-    files = ["libkmipkit_c.2.dylib", "libkmipkit_c.dylib"]
+    files = ["libkmipkit_c.3.dylib", "libkmipkit_c.dylib"]
     opened = [_library.open_library(file) for file in _library.installed("kmipkit_c", files)]
     assert cast(list[str], opened) == [
-        "/usr/local/lib/libkmipkit_c.2.dylib",
+        "/usr/local/lib/libkmipkit_c.3.dylib",
         "/usr/local/lib/libkmipkit_c.dylib",
     ]
     assert cast(str, _library.open_library("libkmipkit_c.dylib")) == (
@@ -294,11 +294,11 @@ def test_on_macos_a_program_with_more_rights_loads_only_from_a_directory_of_root
 
     # In that module only: pytest needs the true one to say what fails.
     monkeypatch.setattr(_library, "os", SimpleNamespace(stat=status))
-    files = ["libkmipkit_c.2.dylib"]
-    expected = ["/usr/local/lib/libkmipkit_c.2.dylib"] if trusted else []
+    files = ["libkmipkit_c.3.dylib"]
+    expected = ["/usr/local/lib/libkmipkit_c.3.dylib"] if trusted else []
     assert _library.installed("kmipkit_c", files) == expected
     monkeypatch.setattr(_library, "_privileged", lambda: False)
-    assert _library.installed("kmipkit_c", files) == ["/usr/local/lib/libkmipkit_c.2.dylib"]
+    assert _library.installed("kmipkit_c", files) == ["/usr/local/lib/libkmipkit_c.3.dylib"]
 
 
 def test_the_system_is_not_looked_at_when_the_copy_of_the_package_loads(

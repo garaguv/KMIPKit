@@ -130,9 +130,9 @@ public sealed class ProcessTest
     {
         Assert.Null(Library.AbiProblem("here", Abi.AbiVersion));
         Assert.Equal(
-            "here: KMIPKit C library has ABI version 1, but this C# binding was generated for ABI version 2: "
-            + "use a release of kmipkit_c with ABI 2 (docs/releases.md)",
-            Library.AbiProblem("here", 1));
+            "here: KMIPKit C library has ABI version 2, but this C# binding was generated for ABI version 3: "
+            + "use a release of kmipkit_c with ABI 3 (docs/releases.md)",
+            Library.AbiProblem("here", 2));
     }
 
     [Fact]

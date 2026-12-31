@@ -172,7 +172,7 @@ why.
 ## The library has another ABI
 
 ```text
-Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 1, and this jar needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
+Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 2, and this jar needs ABI 3: use a release of kmipkit_c with ABI 3 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
 ```
 
 The jar is generated for one binary interface of the C library, its ABI
@@ -191,7 +191,7 @@ the library anyway, for who knows that the two agree.
 A library with no ABI at all is refused with another message:
 
 ```text
-the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 2)
+the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 3)
 ```
 
 The version of the library (`Kmip.libraryVersion()`) is not checked: it

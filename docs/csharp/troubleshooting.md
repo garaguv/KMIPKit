@@ -93,7 +93,7 @@ OS dynamic loader rejected it or one of its dependencies:
 ## The library has another ABI
 
 ```text
-System.InvalidOperationException: /opt/app/lib/libkmipkit_c.so: KMIPKit C library has ABI version 1, but this C# binding was generated for ABI version 2
+System.InvalidOperationException: /opt/app/lib/libkmipkit_c.so: KMIPKit C library has ABI version 2, but this C# binding was generated for ABI version 3
 ```
 
 The loaded `kmipkit_c` binary has a different `kmip_abi_version()` than
