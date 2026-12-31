@@ -2,7 +2,7 @@
 
 import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
 import { Encoding, Status, Version } from './constants.ts';
-import type { Call, Id, Request, Response, Settings } from './core.ts';
+import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
 import { Batch, batchOf, readBatch } from './batch.ts';
@@ -19,6 +19,7 @@ import {
   takeResponse,
   vendorPayload,
   vendorPayloadToC,
+  waitToC,
 } from './convert.ts';
 import {
   attempt,
@@ -33,7 +34,7 @@ import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
 import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
-import { DestroyResponse, Operations } from './operations.ts';
+import { DestroyResponse, Operations, PollResponse } from './operations.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import type { DetectedProfile } from './profiles.ts';
@@ -170,6 +171,28 @@ export function retireToC(
     throw new RangeError('state is a State, not 0: leave it out to read it from the server');
   }
   return [idPointer(named, keep, 'uniqueIdentifier'), keep.item(reason), known];
+}
+
+/** Waits with `send`, a function of C, on another thread, until `stop` says so. */
+export async function waitOff(
+  value: Uint8Array,
+  options: WaitOptions,
+  keep: Keep,
+  stop: () => boolean,
+  send: (...given: [Pointer, number, Pointer, Pointer | null, Pointer, Pointer]) => Promise<number>,
+): Promise<PollResponse> {
+  const { data, length, wait, call, signal } = waitToC(value, options, keep);
+  const asked = callback('kmip_wait.stop', () => (signal?.aborted === true || stop() ? 1 : 0));
+  wait.set('stop', asked.function).set('stop_user', asked.user);
+  const answer = keep.struct(ffi.kmip_poll_response);
+  try {
+    await attemptOff(keep, (error) =>
+      send(data, length, wait.address, call, answer.address, error),
+    );
+    return takeResponse(PollResponse, answer);
+  } finally {
+    asked.release();
+  }
 }
 
 /** `transport`, or an error if it cannot be one. */
@@ -824,6 +847,29 @@ export class Client extends Operations<'client'> {
         return takeResponse(DestroyResponse, answer);
       });
     });
+  }
+
+  /** Waits for the answer of a request that the server performs asynchronously, and gives it as *Poll*
+   * does: `value` is the `correlationValue` of its `Pending`. It sends *Poll* until the server has the
+   * answer: a convenience of this library, not an operation of KMIP (Rust:
+   * `client.wait_for(value, up_to)`).
+   *
+   *     const polled = await client.waitFor(pending.correlationValue, { upToMs: 60_000 });
+   *
+   * Every error has the value, to wait again with. `Pending`: the time ended, and the server had not
+   * done it. `CancelledError`: `signal` was aborted; a *Poll* under way ends by its own limit. Any other has `values.interrupted`: if
+   * `values.done` has a *Poll*, the answer may have been lost with it. A *Poll* is never sent again by
+   * `Retry`. From 2.0.0 on. */
+  async waitFor(value: Uint8Array, options: WaitOptions): Promise<PollResponse> {
+    return await this.#call((handle, keep) =>
+      waitOff(
+        value,
+        options,
+        keep,
+        () => false,
+        (...given) => off().kmip_wait_for(handle, ...given),
+      ),
+    );
   }
 
   /** Asks the server what it is (*Query* with *Query Server Information*) and which profile there is

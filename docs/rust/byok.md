@@ -21,8 +21,8 @@ std::fs::write("EncryptedKeyMaterial.bin", wrapped)?;
 | `Cloud::Google` | The wrapped key, for `gcloud kms keys versions import` |
 
 What the cloud does not import, or a wrapping key that is not one of it, is `Error::Key`, and nothing
-was made in the KMS. What fails later is `Error::Byok`, with the step in its message and what the KMS lacks in
-its `hint()`; `cause()` is the error itself, for the *Result Reason* of the server.
+was made in the KMS. What fails later is `Error::Interrupted`, with the step in its message, what is left in the KMS in `left` and what
+the KMS lacks in its `hint()`; `cause()` is the error itself, for the *Result Reason* of the server.
 
 ```rust
 use kmipkit::byok::{self, Cloud};

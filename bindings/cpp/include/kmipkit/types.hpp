@@ -254,6 +254,10 @@ struct CallOptions {
     /// payload. A server that does not know a critical one refuses the request, and ignores one
     /// that is not critical. From 1.5.0 on.
     std::vector<types::MessageExtension> message_extensions{};
+    /// The request, or the batch, is not sent again once it may have reached the server, whatever
+    /// `Retry` says of its operation. For another library of KMIPKit (`kmipkit::agility`): not for
+    /// programs.
+    bool internal_send_once{false};
 
     CallOptions& with_settings(const Settings& s) noexcept {
         if (s.tag_names) tag_names = s.tag_names;
@@ -270,6 +274,18 @@ struct CallOptions {
         if (s.identifier_check) identifier_check = s.identifier_check;
         return *this;
     }
+};
+
+/// How a wait for a deferred answer goes (`Client::wait_for`). From 2.0.0 on.
+struct WaitOptions {
+    /// The pause between two *Poll*s. Not given: 200 ms, doubling up to 5 seconds.
+    std::optional<std::chrono::milliseconds> every{};
+    /// How long without any answer of the server before it gives up, counted from the last one;
+    /// `std::nullopt`, never.
+    std::optional<std::chrono::milliseconds> silence{std::chrono::seconds(60)};
+    /// What each *Poll* is sent with: settings, a time limit and fields of the header. What is of
+    /// one request alone is refused.
+    CallOptions call{};
 };
 
 /// Metadata present on every KMIP response: raw wire bytes, vendor extensions,

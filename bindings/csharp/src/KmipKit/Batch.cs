@@ -170,6 +170,9 @@ public sealed class Batch : IDisposable
         return this;
     }
 
+    /// <summary>As <see cref="Call.SendOnce"/>, of the whole message. For KmipKit.Agility.</summary>
+    internal Batch SendOnce() => ApplyCall(new Call { SendOnce = true });
+
     /// <summary>Overrides <see cref="TagNames"/> for this batch message.</summary>
     public Batch WithTagNames(TagNames names) => ApplyCall(new Call().WithTagNames(names));
 

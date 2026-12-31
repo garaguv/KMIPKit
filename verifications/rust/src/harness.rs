@@ -529,7 +529,7 @@ fn classify(step: &str, error: Error, encoding: bool) -> Outcome {
     let step = step.to_string();
     // The other languages see the refusal itself.
     let error = match error {
-        Error::Byok { error, .. } => *error,
+        Error::Interrupted(of) => *of.error,
         error => error,
     };
     match error {

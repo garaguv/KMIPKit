@@ -432,6 +432,9 @@ impl Core {
             timeout: options.timeout,
             // The C library says it in every call.
             texts_as_given: options.texts_as_given,
+            // It is not sent again anyway.
+            once: options.once,
+            until: options.until,
             ..CallOptions::new()
         };
         if *options != sent_as_it_is {
@@ -517,7 +520,9 @@ impl Core {
     /// are encoded and decoded.
     ///
     /// The request hook is asked before ([`Core::ask_hook`]).
-    pub(crate) fn outgoing(&self, message: &RequestMessage) -> Result<Outgoing, Error> {
+    ///
+    /// With `once` it is not sent again if it may have reached the server.
+    pub(crate) fn outgoing(&self, message: &RequestMessage, once: bool) -> Result<Outgoing, Error> {
         let (ids, _scope) = self.scope();
         let tree = self.checked(message)?;
         let bytes = Zeroizing::new(ttlv::encode(&tree)?);
@@ -537,7 +542,7 @@ impl Core {
         let repeatable = message
             .batch_items
             .iter()
-            .all(|item| self.retry.repeats(&item.operation) && !is_part(&item.payload));
+            .all(|item| !once && self.retry.repeats(&item.operation) && !is_part(&item.payload));
         Ok(Outgoing {
             bytes,
             repeatable,
@@ -774,9 +779,14 @@ impl Core {
         error: &transport::Error,
         may_repeat: bool,
         failures: &mut u32,
+        until: Option<Instant>,
     ) -> Option<Duration> {
         let lost = matches!(error, transport::Error::Io(_));
         if !(lost && may_repeat && *failures < self.retry.attempts) {
+            return None;
+        }
+        let pause = self.retry.pause(*failures + 1);
+        if !fits(pause, until) {
             return None;
         }
         *failures += 1;
@@ -794,7 +804,7 @@ impl Core {
             attempts: self.retry.attempts,
             error: error.to_string(),
         });
-        Some(self.retry.pause(*failures))
+        Some(pause)
     }
 
     /// Says which product the server is, from now on. The names it uses in
@@ -804,6 +814,31 @@ impl Core {
         self.products.push(product);
         self.text_changed = true;
     }
+}
+
+/// Whether a pause ends before `until`.
+pub(crate) fn fits(pause: Duration, until: Option<Instant>) -> bool {
+    until.is_none_or(|until| {
+        let after = Instant::now().checked_add(pause);
+        after.is_some_and(|after| after <= until)
+    })
+}
+
+/// What is left until `until`, if there is one. If nothing is, the error of a
+/// connection that was not opened: nothing was sent.
+pub(crate) fn in_time(
+    until: Option<Instant>,
+    connector: Option<&ClientBuilder>,
+) -> Result<Option<Duration>, transport::Error> {
+    let left = until.map(|until| until.saturating_duration_since(Instant::now()));
+    if left.is_some_and(|left| left.is_zero()) {
+        let (host, port) = connector.map_or(("this connection", 0), |connector| {
+            (connector.host.as_str(), connector.port)
+        });
+        let late = std::io::Error::new(std::io::ErrorKind::TimedOut, transport::Late);
+        return Err(transport::opening(host, port, transport::Error::Io(late)));
+    }
+    Ok(left)
 }
 
 /// The time limit of one call or batch: one of zero is over before anything

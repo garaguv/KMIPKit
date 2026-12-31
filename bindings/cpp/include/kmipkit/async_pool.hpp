@@ -143,6 +143,14 @@ public:
         return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state, std::move(stop));
     }
 
+    /// `Client::wait_for` without blocking: each *Poll* takes a connection of the pool, and gives it
+    /// back before the pause. `stop` cancels it, a *Poll* under way too. From 2.0.0 on.
+    [[nodiscard]] std::future<PollResponse> wait_for(
+        const std::vector<std::uint8_t>& value,
+        std::optional<std::chrono::milliseconds> up_to,
+        const WaitOptions& how = {},
+        std::stop_token stop = {}) const;
+
     /// Starts a new `Batch` to be sent asynchronously through this pool (`batch.send_async()`).
     [[nodiscard]] Batch batch() const;
 

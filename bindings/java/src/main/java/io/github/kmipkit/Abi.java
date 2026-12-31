@@ -12,6 +12,48 @@ public final class Abi {
     private Abi() {}
 
     /**
+     * The identifier is {@code text}: what a server returned.
+     */
+    public static final int ID_TEXT = 0;
+
+    /**
+     * A <em>Reference</em> (KMIP 3.0).
+     */
+    public static final int ID_REFERENCE = 1;
+
+    /**
+     * A <em>Name Reference</em> (KMIP 3.0): the <em>Name</em> of the object.
+     */
+    public static final int ID_NAME = 2;
+
+    /**
+     * A value of the <em>Unique Identifier</em> enumeration: {@code number} (ID
+     * Placeholder...).
+     */
+    public static final int ID_PLACEHOLDER = 3;
+
+    /**
+     * The nth identifier of the batch: {@code number}.
+     */
+    public static final int ID_INDEX = 4;
+
+    /**
+     * The data is the bytes.
+     */
+    public static final int DATA_BYTES = 0;
+
+    /**
+     * The output of an earlier operation of the batch: {@code number} is a value of
+     * the <em>Data</em> enumeration.
+     */
+    public static final int DATA_OUTPUT_OF = 1;
+
+    /**
+     * The nth data of the batch: {@code number}.
+     */
+    public static final int DATA_INDEX = 2;
+
+    /**
      * Where an error comes from ({@code kmip_error_origin}): the library, with no
      * KMIP answer to act on. Its own refusal, its settings, the network, TLS,
      * a timeout, an answer that is not valid KMIP, and the mistakes of the
@@ -120,48 +162,6 @@ public final class Abi {
      * transport.
      */
     public static final int LOG_TRACE = 5;
-
-    /**
-     * The identifier is {@code text}: what a server returned.
-     */
-    public static final int ID_TEXT = 0;
-
-    /**
-     * A <em>Reference</em> (KMIP 3.0).
-     */
-    public static final int ID_REFERENCE = 1;
-
-    /**
-     * A <em>Name Reference</em> (KMIP 3.0): the <em>Name</em> of the object.
-     */
-    public static final int ID_NAME = 2;
-
-    /**
-     * A value of the <em>Unique Identifier</em> enumeration: {@code number} (ID
-     * Placeholder...).
-     */
-    public static final int ID_PLACEHOLDER = 3;
-
-    /**
-     * The nth identifier of the batch: {@code number}.
-     */
-    public static final int ID_INDEX = 4;
-
-    /**
-     * The data is the bytes.
-     */
-    public static final int DATA_BYTES = 0;
-
-    /**
-     * The output of an earlier operation of the batch: {@code number} is a value of
-     * the <em>Data</em> enumeration.
-     */
-    public static final int DATA_OUTPUT_OF = 1;
-
-    /**
-     * The nth data of the batch: {@code number}.
-     */
-    public static final int DATA_INDEX = 2;
 
     /**
      * TTLV, the binary encoding of the specification.

@@ -188,6 +188,8 @@ class Batch(BatchOperations, Uncopied):
         self.any_order = any_order
         self.keep_payloads = keep_payloads
         self.values_as_given = values_as_given
+        # As `Call._send_once`, of the whole message.
+        self._send_once = False
 
     @property
     def requests(self) -> tuple[Request[Any], ...]:
@@ -427,6 +429,7 @@ def _write_options(batch: Batch, handle: int) -> None:
     call.size = sizeof(_ffi.kmip_call)
     for name, value in settings.items():
         set_field(call, name, value, f"Batch.{name}")
+    settings["send_once"] = call.send_once = batch._send_once
     correlation = batch.client_correlation_value
     if correlation is not None:
         # ctypes keeps the bytes while `call` lives.

@@ -1708,6 +1708,7 @@ kmip_async_transport.exchange_timeout_ms	AsyncTransport.exchangeTimeout()
 kmip_async_transport.limit_next_exchange	AsyncTransport.limitNextExchange
 kmip_async_transport.tls_details	AsyncTransport.tlsDetails()
 kmip_async_validate	AsyncPool.validate
+kmip_async_wait_for	AsyncPool.waitFor
 kmip_asynchronous_correlation_values	AsynchronousCorrelationValues
 kmip_asynchronous_request	AsynchronousRequest
 kmip_attributes_add_active	Attributes.addActive()
@@ -1877,6 +1878,7 @@ kmip_call.json_numbers	Call.jsonNumbers
 kmip_call.keep_unread_answer	Call.keepUnreadAnswer
 kmip_call.mask_names	Call.maskNames
 kmip_call.message_extensions	Call.messageExtension
+kmip_call.send_once	Call.sendOnce()
 kmip_call.structure_types	Call.structureTypes
 kmip_call.tag_names	Call.tagNames
 kmip_call.text_reading	Call.textReading
@@ -2002,6 +2004,8 @@ kmip_digest	Digest
 kmip_discover_versions	Client.discoverVersions
 kmip_discover_versions_request	DiscoverVersionsRequest
 kmip_discover_versions_response	DiscoverVersionsResponse
+kmip_done	Done
+kmip_done.sure	Done.sure()
 kmip_encapsulate	Client.encapsulate
 kmip_encapsulate_request	EncapsulateRequest
 kmip_encapsulate_response	EncapsulateResponse
@@ -2042,12 +2046,17 @@ kmip_error_unread_answer	KmipException.unreadAnswer()
 kmip_error_unread_encoding	KmipException.unreadEncoding()
 kmip_error_values	ErrorValues
 kmip_error_values.answered_identifier	ErrorValues.answeredIdentifier()
+kmip_error_values.done	ErrorValues.done()
+kmip_error_values.during	ErrorValues.during()
 kmip_error_values.expected_tag	ErrorValues.expectedTag()
 kmip_error_values.expected_type	ErrorValues.expectedType()
 kmip_error_values.found_type	ErrorValues.foundType()
+kmip_error_values.interrupted	ErrorValues.interrupted()
 kmip_error_values.item_name	ErrorValues.itemName()
 kmip_error_values.item_path	ErrorValues.itemPath()
 kmip_error_values.kmip_version	ErrorValues.kmipVersion()
+kmip_error_values.left	ErrorValues.left()
+kmip_error_values.may_repeat	ErrorValues.mayRepeat()
 kmip_error_values.missing	ErrorValues.missing()
 kmip_error_values.parent_tag	ErrorValues.parentTag()
 kmip_error_values.problem	ErrorValues.problem()
@@ -2175,6 +2184,9 @@ kmip_key_information	KeyInformation
 kmip_key_value_location	KeyValueLocation
 kmip_key_wrapping_data	KeyWrappingData
 kmip_key_wrapping_specification	KeyWrappingSpecification
+kmip_left	Left
+kmip_left.name	Left.name()
+kmip_left.why	Left.why()
 kmip_library_version	Kmip.libraryVersion()
 kmip_link	Link
 kmip_listener_accept	Listener.accept()
@@ -2350,6 +2362,7 @@ kmip_pool_new	Pool.open
 kmip_pool_send_with	Pool.send
 kmip_pool_size	Pool.size()
 kmip_pool_try_get	Pool.tryGet()
+kmip_pool_wait_for	Pool.waitFor
 kmip_private_key	PrivateKey
 kmip_probe_finding	ProbeFinding
 kmip_probe_finding.details	ProbeFinding.details()
@@ -2557,6 +2570,7 @@ kmip_vendor_product	Kmip.vendorProduct
 kmip_vendor_tag	Kmip.vendorTag
 kmip_vendor_validate	Kmip.validateVendor
 kmip_vendor_value	Kmip.vendorValue
+kmip_wait_for	Client.waitFor
 kmip_x509_certificate_identifier	X509CertificateIdentifier
 kmip_x509_certificate_issuer	X509CertificateIssuer
 kmip_x509_certificate_subject	X509CertificateSubject

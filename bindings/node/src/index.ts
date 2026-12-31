@@ -29,7 +29,14 @@ export * as byok from './byok.ts';
 export { Client } from './client.ts';
 export type { TlsDetails, Transport } from './client.ts';
 export * from './constants.ts';
-export type { Call, HeaderFields, Identifier, ResponseValues, Settings } from './core.ts';
+export type {
+  Call,
+  HeaderFields,
+  Identifier,
+  ResponseValues,
+  Settings,
+  WaitOptions,
+} from './core.ts';
 export { DataSource, Id, Receipt, Request, Response, withSettings } from './core.ts';
 export { EncryptedBytes, EncryptedString } from './encrypted.ts';
 export { Envelope } from './envelope.ts';
@@ -65,7 +72,14 @@ export {
   TlsError,
   UnreadAnswer,
 } from './errors.ts';
-export type { ErrorValues, KmipErrorFields, LoadProblem, SentRequest } from './errors.ts';
+export type {
+  Done,
+  ErrorValues,
+  KmipErrorFields,
+  Left,
+  LoadProblem,
+  SentRequest,
+} from './errors.ts';
 export {
   abiVersion,
   allTags,

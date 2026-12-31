@@ -393,6 +393,9 @@ fn what_is_answered_later_is_listed_waited_for_and_canceled() {
         json!({"id": "01ff", "pending": true, "payload": null, "hidden": true, "file": null});
     assert_eq!(waits.json(), shape);
     assert!(!std::path::Path::new(&file).exists());
+    // Nor in the time it is given.
+    let waits = lab.run(&["async", "poll", "01ff", "--wait", "1"]);
+    assert_eq!((waits.code, &waits.out[..]), (3, "01ff: not finished\n"));
     let done = lab.ok(&["async", "process", "01ff", "--json"]);
     assert_eq!(done, json!({"id": "01ff", "processed": true}));
     let polled = lab.run(&poll);

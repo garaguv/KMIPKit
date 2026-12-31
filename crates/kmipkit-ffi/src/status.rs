@@ -7,12 +7,15 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
 use std::sync::Arc;
 
+use kmipkit::client::Interrupted;
 use kmipkit::profiles;
+use kmipkit::protocol::Identifier;
 use kmipkit::spec::{Enumeration, ResultStatus};
 use kmipkit::ttlv::{self, DecodeErrorKind};
 use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 
 use crate::client::Sent;
+use crate::convert::{KeptId, kmip_id};
 use crate::memory::{self, kmip_bytes, kmip_list};
 
 /// What a function returns: `0` if it worked, the number of an
@@ -88,6 +91,44 @@ pub struct kmip_load_problem {
     pub message: *const c_char,
 }
 
+/// Something a call did to an object of the program
+/// (`kmip_error_values.done`). From 2.0.0 on.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_done {
+    /// `sizeof(kmip_done)` of the library that made it.
+    pub size: usize,
+    /// What was asked for (`KMIP_OPERATION_*`).
+    pub operation: u32,
+    /// Whether it is of one object.
+    pub has_object: bool,
+    /// The object, if there is one.
+    pub object: kmip_id,
+    /// False: it was asked for, and its answer did not come.
+    pub sure: bool,
+}
+
+/// Something a call made and could not take away (`kmip_error_values.left`).
+/// From 2.0.0 on.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_left {
+    /// `sizeof(kmip_left)` of the library that made it.
+    pub size: usize,
+    /// Whether its identifier is known: if not, look for its name.
+    pub has_object: bool,
+    /// Its identifier, if it is known.
+    pub object: kmip_id,
+    /// Its *Name*, if the call gave it one; null if not.
+    pub name: *const c_char,
+    /// What it is (`KMIP_OBJECT_TYPE_*`).
+    pub object_type: u32,
+    /// False: it may exist, now or in a while.
+    pub sure: bool,
+    /// Why it was not taken away.
+    pub why: *const c_char,
+}
+
 /// What an error knows as values, apart from its text: null, empty or 0
 /// where the failure has no such detail. The library makes it, and it
 /// belongs to the error; a later release may add fields at its end.
@@ -155,8 +196,8 @@ pub struct kmip_error_values {
     /// What is wrong, alone: with a value of an item, a JSON or XML document
     /// or a profile. The message says where too.
     pub problem: *const c_char,
-    /// What the wrapping of a key for a cloud was doing when it failed. The
-    /// other fields are those of that failure.
+    /// What a call of several requests was doing when it stopped, and how to go
+    /// on (`interrupted`). The other fields are those of that failure.
     pub step: *const c_char,
     /// A profile was refused: its file, if it was read from one.
     pub profile_file: *const c_char,
@@ -174,6 +215,18 @@ pub struct kmip_error_values {
     /// A setting of TLS cannot be used: the name of its field in
     /// `kmip_options` or `kmip_listener_options` (`"key_passphrase"`). From 1.5.0 on.
     pub setting: *const c_char,
+    /// A call of several requests (`kmip_wait_for`, `kmip_byok_wrap`) stopped after
+    /// one of them did something, or may have: `during`, `may_repeat`, `done` and
+    /// `left` say what. From 2.0.0 on.
+    pub interrupted: bool,
+    /// The request that did not go well (`KMIP_OPERATION_*`). From 2.0.0 on.
+    pub during: u32,
+    /// Whether making the same call again can do nothing twice. From 2.0.0 on.
+    pub may_repeat: bool,
+    /// What was done to objects of the program, in order. From 2.0.0 on.
+    pub done: kmip_list<kmip_done>,
+    /// What the call made and is in the server, or may be. From 2.0.0 on.
+    pub left: kmip_list<kmip_left>,
 }
 
 /// The bytes end in the middle of an item (`kmip_error_values.ttlv_problem`).
@@ -210,6 +263,9 @@ pub(crate) struct Fields {
     lists: Vec<Vec<*const c_char>>,
     tags: Vec<u32>,
     problems: Vec<kmip_load_problem>,
+    ids: Vec<KeptId>,
+    done: Vec<kmip_done>,
+    left: Vec<kmip_left>,
 }
 
 // SAFETY: the pointers are to what the same value keeps, which nothing
@@ -258,11 +314,19 @@ impl Fields {
                 missing: false,
                 unexpected: false,
                 setting: ptr::null(),
+                interrupted: false,
+                during: 0,
+                may_repeat: false,
+                done: kmip_list::NONE,
+                left: kmip_list::NONE,
             },
             texts: Vec::new(),
             lists: Vec::new(),
             tags: Vec::new(),
             problems: Vec::new(),
+            ids: Vec::new(),
+            done: Vec::new(),
+            left: Vec::new(),
         };
         error.fill(&mut fields).then(|| Arc::new(fields))
     }
@@ -281,6 +345,55 @@ impl Fields {
         } else {
             self.text(text)
         }
+    }
+
+    /// An identifier, and whether there is one: none for what C cannot hold, a text
+    /// with a zero byte.
+    fn id(&mut self, id: Option<&Identifier>) -> (bool, kmip_id) {
+        match id.map(KeptId::new) {
+            Some(Ok(kept)) => {
+                // SAFETY: what `kept` lends is its own.
+                let id = unsafe { *kept.lent() };
+                self.ids.push(kept);
+                (true, id)
+            }
+            _ => (false, kmip_id::NONE),
+        }
+    }
+
+    fn interrupted(&mut self, of: &Interrupted) {
+        self.done = (of.done.iter())
+            .map(|done| {
+                let (has_object, object) = self.id(done.object.as_ref());
+                kmip_done {
+                    size: size_of::<kmip_done>(),
+                    operation: done.operation.value(),
+                    has_object,
+                    object,
+                    sure: done.sure,
+                }
+            })
+            .collect();
+        self.left = (of.left.iter())
+            .map(|left| {
+                let (has_object, object) = self.id(left.object.as_ref());
+                kmip_left {
+                    size: size_of::<kmip_left>(),
+                    has_object,
+                    object,
+                    name: self.some_text(left.name.as_deref().unwrap_or_default()),
+                    object_type: left.object_type.value(),
+                    sure: left.sure,
+                    why: self.text(&left.why),
+                }
+            })
+            .collect();
+        self.c.step = self.text(&of.message);
+        self.c.interrupted = true;
+        self.c.during = of.during.value();
+        self.c.may_repeat = of.may_repeat;
+        self.c.done = kmip_list::of(&self.done);
+        self.c.left = kmip_list::of(&self.left);
     }
 
     fn text_list(&mut self, texts: impl Iterator<Item = String>) -> kmip_list<*const c_char> {
@@ -345,9 +458,9 @@ impl Details for Error {
                 fields.c.product = fields.text(product);
                 fields.c.product_version = fields.text(&version.to_string());
             }
-            Error::Byok { step, error, .. } => {
-                error.fill(fields);
-                fields.c.step = fields.text(step);
+            Error::Interrupted(of) => {
+                of.error.fill(fields);
+                fields.interrupted(of);
             }
             Error::LaterRequest(error) => return error.fill(fields),
             _ => return false,
@@ -531,6 +644,8 @@ pub(crate) enum Failure {
     /// The program cancelled the request, before or after a connection took it.
     #[cfg(feature = "async")]
     Cancelled { sent: bool },
+    /// The `stop` of a wait said true, or it was cancelled: the error has what was done.
+    Stopped(Error),
     /// The library panicked: a defect. What `guard` reports for a panic it
     /// catches, for a place that learns of the panic after it was caught.
     Panicked,
@@ -598,6 +713,11 @@ impl Failure {
                     },
                 );
                 details.nothing_was_sent = !sent;
+                details
+            }
+            Failure::Stopped(error) => {
+                let mut details = kmip_error::of(&error);
+                details.status = KMIP_STATUS_CANCELLED;
                 details
             }
             Failure::Panicked => kmip_error::plain(KMIP_STATUS_INTERNAL, PANICKED),
@@ -705,6 +825,9 @@ impl kmip_error {
                 details.correlation_value = correlation_value.clone();
             }
             _ => {}
+        }
+        if let Error::Interrupted(of) = error {
+            details.correlation_value = of.correlation_value.clone().unwrap_or_default();
         }
         details.fields = Fields::of(error);
         details.unread_encoding = error.unread_encoding().map(crate::item::encoding_number);
@@ -1560,15 +1683,10 @@ mod tests {
             c"Certificate Attributes"
         );
         assert_eq!(text(lacks.c.product_version).as_c_str(), c"5.0.0");
-        let missing = fields(Error::Byok {
-            step: "getting the wrapped key".into(),
-            hint: None,
-            error: Box::new(Error::InvalidResponse(protocol::Error::Missing {
-                parent: kmipkit::spec::Tag::ResponsePayload.into(),
-                tag,
-            })),
-        });
-        assert_eq!(text(missing.c.step).as_c_str(), c"getting the wrapped key");
+        let missing = fields(Error::InvalidResponse(protocol::Error::Missing {
+            parent: kmipkit::spec::Tag::ResponsePayload.into(),
+            tag,
+        }));
         assert_eq!(
             (missing.c.parent_tag, missing.c.tag),
             (kmipkit::spec::Tag::ResponsePayload.value(), tag.value())

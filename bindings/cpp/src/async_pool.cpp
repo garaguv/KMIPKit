@@ -25,6 +25,7 @@ namespace kmipkit {
 namespace detail {
 // Generated in src/generated/operations.cpp:
 DestroyResponse from_c(const kmip_destroy_response& c);
+PollResponse from_c(const kmip_poll_response& c);
 } // namespace detail
 
 AsyncPool::AsyncPool(std::shared_ptr<detail::AsyncPoolState> state) noexcept
@@ -164,6 +165,12 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token) const {
 }
 std::future<DestroyResponse> AsyncPool::retire(
     const Id&, const Item&, std::optional<spec::State>, std::stop_token) const {
+    throw_no_async();
+}
+std::future<PollResponse> AsyncPool::wait_for(const std::vector<std::uint8_t>&,
+    std::optional<std::chrono::milliseconds>,
+    const WaitOptions&,
+    std::stop_token) const {
     throw_no_async();
 }
 Batch AsyncPool::batch() const { throw_no_async(); }
@@ -1040,6 +1047,22 @@ std::future<DestroyResponse> AsyncPool::retire(
                 &completion_trampoline,
                 user,
                 err);
+        });
+}
+
+std::future<PollResponse> AsyncPool::wait_for(const std::vector<std::uint8_t>& value,
+    std::optional<std::chrono::milliseconds> up_to,
+    const WaitOptions& how,
+    std::stop_token stop) const {
+    detail::Arena arena;
+    return launch_future<PollResponse>(
+        state_,
+        stop,
+        [](const void* raw) { return detail::from_c(*static_cast<const kmip_poll_response*>(raw)); },
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            const kmip_bytes given = arena.bytes(value);
+            return kmip_async_wait_for(pool, given.data, given.len, arena.wait(up_to, how),
+                arena.call_options(how.call), &completion_trampoline, user, err);
         });
 }
 

@@ -227,6 +227,17 @@ void kmipkit_go_on_message(void *user, uint32_t version)
     goOnMessage((uintptr_t)user, version);
 }
 
+static bool wait_stop(void *user)
+{
+    return goWaitStop((uintptr_t)user) != 0;
+}
+
+void kmipkit_go_wait_stop(kmip_wait *wait, uintptr_t handle)
+{
+    wait->stop = wait_stop;
+    wait->stop_user = (void *)handle;
+}
+
 #ifndef KMIP_NO_ASYNC
 /* How many functions of Go a pool is calling on this thread. */
 static _Thread_local int on_a_pool_thread;
@@ -361,6 +372,14 @@ kmip_status kmipkit_go_async_send(const kmip_async_pool *pool, uint32_t operatio
 {
     return kmip_async_send_with(pool, operation, request, call, kmipkit_go_completion,
                                 (void *)handle, error);
+}
+
+kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
+                                      const kmip_wait *wait, const kmip_call *call, uintptr_t handle,
+                                      kmip_error **error)
+{
+    return kmip_async_wait_for(pool, value, len, wait, call, kmipkit_go_completion, (void *)handle,
+                               error);
 }
 
 kmip_status kmipkit_go_async_send_raw(const kmip_async_pool *pool, uint32_t operation,

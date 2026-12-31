@@ -5,7 +5,7 @@ import { inspect } from 'node:util';
 import type { AsynchronousIndicator, BatchErrorContinuationOption } from './constants.ts';
 import { Encoding } from './constants.ts';
 import type { Call, ResponseValues, Settings } from './core.ts';
-import { Receipt, Request, Response, VendorRequest, withSettings } from './core.ts';
+import { isSentOnce, Receipt, Request, Response, VendorRequest, withSettings } from './core.ts';
 import type { Keep, Raw } from './convert.ts';
 import {
   callToC,
@@ -422,7 +422,7 @@ function writeOptions(options: BatchOptions, handle: Pointer): boolean {
     if (present(anyOrder) && flag(anyOrder, 'BatchOptions.anyOrder')) {
       attempt(keep, (error) => lib().kmip_batch_set_any_order(handle, true, error));
     }
-    if (Object.values(call).some(present)) {
+    if (isSentOnce(call) || Object.values(call).some(present)) {
       const given = callToC(call, keep);
       attempt(keep, (error) => lib().kmip_batch_set_call(handle, given, error));
     }

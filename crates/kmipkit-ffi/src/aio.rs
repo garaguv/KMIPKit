@@ -34,7 +34,7 @@ use crate::client::{
 use crate::convert::{Context, kmip_id};
 use crate::item::kmip_item;
 use crate::memory::{self, kmip_bytes, kmip_owner};
-use crate::operations::{self, Asked, Structure, Visitor, kmip_call};
+use crate::operations::{self, Asked, Structure, Visitor, kmip_call, kmip_wait};
 use crate::status::{
     Failure, KMIP_STATUS_OK, guard, guard_value, guard_void, kmip_error, kmip_status,
 };
@@ -173,6 +173,9 @@ impl Drop for Flight {
     }
 }
 
+/// Ready when a request is cancelled.
+type Cancelled = oneshot::Receiver<()>;
+
 /// What `work` gives, or `None` if it was cancelled before it ended.
 async fn until<T>(work: impl Future<Output = T>, mut cancelled: impl Future + Unpin) -> Option<T> {
     let mut work = pin!(work);
@@ -199,7 +202,40 @@ impl kmip_async_pool {
         T: Send + 'static,
         W: Future<Output = Result<T, Error>> + Send,
     {
-        let (mut flight, mut cancelled) = self.in_flight.one_more(completion.user);
+        let request = async move |connections: Pool, mut cancelled: Cancelled| match until(
+            connections.get(),
+            &mut cancelled,
+        )
+        .await
+        {
+            Some(Ok(mut client)) => {
+                let sent = client.watch_sent();
+                match until(work(client), &mut cancelled).await {
+                    Some(done) => done.map_err(Failure::from),
+                    None => Err(Failure::Cancelled {
+                        sent: sent.load(Ordering::Relaxed),
+                    }),
+                }
+            }
+            Some(Err(error)) => Err(error.into()),
+            None => Err(Failure::Cancelled { sent: false }),
+        };
+        self.spawn_request(completion, request, finish);
+    }
+
+    /// The same for a request that takes its clients itself, and looks at whether
+    /// it is cancelled.
+    fn spawn_request<F, T, W>(
+        &self,
+        completion: Completion<F>,
+        request: impl FnOnce(Pool, Cancelled) -> W + Send + 'static,
+        finish: impl FnOnce(Completion<F>, Result<T, Failure>) + Send + 'static,
+    ) where
+        F: Finish + 'static,
+        T: Send + 'static,
+        W: Future<Output = Result<T, Failure>> + Send,
+    {
+        let (mut flight, cancelled) = self.in_flight.one_more(completion.user);
         flight.2 = Some(Arc::clone(&self.thread));
         let completion = completion.armed(flight);
         let connections = self.pool.clone();
@@ -207,22 +243,7 @@ impl kmip_async_pool {
         self.runtime.spawn(async move {
             // What the trace is told of this request says whose it is; the
             // completion function is called after, outside it.
-            let request = async move {
-                match until(connections.get(), &mut cancelled).await {
-                    Some(Ok(mut client)) => {
-                        let sent = client.watch_sent();
-                        match until(work(client), &mut cancelled).await {
-                            Some(done) => done.map_err(Failure::from),
-                            None => Err(Failure::Cancelled {
-                                sent: sent.load(Ordering::Relaxed),
-                            }),
-                        }
-                    }
-                    Some(Err(error)) => Err(error.into()),
-                    None => Err(Failure::Cancelled { sent: false }),
-                }
-            };
-            let result = crate::client::of_request(user, request).await;
+            let result = crate::client::of_request(user, request(connections, cancelled)).await;
             finish(completion, result);
         });
     }
@@ -1761,6 +1782,53 @@ pub unsafe extern "C" fn kmip_async_retire(
                 call.send().await
             },
             move |completion, result| completion.complete::<kmip_destroy_response>(result, context),
+        );
+        Ok(())
+    })
+}
+
+/// `kmip_wait_for` without waiting: `value`, `wait` and `call` are its own, and
+/// are read before this returns. Each *Poll* takes a connection of the pool, and
+/// gives it back before the pause. `completion` is called with `user` on the thread
+/// of the pool when the answer comes, or the wait ends: if it went well, its
+/// `response` is a `const kmip_poll_response *`.
+///
+/// `kmip_async_pool_cancel` stops the wait, and closes the connection of a *Poll*
+/// under way: it ends with `KMIP_STATUS_CANCELLED` and the value, and `done` has that
+/// *Poll*, not sure, for the answer may be lost with it. The `stop` of `wait` is not
+/// asked. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_wait_for(
+    pool_pointer: *const kmip_async_pool,
+    value: *const u8,
+    value_len: usize,
+    wait: *const kmip_wait,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::generated::poll::kmip_poll_response;
+
+    guard(error, || {
+        let pool = pool(pool_pointer)?;
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        let context = pool.context;
+        // SAFETY: the caller's promises (kmipkit.h), for each.
+        let (told, _) = unsafe { crate::wait::told(value, value_len, wait, call, context) }?;
+        pool.spawn_request(
+            Completion::new(function, user),
+            async move |connections, mut cancelled| {
+                let value = told.value.clone();
+                let wait = crate::wait::waiting!(connections, told);
+                let doubt = wait.doubt();
+                match until(wait.send(), &mut cancelled).await {
+                    Some(answer) => answer.map_err(Failure::from),
+                    None => Err(Failure::Stopped(doubt.cancelled(value))),
+                }
+            },
+            move |completion, result| completion.complete::<kmip_poll_response>(result, context),
         );
         Ok(())
     })

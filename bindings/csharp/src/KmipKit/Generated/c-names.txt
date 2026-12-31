@@ -1796,6 +1796,7 @@ kmip_async_signature_verify	AsyncPool.SignatureVerifyAsync
 kmip_async_transport	IAsyncTransport
 kmip_async_transport.close	IAsyncTransport.Dispose()
 kmip_async_validate	AsyncPool.ValidateAsync
+kmip_async_wait_for	AsyncPool.WaitForAsync()
 kmip_asynchronous_correlation_values	AsynchronousCorrelationValues
 kmip_asynchronous_request	AsynchronousRequest
 kmip_attributes_add_active	Attributes.AddActive()
@@ -2118,6 +2119,10 @@ kmip_digest	Digest
 kmip_discover_versions	Client.DiscoverVersions
 kmip_discover_versions_request	DiscoverVersionsRequest
 kmip_discover_versions_response	DiscoverVersionsResponse
+kmip_done	Done
+kmip_done.object	Done.Object
+kmip_done.operation	Done.Operation
+kmip_done.sure	Done.Sure
 kmip_encapsulate	Client.Encapsulate
 kmip_encapsulate_request	EncapsulateRequest
 kmip_encapsulate_response	EncapsulateResponse
@@ -2158,12 +2163,17 @@ kmip_error_unread_answer	KmipException.UnreadAnswer
 kmip_error_unread_encoding	KmipException.UnreadEncoding
 kmip_error_values	ErrorValues
 kmip_error_values.answered_identifier	ErrorValues.AnsweredIdentifier
+kmip_error_values.done	ErrorValues.Done
+kmip_error_values.during	ErrorValues.During
 kmip_error_values.expected_tag	ErrorValues.ExpectedTag
 kmip_error_values.expected_type	ErrorValues.ExpectedType
 kmip_error_values.found_type	ErrorValues.FoundType
+kmip_error_values.interrupted	ErrorValues.Interrupted
 kmip_error_values.item_name	ErrorValues.ItemName
 kmip_error_values.item_path	ErrorValues.ItemPath
 kmip_error_values.kmip_version	ErrorValues.KmipVersion
+kmip_error_values.left	ErrorValues.Left
+kmip_error_values.may_repeat	ErrorValues.MayRepeat
 kmip_error_values.missing	ErrorValues.Missing
 kmip_error_values.parent_tag	ErrorValues.ParentTag
 kmip_error_values.problem	ErrorValues.Problem
@@ -2293,6 +2303,12 @@ kmip_key_information	KeyInformation
 kmip_key_value_location	KeyValueLocation
 kmip_key_wrapping_data	KeyWrappingData
 kmip_key_wrapping_specification	KeyWrappingSpecification
+kmip_left	Left
+kmip_left.name	Left.Name
+kmip_left.object	Left.Object
+kmip_left.object_type	Left.ObjectType
+kmip_left.sure	Left.Sure
+kmip_left.why	Left.Why
 kmip_library_version	Kmip.LibraryVersion
 kmip_link	Link
 kmip_listener_accept	Listener.Accept()
@@ -2476,6 +2492,7 @@ kmip_pool_new	Pool.Open()
 kmip_pool_send_with	Pool.Send()
 kmip_pool_size	Pool.Size
 kmip_pool_try_get	Pool.TryGet()
+kmip_pool_wait_for	Pool.WaitFor()
 kmip_private_key	PrivateKey
 kmip_probe_cleanup	Probe.Cleanup()
 kmip_probe_command	Probe.Command()
@@ -2721,6 +2738,7 @@ kmip_vendor_product	Kmip.VendorProduct()
 kmip_vendor_tag	Kmip.VendorTag()
 kmip_vendor_validate	Kmip.ValidateVendor()
 kmip_vendor_value	Kmip.VendorValue()
+kmip_wait_for	Client.WaitFor()
 kmip_x509_certificate_identifier	X509CertificateIdentifier
 kmip_x509_certificate_issuer	X509CertificateIssuer
 kmip_x509_certificate_subject	X509CertificateSubject

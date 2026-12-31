@@ -1215,3 +1215,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0089. Who a listener lets in, and how many at once](../decisions/0089-who-a-listener-lets-in.md)
   - [0090. The name of the server, in the same places with every OpenSSL](../decisions/0090-the-name-of-the-server.md)
   - [0091. The documentation in several languages](../decisions/0091-the-documentation-in-several-languages.md)
+  - [0092. Calls of several requests](../decisions/0092-calls-of-several-requests.md)

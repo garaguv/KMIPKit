@@ -82,6 +82,32 @@ private:
     std::string text_;
 };
 
+/// Something a call of several requests did to an object of the program (`ErrorValues::done`). From
+/// 2.0.0 on.
+struct Done {
+    /// What was asked for.
+    spec::Operation operation{};
+    /// The object, if it is of one.
+    std::optional<Id> object{};
+    /// False if its answer did not come.
+    bool sure{false};
+};
+
+/// Something a call of several requests made and could not take away (`ErrorValues::left`). From
+/// 2.0.0 on.
+struct Left {
+    /// Its identifier, if it is known: if not, look for its name.
+    std::optional<Id> object{};
+    /// Its *Name*, if the call gave it one.
+    std::optional<std::string> name{};
+    /// What it is.
+    spec::ObjectType object_type{};
+    /// False if it may exist, now or in a while.
+    bool sure{false};
+    /// Why it was not taken away.
+    std::string why{};
+};
+
 /// What an error knows as values, apart from its text (`Error::values`). What is not of the failure
 /// is empty or 0.
 struct ErrorValues {
@@ -128,8 +154,8 @@ struct ErrorValues {
     std::string item_path{};
     /// What is wrong, alone: with a value of an item, a JSON or XML document or a profile.
     std::string problem{};
-    /// What the wrapping of a key for a cloud was doing when it failed. The other values are those
-    /// of that failure.
+    /// What a call of several requests was doing when it stopped, and how to go on (`interrupted`).
+    /// The other values are those of that failure.
     std::string step{};
     /// A profile was refused: its file, if it was read from one.
     std::string profile_file{};
@@ -147,6 +173,17 @@ struct ErrorValues {
     /// A setting of TLS cannot be used: which, by the name of its field in C (`"key_passphrase"`), the
     /// same word in every language. From 1.5.0 on.
     std::string setting{};
+    /// A call of several requests stopped after one of them did something, or may have: the next four
+    /// say what. From 2.0.0 on.
+    bool interrupted{false};
+    /// The request that did not go well. From 2.0.0 on.
+    std::optional<spec::Operation> during{};
+    /// Whether making the same call again can do nothing twice. From 2.0.0 on.
+    bool may_repeat{false};
+    /// What was done to objects of the program, in order. From 2.0.0 on.
+    std::vector<Done> done{};
+    /// What the call made and is in the server, or may be. From 2.0.0 on.
+    std::vector<Left> left{};
 };
 
 /// One thing that is wrong in the file of a vendor or of a profile (`Error::problems`). From 1.6.0 on.

@@ -201,3 +201,8 @@ try {
 
 Every response has `fromPoll`.
 `client.cancel({ asynchronousCorrelationValue })` gives up on it.
+
+`await client.waitFor(pending.correlationValue, { upToMs: 60_000 })` asks until the server has the answer or the time ends,
+with pauses that grow (`WaitOptions`). Every error has the value to wait again with, and a *Poll* whose answer was lost is told as such, and
+never as `Pending`: `error.values.interrupted`. `Pool` and `AsyncPool` have it too. From 2.0.0 on. To close the client waits for
+the wait to end; to close the pool stops it.

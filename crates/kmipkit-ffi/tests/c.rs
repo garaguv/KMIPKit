@@ -1157,6 +1157,74 @@ fn the_rest_of_the_common_tests_pass_from_c() {
     assert_eq!(printed, "ok\n");
 }
 
+/// Those of the calls of several requests (`tests/c/common_waiting.c`), with a server
+/// for each script of the list, as many times as it is there.
+#[test]
+fn the_common_tests_of_waiting_pass_from_c() {
+    let ground = Ground::new("c-common-waiting");
+    let list = root().join("tests/common/cases.txt");
+    let public = ground.file("wrapping-key.pem");
+    let key = &fake::wrapping::CLOUD_KEY;
+    fs::write(&public, key.public_key_to_pem().unwrap()).unwrap();
+    let text = fs::read_to_string(&list).unwrap();
+    // One for the client, the pool and the asynchronous pool of each line.
+    let lines: Vec<(&str, fake::line::Line, u16)> = (text.lines())
+        .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
+        .filter(|script| script.contains(':') && script.starts_with(char::is_uppercase))
+        .chain(["Create:Defers:0,Poll:Holds"])
+        .flat_map(|script| [script; 3])
+        .map(|script| {
+            let line = fake::line::Line::script(script);
+            let port = servers::serve_line(&ground.certificates, &line);
+            (script, line, port)
+        })
+        .collect();
+    let scripts: Vec<String> = (lines.iter())
+        .map(|(script, _, port)| format!("{script}={port}"))
+        .collect();
+    let marked = fake::line::Line::script("Create:LostAfter,Create:LostAfter,Create:LostAfter");
+    let marked_port = servers::serve_line(&ground.certificates, &marked);
+    let printed = ground.run_test_program_with(
+        "common_waiting",
+        &[
+            ("KMIP_TEST_CASES", list.display().to_string()),
+            ("KMIP_TEST_WRAPPING_KEY", public.display().to_string()),
+            ("KMIP_TEST_SCRIPTS", scripts.join(" ")),
+            ("KMIP_TEST_MARKED_PORT", marked_port.to_string()),
+        ],
+    );
+    // The ports of those that waited in the first cases, whose Polls the list says.
+    let polls = |name: &str, field: usize| -> Vec<usize> {
+        let of = text.split(&format!("case {name}\n")).nth(1).unwrap();
+        (of.lines().take_while(|line| !line.starts_with("case ")))
+            .filter_map(|line| line.strip_prefix("data ")?.split(' ').nth(field))
+            .flat_map(|polls| [polls.parse().unwrap(); 3])
+            .collect()
+    };
+    let mut printed: Vec<&str> = printed.lines().collect();
+    assert_eq!(printed.pop(), Some("ok"));
+    let sent: Vec<usize> = printed
+        .iter()
+        .map(|port| {
+            let of = |line: &&(&str, fake::line::Line, u16)| line.2.to_string() == **port;
+            lines
+                .iter()
+                .find(of)
+                .unwrap()
+                .1
+                .sent(kmipkit::spec::Operation::Poll)
+        })
+        .collect();
+    let [answer, _, lost, zero @ ..] = &sent.chunks(3).collect::<Vec<_>>()[..] else {
+        panic!("{sent:?}");
+    };
+    assert_eq!(*answer, polls("wait_gives_the_answer", 1));
+    assert_eq!(*lost, polls("wait_says_a_lost_answer", 2));
+    assert!(zero.concat().iter().all(|polls| *polls == 1), "{sent:?}");
+    // Each of the two marked once, and the one that is not, again.
+    assert_eq!(marked.sent(kmipkit::spec::Operation::Create), 4);
+}
+
 /// Every operation with every field, in every form of a call (`tests/c/operations.c`).
 #[test]
 fn every_operation_is_written_and_read_from_c() {

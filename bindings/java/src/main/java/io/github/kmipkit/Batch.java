@@ -119,6 +119,16 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * As {@link Call#sendOnce()}, of the whole message. For kmipkit-agility: it
+     * is not an API for programs and may change in any release.
+     *
+     * @return this batch
+     */
+    public synchronized Batch sendOnce() {
+        return with(new Call().sendOnce());
+    }
+
+    /**
      * How the tags of KMIP are written in JSON and XML in the message of the
      * batch, before what the connection says ({@link Call#tagNames}).
      *

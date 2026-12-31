@@ -5,6 +5,8 @@
 #include "kmipkit.h"
 #include "kmipkit/version.hpp"
 
+#include <algorithm>
+
 namespace kmipkit::detail {
 
 namespace {
@@ -64,6 +66,24 @@ kmip_item_list Arena::message_extensions(const std::vector<types::MessageExtensi
     return items(list);
 }
 
+kmip_wait* Arena::wait(std::optional<std::chrono::milliseconds> up_to, const WaitOptions& how) {
+    const auto above_0 = [](std::chrono::milliseconds time, const char* what) {
+        if (time.count() <= 0) {
+            throw_argument(std::string(what) + " is above 0");
+        }
+        return static_cast<std::int64_t>(time.count());
+    };
+    auto* c = alloc<kmip_wait>();
+    c->size = sizeof(kmip_wait);
+    // A negative, a time that has ended, stays so.
+    c->up_to_ms = !up_to                ? KMIP_NO_LIMIT
+                  : up_to->count() == 0 ? KMIP_NO_WAIT
+                                        : std::max<std::int64_t>(up_to->count(), -1);
+    c->every_ms = how.every ? above_0(*how.every, "every") : 0;
+    c->silence_ms = how.silence ? above_0(*how.silence, "silence") : KMIP_NO_LIMIT;
+    return c;
+}
+
 const kmip_call* Arena::call_options(const CallOptions& call) {
     auto* c = alloc<kmip_call>();
     c->size = sizeof(kmip_call);
@@ -72,6 +92,7 @@ const kmip_call* Arena::call_options(const CallOptions& call) {
     }
     c->extensions = items(call.extensions);
     c->values_as_given = call.values_as_given;
+    c->send_once = call.internal_send_once;
     if (call.tag_names) c->tag_names = static_cast<std::uint32_t>(*call.tag_names);
     if (call.enumeration_names) {
         c->enumeration_names = static_cast<std::uint32_t>(*call.enumeration_names);

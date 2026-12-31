@@ -268,3 +268,9 @@ With the correlation value: `client.Poll(...)` retrieves the result, which
 
 `ErrorKind.Pending` is the one `KmipException` kind that represents a deferred
 operation rather than a failure.
+
+`client.WaitFor(value, TimeSpan.FromMinutes(1))` is that loop in one call: it asks until the server has the answer or the
+time ends, with pauses that grow. Every error has the value to wait again with, and a *Poll* whose answer was lost is told as
+such, and never as `Pending`: `ErrorValues.Interrupted`. `Pool.WaitFor` and `AsyncPool.WaitForAsync` do the same. From
+2.0.0 on. To close the client waits for
+the wait to end; to close the pool stops it.

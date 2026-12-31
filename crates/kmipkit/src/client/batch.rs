@@ -38,7 +38,9 @@ use std::time::{Duration, Instant};
 use super::core::{as_structure, operation_numbered, written};
 use super::header::HeaderFields;
 use super::identifiers::{self, Named};
-use super::{Client, Error, IdentifierCheck, Sent, Settings, UnreadableAttributes, result};
+use super::{
+    CallOptions, Client, Error, IdentifierCheck, Sent, Settings, UnreadableAttributes, result,
+};
 use crate::Version;
 use crate::logging;
 use crate::protocol::Enumerated;
@@ -92,6 +94,9 @@ pub struct Requests {
     pub any_order: bool,
     /// [`Batch::values_as_given`].
     pub values_as_given: bool,
+    /// [`CallOptions::once`](super::CallOptions::once), of the whole message: with one
+    /// request that is not to be sent twice, none is.
+    pub once: bool,
     /// [`CallOptions::texts_as_given`](super::CallOptions::texts_as_given).
     pub texts_as_given: bool,
 }
@@ -349,6 +354,7 @@ impl Requests {
             header_fields: HeaderFields::new(),
             any_order: false,
             values_as_given: false,
+            once: false,
             texts_as_given: false,
         }
     }
@@ -506,6 +512,7 @@ impl Requests {
             message,
             header_fields: self.header_fields.clone(),
             timeout: self.timeout,
+            once: self.once,
             count,
             identified,
             as_added,
@@ -532,6 +539,7 @@ pub(crate) struct Sealed<'r> {
     pub(crate) header_fields: HeaderFields,
     /// [`Batch::timeout`].
     pub(crate) timeout: Option<Option<Duration>>,
+    pub(crate) once: bool,
     count: usize,
     /// Whether each request carries an identifier the answer returns.
     identified: bool,
@@ -583,7 +591,13 @@ impl Client {
             .and_then(|mut sealed| {
                 self.core
                     .write_header(&mut sealed.message, &sealed.header_fields)?;
-                let answer = self.round_trip(&mut sealed.message, &settings, sealed.timeout);
+                let options = CallOptions {
+                    settings,
+                    timeout: sealed.timeout,
+                    once: sealed.once,
+                    ..CallOptions::new()
+                };
+                let answer = self.round_trip(&mut sealed.message, &options);
                 if !matches!(&answer, Err(error) if error.nothing_was_sent()) {
                     sealed.gone();
                 }

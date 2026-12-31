@@ -7,8 +7,9 @@
 import { Attributes } from './attributes.ts';
 import { DataKind, IdKind, Tag } from './constants.ts';
 import type { Version } from './constants.ts';
-import type { Call, HeaderFields, ResponseValues, Specification } from './core.ts';
+import type { Call, HeaderFields, ResponseValues, Specification, WaitOptions } from './core.ts';
 import {
+  isSentOnce,
   CALL_FIELDS,
   DataSource,
   Id,
@@ -16,8 +17,9 @@ import {
   type RequestSpecification,
   Response,
   SETTINGS,
+  WAIT_FIELDS,
 } from './core.ts';
-import { attempt } from './errors.ts';
+import { attempt, setReadId } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Layout, Pointer } from './native.ts';
@@ -405,6 +407,46 @@ export function vendorPayloadToC(payload: readonly Item[], keep: Keep): Pointer 
   }
 }
 
+/** The value and the `kmip_wait` of a wait, and its `kmip_call`. */
+export function waitToC(
+  value: Uint8Array,
+  options: WaitOptions,
+  keep: Keep,
+): {
+  data: Pointer;
+  length: number;
+  wait: Struct<typeof ffi.kmip_wait>;
+  call: Pointer | null;
+  signal: AbortSignal | null;
+} {
+  const given = fields(options, WAIT_FIELDS, 'the options of waitFor');
+  const time = (field: 'upToMs' | 'everyMs' | 'silenceMs', zero: bigint | null) => {
+    const said = given[field];
+    // KMIP_NO_LIMIT
+    if (said === null) return 2n ** 63n - 1n;
+    // A time that has ended.
+    if (typeof said === 'number' && said < 0 && zero !== null) return -1n;
+    if (typeof said !== 'number' || !(said >= 0) || (said === 0 && zero === null)) {
+      throw new RangeError(`${field} is a number of milliseconds above 0, not ${String(said)}`);
+    }
+    // At least one, for 0 is one not given; and an infinite one is the longest.
+    return said === 0 ? zero! : BigInt(Math.trunc(Math.min(Math.max(said, 1), 2 ** 62)));
+  };
+  const wait = keep.struct(ffi.kmip_wait);
+  // KMIP_NO_WAIT
+  wait.set('up_to_ms', time('upToMs', -(2n ** 63n)));
+  if (given.everyMs !== undefined) wait.set('every_ms', time('everyMs', null));
+  if (given.silenceMs !== undefined) wait.set('silence_ms', time('silenceMs', null));
+  const data = bytes(value, 'value');
+  return {
+    data: keep.bytes(data),
+    length: data.length,
+    wait,
+    call: callToC(given.call, keep),
+    signal: given.signal ?? null,
+  };
+}
+
 /** A `kmip_call`, or null. Its signal is refused unless the caller is `cancellable` by it. */
 export function callToC(
   call: Call | null | undefined,
@@ -421,6 +463,7 @@ export function callToC(
   if (given.valuesAsGiven !== undefined) {
     c.set('values_as_given', flag(given.valuesAsGiven, 'Call.valuesAsGiven'));
   }
+  if (isSentOnce(given)) c.set('send_once', true);
   if (present(given.exchangeTimeoutMs)) {
     c.set('exchange_timeout_ms', limit(given.exchangeTimeoutMs, 'Call.exchangeTimeoutMs'));
   }
@@ -452,6 +495,8 @@ function idFromC(c: Loose): string | Id | null {
   const kind = c.get('kind') as number;
   return kind === IdKind.TEXT ? said : new Id(kind, said, c.get('number') as number);
 }
+
+setReadId((id) => idFromC(id));
 
 function bytesFromC(c: Loose): Buffer | null {
   return readBytes(c.get('data') as Pointer | null, c.get('len') as number);

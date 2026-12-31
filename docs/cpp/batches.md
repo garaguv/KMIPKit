@@ -188,3 +188,8 @@ Use `client.cancel(CancelRequest)` to abort a pending server-side operation,
 `client.process(ProcessRequest)` to trigger immediate execution, or
 `client.query_asynchronous_requests(...)` to list pending tasks (the last two
 from KMIP 2.1 on).
+
+`client.wait_for(value, std::chrono::minutes(1))` asks until the server has the answer or the time ends, with pauses that
+grow. Every error has the value to wait again with, and a *Poll* whose answer was lost is told as such, and never as
+`ErrorKind::Pending`: `ErrorValues::interrupted`. `Pool` and `AsyncPool` have it too. From 2.0.0 on. To close the client waits for
+the wait to end; to close the pool stops it.

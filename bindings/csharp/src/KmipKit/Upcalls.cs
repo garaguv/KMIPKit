@@ -149,6 +149,11 @@ internal static unsafe class Upcalls
 
     // ---- Request hook ------------------------------------------------------
 
+    internal static nint StopPtr => (nint)(delegate* unmanaged[Cdecl]<nint, byte>)&OnStop;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte OnStop(nint user) => Get(user) is Func<bool> stop && stop() ? (byte)1 : (byte)0;
+
     internal static nint RequestHookPtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, nint, nuint, nint, void>)&OnRequestHook;
 

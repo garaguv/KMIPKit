@@ -25,7 +25,9 @@
 
 use openssl::pkey::{Id, PKey, Public};
 
-use crate::client::{CallOptions, Quoted, UnreadableAttributes};
+use crate::client::{
+    CallOptions, Interrupted, Left, Quoted, UnreadableAttributes, may_have_been_done,
+};
 use crate::jws::base64url;
 use crate::protocol::Identifier;
 use crate::protocol::attributes::{Attribute, CryptographicParameters, RevocationReason};
@@ -34,8 +36,8 @@ use crate::protocol::operations::{GetAttributesRequest, KeyWrappingSpecification
 use crate::signing::crypto;
 use crate::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, EncodingOption, Enumeration,
-    HashingAlgorithm, KeyFormatType, MaskGenerator, ObjectType, PaddingMethod, RecommendedCurve,
-    ResultReason, RevocationReasonCode, Tag, WrappingMethod,
+    HashingAlgorithm, KeyFormatType, MaskGenerator, ObjectType, Operation, PaddingMethod,
+    RecommendedCurve, ResultReason, RevocationReasonCode, Tag, WrappingMethod,
 };
 use crate::{Client, Error};
 
@@ -76,8 +78,9 @@ pub enum Cloud<'a> {
 /// AES key that is used once; both are named `kmipkit-byok-...`, and destroyed
 /// at the end, also after an error. `key` itself is not changed.
 ///
-/// A request that fails after that is [`Error::Byok`], which says at which step,
-/// what the KMS lacks and what could not be destroyed. The key is never asked
+/// A request that fails after that is [`Error::Interrupted`], which says at which
+/// step, what the KMS lacks and, in [`left`](crate::client::Interrupted::left),
+/// what could not be destroyed. The key is never asked
 /// for in clear: a KMS that cannot wrap it is an error, and so is one that
 /// answers with a key that is not wrapped.
 ///
@@ -353,7 +356,14 @@ fn key_wrapped(length: usize) -> usize {
 /// The requests that make something, and what they made.
 struct Run<'c> {
     client: &'c mut Client,
-    made: Vec<Identifier>,
+    made: Vec<Made>,
+}
+
+/// An object of the call.
+struct Made {
+    id: Identifier,
+    name: String,
+    object_type: ObjectType,
 }
 
 impl Run<'_> {
@@ -447,9 +457,17 @@ impl Run<'_> {
             .name(&name)
             .usage(CryptographicUsageMask::WRAP_KEY)
             .attribute(Attribute::CryptographicParameters(parameters.clone()))
+            .once()
             .send()
             .map(|made| made.unique_identifier);
-        self.keep(made, "registering the public key of the cloud", &name)
+        let doing = "registering the public key of the cloud";
+        self.keep(
+            Operation::Register,
+            made,
+            doing,
+            name,
+            ObjectType::PublicKey,
+        )
     }
 
     /// Creates the AES key that is used once and activates it. It may leave the
@@ -464,35 +482,58 @@ impl Run<'_> {
             .attribute(Attribute::CryptographicParameters(key_wrap()))
             .attribute(Attribute::Sensitive(true))
             .attribute(Attribute::Extractable(true))
+            .once()
             .send()
             .map(|made| made.unique_identifier);
-        self.keep(made, "creating the AES key that is used once", &name)
+        let doing = "creating the AES key that is used once";
+        self.keep(
+            Operation::Create,
+            made,
+            doing,
+            name,
+            ObjectType::SymmetricKey,
+        )
     }
 
     /// Remembers what was made, to destroy it, and activates it.
     fn keep(
         &mut self,
+        during: Operation,
         made: Result<Identifier, Error>,
         doing: &str,
-        name: &str,
+        name: String,
+        object_type: ObjectType,
     ) -> Result<Identifier, Error> {
-        let id = made.map_err(|error| {
-            // Its answer did not come: whether it was made is not known.
-            let lost = (!error.is_refusal() && !error.nothing_was_sent()).then(|| {
-                format!(
-                    "the KMS may have made an object named {name}, which is of no use: destroy it"
-                )
-            });
-            stopped(doing, lost, error)
-        })?;
-        self.made.push(id.clone());
-        match self.client.activate(id.clone()).send() {
+        let id = match made {
+            Ok(id) => id,
+            Err(error) => {
+                // Its answer did not come: whether it was made is not known.
+                let left = may_have_been_done(&error).then(|| Left {
+                    object: None,
+                    name: Some(name),
+                    object_type,
+                    sure: false,
+                    why: "the answer of the request that makes it did not come".into(),
+                });
+                return Err(Interrupted {
+                    left: left.into_iter().collect(),
+                    ..stopped(during, doing, None, error)
+                }
+                .into());
+            }
+        };
+        self.made.push(Made {
+            id: id.clone(),
+            name,
+            object_type,
+        });
+        match self.client.activate(id.clone()).once().send() {
             // A server that makes its keys Active already.
             Err(Error::Server {
                 reason: Some(reason),
                 ..
             }) if reason == ResultReason::WrongKeyLifecycleState => Ok(id),
-            Err(error) => Err(stopped(doing, None, error)),
+            Err(error) => Err(stopped(Operation::Activate, doing, None, error).into()),
             Ok(_) => Ok(id),
         }
     }
@@ -540,7 +581,7 @@ impl Run<'_> {
                     reason: Some(reason),
                     ..
                 } if reason == ResultReason::NotExtractable
-                    && self.made.iter().any(|made| made == id) =>
+                    && self.made.iter().any(|made| made.id == *id) =>
                 {
                     Some(
                         "this KMS does not let the AES key that is used once leave it, not \
@@ -551,11 +592,12 @@ impl Run<'_> {
                 }
                 _ => refusal(&error, needs),
             };
-            stopped(doing, hint, error)
+            Error::from(stopped(Operation::Get, doing, hint, error))
         })?;
         let wrong = |what: String| {
             let hint = format!("the key is not given: {needs} (docs/byok.md)");
-            stopped(doing, Some(hint), Error::UnexpectedResponse(what))
+            let error = Error::UnexpectedResponse(what);
+            Error::from(stopped(Operation::Get, doing, Some(hint), error))
         };
         let Some(block) = answer.object.key_block() else {
             return Err(wrong("it has no Key Block".into()));
@@ -616,45 +658,59 @@ impl Run<'_> {
     fn clean(self, result: Result<Vec<u8>, Error>) -> Result<Vec<u8>, Error> {
         let mut left = Vec::new();
         let mut why = None;
-        for id in self.made.iter().rev() {
+        for made in self.made.into_iter().rev() {
             let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
-            if let Err(error) = self.client.retire(id.clone(), reason).send() {
-                left.push(Quoted(&id.to_string()).to_string());
+            if let Err(error) = self.client.retire(made.id.clone(), reason).send() {
+                left.push(Left {
+                    object: Some(made.id),
+                    name: Some(made.name),
+                    object_type: made.object_type,
+                    sure: true,
+                    why: error.to_string(),
+                });
                 why.get_or_insert(error);
             }
         }
-        let Some(why) = why else {
-            return result;
+        let mut of = match (result, why) {
+            (Err(Error::Interrupted(of)), _) => of,
+            (Err(error), _) => return Err(error),
+            (Ok(wrapped), None) => return Ok(wrapped),
+            (Ok(_), Some(why)) => {
+                let during = match why.cause() {
+                    Error::Server {
+                        sent: Some(sent), ..
+                    } => sent.operation.and_then(|operation| operation.known()),
+                    _ => None,
+                };
+                Box::new(stopped(
+                    during.unwrap_or(Operation::Destroy),
+                    "destroying what was made to wrap the key: the wrapped key is not given",
+                    Some(
+                        "the key was not touched. Destroy what was left, or have the KMS let this \
+                         client Revoke and Destroy what it makes, and run it again"
+                            .into(),
+                    ),
+                    why,
+                ))
+            }
         };
-        let left = left.join(" and ");
-        Err(match result {
-            Err(Error::Byok { step, hint, error }) => Error::Byok {
-                step: format!("{step}; {left} could not be destroyed and is still in the KMS"),
-                hint,
-                error,
-            },
-            Err(error) => error,
-            Ok(_) => stopped(
-                &format!(
-                    "destroying what was made to wrap the key; {left} is still in the KMS, and \
-                     the wrapped key is not given"
-                ),
-                Some(
-                    "the key was not touched. Destroy what was left, or have the KMS let this \
-                     client Revoke and Destroy what it makes, and run it again"
-                        .into(),
-                ),
-                why,
-            ),
-        })
+        of.left.extend(left);
+        // Again, it would make another of each.
+        of.may_repeat = of.left.is_empty();
+        for left in &of.left {
+            of.message += &match left.sure {
+                true => format!("; {left} could not be destroyed and is still in the KMS"),
+                false => format!("; the KMS may have made {left}, which is of no use: destroy it"),
+            };
+        }
+        Err(Error::Interrupted(of))
     }
 }
 
-fn stopped(doing: &str, hint: Option<String>, error: Error) -> Error {
-    Error::Byok {
-        step: doing.into(),
+fn stopped(during: Operation, doing: &str, hint: Option<String>, error: Error) -> Interrupted {
+    Interrupted {
         hint,
-        error: Box::new(error),
+        ..Interrupted::new(during, format!("while {doing}"), error)
     }
 }
 

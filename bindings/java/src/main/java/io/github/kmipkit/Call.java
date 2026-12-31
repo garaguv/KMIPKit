@@ -61,6 +61,7 @@ public final class Call {
     private static final long CLIENT_CORRELATION_VALUE =
         Layouts.offset(Structs.KMIP_CALL, "client_correlation_value");
     private static final long HEADER_FIELDS = Layouts.offset(Structs.KMIP_CALL, "header_fields");
+    private static final long SEND_ONCE = Layouts.offset(Structs.KMIP_CALL, "send_once");
     private static final long MESSAGE_EXTENSIONS = Layouts.offset(Structs.KMIP_CALL, "message_extensions");
 
     private int asynchronous;
@@ -82,6 +83,7 @@ public final class Call {
     private java.time.Duration exchangeTimeout;
     private String clientCorrelationValue;
     private HeaderFields headerFields;
+    private boolean sendOnce;
 
     /** Nothing more than the request. */
     public Call() {}
@@ -366,12 +368,26 @@ public final class Call {
         return this;
     }
 
+    /**
+     * Says that the request is not sent again once it may have reached the
+     * server, whatever {@link Retry} says of its operation. For
+     * kmipkit-agility: it is not an API for programs and may change in any
+     * release.
+     *
+     * @return this call
+     */
+    public Call sendOnce() {
+        sendOnce = true;
+        return this;
+    }
+
     MemorySegment write(Marshal marshal) {
         MemorySegment structure = marshal.allocate(Structs.KMIP_CALL);
         structure.set(JAVA_LONG, SIZE, Structs.KMIP_CALL.byteSize());
         structure.set(JAVA_INT, ASYNCHRONOUS, asynchronous);
         marshal.items(structure, EXTENSIONS, extensions.isEmpty() ? null : extensions);
         structure.set(JAVA_BOOLEAN, VALUES_AS_GIVEN, valuesAsGiven);
+        structure.set(JAVA_BOOLEAN, SEND_ONCE, sendOnce);
         structure.set(JAVA_INT, TAG_NAMES, tagNames == null ? 0 : tagNames.number());
         structure.set(JAVA_INT, ENUMERATION_NAMES, enumerationNames == null ? 0 : enumerationNames.number());
         structure.set(JAVA_INT, MASK_NAMES, maskNames == null ? 0 : maskNames.number());

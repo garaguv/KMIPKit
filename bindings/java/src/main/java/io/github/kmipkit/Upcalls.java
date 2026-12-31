@@ -211,6 +211,18 @@ final class Upcalls {
         }
     }
 
+    /** What a wait asks, on its own thread: whether to stop. */
+    static final class Stops {
+        static final MemorySegment FUNCTION = stub("call", Native.KMIP_WAIT_STOP, Stops.class);
+
+        private Stops() {}
+
+        static boolean call(MemorySegment user) {
+            return Thread.currentThread().isInterrupted()
+                || ((java.util.function.BooleanSupplier) target(user)).getAsBoolean();
+        }
+    }
+
     /** What the asynchronous pool calls when an answer arrives. */
     interface Completion {
         void complete(int status, MemorySegment response, MemorySegment error);

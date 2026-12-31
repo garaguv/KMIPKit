@@ -55,6 +55,33 @@ export const kmip_buffer = {
   },
 } as const;
 
+export const kmip_id = {
+  size: 16,
+  fields: {
+    text: [0, 'p'],
+    kind: [8, 'u'],
+    number: [12, 'i'],
+  },
+} as const;
+
+export const kmip_id_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_data = {
+  size: 24,
+  fields: {
+    data: [0, 'p'],
+    len: [8, 'z'],
+    kind: [16, 'u'],
+    number: [20, 'i'],
+  },
+} as const;
+
 export const kmip_load_problem = {
   size: 40,
   fields: {
@@ -66,8 +93,48 @@ export const kmip_load_problem = {
   },
 } as const;
 
+export const kmip_done = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    operation: [8, 'u'],
+    has_object: [12, 'b'],
+    object: [16, kmip_id],
+    sure: [32, 'b'],
+  },
+} as const;
+
+export const kmip_done_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_left = {
+  size: 56,
+  fields: {
+    size: [0, 'z'],
+    has_object: [8, 'b'],
+    object: [16, kmip_id],
+    name: [32, 'p'],
+    object_type: [40, 'u'],
+    sure: [44, 'b'],
+    why: [48, 'p'],
+  },
+} as const;
+
+export const kmip_left_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
 export const kmip_error_values = {
-  size: 224,
+  size: 272,
   fields: {
     size: [0, 'z'],
     requested_identifier: [8, 'p'],
@@ -98,33 +165,11 @@ export const kmip_error_values = {
     missing: [208, 'b'],
     unexpected: [209, 'b'],
     setting: [216, 'p'],
-  },
-} as const;
-
-export const kmip_id = {
-  size: 16,
-  fields: {
-    text: [0, 'p'],
-    kind: [8, 'u'],
-    number: [12, 'i'],
-  },
-} as const;
-
-export const kmip_id_list = {
-  size: 16,
-  fields: {
-    items: [0, 'p'],
-    count: [8, 'z'],
-  },
-} as const;
-
-export const kmip_data = {
-  size: 24,
-  fields: {
-    data: [0, 'p'],
-    len: [8, 'z'],
-    kind: [16, 'u'],
-    number: [20, 'i'],
+    interrupted: [224, 'b'],
+    during: [228, 'u'],
+    may_repeat: [232, 'b'],
+    done: [240, kmip_done_list],
+    left: [256, kmip_left_list],
   },
 } as const;
 
@@ -444,7 +489,7 @@ export const kmip_vendor_entry = {
 } as const;
 
 export const kmip_call = {
-  size: 136,
+  size: 144,
   fields: {
     size: [0, 'z'],
     asynchronous: [8, 'u'],
@@ -466,6 +511,19 @@ export const kmip_call = {
     client_correlation_value: [104, 'p'],
     header_fields: [112, 'p'],
     message_extensions: [120, kmip_item_list],
+    send_once: [136, 'b'],
+  },
+} as const;
+
+export const kmip_wait = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    up_to_ms: [8, 'l'],
+    every_ms: [16, 'l'],
+    silence_ms: [24, 'l'],
+    stop: [32, 'p'],
+    stop_user: [40, 'p'],
   },
 } as const;
 
@@ -3558,6 +3616,7 @@ export interface Functions {
   kmip_async_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_async_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_async_retire(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_wait_for(poolPointer: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
@@ -3606,6 +3665,8 @@ export interface Functions {
   kmip_register_request_set_certificate(request: Memory, attributes: Memory, object: Memory, certificate: Memory, certificateLen: number | bigint, usage: number, error: Memory): number;
   kmip_item_to_der(object: Memory, out: Memory, error: Memory): number;
   kmip_item_to_pem(object: Memory, out: Memory, error: Memory): number;
+  kmip_wait_for(client: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, polled: Memory, error: Memory): number;
+  kmip_pool_wait_for(poolPointer: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, polled: Memory, error: Memory): number;
   kmip_profile_detect(client: Memory, detected: Memory, error: Memory): number;
   kmip_profile_identify(answer: Memory, detected: Memory, error: Memory): number;
   kmip_detected_vendor_identification(detected: Memory): Pointer | null;
@@ -3759,6 +3820,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_request_validate: 'async',
   kmip_async_request_preview: 'async',
   kmip_async_retire: 'async',
+  kmip_async_wait_for: 'async',
   kmip_async_detect_profile: 'async',
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',

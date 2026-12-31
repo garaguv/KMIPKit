@@ -707,6 +707,7 @@ a request may be written and read in forms of its own. They are given in a
 | `asynchronous` | 0: nothing is said, which a server takes as Prohibited | Whether the server may answer later: `KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL`, `_MANDATORY` or `_PROHIBITED` ([batches](batches.md#asynchronous-operations)). |
 | `extensions` | none | Fields of a vendor sent after those of the request ([vendors](vendors.md#sending)). |
 | `values_as_given` | `false` | Send enumeration values as the numbers given, without checking that the KMIP version of the connection defines them ([vendors](vendors.md#what-a-server-accepts-and-kmip-does-not-say)). |
+| `send_once` | `false` | The request is not sent again once it may have reached the server, whatever `retry` says of its operation. For a request that is one of several: `kmipkit_agility` sets it. In the call of a batch (`kmip_batch_set_call`), of all of it. From 2.0.0 on. |
 | `mask_names`, `enumeration_names` and the other settings of a message | 0: what the connection says | The forms of JSON and XML and how strictly the response is read, for this request only ([options](options.md#one-request-kmip_call)). |
 
 ```c

@@ -514,6 +514,101 @@ void kmip_buffer_free(kmip_buffer *buffer);
  */
 void kmip_string_free(char *text);
 
+/* ---- convert ---- */
+
+/**
+ * A *Unique Identifier*: almost always the text a server gave
+ * (`kind` 0); the other forms of the specification are the other kinds.
+ */
+typedef struct kmip_id {
+    /**
+     * The text, for the kinds that have one. Null with kind 0: no identifier.
+     */
+    const char *text;
+    /**
+     * `KMIP_ID_*`.
+     */
+    uint32_t kind;
+    /**
+     * The value of the *Unique Identifier* enumeration (`KMIP_ID_PLACEHOLDER`)
+     * or the index (`KMIP_ID_INDEX`).
+     */
+    int32_t number;
+} kmip_id;
+
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
+typedef struct kmip_id_list {
+    const kmip_id *items;
+    size_t count;
+} kmip_id_list;
+
+/**
+ * The identifier is `text`: what a server returned.
+ */
+#define KMIP_ID_TEXT 0u
+
+/**
+ * A *Reference* (KMIP 3.0).
+ */
+#define KMIP_ID_REFERENCE 1u
+
+/**
+ * A *Name Reference* (KMIP 3.0): the *Name* of the object.
+ */
+#define KMIP_ID_NAME 2u
+
+/**
+ * A value of the *Unique Identifier* enumeration: `number` (ID
+ * Placeholder...).
+ */
+#define KMIP_ID_PLACEHOLDER 3u
+
+/**
+ * The nth identifier of the batch: `number`.
+ */
+#define KMIP_ID_INDEX 4u
+
+/**
+ * *Data* of a cryptographic operation: the bytes (`kind` 0) or, in a
+ * batch, data an earlier item of it produced.
+ */
+typedef struct kmip_data {
+    /**
+     * The bytes, with `KMIP_DATA_BYTES`. Null: no data.
+     */
+    const uint8_t *data;
+    /**
+     * How many bytes.
+     */
+    size_t len;
+    /**
+     * `KMIP_DATA_*`.
+     */
+    uint32_t kind;
+    /**
+     * The value of the *Data* enumeration (`KMIP_DATA_OUTPUT_OF`) or the
+     * index (`KMIP_DATA_INDEX`).
+     */
+    int32_t number;
+} kmip_data;
+
+/**
+ * The data is the bytes.
+ */
+#define KMIP_DATA_BYTES 0u
+
+/**
+ * The output of an earlier operation of the batch: `number` is a value of
+ * the *Data* enumeration.
+ */
+#define KMIP_DATA_OUTPUT_OF 1u
+
+/**
+ * The nth data of the batch: `number`.
+ */
+#define KMIP_DATA_INDEX 2u
+
 /* ---- status ---- */
 
 /**
@@ -598,6 +693,82 @@ typedef struct kmip_load_problem {
 #else
 #define KMIP_LOAD_PROBLEM_INIT { .size = sizeof(kmip_load_problem) }
 #endif
+
+/**
+ * Something a call did to an object of the program
+ * (`kmip_error_values.done`). From 2.0.0 on.
+ */
+typedef struct kmip_done {
+    /**
+     * `sizeof(kmip_done)` of the library that made it.
+     */
+    size_t size;
+    /**
+     * What was asked for (`KMIP_OPERATION_*`).
+     */
+    uint32_t operation;
+    /**
+     * Whether it is of one object.
+     */
+    bool has_object;
+    /**
+     * The object, if there is one.
+     */
+    kmip_id object;
+    /**
+     * False: it was asked for, and its answer did not come.
+     */
+    bool sure;
+} kmip_done;
+
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
+typedef struct kmip_done_list {
+    const kmip_done *items;
+    size_t count;
+} kmip_done_list;
+
+/**
+ * Something a call made and could not take away (`kmip_error_values.left`).
+ * From 2.0.0 on.
+ */
+typedef struct kmip_left {
+    /**
+     * `sizeof(kmip_left)` of the library that made it.
+     */
+    size_t size;
+    /**
+     * Whether its identifier is known: if not, look for its name.
+     */
+    bool has_object;
+    /**
+     * Its identifier, if it is known.
+     */
+    kmip_id object;
+    /**
+     * Its *Name*, if the call gave it one; null if not.
+     */
+    const char *name;
+    /**
+     * What it is (`KMIP_OBJECT_TYPE_*`).
+     */
+    uint32_t object_type;
+    /**
+     * False: it may exist, now or in a while.
+     */
+    bool sure;
+    /**
+     * Why it was not taken away.
+     */
+    const char *why;
+} kmip_left;
+
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
+typedef struct kmip_left_list {
+    const kmip_left *items;
+    size_t count;
+} kmip_left_list;
 
 /**
  * What an error knows as values, apart from its text: null, empty or 0
@@ -709,8 +880,8 @@ typedef struct kmip_error_values {
      */
     const char *problem;
     /**
-     * What the wrapping of a key for a cloud was doing when it failed. The
-     * other fields are those of that failure.
+     * What a call of several requests was doing when it stopped, and how to go
+     * on (`interrupted`). The other fields are those of that failure.
      */
     const char *step;
     /**
@@ -743,6 +914,28 @@ typedef struct kmip_error_values {
      * `kmip_options` or `kmip_listener_options` (`"key_passphrase"`). From 1.5.0 on.
      */
     const char *setting;
+    /**
+     * A call of several requests (`kmip_wait_for`, `kmip_byok_wrap`) stopped after
+     * one of them did something, or may have: `during`, `may_repeat`, `done` and
+     * `left` say what. From 2.0.0 on.
+     */
+    bool interrupted;
+    /**
+     * The request that did not go well (`KMIP_OPERATION_*`). From 2.0.0 on.
+     */
+    uint32_t during;
+    /**
+     * Whether making the same call again can do nothing twice. From 2.0.0 on.
+     */
+    bool may_repeat;
+    /**
+     * What was done to objects of the program, in order. From 2.0.0 on.
+     */
+    kmip_done_list done;
+    /**
+     * What the call made and is in the server, or may be. From 2.0.0 on.
+     */
+    kmip_left_list left;
 } kmip_error_values;
 
 /**
@@ -1078,101 +1271,6 @@ kmip_status kmip_log_set(uint32_t level, kmip_log_function function, void *conte
  * environment turned them on.
  */
 uint32_t kmip_log_level(void);
-
-/* ---- convert ---- */
-
-/**
- * A *Unique Identifier*: almost always the text a server gave
- * (`kind` 0); the other forms of the specification are the other kinds.
- */
-typedef struct kmip_id {
-    /**
-     * The text, for the kinds that have one. Null with kind 0: no identifier.
-     */
-    const char *text;
-    /**
-     * `KMIP_ID_*`.
-     */
-    uint32_t kind;
-    /**
-     * The value of the *Unique Identifier* enumeration (`KMIP_ID_PLACEHOLDER`)
-     * or the index (`KMIP_ID_INDEX`).
-     */
-    int32_t number;
-} kmip_id;
-
-/** Several values in a row. `items` null: none, not even an empty list;
- * with a `count` that is not 0, the list is refused. */
-typedef struct kmip_id_list {
-    const kmip_id *items;
-    size_t count;
-} kmip_id_list;
-
-/**
- * The identifier is `text`: what a server returned.
- */
-#define KMIP_ID_TEXT 0u
-
-/**
- * A *Reference* (KMIP 3.0).
- */
-#define KMIP_ID_REFERENCE 1u
-
-/**
- * A *Name Reference* (KMIP 3.0): the *Name* of the object.
- */
-#define KMIP_ID_NAME 2u
-
-/**
- * A value of the *Unique Identifier* enumeration: `number` (ID
- * Placeholder...).
- */
-#define KMIP_ID_PLACEHOLDER 3u
-
-/**
- * The nth identifier of the batch: `number`.
- */
-#define KMIP_ID_INDEX 4u
-
-/**
- * *Data* of a cryptographic operation: the bytes (`kind` 0) or, in a
- * batch, data an earlier item of it produced.
- */
-typedef struct kmip_data {
-    /**
-     * The bytes, with `KMIP_DATA_BYTES`. Null: no data.
-     */
-    const uint8_t *data;
-    /**
-     * How many bytes.
-     */
-    size_t len;
-    /**
-     * `KMIP_DATA_*`.
-     */
-    uint32_t kind;
-    /**
-     * The value of the *Data* enumeration (`KMIP_DATA_OUTPUT_OF`) or the
-     * index (`KMIP_DATA_INDEX`).
-     */
-    int32_t number;
-} kmip_data;
-
-/**
- * The data is the bytes.
- */
-#define KMIP_DATA_BYTES 0u
-
-/**
- * The output of an earlier operation of the batch: `number` is a value of
- * the *Data* enumeration.
- */
-#define KMIP_DATA_OUTPUT_OF 1u
-
-/**
- * The nth data of the batch: `number`.
- */
-#define KMIP_DATA_INDEX 2u
 
 /* ---- item ---- */
 
@@ -3385,6 +3483,12 @@ typedef struct kmip_options {
 #define KMIP_NO_WAIT INT64_MIN
 
 /**
+ * As long as it takes, in the times of a `kmip_wait`, where a negative is a time that
+ * has ended. From 2.0.0 on.
+ */
+#define KMIP_NO_LIMIT INT64_MAX
+
+/**
  * TLS 1.2.
  */
 #define KMIP_TLS_1_2 12u
@@ -4738,6 +4842,13 @@ typedef struct kmip_call {
      * are in the `message_extensions` of the response.
      */
     kmip_item_list message_extensions;
+    /**
+     * The request is never sent again once it may have reached the server,
+     * whatever `kmip_options.retry_also` says of its operation: for a request that
+     * is one of several, which `kmipkit-agility` sends. With
+     * `kmip_batch_set_call`, of the whole batch. From 2.0.0 on.
+     */
+    bool send_once;
 } kmip_call;
 
 /** A `kmip_call` with nothing set. */
@@ -4746,6 +4857,56 @@ typedef struct kmip_call {
     ([] { kmip_call value = kmip_call(); value.size = sizeof(kmip_call); return value; }())
 #else
 #define KMIP_CALL_INIT { .size = sizeof(kmip_call) }
+#endif
+
+/**
+ * How long to wait for the answer of a request, and how. Starts as
+ * `KMIP_WAIT_INIT`. From 2.0.0 on.
+ */
+typedef struct kmip_wait {
+    /**
+     * `sizeof(kmip_wait)`: set by `KMIP_WAIT_INIT`.
+     */
+    size_t size;
+    /**
+     * How long all of it may take, in milliseconds: opening a connection, each
+     * *Poll* and the pauses. It has to be said: 0 is refused. `KMIP_NO_WAIT` is
+     * one *Poll*; `KMIP_NO_LIMIT`, as long as it takes. Any other negative is a time
+     * that has ended, as that of a date that passed: `KMIP_STATUS_PENDING`, and
+     * nothing is sent.
+     */
+    int64_t up_to_ms;
+    /**
+     * The pause between two *Poll*s, always the same. 0: 200 ms, doubling up to
+     * 5 seconds. A negative is refused.
+     */
+    int64_t every_ms;
+    /**
+     * How long without any answer of the server before it gives up, counted from
+     * the last one. 0: 60 seconds; `KMIP_NO_LIMIT`: it never does. A negative is
+     * refused.
+     */
+    int64_t silence_ms;
+    /**
+     * Stops the wait when it answers true: it is asked with `stop_user` before
+     * each *Poll* and at least every 100 ms of a pause, on the thread of the call,
+     * and may not use the client. A *Poll* under way ends by its own limit. Null:
+     * nothing stops it. `kmip_async_wait_for` does not ask it: there it is
+     * `kmip_async_pool_cancel`.
+     */
+    bool (*stop)(void *);
+    /**
+     * Given to `stop`.
+     */
+    void *stop_user;
+} kmip_wait;
+
+/** A `kmip_wait` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_WAIT_INIT \
+    ([] { kmip_wait value = kmip_wait(); value.size = sizeof(kmip_wait); return value; }())
+#else
+#define KMIP_WAIT_INIT { .size = sizeof(kmip_wait) }
 #endif
 
 /**
@@ -5096,7 +5257,7 @@ kmip_status kmip_batch_set_call(
  * Takes back what was said of how the batch is sent, as if nothing had been:
  * `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`,
  * `kmip_batch_set_any_order` and `kmip_batch_set_call`, but for its
- * `values_as_given`, which is of the requests. Its requests stay as they are.
+ * `values_as_given` and `send_once`, which are of the requests. Its requests stay as they are.
  * For a batch that is sent again after an attempt that sent nothing, and in
  * another way. From 1.6.0 on.
  */
@@ -5891,6 +6052,28 @@ kmip_status kmip_async_retire(
     const kmip_id *unique_identifier,
     const kmip_item *reason,
     uint32_t state,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_wait_for` without waiting: `value`, `wait` and `call` are its own, and
+ * are read before this returns. Each *Poll* takes a connection of the pool, and
+ * gives it back before the pause. `completion` is called with `user` on the thread
+ * of the pool when the answer comes, or the wait ends: if it went well, its
+ * `response` is a `const kmip_poll_response *`.
+ *
+ * `kmip_async_pool_cancel` stops the wait, and closes the connection of a *Poll*
+ * under way: it ends with `KMIP_STATUS_CANCELLED` and the value, and `done` has that
+ * *Poll*, not sure, for the answer may be lost with it. The `stop` of `wait` is not
+ * asked. From 2.0.0 on.
+ */
+kmip_status kmip_async_wait_for(
+    const kmip_async_pool *pool_pointer,
+    const uint8_t *value,
+    size_t value_len,
+    const kmip_wait *wait,
+    const kmip_call *call,
     kmip_completion completion,
     void *user,
     kmip_error **error);
@@ -6970,6 +7153,61 @@ kmip_status kmip_item_to_der(const kmip_item *object, kmip_buffer *out, kmip_err
  * end.
  */
 kmip_status kmip_item_to_pem(const kmip_item *object, kmip_buffer *out, kmip_error **error);
+
+/* ---- wait ---- */
+
+/**
+ * Waits for the answer of a request that the server performs asynchronously:
+ * `value` is the one of `kmip_error_correlation_value` of a
+ * `KMIP_STATUS_PENDING`, and `wait` says how long, from `KMIP_WAIT_INIT`. A
+ * convenience of this library over *Poll*, not an operation of KMIP.
+ *
+ * It sends *Poll* until the server has the answer, which fills `polled`, from
+ * `KMIP_POLL_RESPONSE_INIT` and freed with `kmip_response_free`. `call` says what
+ * each *Poll* is sent with, or null; an asynchronous indicator, extensions and
+ * `values_as_given` are of one request, and are refused.
+ *
+ * **Every error has the value** (`kmip_error_correlation_value`), to wait again
+ * with. `KMIP_STATUS_PENDING`: the time ended and the server had not done it.
+ * `KMIP_STATUS_CANCELLED`: `stop` said true. Any other has `interrupted` in
+ * `kmip_error_get_values`: if `done` has a *Poll*, the answer may have been lost
+ * with it. A *Poll* is never sent again by `retry_also`.
+ *
+ * ```c
+ * kmip_wait wait = KMIP_WAIT_INIT;
+ * wait.up_to_ms = 60000;
+ * kmip_poll_response polled = KMIP_POLL_RESPONSE_INIT;
+ * if (kmip_error_status(error) == KMIP_STATUS_PENDING) {
+ *     kmip_bytes value = kmip_error_correlation_value(error);
+ *     kmip_wait_for(client, value.data, value.len, &wait, NULL, &polled, &failure);
+ * }
+ * ```
+ *
+ * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if `client` or
+ * `wait` is null, `up_to_ms` is 0, another of its times is negative, or `polled` does not come from its `_INIT`
+ * macro. From 2.0.0 on.
+ */
+kmip_status kmip_wait_for(
+    kmip_client *client,
+    const uint8_t *value,
+    size_t value_len,
+    const kmip_wait *wait,
+    const kmip_call *call,
+    kmip_poll_response *polled,
+    kmip_error **error);
+
+/**
+ * `kmip_wait_for` with the clients of a pool: each *Poll* takes one, and gives it
+ * back before the pause. From 2.0.0 on.
+ */
+kmip_status kmip_pool_wait_for(
+    const kmip_pool *pool_pointer,
+    const uint8_t *value,
+    size_t value_len,
+    const kmip_wait *wait,
+    const kmip_call *call,
+    kmip_poll_response *polled,
+    kmip_error **error);
 
 /* ---- detect ---- */
 

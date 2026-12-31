@@ -146,6 +146,15 @@ class Servers:
         `wrapping-key.pem`, the public key of a cloud, beside the certificates."""
         return int(self._ask(f"wraps {how}").removeprefix("wraps "))
 
+    def script(self, script: str) -> int:
+        """The port of a new server that fails as `script` says, and writes
+        `wrapping-key.pem` too."""
+        return int(self._ask(f"script {script}").removeprefix("script "))
+
+    def sent(self, port: int, operation: str) -> int:
+        """How many requests of `operation` that server was sent."""
+        return int(self._ask(f"sent {port} {operation}").removeprefix("sent "))
+
     def opens(self, port: int, cloud: str, key: str, wrapped: bytes) -> str:
         """Whether `cloud` finds the key `key` of that server in `wrapped`, and
         how many objects it holds: `opens yes 1`."""

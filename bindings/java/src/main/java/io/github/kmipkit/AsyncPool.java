@@ -6,8 +6,10 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.StructLayout;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -715,14 +717,49 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     /** What {@link RetireCall#send()} does on this pool. */
     private CompletableFuture<DestroyResponse> sendRetire(Id id, Item reason, int state) {
         DestroyRequest destroy = new DestroyRequest();
-        InFlight<DestroyResponse> future = new InFlight<>();
+        return answered(destroy.responseLayout(), destroy::read, user -> (pool, marshal, error) ->
+            Native.kmip_async_retire(pool, marshal.cId(id, "id"), marshal.cItem(reason),
+                state, Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /**
+     * Waits for the answer of a request that the server performs asynchronously:
+     * {@code value} is {@link KmipException#correlationValue()} of an error of the
+     * kind {@link ErrorKind#PENDING}. {@link WaitCall} says how it waits and what
+     * its errors are. Each
+     * <em>Poll</em> takes a connection of the pool, and gives it back before the
+     * pause. To cancel the future stops the wait. Rust: {@code pool.wait_for(value, up_to)}.
+     *
+     * <pre>{@code
+     * CompletableFuture<PollResponse> polled = pool.waitFor(value, Duration.ofMinutes(1)).send();
+     * }</pre>
+     *
+     * @param value the <em>Asynchronous Correlation Value</em>
+     * @param upTo how long all of it may take: opening a connection, each
+     *     <em>Poll</em> and the pauses; zero is one <em>Poll</em>, null no limit, and
+     *     a negative a time that has ended: {@link ErrorKind#PENDING}, and nothing is sent
+     * @return the call, sent by {@link WaitCall#send()}
+     */
+    public WaitCall<CompletableFuture<PollResponse>> waitFor(byte[] value, Duration upTo) {
+        PollRequest poll = new PollRequest();
+        return new WaitCall<>(wait -> answered(poll.responseLayout(), poll::read,
+            user -> (pool, marshal, error) ->
+                Native.kmip_async_wait_for(pool, marshal.cBytes(wait.value), wait.value.length,
+                    wait.write(marshal, null), wait.call(marshal), Upcalls.Completions.FUNCTION, user, error)),
+            value, upTo);
+    }
+
+    /** The future of what {@code sending} starts, whose response is a structure that {@code read} reads. */
+    private <R> CompletableFuture<R> answered(StructLayout layout, Function<MemorySegment, R> read,
+                                              Function<MemorySegment, Change> sending) {
+        InFlight<R> future = new InFlight<>();
         MemorySegment user = pending(future, (status, response, error) -> {
             // The response lives only during this call: read now, deliver later.
-            DestroyResponse value = null;
+            R value = null;
             Throwable failure = null;
             try {
                 if (status == 0) {
-                    value = destroy.read(response.reinterpret(destroy.responseLayout().byteSize()));
+                    value = read.apply(response.reinterpret(layout.byteSize()));
                 } else {
                     failure = KmipException.lent(status, error);
                 }
@@ -731,9 +768,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             }
             deliver(future, value, failure);
         });
-        start(future, user, (pool, marshal, error) ->
-            Native.kmip_async_retire(pool, marshal.cId(id, "id"), marshal.cItem(reason),
-                state, Upcalls.Completions.FUNCTION, user, error));
+        start(future, user, sending.apply(user));
         return future;
     }
 

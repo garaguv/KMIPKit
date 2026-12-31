@@ -168,7 +168,8 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 | `ttlv_problem`, `ttlv_offset`, `ttlv_value` | The TTLV is wrong. | What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have. |
 | `item_path` | The JSON or XML is wrong. | Where: `"ResponseMessage/BatchItem/Operation"`. |
 | `problem` | A value of an item, a JSON or XML document, or a profile is wrong. | What is wrong, without where. |
-| `step` | Wrapping a key for a cloud failed. | What it was doing. The other fields are those of that failure. |
+| `step` | A call of several requests stopped: wrapping a key for a cloud, waiting for a deferred answer. | What it was doing. The other fields are those of that failure. |
+| `interrupted`, `during`, `may_repeat`, `done`, `left` | The same. | The request that failed, whether to make the call again does nothing twice, what was done to objects of the program (`kmip_done`) and what the call made and is in the server (`kmip_left`), each with whether it is sure, and whether its identifier is known (`has_object`). From 2.0.0 on. |
 | `profile_file`, `profile_line`, `profile_column`, `profile_key` | A profile was refused. | Where it is wrong. The file is null for a profile read from text. |
 
 | `ttlv_problem` | What is wrong with the TTLV |

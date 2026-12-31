@@ -4,6 +4,7 @@
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
 #include "detail/state.hpp"
+#include "detail/waiting.hpp"
 
 #include <mutex>
 #include <thread>
@@ -154,6 +155,23 @@ Client Pool::get() const {
         detail::throw_error(st, err);
     }
     return Client(lend(state, client));
+}
+
+PollResponse Pool::wait_for(const std::vector<std::uint8_t>& value,
+    std::optional<std::chrono::milliseconds> up_to,
+    const WaitOptions& how,
+    std::stop_token stop) const {
+    // A logger called meanwhile may destroy or move this object.
+    const auto state = state_;
+    const detail::Share pool(state);
+    if (pool.handle() == nullptr) {
+        detail::throw_closed("Pool");
+    }
+    return detail::blocking_wait(value, up_to, how, [&] { return stop.stop_requested() || state->closing; },
+        [&](kmip_bytes given, const kmip_wait* wait, const kmip_call* call, kmip_poll_response* polled,
+            kmip_error** err) {
+            return kmip_pool_wait_for(pool.handle(), given.data, given.len, wait, call, polled, err);
+        });
 }
 
 std::optional<Client> Pool::try_get() const {

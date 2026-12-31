@@ -362,6 +362,7 @@ struct-sized kmip_async_transport
     void (*tls_details)(void *, kmip_tls_details *)
     void (*limit_next_exchange)(void *, int64_t)
     int64_t exchange_timeout_ms
+function kmip_async_wait_for(const kmip_async_pool *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 struct-sized kmip_asynchronous_correlation_values
     size_t size
     kmip_owner * owner
@@ -456,6 +457,7 @@ struct-sized kmip_call
     const char * client_correlation_value
     const kmip_header_fields * header_fields
     kmip_item_list message_extensions
+    bool send_once
 struct-sized kmip_cancel_request
     size_t size
     kmip_bytes asynchronous_correlation_value
@@ -967,6 +969,15 @@ struct-sized kmip_discover_versions_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
+struct-sized kmip_done
+    size_t size
+    uint32_t operation
+    bool has_object
+    kmip_id object
+    bool sure
+struct kmip_done_list
+    const kmip_done * items
+    size_t count
 struct-sized kmip_encapsulate_request
     size_t size
     kmip_id unique_identifier
@@ -1087,6 +1098,11 @@ struct-sized kmip_error_values
     bool missing
     bool unexpected
     const char * setting
+    bool interrupted
+    uint32_t during
+    bool may_repeat
+    kmip_done_list done
+    kmip_left_list left
 struct-sized kmip_event
     size_t size
     uint32_t kind
@@ -1435,6 +1451,17 @@ struct-sized kmip_key_wrapping_specification
     const kmip_key_information * mac_signature_key_information
     kmip_text_list attribute_names
     uint32_t encoding_option
+struct-sized kmip_left
+    size_t size
+    bool has_object
+    kmip_id object
+    const char * name
+    uint32_t object_type
+    bool sure
+    const char * why
+struct kmip_left_list
+    const kmip_left * items
+    size_t count
 function kmip_library_version() -> const char *
 struct-sized kmip_link
     size_t size
@@ -1880,6 +1907,7 @@ function kmip_pool_request_validate(const kmip_pool *, uint32_t, const void *, c
 function kmip_pool_send_with(const kmip_pool *, uint32_t, const void *, const kmip_call *, void *, kmip_error **) -> kmip_status
 function kmip_pool_size(const kmip_pool *) -> size_t
 function kmip_pool_try_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip_status
+function kmip_pool_wait_for(const kmip_pool *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_poll_response *, kmip_error **) -> kmip_status
 struct-sized kmip_private_key
     size_t size
     kmip_owner * owner
@@ -2720,6 +2748,14 @@ function kmip_verdict_fill(kmip_verdict *, const uint8_t *, size_t, kmip_error *
 function kmip_verdict_refuse(kmip_verdict *, const char *, kmip_error **) -> kmip_status
 function kmip_verdict_send(kmip_verdict *, kmip_error **) -> kmip_status
 function kmip_version_name(uint32_t) -> const char *
+struct-sized kmip_wait
+    size_t size
+    int64_t up_to_ms
+    int64_t every_ms
+    int64_t silence_ms
+    bool (*stop)(void *)
+    void * stop_user
+function kmip_wait_for(kmip_client *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_poll_response *, kmip_error **) -> kmip_status
 function-type kmip_write_function(void *, const uint8_t *, size_t) -> int32_t
 struct-sized kmip_x509_certificate_identifier
     size_t size

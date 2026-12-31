@@ -209,6 +209,41 @@ pub struct kmip_call {
     /// request, and ignores one that is not critical. Those of the answer
     /// are in the `message_extensions` of the response.
     pub message_extensions: kmip_list<*const kmip_item>,
+    /// The request is never sent again once it may have reached the server,
+    /// whatever `kmip_options.retry_also` says of its operation: for a request that
+    /// is one of several, which `kmipkit-agility` sends. With
+    /// `kmip_batch_set_call`, of the whole batch. From 2.0.0 on.
+    pub send_once: bool,
+}
+
+/// How long to wait for the answer of a request, and how. Starts as
+/// `KMIP_WAIT_INIT`. From 2.0.0 on.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_wait {
+    /// `sizeof(kmip_wait)`: set by `KMIP_WAIT_INIT`.
+    pub size: usize,
+    /// How long all of it may take, in milliseconds: opening a connection, each
+    /// *Poll* and the pauses. It has to be said: 0 is refused. `KMIP_NO_WAIT` is
+    /// one *Poll*; `KMIP_NO_LIMIT`, as long as it takes. Any other negative is a time
+    /// that has ended, as that of a date that passed: `KMIP_STATUS_PENDING`, and
+    /// nothing is sent.
+    pub up_to_ms: i64,
+    /// The pause between two *Poll*s, always the same. 0: 200 ms, doubling up to
+    /// 5 seconds. A negative is refused.
+    pub every_ms: i64,
+    /// How long without any answer of the server before it gives up, counted from
+    /// the last one. 0: 60 seconds; `KMIP_NO_LIMIT`: it never does. A negative is
+    /// refused.
+    pub silence_ms: i64,
+    /// Stops the wait when it answers true: it is asked with `stop_user` before
+    /// each *Poll* and at least every 100 ms of a pause, on the thread of the call,
+    /// and may not use the client. A *Poll* under way ends by its own limit. Null:
+    /// nothing stops it. `kmip_async_wait_for` does not ask it: there it is
+    /// `kmip_async_pool_cancel`.
+    pub stop: Option<unsafe extern "C" fn(*mut c_void) -> bool>,
+    /// Given to `stop`.
+    pub stop_user: *mut c_void,
 }
 
 impl kmip_call {
@@ -216,7 +251,10 @@ impl kmip_call {
     ///
     /// # Safety
     /// `call` is null or points to a `kmip_call` the caller initialised.
-    unsafe fn read(call: *const kmip_call, context: Context) -> Result<CallOptions, Failure> {
+    pub(crate) unsafe fn read(
+        call: *const kmip_call,
+        context: Context,
+    ) -> Result<CallOptions, Failure> {
         // A text with a zero byte is one that the program gave as an item.
         let mut options = CallOptions::new();
         options.texts_as_given = true;
@@ -235,6 +273,7 @@ impl kmip_call {
             .map_err(|e| e.at("extensions"))?;
         options.settings = settings_of(&call)?;
         options.asynchronous = asynchronous;
+        options.once = call.send_once;
         options.extensions = extensions;
         options.message_extensions = crate::convert::get::structures(
             &call.message_extensions,

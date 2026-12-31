@@ -4,6 +4,7 @@
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
 #include "detail/state.hpp"
+#include "detail/waiting.hpp"
 
 #include <array>
 #include <cstring>
@@ -385,6 +386,17 @@ DestroyResponse Client::retire(
         detail::throw_error(st, err);
     }
     return detail::from_c(c_res);
+}
+
+PollResponse Client::wait_for(const std::vector<std::uint8_t>& value,
+    std::optional<std::chrono::milliseconds> up_to,
+    const WaitOptions& how,
+    std::stop_token stop) {
+    const detail::Use use(state_);
+    auto* c = use.handle();
+    return detail::blocking_wait(value, up_to, how, [&] { return stop.stop_requested(); },
+        [&](kmip_bytes given, const kmip_wait* wait, const kmip_call* call, kmip_poll_response* polled,
+            kmip_error** err) { return kmip_wait_for(c, given.data, given.len, wait, call, polled, err); });
 }
 
 void Client::send_c(

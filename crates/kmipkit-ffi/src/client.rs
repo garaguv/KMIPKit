@@ -572,6 +572,9 @@ pub const KMIP_VERSION_3_0: u32 = 0x0300;
 /// other negative number is for as long as it takes. Only the settings whose
 /// documentation names it take it so. From 1.5.0 on.
 pub const KMIP_NO_WAIT: i64 = i64::MIN;
+/// As long as it takes, in the times of a `kmip_wait`, where a negative is a time that
+/// has ended. From 2.0.0 on.
+pub const KMIP_NO_LIMIT: i64 = i64::MAX;
 
 /// TLS 1.2.
 pub const KMIP_TLS_1_2: u32 = 12;

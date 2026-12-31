@@ -69,6 +69,33 @@ final class Structs {
         JAVA_LONG.withName("len"));
 
     /**
+     * A <em>Unique Identifier</em>: almost always the text a server gave
+     * ({@code kind} 0); the other forms of the specification are the other kinds.
+     */
+    static final StructLayout KMIP_ID = Layouts.struct("kmip_id",
+        ADDRESS.withName("text"),
+        JAVA_INT.withName("kind"),
+        JAVA_INT.withName("number"));
+
+    /**
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
+     */
+    static final StructLayout KMIP_ID_LIST = Layouts.struct("kmip_id_list",
+        ADDRESS.withName("items"),
+        JAVA_LONG.withName("count"));
+
+    /**
+     * <em>Data</em> of a cryptographic operation: the bytes ({@code kind} 0) or, in a
+     * batch, data an earlier item of it produced.
+     */
+    static final StructLayout KMIP_DATA = Layouts.struct("kmip_data",
+        ADDRESS.withName("data"),
+        JAVA_LONG.withName("len"),
+        JAVA_INT.withName("kind"),
+        JAVA_INT.withName("number"));
+
+    /**
      * One thing that is wrong in the file of a profile or of a vendor
      * ({@code kmip_error_problem_at}). The library makes it, and it belongs to the
      * error; a later release may add fields at its end.
@@ -79,6 +106,46 @@ final class Structs {
         JAVA_LONG.withName("column"),
         ADDRESS.withName("key"),
         ADDRESS.withName("message"));
+
+    /**
+     * Something a call did to an object of the program
+     * ({@code kmip_error_values.done}). From 2.0.0 on.
+     */
+    static final StructLayout KMIP_DONE = Layouts.struct("kmip_done",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("operation"),
+        JAVA_BOOLEAN.withName("has_object"),
+        Structs.KMIP_ID.withName("object"),
+        JAVA_BOOLEAN.withName("sure"));
+
+    /**
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
+     */
+    static final StructLayout KMIP_DONE_LIST = Layouts.struct("kmip_done_list",
+        ADDRESS.withName("items"),
+        JAVA_LONG.withName("count"));
+
+    /**
+     * Something a call made and could not take away ({@code kmip_error_values.left}).
+     * From 2.0.0 on.
+     */
+    static final StructLayout KMIP_LEFT = Layouts.struct("kmip_left",
+        JAVA_LONG.withName("size"),
+        JAVA_BOOLEAN.withName("has_object"),
+        Structs.KMIP_ID.withName("object"),
+        ADDRESS.withName("name"),
+        JAVA_INT.withName("object_type"),
+        JAVA_BOOLEAN.withName("sure"),
+        ADDRESS.withName("why"));
+
+    /**
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
+     */
+    static final StructLayout KMIP_LEFT_LIST = Layouts.struct("kmip_left_list",
+        ADDRESS.withName("items"),
+        JAVA_LONG.withName("count"));
 
     /**
      * What an error knows as values, apart from its text: null, empty or 0
@@ -114,34 +181,12 @@ final class Structs {
         ADDRESS.withName("profile_key"),
         JAVA_BOOLEAN.withName("missing"),
         JAVA_BOOLEAN.withName("unexpected"),
-        ADDRESS.withName("setting"));
-
-    /**
-     * A <em>Unique Identifier</em>: almost always the text a server gave
-     * ({@code kind} 0); the other forms of the specification are the other kinds.
-     */
-    static final StructLayout KMIP_ID = Layouts.struct("kmip_id",
-        ADDRESS.withName("text"),
-        JAVA_INT.withName("kind"),
-        JAVA_INT.withName("number"));
-
-    /**
-     * Several values in a row. {@code items} null: none, not even an empty list;
-     * with a {@code count} that is not 0, the list is refused.
-     */
-    static final StructLayout KMIP_ID_LIST = Layouts.struct("kmip_id_list",
-        ADDRESS.withName("items"),
-        JAVA_LONG.withName("count"));
-
-    /**
-     * <em>Data</em> of a cryptographic operation: the bytes ({@code kind} 0) or, in a
-     * batch, data an earlier item of it produced.
-     */
-    static final StructLayout KMIP_DATA = Layouts.struct("kmip_data",
-        ADDRESS.withName("data"),
-        JAVA_LONG.withName("len"),
-        JAVA_INT.withName("kind"),
-        JAVA_INT.withName("number"));
+        ADDRESS.withName("setting"),
+        JAVA_BOOLEAN.withName("interrupted"),
+        JAVA_INT.withName("during"),
+        JAVA_BOOLEAN.withName("may_repeat"),
+        Structs.KMIP_DONE_LIST.withName("done"),
+        Structs.KMIP_LEFT_LIST.withName("left"));
 
     /**
      * How names are written and read in JSON and XML, besides the names of
@@ -505,7 +550,20 @@ final class Structs {
         JAVA_LONG.withName("exchange_timeout_ms"),
         ADDRESS.withName("client_correlation_value"),
         ADDRESS.withName("header_fields"),
-        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"),
+        JAVA_BOOLEAN.withName("send_once"));
+
+    /**
+     * How long to wait for the answer of a request, and how. Starts as
+     * {@code KMIP_WAIT_INIT}. From 2.0.0 on.
+     */
+    static final StructLayout KMIP_WAIT = Layouts.struct("kmip_wait",
+        JAVA_LONG.withName("size"),
+        JAVA_LONG.withName("up_to_ms"),
+        JAVA_LONG.withName("every_ms"),
+        JAVA_LONG.withName("silence_ms"),
+        ADDRESS.withName("stop"),
+        ADDRESS.withName("stop_user"));
 
     /**
      * A way of the caller's own to carry the messages of an asynchronous pool

@@ -455,6 +455,7 @@ pub unsafe extern "C" fn kmip_batch_set_call(
             let batch = &mut batch.requests;
             batch.asynchronous = asynchronous.or(batch.asynchronous);
             batch.values_as_given |= call.values_as_given;
+            batch.once |= call.send_once;
             batch.settings = settings.or(batch.settings);
             if let Some(timeout) = crate::client::wait(call.exchange_timeout_ms) {
                 batch.timeout = Some(timeout);
@@ -471,7 +472,7 @@ pub unsafe extern "C" fn kmip_batch_set_call(
 /// Takes back what was said of how the batch is sent, as if nothing had been:
 /// `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`,
 /// `kmip_batch_set_any_order` and `kmip_batch_set_call`, but for its
-/// `values_as_given`, which is of the requests. Its requests stay as they are.
+/// `values_as_given` and `send_once`, which are of the requests. Its requests stay as they are.
 /// For a batch that is sent again after an attempt that sent nothing, and in
 /// another way. From 1.6.0 on.
 #[unsafe(no_mangle)]

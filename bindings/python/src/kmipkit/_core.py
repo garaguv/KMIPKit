@@ -248,6 +248,10 @@ class Call:
     keep_unread_answer: int | None = None
     identifier_check: int = 0
     exchange_timeout_ms: int | None = None
+    #: The request is not sent again once it may have reached the server, whatever
+    #: `Options.retry_also` says. For kmipkit-agility: it is not an API for
+    #: programs and may change in any release.
+    _send_once: bool = field(default=False, repr=False, kw_only=True)
     client_correlation_value: str | None = None
     header_fields: HeaderFields | None = None
 

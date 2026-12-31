@@ -548,6 +548,47 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             user,
             errPtr), cancellationToken);
 
+    /// <summary>
+    /// Waits for the answer of a request that the server performs asynchronously: <paramref name="value"/> is
+    /// <see cref="KmipException.CorrelationValue"/> of an error of the kind <see cref="ErrorKind.Pending"/>. It sends
+    /// <em>Poll</em> until the server has the answer, a convenience of this library and not an operation of KMIP.
+    /// Each <em>Poll</em> takes a connection of the pool, and gives it back before the pause.
+    /// From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// Every error has the value, to wait again with. <see cref="ErrorKind.Pending"/>: the time ended, and the server
+    /// had not done it. <paramref name="cancellationToken"/>
+    /// cancels the task, as in any request. Any other has
+    /// <see cref="ErrorValues.Interrupted"/>: if <see cref="ErrorValues.Done"/> has a <em>Poll</em>, the answer may have
+    /// been lost with it. A <em>Poll</em> is never sent again by <see cref="Retry"/>.
+    /// </remarks>
+    /// <param name="value">The <em>Asynchronous Correlation Value</em>.</param>
+    /// <param name="upTo">
+    /// How long all of it may take: opening a connection, each <em>Poll</em> and the pauses. Zero is one <em>Poll</em>;
+    /// <see cref="Timeout.InfiniteTimeSpan"/>, no limit. Any other negative is a time that has ended: <see
+    /// cref="ErrorKind.Pending"/>, and nothing is sent.
+    /// </param>
+    /// <param name="cancellationToken">Stops the wait.</param>
+    /// <param name="every">The pause between two; null: 200 ms, doubling up to 5 seconds.</param>
+    /// <param name="silence">
+    /// How long without any answer of the server before it gives up; null: 60 seconds. <see
+    /// cref="Timeout.InfiniteTimeSpan"/>, never.
+    /// </param>
+    /// <param name="call">What each <em>Poll</em> is sent with: settings, a time limit and fields of the header.</param>
+    public Task<PollResponse> WaitForAsync(
+        byte[] value,
+        TimeSpan upTo,
+        CancellationToken cancellationToken = default,
+        TimeSpan? every = null,
+        TimeSpan? silence = null,
+        Call? call = null)
+    {
+        var waiting = new Waiting(value, upTo, every, silence, call);
+        return Start(new PollRequest().ReadResponse, (h, arena, user, errPtr) =>
+            waiting.Write(arena, 0, (bytes, len, how, with) => Native.kmip_async_wait_for(
+                h, bytes, len, how, with, Upcalls.CompletionPtr, user, errPtr)), cancellationToken);
+    }
+
     /// <summary>Queries the server for its identity and returns matching profiles asynchronously.</summary>
     public Task<DetectedProfile> DetectProfileAsync(CancellationToken cancellationToken = default) =>
         Start(DetectedProfile.Read, (h, _, user, errPtr) =>

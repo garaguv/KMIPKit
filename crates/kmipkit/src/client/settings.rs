@@ -26,7 +26,7 @@ use crate::spec::AsynchronousIndicator;
 use crate::ttlv::Ttlv;
 use crate::vendors::Product;
 use std::fmt;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[cfg(doc)]
 use super::Error;
@@ -607,6 +607,15 @@ pub struct CallOptions {
     /// library, whose texts have none unless the program gave them as items.
     #[doc(hidden)]
     pub texts_as_given: bool,
+    /// Whether the request is never sent again once it may have reached the
+    /// server, whatever [`Retry`](super::Retry) says of its operation: for
+    /// the requests of a call that sends several, whose first would be known to
+    /// nobody.
+    #[doc(hidden)]
+    pub once: bool,
+    /// When the call has to end, with the connection it opens and the pauses.
+    #[doc(hidden)]
+    pub until: Option<Instant>,
 }
 
 // The vendor's fields are raw: of their bytes, only how many.

@@ -6,6 +6,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
+import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
@@ -784,6 +785,29 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
                 }
             }
         });
+    }
+
+    /**
+     * Waits for the answer of a request that the server performs asynchronously:
+     * {@code value} is {@link KmipException#correlationValue()} of an error of the
+     * kind {@link ErrorKind#PENDING}. {@link WaitCall} says how it waits and what
+     * its errors are. Rust: {@code client.wait_for(value, up_to)}.
+     *
+     * <pre>{@code
+     * PollResponse polled = client.waitFor(pending.correlationValue(), Duration.ofMinutes(1)).send();
+     * }</pre>
+     *
+     * @param value the <em>Asynchronous Correlation Value</em>
+     * @param upTo how long all of it may take: opening a connection, each
+     *     <em>Poll</em> and the pauses; zero is one <em>Poll</em>, null no limit, and
+     *     a negative a time that has ended: {@link ErrorKind#PENDING}, and nothing is sent
+     * @return the call, sent by {@link WaitCall#send()}
+     */
+    public WaitCall<PollResponse> waitFor(byte[] value, Duration upTo) {
+        return new WaitCall<>(wait -> with(() -> wait.blocking(
+            (bytes, length, how, call, polled, error) ->
+                Native.kmip_wait_for(pointer(), bytes, length, how, call, polled, error),
+            () -> false)), value, upTo);
     }
 
     /**

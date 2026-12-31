@@ -36,7 +36,7 @@ pub use unread::UnreadAnswer;
 
 use std::fmt;
 use std::io;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::codec::{self, Naming};
 use crate::ttlv;
@@ -101,6 +101,13 @@ pub trait Transport: Send {
     fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
         let _ = limit;
         false
+    }
+
+    /// The next exchange opens no connection after `until`: for a transport
+    /// that opens another inside an exchange.
+    #[doc(hidden)]
+    fn open_until(&mut self, until: Instant) {
+        let _ = until;
     }
 
     /// The encoding the messages travel in on the connection, if the
@@ -207,6 +214,10 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
 
     fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
         (**self).limit_next_exchange(limit)
+    }
+
+    fn open_until(&mut self, until: Instant) {
+        (**self).open_until(until);
     }
 
     fn encoding(&self) -> Option<Encoding> {
@@ -498,7 +509,10 @@ pub(crate) struct Opening {
 
 impl Opening {
     fn address(&self) -> String {
-        if tls::is_ipv6(&self.host) {
+        if self.port == 0 {
+            // A connection of the program, which has no address here.
+            self.host.clone()
+        } else if tls::is_ipv6(&self.host) {
             format!("[{}]:{}", self.host, self.port)
         } else {
             format!("{}:{}", self.host, self.port)
@@ -516,6 +530,28 @@ impl fmt::Display for Opening {
 /// that no request was written.
 pub(crate) fn is_opening(error: &io::Error) -> bool {
     error.get_ref().is_some_and(|inner| inner.is::<Opening>())
+}
+
+/// The time that a request had ended before it could be sent: nothing says that there is
+/// no connection.
+#[derive(Debug)]
+pub(crate) struct Late;
+
+impl fmt::Display for Late {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("the time it was given ended before it was sent")
+    }
+}
+
+impl std::error::Error for Late {}
+
+/// Whether `error` is of a request that came [`Late`].
+pub(crate) fn is_late(error: &io::Error) -> bool {
+    let opening = error
+        .get_ref()
+        .and_then(|inner| inner.downcast_ref::<Opening>());
+    let inner = opening.and_then(|opening| opening.error.get_ref());
+    inner.is_some_and(|inner| inner.is::<Late>())
 }
 
 impl std::error::Error for Opening {

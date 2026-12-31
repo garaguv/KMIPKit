@@ -952,6 +952,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_async_retire(nint poolPointer, nint uniqueIdentifier, nint reason, uint state, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_wait_for(nint poolPointer, nint value, nuint valueLen, nint wait, nint call, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_detect_profile(nint poolPointer, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1096,6 +1099,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_to_pem(nint @object, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_wait_for(nint client, nint value, nuint valueLen, nint wait, nint call, nint polled, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_wait_for(nint poolPointer, nint value, nuint valueLen, nint wait, nint call, nint polled, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_profile_detect(nint client, nint detected, nint error);
@@ -1728,6 +1737,7 @@ internal static unsafe partial class Native
         "kmip_async_request_validate",
         "kmip_async_request_preview",
         "kmip_async_retire",
+        "kmip_async_wait_for",
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
@@ -1776,6 +1786,8 @@ internal static unsafe partial class Native
         "kmip_register_request_set_certificate",
         "kmip_item_to_der",
         "kmip_item_to_pem",
+        "kmip_wait_for",
+        "kmip_pool_wait_for",
         "kmip_profile_detect",
         "kmip_profile_identify",
         "kmip_detected_vendor_identification",
@@ -1928,6 +1940,7 @@ internal static unsafe partial class Native
         ("kmip_async_request_validate", "async"),
         ("kmip_async_request_preview", "async"),
         ("kmip_async_retire", "async"),
+        ("kmip_async_wait_for", "async"),
         ("kmip_async_detect_profile", "async"),
         ("kmip_async_batch_new", "async"),
         ("kmip_async_batch_send", "async"),

@@ -57,6 +57,8 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_transport.reply", "0"),
     ("kmip_transport.tls_details", "0"),
     ("kmip_async_transport.tls_details", "0"),
+    // With nobody to ask, it ends.
+    ("kmip_wait.stop", "1"),
     ("kmip_handler.on_put", "KMIP_RESULT_REASON_GENERAL_FAILURE"),
     (
         "kmip_handler.on_notify",

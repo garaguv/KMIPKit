@@ -19,9 +19,10 @@ import dataclasses
 import itertools
 import logging
 import os
+import sys
 import threading
 import weakref
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Generator, Sequence
 from ctypes import (
     CFUNCTYPE,
     addressof,
@@ -76,7 +77,7 @@ from .errors import (
     stopped,
 )
 from .item import Item, _take_string, decode_memory
-from .operations import DestroyResponse, Operations, QueryResponse
+from .operations import DestroyResponse, Operations, PollResponse, QueryResponse
 
 if TYPE_CHECKING:
     from ._convert import Structure
@@ -1582,6 +1583,54 @@ def _relay_closed(number: int | None) -> None:
 _RELAY_CLOSED = CFUNCTYPE(None, c_void_p)(_relay_closed)
 
 
+def _asks(
+    closing: Callable[[], bool], raised: list[BaseException]
+) -> Generator[bool, object, None]:
+    """What C asks whether to stop, each time by its `send`. A generator and not a
+    function: what the handler of a signal raises comes as Python code begins to
+    run again, which in a function is before its `try`, and here is inside."""
+    stop = False
+    while True:
+        try:
+            yield stop
+            stop = closing()
+        except GeneratorExit:
+            return
+        except BaseException as error:  # noqa: BLE001
+            raised.append(error)
+            stop = True
+
+
+def _waited(
+    told: tuple[Any, Any, Any, _convert.Keep],
+    closing: Callable[[], bool],
+    send: Callable[..., int],
+) -> PollResponse:
+    """Waits with `send`, a function of C, on this thread."""
+    data, wait, call, keep = told
+    raised: list[BaseException] = []
+    asks = _asks(closing, raised)
+    next(asks)
+    wait.stop = type(wait.stop)(asks.send)
+    polled = PollResponse._C()
+    polled.size = sizeof(PollResponse._C)  # as its _INIT macro sets it
+    error = c_void_p()
+    try:
+        status = send(data.data, data.len, byref(wait), call, byref(polled), byref(error))
+        if raised:
+            _lib().kmip_error_free(error)
+            if sys.version_info >= (3, 11):
+                value = string_at(data.data, data.len)
+                raised[0].add_note(f"the wait was stopped: wait again for the value {value!r}")
+            raise raised[0]
+        check(status, error)
+        response: PollResponse = _convert.payload_from_c(PollResponse, polled)
+        return response
+    finally:
+        keep.wipe()
+        _lib().kmip_response_free(byref(polled))
+
+
 class Client(_Changeable, Operations):
     """A connection to a KMIP server.
 
@@ -1998,6 +2047,54 @@ class Client(_Changeable, Operations):
             _lib().kmip_response_free(byref(c_response))
         return response
 
+    def wait_for(
+        self,
+        value: bytes,
+        *,
+        seconds: float | None,
+        every: float | None = None,
+        silence: float | None = 60,
+        call: Call | None = None,
+    ) -> PollResponse:
+        """Waits for the answer of a request that the server performs
+        asynchronously, and returns it as *Poll* does: `value` is the
+        `correlation_value` of the `Pending` that request raised. It sends
+        *Poll* until the server has the answer: a convenience of this library,
+        not an operation of KMIP (Rust:
+        `client.wait_for(value, up_to)`).
+
+            try:
+                created = client.create_aes_key(256, call=optional)
+            except Pending as pending:
+                polled = client.wait_for(pending.correlation_value, seconds=60)
+                created = CreateResponse.from_poll(polled, client.version)
+
+        Every error has the value, to wait again with. `Pending`: the time
+        ended, and the server had not done it. Any other has
+        `values.interrupted`: if `values.done` has a *Poll*, the answer may
+        have been lost with it. A *Poll* is never sent again by `Retry`.
+
+        What the handler of a signal raises (Ctrl+C) stops the wait, a *Poll*
+        under way once it ends, and is raised with the value in its notes.
+        From 2.0.0 on.
+
+        Args:
+            value: The *Asynchronous Correlation Value*.
+            seconds: How long all of it may take: opening a connection, each
+                *Poll* and the pauses. 0 is one *Poll*; None, no limit. A
+                negative is a time that has ended: `Pending`, and nothing is
+                sent.
+            every: The pause between two, in seconds; None: 0.2, doubling up
+                to 5.
+            silence: How long without any answer of the server before it gives
+                up, in seconds; None, never.
+            call: What each *Poll* is sent with: settings, a time limit and
+                fields of the header.
+        """
+        told = _convert.wait_to_c(value, seconds, every, silence, call)
+        with self._life.call() as handle:
+            return _waited(told, lambda: False, lambda *given: _lib().kmip_wait_for(handle, *given))
+
     def detect_profile(self) -> DetectedProfile:
         """Asks the server what it is (*Query* with *Query Server
         Information*) and which profile there is for it, built in or loaded
@@ -2145,6 +2242,27 @@ class Pool(Uncopied):
             status = _lib().kmip_pool_get(pool, byref(handle), byref(error))
             check(status, error)
             return self._lend(taken(handle))
+
+    def wait_for(
+        self,
+        value: bytes,
+        *,
+        seconds: float | None,
+        every: float | None = None,
+        silence: float | None = 60,
+        call: Call | None = None,
+    ) -> PollResponse:
+        """`Client.wait_for` with the connections of the pool: each *Poll*
+        takes one, and gives it back before the pause. To close the pool stops
+        it. From 2.0.0 on."""
+        self._not_in_a_call("wait for an answer")
+        told = _convert.wait_to_c(value, seconds, every, silence, call)
+        with self._life.call() as pool:
+            return _waited(
+                told,
+                lambda: self._life.closed,
+                lambda *given: _lib().kmip_pool_wait_for(pool, *given),
+            )
 
     def try_get(self) -> Client | None:
         """The same without waiting: None if every connection is in use."""

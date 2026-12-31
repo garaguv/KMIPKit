@@ -60,6 +60,7 @@ mod core;
 mod header;
 mod hook;
 mod identifiers;
+mod interrupted;
 mod kind;
 mod pool;
 mod settings;
@@ -69,12 +70,16 @@ pub use batch::{Batch, BatchResults, Receipt};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
 pub use batch::Requests;
-pub use calls::{Call, Retire};
+pub use calls::{Call, PoolWaitFor, Retire, WaitFor};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
 pub use core::operation_numbered;
 pub use header::{HeaderFields, TimeStamp};
 pub use hook::Verdict;
+pub use interrupted::{Done, Interrupted, Left};
+// One rule of what may have been done, for the crates of this library.
+#[doc(hidden)]
+pub use interrupted::may_have_been_done;
 pub use kind::{ErrorKind, Origin};
 pub use pool::{Pool, PooledClient};
 pub use settings::{
@@ -289,19 +294,12 @@ pub enum Error {
     /// ([`Error::nothing_was_sent`] tells them apart). Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Key(String),
-    /// Wrapping a key for a cloud ([`crate::byok`]) stopped at one of its
-    /// requests. Its kind, and all that this error answers, are those of
-    /// `error`. From 1.3.0 on.
-    Byok {
-        /// What was being done, and which objects are left in the KMS, if they
-        /// could not be destroyed.
-        step: String,
-        /// What it means, if there is more to say than of `error` alone:
-        /// what the KMS lacks. It is the [`Error::hint`].
-        hint: Option<String>,
-        /// What failed.
-        error: Box<Error>,
-    },
+    /// A call of several requests ([`crate::byok::wrap`], [`Client::wait_for`])
+    /// stopped after one of them did something, or may have: what was done, what
+    /// is left in the server and whether to call again are inside. Its kind, and
+    /// all that this error answers, are those of
+    /// [`error`](Interrupted::error). From 2.0.0 on.
+    Interrupted(Box<Interrupted>),
     /// Moving the objects of a server to another ([`crate::transfer`]) cannot
     /// begin: a name, a journal or a wrapping key that cannot be used, or a
     /// target that makes no objects. Its kind is
@@ -354,8 +352,8 @@ struct Message<'a>(&'a Error);
 impl fmt::Display for Message<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let error = self.0;
-        if let Error::Byok { step, error, .. } = error {
-            return write!(f, "{} (while {step})", Message(error));
+        if let Error::Interrupted(of) = error {
+            return write!(f, "{} ({})", Message(&of.error), of.message);
         }
         if let Error::LaterRequest(error) = error {
             return write!(f, "{} (the call had sent others before)", Message(error));
@@ -482,7 +480,7 @@ impl fmt::Display for Message<'_> {
                 Ok(())
             }
             // Written above, with the origin of what failed.
-            Error::Byok { .. } | Error::LaterRequest(_) => Ok(()),
+            Error::Interrupted(_) | Error::LaterRequest(_) => Ok(()),
         }
     }
 }
@@ -514,7 +512,9 @@ impl Error {
 
     fn advice(&self) -> Option<String> {
         let hint = match self {
-            Error::Byok { hint, error, .. } => return hint.clone().or_else(|| error.advice()),
+            Error::Interrupted(of) => {
+                return of.hint.clone().or_else(|| of.error.advice());
+            }
             Error::LaterRequest(error) => return error.advice(),
             Error::Transport(error) => return transport_hint(error),
             Error::UnreadableAttributes { .. } => {
@@ -619,7 +619,8 @@ impl Error {
     /// ```
     pub fn detail(&self) -> Option<String> {
         match self {
-            Error::Byok { error, .. } | Error::LaterRequest(error) => error.detail(),
+            Error::Interrupted(of) => of.error.detail(),
+            Error::LaterRequest(error) => error.detail(),
             Error::Transport(error) => error.detail(),
             Error::UnreadableAttributes { error, .. } => Some(error.to_string()),
             Error::Decode { error, .. } => Some(error.to_string()),
@@ -631,17 +632,22 @@ impl Error {
 
     /// Whether the connection failed or timed out: the kind of error a
     /// client repeats a request after ([`ClientBuilder::retry`]).
+    ///
+    /// False for an [`Error::Interrupted`], whatever stopped the call: whether to
+    /// make it again is [`Interrupted::may_repeat`].
     pub fn is_connection_failure(&self) -> bool {
-        matches!(self.cause(), Error::Transport(transport::Error::Io(_)))
+        !matches!(self, Error::Interrupted(_))
+            && matches!(self.cause(), Error::Transport(transport::Error::Io(_)))
     }
 
-    /// What failed: the error inside [`Error::Byok`] or
+    /// What failed: the error inside [`Error::Interrupted`] or
     /// [`Error::LaterRequest`], and any other itself.
     /// Of a refusal of the server it is the [`Error::Server`] with its
     /// *Result Reason*.
     pub fn cause(&self) -> &Error {
         match self {
-            Error::Byok { error, .. } | Error::LaterRequest(error) => error.cause(),
+            Error::Interrupted(of) => of.error.cause(),
+            Error::LaterRequest(error) => error.cause(),
             error => error,
         }
     }
@@ -652,7 +658,7 @@ impl Error {
     ///
     /// It is what a program decides by, and not [`ErrorKind::nothing_was_sent`],
     /// which knows the kind and not the call. The two differ in some. It is
-    /// false for an [`Error::Byok`] and for an [`Error::LaterRequest`], of
+    /// false for an [`Error::Interrupted`] and for an [`Error::LaterRequest`], of
     /// a call that had sent others, and for an [`Error::Key`], an
     /// [`Error::Envelope`] or an [`Error::Transfer`], which may come after a
     /// request (from 1.6.0 on; before, it was true). It is
@@ -679,7 +685,7 @@ impl Error {
     pub fn nothing_was_sent(&self) -> bool {
         match self {
             // Those of a text do not say when they came.
-            Error::Byok { .. }
+            Error::Interrupted(_)
             | Error::LaterRequest(_)
             | Error::Key(_)
             | Error::Envelope(_)
@@ -1514,7 +1520,8 @@ fn is_repeatable(operation: &Enumerated<spec::Operation>) -> bool {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Error::Byok { error, .. } | Error::LaterRequest(error) => Some(error),
+            Error::Interrupted(of) => Some(&*of.error),
+            Error::LaterRequest(error) => Some(error),
             Error::Transport(error) => Some(error),
             Error::InvalidRequest(error)
             | Error::InvalidResponse(error)
@@ -1704,6 +1711,7 @@ impl Client {
             exchange_timeout: None,
             limits: None,
             pool_wait: None,
+            until: None,
         }
     }
 
@@ -1758,6 +1766,7 @@ impl Client {
             (Settings::new(), None),
             Limits::default(),
             Calls::new(),
+            &CallOptions::new(),
         )
     }
 
@@ -1771,6 +1780,7 @@ impl Client {
         (settings, profile): (Settings, Option<Profile>),
         limits: Limits,
         calls: Calls,
+        options: &CallOptions,
     ) -> Result<Client, Error> {
         let mut client = Client::over_with(transport, Version::LATEST, calls);
         client.core.limits = limits;
@@ -1778,13 +1788,12 @@ impl Client {
         // the first one too, and a refusal says how the request was written.
         client.core.settings = settings;
         client.core.profile = profile;
-        let options = CallOptions::new();
         let mut refusals = Vec::new();
         for version in core::newest_first(allowed) {
             client.core.version = version;
             // Discover Versions needs no authentication, so no credentials.
             let request = core::discover(allowed);
-            let answer = client.exchange(&request, false, &options);
+            let answer = client.exchange(&request, false, options);
             let agreed = {
                 let _scope = client.core.scope().1;
                 core::agreed(answer, allowed, negotiation)
@@ -1998,13 +2007,16 @@ impl Client {
         if item.operation == spec::Operation::SetEndpointRole {
             self.can_receive()?;
         }
-        let (operation, options) = (item.operation, CallOptions::new());
+        let (operation, mut options) = (item.operation, CallOptions::new());
+        // Whoever wrote it may have marked it, which does not come with the bytes: what the
+        // program lets be repeated is of its own requests.
+        options.once = !is_repeatable(&operation);
         let mut message = self
             .core
             .message_of(operation, item.payload, true, &options)?;
         let mut answer = None;
         let told = self
-            .round_trip(&mut message, &options.settings, None)
+            .round_trip(&mut message, &options)
             .and_then(|(response, _)| {
                 // Whoever wrote the request reads the refusal; the trace is told.
                 let whole = response.encode().map_err(Error::InvalidResponse)?;
@@ -2151,7 +2163,7 @@ impl Client {
         mut message: RequestMessage,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let (response, _raw) = self.round_trip(&mut message, &options.settings, options.timeout)?;
+        let (response, _raw) = self.round_trip(&mut message, options)?;
         self.core.payload(&message, &response, &options.settings)
     }
 
@@ -2265,7 +2277,7 @@ impl Client {
         let naming = self.core.naming_for(&options.settings);
         let received = {
             let _scope = self.core.scope().1;
-            self.carry(message, false, naming.as_ref(), options.timeout)
+            self.carry(message, false, naming.as_ref(), options)
         }
         .map_err(|error| self.core.lifted(error, &options.settings))?;
         Ok(self.core.incoming_encoded(received, sent))
@@ -2319,7 +2331,7 @@ impl Client {
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
         let mut message = self.core.message(request, authenticated, options)?;
-        let (response, raw) = self.round_trip(&mut message, &options.settings, options.timeout)?;
+        let (response, raw) = self.round_trip(&mut message, options)?;
         self.core
             .answer::<O>(&message, &response, &raw, &options.settings)
     }
@@ -2328,23 +2340,28 @@ impl Client {
     /// as it arrived. Everything but carrying the bytes is the [`Core`]'s.
     /// `message` is left as it was sent, with what the request hook added.
     ///
-    /// `settings` are those of the call: if they change how JSON or XML are
-    /// written or read, the transport is told for this exchange.
+    /// The settings of the call, if they change how JSON or XML are written or
+    /// read, are told to the transport for this exchange.
     fn round_trip(
         &mut self,
         message: &mut RequestMessage,
-        settings: &Settings,
-        limit: Option<Option<Duration>>,
+        options: &CallOptions,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
+        let settings = &options.settings;
         let _running = pool::Running::of(self.lender.as_ref())?;
-        core::check_limit(limit)?;
+        core::check_limit(options.timeout)?;
         self.core.ask_hook(message)?;
-        let outgoing = self.core.outgoing(message)?;
+        let outgoing = self.core.outgoing(message, options.once)?;
         let naming = self.core.naming_for(settings);
         let received = {
             // What the transport logs is about this call.
             let _scope = self.core.scope().1;
-            self.carry(&outgoing.bytes, outgoing.repeatable, naming.as_ref(), limit)
+            self.carry(
+                &outgoing.bytes,
+                outgoing.repeatable,
+                naming.as_ref(),
+                options,
+            )
         }
         .map_err(|error| self.core.lifted(error, settings))?;
         self.core.incoming(received, &outgoing, settings)
@@ -2365,11 +2382,11 @@ impl Client {
         request: &[u8],
         repeatable: bool,
         naming: Option<&Naming>,
-        limit: Option<Option<Duration>>,
+        options: &CallOptions,
     ) -> Result<transport::Received, transport::Error> {
         let (mut failures, mut reached) = (0, None);
         loop {
-            let exchanged = self.carry_once(request, naming, limit);
+            let exchanged = self.carry_once(request, naming, options);
             self.core.sent += u64::from(!matches!(&exchanged, Err((_, false))));
             // After a failure that leaves it usable too.
             if self.core.connection == Connection::PerRequest
@@ -2383,7 +2400,8 @@ impl Client {
                 Err(failure) => failure,
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
-            match self.core.repeat_after(&error, may_repeat, &mut failures) {
+            let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
+            match again {
                 Some(pause) => {
                     if sent {
                         reached = Some(error);
@@ -2395,14 +2413,42 @@ impl Client {
         }
     }
 
+    /// What is left until `until`, if there is one; an error of a request that did
+    /// not leave if nothing is.
+    fn in_time(
+        &self,
+        until: Option<Instant>,
+    ) -> Result<Option<Duration>, (transport::Error, bool)> {
+        core::in_time(until, self.connector.as_deref()).map_err(|error| (error, false))
+    }
+
+    /// The limit of an exchange, if it is another than that of the connection:
+    /// the one of the call or, if less, what is `left` to the call.
+    fn limit_of(
+        &self,
+        said: Option<Option<Duration>>,
+        left: Option<Duration>,
+    ) -> Option<Option<Duration>> {
+        let Some(left) = left else {
+            return said;
+        };
+        let own = said.unwrap_or_else(|| {
+            let connector = self.connector.as_ref();
+            connector.and_then(|connector| connector.tls_settings().time_for_exchange())
+        });
+        Some(own.into_iter().chain([left]).min())
+    }
+
     /// One exchange. With the error, whether the request may have reached
     /// the server.
     fn carry_once(
         &mut self,
         request: &[u8],
         naming: Option<&Naming>,
-        limit: Option<Option<Duration>>,
+        options: &CallOptions,
     ) -> Result<transport::Received, (transport::Error, bool)> {
+        // None of them is made from the time that is left when there is none.
+        self.in_time(options.until)?;
         // A connection that was closed, or is out of step, is seen before
         // anything is written: opening another repeats nothing.
         let kept = self.transport.take().and_then(|mut kept| {
@@ -2418,9 +2464,20 @@ impl Client {
                     .as_ref()
                     .ok_or((core::connection_lost(), false))?;
                 connector.reopening(&self.core);
-                connector.open().map_err(|error| (error, false))?
+                let opened = connector.open(options.until);
+                opened.map_err(|error| (error, false))?
             }
         };
+        let limit = match self.in_time(options.until) {
+            Ok(left) => self.limit_of(options.timeout, left),
+            Err(late) => {
+                self.transport = Some(transport);
+                return Err(late);
+            }
+        };
+        if let Some(until) = options.until {
+            transport.open_until(until);
+        }
         if let Some(limit) = limit
             && !transport.limit_next_exchange(limit)
         {
@@ -2642,6 +2699,9 @@ pub struct ClientBuilder {
     limits: Option<Limits>,
     /// How long a pool waits for a connection; `None` for ever.
     pool_wait: Option<Duration>,
+    /// When connecting has to end, for a client of a pool that is opened within
+    /// the time of a call. The client does not keep it.
+    until: Option<Instant>,
 }
 
 settings::setting_methods!([] ClientBuilder, settings);
@@ -2906,6 +2966,10 @@ impl ClientBuilder {
         if !transient || *failures >= self.connect_retry.attempts {
             return None;
         }
+        let pause = self.connect_retry.pause(*failures + 1);
+        if !core::fits(pause, self.until) {
+            return None;
+        }
         *failures += 1;
         logging::log_line!(
             warn,
@@ -2923,7 +2987,7 @@ impl ClientBuilder {
                 error: error.to_string(),
             });
         }
-        Some(self.connect_retry.pause(*failures))
+        Some(pause)
     }
 
     /// Whether the connection stays open between requests
@@ -3217,11 +3281,27 @@ impl ClientBuilder {
         }
     }
 
-    /// Opens the connection, without sending anything.
-    fn open(&self) -> Result<Box<dyn Transport>, transport::Error> {
+    /// How the requests that agree on the version are sent.
+    pub(crate) fn agreeing(&self) -> CallOptions {
+        CallOptions {
+            until: self.until,
+            timeout: (self.until).map(|_| self.tls_settings().time_for_exchange()),
+            ..CallOptions::new()
+        }
+    }
+
+    /// The same, that connects before `until`.
+    pub(crate) fn connecting_by(mut self, until: Option<Instant>) -> ClientBuilder {
+        self.until = until;
+        self
+    }
+
+    /// Opens the connection, before `until` if it is said, without sending
+    /// anything.
+    fn open(&self, until: Option<Instant>) -> Result<Box<dyn Transport>, transport::Error> {
         let (host, port) = (self.host.as_str(), self.port);
         let names = self.naming();
-        let tls = self.tls_settings();
+        let tls = self.tls_settings().opened_by(until);
         Ok(match &self.http_path {
             Some(path) => Box::new(
                 HttpsTransport::connect(host, port, &tls)?
@@ -3267,7 +3347,7 @@ impl ClientBuilder {
         let transport = {
             let _scope = logging::Scope::enter(ids);
             self.log_connecting();
-            self.open()
+            self.open(self.until)
         }
         .map_err(Error::from)
         .inspect_err(|error| self.log_not_connected(ids, error))?;
@@ -3280,11 +3360,13 @@ impl ClientBuilder {
                 (self.connection_settings(), self.profile),
                 self.tls_settings().response_limits(),
                 calls,
+                &self.agreeing(),
             )
             .inspect_err(|error| self.log_not_connected(ids, error))?,
         };
         // A connection opened later speaks the version agreed now.
         self.version = Some(client.core.version);
+        self.until = None;
         client.core.configure(&mut self);
         self.log_connected(&client.core);
         if self.connection == Connection::PerRequest {
@@ -3372,11 +3454,12 @@ mod tests {
             Error::Envelope("a file".to_string()),
             Error::Key("too short".to_string()),
             Error::Transfer("a journal".to_string()),
-            Error::Byok {
-                step: "wrapping the key".into(),
-                hint: None,
-                error: Box::new(Error::NotPerformed),
-            },
+            Interrupted::new(
+                spec::Operation::Get,
+                "while wrapping the key",
+                Error::NotPerformed,
+            )
+            .into(),
             Error::LaterRequest(Box::new(Error::Refused("a reason".to_string()))),
         ]
     }
@@ -3543,7 +3626,7 @@ mod tests {
                 | Error::Envelope(_)
                 | Error::Key(_)
                 | Error::Transfer(_)
-                | Error::Byok { .. }
+                | Error::Interrupted(_)
                 | Error::LaterRequest(_) => {}
             }
         }

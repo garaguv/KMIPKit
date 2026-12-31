@@ -18,12 +18,13 @@ use std::thread;
 
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
 use kmipkit::spec::Operation;
-use kmipkit::transport::Encoding;
+use kmipkit::transport::{Encoding, Transport};
 use kmipkit::{Version, codec, ttlv};
 use openssl::ssl::{SslAcceptor, SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
 
 use crate::certificates::Certificates;
 use crate::fake::FakeServer;
+use crate::fake::line::Line;
 
 /// A server on a loopback port, whose state the test can look at.
 pub struct Server {
@@ -122,6 +123,28 @@ pub fn serve_tls(
         }
     });
     port
+}
+
+/// A server over TLS that is at the end of `line`, and closes the connection where
+/// it is cut: the port.
+pub fn serve_line(certificates: &Certificates, line: &Line) -> u16 {
+    let line = line.clone();
+    serve_tls(
+        certificates,
+        std::time::Duration::ZERO,
+        move |mut stream| {
+            let mut line = line.clone();
+            while let Some(request) = read_message(&mut stream) {
+                let Ok(answer) = line.exchange(&request) else {
+                    break;
+                };
+                if stream.write_all(&answer).is_err() {
+                    break;
+                }
+            }
+            let _ = stream.shutdown();
+        },
+    )
 }
 
 /// Starts a server that serves every connection on a thread of its own and

@@ -224,6 +224,46 @@ export interface Call extends Settings {
   signal?: AbortSignal | null | undefined;
 }
 
+/** How to wait for the answer of a request that the server performs asynchronously
+ * (`Client.waitFor`). From 2.0.0 on. */
+export interface WaitOptions {
+  /** How long all of it may take, in milliseconds: opening a connection, each *Poll* and the pauses.
+   * 0 is one *Poll*; null, no limit. A negative is a time that has ended: a `Pending`, and nothing is
+   * sent. It has to be said. */
+  upToMs: number | null;
+  /** The pause between two *Poll*s, in milliseconds. Not given: 200, doubling up to 5,000. */
+  everyMs?: number | undefined;
+  /** How long without any answer of the server before it gives up, in milliseconds, counted from the
+   * last one: 60,000 if it is not given; null, never. */
+  silenceMs?: number | null | undefined;
+  /** What each *Poll* is sent with: settings, a time limit and fields of the header. */
+  call?: Omit<Call, 'signal'> | null | undefined;
+  /** Stops the wait when it is aborted. */
+  signal?: AbortSignal | null | undefined;
+}
+
+/** The fields of `WaitOptions`. @internal */
+export const WAIT_FIELDS: ReadonlySet<string> = new Set([
+  'upToMs',
+  'everyMs',
+  'silenceMs',
+  'call',
+  'signal',
+]);
+
+/** Whether the request, or the batch, is not sent again once it may have reached the server, whatever
+ * `Options.retryAlso` says. @internal */
+const SEND_ONCE = Symbol('sendOnce');
+
+/** `options` of a call or a batch (or what `batch.options` has) that is sent once. For
+ * `kmipkit-agility`: not an API for programs. */
+export function sendOnce<T extends object>(options: T): T {
+  return { ...options, [SEND_ONCE]: true };
+}
+
+/** Whether `sendOnce` made them. @internal */
+export const isSentOnce = (options: object): boolean => SEND_ONCE in options;
+
 /** The fields of `Call`. */
 export const CALL_FIELDS: ReadonlySet<string> = new Set([
   ...SETTINGS,
