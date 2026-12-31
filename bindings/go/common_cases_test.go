@@ -598,6 +598,23 @@ func TestCommonStructureWhereAnItemIsAsked(t *testing.T) {
 	expect(t, err != nil && strings.Contains(err.Error(), "WrappingMethod: is required"), fmt.Sprint(err))
 }
 
+func TestCommonAdjustmentOfEachType(t *testing.T) {
+	transport := &cannedTransport{}
+	client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
+	defer client.Close()
+	for i, row := range commonRows(t, "adjustment_of_each_type") {
+		amount := commonHex(row[1])
+		_, _ = client.AdjustAttribute(t.Context(), &kmipkit.AdjustAttributeRequest{
+			UniqueIdentifier:   kmipkit.TextID("a-key"),
+			AttributeReference: kmipkit.NewAttributeReference(kmipkit.TagActivationDate),
+			AdjustmentType:     kmipkit.AdjustmentTypeIncrement,
+			AdjustmentValue:    must(kmipkit.Decode(kmipkit.EncodingTTLV, amount)),
+		})
+		expect(t, len(transport.sent) == i+1, row[0])
+		expect(t, bytes.HasSuffix(transport.sent[i], amount), fmt.Sprintf("%x", transport.sent[i]))
+	}
+}
+
 func TestCommonStructureThatIsRegistered(t *testing.T) {
 	transport := &cannedTransport{}
 	client := must(kmipkit.ClientOver(transport, kmipkit.Version21))

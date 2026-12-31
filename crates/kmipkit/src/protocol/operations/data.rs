@@ -104,33 +104,46 @@ impl Item for AttributeReference {
 }
 
 /// *Adjustment Value*: the amount of an *Adjust Attribute*, in the type of
-/// the attribute adjusted.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// the attribute adjusted (the types of KMIP 2.0 §11.1, KMIP 2.1 §11.1, KMIP 3.0
+/// *Adjustment Type Enumeration*).
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum AdjustmentValue {
     /// For Integer attributes.
     Integer(i32),
     /// For Long Integer attributes.
     LongInteger(i64),
+    /// For Big Integer attributes: big-endian two's complement bytes.
+    BigInteger(Vec<u8>),
     /// For Interval attributes, in seconds.
     Interval(u32),
+    /// For Date Time attributes, in seconds.
+    DateTime(i64),
+    /// For Date Time Extended attributes, in microseconds.
+    DateTimeExtended(i64),
 }
 
 impl Item for AdjustmentValue {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let value = match *self {
-            AdjustmentValue::Integer(amount) => Value::Integer(amount),
-            AdjustmentValue::LongInteger(amount) => Value::LongInteger(amount),
-            AdjustmentValue::Interval(amount) => Value::Interval(amount),
+        let value = match self {
+            AdjustmentValue::Integer(amount) => Value::Integer(*amount),
+            AdjustmentValue::LongInteger(amount) => Value::LongInteger(*amount),
+            AdjustmentValue::BigInteger(amount) => Value::BigInteger(amount.clone()),
+            AdjustmentValue::Interval(amount) => Value::Interval(*amount),
+            AdjustmentValue::DateTime(amount) => Value::DateTime(*amount),
+            AdjustmentValue::DateTimeExtended(amount) => Value::DateTimeExtended(*amount),
         };
         fields::item(tag, value, version)
     }
 
     fn decode(item: &Ttlv, _tag: Tag, _version: Version) -> Result<AdjustmentValue> {
-        match item.value {
-            Value::Integer(amount) => Ok(AdjustmentValue::Integer(amount)),
-            Value::LongInteger(amount) => Ok(AdjustmentValue::LongInteger(amount)),
-            Value::Interval(amount) => Ok(AdjustmentValue::Interval(amount)),
+        match &item.value {
+            Value::Integer(amount) => Ok(AdjustmentValue::Integer(*amount)),
+            Value::LongInteger(amount) => Ok(AdjustmentValue::LongInteger(*amount)),
+            Value::BigInteger(amount) => Ok(AdjustmentValue::BigInteger(amount.clone())),
+            Value::Interval(amount) => Ok(AdjustmentValue::Interval(*amount)),
+            Value::DateTime(amount) => Ok(AdjustmentValue::DateTime(*amount)),
+            Value::DateTimeExtended(amount) => Ok(AdjustmentValue::DateTimeExtended(*amount)),
             _ => Err(fields::wrong_type(item, ItemType::Integer)),
         }
     }

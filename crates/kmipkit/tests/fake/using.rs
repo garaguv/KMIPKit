@@ -79,7 +79,7 @@ impl FakeServer {
         Ok(answer)
     }
 
-    /// An *Interval* or an *Integer*: what the tests adjust.
+    /// An *Interval*, a *Date Time* or an *Integer*: what the tests adjust.
     fn adjust(&mut self, id: &str, fields: &[Ttlv], version: Version) -> Result<(), Failure> {
         let request = AdjustAttributeRequest::decode(fields, version).map_err(invalid)?;
         let by = fields
@@ -99,6 +99,7 @@ impl FakeServer {
         item.value = match item.value {
             Value::Boolean(on) => Value::Boolean(!on),
             Value::Interval(_) => Value::Interval(u32::try_from(new).expect("a small one")),
+            Value::DateTime(_) => Value::DateTime(new),
             _ => Value::Integer(i32::try_from(new).expect("a small one")),
         };
         *kept = Attribute::decode(&item, version).map_err(invalid)?;
@@ -110,7 +111,7 @@ fn number(value: &Value) -> i64 {
     match value {
         Value::Integer(number) => (*number).into(),
         Value::Interval(number) => (*number).into(),
-        Value::LongInteger(number) => *number,
+        Value::LongInteger(number) | Value::DateTime(number) => *number,
         _ => 0,
     }
 }

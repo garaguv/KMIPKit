@@ -32,7 +32,7 @@ use kmipkit::protocol::objects::{
     Certificate, KeyBlock, KeyInformation, ManagedObject, SecretData,
 };
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, CredentialInformation, DefaultsInformation,
+    AdjustmentValue, AttributeReference, CreateRequest, CredentialInformation, DefaultsInformation,
     DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
     DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetRequest, GetResponse, KeyPurpose,
     KeyWrappingSpecification, NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse,
@@ -445,6 +445,26 @@ fn common_structure_where_an_item_is_asked() {
             continue;
         }
         assert!(sent.ends_with(&bytes), "{sent:02x?}");
+    }
+}
+
+#[test]
+fn common_adjustment_of_each_type() {
+    for row in rows("adjustment_of_each_type") {
+        let amount = match row[0] {
+            "integer" => AdjustmentValue::Integer(8),
+            "long-integer" => AdjustmentValue::LongInteger(8),
+            "big-integer" => AdjustmentValue::BigInteger(vec![1, 0, 0, 0, 0, 0, 0, 0, 0]),
+            "interval" => AdjustmentValue::Interval(86_400),
+            "date-time" => AdjustmentValue::DateTime(86_400),
+            _ => AdjustmentValue::DateTimeExtended(1_000),
+        };
+        let sent = sends(|client| {
+            let call =
+                client.adjust_attribute("a-key", Tag::ActivationDate, AdjustmentType::Increment);
+            call.by(amount).send().unwrap_err();
+        });
+        assert!(sent.ends_with(&hex(row[1])), "{sent:02x?}");
     }
 }
 

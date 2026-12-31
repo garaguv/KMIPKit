@@ -10,6 +10,11 @@ Numbers, intervals and dates are incremented and decremented; a number
 or a Boolean is negated. One the object does not have counts as zero, or
 false.
 
+The amount is of the type of the attribute: *Integer*, *Long Integer*, *Big
+Integer*, *Interval*, *Date Time* or *Date Time Extended*. A Date Time is
+moved by seconds, and a Date Time Extended by microseconds; a server may
+want an Interval to move a date.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |
@@ -58,9 +63,8 @@ if (const auto* period = left.attributes.get(kmipkit::spec::Tag::ProtectionPerio
 }
 ```
 
-The type of the amount is that of the attribute: `Item::interval`,
-`Item::integer` or `Item::long_integer`. Without it the change is of 1. A Boolean
-attribute takes `AdjustmentType::Negate` and no amount.
+Without an amount the change is of 1. A Boolean attribute takes
+`AdjustmentType::Negate` and no amount.
 
 <!-- generated: reference -->
 

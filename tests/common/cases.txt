@@ -219,6 +219,18 @@ data create-aes-key-for 42007901000000704200570500000004000000020000000042012501
 data validate 4200790100000028420013010000002042001d0500000004000000010000000042001e08000000020102000000000000
 data credential 4200230100000038420024050000000400000001000000004200250100000020420099070000000475736572000000004200a107000000047061737300000000
 
+case adjustment_of_each_type
+row *Adjust Attribute*
+server none
+do Over a transport of the program, in KMIP 2.1, sends an Adjust Attribute that increments the Activation Date of `a-key`, once with the Adjustment Value of each line, in each type of value that KMIP lets a server adjust.
+then Each message ends with the item of its line.
+data integer 42016202000000040000000800000000
+data long-integer 42016203000000080000000000000008
+data big-integer 420162040000001000000000000000010000000000000000
+data interval 4201620a000000040001518000000000
+data date-time 42016209000000080000000000015180
+data date-time-extended 4201620b0000000800000000000003e8
+
 case structure_that_is_registered
 row A structure by its fields where an item is asked for
 server none
