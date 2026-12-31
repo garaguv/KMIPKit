@@ -70,7 +70,7 @@ async function keyToEncrypt(name: string): Promise<Buffer | null> {
     cryptographicUsageMask: CryptographicUsageMask.ENCRYPT,
   });
   const fetched = batch.get(Id.placeholder());
-  const results = await client.sendBatch(batch);
+  const results = await batch.send();
 
   const found = results.get(located).uniqueIdentifiers ?? [];
   if (found.length !== 1) {

@@ -128,7 +128,7 @@ def test_common_operations_in_every_form(servers: Servers, version: Version) -> 
             _check(operation, sample, pool.send(_request(operation, lines)))
             batch = client.batch()
             receipts = [_call(batch, operation, lines), batch.add(_request(operation, lines))]
-            results = client.send_batch(batch)
+            results = batch.send()
             for receipt in receipts:
                 _check(operation, sample, results.get(receipt))
 

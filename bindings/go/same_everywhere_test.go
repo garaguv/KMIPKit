@@ -93,7 +93,7 @@ func TestThePayloadOfAResponseThatCannotBeRead(t *testing.T) {
 	batch := client.NewBatch()
 	query := added(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, nil))
 	read := added(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
-	results, err := client.SendBatch(context.Background(), batch)
+	results, err := batch.Send(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +119,7 @@ func TestAnEmptyIdentifierIsNotNone(t *testing.T) {
 	added(batch.Add(kmipkit.NewDestroyRequest(empty), nil))
 	added(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: empty}, nil))
 	added(batch.Add(&kmipkit.DestroyRequest{}, nil))
-	if _, err := client.SendBatch(context.Background(), batch); err != nil {
+	if _, err := batch.Send(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	message, err := kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)

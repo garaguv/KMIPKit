@@ -54,7 +54,7 @@ func createActive(ctx context.Context, client *kmipkit.Client, name string) (kmi
 		return kmipkit.ID{}, err
 	}
 
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

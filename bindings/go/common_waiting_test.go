@@ -202,7 +202,7 @@ func TestWhatIsMarkedAsOnceIsNotSentAgain(t *testing.T) {
 	batch := pool.NewBatch()
 	must(batch.Add(locate, nil))
 	kmipkit.BatchOnce(batch)
-	_, err = pool.SendBatch(t.Context(), batch)
+	_, err = batch.Send(t.Context())
 	expect(t, err != nil, "the batch is lost")
 	expect(t, sent() == "sent 2", sent())
 	expect(t, pool.Send(t.Context(), locate, &kmipkit.LocateResponse{}) == nil, "it is asked again")

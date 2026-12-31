@@ -204,7 +204,7 @@ library before the request is sent, in the version of the connection.
 
 | | How |
 |---|---|
-| Several requests in one message | `client.send_batch(batch)` ([batches](batches.md)) |
+| Several requests in one message | `batch.send()` ([batches](batches.md)) |
 | Taking an object out of use whatever its state | `client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object)) |
 | A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request) | `client.send(request, call=...)` ([requests](requests.md#requests-as-objects)) |
 | A response the library does not read into a class | `client.send_raw(request)`, `await pool.send_raw(request)` ([diagnostics](diagnostics.md#the-raw-message)) |

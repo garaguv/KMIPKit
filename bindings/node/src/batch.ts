@@ -17,7 +17,7 @@ import {
   vendorPayload,
   vendorPayloadToC,
 } from './convert.ts';
-import { attempt, errorFrom, InvalidArgument, KmipError } from './errors.ts';
+import { attempt, errorFrom, KmipError } from './errors.ts';
 import { Item } from './item.ts';
 import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
@@ -27,7 +27,7 @@ import type { MessageExtension } from './types.ts';
 import { fields, flag, kindOf, number, present } from './values.ts';
 
 /** What a batch is sent with: the settings and the fields of a `Call`, but for its extensions,
- * which each request has, and its signal, which `AsyncPool.sendBatch` takes; and how the server goes
+ * which each request has, and its signal, which `Batch.send` takes; and how the server goes
  * on after a failure. */
 export interface BatchOptions extends Omit<
   Call,
@@ -75,6 +75,9 @@ const OWN: ReadonlySet<string> = new Set([
   'valuesAsGiven',
 ]);
 
+/** @internal */
+export type Sender = (batch: Batch, signal: Call['signal']) => Promise<BatchResults>;
+
 /**
  * Requests to send in one message. Every operation is a method that adds its request
  * (`batch.create(...)`) and returns its receipt; `add` adds a request object:
@@ -83,7 +86,7 @@ const OWN: ReadonlySet<string> = new Set([
  *     batch.activate(id);
  *     // The object of the previous operation of the batch.
  *     const second = batch.getAttributes(Id.placeholder());
- *     const results = await client.sendBatch(batch);
+ *     const results = await batch.send();
  *     results.get(second).attributes;
  *
  * `Client.batch` and `AsyncPool.batch` make one. A request is read when it is added: one that the
@@ -91,27 +94,27 @@ const OWN: ReadonlySet<string> = new Set([
  * batch keeps the others.
  *
  * It is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another
- * has to be made. If the error of `sendBatch` says that nothing was sent (`KmipError.nothingWasSent`:
+ * has to be made. If the error of `send` says that nothing was sent (`KmipError.nothingWasSent`:
  * a batch with no request, a request hook that refused, a server that cannot be reached), it stays as
  * it was, and can be sent again.
  */
 export class Batch extends Operations<'batch'> {
   /** What it is sent with: can be changed until it is sent. `keepUnreadAnswer` keeps the start of an
-   * answer to the batch that cannot be read in the error of `sendBatch` (`KmipError.unreadAnswer`);
+   * answer to the batch that cannot be read in the error of `send` (`KmipError.unreadAnswer`);
    * it can hold secrets. With `identifierCheck` at `IdentifierCheck.MATCH` (the default), an answer
    * to a request by `Id.placeholder()` or `Id.index(n)` must name an object an earlier request of
    * the batch returned. */
   options: BatchOptions;
   readonly #c: Owned;
-  /** The client it is of; null if it is of an asynchronous pool. */
-  readonly #client: object | null;
+  /** Sends it with the client, or the asynchronous pool, that made it. */
+  readonly #send: Sender;
   readonly #requests: Request<Response>[] = [];
   readonly #sent: Added[] = [];
   readonly #ephemeral = new Set<number>();
 
   /** Not for a program: `Client.batch` and `AsyncPool.batch` make one. It is declared so that
    * TypeScript refuses the `new Batch()` of 1.4.0. */
-  constructor(handle: Pointer, client: object | null, options: BatchOptions = {}) {
+  constructor(handle: Pointer, send: Sender, options: BatchOptions = {}) {
     super();
     if (typeof handle !== 'bigint') {
       throw new TypeError(
@@ -119,7 +122,7 @@ export class Batch extends Operations<'batch'> {
       );
     }
     this.#c = new Owned(this, handle, (freed) => lib().kmip_batch_free(freed), 'batch');
-    this.#client = client;
+    this.#send = send;
     this.options = { ...fields(options, OWN, 'the options of a batch') };
   }
 
@@ -273,20 +276,18 @@ export class Batch extends Operations<'batch'> {
     });
   }
 
-  /** Writes its options, about to be sent by `client`, or by a pool if it is null, with `send`, which
-   * is given the C batch.
+  /** Sends its requests in one message, with the client or the asynchronous pool that made it. Each
+   * result is read from what this gives. `signal` cancels one of a pool, as that of a `Call`. */
+  async send({ signal }: Pick<Call, 'signal'> = {}): Promise<BatchResults> {
+    return await this.#send(this, signal);
+  }
+
+  /** Writes its options, about to be sent with `send`, which is given the C batch.
    * @internal */
-  static async send<T>(
+  static async sending<T>(
     batch: Batch,
-    client: object | null,
     send: (handle: Pointer, given: Given) => Promise<T>,
   ): Promise<T> {
-    if (client !== null && batch.#client !== client) {
-      throw new InvalidArgument(
-        'KMIPKit: the batch was made for another client: send it with that one',
-        { nothingWasSent: true },
-      );
-    }
     const handle = batch.#c.handle;
     const keepPayloads = writeOptions(batch.options, handle);
     // Until it ends, `batch` is not collected: it is what `Given` has.
@@ -478,7 +479,3 @@ export function readBatch(results: Pointer, { batch, keepPayloads, sent }: Given
 }
 
 /** `given` if it is a batch, or an error. */
-export function batchOf(given: unknown): Batch {
-  if (!(given instanceof Batch)) throw new TypeError(`expected a Batch, not ${kindOf(given)}`);
-  return given;
-}

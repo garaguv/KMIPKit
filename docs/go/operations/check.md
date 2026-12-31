@@ -77,7 +77,7 @@ func getToEncrypt(ctx context.Context, client *kmipkit.Client, name string) (*km
 	if err != nil {
 		return nil, err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return nil, err
 	}

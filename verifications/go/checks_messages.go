@@ -89,11 +89,10 @@ func (s *session) addTo(batch *kmipkit.Batch, request kmipkit.Request, response 
 
 // sendBatch sends the batch. step names the exchange if it fails.
 func (s *session) sendBatch(step string, batch *kmipkit.Batch) (*kmipkit.BatchResults, bool) {
-	client := s.connection()
-	if client == nil {
+	if s.connection() == nil {
 		return nil, false
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		if failure(err).ConnectionFailure {
 			s.reconnect()

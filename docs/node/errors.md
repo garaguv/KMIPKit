@@ -205,7 +205,7 @@ the call goes on`, with what it threw.
 - A signature or a MAC that does not verify: `validityIndicator` is
   `ValidityIndicator.INVALID` ([cryptography](cryptography.md#sign-and-verify)).
 - *Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty.
-- A request of a batch that failed: `sendBatch` resolves, and
+- A request of a batch that failed: `batch.send()` resolves, and
   `results.get(receipt)` throws the error of that request
   ([batches](batches.md#each-request-has-its-own-outcome)).
 

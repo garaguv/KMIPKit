@@ -51,7 +51,7 @@ async function reencrypt(client: Client, old: Identifier, fresh: Identifier): Pr
   });
   // The plaintext stays on the server: the answer to the decrypt has no data.
   batch.ephemeral(decrypted);
-  const results = await client.sendBatch(batch);
+  const results = await batch.send();
   // [/batch]
 
   if (results.get(decrypted).data !== null) {

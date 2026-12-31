@@ -46,7 +46,7 @@ try {
 - `size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can
   still count a request for a moment after its promise resolves: `close()` is
   what waits for all of them. Once it is closed, `size` is as before and the rest are 0.
-- `sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`,
+- `send`, `sendRaw`, `batch.send`, `retire`, `detectProfile`,
   `validateRequest` and `previewRequest` are there too. `serve` is not: it
   needs a connection of its own.
 - `sendOperation` and `exchange` send
@@ -199,9 +199,9 @@ aborted before the call; and its `cause` is the `reason` of the signal: the
 `AbortError` of `abort()`, the `TimeoutError` of `AbortSignal.timeout`, or what
 the program gave `abort`. So an `AbortError` thrown as it is comes from something
 else that the program aborted with the same signal, a `fetch` for example, and
-not from this library. `retire`, `sendBatch` and
+not from this library. `retire`, `batch.send` and
 `detectProfile` take the signal in an object of their own, as last argument:
-`asyncPool.sendBatch(batch, { signal })`.
+`batch.send({ signal })`.
 
 Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a
 `signal` in its call is an error. What bounds it is its time,

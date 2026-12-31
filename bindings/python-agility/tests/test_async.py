@@ -242,7 +242,7 @@ def test_a_timeout_carries_the_new_key(server: Server) -> None:
 
         async with await AsyncPool.connect(options(server, request_hook=hook), 1) as pool:
             with pytest.raises(TimeoutError) as late:
-                async with asyncio.timeout(None) as limit:  # type: ignore[attr-defined]
+                async with asyncio.timeout(None) as limit:
                     await guard.rotate_async(pool, "dek", "python-late")
             rotated: Rotated = late.value.__cause__.rotated  # type: ignore[union-attr]
             assert rotated.created.unique_identifier == guard.key(client, "python-late")

@@ -70,7 +70,7 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 	if err := batch.Ephemeral(decrypt); err != nil {
 		return err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	// [/batch]
 	if err != nil {
 		return err

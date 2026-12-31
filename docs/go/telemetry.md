@@ -94,7 +94,7 @@ From 1.4.0 on, `Event.Context` is the `context.Context` of the call the event
 is of, and `Record` makes the span of the call under the span of that context.
 The second example above does it.
 
-- What takes a `ctx` uses it: the operations, `Send`, `SendRaw`, `SendBatch`,
+- What takes a `ctx` uses it: the operations, `Send`, `SendRaw`, `Batch.Send`,
   those of a `Pool` and an `AsyncPool`, and every request of a crypto-agility
   task.
 - What takes a client and no `ctx` (an `Envelope`, a `JWSKey`, `Transfer`,

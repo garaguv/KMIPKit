@@ -326,7 +326,6 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
 const CLIENT_METHODS: &[&str] = &[
     "send",
     "send_raw",
-    "send_batch",
     "validate_request",
     "preview_request",
     "close",

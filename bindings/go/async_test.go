@@ -63,7 +63,7 @@ func TestAsync(t *testing.T) {
 	var gone kmipkit.DestroyResponse
 	first := added(batch.Add(aesKey("go-async-batch"), &made))
 	second := added(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)}, &gone))
-	results, err := pool.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	expect(t, err == nil && results.Len() == 2 && results.Err(first) == nil && results.Err(second) == nil, fmt.Sprint("batch: ", err))
 	expect(t, made.UniqueIdentifier.Text != "" && made.UniqueIdentifier == gone.UniqueIdentifier, "the same object")
 
@@ -73,7 +73,7 @@ func TestAsync(t *testing.T) {
 	_, err = pool.Get(soon, ask)
 	expect(t, errors.As(err, &failure) && failure.NothingWasSent && errors.Is(err, context.Canceled), "cancelled, and says so")
 
-	_, err = pool.SendBatch(ctx, batch)
+	_, err = batch.Send(ctx)
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "sent twice")
 }
 

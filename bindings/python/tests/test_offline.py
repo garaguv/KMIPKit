@@ -682,7 +682,7 @@ def test_c_names_become_python_names() -> None:
     ) == (
         "`Client.query` with `QueryFunction.QUERY_OPERATIONS`; "
         "`unreadable_attributes = UnreadableAttributes.KEEP` in `Options`; "
-        "`Options.timeout_ms`; send it with AsyncPool.send_batch."
+        "`Options.timeout_ms`; send it with AsyncBatch.send."
     )
     # KMIP_DATA_ is the prefix of two enumerations.
     assert in_python("not one of KMIP_DATA_*; `KMIP_DATA_OUTPUT_OF`, `KMIP_DATA_DECRYPT`") == (

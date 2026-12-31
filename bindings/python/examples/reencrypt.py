@@ -77,7 +77,7 @@ def reencrypt(client: Client, old: str | Id, new: str | Id) -> None:
     # The plaintext stays on the server: the answer to the decrypt has no
     # data.
     batch.ephemeral(decrypted)
-    results = client.send_batch(batch)
+    results = batch.send()
     # [/batch]
 
     if results.get(decrypted).data is not None:

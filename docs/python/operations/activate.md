@@ -42,7 +42,7 @@ created = batch.create_aes_key(
     usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
 )
 activated = batch.activate(Id.placeholder())
-results = client.send_batch(batch)
+results = batch.send()
 
 key_id = results.get(created).unique_identifier  # raises if the key was not made
 failure = results.error(activated)

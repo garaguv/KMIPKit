@@ -131,7 +131,7 @@ program, with retries.
 ## asyncio: the asynchronous pool
 
 `AsyncPool` sends requests without blocking a thread per request: every
-operation is a coroutine of it, as `send` and `send_batch` are.
+operation is a coroutine of it, as `send` is, and `send` of its batches.
 
 <!-- python-example: bindings/python/tests/guide.py#asyncio -->
 ```python
@@ -165,7 +165,7 @@ blocked meanwhile.
 | `await AsyncPool.connect(options, size)` | Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on. |
 | `await AsyncPool.over(transport, version)` | The same [over a transport of yours](#the-asynchronous-pool-over-a-transport-of-your-own). |
 | `pool.add_credential(...)`, `pool.set_settings(...)`, `pool.set_trace(...)`... | [Change the pool](#changing-the-asynchronous-pool). Not coroutines. |
-| `await pool.create(...)`, `await pool.create_aes_key(256)`, `await pool.send(request)`, `await pool.send_batch(batch)` | A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](shortcuts.md)), as a coroutine. |
+| `await pool.create(...)`, `await pool.create_aes_key(256)`, `await pool.send(request)`, `await batch.send()` | A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](shortcuts.md)), as a coroutine. |
 | `await pool.retire(unique_identifier, reason)` | [`Client.retire`](shortcuts.md#retiring-an-object) without blocking: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, one after the other on one connection of the pool. |
 | `await pool.detect_profile()` | Which profile the server needs: [`Client.detect_profile`](connecting.md#detecting-a-servers-profile) without blocking. Only a suggestion: the pool goes on as it was. |
 | `await pool.send_raw(request)` | The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](requests.md#requests-as-objects) without blocking. |

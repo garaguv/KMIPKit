@@ -436,7 +436,7 @@ besides its own two
 | `XMLNamespace` | 0: the connection's | The same. |
 | `TextReading` | 0: the connection's | The same, for the batch's response. |
 | `UnreadableAttributes` | 0: the connection's | The same, for the batch's response. |
-| `KeepUnreadAnswer` | 0: the connection's | The same, for the batch's answer: kept in the error of the batch (`SendBatch`, `GoBatch`). |
+| `KeepUnreadAnswer` | 0: the connection's | The same, for the batch's answer: kept in the error of the batch (`Batch.Send`, `GoBatch`). |
 | `IdentifierCheck` | 0: the connection's | The same, for each response of the batch. |
 | `ExchangeTimeout` | 0: the connection's | The same, for the exchange of the batch. |
 | `ClientCorrelationValue` | "": none is sent | The same, for the header of the batch. |

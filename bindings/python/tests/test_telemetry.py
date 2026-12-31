@@ -219,7 +219,7 @@ def test_the_span_of_a_call_of_a_client_is_under_that_of_the_program(servers: Se
             client.query()
             batch = client.batch()
             batch.add(QueryRequest())
-            client.send_batch(batch)
+            batch.send()
             with Envelope(key) as envelope:
                 envelope.seal(client, b"data", b"")
     assert under(spans) == {task.get_span_context().span_id: ["Batch", "Encrypt", "Query"]}
@@ -235,9 +235,7 @@ def test_the_span_of_a_request_of_an_async_pool_is_under_where_it_was_made(
             batch = pool.batch()
             batch.add(QueryRequest())
             # In flight at once, those of the other task too.
-            await asyncio.gather(
-                pool.query(), pool.send_raw(QueryRequest()), pool.send_batch(batch)
-            )
+            await asyncio.gather(pool.query(), pool.send_raw(QueryRequest()), batch.send())
             await pool.query()
             return task.get_span_context().span_id
 

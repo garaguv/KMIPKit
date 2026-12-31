@@ -51,10 +51,10 @@ it is honoured as far as the library can be stopped:
 
 | Call | Context done before the call | Context done during the call |
 |---|---|---|
-| `Client`: every operation, `Send`, `SendBatch`, `SendRaw` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes |
+| `Client`: every operation, `Send`, `SendRaw`, `Send` of a `Batch` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes |
 | `Pool`: every operation, `Send` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: the same error, and nothing sent. **Not noticed** while the request is out |
 | `Pool.Acquire` | the same error | **not noticed** while waiting: `Options.PoolWait` |
-| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **fails with it at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open |
+| `AsyncPool`: every operation, `Send`, `SendRaw`, `Send` of a `Batch`, `Retire`, `DetectProfile` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **fails with it at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open |
 | `Connect`, `NewPool`, `NewAsyncPool`, `Listen` | take no context | `Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails |
 
 The error is always a `*kmipkit.Error` of kind `StatusCancelled`, and
@@ -128,7 +128,7 @@ starts another thread for the other goroutines. Which calls:
 | Waits in C | For |
 |---|---|
 | `Connect`, `NewAsyncPool` | the TCP connection, TLS, *Discover Versions*: `NewAsyncPool` opens its first connection to agree on the version. `NewPool` opens nothing. |
-| Every operation of a `Client` or a `Pool`, their `Send` and `SendWith`; `SendBatch`, `SendRaw` and `Serve` of a `Client` | the answer, up to `Options.Timeout` per read or write and `Options.ExchangeTimeout` in all |
+| Every operation of a `Client` or a `Pool`, their `Send` and `SendWith`; `SendRaw` and `Serve` of a `Client`, and `Send` of its `Batch` | the answer, up to `Options.Timeout` per read or write and `Options.ExchangeTimeout` in all |
 | `Pool.Acquire` (and the methods of a `Pool` that send) | a free connection, up to `Options.PoolWait`, then the request |
 | `Client.Close` | the TLS close, a short write |
 | `AsyncPool.Close` | every request in flight to be answered |
@@ -341,7 +341,7 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) ([][
 - **The request is read before `Go` returns**: it can be changed or
   reused at once. The response is written by the pool's thread before the
   `Pending` is sent: read it after receiving.
-- **`GoBatch` and `SendBatch`** do the same for a [batch](batches.md).
+- **`GoBatch`, and `Send` of a batch,** do the same for a [batch](batches.md).
 - **`DetectProfile`** is that of a client
   ([a server's profile](connecting.md#detecting-the-profile-of-a-server)):
   its *Query* goes on a connection of the pool, and it waits as `Send`

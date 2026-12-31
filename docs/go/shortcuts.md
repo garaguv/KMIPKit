@@ -433,7 +433,7 @@ func createAndActivate(ctx context.Context, client *kmipkit.Client) (kmipkit.ID,
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -523,7 +523,7 @@ func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 	if err != nil {
 		return nil, err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return nil, err
 	}

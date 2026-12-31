@@ -201,7 +201,7 @@ a `TypeError`, not ignored.
 
 | | How |
 |---|---|
-| Several requests in one message | `client.sendBatch(batch)` ([batches](batches.md)) |
+| Several requests in one message | `batch.send()` ([batches](batches.md)) |
 | Taking an object out of use whatever its state | `client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object)) |
 | A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request) | `client.send(request, call)` ([requests](requests.md#requests-as-objects)) |
 | A response the library does not read into a class | `client.sendRaw(request)`, `pool.sendRaw(request)` ([diagnostics](diagnostics.md#the-raw-message)) |

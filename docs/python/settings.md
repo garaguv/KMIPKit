@@ -14,7 +14,7 @@ is what it is, and when to change it, is in
 | [`Profile`](#profile) | A server product at a version, whose settings the library keeps. | `Options.profile` |
 | [`Settings`](#settings-as-one-value) | The settings of `Options`, a `Call` or a profile as one value. | `Options.with_settings`, `Call.with_settings`, `Batch.set_settings`, `Client.set_settings` |
 | [`Call`](#call) | What one request is sent with besides its fields, and its own settings. | `call=` of every operation |
-| [`Batch`](#batch) | What the server does with a batch, and the batch's own settings. | `Client.send_batch` |
+| [`Batch`](#batch) | What the server does with a batch, and the batch's own settings. | `Batch.send` |
 | [`ListenerOptions`](server-requests.md#what-the-listener-accepts) | Where servers connect to. | `Listener` |
 | [`Naming`](#naming) | How names and numbers are written and read in JSON and XML, as flags. | `ListenerOptions.naming`, `Item.encode`, `Item.decode` |
 

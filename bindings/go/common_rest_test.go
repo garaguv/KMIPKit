@@ -22,7 +22,6 @@ import (
 type opened interface {
 	SendWith(context.Context, kmipkit.Request, kmipkit.Response, *kmipkit.CallOptions) error
 	NewBatch() *kmipkit.Batch
-	SendBatch(context.Context, *kmipkit.Batch) (*kmipkit.BatchResults, error)
 	AddCredential(*kmipkit.Item) error
 	RemoveCredential(*kmipkit.Item) (bool, error)
 	AddVendor(kmipkit.Vendor) error
@@ -132,7 +131,7 @@ func commonPlaces(t *testing.T, options func() *kmipkit.Options, request kmipkit
 		batch, answer := commonSay(one.NewBatch(), name), response()
 		receipt := must(batch.Add(request, answer))
 		commonCheck(t, batch.Extensions(receipt, fields))
-		results, err := one.SendBatch(ctx, batch)
+		results, err := batch.Send(ctx)
 		if err == nil {
 			err = results.Err(receipt)
 		}
@@ -232,7 +231,7 @@ func TestCommonBatchThatMayBeAnsweredLater(t *testing.T) {
 			batch.Asynchronous = kmipkit.AsynchronousIndicatorMandatory
 		}
 		must(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.TextID("key")}, &kmipkit.DestroyResponse{}))
-		must(client.SendBatch(context.Background(), batch))
+		must(batch.Send(context.Background()))
 		expect(t, bytes.Contains(transport.last, indicator) == later, fmt.Sprintf("%v: %x", later, transport.last))
 	}
 }
@@ -242,7 +241,7 @@ func TestCommonBatchThatNamesByIndex(t *testing.T) {
 	batch := client.NewBatch()
 	must(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.IndexID(2)}, &kmipkit.DestroyResponse{}))
 	must(batch.Add(&kmipkit.EncryptRequest{Data: kmipkit.DataIndex(1)}, &kmipkit.EncryptResponse{}))
-	must(client.SendBatch(context.Background(), batch))
+	must(batch.Send(context.Background()))
 	for _, row := range commonRows(t, "batch_that_names_by_index") {
 		expect(t, bytes.Contains(transport.last, commonHex(row[0])), row[0])
 	}

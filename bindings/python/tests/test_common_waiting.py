@@ -204,7 +204,7 @@ def test_what_is_marked_as_once_is_not_sent_again(servers: Servers) -> None:
             batch.locate()
             batch._send_once = True
             with pytest.raises(KmipError):
-                await pool.send_batch(batch)
+                await batch.send()
             assert servers.sent(port, "Locate") == 2
             await pool.locate()
         assert servers.sent(port, "Locate") == 4

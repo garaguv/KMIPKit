@@ -181,7 +181,7 @@ func TestAnEphemeralOperationOfAVendorThroughAnAsyncPool(t *testing.T) {
 	for _, version := range []kmipkit.Version{kmipkit.Version20, kmipkit.Version21, kmipkit.Version30} {
 		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
 		pool := overAsync(t, transport, version)
-		_, _ = pool.SendBatch(ctx, vendorEphemeral(t, pool.NewBatch()))
+		_, _ = vendorEphemeral(t, pool.NewBatch()).Send(ctx)
 		expectEphemeral(t, version, transport.last)
 	}
 }

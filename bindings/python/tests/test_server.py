@@ -233,7 +233,7 @@ def test_batch(servers: Servers, client: Client) -> None:
     second = batch.get(unique_identifier="no-such-object")
     third = batch.add(operations.DestroyRequest(unique_identifier=key))
     assert (first.index, second.index, third.index) == (0, 1, 2)
-    results = client.send_batch(batch)
+    results = batch.send()
     assert len(results) == 3
     assert results.raw_ttlv is not None and results.raw_json is None
     assert results.get(first).object is not None
@@ -246,7 +246,7 @@ def test_batch(servers: Servers, client: Client) -> None:
     batch = client.batch()
     created = batch.create(object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes("p"))
     destroyed = batch.destroy(unique_identifier=Id.placeholder())
-    results = client.send_batch(batch)
+    results = batch.send()
     assert results.get(created).unique_identifier == results.get(destroyed).unique_identifier
     assert servers.stored() == 0
 
@@ -266,7 +266,7 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
     encrypted = batch.encrypt(new, kmipkit.DataSource.output_of(kmipkit.constants.Data.DECRYPT))
     batch.ephemeral(decrypted)
     assert batch.ephemeral_requests == {decrypted.index}
-    results = client.send_batch(batch)
+    results = batch.send()
     assert results.get(decrypted).data is None
     rewrapped = results.get(encrypted).data
     assert rewrapped is not None
@@ -1508,7 +1508,7 @@ def test_the_client_correlation_value_arrives() -> None:
         client.send(query, call=Call(client_correlation_value="order-1234"))
         batch = Batch(client, client_correlation_value="order-5678")
         batch.add(query)
-        client.send_batch(batch)
+        batch.send()
     assert b"order-" not in sent[0]
     assert b"order-1234" in sent[1]
     assert b"order-5678" in sent[2]
@@ -1540,7 +1540,7 @@ def test_a_batch_sends_the_values_of_a_later_version_as_given_when_asked() -> No
         assert refused.value.is_not_in_version and not sent
         batch.values_as_given = True
         batch.add(later)
-        client.send_batch(batch)
+        batch.send()
     assert len(sent) == 1
 
 
@@ -1568,7 +1568,7 @@ def test_the_fields_of_the_header_a_program_says_arrive() -> None:
         batch.add(query)
         client.send(query)
         client.send(query, call=Call(header_fields=fields))
-        client.send_batch(batch)
+        batch.send()
     for tag in (Tag.MAXIMUM_RESPONSE_SIZE, Tag.TIME_STAMP, Tag.BATCH_ORDER_OPTION):
         assert sent[0].child(tag) is None
     for header in sent[1:]:
@@ -1587,7 +1587,7 @@ def test_the_fields_of_the_header_a_program_says_arrive() -> None:
         with pytest.raises(kmipkit.InvalidRequest):
             batch = Batch(client, any_order=True)
             batch.add(query)
-            client.send_batch(batch)  # 3.0 has no Batch Order Option
+            batch.send()  # 3.0 has no Batch Order Option
         for size in (0, -1):
             with pytest.raises(ValueError, match="maximum_response_size must be above 0"):
                 fields = HeaderFields(maximum_response_size=size)
@@ -1633,7 +1633,7 @@ def test_the_fields_of_a_vendor_go_in_one_request_of_a_batch() -> None:
             batch.extensions(first, cast(Any, None))
         with pytest.raises(TypeError, match="extensions"):
             batch.extensions(first, cast(Any, [None]))
-        results = client.send_batch(batch)
+        results = batch.send()
     # Those of a response are read there too.
     assert [each.value for each in results.get(first).extensions] == [9]
     items = [each for each in sent[0] if each.tag == Tag.BATCH_ITEM]
@@ -1673,7 +1673,7 @@ def test_a_batch_has_what_was_in_the_request_when_it_was_added() -> None:
     field.add(Item.integer(0x54FFFE, 2))
     secret[:] = bytes(len(secret))  # A buffer can be erased at once.
     with client:
-        client.send_batch(batch)
+        batch.send()
     payloads: list[Any] = [
         each.child(Tag.REQUEST_PAYLOAD) for each in sent[0].children(Tag.BATCH_ITEM)
     ]
@@ -1697,7 +1697,7 @@ def test_the_payload_of_a_response_that_cannot_be_read() -> None:
         batch = client.batch()
         query = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
         read = batch.discover_versions()
-        results = client.send_batch(batch)
+        results = batch.send()
     with pytest.raises(kmipkit.InvalidResponse):
         results.get(query)
     assert any(each.type == ItemType.INTEGER for each in results.payload(query))
@@ -1730,7 +1730,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
         first = batch.add_operation(VENDOR_OPERATION, [hello])
         unknown = batch.add_operation(0x8000_0002)
         found = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
-        results = client.send_batch(batch)
+        results = batch.send()
         assert value_of(results.get(first), Tag.COMMENT) == "hello"
         assert isinstance(results.error(unknown), kmipkit.ServerError)
         operations = results.get(found).operations
@@ -1763,7 +1763,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
                 await pool.send_operation(0x7FFF_FFFF)
             batch = pool.batch()
             asked = batch.add_operation(VENDOR_OPERATION, [hello])
-            assert value_of((await pool.send_batch(batch)).get(asked), Tag.COMMENT) == "hello"
+            assert value_of((await batch.send()).get(asked), Tag.COMMENT) == "hello"
 
     asyncio.run(run())
 
@@ -1890,7 +1890,7 @@ def test_async_pool(servers: Servers) -> None:
                 object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes("python-batch")
             )
             destroyed = batch.destroy(unique_identifier=Id.placeholder())
-            results = await pool.send_batch(batch)
+            results = await batch.send()
             assert (
                 results.get(created).unique_identifier == results.get(destroyed).unique_identifier
             )

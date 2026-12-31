@@ -36,6 +36,9 @@ The program compiles, and does another thing. Look at these first.
 | C: `kmip_respond(handler, request, reply, role, error)`, `kmip_respond_with`, `kmip_respond_within` | `kmip_respond(handler, request, how, reply, role, error)`: `how` is null, or a `kmip_responding` with the time and the limits |
 | C: `kmip_async_pool_new(options, size, pool, error)`, `kmip_async_pool_open` | `kmip_async_pool_new(options, size, opening, pool, error)`; `opening` may be null |
 | C++: `Item::decode_with`, `Item::decode_within` | `Item::decode(encoding, bytes, DecodeLimits{...})` |
+| Python: `client.send_batch(batch)`, `await pool.send_batch(batch)`; `Batch(pool, ...)` | `batch.send()`, `await batch.send()`; `AsyncBatch(pool, ...)` |
+| Go: `client.SendBatch(ctx, batch)` | `batch.Send(ctx)` |
+| Node.js: `client.sendBatch(batch)`, `pool.sendBatch(batch, { signal })` | `batch.send()`, `batch.send({ signal })` |
 | C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |
 | C#: `OperationShortcuts.Check(client, id)`, `KeyShortcuts.CreateHmacKey(client, ...)` | `client.Check(id)`, `client.CreateHmacKey(...)` |
 | Java: `Abi.ABI_VERSION`; `NativeLibraries`, which was for the jars of KMIPKit | `Kmip.abiVersion()`; nothing |

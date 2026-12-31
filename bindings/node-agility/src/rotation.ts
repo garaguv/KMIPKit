@@ -510,7 +510,7 @@ export async function exchange(
         const next: Pointer | null = part.get('next');
         part = next === null ? null : readSized(ffi.kmip_agility_step, next);
       }
-      const results = await client.sendBatch(batch, during);
+      const results = await batch.send(during);
       for (const raw of [results.rawTtlv, results.rawJson, results.rawXml]) {
         if (raw !== null) secrets.push(raw);
       }

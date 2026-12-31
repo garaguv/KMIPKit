@@ -319,7 +319,7 @@ func TestCommonOperationsInEveryForm(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			results, err := client.SendBatch(t.Context(), batch)
+			results, err := batch.Send(t.Context())
 			checkGetters(t, request)
 			checkWiped(t, request.(interface{ Wipe() }))
 			if err != nil {

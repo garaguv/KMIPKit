@@ -4,7 +4,7 @@
     first = batch.activate(id)
     # The object of the previous operation of the batch.
     second = batch.get_attributes(Id.placeholder())
-    results = client.send_batch(batch)
+    results = batch.send()
     print(len(results.get(second).attributes))
 
 Each request added gives a receipt; the results of the batch give, for each
@@ -13,9 +13,9 @@ would have failed alone, or `NotPerformed` if the server did not do it
 because an earlier one failed.
 
 A batch is made for a client (`client.batch()`, or `Batch(client, ...)` with
-its options), which sends it with `client.send_batch(batch)`, or for the
-asynchronous pool (`await pool.send_batch(batch)`). It is sent once: to send
-the same again, make another. A request that the version of KMIP of the
+its options), and `batch.send()` sends it. That of the asynchronous pool is an
+`AsyncBatch` (`pool.batch()`), sent with `await batch.send()`. It is sent once:
+to send the same again, make another. A request that the version of KMIP of the
 connection does not have, or that the library cannot write, is an error where
 it is added, and the batch keeps the others.
 """
@@ -26,7 +26,7 @@ import weakref
 from collections.abc import Sequence
 from ctypes import byref, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, TypeAlias, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeAlias, TypeVar
 
 from . import _convert, _ffi, _library
 from ._core import (
@@ -48,10 +48,11 @@ from .operations import BatchOperations
 from .structures import MessageExtension
 
 if TYPE_CHECKING:
-    from .aio import AsyncPool
-    from .client import Client
+    from .aio import AsyncPool, _Answer  # noqa: F401
+    from .client import Client  # noqa: F401
 
 _R = TypeVar("_R", bound=Response | Item)
+_C = TypeVar("_C")
 
 _OPERATIONS = frozenset(Operation)
 
@@ -68,9 +69,9 @@ def _free(handle: int) -> None:
     _lib().kmip_batch_free(handle)
 
 
-class Batch(BatchOperations, Uncopied):
-    """Requests to send in one message, with `client`: a `Client`, or an
-    `AsyncPool` or a client of it. `client.batch()` is one without options.
+class _Batch(BatchOperations, Uncopied, Generic[_C]):
+    """Requests to send in one message, with `send`, by the client or the pool
+    it is made for, whose `batch()` is one without options.
     Every operation is a method that adds its request (`batch.create(...)`)
     and returns its receipt; `add` adds a request object.
 
@@ -122,16 +123,19 @@ class Batch(BatchOperations, Uncopied):
     the same values; 0, or None for `keep_unread_answer`, says nothing, and
     the connection decides.
     `keep_unread_answer` keeps the start of an answer to the batch that
-    cannot be read in the error `send_batch` raises
+    cannot be read in the error `send` raises
     (`KmipError.unread_answer`); it can hold secrets. With
     `identifier_check` at `IdentifierCheck.MATCH` (the default), an answer
     to a request by `Id.placeholder()` or `Id.index(n)` must name an object
     an earlier request of the batch returned.
     """
 
+    #: What makes one in C, in what it is made for, and what that is.
+    _MADE_BY: ClassVar[tuple[str, str]]
+
     def __init__(
         self,
-        client: Client | AsyncPool,
+        client: _C,
         error_continuation: int = 0,
         asynchronous: int = 0,
         *,
@@ -154,9 +158,10 @@ class Batch(BatchOperations, Uncopied):
         keep_payloads: bool = False,
         values_as_given: bool = False,
     ) -> None:
-        make = getattr(client, "_new_batch", None)
+        maker, expected = self._MADE_BY
+        make = getattr(client, maker, None)
         if make is None:
-            raise TypeError(f"expected a Client or an AsyncPool, not {type(client).__name__}")
+            raise TypeError(f"expected {expected}, not {type(client).__name__}")
         handle = make()
         if not handle:
             raise ValueError("no batch could be made for the client")
@@ -336,6 +341,55 @@ class Batch(BatchOperations, Uncopied):
         return len(self._receipts)
 
 
+class Batch(_Batch["Client"]):
+    __doc__ = _Batch.__doc__
+
+    _MADE_BY = ("_new_batch", "a Client (the batch of an AsyncPool is an AsyncBatch)")
+
+    def send(self) -> BatchResults:
+        """Sends the requests in one message and waits for the answer. Each
+        result is read from what this returns."""
+        c = _lib()
+        with self._client._life.call(), self._life.call() as handle:
+            sent = self._to_send()
+            _write_options(self, handle)
+            results = c_void_p()
+            error = c_void_p()
+            try:
+                check(c.kmip_batch_send(handle, byref(results), byref(error)), error)
+                assert results.value is not None
+                return _results(results.value, sent)
+            finally:
+                c.kmip_batch_results_free(results.value)
+
+
+class AsyncBatch(_Batch["AsyncPool"]):
+    __doc__ = _Batch.__doc__
+
+    _MADE_BY = ("_new_async_batch", "an AsyncPool (the batch of a Client is a Batch)")
+
+    async def send(self) -> BatchResults:
+        """Sends the requests in one message without blocking and waits for
+        the answer. Each result is read from what this returns."""
+        from .aio import _waited
+
+        results: BatchResults = await _waited(self._answer())
+        return results
+
+    def _answer(self) -> _Answer:
+        from .aio import _BATCH_COMPLETION
+
+        c = _lib()
+        with self._life.call() as handle:
+            _write_options(self, handle)
+            return self._client._submit(
+                self._to_send(),
+                lambda pool, ticket, error: c.kmip_async_batch_send(
+                    pool, handle, _BATCH_COMPLETION, ticket, error
+                ),
+            )
+
+
 def _of_this_batch(receipt: Receipt[Any], token: object) -> None:
     if not isinstance(receipt, Receipt):
         raise TypeError(f"expected a Receipt, not {type(receipt).__name__}")
@@ -402,7 +456,7 @@ class BatchResults:
         return len(self._results)
 
 
-def _write_options(batch: Batch, handle: int) -> None:
+def _write_options(batch: _Batch[Any], handle: int) -> None:
     """Tells the C batch `handle`, that of `batch`, what its attributes say."""
     c = _library.lib()
     error_continuation = number(batch.error_continuation, c_uint32, "Batch.error_continuation")
@@ -497,20 +551,4 @@ def _results(results: int, sent: _Sent) -> BatchResults:
     return BatchResults(tuple(found), *raw, token, payloads)
 
 
-def _send(batch: Batch) -> BatchResults:
-    """Sends `batch` through the client it was made for, which is in a call."""
-    c = _lib()
-    with batch._life.call() as handle:
-        sent = batch._to_send()
-        _write_options(batch, handle)
-        results = c_void_p()
-        error = c_void_p()
-        try:
-            check(c.kmip_batch_send(handle, byref(results), byref(error)), error)
-            assert results.value is not None
-            return _results(results.value, sent)
-        finally:
-            c.kmip_batch_results_free(results.value)
-
-
-__all__ = ["Batch", "BatchResults"]
+__all__ = ["AsyncBatch", "Batch", "BatchResults"]

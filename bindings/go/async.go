@@ -754,9 +754,8 @@ func (p *AsyncPool) GoBatch(batch *Batch, done chan *Pending) (*Pending, error) 
 	return pending, nil
 }
 
-// SendBatch sends a batch through the pool and waits for its results, or
-// for the end of the context.
-func (p *AsyncPool) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
+// sendBatch is Batch.Send of a batch of the pool.
+func (p *AsyncPool) sendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
 	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return nil, err
@@ -865,10 +864,10 @@ func goBatchCompletion(user C.uintptr_t, status C.kmip_status, results *C.kmip_b
 	})
 }
 
-// NewBatch is an empty batch, for SendBatch and GoBatch. If the pool is closed,
+// NewBatch is an empty batch, for Batch.Send and GoBatch. If the pool is closed,
 // using the batch says it (ErrClosed).
 func (p *AsyncPool) NewBatch() *Batch {
-	held := &batchHeld{}
+	held := &batchHeld{pool: p}
 	return held.made(p.with(func(pool *C.kmip_async_pool) error {
 		held.batch = C.kmip_async_batch_new(pool)
 		return nil

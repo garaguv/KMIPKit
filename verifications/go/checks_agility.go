@@ -359,7 +359,7 @@ func batchEphemeralReEncrypt(s *session) bool {
 	}
 	// Settled as send settles a request: a failure of the transport makes
 	// the next request open another connection.
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if !s.settle("Batch", err) {
 		return false
 	}

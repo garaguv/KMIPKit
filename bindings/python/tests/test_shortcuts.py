@@ -706,7 +706,7 @@ def test_a_batch_of_shortcuts(servers: Servers, client: Client) -> None:
     created = batch.create_aes_key(256, name="python-shortcut-batch", usage=ENCRYPT_DECRYPT)
     got = batch.get(Id.placeholder())
     destroyed = batch.destroy(Id.placeholder())
-    results = client.send_batch(batch)
+    results = batch.send()
     key = results.get(created).unique_identifier
     assert results.get(got).unique_identifier == key
     assert results.get(destroyed).unique_identifier == key

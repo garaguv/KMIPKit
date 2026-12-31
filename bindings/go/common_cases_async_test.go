@@ -217,7 +217,7 @@ func TestRefusalInAnotherVersionThroughTheAsyncPool(t *testing.T) {
 			must(batch.Add(destroy, nil))
 			var answer kmipkit.DestroyResponse
 			alone := one.Send(t.Context(), destroy, &answer)
-			_, together := one.SendBatch(t.Context(), batch)
+			_, together := batch.Send(t.Context())
 			for _, err := range []error{alone, together} {
 				var refused *kmipkit.Error
 				if !errors.As(err, &refused) {

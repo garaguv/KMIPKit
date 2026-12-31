@@ -444,7 +444,7 @@ test('common_message_extensions', async () => {
     batch.add(destroy());
     batch.messageExtensions(batch.add(destroy()), [gold, seven]);
     // The answer has one item: only what was sent matters.
-    await client.sendBatch(batch).catch(() => undefined);
+    await batch.send().catch(() => undefined);
     assert.equal(sent.length, 2);
     const request = written.get('request')!;
     for (const message of sent) {
@@ -461,7 +461,7 @@ test('common_refusal_in_another_version', async () => {
     const destroy = () => new k.DestroyRequest({ uniqueIdentifier: 'key' });
     const batch = client.batch();
     batch.add(destroy());
-    for (const ask of [() => client.send(destroy()), () => client.sendBatch(batch)]) {
+    for (const ask of [() => client.send(destroy()), () => batch.send()]) {
       await assert.rejects(ask, (error: unknown) => {
         if (kind === 'done') return error instanceof k.InvalidResponse;
         assert.ok(error instanceof k.ServerError);
@@ -576,7 +576,7 @@ test('common_request_with_an_empty_identifier', async () => {
   const batch = client.batch();
   batch.add(new k.DestroyRequest({ uniqueIdentifier: '' }));
   batch.add(new k.DestroyRequest({}));
-  await client.sendBatch(batch);
+  await batch.send();
   assert.deepEqual(identifiers(sent[0]!), ['', undefined]);
   await client.close();
 });
@@ -1154,7 +1154,7 @@ test('common_batch_answer_that_cannot_be_read', async () => {
   const client = await Client.over(transport, Version.V2_1);
   const batch = client.batch();
   const [asked, versions] = [batch.add(query()), batch.discoverVersions()];
-  const results = await client.sendBatch(batch);
+  const results = await batch.send();
   assert.throws(() => results.get(asked), k.InvalidResponse);
   assert.ok(results.payload(asked).child(Tag.OPERATION));
   results.get(versions);
@@ -1168,7 +1168,7 @@ test('common_batch_with_the_request_as_it_was_added', async () => {
   batch.add(request);
   request.uniqueIdentifier = 'second';
   batch.add(request);
-  await client.sendBatch(batch);
+  await batch.send();
   assert.deepEqual(identifiers(sent[0]!), ['first', 'second']);
   await client.close();
 });
@@ -1178,8 +1178,8 @@ test('common_batch_with_the_receipt_of_another', async () => {
   const [one, other] = [client.batch(), client.batch()];
   const receipt = one.discoverVersions();
   other.discoverVersions();
-  await client.sendBatch(one);
-  const results = await client.sendBatch(other);
+  await one.send();
+  const results = await other.send();
   assert.throws(() => results.get(receipt), RangeError);
   await client.close();
 });
@@ -1188,8 +1188,8 @@ test('common_batch_is_sent_once', async () => {
   const { client, sent } = await inMemory();
   const batch = client.batch();
   const receipt = batch.discoverVersions();
-  await client.sendBatch(batch);
-  await assert.rejects(client.sendBatch(batch), k.InvalidRequest);
+  await batch.send();
+  await assert.rejects(batch.send(), k.InvalidRequest);
   assert.throws(() => batch.extensions(receipt, []), k.InvalidRequest);
   assert.throws(() => batch.messageExtensions(receipt, []), k.InvalidRequest);
   assert.equal(sent.length, 1);
@@ -1204,11 +1204,11 @@ test('common_batch_setting_taken_back', async () => {
     anyOrder: true,
   });
   batch.destroy('a-key');
-  await assert.rejects(client.sendBatch(batch), k.Refused);
+  await assert.rejects(batch.send(), k.Refused);
   assert.equal(sent.length, 0);
   await client.setRequestHook(null);
   batch.options = {};
-  await client.sendBatch(batch);
+  await batch.send();
   const header = sent[0]!.child(Tag.REQUEST_HEADER)!;
   for (const tag of [
     Tag.CLIENT_CORRELATION_VALUE,
@@ -1222,7 +1222,7 @@ test('common_batch_setting_taken_back', async () => {
 
 test('common_batch_that_is_empty', async () => {
   const { client, sent } = await inMemory();
-  await assert.rejects(client.sendBatch(client.batch()));
+  await assert.rejects(client.batch().send());
   assert.equal(sent.length, 0);
   await client.close();
 });
@@ -1375,7 +1375,7 @@ test('a refusal in another version, through the asynchronous pool', async () => 
       const one = taken ? await pool.acquire() : pool;
       const batch = one.batch();
       batch.add(destroy());
-      for (const ask of [() => one.send(destroy()), () => one.sendBatch(batch)]) {
+      for (const ask of [() => one.send(destroy()), () => batch.send()]) {
         await assert.rejects(ask, (error: unknown) => {
           if (kind === 'done') return error instanceof k.InvalidResponse;
           assert.ok(error instanceof k.ServerError);

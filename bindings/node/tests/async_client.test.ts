@@ -42,7 +42,7 @@ test('one connection for several requests', async () => {
   for (const { operations } of answers) assert.ok(operations!.length > 0);
   const batch = client.batch();
   const asked = batch.add(QUERY);
-  assert.ok((await client.sendBatch(batch)).get(asked).operations!.length > 0);
+  assert.ok((await batch.send()).get(asked).operations!.length > 0);
 
   // The only connection is taken, for the pool and for the client.
   await assert.rejects(pool.acquire(), k.PoolTimeout);
@@ -252,7 +252,7 @@ test('a payload of the program for an operation of KMIP', async () => {
       () => batch.addOperation(Operation.DEACTIVATE),
       (error) => error instanceof k.InvalidRequest && error.nothingWasSent,
     );
-    versions((await each.sendBatch(batch)).get(asked));
+    versions((await batch.send()).get(asked));
   }
 });
 
@@ -262,7 +262,7 @@ test('the payload of every answer of a batch, when asked', async () => {
   for (const each of [client, pool]) {
     const batch = each.batch({ keepPayloads: true });
     const asked = batch.discoverVersions();
-    const results = await each.sendBatch(batch);
+    const results = await batch.send();
     assert.ok(results.get(asked).protocolVersions!.length > 0);
     assert.ok(results.payload(asked).child(Tag.PROTOCOL_VERSION) !== null);
   }

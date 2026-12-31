@@ -1085,7 +1085,7 @@ def _batch_placeholder() -> None:
         batch = client.batch()
         created = batch.create_aes_key(256, name="backups")  # adds the request, gives a receipt
         destroyed = batch.destroy(Id.placeholder())  # the key just made
-        results = client.send_batch(batch)
+        results = batch.send()
         print(results.get(created).unique_identifier, results.get(destroyed).unique_identifier)
         print(len(results), "results;", len(results.raw_ttlv or b""), "bytes of TTLV")
         # [/batch]

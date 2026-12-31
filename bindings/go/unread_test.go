@@ -120,7 +120,7 @@ func TestAnUnreadAnswerIsKeptOnlyWhenAsked(t *testing.T) {
 	batch := standard.NewBatch()
 	batch.KeepUnreadAnswer = 5
 	added(batch.Add(&kmipkit.QueryRequest{}, nil))
-	_, err = standard.SendBatch(ctx, batch)
+	_, err = batch.Send(ctx)
 	kept(t, unreadableError(t, err), kmipkit.EncodingJSON, unreadableJSON, 5)
 	pool, err := kmipkit.NewPool(options, 1)
 	if err != nil {

@@ -22,7 +22,7 @@ import (
 //	batch := client.NewBatch()
 //	var activated kmipkit.ActivateResponse
 //	first, err := batch.Add(&kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(id)}, &activated)
-//	results, err := client.SendBatch(ctx, batch)
+//	results, err := batch.Send(ctx)
 //	if err == nil && results.Err(first) == nil { ... activated ... }
 //
 // It is sent once: after that, adding to it and sending it again are an error of
@@ -109,8 +109,9 @@ type Batch struct {
 // batchHeld is what the copies of a Batch share.
 type batchHeld struct {
 	batch *C.kmip_batch
-	// client is that of the batch; nil if it is of an asynchronous pool.
+	// client or pool is what sends it; the other is nil.
 	client *Client
+	pool   *AsyncPool
 	// err is why there is no batch: the client was closed.
 	err error
 	batchEntries
@@ -133,12 +134,12 @@ type batchEntry struct {
 // batch it is of: any other, and its results, refuse it.
 type Receipt uint
 
-// NewBatch is an empty batch, for SendBatch. If the client is closed, using the
+// NewBatch is an empty batch, for Batch.Send. If the client is closed, using the
 // batch says it (ErrClosed).
 func (c *Client) NewBatch() *Batch {
-	held := &batchHeld{client: original(c.self, c)}
-	// Not of the context of a view: SendBatch may be given another.
-	return held.made(held.client.with(func(client *C.kmip_client) error {
+	held := &batchHeld{client: c}
+	// Not of the context of a view: Send may be given another.
+	return held.made(original(c.self, c).with(func(client *C.kmip_client) error {
 		held.batch = C.kmip_batch_new(client)
 		return nil
 	}))
@@ -488,31 +489,32 @@ func (s sentBatch) read(results *C.kmip_batch_results) *BatchResults {
 	return out
 }
 
-// SendBatch sends a batch of this client and waits for the answer. The error is
-// the failure of the whole message; the failure of each request is
-// BatchResults.Err.
-func (c *Client) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
+// Send sends the batch, with the client or the asynchronous pool that made it,
+// and waits for the answer. The error is the failure of the whole message; the
+// failure of each request is BatchResults.Err. A nil ctx is that of the
+// client, or of the pool, if it is a view with one (WithContext). From 2.0.0 on.
+func (b *Batch) Send(ctx context.Context) (*BatchResults, error) {
+	if b != nil && b.held != nil && b.held.pool != nil {
+		return b.held.pool.sendBatch(ctx, b)
+	}
 	if ctx != nil {
 		if err := ended(ctx); err != nil {
 			return nil, err
 		}
 	}
 	var results *BatchResults
-	err := batch.with(func(a *arena, cBatch *C.kmip_batch) error {
-		if batch.held.client != original(c.self, c) {
-			return argumentError("the batch was made for another client: send it with that one")
-		}
-		return c.run(ctx, func(*C.kmip_client) error {
-			if err := batch.toSend(a, cBatch); err != nil {
+	err := b.with(func(a *arena, batch *C.kmip_batch) error {
+		return b.held.client.run(ctx, func(*C.kmip_client) error {
+			if err := b.toSend(a, batch); err != nil {
 				return err
 			}
 			var out *C.kmip_batch_results
 			var failure *C.kmip_error
-			if status := C.kmip_batch_send(cBatch, &out, &failure); status != C.KMIP_STATUS_OK {
+			if status := C.kmip_batch_send(batch, &out, &failure); status != C.KMIP_STATUS_OK {
 				return newError(status, failure)
 			}
 			defer C.kmip_batch_results_free(out)
-			results = sentBatch{batch.held.batchEntries, batch.KeepPayloads}.read(out)
+			results = sentBatch{b.held.batchEntries, b.KeepPayloads}.read(out)
 			return nil
 		})
 	})

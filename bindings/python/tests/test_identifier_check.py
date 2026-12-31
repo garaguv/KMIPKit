@@ -117,19 +117,19 @@ def test_a_batch(servers: Servers) -> None:
         # The answer about another object is the error of its request.
         batch = client.batch()
         got = batch.get(unique_identifier=key)
-        results = client.send_batch(batch)
+        results = batch.send()
         assert isinstance(results.error(got), InvalidResponse)
         with pytest.raises(InvalidResponse, match=f"`{key}-other`"):
             results.get(got)
         batch = Batch(client, identifier_check=OFF)
         got = batch.get(unique_identifier=key)
-        assert client.send_batch(batch).get(got).unique_identifier == f"{key}-other"
+        assert batch.send().get(got).unique_identifier == f"{key}-other"
         # A batch's own setting comes before the connection's.
         client.set_settings(Settings(identifier_check=OFF))
         batch = client.batch()
         batch.set_settings(Settings(identifier_check=MATCH))
         got = batch.get(unique_identifier=key)
-        assert isinstance(client.send_batch(batch).error(got), InvalidResponse)
+        assert isinstance(batch.send().error(got), InvalidResponse)
 
 
 def test_the_asynchronous_pool(servers: Servers) -> None:
@@ -168,6 +168,6 @@ def test_a_value_that_is_not_a_number_is_refused(servers: Servers) -> None:
         with pytest.raises(ValueError, match=r"Batch\.identifier_check"):
             batch = Batch(client, identifier_check=2**32)
             batch.discover_versions()
-            client.send_batch(batch)
+            batch.send()
         with pytest.raises(ValueError, match=r"Settings\.identifier_check"):
             client.set_settings(Settings(identifier_check=-1))

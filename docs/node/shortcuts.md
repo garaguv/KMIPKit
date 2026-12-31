@@ -139,7 +139,7 @@ const created = batch.createAesKey(256, {
   usage: CryptographicUsageMask.ENCRYPT,
 });
 const activated = batch.activate(Id.placeholder()); // the key the request before made
-const results = await client.sendBatch(batch);
+const results = await batch.send();
 const { uniqueIdentifier } = results.get(created);
 results.get(activated); // throws if it was refused
 console.log(uniqueIdentifier);

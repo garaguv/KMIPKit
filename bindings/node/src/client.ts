@@ -5,7 +5,7 @@ import { Encoding, Status, Version } from './constants.ts';
 import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
-import { Batch, batchOf, readBatch } from './batch.ts';
+import { Batch, readBatch } from './batch.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
@@ -789,19 +789,17 @@ export class Client extends inParts(Daily) {
     });
   }
 
-  /** An empty batch, for `sendBatch`: several requests in one message. */
+  /** An empty batch, to send with its `send`: several requests in one message. */
   batch(options?: BatchOptions): Batch {
     const c = lib().kmip_batch_new(this.#life.handle);
     if (c === null) throw new Error('no batch could be made for the client');
-    return new Batch(c, this, options);
+    return new Batch(c, (batch, signal) => this.#sendBatch(batch, signal), options);
   }
 
-  /** Sends the requests of a batch of this client in one message. Each result is read from what this
-   * gives. */
-  async sendBatch(batch: Batch): Promise<BatchResults> {
-    batchOf(batch);
-    return this.#call((_, keep) =>
-      Batch.send(batch, this, async (c, given) => {
+  async #sendBatch(batch: Batch, signal: Call['signal']): Promise<BatchResults> {
+    return this.#call((_, keep) => {
+      callToC({ signal }, keep); // Refuses it: nothing interrupts a request of a client.
+      return Batch.sending(batch, async (c, given) => {
         const results = keep.cell('p');
         await attemptOff(keep, (error) => off().kmip_batch_send(c, results.address, error));
         const answered = results.get('value')!;
@@ -810,8 +808,8 @@ export class Client extends inParts(Daily) {
         } finally {
           lib().kmip_batch_results_free(answered);
         }
-      }),
-    );
+      });
+    });
   }
 
   /**
@@ -1092,6 +1090,7 @@ export class Client extends inParts(Daily) {
   }
 }
 removed(Client.prototype, {
+  sendBatch: 'batch.send()',
   setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
 });
 

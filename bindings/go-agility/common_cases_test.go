@@ -271,7 +271,7 @@ func byHand[T any](t *testing.T, steps *agility.Steps[T], client *kmipkit.Client
 				check(t, batch.Ephemeral(receipt))
 			}
 		}
-		must(client.SendBatch(context.Background(), batch))
+		must(batch.Send(context.Background()))
 		for _, response := range responses {
 			check(t, steps.AnswerWith(response))
 		}

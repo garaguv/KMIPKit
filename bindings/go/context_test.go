@@ -104,7 +104,7 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 		return err
 	}
 	together := func(client *kmipkit.Client, ctx context.Context) error {
-		_, err := client.SendBatch(ctx, batch(client))
+		_, err := batch(client).Send(ctx)
 		return err
 	}
 	retired := func(client *kmipkit.Client, ctx context.Context) error {

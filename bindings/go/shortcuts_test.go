@@ -474,7 +474,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	first := added(batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("go-shortcut-batch")), &made))
 	second := added(batch.Add(kmipkit.NewDestroyRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &gone))
 	third := added(batch.Add(kmipkit.NewDestroyRequest(id), &goneToo))
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	expect(t, err == nil && results.Err(first) == nil && results.Err(second) == nil && results.Err(third) == nil, fmt.Sprint("batch: ", err))
 	expect(t, made.UniqueIdentifier.Text != "" && made.UniqueIdentifier == gone.UniqueIdentifier && goneToo.UniqueIdentifier == id,
 		"the batch's objects")

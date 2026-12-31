@@ -85,7 +85,7 @@ func TestAResponseAboutAnotherObjectFails(t *testing.T) {
 	// A batch: by default, and told to turn it off.
 	batch := client.NewBatch()
 	receipt := added(batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &kmipkit.GetResponse{}))
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatalf("batch: %v", err)
 	}
@@ -94,7 +94,7 @@ func TestAResponseAboutAnotherObjectFails(t *testing.T) {
 	batch = client.NewBatch()
 	batch.IdentifierCheck = kmipkit.IdentifierCheckOff
 	receipt = added(batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &got))
-	results, err = client.SendBatch(ctx, batch)
+	results, err = batch.Send(ctx)
 	expect(t, err == nil && results.Err(receipt) == nil && got.UniqueIdentifier.Text == id+"-other",
 		fmt.Sprint("off for a batch: ", err, results))
 

@@ -38,7 +38,7 @@ def example(client: Client) -> None:
         usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     )
     fetched = batch.get(Id.placeholder())
-    results = client.send_batch(batch)
+    results = batch.send()
 
     # A receipt remembers the operation, so each answer has its own type.
     key = results.get(created).unique_identifier
@@ -53,14 +53,14 @@ def example(client: Client) -> None:
 
 
 def destroy(client: Client, key: str | Id) -> None:
-    # 2. Each request has its own outcome. `send_batch` fails only if the
+    # 2. Each request has its own outcome. `send` fails only if the
     #    message could not be exchanged; a request the server refuses is an
     #    error of that request alone. By default the server stops at the
     #    first failure; CONTINUE asks it to go on.
     batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
     destroyed = batch.destroy(key)
     fetched_again = batch.get(key)
-    results = client.send_batch(batch)
+    results = batch.send()
 
     print(f"destroy: {outcome(results, destroyed)}")
     print(f"get after destroy: {outcome(results, fetched_again)}")

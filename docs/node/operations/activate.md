@@ -40,7 +40,7 @@ const created = batch.createAesKey(256, {
   usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
 });
 const activated = batch.activate(Id.placeholder());
-const results = await client.sendBatch(batch);
+const results = await batch.send();
 
 const keyId = results.get(created).uniqueIdentifier; // throws if the key was not made
 const failure = results.error(activated);

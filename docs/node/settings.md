@@ -234,7 +234,7 @@ await client.createAesKey(256, {
 ## Batch
 
 `client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and
-`signal` (which `asyncPool.sendBatch` takes), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the
+`signal` (which `batch.send` takes, of an asynchronous pool), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
 `CONTINUE` or `UNDO`; KMIP's default is to stop); `anyOrder`, which lets it
 perform the requests in any order; and `keepPayloads` (`false`), which makes

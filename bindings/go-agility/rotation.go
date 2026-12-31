@@ -656,7 +656,6 @@ type sender interface {
 	NewBatch() *kmipkit.Batch
 	Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error
 	SendRaw(ctx context.Context, request kmipkit.Request, options *kmipkit.CallOptions) (*kmipkit.Item, error)
-	SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error)
 }
 
 // byClient is client as a sender: nil, which is refused, for none.
@@ -834,7 +833,7 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 			return err
 		}
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := sendBatch(ctx, client, batch)
 	if err != nil {
 		tell(nil, err)
 		return err

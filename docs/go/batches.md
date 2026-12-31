@@ -52,7 +52,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return err
 	}
@@ -75,7 +75,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	defer bytes.Wipe()
 	fmt.Printf("one message created %s and returned its %d bytes\n", key, len(bytes))
 
-	// 2. Each request has its own outcome. SendBatch fails only if the
+	// 2. Each request has its own outcome. Send fails only if the
 	//    message could not be exchanged; a request the server refuses is
 	//    an error of that request alone. By default the server stops at
 	//    the first failure; Continue asks it to go on.
@@ -89,7 +89,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	results, err = client.SendBatch(ctx, batch)
+	results, err = batch.Send(ctx)
 	if err != nil {
 		common.Retire(ctx, client, key)
 		return err
@@ -159,15 +159,15 @@ get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1
   request that gives no data does not count); a negative number counts back. The
   shortcuts take data as bytes: set `Data` on the request one built
   ([how](shortcuts.md#a-field-no-shortcut-covers)).
-- **`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch
-  is of that client.
+- **`batch.Send(ctx)`** sends it, with the client that made it, and
+  waits, as any request.
 
 ### A batch is sent once
 
 Sending a batch again would repeat every request it has, also those that worked
 (a second key, a second destruction). So after it is sent, adding to it and sending
 it again are an error of kind `StatusInvalidRequest`, and another has to be made. If
-the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with
+the error of `Send` says that nothing was sent (`NothingWasSent`: a batch with
 no request, a request hook that refused, a server that cannot be reached), or is that
 of a context that had ended, the batch stays as it was, and can be sent again, with
 the fields it has then: one that was taken back (`batch.ClientCorrelationValue = ""`)
@@ -177,7 +177,7 @@ A batch with no request fails with `StatusInvalidRequest`, and nothing is sent.
 
 ### Each request has its own outcome
 
-`SendBatch` returns an error only if the message could not be exchanged or
+`Send` returns an error only if the message could not be exchanged or
 the answer is not valid KMIP. A request the server refuses does not: its
 error is what `results.Err(receipt)` returns for that request, the same
 `*Error` it would have been alone.
@@ -241,8 +241,8 @@ server to undo those already performed, where it can.
   placeholder in JSON unless the client writes enumerations in hexadecimal,
   which its profile does ([connecting](connecting.md#a-servers-profile),
   [interop.md](../interop.md)). In TTLV it does.
-- **Pools.** A `Pool` has no `SendBatch`: `Acquire` a client and send the
-  batch with it. An `AsyncPool` has `SendBatch` and `GoBatch`
+- **Pools.** A `Pool` makes no batch: `Acquire` a client, and its
+  `NewBatch` makes one. An `AsyncPool` has `NewBatch`, and `GoBatch`
   ([the asynchronous pool](concurrency.md#the-asynchronous-pool)).
 
 ### A batch's own settings
@@ -302,7 +302,7 @@ func reencryptOnce(ctx context.Context, client *kmipkit.Client, gcm *kmipkit.Ite
 	if err := batch.Ephemeral(decrypt); err != nil { // its output stays on the server
 		return nil, err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return nil, err
 	}

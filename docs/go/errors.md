@@ -342,7 +342,7 @@ names its profile, built in or loaded
   `ValidityIndicator` equal to `kmipkit.ValidityIndicatorInvalid`
   ([cryptography](cryptography.md#sign-and-verify)).
 - *Locate* that finds nothing: an empty `UniqueIdentifiers`.
-- A request of a batch that failed: `SendBatch` succeeds, and
+- A request of a batch that failed: `batch.Send` succeeds, and
   `results.Err(receipt)` returns that request's error.
 - A panic in a trace function: it is recovered and logged, and the request
   goes on ([safety](safety.md#functions-the-library-calls)).

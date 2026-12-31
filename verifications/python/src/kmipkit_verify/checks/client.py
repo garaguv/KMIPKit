@@ -269,7 +269,7 @@ def _each_its_answer(s: Session) -> None:
     first = batch.add(create_aes_key_request(256, usage=CIPHER_USAGE))
     none = batch.add(GetRequest(unique_identifier=NO_SUCH))
     last = batch.add(create_aes_key_request(128, usage=CIPHER_USAGE))
-    results = step(s, "send the batch", lambda c: c.send_batch(batch))
+    results = step(s, "send the batch", lambda _: batch.send())
     made: list[str | KmipError] = []
     for receipt in (first, last):
         try:

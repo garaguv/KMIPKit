@@ -39,6 +39,7 @@ from . import kem as _kem
 from ._core import Bytes, Call, Id, Request, Response
 from ._life import Life, closed_meanwhile, received, taken
 from ._logs import in_a_line
+from ._removed import Removed
 from ._values import buffer, number, spoken, wipe
 from .client import (
     Refuse,
@@ -67,7 +68,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
     from ._convert import Structure
-    from .batch import Batch, BatchResults
+    from .batch import AsyncBatch
     from .client import DetectedProfile, Event, Options, RequestHook, Trace, Verdict
     from .operations import PollResponse
 
@@ -704,6 +705,8 @@ class AsyncPool(_Changeable, AsyncOperations):
     `await pool.acquire()` takes one of its connections, for several requests
     that go over the same one (`AsyncClient`).
     """
+
+    send_batch = Removed("batch.send()")
 
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_async_pool_add_credential",
@@ -1424,37 +1427,17 @@ class AsyncPool(_Changeable, AsyncOperations):
         response: PollResponse = await _waited(future)
         return response
 
-    def batch(self) -> Batch:
-        """An empty batch, to send with `send_batch`: several requests in one
-        message. `Batch(pool, ...)` makes one with its options."""
-        from .batch import Batch
+    def batch(self) -> AsyncBatch:
+        """An empty batch, to send with its `send`: several requests in one
+        message. `AsyncBatch(pool, ...)` makes one with its options."""
+        from .batch import AsyncBatch
 
-        return Batch(self)
+        return AsyncBatch(self)
 
-    def _new_batch(self) -> int:
+    def _new_async_batch(self) -> int:
         with self._life.call() as handle:
             batch: int = _lib().kmip_async_batch_new(handle)
             return batch
-
-    async def send_batch(self, batch: Batch) -> BatchResults:
-        """Sends a batch without blocking and waits for its results."""
-        results: BatchResults = await _waited(self._answer_batch(batch))
-        return results
-
-    def _answer_batch(self, batch: Batch) -> _Answer:
-        from .batch import Batch, _write_options
-
-        if not isinstance(batch, Batch):
-            raise TypeError(f"expected a Batch, not {type(batch).__name__}")
-        c = _lib()
-        with batch._life.call() as handle:
-            _write_options(batch, handle)
-            return self._submit(
-                batch._to_send(),
-                lambda pool, ticket, error: c.kmip_async_batch_send(
-                    pool, handle, _BATCH_COMPLETION, ticket, error
-                ),
-            )
 
     async def detect_profile(self) -> DetectedProfile:
         """Asks the server what it is and which profile there is for it, as

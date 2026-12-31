@@ -89,7 +89,7 @@ async function places(
     if (late) batch.options = { ...batch.options, ...given };
     const receipt = batch.add(request);
     batch.extensions(receipt, extensions);
-    return await came(async () => (await open.sendBatch(batch)).get(receipt));
+    return await came(async () => (await batch.send()).get(receipt));
   };
   for (const [name, open] of [
     ['client', await Client.connect(options)],
@@ -174,7 +174,7 @@ test('common_batch_that_may_be_answered_later', async () => {
   for (const options of [{ asynchronous: k.AsynchronousIndicator.MANDATORY }, {}]) {
     const batch = client.batch(options);
     batch.add(new k.DestroyRequest({ uniqueIdentifier: 'key' }));
-    await client.sendBatch(batch);
+    await batch.send();
   }
   assert.deepEqual(
     sent.map((message) => message.includes(indicator)),
@@ -187,7 +187,7 @@ test('common_batch_that_names_by_index', async () => {
   const batch = client.batch();
   batch.add(new k.DestroyRequest({ uniqueIdentifier: k.Id.index(2) }));
   batch.add(new k.EncryptRequest({ data: k.DataSource.index(1) }));
-  await client.sendBatch(batch);
+  await batch.send();
   for (const [written] of rows('batch_that_names_by_index'))
     assert.ok(sent[0]!.includes(unhex(written!)), written);
 });
@@ -420,7 +420,7 @@ test('a batch says how many it has, and which are ephemeral', async () => {
   const second = batch.add(new k.DestroyRequest({ uniqueIdentifier: 'b' }));
   batch.ephemeral(second);
   assert.deepEqual([...batch.ephemeralRequests], [1]);
-  assert.equal((await client.sendBatch(batch)).length, 2);
+  assert.equal((await batch.send()).length, 2);
 });
 
 test('a data key is reused for so many bytes, and an envelope says that it is closed', async () => {

@@ -445,7 +445,7 @@ func TestKeyLifecycle(t *testing.T) {
 	expect(t, errors.As(err, &failure) && failure.NotInVersion && inBatch.Len() == 0, "value of 3.0 in a batch")
 	inBatch.ValuesAsGiven = true
 	added(inBatch.Add(locate, &kmipkit.LocateResponse{}))
-	_, err = client.SendBatch(ctx, inBatch)
+	_, err = inBatch.Send(ctx)
 	expect(t, err == nil, "a batch as given")
 	asGiven.Asynchronous = kmipkit.AsynchronousIndicatorOptional
 	preview, err = client.PreviewRequest(newer, asGiven)
@@ -545,7 +545,7 @@ func TestBatch(t *testing.T) {
 	third := added(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.TextID(id)}, &destroyed))
 	expect(t, first != second && second != third && batch.Len() == 3, "receipts")
 
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatalf("batch: %v", err)
 	}
@@ -562,7 +562,7 @@ func TestBatch(t *testing.T) {
 	// An empty batch fails, and the trace says so.
 	var events []string
 	expect(t, client.SetTrace(func(event kmipkit.Event) { events = append(events, event.Text) }) == nil, "trace")
-	_, err = client.SendBatch(ctx, client.NewBatch())
+	_, err = client.NewBatch().Send(ctx)
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "empty batch")
 	expect(t, len(events) > 0, "the trace of an empty batch")
 }
@@ -750,7 +750,7 @@ func TestBatchEphemeral(t *testing.T) {
 	}, &encrypted))
 	expect(t, errors.Is(batch.Ephemeral(5), kmipkit.StatusInvalidArgument), "no such receipt")
 	expect(t, batch.Ephemeral(decrypt) == nil, "ephemeral")
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatalf("batch: %v", err)
 	}
@@ -1702,7 +1702,7 @@ func TestTheClientCorrelationValueArrives(t *testing.T) {
 	batch := client.NewBatch()
 	batch.ClientCorrelationValue = "order-5678"
 	added(batch.Add(query, nil))
-	if _, err := client.SendBatch(ctx, batch); err != nil {
+	if _, err := batch.Send(ctx); err != nil {
 		t.Fatal(err)
 	}
 	expect(t, strings.Contains(string(transport.last), "order-5678"), "of a batch")
@@ -1760,7 +1760,7 @@ func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
 		return batch
 	}
 	batch := anyOrder(client)
-	if _, err := client.SendBatch(ctx, batch); err != nil {
+	if _, err := batch.Send(ctx); err != nil {
 		t.Fatal(err)
 	}
 	says("of a batch")
@@ -1773,7 +1773,7 @@ func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
 		value, said := header().Child(tag).AsText()
 		expect(t, said && value == "", "an empty text that is given")
 	}
-	if _, err := client.SendBatch(ctx, anyOrder(client)); err != nil {
+	if _, err := anyOrder(client).Send(ctx); err != nil {
 		t.Fatal(err)
 	}
 	ordered, said := header().Child(kmipkit.TagBatchOrderOption).AsBoolean()
@@ -1786,7 +1786,7 @@ func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
 	}
 	defer newer.Close()
 	sent := transport.exchanges
-	_, err = newer.SendBatch(ctx, anyOrder(newer))
+	_, err = anyOrder(newer).Send(ctx)
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "any order in 3.0")
 	err = newer.SendWith(ctx, query, nil, &kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: -1}})
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "a negative size")
@@ -1829,7 +1829,7 @@ func TestTheFieldsOfAVendorGoInOneRequestOfABatch(t *testing.T) {
 		}
 	}
 	expect(t, kindOf(batch.Extensions(3, nil)) == kmipkit.StatusInvalidArgument, "a receipt of no request")
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1908,7 +1908,7 @@ func TestAnOperationOfAVendor(t *testing.T) {
 	found := &kmipkit.QueryResponse{}
 	query := added(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found))
 	expect(t, strings.Contains(batch.String(), "80000001"), batch.String())
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1972,7 +1972,7 @@ func TestAnEphemeralOperationOfAVendor(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer client.Close()
-		_, _ = client.SendBatch(ctx, vendorEphemeral(t, client.NewBatch()))
+		_, _ = vendorEphemeral(t, client.NewBatch()).Send(ctx)
 		expectEphemeral(t, version, transport.last)
 	}
 }

@@ -295,7 +295,7 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   const others = [
     pool.locate({ call: { signal: waiting.signal } }),
     pool.detectProfile({ signal: waiting.signal }),
-    pool.sendBatch(batchOfOne(pool), { signal: waiting.signal }),
+    batchOfOne(pool).send({ signal: waiting.signal }),
     pool.retire('a-key', k.revocationReason(k.RevocationReasonCode.CESSATION_OF_OPERATION), null, {
       signal: waiting.signal,
     }),
@@ -328,7 +328,7 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   const left = batchOfOne(shut);
   await shut.close();
   for (const ended of [
-    shut.sendBatch(left, { signal: underWay.signal }),
+    left.send({ signal: underWay.signal }),
     shut.detectProfile({ signal: underWay.signal }),
   ]) {
     await assert.rejects(ended, cancelled(underWay, true));

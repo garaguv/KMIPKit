@@ -330,7 +330,7 @@ These are not a `KmipError` and have no `nothing_was_sent`: nothing was sent.
   `validity_indicator` equal to `ValidityIndicator.INVALID`
   ([cryptography](cryptography.md#sign-and-verify)).
 - *Locate* that finds nothing: `unique_identifiers` is `None` or empty.
-- A request of a batch that failed: `client.send_batch(batch)` returns, and
+- A request of a batch that failed: `batch.send()` returns, and
   `results.get(receipt)` raises that request's exception
   (`results.error(receipt)` gives it without raising:
   [batches](batches.md#each-request-has-its-own-outcome)).

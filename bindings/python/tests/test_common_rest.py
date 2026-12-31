@@ -144,7 +144,7 @@ class Asked:
     request: Any
     extensions: list[Item]
 
-    def batch(self, client: Any, given: Settings, *, one_by_one: bool) -> tuple[Batch, Any]:
+    def batch(self, client: Any, given: Settings, *, one_by_one: bool) -> tuple[Any, Any]:
         batch = client.batch()
         if one_by_one:
             for name, value in said(given).items():
@@ -159,7 +159,7 @@ class Asked:
         async with await AsyncPool.connect(self.options, 1) as pool:
             if batch:
                 several, receipt = self.batch(pool, given, one_by_one=False)
-                (await pool.send_batch(several)).get(receipt)
+                (await several.send()).get(receipt)
             else:
                 call = Call(extensions=self.extensions, **said(given))
                 await pool.send(self.request, call=call)
@@ -181,7 +181,7 @@ class Asked:
                 found[place] = came(partial(client.send, self.request, call=call))
             for one_by_one in (True, False):
                 batch, receipt = self.batch(client, given, one_by_one=one_by_one)
-                sent = partial(client.send_batch, batch)
+                sent = batch.send
                 found[f"batch, {one_by_one}"] = came(partial(answer_to, sent, receipt))
             client.set_settings(given)
             found["open client"] = came(partial(client.send, self.request, call=plain))
@@ -279,7 +279,7 @@ def test_common_batch_that_names_by_index() -> None:
         batch = client.batch()
         batch.add(DestroyRequest(unique_identifier=Id.index(2)))
         batch.add(EncryptRequest(data=DataSource.index(1)))
-        client.send_batch(batch)
+        batch.send()
     for (written,) in rows("batch_that_names_by_index"):
         assert unhex(written) in sent[0]
 
@@ -325,7 +325,7 @@ def test_common_batch_that_may_be_answered_later() -> None:
         for later in (AsynchronousIndicator.MANDATORY, 0):
             batch = Batch(client, asynchronous=later)
             batch.add(DestroyRequest(unique_identifier="key"))
-            client.send_batch(batch)
+            batch.send()
     assert [unhex(indicator) in message for message in sent] == [True, False]
 
 
@@ -377,7 +377,7 @@ def test_common_transfer_that_cannot_begin(servers: Servers, tmp_path: Path) -> 
 
 
 def test_an_old_name_says_the_new_one(servers: Servers) -> None:
-    with kmipkit.Pool(to(servers, servers.port), 1) as pool:
+    with kmipkit.Pool(to(servers, servers.tls_port), 1) as pool:
         for old, now in (("get", r"acquire\(\)"), ("try_get", r"try_acquire\(\)")):
             assert not hasattr(pool, old)
             with pytest.raises(AttributeError, match=now):

@@ -254,7 +254,7 @@ func TestBatchResultsDoNotPrintTheMessages(t *testing.T) {
 	defer client.Close()
 	batch := client.NewBatch()
 	added(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryServerInformation}}, nil))
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatalf("batch: %v", err)
 	}

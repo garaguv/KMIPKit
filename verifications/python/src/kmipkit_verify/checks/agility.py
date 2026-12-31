@@ -400,7 +400,7 @@ def _ephemeral_batch(s: Session, argument: Any) -> bool:
     )
     batch.ephemeral(decrypted)
     try:
-        results = client.send_batch(batch)
+        results = batch.send()
     except KmipError as error:
         # As s.go() settles a request: a failure of the transport makes the
         # next request open another connection.

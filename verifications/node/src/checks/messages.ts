@@ -122,12 +122,11 @@ function addCreate(
  * library cannot add fails as "Batch", as in C).
  */
 async function sendBatch(s: Session, step: string, batch: Batch): Promise<BatchResults | null> {
-  const client = await s.client();
-  if (client === null) {
+  if ((await s.client()) === null) {
     return null;
   }
   try {
-    return await client.sendBatch(batch);
+    return await batch.send();
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
     if (error.isConnectionFailure) {

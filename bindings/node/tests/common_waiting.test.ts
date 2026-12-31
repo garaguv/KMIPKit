@@ -174,7 +174,7 @@ test('what is marked as once is not sent again', async () => {
   await assert.rejects(pool.send(new LocateRequest(), sendOnce({})), KmipError);
   const batch = pool.batch(sendOnce({}));
   batch.locate();
-  await assert.rejects(pool.sendBatch(batch), KmipError);
+  await assert.rejects(batch.send(), KmipError);
   assert.equal(await sent(), 2);
   await pool.locate();
   assert.equal(await sent(), 4);

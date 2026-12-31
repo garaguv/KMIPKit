@@ -14,7 +14,7 @@ import (
 // must be called by the binding: TestEveryABIFunctionIsUsed fails when the
 // header gains one that is in neither place.
 var noWrapper = map[string]string{
-	"kmip_item_key_block": "KeyBlock.ToItem writes it with kmip_type_to_item",
+	"kmip_item_key_block":                      "KeyBlock.ToItem writes it with kmip_type_to_item",
 	"kmip_item_cosmian_certificate_attributes": "cosmian.CertificateAttributes writes the structure in Go",
 
 	// The calls that programs use most.

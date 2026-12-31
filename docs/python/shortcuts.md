@@ -241,7 +241,7 @@ from kmipkit.constants import CryptographicUsageMask
 batch = client.batch()
 created = batch.create_aes_key(256, name="backups", usage=CryptographicUsageMask.ENCRYPT)
 activated = batch.activate(Id.placeholder())   # the key the request before made
-results = client.send_batch(batch)
+results = batch.send()
 print(results.get(created).unique_identifier, results.get(activated).unique_identifier)
 ```
 

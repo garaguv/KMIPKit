@@ -29,7 +29,7 @@ from kmipkit import (
     Response,
 )
 from kmipkit.aio import AsyncPool
-from kmipkit.batch import BatchResults
+from kmipkit.batch import AsyncBatch
 from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
@@ -86,9 +86,7 @@ class Sender(Protocol):
 
     async def send_raw(self, request: Request[Any], call: Call | None = None) -> Item: ...
 
-    def batch(self) -> Batch: ...
-
-    async def send_batch(self, batch: Batch) -> BatchResults: ...
+    def batch(self) -> Batch | AsyncBatch: ...
 
 
 class Now:
@@ -110,9 +108,6 @@ class Now:
 
     def batch(self) -> Batch:
         return self._client.batch()
-
-    async def send_batch(self, batch: Batch) -> BatchResults:
-        return self._client.send_batch(batch)
 
 
 def now(task: Coroutine[Any, Any, _T]) -> _T:
@@ -688,18 +683,25 @@ async def answered(
     *,
     call: Call | None = None,
 ) -> Any:
-    """What `client.send` (`kind` is ""), `send_raw` ("_raw") or `send_batch`
-    ("_batch") gives for `sent`, as `call` says, which a batch has
-    inside. The end of the asyncio task waits for it in `stops`, as a signal does, if the
-    task `makes` an object: the answer may name a new key. If not, it ends the
-    request."""
+    """What `client.send` (`kind` is "") or `send_raw` ("_raw") gives for `sent`,
+    as `call` says, or what `sent` gives, if it is a batch. The end of the
+    asyncio task waits for it in `stops`, as a signal does, if the task `makes`
+    an object: the answer may name a new key. If not, it ends the request."""
     given = (sent,) if call is None else (sent, call)
+    if isinstance(sent, Batch):
+        return sent.send()
+    if isinstance(sent, AsyncBatch) and not makes:
+        return await sent.send()
     if isinstance(client, Now) or not makes:
         return await getattr(client, "send" + kind)(*given)
     # The future of the pool, and not a task made for it: who cancels every
     # task, as the end of `asyncio.run` does, would cancel the request too,
     # and its answer would be lost.
-    answer: asyncio.Future[Any] = getattr(client, "_answer" + kind)(*given)
+    answer: asyncio.Future[Any] = (
+        sent._answer()
+        if isinstance(sent, AsyncBatch)
+        else getattr(client, "_answer" + kind)(*given)
+    )
     while not answer.done():
         try:
             await asyncio.wait([answer])
@@ -735,7 +737,7 @@ async def _exchange(
             if part.contents.send_once:
                 batch._send_once = True
             part = part.contents.next
-        results = await answered(client, "_batch", batch, stops, makes)
+        results = await answered(client, "", batch, stops, makes)
         failures = [results.error(receipt) for receipt in receipts]
         payloads = [
             None if failure is not None else _payload(results.get(receipt))

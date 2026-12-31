@@ -31,7 +31,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 			return err
 		},
 		"batch": func(pool *kmipkit.AsyncPool, ctx context.Context) error {
-			_, err := pool.SendBatch(ctx, batch(pool))
+			_, err := batch(pool).Send(ctx)
 			return err
 		},
 		"operation": func(pool *kmipkit.AsyncPool, ctx context.Context) error {

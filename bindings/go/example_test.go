@@ -242,7 +242,7 @@ func ExampleBatch() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	results, err := client.SendBatch(context.Background(), batch)
+	results, err := batch.Send(context.Background())
 	if err != nil {
 		log.Fatal(err)
 	}

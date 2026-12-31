@@ -133,7 +133,7 @@ test('common_operations_in_every_form', async () => {
         call(batch, operation, lines) as Receipt<Response>,
         batch.add(requestOf(operation, lines)),
       ];
-      const results = await client.sendBatch(batch);
+      const results = await batch.send();
       for (const receipt of receipts) check(operation, sample, results.get(receipt));
     }
     const names = [...response.keys()];

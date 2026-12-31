@@ -75,7 +75,7 @@ func shortenProtection(
 		return 0, err
 	}
 
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return 0, err
 	}

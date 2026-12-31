@@ -74,7 +74,6 @@ from .errors import (
     LIBRARY_PREFIX,
     ClosedError,
     ConfigurationError,
-    InvalidArgument,
     KmipError,
     check,
     in_python,
@@ -88,7 +87,7 @@ from .purge import Purged, PurgePlan, _asked, _planned
 
 if TYPE_CHECKING:
     from ._convert import Structure
-    from .batch import Batch, BatchResults
+    from .batch import Batch
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
@@ -1663,6 +1662,8 @@ class Client(_Changeable, Operations, InParts):
     cannot use it or close it: that raises `RuntimeError`.
     """
 
+    send_batch = Removed("batch.send()")
+
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_client_add_credential",
         "remove_credential": "kmip_client_remove_credential",
@@ -1976,7 +1977,7 @@ class Client(_Changeable, Operations, InParts):
         return _take_string(text.value) or ""
 
     def batch(self) -> Batch:
-        """An empty batch, to send with `send_batch`: several requests in one
+        """An empty batch, to send with its `send`: several requests in one
         message. `Batch(client, ...)` makes one with its options."""
         from .batch import Batch
 
@@ -1986,21 +1987,6 @@ class Client(_Changeable, Operations, InParts):
         with self._life.call() as handle:
             batch: int = _lib().kmip_batch_new(handle)
             return batch
-
-    def send_batch(self, batch: Batch) -> BatchResults:
-        """Sends the requests of a batch of this client in one message and waits
-        for the answer. Each result is read from what this returns."""
-        from .batch import Batch, _send
-
-        if not isinstance(batch, Batch):
-            raise TypeError(f"expected a Batch, not {type(batch).__name__}")
-        if batch._client is not self:
-            raise InvalidArgument(
-                "KMIPKit: the batch was made for another client: send it with that one",
-                nothing_was_sent=True,
-            )
-        with self._life.call():
-            return _send(batch)
 
     # ---- What programs use most -------------------------------------------
 

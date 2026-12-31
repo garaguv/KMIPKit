@@ -461,7 +461,7 @@ def test_common_message_extensions() -> None:
             batch.message_extensions(batch.add(request), [gold, seven])
             # The answer has one item: only what was sent matters.
             with contextlib.suppress(KmipError):
-                client.send_batch(batch)
+                batch.send()
         assert len(transport.sent) == 2
         for message in transport.sent:
             assert message.endswith(written["request"])
@@ -546,7 +546,7 @@ def test_common_refusal_in_another_version() -> None:
         with Client.over(Canned(unhex(data)), Version.V2_1) as client:
             batch = client.batch()
             batch.add(request)
-            for ask in (partial(client.send, request), partial(client.send_batch, batch)):
+            for ask in (partial(client.send, request), batch.send):
                 if kind == "done":
                     with pytest.raises(InvalidResponse):
                         ask()
@@ -639,7 +639,7 @@ def test_common_request_with_an_empty_identifier() -> None:
     batch.add(DestroyRequest(unique_identifier=""))
     batch.add(DestroyRequest())
     with client:
-        client.send_batch(batch)
+        batch.send()
     assert identifiers(sent[0]) == ["", None]
 
 
@@ -1160,13 +1160,13 @@ def test_common_batch_setting_taken_back() -> None:
     with client:
         client.set_request_hook(lambda message: Refuse("not now"))
         with pytest.raises(Refused) as refused:
-            client.send_batch(batch)
+            batch.send()
         assert refused.value.nothing_was_sent and not sent
         client.set_request_hook(None)
         batch.error_continuation = 0
         batch.client_correlation_value = None
         batch.any_order = False
-        client.send_batch(batch)
+        batch.send()
     for tag in (
         Tag.CLIENT_CORRELATION_VALUE,
         Tag.BATCH_ERROR_CONTINUATION_OPTION,
@@ -1188,7 +1188,7 @@ def test_common_batch_answer_that_cannot_be_read() -> None:
         batch = client.batch()
         asked = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
         versions = batch.discover_versions()
-        results = client.send_batch(batch)
+        results = batch.send()
     with pytest.raises(InvalidResponse):
         results.get(asked)
     payload = results.payload(asked)
@@ -1204,7 +1204,7 @@ def test_common_batch_with_the_request_as_it_was_added() -> None:
     request.unique_identifier = "second"
     batch.add(request)
     with client:
-        client.send_batch(batch)
+        batch.send()
     assert identifiers(sent[0]) == ["first", "second"]
 
 
@@ -1214,8 +1214,8 @@ def test_common_batch_with_the_receipt_of_another() -> None:
     receipt = one.discover_versions()
     other.discover_versions()
     with client:
-        client.send_batch(one)
-        results = client.send_batch(other)
+        one.send()
+        results = other.send()
     with pytest.raises((InvalidArgument, ValueError)):
         results.get(receipt)
 
@@ -1225,9 +1225,9 @@ def test_common_batch_is_sent_once() -> None:
     batch = client.batch()
     receipt = batch.discover_versions()
     with client:
-        client.send_batch(batch)
+        batch.send()
         with pytest.raises(InvalidRequest):
-            client.send_batch(batch)
+            batch.send()
         with pytest.raises(InvalidRequest):
             batch.extensions(receipt, [])
     assert len(sent) == 1
@@ -1236,7 +1236,7 @@ def test_common_batch_is_sent_once() -> None:
 def test_common_batch_that_is_empty() -> None:
     client, sent = in_memory()
     with client, pytest.raises((KmipError, ValueError)):
-        client.send_batch(client.batch())
+        client.batch().send()
     assert not sent
 
 
@@ -1438,7 +1438,7 @@ def test_refusal_in_another_version_through_the_async_pool() -> None:
                 one = await pool.acquire() if taken else pool
                 batch = one.batch()
                 batch.add(request)
-                for ask in (partial(one.send, request), partial(one.send_batch, batch)):
+                for ask in (partial(one.send, request), batch.send):
                     if kind == "done":
                         with pytest.raises(InvalidResponse):
                             await ask()

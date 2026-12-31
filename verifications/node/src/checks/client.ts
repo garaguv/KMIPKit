@@ -278,7 +278,7 @@ const eachItsAnswer = checked(async (s) => {
   const first = batch.add(createAesKeyRequest(256, { usage: kit.CIPHER_USAGE }));
   const none = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH }));
   const last = batch.add(createAesKeyRequest(128, { usage: kit.CIPHER_USAGE }));
-  const results = await step(s, 'send the batch', (c) => c.sendBatch(batch));
+  const results = await step(s, 'send the batch', () => batch.send());
   for (const receipt of [first, last]) {
     if (results.error(receipt) === null) s.track(results.get(receipt).uniqueIdentifier);
   }

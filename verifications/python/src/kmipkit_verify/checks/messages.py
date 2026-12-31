@@ -122,11 +122,10 @@ def add_create(batch: Batch, bits: int, name: str, usage: int) -> Receipt[Create
 def send_batch(s: Session, step: str, batch: Batch) -> BatchResults | None:
     """Sends the batch. `step` names the exchange if it fails (a request the
     library cannot add fails as "Batch", as in C)."""
-    client = s.client()
-    if client is None:
+    if s.client() is None:
         return None
     try:
-        return client.send_batch(batch)
+        return batch.send()
     except KmipError as error:
         if error.is_connection_failure:
             s.reconnect()

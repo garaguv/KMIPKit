@@ -36,7 +36,7 @@ import { Id } from 'kmipkit';
 const batch = client.batch();
 const created = batch.createAesKey(256, { name: 'backups' });
 const activated = batch.activate(Id.placeholder()); // the key just made
-const results = await client.sendBatch(batch);
+const results = await batch.send();
 const { uniqueIdentifier } = results.get(created); // each `get` throws if that request was refused
 results.get(activated);
 console.log(uniqueIdentifier, 'is Active');
@@ -49,7 +49,7 @@ console.log(uniqueIdentifier, 'is Active');
 | the operations, `batch.add(request)` | Add one request; give its `Receipt` |
 | `batch.extensions(receipt, [item])` | Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md)). |
 | `batch.requests`, `batch.length` | What it has |
-| `client.sendBatch(batch)` | Sends it, once, and gives its `BatchResults`. The batch is of that client |
+| `batch.send()` | Sends it, once, and gives its `BatchResults`. One of an asynchronous pool takes a `signal` |
 | `results.get(receipt)` | The response of that request, with its type, or throws its error |
 | `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](requests.md#a-payload-you-write-yourself)). Throws the error of a request the server refused; for a response that was read, a `RangeError`, unless the batch says `keepPayloads`. |
 | `results.error(receipt)` | Its error, or `null` |
@@ -58,7 +58,7 @@ console.log(uniqueIdentifier, 'is Active');
 A receipt of another batch is a `RangeError`.
 
 A batch is sent once: after that, adding to it and sending it again are an
-`InvalidRequest`, and another has to be made. If the error of `sendBatch` says that
+`InvalidRequest`, and another has to be made. If the error of `send` says that
 nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook
 that refused, a server that cannot be reached), the batch stays as it was, and can be
 sent again, with the `options` it has then: one that was taken back is not sent.
@@ -82,7 +82,7 @@ for (const id of old) {
 
 ## Each request has its own outcome
 
-`sendBatch` rejects only if the message could not be exchanged. A request
+`send` rejects only if the message could not be exchanged. A request
 that the server refuses is the error of that request alone, thrown by
 `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it
 because an earlier one failed. **A program that does not call `get` or
@@ -138,7 +138,7 @@ const encrypted = batch.encrypt(newKey, DataSource.outputOf(Data.DECRYPT), {
   cryptographicParameters: gcm,
 });
 batch.ephemeral(decrypted); // its answer has no data
-const results = await client.sendBatch(batch);
+const results = await batch.send();
 results.get(decrypted); // throws if it was refused
 const moved = results.get(encrypted); // with its own IV and tag
 ```
