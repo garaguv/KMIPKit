@@ -1,6 +1,7 @@
 //! More of the common tests (`common_cases.rs`): the settings in each place that
 //! takes them, and what a server that says what it saw is needed for.
 
+mod cases;
 mod certificates;
 mod fake;
 mod servers;
@@ -9,6 +10,7 @@ mod watching;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use cases::{hex, rows};
 use certificates::Certificates;
 use fake::Shared;
 use kmipkit::client::*;
@@ -25,27 +27,6 @@ use kmipkit::transfer::{TransferOptions, TransferOutcome, transfer};
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{self, Limits, Ttlv};
 use kmipkit::{Client, Error, ErrorKind, Version, vendors};
-
-/// The fields of each `data` line of the case `name`.
-fn rows(name: &str) -> Vec<Vec<&'static str>> {
-    let list = include_str!("../../../tests/common/cases.txt");
-    let found: Vec<Vec<&str>> = list
-        .lines()
-        .skip_while(|line| *line != format!("case {name}"))
-        .skip(1)
-        .take_while(|line| !line.starts_with("case "))
-        .filter_map(|line| line.strip_prefix("data "))
-        .map(|line| line.split(' ').collect())
-        .collect();
-    assert!(!found.is_empty(), "no data of {name}");
-    found
-}
-
-/// The bytes a line has in hexadecimal.
-fn hex(text: &str) -> Vec<u8> {
-    let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).unwrap();
-    (0..text.len()).step_by(2).map(byte).collect()
-}
 
 /// What says the setting `name` to anything that has the methods of the settings.
 macro_rules! say {

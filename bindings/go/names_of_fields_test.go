@@ -10,14 +10,15 @@ import (
 )
 
 // TestAStructureIsWrittenWithTheNamesOfItsFields looks at every exported
-// structure with an exported field: it begins with `_ struct{}`, without which a
-// program could write it by position, and a field more would break it.
+// structure with an exported field, those of the module go-agility too: it begins
+// with `_ struct{}`, without which a program could write it by position, and a
+// field more would break it.
 func TestAStructureIsWrittenWithTheNamesOfItsFields(t *testing.T) {
 	seen := 0
-	for _, pattern := range []string{"*.go", "otel/*.go", "cosmian/*.go", "sqlfield/*.go"} {
+	for _, pattern := range []string{"*.go", "otel/*.go", "cosmian/*.go", "sqlfield/*.go", "../go-agility/*.go"} {
 		files, err := filepath.Glob(pattern)
-		if err != nil {
-			t.Fatal(err)
+		if err != nil || len(files) == 0 {
+			t.Fatalf("%s: %d files, %v", pattern, len(files), err)
 		}
 		for _, path := range files {
 			if strings.HasSuffix(path, "_test.go") {

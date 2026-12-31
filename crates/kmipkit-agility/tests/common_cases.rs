@@ -2,11 +2,14 @@
 //! `tests/common/cases.txt`, under the same name in every language
 //! (docs/testing.md#the-common-tests).
 
+#[path = "../../kmipkit/tests/cases/mod.rs"]
+mod cases;
 mod keys;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+use cases::{hex as bytes, rows};
 use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
@@ -20,29 +23,9 @@ use kmipkit_agility::{
     TrustedKey, VerifyOptions, certificates, inventory, renew_certificate,
 };
 
-/// The fields of each `data` line of the case `name`.
-fn rows(name: &str) -> Vec<Vec<&'static str>> {
-    let list = include_str!("../../../tests/common/cases.txt");
-    let found: Vec<Vec<&str>> = list
-        .lines()
-        .skip_while(|line| *line != format!("case {name}"))
-        .skip(1)
-        .take_while(|line| !line.starts_with("case "))
-        .filter_map(|line| line.strip_prefix("data "))
-        .map(|line| line.split(' ').collect())
-        .collect();
-    assert!(!found.is_empty(), "no data of {name}");
-    found
-}
-
 /// The text a line has in hexadecimal.
 fn text(hex: &str) -> String {
     String::from_utf8(bytes(hex)).unwrap()
-}
-
-fn bytes(hex: &str) -> Vec<u8> {
-    let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
-    (0..hex.len()).step_by(2).map(byte).collect()
 }
 
 #[test]

@@ -1832,33 +1832,26 @@ pub(crate) fn operations(
     Ok(operations)
 }
 
-/// `(structure, field)` → the function of `convert::get` that reads it.
+/// `(structure, field)` → the function of `convert::get` that reads it, from the lines
+/// of each `structure!`: `field (function),` or `field (type: function[Tag] / other),`.
 fn crossings(generated: &str) -> BTreeMap<(String, String), String> {
     let mut out = BTreeMap::new();
-    let (mut structure, mut field) = (String::new(), String::new());
-    for line in generated.lines() {
-        let line = line.trim();
-        if let Some(rest) = line.strip_prefix("unsafe impl Structure for ") {
-            structure = rest.trim_end_matches(" {").to_string();
-            continue;
-        }
-        // `made.field = get::id(..`, or `let field: Type =` with the function there or
-        // on a line after.
-        let named = line.strip_prefix("made.");
-        if let Some(name) = named.or_else(|| line.strip_prefix("let ")) {
-            field = name.split([':', ' ']).next().unwrap_or(name).to_string();
-        }
-        let from = line
-            .split_once(" =")
-            .map_or(line, |(_, from)| from.trim_start());
-        if let Some(rest) = from.strip_prefix("get::") {
-            let function = rest.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'));
-            let function = function.take(1).collect::<String>();
+    let mut structure = String::new();
+    for line in generated.lines().map(str::trim) {
+        if let Some((name, _)) = line.split_once(" = ").filter(|_| line.starts_with("kmip_")) {
+            structure = name.to_string();
+        } else if let Some((field, how)) = line.split_once(" (") {
+            let Some(how) = how.strip_suffix("),") else {
+                continue;
+            };
+            let function = how.rsplit(": ").next().unwrap_or(how);
+            let function = function.split([' ', '[']).next().unwrap_or(function);
             // What it does with the usage of a purpose is only of the lists of C.
-            let function = function.replace("attributes_of_key", "optional_attributes");
-            if !field.is_empty() {
-                out.insert((structure.clone(), std::mem::take(&mut field)), function);
-            }
+            let function = match function {
+                "of_key" => "optional_attributes",
+                function => function,
+            };
+            out.insert((structure.clone(), field.to_string()), function.to_string());
         }
     }
     out

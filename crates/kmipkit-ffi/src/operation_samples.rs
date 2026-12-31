@@ -57,6 +57,41 @@ pub(crate) fn fit<T: Item>(version: Version, tag: Tag, values: [fn() -> T; 2]) -
     }
 }
 
+/// Eight bytes in a row, from `first`.
+pub(crate) fn eight(first: u8) -> Vec<u8> {
+    (first..first + 8).collect()
+}
+
+/// Gives `made` the fields that are given: with `?` one that may be absent, and with
+/// `*` a list, which may be empty.
+macro_rules! fields_given {
+    ($made:ident $given:ident) => {};
+    ($made:ident $given:ident $field:ident? $value:expr, $($rest:tt)*) => {
+        $made.$field = $given(stringify!($field)).then(|| $value);
+        $crate::operation_samples::fields_given! { $made $given $($rest)* }
+    };
+    ($made:ident $given:ident $field:ident* $value:expr, $($rest:tt)*) => {
+        $made.$field = $given(stringify!($field)).then(|| $value).unwrap_or_default();
+        $crate::operation_samples::fields_given! { $made $given $($rest)* }
+    };
+}
+pub(crate) use fields_given;
+
+/// [`fit`] of the two samples of a structure, each made by its function.
+macro_rules! fitted {
+    ($version:ident, $tag:ident, $full:path, $less:path) => {
+        $crate::operation_samples::fit(
+            $version,
+            Tag::$tag,
+            [
+                || $full().try_into().unwrap(),
+                || $less().try_into().unwrap(),
+            ],
+        )
+    };
+}
+pub(crate) use fitted;
+
 /// Structures with every field but those of a later version.
 pub(crate) fn cryptographic_parameters_of_2() -> CryptographicParameters {
     samples::cryptographic_parameters_full().with(|made| {

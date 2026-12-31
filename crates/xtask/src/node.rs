@@ -1221,9 +1221,45 @@ fn given_type(field: &PayloadField) -> Result<(String, bool), String> {
     })
 }
 
+/// What stands in TypeScript for one of the three lists of a pair:
+/// `_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, ...)`.
+fn pair_expression(python: &str) -> Option<String> {
+    let (kind, rest) = python
+        .strip_prefix("_shortcuts.pair(\"")?
+        .split_once("\", (")?;
+    let (values, rest) = rest.split_once("), ")?;
+    let (values, which) = (values.trim_end_matches(','), rest.split(',').next()?);
+    let (list, more) = match which {
+        "0" => ("commonAttributes", "{ active }".to_string()),
+        "1" | "2" => {
+            let key = if which == "1" { 0 } else { 1 };
+            let own = ["name", "usage"]
+                .map(|what| format!("      {what}: shortcuts.{what}Of({what}, {key}),\n"));
+            (
+                if key == 0 {
+                    "privateKeyAttributes"
+                } else {
+                    "publicKeyAttributes"
+                },
+                format!(
+                    "{{\n{}      common: commonAttributes,\n    }}",
+                    own.concat()
+                ),
+            )
+        }
+        _ => return None,
+    };
+    Some(format!(
+        "shortcuts.pair('{kind}', [{values}], {which}, {list}, {more})"
+    ))
+}
+
 /// What stands in TypeScript for an expression of the shortcuts of Python.
-fn shortcut_expression(python: &str) -> Result<&'static str, String> {
-    Ok(match python {
+fn shortcut_expression(python: &str) -> Result<String, String> {
+    if let Some(pair) = pair_expression(python) {
+        return Ok(pair);
+    }
+    let typescript = match python {
         "ObjectType.SYMMETRIC_KEY" => "ObjectType.SYMMETRIC_KEY",
         "_shortcuts.registered(\"register_symmetric_key\", (algorithm, key, usage), attributes, name=name, active=active)" => {
             "shortcuts.registered({ algorithm, key, usage }, attributes, { name, active })"
@@ -1252,42 +1288,6 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.key(\"hmac_key\", (hashing_algorithm, length), attributes, name=name, usage=usage, active=active)" => {
             "shortcuts.key('hmac_key', [hashingAlgorithm, length], attributes, { name, usage, active })"
         }
-        "_shortcuts.pair(\"rsa\", (length, purpose), 0, common_attributes, active=active)" => {
-            "shortcuts.pair('rsa', [length, purpose], 0, commonAttributes, { active })"
-        }
-        "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
-            "shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
-        }
-        "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
-            "shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
-        }
-        "_shortcuts.pair(\"ec\", (curve, purpose), 0, common_attributes, active=active)" => {
-            "shortcuts.pair('ec', [curve, purpose], 0, commonAttributes, { active })"
-        }
-        "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
-            "shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
-        }
-        "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
-            "shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
-        }
-        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 0, common_attributes, active=active)" => {
-            "shortcuts.pair('algorithm', [algorithm, length, purpose], 0, commonAttributes, { active })"
-        }
-        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
-            "shortcuts.pair('algorithm', [algorithm, length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
-        }
-        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
-            "shortcuts.pair('algorithm', [algorithm, length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
-        }
-        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 0, common_attributes, active=active)" => {
-            "shortcuts.pair('algorithm_of', [algorithm], 0, commonAttributes, { active })"
-        }
-        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
-            "shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
-        }
-        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
-            "shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
-        }
         "_shortcuts.csr(csr, attributes, name=name)" => "shortcuts.csr(csr, attributes, { name })",
         "_shortcuts.derived(\"hkdf\", (key, length, purpose, salt, info, hash), attributes, name=name, active=active)" => {
             "shortcuts.derived(\n      { from: key, length, purpose, salt, info, hash },\n      attributes,\n      { name, active },\n    )"
@@ -1313,7 +1313,8 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         }
         "_shortcuts.reference(attribute_reference)" => "shortcuts.reference(attributeReference)",
         other => return Err(format!("the shortcut `{other}` has no form in Node")),
-    })
+    };
+    Ok(typescript.to_string())
 }
 
 fn shortcut_type(python: &str) -> Result<&'static str, String> {
