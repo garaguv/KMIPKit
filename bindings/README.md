@@ -8,7 +8,7 @@ verification of a server.
 | | Guide | Calls C with | Needs | Examples | Verification |
 |---|---|---|---|---|---|
 | [`java/`](java/README.md) | [docs/java.md](../docs/java.md) | The Foreign Function & Memory API: no JNI | Java 25 or later | [`java/examples`](java/examples/README.md) | [`verifications/java`](../verifications/java/README.md) |
-| [`csharp/`](csharp/README.md) | [docs/csharp.md](../docs/csharp.md) | Source-generated `[LibraryImport]` P/Invoke (NativeAOT compatible) | .NET 8 or later | [`csharp/examples`](csharp/examples/README.md) | [`verifications/csharp`](../verifications/csharp/README.md) |
+| [`csharp/`](csharp/README.md) | [docs/csharp.md](../docs/csharp.md) | Source-generated `[LibraryImport]` P/Invoke (NativeAOT compatible) | .NET 10 or later | [`csharp/examples`](csharp/examples/README.md) | [`verifications/csharp`](../verifications/csharp/README.md) |
 | [`cpp/`](cpp/README.md) | [docs/cpp.md](../docs/cpp.md) | Direct C ABI (`extern "C"` inside `.cpp` units) | C++20 compiler, CMake 3.21+ | [`cpp/examples`](cpp/examples/README.md) | [`verifications/cpp`](../verifications/cpp/README.md) |
 | [`python/`](python/README.md) | [docs/python.md](../docs/python.md) | `ctypes`: pure Python | Python 3.11 or later | [`python/examples`](python/examples/README.md) | [`verifications/python`](../verifications/python/README.md) |
 | [`go/`](go/README.md) | [docs/go.md](../docs/go.md) | cgo | Go 1.26 or later, a C compiler | [`go/examples`](go/examples/README.md) | [`verifications/go`](../verifications/go/README.md) |

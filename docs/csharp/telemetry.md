@@ -47,7 +47,7 @@ request that is cancelled is measured too, with `error.type` `CANCELLED`.
 OpenTelemetry for .NET exports them when told their names. The views give
 the two histograms buckets in seconds: without them the SDK uses its own,
 which are for milliseconds (0, 5, 10, 25...), and nearly every call falls in
-the first one. .NET 8 has no way for the library to ask for them itself.
+the first one. The library does not ask for them itself.
 
 ```text
 var seconds = new ExplicitBucketHistogramConfiguration

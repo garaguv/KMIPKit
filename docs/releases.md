@@ -1412,7 +1412,7 @@ Package IDs: **`KmipKit`** (`bindings/csharp/src/KmipKit/KmipKit.csproj`), tagge
 `csharp-agility-vX.Y.Z`, made and published the same way after it; and then
 **`KmipKit.AspNetCore`**
 (`bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj`),
-tagged `csharp-aspnetcore-vX.Y.Z`, without a C library. The `.nupkg` of the core carries `KmipKit.dll` (targeting `net8.0`,
+tagged `csharp-aspnetcore-vX.Y.Z`, without a C library. The `.nupkg` of the core carries `KmipKit.dll` (targeting `net10.0`,
 `IsAotCompatible=true`), XML documentation (`KmipKit.xml`), README and licence,
 and, from 1.1.0 on, `kmipkit_c` for the five platforms in
 `runtimes/<rid>/native/` with `LICENSE-OpenSSL.txt` (up to 1.0.0 it had no

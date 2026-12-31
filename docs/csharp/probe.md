@@ -121,14 +121,14 @@ Whatever stops a probe run cleanly, temporary objects are destroyed first
   created, and returns a `ProbeResult` with `Stopped == true` and
   `Exit == ProbeExit.Failed` (it does **not** throw `OperationCanceledException`,
   so the cleanup report is preserved).
-- **`AppDomain.CurrentDomain.ProcessExit`** (also what `SIGTERM` raises): while a
+- **`AppDomain.CurrentDomain.ProcessExit`**: while a
   probe is running, `Probe` attaches a `ProcessExit` handler that triggers
   `kmip_probe_stop_now` and waits for cleanup to finish before the process exits.
-- **Ctrl-C (`SIGINT`)**: while a probe is running, it stops it and waits for its
-  cleanup; then the signal does what it would have done, which is to end the
-  process. A handler of the program comes first: if it was registered before the
-  run and cancels the signal (`e.Cancel = true` in `Console.CancelKeyPress`), the
-  run goes on until the program stops it, as with the token above.
+- **Ctrl-C (`SIGINT`) and `SIGTERM`**: while a probe is running, they stop it and
+  wait for its cleanup; then the signal does what it would have done, which is to
+  end the process. If a handler of the program cancels it (`e.Cancel = true` in
+  `Console.CancelKeyPress`), the process goes on, with a result whose `Stopped` is
+  true.
 
 ```csharp
 using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(1));

@@ -100,7 +100,7 @@ mvn -f java/pom.xml package
 java -jar java/target/kmipkit-verify.jar OPTIONS
 ```
 
-**C#**, with the .NET 8 SDK:
+**C#**, with the .NET 10 SDK:
 
 ```bash
 cd csharp/KmipKit.Verify
@@ -262,7 +262,7 @@ is not named does as Rust:
 | *Those of the product* and *Those of --vendor-cases* (`vendor:cases`) | Run | **The seven**: not run, only the program in Rust plays files |
 | *Error: what was closed* | Not run: using what is closed does not compile | **C**: not run, what was freed is not to be used. **The other six**: run |
 | *Envelope: a writer that takes a part each time* | The rest is written | **C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so |
-| *Platform key: a TLS server* | Run | **C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8 |
+| *Platform key: a TLS server* | Run | **C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key |
 | *Platform key: a certificate request* | The request is read, and its signature verified | **Node.js**: only its signature is verified, since `node:crypto` reads no request |
 | The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | **Go**: the package `sqlfield`; a moved value is written again under the new key |
 
@@ -290,7 +290,7 @@ time, because some checks change what the whole server does for a moment.
 | Rust, and the C libraries | `cargo`, OpenSSL with its headers | `CARGO` |
 | C | `make`, a C compiler, OpenSSL with its headers | `CC` |
 | Java | JDK 25 or later and Maven | `JAVA_HOME`, `MVN` |
-| C# | .NET 8 SDK | `DOTNET` |
+| C# | .NET 10 SDK | `DOTNET` |
 | C++ | `cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers | `CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once: without it, all that the machine can |
 | Python | `verifications/python/.venv`, [installed once](python/README.md#installing) | |
 | Go | `go`, `pkg-config`, a C compiler | `GO` |

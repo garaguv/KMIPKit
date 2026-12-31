@@ -515,12 +515,12 @@ public sealed class AspNetCoreTest
             await File.WriteAllTextAsync(Path.Combine(directory, "Guide.csproj"), $"""
                 <Project Sdk="Microsoft.NET.Sdk">
                   <PropertyGroup>
-                    <TargetFramework>net8.0</TargetFramework>
+                    <TargetFramework>net10.0</TargetFramework>
                     <ImplicitUsings>enable</ImplicitUsings>
                   </PropertyGroup>
                   <ItemGroup>
                     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-                    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
+                    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
                     <Using Include="Microsoft.AspNetCore.Builder;Microsoft.AspNetCore.Http;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
                     <Reference Include="KmipKit"><HintPath>{typeof(Client).Assembly.Location}</HintPath></Reference>
                     <Reference Include="KmipKit.AspNetCore"><HintPath>{typeof(KmipHealthCheck).Assembly.Location}</HintPath></Reference>

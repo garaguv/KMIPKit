@@ -2,7 +2,7 @@
 
   <!-- Tokens signed by the KMS, and the address of their JWK Set (docs/csharp/aspnetcore.md). -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>12.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

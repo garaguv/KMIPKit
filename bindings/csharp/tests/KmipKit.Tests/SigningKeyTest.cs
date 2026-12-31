@@ -386,7 +386,6 @@ public sealed class SigningKeyTest : IDisposable
         Assert.Throws<ArgumentNullException>(() => key.SignData(null!));
     }
 
-    /// <summary>Those of its own key, from .NET 10 on: CI runs these tests with it too.</summary>
     [Fact]
     public void Ed25519SignsRequestsCertificatesAndRevocationLists()
     {
@@ -408,18 +407,11 @@ public sealed class SigningKeyTest : IDisposable
         using KmipECDsa web = EC(256);
         Issue(new CertificateRequest("CN=web.example.com", web, hash));
 
-        if (Environment.Version.Major < 10)
-        {
-            Assert.Throws<NotSupportedException>(() => generator.PublicKey);
-        }
-        else
-        {
-            var own = new CertificateRequest(name, generator.PublicKey, hash);
-            var pkcs10 = new Org.BouncyCastle.Pkcs.Pkcs10CertificationRequest(own.CreateSigningRequest(generator));
-            Assert.True(pkcs10.Verify());
-            Assert.Equal(expected, pkcs10.GetPublicKey());
-            Assert.Equal(expected, Issue(own).GetPublicKey());
-        }
+        var own = new CertificateRequest(name, generator.PublicKey, hash);
+        var pkcs10 = new Org.BouncyCastle.Pkcs.Pkcs10CertificationRequest(own.CreateSigningRequest(generator));
+        Assert.True(pkcs10.Verify());
+        Assert.Equal(expected, pkcs10.GetPublicKey());
+        Assert.Equal(expected, Issue(own).GetPublicKey());
 
         var revoked = new CertificateRevocationListBuilder();
         revoked.AddEntry([2]);

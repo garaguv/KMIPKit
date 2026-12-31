@@ -24,7 +24,7 @@ policies are in [releases](../releases.md) and
 | `KmipKit.Types.*` classes | Generated from the types of the Rust API for the structures of KMIP. |
 | `KmipKit.Spec.*` constants | Generated directly from the OASIS KMIP specification tables (`spec/`). |
 | Standard-first defaults | Standard KMIP is always the default; server-specific workarounds are opt-in settings or profiles ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
-| .NET 8 LTS target | Targets `net8.0` with `IsAotCompatible=true` and zero external NuGet runtime dependencies. |
+| .NET 10 LTS target | Targets `net10.0` with `IsAotCompatible=true` and zero external NuGet runtime dependencies. |
 
 ## What can change
 
@@ -69,11 +69,13 @@ static string Advice(KmipException error) => error.Kind switch
 
 ## .NET runtime support
 
-`KmipKit` targets **`net8.0`** (.NET 8 LTS), which runs on .NET 8 and newer
-runtimes (.NET 9, .NET 10, etc.). CI builds and tests against .NET 8 (`8.0.x`)
-on Linux x86-64, macOS arm64, and Windows x86-64, and of newer runtimes only the
-encrypted columns of `KmipKit.AspNetCore`, on .NET 10
-([where it is tested](install.md#where-it-is-tested)).
+`KmipKit` targets **`net10.0`** (.NET 10 LTS), which runs on .NET 10 and newer
+runtimes. CI builds and tests against .NET 10 (`10.0.x`) on Linux x86-64, macOS
+arm64, and Windows x86-64 ([where it is tested](install.md#where-it-is-tested)). A
+version is left in a MINOR, once it has no more security fixes from who makes it,
+and never before
+([decision 0094](../decisions/0094-the-oldest-version-of-each-language.md)): the
+changelog says it.
 
 ## Upgrading from one release to another
 

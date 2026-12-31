@@ -250,10 +250,10 @@ public sealed class ExamplesTest
 
     private static string LocateExamplesAssembly()
     {
-        // Built with these tests, in their configuration: bin/<configuration>/net8.0.
+        // Built with these tests, in their configuration: bin/<configuration>/net10.0.
         string config = new DirectoryInfo(Path.GetDirectoryName(typeof(ExamplesTest).Assembly.Location)!).Parent!.Name;
         return Path.Combine(
-            TestServer.RepositoryRoot(), "bindings", "csharp", "examples", "bin", config, "net8.0", "KmipKit.Examples.dll");
+            TestServer.RepositoryRoot(), "bindings", "csharp", "examples", "bin", config, "net10.0", "KmipKit.Examples.dll");
     }
 
     internal static string LocateNativeLibrary()

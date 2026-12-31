@@ -623,7 +623,7 @@ fn program(
             }
             build(&mut dotnet(&["build", "-nologo"]))?;
             let mut run = dotnet(&[]);
-            run.arg(project.join("KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll"));
+            run.arg(project.join("KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll"));
             run
         }
         Language::Cpp => {

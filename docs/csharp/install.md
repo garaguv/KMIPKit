@@ -15,7 +15,7 @@ dotnet run
 OpenSSL the program runs with. What is inside the package, and how to use a
 library of your own instead, is [below](#the-library-inside-the-package).
 
-The binding is two parts: the managed assembly (`KmipKit.dll`, .NET 8, no
+The binding is two parts: the managed assembly (`KmipKit.dll`, .NET 10, no
 other NuGet dependency) and the library itself, in Rust, behind its C ABI
 (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll`
 on Windows), one build per system and processor. The assembly needs a
@@ -32,7 +32,7 @@ Where the program runs:
 
 | | Version | For |
 |---|---|---|
-| .NET runtime | .NET 8 (LTS) or later | Targets `net8.0` and uses source-generated `[LibraryImport]` P/Invoke and `NativeLibrary.SetDllImportResolver`. |
+| .NET runtime | .NET 10 (LTS) or later | Targets `net10.0` and uses source-generated `[LibraryImport]` P/Invoke and `NativeLibrary.SetDllImportResolver`. |
 | OpenSSL | 3.0 or later, or none | From 1.1.0 on, nothing to install: on Linux the package's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](#the-library-inside-the-package)). A library of your own built from source, or from a Linux archive of a C release, needs the system's ([OpenSSL in the prebuilt libraries](../releases.md#openssl-in-the-prebuilt-libraries)). |
 
 To build the NuGet package and the native library from source, also:
@@ -62,7 +62,7 @@ Or in your `.csproj`:
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
@@ -289,15 +289,13 @@ require glibc 2.34 or newer (RHEL 9, Debian 12, Ubuntu 22.04 and newer). Alpine
 
 On every change, and every week, `.github/workflows/csharp.yml` builds
 `kmipkit_c` and `kmipkit-test-server`, runs `cargo xtask csharp --check`, runs
-`dotnet build`, `dotnet test`, and `dotnet pack` on three platforms with .NET 8:
+`dotnet build`, `dotnet test`, and `dotnet pack` on three platforms with .NET 10:
 
-| | .NET 8 (`8.0.x`) |
+| | .NET 10 (`10.0.x`) |
 |---|:---:|
 | Linux x86-64 (`ubuntu-latest`) | yes |
 | macOS arm64 (`macos-latest`) | yes |
 | Windows x86-64 (`windows-latest`) | yes |
 
-Of .NET 9 and later, one thing is tested: on Linux, the
-[encrypted columns](field-encryption.md) of `KmipKit.AspNetCore` with .NET 10 and
-EF Core 10. The systems no job covers (Linux arm64, musl, 32-bit systems) are in
+The systems no job covers (Linux arm64, musl, 32-bit systems) are in
 [platforms.md](../platforms.md#what-is-not-tested).

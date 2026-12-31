@@ -8,7 +8,7 @@ handled in memory and logs. Concurrency and pooling are in
 
 ## Native code in .NET
 
-Every call that talks to a server crosses into `kmipkit_c` via .NET 8
+Every call that talks to a server crosses into `kmipkit_c` via .NET 10
 source-generated `[LibraryImport("kmipkit_c")]` P/Invoke and
 `[UnmanagedCallersOnly]` function pointers. There is no custom C glue layer: the
 native side is KMIPKit's Rust library and the OpenSSL it links to.

@@ -21,7 +21,7 @@ generic host:
 Each service is added only when the program has not added its own before.
 The package is thin: it uses the public API of `KmipKit`, and the rest is in
 the shared framework `Microsoft.AspNetCore.App` (no other package). It
-targets **.NET 8** (ASP.NET Core 8.0 and later).
+targets **.NET 10** (ASP.NET Core 10.0 and later).
 
 ## Install
 

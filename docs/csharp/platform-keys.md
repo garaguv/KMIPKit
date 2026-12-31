@@ -87,10 +87,6 @@ static byte[] RequestOfEd25519(Pool pool)
 }
 ```
 
-- **A request or a certificate of the Ed25519 key itself needs .NET 10 or later.** .NET 8
-  and 9 cannot write its public key, and `generator.PublicKey` throws a
-  `NotSupportedException` there. In them it signs data, revocation lists, and, as an
-  authority, the certificates of RSA and EC keys.
 - .NET asks for a hash, and Ed25519 takes none: give SHA-512, which it uses inside.
   Another is an `ArgumentException`.
 - The message is always sent whole, whatever its size: there is no digest to send instead.
@@ -160,4 +156,4 @@ and of EC.
 | `KmipException` of kind `InvalidResponse` | The signature is not right for the public key, which is checked before it is given: the private key is of another pair, or the server hashed the digest again |
 | `KmipException` of another [kind](errors.md) | What the KMS refuses, or the connection |
 | `CryptographicException` | Asking for the private key (`ExportParameters(true)`, `ExportPkcs8PrivateKey`) |
-| `NotSupportedException` | `ImportParameters` and `GenerateKey`: the key is the one of the KMS. The `PublicKey` of the generator of a `KmipEd25519`, before .NET 10 |
+| `NotSupportedException` | `ImportParameters` and `GenerateKey`: the key is the one of the KMS. |

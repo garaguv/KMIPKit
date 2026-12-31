@@ -2194,7 +2194,7 @@ public static class Operations
     {
         byte[] der = CertifiedByVendor(s, new KmipAttributes()
             .AddVendorAttribute(Cosmian.Attribute.RequestedValidityDays, 7)).Der;
-        using var certificate = new X509Certificate2(der);
+        using var certificate = X509CertificateLoader.LoadCertificate(der);
         int days = (certificate.NotAfter - certificate.NotBefore).Days;
         Session.Ensure(days == 7, () => $"the certificate lasts {days} days");
     }

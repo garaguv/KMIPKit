@@ -70,8 +70,7 @@ public sealed class KmipEd25519
 
     /// <summary>
     /// What <see cref="CertificateRequest"/> and <see cref="CertificateRevocationListBuilder"/> sign with. Its
-    /// <c>PublicKey</c> is what a <see cref="CertificateRequest"/> of this key is made with, from .NET 10 on: before, it
-    /// throws <see cref="NotSupportedException"/>.
+    /// <c>PublicKey</c> is what a <see cref="CertificateRequest"/> of this key is made with.
     /// </summary>
     /// <remarks>Where .NET asks for a hash, give <see cref="HashAlgorithmName.SHA512"/>, the one inside Ed25519. Another is
     /// an <see cref="ArgumentException"/>.</remarks>
@@ -96,17 +95,8 @@ public sealed class KmipEd25519
             return key.SignData(data);
         }
 
-        protected override PublicKey BuildPublicKey()
-        {
-            // Before .NET 10, CertificateRequest cannot write a key without parameters: "ASN1 corrupted data".
-            if (Environment.Version.Major < 10)
-            {
-                throw new NotSupportedException(
-                    "a request or a certificate of an Ed25519 key needs .NET 10 or later: docs/csharp/platform-keys.md");
-            }
-            return System.Security.Cryptography.X509Certificates.PublicKey.CreateFromSubjectPublicKeyInfo(
-                key._key.PublicKey, out _);
-        }
+        protected override PublicKey BuildPublicKey() =>
+            System.Security.Cryptography.X509Certificates.PublicKey.CreateFromSubjectPublicKeyInfo(key._key.PublicKey, out _);
 
         private static void Check(HashAlgorithmName hashAlgorithm)
         {

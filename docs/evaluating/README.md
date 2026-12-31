@@ -70,7 +70,7 @@ reading; nothing is a plan.
   own. In a product that is rustls-only it adds OpenSSL, by
   a recorded decision ([0008](../decisions/0008-tls-with-openssl.md)).
 - **Platforms.** Tested on Linux, macOS and Windows on every change;
-  Rust 1.94+, Java 25+, .NET 8+, C++20, Python 3.11+, Go 1.26+, Node.js 22.13+
+  Rust 1.94+, Java 25+, .NET 10+, C++20, Python 3.11+, Go 1.26+, Node.js 22.13+
   ([platforms](../platforms.md)).
 
 ### Application security: vulnerability history, supply chain, attack surface, transitive dependencies?

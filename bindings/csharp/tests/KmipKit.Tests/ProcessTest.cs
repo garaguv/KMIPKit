@@ -176,7 +176,7 @@ public sealed class ProcessTest
     }
 
     [Fact]
-    public async Task ASignalTheProgramCancelsDoesNotStopItsProbe()
+    public async Task ASignalTheProgramCancelsStopsItsProbeAndNotTheProgram()
     {
         if (OperatingSystem.IsWindows())
         {
@@ -191,7 +191,8 @@ public sealed class ProcessTest
             probe.Kill();
             Assert.Fail("the probe did not end");
         }
-        Assert.Equal("own handler\nstopped False\n", await output);
+        string[] said = (await output).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(["own handler", "stopped True"], said.Order());
         Assert.Equal(0, probe.ExitCode);
         Assert.Equal(0, server.Stored());
     }

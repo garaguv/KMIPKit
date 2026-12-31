@@ -17,7 +17,7 @@ namespace KmipKit.Verify;
 /// Cryptography done on this side, to compare with what the server computes: a
 /// round trip through the server alone does not show that both ends mean the
 /// same algorithm. The counterpart of verifications/rust/src/local.rs and
-/// verifications/java/.../Local.java, using .NET 8 System.Security.Cryptography
+/// verifications/java/.../Local.java, using System.Security.Cryptography
 /// and small self-contained primitives with zero external dependencies.
 /// </summary>
 public static class Local
@@ -2452,7 +2452,7 @@ public static class Local
         return (made.ExportCertificatePem(), key.ExportPkcs8PrivateKeyPem());
     }
 
-    /// <summary>A new key that signs, and its public key, in PEM. .NET 8 has no Ed25519: it is ECDSA.</summary>
+    /// <summary>A new key that signs, and its public key, in PEM. .NET has no Ed25519: it is ECDSA.</summary>
     public static (string Private, string Public) SigningPem()
     {
         using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -2474,7 +2474,7 @@ public static class Local
         try
         {
             byte[] certDer = Certificate(key, "kmipkit-interop-pkcs12");
-            using var cert = new X509Certificate2(certDer);
+            using var cert = X509CertificateLoader.LoadCertificate(certDer);
             if (key.Private is Ec.Private ec)
             {
                 ECCurve namedCurve = ReferenceEquals(ec.Curve, Ec.Curve.P256) ? ECCurve.NamedCurves.nistP256
@@ -2519,7 +2519,7 @@ public static class Local
     {
         try
         {
-            using var certificate = new X509Certificate2(archive, password);
+            using var certificate = X509CertificateLoader.LoadPkcs12(archive, password);
             return certificate.RawData;
         }
         catch (CryptographicException e)
