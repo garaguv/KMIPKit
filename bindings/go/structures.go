@@ -5,16 +5,13 @@ package kmipkit
 // Revoke, Cryptographic Parameters and Cryptographic Domain Parameters,
 // and the objects Register takes (Symmetric Key, Private Key, Public Key,
 // Secret Data, Certificate, each with its Key Block). The library writes
-// them (kmip_item_name and the other functions of the C ABI), as the Rust
-// API does. The rest of the structures of KMIP are in types_gen.go, which
-// also reads these from an item.
+// them. The rest of the structures of KMIP are in types_gen.go, which also
+// writes these as an item and reads them from one.
 
 /*
 #include "kmipkit.h"
 */
 import "C"
-
-import "unsafe"
 
 // Name is a Name of type Uninterpreted Text String: the attribute that Add
 // Attribute and Modify Attribute take (AddAttributeRequest.NewAttribute)
@@ -42,18 +39,6 @@ type RevocationReason struct {
 	Message string
 }
 
-// Item is the Revocation Reason as the request takes it; nil if Code is 0
-// or Message holds a zero byte or is not UTF-8.
-func (r RevocationReason) Item() *Item {
-	a := newArena()
-	defer a.free()
-	message := a.cTextOrNil(r.Message)
-	if a.err != nil {
-		return nil
-	}
-	return ownedByC(C.kmip_item_revocation_reason(C.uint32_t(r.Code), message))
-}
-
 // CryptographicDomainParameters are the Cryptographic Domain Parameters of
 // Create Key Pair, for an elliptic curve or a DSA or DH key
 // (CreateKeyPairRequest's attributes).
@@ -62,27 +47,6 @@ type CryptographicDomainParameters struct {
 	RecommendedCurve RecommendedCurve
 	// QLength is the bit length of Q; nil if absent.
 	QLength *int32
-}
-
-// orZero is a number for a function of C to which 0 is absent.
-func orZero(value *int32) int32 {
-	if value == nil {
-		return 0
-	}
-	return *value
-}
-
-// Item is the Cryptographic Domain Parameters as an attribute
-// (Attributes.Add).
-func (p CryptographicDomainParameters) Item() *Item {
-	if p.QLength != nil && *p.QLength == 0 {
-		a := newArena()
-		defer a.free()
-		item, _ := typeToC(a, C.KMIP_TYPE_CRYPTOGRAPHIC_DOMAIN_PARAMETERS, unsafe.Pointer(p.toC(a)))
-		return ownedByC(item)
-	}
-	return ownedByC(C.kmip_item_cryptographic_domain_parameters(
-		C.uint32_t(p.RecommendedCurve), C.int32_t(orZero(p.QLength))))
 }
 
 // CryptographicParameters are the Cryptographic Parameters: how a key is
@@ -137,41 +101,6 @@ type CryptographicParameters struct {
 	Random Secret
 }
 
-// Item is the Cryptographic Parameters as a request or a list of attributes
-// takes them.
-func (p CryptographicParameters) Item() *Item {
-	a := newArena()
-	defer a.free()
-	c := (*C.kmip_cryptographic_parameters)(a.alloc(C.sizeof_kmip_cryptographic_parameters))
-	c.size = C.sizeof_kmip_cryptographic_parameters
-	c.block_cipher_mode = C.uint32_t(p.BlockCipherMode)
-	c.padding_method = C.uint32_t(p.PaddingMethod)
-	c.hashing_algorithm = C.uint32_t(p.HashingAlgorithm)
-	c.key_role_type = C.uint32_t(p.KeyRoleType)
-	c.digital_signature_algorithm = C.uint32_t(p.DigitalSignatureAlgorithm)
-	c.cryptographic_algorithm = C.uint32_t(p.CryptographicAlgorithm)
-	c.random_iv = a.optionalBool(p.RandomIV)
-	c.iv_length = a.optionalInt32(p.IVLength)
-	c.tag_length = a.optionalInt32(p.TagLength)
-	c.fixed_field_length = a.optionalInt32(p.FixedFieldLength)
-	c.invocation_field_length = a.optionalInt32(p.InvocationFieldLength)
-	c.counter_length = a.optionalInt32(p.CounterLength)
-	c.initial_counter_value = a.optionalInt32(p.InitialCounterValue)
-	c.salt_length = a.optionalInt32(p.SaltLength)
-	c.mask_generator = C.uint32_t(p.MaskGenerator)
-	c.mask_generator_hashing_algorithm = C.uint32_t(p.MaskGeneratorHashingAlgorithm)
-	c.p_source = a.bytes(p.PSource)
-	c.trailer_field = a.optionalInt32(p.TrailerField)
-	c.kem_algorithm = C.uint32_t(p.KEMAlgorithm)
-	c.deterministic = a.optionalBool(p.Deterministic)
-	c.context_string = a.bytes(p.ContextString)
-	c.input_key_material = a.bytes(p.InputKeyMaterial)
-	c.internal = a.optionalBool(p.Internal)
-	c.external_mu = a.optionalBool(p.ExternalMu)
-	c.random = a.bytes(p.Random)
-	return ownedByC(C.kmip_item_cryptographic_parameters(c))
-}
-
 // KeyBlock is a Key Block: the key material in a format, with its algorithm
 // and its length. It is what SymmetricKey, PrivateKey, PublicKey and
 // SecretData hold. The key is one of three: KeyMaterial, the bytes of most
@@ -203,34 +132,10 @@ type KeyBlock struct {
 	KeyWrappingData *KeyWrappingData
 }
 
-// Item is the Key Block; nil if it cannot be written, as without a
-// KeyFormatType or a key. ToItem says why, and writes one without a key.
-func (b KeyBlock) Item() *Item {
-	return ownedByC(b.cItem())
-}
-
-// cItem is the Key Block in C memory, for the caller to free or give away.
-func (b KeyBlock) cItem() *C.kmip_item {
-	a := newArena()
-	defer a.free()
-	if b.KeyMaterial == nil && b.KeyMaterialStructure == nil && b.WrappedKeyValue == nil {
-		return nil
-	}
-	item, _ := typeToC(a, C.KMIP_TYPE_KEY_BLOCK, unsafe.Pointer(b.toC(a)))
-	return item
-}
-
 // SymmetricKey is a Symmetric Key: what Register takes for a key the
 // program has (RegisterRequest.Object, with ObjectTypeSymmetricKey).
 type SymmetricKey struct {
 	KeyBlock KeyBlock
-}
-
-// Item is the Symmetric Key; nil if its Key Block cannot be written.
-func (k SymmetricKey) Item() *Item {
-	return keyObject(k.KeyBlock, func(block *C.kmip_item) *C.kmip_item {
-		return C.kmip_item_symmetric_key(block)
-	})
 }
 
 // PrivateKey is a Private Key, for Register (ObjectTypePrivateKey).
@@ -238,23 +143,9 @@ type PrivateKey struct {
 	KeyBlock KeyBlock
 }
 
-// Item is the Private Key; nil if its Key Block cannot be written.
-func (k PrivateKey) Item() *Item {
-	return keyObject(k.KeyBlock, func(block *C.kmip_item) *C.kmip_item {
-		return C.kmip_item_private_key(block)
-	})
-}
-
 // PublicKey is a Public Key, for Register (ObjectTypePublicKey).
 type PublicKey struct {
 	KeyBlock KeyBlock
-}
-
-// Item is the Public Key; nil if its Key Block cannot be written.
-func (k PublicKey) Item() *Item {
-	return keyObject(k.KeyBlock, func(block *C.kmip_item) *C.kmip_item {
-		return C.kmip_item_public_key(block)
-	})
 }
 
 // SecretData is a Secret Data, for Register (ObjectTypeSecretData): a
@@ -265,14 +156,6 @@ type SecretData struct {
 	KeyBlock       KeyBlock
 }
 
-// Item is the Secret Data; nil if SecretDataType is 0 or its Key Block
-// cannot be written.
-func (s SecretData) Item() *Item {
-	return keyObject(s.KeyBlock, func(block *C.kmip_item) *C.kmip_item {
-		return C.kmip_item_secret_data(C.uint32_t(s.SecretDataType), block)
-	})
-}
-
 // Certificate is a Certificate, for Register (ObjectTypeCertificate).
 type Certificate struct {
 	// CertificateType is the kind of certificate: CertificateTypeX509.
@@ -280,18 +163,6 @@ type Certificate struct {
 	CertificateType CertificateType
 	// CertificateValue is the certificate: DER for X.509. Required.
 	CertificateValue []byte
-}
-
-// Item is the Certificate; nil if CertificateType is 0 or
-// CertificateValue is nil.
-func (c Certificate) Item() *Item {
-	if c.CertificateValue == nil {
-		return nil
-	}
-	a := newArena()
-	defer a.free()
-	value := a.bytes(c.CertificateValue)
-	return ownedByC(C.kmip_item_certificate(C.uint32_t(c.CertificateType), value.data, value.len))
 }
 
 // AsProtocolVersion is the version a Protocol Version item says (one of
@@ -326,16 +197,6 @@ func (r *DiscoverVersionsResponse) Versions() []Version {
 		}
 	}
 	return versions
-}
-
-// keyObject is an object made around a Key Block, which C takes.
-func keyObject(block KeyBlock, around func(*C.kmip_item) *C.kmip_item) *Item {
-	key := block.cItem()
-	if key == nil {
-		return nil
-	}
-	// The object takes the key block whatever happens.
-	return ownedByC(around(key))
 }
 
 // ownedByC is the Go copy of an item the library made, which is then freed

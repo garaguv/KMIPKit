@@ -439,9 +439,9 @@ func (s *server) destroy(ctx context.Context, id kmipkit.ID) error {
 	}
 	defer client.Close()
 	id = asSent(client, id)
-	_, err = client.Retire(ctx, id, reason.Item())
+	_, err = client.Retire(ctx, id, reason)
 	if gone(err) && ofUnknownKind(client, id) {
-		_, err = client.Retire(ctx, kmipkit.ReferenceID(id.Text), reason.Item())
+		_, err = client.Retire(ctx, kmipkit.ReferenceID(id.Text), reason)
 	}
 	if gone(err) {
 		return nil

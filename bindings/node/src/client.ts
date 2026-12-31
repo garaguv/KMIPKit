@@ -34,6 +34,7 @@ import { BEGIN, inParts } from './in_parts.ts';
 import { type SharedKey, type SharedKeyOptions, sharedFromC, sharedToC } from './kem.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
+import type { CredentialSource } from './named.ts';
 import type { Arena, Callback, Layout, Pointer, Struct } from './native.ts';
 import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, PollResponse } from './operations.ts';
@@ -534,10 +535,11 @@ export class Client extends inParts(Daily) {
 
   // ---- Changing it -------------------------------------------------------
 
-  /** Adds a credential sent with every request from now on: a *Credential* structure. For one the
+  /** Adds a credential sent with every request from now on: a *Credential* structure, as an item or
+   * by its name in `types` (`{ credentialUsernameAndPassword: {...} }`). For one the
    * program gets once connected, such as the ticket of a *Login*; one it has from the start goes in
    * `Options.credentials`. */
-  async addCredential(credential: Item): Promise<void> {
+  async addCredential(credential: Item | CredentialSource): Promise<void> {
     const given = credentialOf(credential).clone();
     try {
       await this.#call((handle, keep) => {
@@ -551,7 +553,7 @@ export class Client extends inParts(Daily) {
   /** Stops sending a credential added with `addCredential` or given in the options: every one equal
    * to `credential` is removed. Gives whether there was one. For the ticket of a *Login* after
    * *Logout*, or a credential that changed. */
-  async removeCredential(credential: Item): Promise<boolean> {
+  async removeCredential(credential: Item | CredentialSource): Promise<boolean> {
     const given = credentialOf(credential).clone();
     try {
       return await this.#call((handle, keep) => {

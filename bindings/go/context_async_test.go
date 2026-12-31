@@ -48,7 +48,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 				return err
 			}
 			reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
-			_, err = pool.Retire(ctx, made.UniqueIdentifier, reason.Item())
+			_, err = pool.Retire(ctx, made.UniqueIdentifier, reason)
 			return err
 		},
 	} {

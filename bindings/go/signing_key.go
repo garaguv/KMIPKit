@@ -233,11 +233,8 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	}
 	var plain []byte
 	err := d.key.with(func(client *Client) error {
-		answer, err := client.Decrypt(nil, &DecryptRequest{
-			UniqueIdentifier:        d.key.privateKey,
-			CryptographicParameters: parameters.Item(),
-			Data:                    DataBytes(nonNil(ciphertext)), // nil would send no Data.
-		})
+		// nil would send no Data.
+		answer, err := client.Decrypt(nil, NewDecryptRequest(d.key.privateKey, nonNil(ciphertext), parameters))
 		if err != nil {
 			return err
 		}

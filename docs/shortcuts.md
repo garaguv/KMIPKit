@@ -335,14 +335,14 @@ they could name.
 | C# | `client.Retire(id, reason).Send()` | `.WithState(State.Active)` |
 | C++ | `client.retire(id, reason)` | `spec::State::Active` as the third argument |
 | Python | `client.retire(id, reason.to_item())` | `state=State.ACTIVE` |
-| Go | `client.Retire(ctx, id, reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
+| Go | `client.Retire(ctx, id, reason)` | `kmipkit.WithState(kmipkit.StateActive)` |
 | Node.js | `await client.retire(id, revocationReason(code))` | `State.ACTIVE` as the third argument |
 | C | `kmip_retire(client, &id, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
 
 The reason is a *Revocation Reason*: `RevocationReason::new(code)` in
 Rust; in the bindings an item of that structure, as each makes one: Java
 `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`,
-Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`,
+Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}`, Node.js `revocationReason(code)`,
 C `kmip_item_revocation_reason`.
 
 Another call of several requests, `encapsulate_aes_key` and `decapsulate_aes_key`, gives two sides

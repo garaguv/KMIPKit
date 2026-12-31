@@ -49,7 +49,7 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID) error {
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
-	}.Item())
+	})
 
 	// One channel receives every answer. It is buffered for all that can be
 	// in flight at once, so the pool never waits for this goroutine.

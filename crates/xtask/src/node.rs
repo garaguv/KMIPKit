@@ -1184,6 +1184,23 @@ fn structure_of(field: &PayloadField) -> Option<(&str, bool)> {
     (ffi::is_type(name) && name != "ProtocolVersion").then_some((name, many))
 }
 
+/// The same of a field where several structures may be, each by its name: the type
+/// of `named.ts` that one is given as, and what makes its item.
+fn named_of(field: &PayloadField) -> Option<(&'static str, &'static str)> {
+    match field.crossing.as_str() {
+        "object" => Some(("ManagedObject", "managedObject")),
+        "attribute" => Some(("AttributeSource", "attributeSource")),
+        _ => None,
+    }
+}
+
+/// What makes the item of a structure given for a field, if one may be.
+fn maker_of(field: &PayloadField) -> Option<String> {
+    let of_types = |(name, _)| format!("types.{}", types::lower_first(name));
+    let named = || named_of(field).map(|(_, maker)| maker.to_string());
+    structure_of(field).map(of_types).or_else(named)
+}
+
 /// The type of what a program gives for a field, without what says that it may be
 /// absent, and whether it may be: a structure by its fields too.
 fn given_type(field: &PayloadField) -> Result<(String, bool), String> {
@@ -1191,7 +1208,10 @@ fn given_type(field: &PayloadField) -> Result<(String, bool), String> {
     Ok(match structure_of(field) {
         Some((name, false)) => (format!("Item | Given<types.{name}>"), absent),
         Some((name, true)) => (format!("readonly (Item | Given<types.{name}>)[]"), absent),
-        None => (kind, absent),
+        None => match named_of(field) {
+            Some((name, _)) => (format!("Item | {name}"), absent),
+            None => (kind, absent),
+        },
     })
 }
 
@@ -1377,6 +1397,8 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
          import type {{ Item, VendorAttributeName }} from './item.ts';\n\
+         import type {{ AttributeSource, ManagedObject }} from './named.ts';\n\
+         import {{ attributeSource, managedObject }} from './named.ts';\n\
          import * as shortcuts from './shortcuts.ts';\n\
          import type {{ Given }} from './structure.ts';\n\
          import {{ structured }} from './structure.ts';\n\
@@ -1439,21 +1461,17 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     let _ = writeln!(
         out,
         "/** What `{v}Request` is made with: its fields{}. */\nexport interface {v}Fields {{",
-        match payload
-            .fields
-            .iter()
-            .any(|field| structure_of(field).is_some())
-        {
+        match payload.fields.iter().any(|field| maker_of(field).is_some()) {
             true => ", where a structure is an item or its own fields",
             false => "",
         }
     );
     members(out, payload, false)?;
     out.push_str("}\n\n");
-    let structures: Vec<(&PayloadField, &str, bool)> = payload
+    let structures: Vec<(&PayloadField, String)> = payload
         .fields
         .iter()
-        .filter_map(|field| structure_of(field).map(|(name, many)| (field, name, many)))
+        .filter_map(|field| maker_of(field).map(|maker| (field, maker)))
         .collect();
     comment(out, "", &payload.docs);
     let _ = writeln!(
@@ -1472,9 +1490,7 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
             false => {
                 let each: Vec<String> = structures
                     .iter()
-                    .map(|(field, name, _)| {
-                        format!("{}: types.{}", camel(&field.name), types::lower_first(name))
-                    })
+                    .map(|(field, maker)| format!("{}: {maker}", camel(&field.name)))
                     .collect();
                 format!("structured(fields, {{ {} }})", each.join(", "))
             }

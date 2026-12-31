@@ -234,7 +234,7 @@ data date-time-extended 4201620b0000000800000000000003e8
 case structure_that_is_registered
 row A structure by its fields where an item is asked for
 server none
-except c,node 33
+except c 33
 do The same with the shortcut of Register, given a Symmetric Key by its fields: the 16 bytes from 00 to 0f, of AES, of 128 bits.
 then The message ends with the bytes of the line, whose Object Type is Symmetric Key.
 data 420079010000007842005705000000040000000200000000420125010000000042008f010000005842004001000000504200420500000004000000010000000042004501000000184200430800000010000102030405060708090a0b0c0d0e0f4200280500000004000000030000000042002a02000000040000008000000000

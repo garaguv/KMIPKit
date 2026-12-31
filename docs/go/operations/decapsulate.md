@@ -25,13 +25,12 @@ Recovers the secret from what the other end sent.
 func decapsulate(
 	ctx context.Context, client *kmipkit.Client, privateKey kmipkit.ID, received []byte,
 ) (kmipkit.ID, error) {
-	recovered, err := client.Decapsulate(ctx, &kmipkit.DecapsulateRequest{
+	recovered, err := client.Decapsulate(ctx, (&kmipkit.DecapsulateRequest{
 		UniqueIdentifier: privateKey,
-		CryptographicParameters: kmipkit.CryptographicParameters{
-			KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM,
-		}.Item(),
 		Data: received, // what Encapsulate gave to send
-	})
+	}).WithCryptographicParameters(kmipkit.CryptographicParameters{
+			KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM,
+		}))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -51,32 +50,32 @@ that and for nothing else.
 func sessionKey(
 	ctx context.Context, client *kmipkit.Client, privateKey kmipkit.ID, received []byte, session string,
 ) (kmipkit.ID, error) {
-	recovered, err := client.Decapsulate(ctx, &kmipkit.DecapsulateRequest{
+	recovered, err := client.Decapsulate(ctx, (&kmipkit.DecapsulateRequest{
 		UniqueIdentifier:        privateKey,
-		CryptographicParameters: kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}.Item(),
 		Data:                    received,
 		Attributes: kmipkit.NewAttributes().
 			AddDateTime(kmipkit.TagActivationDate, time.Now()).
 			Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, kmipkit.CryptographicUsageMaskDeriveKey)),
-	})
+	}).WithCryptographicParameters(kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
-	derived, err := client.DeriveKey(ctx, &kmipkit.DeriveKeyRequest{
+	how := kmipkit.DerivationParameters{
+		CryptographicParameters: &kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
+		// Both ends have to write the same here.
+		DerivationData: []kmipkit.Secret{[]byte("session " + session)},
+	}
+	derived, err := client.DeriveKey(ctx, (&kmipkit.DeriveKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSymmetricKey,
 		UniqueIdentifiers: []kmipkit.ID{recovered.UniqueIdentifier},
 		DerivationMethod:  kmipkit.DerivationMethodHKDF,
-		DerivationParameters: kmipkit.Structure(kmipkit.TagDerivationParameters,
-			kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.Item(),
-			// Both ends have to write the same here.
-			kmipkit.Bytes(kmipkit.TagDerivationData, []byte("session "+session))),
 		Attributes: kmipkit.NewAttributes().
 			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
 			AddInteger(kmipkit.TagCryptographicLength, 256).
 			AddDateTime(kmipkit.TagActivationDate, time.Now()).
 			Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask,
 				kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)),
-	})
+	}).WithDerivationParameters(how))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

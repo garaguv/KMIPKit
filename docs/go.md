@@ -25,7 +25,7 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	gcm := kmipkit.CryptographicParameters{
 		BlockCipherMode: kmipkit.BlockCipherModeGCM, IVLength: &ivLength, TagLength: &tagLength, RandomIV: &randomIV,
-	}.Item()
+	}
 	// The ciphertext, and the IV and the tag that decrypting it needs.
 	return client.Encrypt(ctx, kmipkit.NewEncryptRequest(created.UniqueIdentifier, data, kmipkit.WithParameters(gcm)))
 }

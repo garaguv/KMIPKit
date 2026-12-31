@@ -113,7 +113,7 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 			return err
 		}
 		reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
-		_, err = client.Retire(ctx, made.UniqueIdentifier, reason.Item())
+		_, err = client.Retire(ctx, made.UniqueIdentifier, reason)
 		return err
 	}
 	for name, call := range map[string]func(*kmipkit.Client, context.Context) error{

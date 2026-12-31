@@ -53,7 +53,7 @@ belongs to one object. Both keys are activated, so that they can be used.
 func createP256Pair(
 	ctx context.Context, client *kmipkit.Client, name string,
 ) (private, public kmipkit.ID, err error) {
-	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()
+	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmECDSA, 256,
 		kmipkit.WithAttribute(curve),
 		kmipkit.WithKeyPairName(name+"-private", name+"-public"),

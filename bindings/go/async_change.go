@@ -41,9 +41,9 @@ func (p *AsyncPool) change(f func(pool *C.kmip_async_pool, a *arena, failure **C
 
 // AddCredential is Client.AddCredential for the pool: the credential goes
 // with every request from now on.
-func (p *AsyncPool) AddCredential(credential *Item) error {
+func (p *AsyncPool) AddCredential(credential ItemSource) error {
 	return p.change(func(pool *C.kmip_async_pool, a *arena, failure **C.kmip_error) C.kmip_status {
-		item := a.item(credential)
+		item := a.item(itemOf(credential))
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
@@ -55,10 +55,10 @@ func (p *AsyncPool) AddCredential(credential *Item) error {
 // added with AddCredential or given in Options is sent no more. It returns
 // whether there was one. To renew a ticket, add the new one first, so that
 // no request goes without.
-func (p *AsyncPool) RemoveCredential(credential *Item) (bool, error) {
+func (p *AsyncPool) RemoveCredential(credential ItemSource) (bool, error) {
 	var removed C.bool
 	err := p.change(func(pool *C.kmip_async_pool, a *arena, failure **C.kmip_error) C.kmip_status {
-		item := a.item(credential)
+		item := a.item(itemOf(credential))
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}

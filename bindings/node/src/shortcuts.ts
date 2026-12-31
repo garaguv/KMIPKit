@@ -20,6 +20,8 @@ import type { Identifier } from './core.ts';
 import { Item, withBuffer } from './item.ts';
 import type { VendorAttributeName } from './item.ts';
 import { attempt, withArena } from './errors.ts';
+import type { ManagedObject } from './named.ts';
+import { objectTypeOf } from './named.ts';
 import { lib } from './native.ts';
 import { bytes, flag, kindOf, list, number, text } from './values.ts';
 
@@ -276,9 +278,10 @@ export function usageOf(
  * `client.register(object)` reads it. */
 export function objectType(
   given: number | null | undefined,
-  object: Item | null | undefined,
+  object: Item | ManagedObject | null | undefined,
 ): number | null | undefined {
-  if (given || !(object instanceof Item)) return given;
+  if (given || object === null || object === undefined) return given;
+  if (!(object instanceof Item)) return objectTypeOf(object);
   const found = object.objectType();
   if (found === null) {
     throw new RangeError(

@@ -92,7 +92,7 @@ func withKeys(ctx context.Context, client *kmipkit.Client) error {
 	// The wrapping key: it may wrap and unwrap other keys, nothing else.
 	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName(common.UniqueName("wrapping")),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskWrapKey|kmipkit.CryptographicUsageMaskUnwrapKey),
-		kmipkit.WithAttribute(keyWrap.Item()))
+		kmipkit.WithAttribute(keyWrap))
 	if err != nil {
 		return err
 	}

@@ -120,7 +120,7 @@ func ExampleNewCreateKeyPairRequest() {
 		SaltLength:                    &saltLength,
 		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-	}.Item())
+	})
 	document := []byte("the contract")
 	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(pair.PrivateKeyUniqueIdentifier, document, pss))
 	if err != nil {
@@ -166,7 +166,7 @@ func ExampleClient_Encrypt() {
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
-	}.Item())
+	})
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("the invoice of March"), gcm))
 	if err != nil {
 		log.Fatal(err)
@@ -304,7 +304,8 @@ func ExampleStructure() {
 		kmipkit.Enumeration(kmipkit.TagBlockCipherMode, kmipkit.BlockCipherModeGCM),
 		kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES),
 		kmipkit.Integer(kmipkit.TagTagLength, 16))
-	fmt.Println(parameters)
+	item, _ := parameters.ToItem()
+	fmt.Println(item)
 
 	key := kmipkit.Bytes(kmipkit.TagKeyMaterial, []byte{1, 2, 3, 4})
 	fmt.Println(key)
@@ -324,8 +325,9 @@ func ExampleCryptographicParameters() {
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		TagLength:              &tagLength,
-	}.Item()
-	fmt.Println(parameters)
+	}
+	item, _ := parameters.ToItem()
+	fmt.Println(item)
 	// Output:
 	// CryptographicParameters
 	//   BlockCipherMode: GCM
@@ -341,8 +343,9 @@ func ExampleSymmetricKey() {
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
-	}}.Item()
-	fmt.Println(key)
+	}}
+	item, _ := key.ToItem()
+	fmt.Println(item)
 	// Output:
 	// SymmetricKey
 	//   KeyBlock

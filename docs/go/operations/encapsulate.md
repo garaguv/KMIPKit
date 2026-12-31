@@ -29,12 +29,11 @@ program sends the encapsulation to the holder of the private key.
 func encapsulate(
 	ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID,
 ) (secret kmipkit.ID, toSend []byte, err error) {
-	made, err := client.Encapsulate(ctx, &kmipkit.EncapsulateRequest{
+	made, err := client.Encapsulate(ctx, (&kmipkit.EncapsulateRequest{
 		UniqueIdentifier: publicKey,
-		CryptographicParameters: kmipkit.CryptographicParameters{
+	}).WithCryptographicParameters(kmipkit.CryptographicParameters{
 			KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM,
-		}.Item(),
-	})
+		}))
 	if err != nil {
 		return kmipkit.ID{}, nil, err
 	}
@@ -51,8 +50,8 @@ with the secret, and the receiver accepts the secret only if it verifies
 that MAC.
 
 ```go
-var mlkem = kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}.Item()
-var hmac = kmipkit.CryptographicParameters{CryptographicAlgorithm: kmipkit.CryptographicAlgorithmHMACSHA256}.Item()
+var mlkem = kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}
+var hmac = kmipkit.CryptographicParameters{CryptographicAlgorithm: kmipkit.CryptographicAlgorithmHMACSHA256}
 
 // secretFor is what the shared secret may do: make or verify a MAC, and
 // give keys with Derive Key. It is Active at once.
@@ -66,8 +65,8 @@ func secretFor(mac kmipkit.CryptographicUsageMask) *kmipkit.Attributes {
 func offer(
 	ctx context.Context, sender *kmipkit.Client, publicKey kmipkit.ID,
 ) (secret kmipkit.ID, encapsulation, proof []byte, err error) {
-	made, err := sender.Encapsulate(ctx, &kmipkit.EncapsulateRequest{UniqueIdentifier: publicKey,
-		CryptographicParameters: mlkem, Attributes: secretFor(kmipkit.CryptographicUsageMaskMACGenerate)})
+	made, err := sender.Encapsulate(ctx, (&kmipkit.EncapsulateRequest{UniqueIdentifier: publicKey,
+		Attributes: secretFor(kmipkit.CryptographicUsageMaskMACGenerate)}).WithCryptographicParameters(mlkem))
 	if err != nil {
 		return kmipkit.ID{}, nil, nil, err
 	}
@@ -82,9 +81,8 @@ func offer(
 func accept(
 	ctx context.Context, receiver *kmipkit.Client, privateKey kmipkit.ID, encapsulation, proof []byte,
 ) (kmipkit.ID, error) {
-	got, err := receiver.Decapsulate(ctx, &kmipkit.DecapsulateRequest{UniqueIdentifier: privateKey,
-		CryptographicParameters: mlkem, Data: encapsulation,
-		Attributes: secretFor(kmipkit.CryptographicUsageMaskMACVerify)})
+	got, err := receiver.Decapsulate(ctx, (&kmipkit.DecapsulateRequest{UniqueIdentifier: privateKey, Data: encapsulation,
+		Attributes: secretFor(kmipkit.CryptographicUsageMaskMACVerify)}).WithCryptographicParameters(mlkem))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

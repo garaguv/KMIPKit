@@ -71,18 +71,24 @@ func TestNameIsSentInTheFormOfTheVersion(t *testing.T) {
 	expect(t, in30 != nil && in30.Type == kmipkit.ItemTypeTextString && in30.Text == "backups",
 		"a Name in KMIP 3.0 is a Text String")
 
-	expect(t, kmipkit.Name("a\x00b") == nil, "a Name with a zero byte is nil")
+	expect(t, kmipkit.Name("a\x00b") == nil, "a Name with a zero byte is an error")
+}
+
+// fails is whether the structure cannot be written.
+func fails(structure kmipkit.ItemSource) bool {
+	_, err := structure.ToItem()
+	return err != nil
 }
 
 func TestRevocationReason(t *testing.T) {
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise, Message: "lost"}.Item()
+	reason := must(kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise, Message: "lost"}.ToItem())
 	expect(t, reason != nil && reason.Tag == kmipkit.TagRevocationReason, "a Revocation Reason")
 	expect(t, enumeration(reason.Child(kmipkit.TagRevocationReasonCode)) ==
 		uint32(kmipkit.RevocationReasonCodeKeyCompromise), "its code: "+reason.String())
 	expect(t, text(reason.Child(kmipkit.TagRevocationMessage)) == "lost", "its message: "+reason.String())
-	bare := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	bare := must(kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.ToItem())
 	expect(t, bare != nil && bare.Child(kmipkit.TagRevocationMessage) == nil, "no message when it is empty")
-	expect(t, kmipkit.RevocationReason{}.Item() == nil, "no code, no Revocation Reason")
+	expect(t, fails(kmipkit.RevocationReason{}), "no code")
 
 	payload := sentPayload(t, kmipkit.Version21,
 		&kmipkit.RevokeRequest{UniqueIdentifier: kmipkit.TextID("k"), RevocationReason: reason})
@@ -91,13 +97,13 @@ func TestRevocationReason(t *testing.T) {
 
 func TestCryptographicParameters(t *testing.T) {
 	ivLength, randomIV := int32(12), true
-	parameters := kmipkit.CryptographicParameters{
+	parameters := must(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		RandomIV:               &randomIV,
 		IVLength:               &ivLength,
 		PSource:                []byte{1, 2},
-	}.Item()
+	}.ToItem())
 	expect(t, parameters != nil && parameters.Tag == kmipkit.TagCryptographicParameters &&
 		len(parameters.Items) == 5, "five fields: "+parameters.String())
 	expect(t, enumeration(parameters.Child(kmipkit.TagBlockCipherMode)) == uint32(kmipkit.BlockCipherModeGCM),
@@ -106,7 +112,7 @@ func TestCryptographicParameters(t *testing.T) {
 	expect(t, length == 12, "its IV length: "+parameters.String())
 	random, _ := parameters.Child(kmipkit.TagRandomIV).AsBoolean()
 	expect(t, random, "Random IV: "+parameters.String())
-	empty := kmipkit.CryptographicParameters{}.Item()
+	empty := must(kmipkit.CryptographicParameters{}.ToItem())
 	expect(t, empty != nil && len(empty.Items) == 0, "nothing set, nothing written: "+empty.String())
 
 	payload := sentPayload(t, kmipkit.Version21, &kmipkit.EncryptRequest{
@@ -121,14 +127,14 @@ func TestCryptographicParameters(t *testing.T) {
 	}
 	defer client.Close()
 	err = client.ValidateRequest(&kmipkit.EncryptRequest{UniqueIdentifier: kmipkit.TextID("k"),
-		CryptographicParameters: kmipkit.CryptographicParameters{Deterministic: &randomIV}.Item(),
+		CryptographicParameters: must(kmipkit.CryptographicParameters{Deterministic: &randomIV}.ToItem()),
 		Data:                    kmipkit.DataBytes([]byte("x"))}, nil)
 	var failure *kmipkit.Error
 	expect(t, errors.As(err, &failure) && failure.NotInVersion, "Deterministic in KMIP 2.1")
 }
 
 func TestCryptographicDomainParameters(t *testing.T) {
-	parameters := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()
+	parameters := must(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.ToItem())
 	expect(t, parameters != nil && parameters.Tag == kmipkit.TagCryptographicDomainParameters &&
 		len(parameters.Items) == 1, "the curve alone: "+parameters.String())
 	payload := sentPayload(t, kmipkit.Version21, &kmipkit.CreateKeyPairRequest{
@@ -147,7 +153,7 @@ func TestObjectsForRegister(t *testing.T) {
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
 	}
-	key := kmipkit.SymmetricKey{KeyBlock: block}.Item()
+	key := must(kmipkit.SymmetricKey{KeyBlock: block}.ToItem())
 	expect(t, key != nil && key.Tag == kmipkit.TagSymmetricKey, "a Symmetric Key")
 	got, _ := key.Find(kmipkit.TagKeyMaterial).AsBytes()
 	expect(t, bytes.Equal(got, material), "its key material")
@@ -165,22 +171,22 @@ func TestObjectsForRegister(t *testing.T) {
 		item *kmipkit.Item
 		tag  kmipkit.Tag
 	}{
-		{kmipkit.PrivateKey{KeyBlock: block}.Item(), kmipkit.TagPrivateKey},
-		{kmipkit.PublicKey{KeyBlock: block}.Item(), kmipkit.TagPublicKey},
-		{kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword, KeyBlock: kmipkit.KeyBlock{
-			KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: kmipkit.Secret("hunter2")}}.Item(),
+		{must(kmipkit.PrivateKey{KeyBlock: block}.ToItem()), kmipkit.TagPrivateKey},
+		{must(kmipkit.PublicKey{KeyBlock: block}.ToItem()), kmipkit.TagPublicKey},
+		{must(kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword, KeyBlock: kmipkit.KeyBlock{
+			KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: kmipkit.Secret("hunter2")}}.ToItem()),
 			kmipkit.TagSecretData},
-		{kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509,
-			CertificateValue: []byte{0x30, 0x00}}.Item(), kmipkit.TagCertificate},
+		{must(kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509,
+			CertificateValue: []byte{0x30, 0x00}}.ToItem()), kmipkit.TagCertificate},
 	} {
 		expect(t, object.item != nil && object.item.Tag == object.tag, "an object of tag "+object.tag.String())
 	}
 
-	expect(t, kmipkit.KeyBlock{KeyMaterial: material}.Item() == nil, "a key block without a format is nil")
-	expect(t, kmipkit.SymmetricKey{}.Item() == nil, "a key without material is nil")
-	expect(t, kmipkit.SecretData{KeyBlock: block}.Item() == nil, "secret data without a type is nil")
-	expect(t, kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509}.Item() == nil,
-		"a certificate without a value is nil")
+	expect(t, fails(kmipkit.KeyBlock{KeyMaterial: material}), "a key block without a format is an error")
+	expect(t, fails(kmipkit.SymmetricKey{}), "a key without material is an error")
+	expect(t, fails(kmipkit.SecretData{KeyBlock: block}), "secret data without a type is an error")
+	expect(t, fails(kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509}),
+		"a certificate without a value is an error")
 }
 
 func TestProtocolVersions(t *testing.T) {

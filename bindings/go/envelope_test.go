@@ -589,7 +589,7 @@ func TestEnvelopeDataKeysAreKeptUpToTheirBytesAndUntilCleared(t *testing.T) {
 	if _, err := envelope.Open(client, sealed[0], envelopeContext); err != nil {
 		t.Fatal(err)
 	}
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	if _, err := client.Retire(context.Background(), kmipkit.TextID(key), reason); err != nil {
 		t.Fatal(err)
 	}

@@ -17,6 +17,8 @@ import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
 import { reasonOf, tell, TRACE } from './life.ts';
+import type { CredentialSource } from './named.ts';
+import { credentialSource } from './named.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
 import { asWhereMade, callback, lib, off, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
@@ -240,7 +242,7 @@ export interface Options extends Settings {
   /** More credentials sent with every request, of any type (device, attestation, one-time password,
    * ticket...): *Credential* structures, sent after that of `username`. Every connection made with
    * these options sends them: those of a pool, synchronous or asynchronous, and those opened again. */
-  credentials?: readonly Item[] | undefined;
+  credentials?: readonly (Item | CredentialSource)[] | undefined;
   /** The products the server is (a `Vendor`, or the name). */
   vendors?: readonly (Vendor | string)[] | undefined;
   /** What the agreement on the version makes of an answer to *Discover Versions* it cannot read. */
@@ -478,12 +480,9 @@ export function numbersToC(
   if (numbers.length > 0) c.set('items', keep.array('u', numbers)).set('count', numbers.length);
 }
 
-/** `credential`, or an error if it is not an item. */
-export function credentialOf(credential: unknown): Item {
-  if (!(credential instanceof Item)) {
-    throw new TypeError(`a credential is an Item, not ${kindOf(credential)}`);
-  }
-  return credential;
+/** The item of a credential given as one, or by its name in `types`. */
+export function credentialOf(credential: Item | CredentialSource): Item {
+  return credentialSource.item(credential);
 }
 
 /** Checks the settings of TLS without connecting: it reads the files and gives everything to OpenSSL, as
@@ -540,7 +539,7 @@ export function optionsToC(
   if (given.credentials !== undefined) {
     if (!(keep instanceof Keep)) throw new TypeError('Options.credentials need a Keep');
     const credentials = list(given.credentials, 'Options.credentials').map((each) =>
-      keep.item(credentialOf(each)),
+      keep.item(credentialOf(each as Item | CredentialSource)),
     );
     if (credentials.length > 0) {
       const items = keep.array('p', credentials);

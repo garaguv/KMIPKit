@@ -95,12 +95,12 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	}
 
 	// The secret is a Secret Data object that other keys are derived from.
-	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}.Item()
+	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}
 	attributes := usage(kmipkit.CryptographicUsageMaskDeriveKey).
 		AddDateTime(kmipkit.TagActivationDate, time.Now())
 
-	sent, err := p.client.Encapsulate(ctx, &kmipkit.EncapsulateRequest{
-		UniqueIdentifier: publicKey, CryptographicParameters: kem, Attributes: attributes})
+	sent, err := p.client.Encapsulate(ctx, (&kmipkit.EncapsulateRequest{
+		UniqueIdentifier: publicKey, Attributes: attributes}).WithCryptographicParameters(kem))
 	if err != nil {
 		return err
 	}
@@ -108,8 +108,8 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	fmt.Printf("ML-KEM-768: %d bytes to send\n", len(sent.Data))
 
 	// Only sent.Data travels from one to the other.
-	received, err := p.client.Decapsulate(ctx, &kmipkit.DecapsulateRequest{
-		UniqueIdentifier: privateKey, CryptographicParameters: kem, Data: sent.Data, Attributes: attributes})
+	received, err := p.client.Decapsulate(ctx, (&kmipkit.DecapsulateRequest{
+		UniqueIdentifier: privateKey, Data: sent.Data, Attributes: attributes}).WithCryptographicParameters(kem))
 	if err != nil {
 		return err
 	}
@@ -134,7 +134,7 @@ func (p *party) keyAgreement(ctx context.Context) error {
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
-	}.Item())
+	})
 	encrypted, err := p.client.Encrypt(ctx, kmipkit.NewEncryptRequest(senderKey, []byte("hello, receiver"), gcm))
 	if err != nil {
 		return err
@@ -158,18 +158,19 @@ const derivation = kmipkit.DerivationMethodHKDF
 // SHA-256. The same secret and the same Derivation Data give the same key on
 // both sides.
 func (p *party) aesKey(ctx context.Context, secret kmipkit.ID) (kmipkit.ID, error) {
-	derived, err := p.client.DeriveKey(ctx, &kmipkit.DeriveKeyRequest{
+	how := kmipkit.DerivationParameters{
+		CryptographicParameters: &kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
+		DerivationData:          []kmipkit.Secret{[]byte("kmipkit example, messages")},
+	}
+	derived, err := p.client.DeriveKey(ctx, (&kmipkit.DeriveKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSymmetricKey,
 		UniqueIdentifiers: []kmipkit.ID{secret},
 		DerivationMethod:  derivation,
-		DerivationParameters: kmipkit.Structure(kmipkit.TagDerivationParameters,
-			kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.Item(),
-			kmipkit.Bytes(kmipkit.TagDerivationData, []byte("kmipkit example, messages"))),
 		Attributes: usage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt).
 			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
 			AddInteger(kmipkit.TagCryptographicLength, 256).
 			AddDateTime(kmipkit.TagActivationDate, time.Now()),
-	})
+	}).WithDerivationParameters(how))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

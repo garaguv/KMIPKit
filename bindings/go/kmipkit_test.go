@@ -758,7 +758,7 @@ func TestBatchEphemeral(t *testing.T) {
 	expect(t, results.Err(encrypt) == nil && len(encrypted.Data) == 6, "encrypted again")
 	opened, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(fresh), encrypted.Data))
 	expect(t, err == nil && string(opened.Data) == "secret", "the new key opens it")
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	for _, key := range []string{old, fresh} {
 		_, err := client.Retire(ctx, kmipkit.TextID(key), reason)
 		expect(t, err == nil, "retire")
@@ -2093,7 +2093,7 @@ func expect(t *testing.T, condition bool, what string) {
 func TestRetireRevokesOnlyAnActiveObjectThenDestroysIt(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, s.options())
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 
 	active, err := client.CreateAESKey(ctx, 128)
 	expect(t, err == nil, fmt.Sprint("create: ", err))

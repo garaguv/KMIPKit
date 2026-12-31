@@ -210,10 +210,7 @@ func TestItemIsWhatToItemGives(t *testing.T) {
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
 	}
-	for _, each := range []interface {
-		Item() *kmipkit.Item
-		ToItem() (*kmipkit.Item, error)
-	}{
+	for _, each := range []kmipkit.ItemSource{
 		kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise},
 		kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise, Message: "lost"},
 		kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256},
@@ -225,9 +222,8 @@ func TestItemIsWhatToItemGives(t *testing.T) {
 		kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword, KeyBlock: key},
 		kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte{1}},
 	} {
-		item, err := each.ToItem()
-		if err != nil || !reflect.DeepEqual(item, each.Item()) {
-			t.Errorf("%T: %v and %v (%v)", each, each.Item(), item, err)
+		if item, err := each.ToItem(); err != nil || len(item.Items) == 0 {
+			t.Errorf("%T: %v (%v)", each, item, err)
 		}
 	}
 	wrapped := kmipkit.KeyBlock{
@@ -235,11 +231,8 @@ func TestItemIsWhatToItemGives(t *testing.T) {
 		WrappedKeyValue: make([]byte, 24),
 		KeyWrappingData: &kmipkit.KeyWrappingData{WrappingMethod: kmipkit.WrappingMethodEncrypt},
 	}
-	if item := (kmipkit.SymmetricKey{KeyBlock: wrapped}).Item(); item.Find(kmipkit.TagKeyWrappingData) == nil {
+	if item := must(kmipkit.SymmetricKey{KeyBlock: wrapped}.ToItem()); item.Find(kmipkit.TagKeyWrappingData) == nil {
 		t.Errorf("a wrapped key without its wrapping data: %v", item)
-	}
-	if item := (kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw}).Item(); item != nil {
-		t.Errorf("a Key Block without a key: %v", item)
 	}
 }
 

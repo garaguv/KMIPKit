@@ -864,6 +864,8 @@ fn go_start(
 ) -> Result<(), String> {
     let mut parameters = Vec::new();
     let mut sets = Vec::new();
+    // Of an item or a structure, which is made one item, once.
+    let mut item = String::new();
     for name in start.takes {
         let field = fields.iter().find(|each| each.field.name == *name);
         let field = field.ok_or_else(|| format!("{}: no field {name}", start.operation))?;
@@ -884,6 +886,10 @@ fn go_start(
             _ if *name == "attribute_reference" => {
                 ("AttributeReference", format!("referenceOf({parameter})"))
             }
+            "*Item" => {
+                item = format!("\titem := itemOf({parameter})\n");
+                ("ItemSource", "item".into())
+            }
             go => (go, parameter.clone()),
         };
         parameters.push(format!("{parameter} {go}"));
@@ -891,8 +897,8 @@ fn go_start(
     }
     match start.fills {
         None => {}
-        Some((field, starts::Fill::TypeOf(object))) => {
-            sets.push(format!("{}: objectTypeOf({object})", field_name(field)))
+        Some((field, starts::Fill::TypeOf(_))) => {
+            sets.push(format!("{}: objectTypeOf(item)", field_name(field)))
         }
         Some((field, starts::Fill::Value(table, value))) => sets.push(format!(
             "{}: {}{}",
@@ -905,7 +911,7 @@ fn go_start(
         out,
         "\n// New{request_type} is a *{spec_name}* with these fields; the others are set in what it\n\
          // returns. From 1.6.0 on.\n//\n// Rust: `client.{}`.\n\
-         func New{request_type}({}) *{request_type} {{\n\treturn &{request_type}{{{}}}\n}}",
+         func New{request_type}({}) *{request_type} {{\n{item}\treturn &{request_type}{{{}}}\n}}",
         start.operation,
         parameters.join(", "),
         sets.join(", ")

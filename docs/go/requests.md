@@ -317,14 +317,13 @@ and returns it.
 | the identifier of an object inside a structure | `UniqueIdentifierItem(tag, id, client.Version())`: a Text String in 2.x, an Identifier in 3.0 | |
 
 Every structure of KMIP the Rust API has as a type is also a
-[struct with named fields](#every-structure-of-kmip-by-its-fields). For the
-ones used most there is a shorter way, an `Item` that gives no error (it is
-`nil` if the fields cannot be written): `Name(value)`
-(Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`,
-`CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`,
-`PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and
-`cosmian.CertificateAttributes`, of Eviden KMS (formerly Cosmian KMS)
-([vendors](vendors.md#sending)). `Item.AsProtocolVersion` reads a *Protocol
+[struct with named fields](#every-structure-of-kmip-by-its-fields), and it is
+given as it is where an item is asked for: to the functions that make a request,
+to their options and to the methods of a request, which take an `ItemSource`. If
+its fields cannot be written, sending the request fails and says why. Two are an
+`*Item` at once, `nil` if they cannot be written: `Name(value)` (Add and Modify
+Attribute), and `cosmian.CertificateAttributes{...}.Item()`, of Eviden KMS
+(formerly Cosmian KMS) ([vendors](vendors.md#sending)). `Item.AsProtocolVersion` reads a *Protocol
 Version*:
 
 ```go
@@ -336,9 +335,14 @@ func typedStructures(ctx context.Context, client *kmipkit.Client) error {
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
-	}.Item()
-	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()
-	fmt.Println(parameters, curve)
+	}
+	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}
+	key, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(
+		kmipkit.CryptographicAlgorithmECDSA, 256, kmipkit.WithAttribute(curve)))
+	if err != nil {
+		return err
+	}
+	fmt.Println(key.PublicKeyUniqueIdentifier, parameters.TagLength)
 
 	discovered, err := client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{})
 	if err != nil {
@@ -353,10 +357,10 @@ func typedStructures(ctx context.Context, client *kmipkit.Client) error {
 }
 ```
 
-`Item` gives nil when a field the structure needs is left out (a
-`RevocationReason` without its code, a `KeyBlock` without its format or
-its material) or a text cannot be carried (a zero byte); a request whose
-required field is then nil is refused before anything is sent. The text of an
+A structure without a field that it needs (a `RevocationReason` without its
+code, a `KeyBlock` without its format or its material), or with a text that
+cannot be carried (a zero byte), is an error of the request it is given to,
+before anything is sent. The text of an
 `Item` can have a zero byte, from 1.4.0 on, so an item that was read is written
 again as it was, but in XML, which has no such character.
 

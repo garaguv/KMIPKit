@@ -55,18 +55,17 @@ func signFile(ctx context.Context, client *kmipkit.Client, privateKey kmipkit.ID
 	}
 
 	saltLength := int32(32) // that of the digest
-	signed, err := client.Sign(ctx, &kmipkit.SignRequest{
+	signed, err := client.Sign(ctx, (&kmipkit.SignRequest{
 		UniqueIdentifier: privateKey,
 		DigestedData:     digest.Sum(nil), // in place of Data
-		CryptographicParameters: kmipkit.CryptographicParameters{
+	}).WithCryptographicParameters(kmipkit.CryptographicParameters{
 			CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
 			PaddingMethod:                 kmipkit.PaddingMethodPSS,
 			HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256, // the one of the digest
 			SaltLength:                    &saltLength,
 			MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 			MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-		}.Item(),
-	})
+		}))
 	if err != nil {
 		return nil, fmt.Errorf("sign %s: %w", path, err)
 	}

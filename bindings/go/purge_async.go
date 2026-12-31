@@ -12,7 +12,7 @@ import "context"
 
 // PlanPurge is Client.PlanPurge through a connection of the pool: it changes nothing.
 // From 2.0.0 on.
-func (p *AsyncPool) PlanPurge(ctx context.Context, id ID, reason *Item, options *CallOptions) (*PurgePlan, error) {
+func (p *AsyncPool) PlanPurge(ctx context.Context, id ID, reason ItemSource, options *CallOptions) (*PurgePlan, error) {
 	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return nil, err
@@ -20,7 +20,7 @@ func (p *AsyncPool) PlanPurge(ctx context.Context, id ID, reason *Item, options 
 	plan := &PurgePlan{}
 	pending := &Pending{Done: pendingChannel(nil), read: plan.read, ctx: ctx}
 	pending, err = p.startRaw(pending, options, func(pool *C.kmip_async_pool, a *arena) rawSend {
-		named, why := a.idPointer(id), a.item(reason)
+		named, why := a.idPointer(id), a.item(itemOf(reason))
 		return func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status {
 			return C.kmipkit_go_async_plan_purge(pool, named, why, call, handle, failure)
 		}

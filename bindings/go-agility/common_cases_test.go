@@ -516,7 +516,7 @@ func TestCommonAgilityKeyOrCreateAfterALostAnswer(t *testing.T) {
 func TestCommonAgilityNewKeyIsAskedForOnce(t *testing.T) {
 	const name = "go-common-once"
 	random := true
-	ctr := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR, RandomIV: &random}.Item()
+	ctr := must(kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR, RandomIV: &random}.ToItem())
 	for _, row := range commonRows(t, "agility_new_key_is_asked_for_once") {
 		port := uint16(must(strconv.Atoi(needServer(t).say(t, "script "+row[0], "script"))))
 		on := connect(t, port)
@@ -666,7 +666,7 @@ func TestCommonAgilityOldKeysOfAReencryption(t *testing.T) {
 	on := connect(t, needServer(t).pairs)
 	kept := on.encrypted("go-common-old-keys")
 	other := on.make("dek", "go-common-another").Text
-	ctr := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR}.Item()
+	ctr := must(kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR}.ToItem())
 	lists := map[string][]agility.OldKey{
 		"its":   {{UniqueIdentifier: kept.UniqueIdentifier, CryptographicParameters: gcm()}},
 		"other": {{UniqueIdentifier: other, CryptographicParameters: gcm()}},

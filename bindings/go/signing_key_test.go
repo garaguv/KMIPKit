@@ -237,8 +237,7 @@ func TestSigningKeyDecrypts(t *testing.T) {
 		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA1,
 	}
-	sealed, err := client.Encrypt(context.Background(), &kmipkit.EncryptRequest{UniqueIdentifier: kmipkit.TextID(public),
-		CryptographicParameters: oaep.Item(), Data: kmipkit.DataBytes([]byte("a data key"))})
+	sealed, err := client.Encrypt(context.Background(), kmipkit.NewEncryptRequest(kmipkit.TextID(public), []byte("a data key"), oaep))
 	if err != nil {
 		t.Fatal(err)
 	}

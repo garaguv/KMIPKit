@@ -25,7 +25,7 @@ var pss = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 	MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
-}.Item())
+})
 
 // verify says whether signature is the signature of data, as the server says.
 func verify(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID, data string, signature []byte) (bool, error) {

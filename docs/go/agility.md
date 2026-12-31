@@ -651,14 +651,17 @@ Two signatures, and whether both are good:
 contract := []byte("contract 1")
 // An RSA key has to be told how it signs; Ed25519 has one way.
 saltLength := int32(32) // that of the digest
-pss := kmipkit.CryptographicParameters{
+pss, err := kmipkit.CryptographicParameters{
 	CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
 	PaddingMethod:                 kmipkit.PaddingMethodPSS,
 	HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
 	SaltLength:                    &saltLength,
 	MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 	MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-}.Item()
+}.ToItem()
+if err != nil {
+	return err
+}
 keys := [2]agility.SignWith{
 	{Recipe: "archive-rsa", Name: rsa, CryptographicParameters: pss},
 	{Recipe: "archive-ed25519", Name: ed25519},
@@ -945,7 +948,7 @@ fmt.Println("made", key.Text, "as the recipe payments-dek says")
 var made kmipkit.CreateResponse
 failure := pool.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmDES, 64), &made)
 
-reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 if _, err := pool.Retire(ctx, key, reason); err != nil {
 	return err
 }

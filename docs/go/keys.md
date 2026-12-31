@@ -68,7 +68,7 @@ func lifeOfAKey(ctx context.Context, client *kmipkit.Client, name string) error 
 	// 4. Retire both. KMIP does not let an Active key be destroyed: Retire
 	//    reads the state (Get Attributes), revokes the key (in 3.0, deactivates
 	//    it) only if it is Active, and then destroys it (Destroy).
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	for _, id := range []kmipkit.ID{key, rotated.UniqueIdentifier} {
 		if _, err := client.Retire(ctx, id, reason); err != nil {
 			return err
@@ -118,7 +118,7 @@ func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public km
 ```
 
 An elliptic-curve pair names its curve too
-(`kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item())`
+(`kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256})`
 with `CryptographicAlgorithmECDSA` or `CryptographicAlgorithmEC`); *Re-key
 Key Pair* rotates a pair, `kmipkit.NewReKeyKeyPairRequest(privateKey)`. A secret that is not a key (a password, a seed)
 is a *Secret Data* object, and which algorithms and lengths a server makes
@@ -321,7 +321,7 @@ func registerAESKey(ctx context.Context, client *kmipkit.Client, material kmipki
 		KeyMaterial:            material,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
-	}}.Item()
+	}}
 	// The Object Type is read from the object: Symmetric Key.
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key,
 		kmipkit.WithName("imported"),
@@ -337,29 +337,29 @@ The object is the managed object of KMIP: a *Symmetric Key* holds a *Key
 Block*, which holds the *Key Format Type*, the *Key Value* with the *Key
 Material*, the algorithm and the length. `SymmetricKey`, `KeyBlock` and the
 other objects write it as the specification does, the same as the Rust
-API; their `Item` is the `*Item` the request takes, and a field left out
-that the object needs (no format, no material) gives nil, which the
-request then refuses as a required field. The
+API, and the functions that make a request take it as it is: one without a
+field that it needs (no format, no material) is an error of the request, or of
+its `ToItem`. The
 `CryptographicLength` is a pointer: nil is left out, and a 0 is sent. So is the
 `QLength` of `CryptographicDomainParameters`. The other objects *Register*
 takes:
 
 ```go
 // publicKeySPKI is a SubjectPublicKeyInfo in DER, what x509.MarshalPKIXPublicKey gives: not a certificate.
-func otherObjects(privateKeyPKCS8, publicKeySPKI, password, certificateDER []byte) []*kmipkit.Item {
+func otherObjects(privateKeyPKCS8, publicKeySPKI, password, certificateDER []byte) []kmipkit.ItemSource {
 	bits := int32(2048)
-	return []*kmipkit.Item{
+	return []kmipkit.ItemSource{
 		kmipkit.PrivateKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypePKCS8, KeyMaterial: privateKeyPKCS8,
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: &bits,
-		}}.Item(),
+		}},
 		kmipkit.PublicKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: publicKeySPKI,
-		}}.Item(),
+		}},
 		kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword, KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: password,
-		}}.Item(),
-		kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: certificateDER}.Item(),
+		}},
+		kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: certificateDER},
 	}
 }
 ```
@@ -611,7 +611,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(kmipkit.SecretData{
 		SecretDataType: kmipkit.SecretDataTypePassword,
 		KeyBlock:       kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: []byte("correct horse")},
-	}.Item(), kmipkit.WithName(name)))
+	}, kmipkit.WithName(name)))
 	if err != nil {
 		return err
 	}

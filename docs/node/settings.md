@@ -62,7 +62,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `versions` | the one the server prefers | The KMIP versions to accept. The server is asked also if there is one. |
 | `version` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `username`, `password` | none | A credential sent with every request |
-| `credentials` | none | More credentials, of any type: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
+| `credentials` | none | More credentials, of any type: each is a `CredentialSource`, the fields of the credential or a *Credential* item ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`) |
 
 ### Timeouts

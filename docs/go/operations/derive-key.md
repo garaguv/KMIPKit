@@ -31,20 +31,22 @@ An AES key from a password, with PBKDF2. The password is in the server as a
 func keyFromPassword(
 	ctx context.Context, client *kmipkit.Client, password kmipkit.ID, salt []byte,
 ) (kmipkit.ID, error) {
-	derived, err := client.DeriveKey(ctx, &kmipkit.DeriveKeyRequest{
+	iterations := int32(600_000)
+	how := kmipkit.DerivationParameters{
+		CryptographicParameters: &kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
+		Salt:                    salt,
+		IterationCount:          &iterations,
+	}
+	derived, err := client.DeriveKey(ctx, (&kmipkit.DeriveKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSymmetricKey,
 		UniqueIdentifiers: []kmipkit.ID{password},
 		DerivationMethod:  kmipkit.DerivationMethodPBKDF2,
-		DerivationParameters: kmipkit.Structure(kmipkit.TagDerivationParameters,
-			kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.Item(),
-			kmipkit.Bytes(kmipkit.TagSalt, salt),
-			kmipkit.Integer(kmipkit.TagIterationCount, 600_000)),
 		Attributes: kmipkit.NewAttributes().
 			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
 			AddInteger(kmipkit.TagCryptographicLength, 256).
 			Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask,
 				kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)),
-	})
+	}).WithDerivationParameters(how))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -77,14 +79,15 @@ func customerKey(
 		return found.UniqueIdentifiers[0], nil
 	}
 
-	derived, err := client.DeriveKey(ctx, &kmipkit.DeriveKeyRequest{
+	how := kmipkit.DerivationParameters{
+		CryptographicParameters: &kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
+		// What makes this key different from the others.
+		DerivationData: []kmipkit.Secret{[]byte("files/v1/" + customer)},
+	}
+	derived, err := client.DeriveKey(ctx, (&kmipkit.DeriveKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSymmetricKey,
 		UniqueIdentifiers: []kmipkit.ID{master},
 		DerivationMethod:  kmipkit.DerivationMethodHKDF,
-		DerivationParameters: kmipkit.Structure(kmipkit.TagDerivationParameters,
-			kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.Item(),
-			// What makes this key different from the others.
-			kmipkit.Bytes(kmipkit.TagDerivationData, []byte("files/v1/"+customer))),
 		Attributes: kmipkit.NewAttributes().
 			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
 			AddInteger(kmipkit.TagCryptographicLength, 256).
@@ -92,7 +95,7 @@ func customerKey(
 			AddDateTime(kmipkit.TagActivationDate, time.Now()).
 			Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask,
 				kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)),
-	})
+	}).WithDerivationParameters(how))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

@@ -357,10 +357,9 @@ test('common_structure_where_an_item_is_asked', async () => {
   const reason = { code: k.RevocationReasonCode.SUPERSEDED, message: 'old' };
   await assert.rejects(client.revoke('a-key', reason), k.KmipError);
   await assert.rejects(client.retire('a-key', reason, k.State.ACTIVE), k.KmipError);
-  const name = k.types.name.toItem({
-    value: 'b-key',
-    nameType: k.NameType.UNINTERPRETED_TEXT_STRING,
-  });
+  const name = {
+    name: { value: 'b-key', nameType: k.NameType.UNINTERPRETED_TEXT_STRING },
+  };
   await assert.rejects(client.addAttribute('a-key', name), k.KmipError);
   const attributes = new k.Attributes(name);
   await assert.rejects(
@@ -376,12 +375,44 @@ test('common_structure_where_an_item_is_asked', async () => {
     k.KmipError,
   );
   const user = { username: 'user', password: 'pass' };
-  await client.addCredential(k.types.credentialUsernameAndPassword.toItem(user));
+  await client.addCredential({ credentialUsernameAndPassword: user });
   await assert.rejects(client.send(get), k.KmipError);
   const expected = rows('structure_where_an_item_is_asked').map(([, message]) => message!);
   assert.equal(sent.length, expected.length);
   assert.ok(sent.pop()!.includes(expected.pop()!));
   for (const [at, message] of sent.entries()) assert.ok(message.endsWith(expected[at]!), message);
+});
+
+test('common_structure_that_is_registered', async () => {
+  let sent = '';
+  const transport: k.Transport = {
+    exchange(request) {
+      sent = Buffer.from(request).toString('hex');
+      return Promise.resolve(Buffer.alloc(0));
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  const keyBlock = {
+    keyFormatType: k.KeyFormatType.RAW,
+    keyMaterial: Buffer.from('000102030405060708090a0b0c0d0e0f', 'hex'),
+    cryptographicAlgorithm: k.CryptographicAlgorithm.AES,
+    cryptographicLength: 128,
+  };
+  await assert.rejects(client.register({ symmetricKey: { keyBlock } }), k.KmipError);
+  assert.ok(sent.endsWith(rows('structure_that_is_registered')[0]![0]!), sent);
+  // One, and of that list.
+  sent = '';
+  for (const wrong of [
+    {},
+    { symmetricKey: { keyBlock }, publicKey: { keyBlock } },
+    { keyBlock },
+    { name: { value: 'b-key' } },
+  ]) {
+    const said = /one structure by its name in types: symmetricKey, /;
+    await assert.rejects(async () => client.register(wrong as never), said);
+  }
+  assert.equal(sent, '');
+  await client.close();
 });
 
 test('common_adjustment_of_each_type', async () => {

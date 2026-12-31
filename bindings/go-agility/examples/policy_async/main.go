@@ -72,7 +72,7 @@ func run(ctx context.Context) error {
 	var made kmipkit.CreateResponse
 	failure := pool.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmDES, 64), &made)
 
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	if _, err := pool.Retire(ctx, key, reason); err != nil {
 		return err
 	}

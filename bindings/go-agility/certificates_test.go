@@ -156,10 +156,9 @@ func TestTheSameKeyAndANewOne(t *testing.T) {
 	}
 
 	// Out of use, it replaces nothing: the old one warns again.
-	must(client.Revoke(ctx, &kmipkit.RevokeRequest{
+	must(client.Revoke(ctx, (&kmipkit.RevokeRequest{
 		UniqueIdentifier: id,
-		RevocationReason: kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item(),
-	}))
+	}).WithRevocationReason(kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded})))
 	for _, one := range must(agility.Certificates(ctx, client, month, nil)).Certificates {
 		if one.UniqueIdentifier == old && (one.Expiring == nil || !*one.Expiring) {
 			t.Errorf("%+v", one)

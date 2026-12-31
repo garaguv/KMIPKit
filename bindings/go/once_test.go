@@ -189,20 +189,20 @@ func TestAListenerSaysItsAddressAfterClosing(t *testing.T) {
 
 func TestCommonStructureWithAZero(t *testing.T) {
 	block := kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: []byte{1}}
-	expect(t, block.Item().Find(kmipkit.TagCryptographicLength) == nil, "absent")
+	expect(t, must(block.ToItem()).Find(kmipkit.TagCryptographicLength) == nil, "absent")
 	block.CryptographicLength = new(int32)
-	item := block.Item()
+	item := must(block.ToItem())
 	length := item.Find(kmipkit.TagCryptographicLength)
 	expect(t, length != nil && length.Number == 0, "zero")
 	var read kmipkit.KeyBlock
 	expect(t, read.FromItem(item) == nil && read.CryptographicLength != nil && *read.CryptographicLength == 0, "read back")
 
 	domain := kmipkit.CryptographicDomainParameters{QLength: new(int32)}
-	item = domain.Item()
+	item = must(domain.ToItem())
 	length = item.Find(kmipkit.TagQlength)
 	expect(t, length != nil && length.Number == 0, "zero")
 	var back kmipkit.CryptographicDomainParameters
 	expect(t, back.FromItem(item) == nil && back.QLength != nil && *back.QLength == 0, "read back")
 	none := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}
-	expect(t, none.Item().Find(kmipkit.TagQlength) == nil, "absent")
+	expect(t, must(none.ToItem()).Find(kmipkit.TagQlength) == nil, "absent")
 }

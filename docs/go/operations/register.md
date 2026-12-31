@@ -33,11 +33,12 @@ func registerKey(ctx context.Context, client *kmipkit.Client, material kmipkit.S
 		KeyMaterial:            material,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
-	}}.Item()
-	defer key.Wipe() // the item has a copy of the key
-	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key,
+	}}
+	request := kmipkit.NewRegisterRequest(key,
 		kmipkit.WithName("payments"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)))
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	defer request.Object.Wipe() // it has a copy of the key
+	registered, err := client.Register(ctx, request)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -71,7 +72,7 @@ func registerCertificate(ctx context.Context, client *kmipkit.Client, path strin
 	object := kmipkit.Certificate{
 		CertificateType:  kmipkit.CertificateTypeX509,
 		CertificateValue: der,
-	}.Item()
+	}
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(object,
 		kmipkit.WithName(certificate.Subject.CommonName),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskVerify)))

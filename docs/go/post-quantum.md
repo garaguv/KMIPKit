@@ -54,19 +54,18 @@ func signAndVerify(ctx context.Context, client *kmipkit.Client,
 // receiver's.
 func share(ctx context.Context, client *kmipkit.Client,
 	privateKey, publicKey kmipkit.ID) (sender, receiver kmipkit.ID, err error) {
-	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}.Item()
+	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}
 	toDerive := kmipkit.NewAttributes().Add(kmipkit.Mask(
 		kmipkit.TagCryptographicUsageMask, kmipkit.CryptographicUsageMaskDeriveKey))
-	sent, err := client.Encapsulate(ctx, &kmipkit.EncapsulateRequest{
-		UniqueIdentifier: publicKey, CryptographicParameters: kem, Attributes: toDerive})
+	sent, err := client.Encapsulate(ctx, (&kmipkit.EncapsulateRequest{
+		UniqueIdentifier: publicKey, Attributes: toDerive}).WithCryptographicParameters(kem))
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
 	}
 
 	// sent.Data goes to the receiver, who has the private key.
-	received, err := client.Decapsulate(ctx, &kmipkit.DecapsulateRequest{
-		UniqueIdentifier: privateKey, CryptographicParameters: kem,
-		Data: sent.Data, Attributes: toDerive})
+	received, err := client.Decapsulate(ctx, (&kmipkit.DecapsulateRequest{
+		UniqueIdentifier: privateKey, Data: sent.Data, Attributes: toDerive}).WithCryptographicParameters(kem))
 	if err != nil {
 		return sent.UniqueIdentifier, kmipkit.ID{}, err
 	}

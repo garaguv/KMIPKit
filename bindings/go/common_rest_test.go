@@ -22,8 +22,8 @@ import (
 type opened interface {
 	SendWith(context.Context, kmipkit.Request, kmipkit.Response, *kmipkit.CallOptions) error
 	NewBatch() *kmipkit.Batch
-	AddCredential(*kmipkit.Item) error
-	RemoveCredential(*kmipkit.Item) (bool, error)
+	AddCredential(kmipkit.ItemSource) error
+	RemoveCredential(kmipkit.ItemSource) (bool, error)
 	AddVendor(kmipkit.Vendor) error
 	SetSettings(kmipkit.Settings) error
 	Settings() (kmipkit.Settings, error)

@@ -53,6 +53,7 @@ The program compiles, and does another thing. Look at these first.
 | C++: `Item::decode_with`, `Item::decode_within` | `Item::decode(encoding, bytes, DecodeLimits{...})` |
 | Python: `client.send_batch(batch)`, `await pool.send_batch(batch)`; `Batch(pool, ...)` | `batch.send()`, `await batch.send()`; `AsyncBatch(pool, ...)` |
 | Go: `client.SendBatch(ctx, batch)` | `batch.Send(ctx)` |
+| Go: `kmipkit.RevocationReason{...}.Item()`, and that of the other eight structures | The structure as it is, where it is given; `ToItem()` for the item, or the error |
 | Node.js: `client.sendBatch(batch)`, `pool.sendBatch(batch, { signal })` | `batch.send()`, `batch.send({ signal })` |
 | Rust: `error.kind().nothing_was_sent()` | `error.nothing_was_sent()`, which knows what the call had sent |
 | C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |

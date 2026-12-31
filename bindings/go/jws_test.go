@@ -224,7 +224,7 @@ func TestAReferenceTheServerGaveIsTakenBack(t *testing.T) {
 	opened, err := envelope.Open(client, sealed, nil)
 	expect(t, err == nil && string(opened) == "a", fmt.Sprint("open: ", err))
 
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	retired, err := client.Retire(ctx, key, reason)
 	expect(t, err == nil && retired.UniqueIdentifier == key, fmt.Sprint("retire: ", err))
 	pool, err := kmipkit.NewPool(options, 1)
@@ -265,7 +265,7 @@ func TestCommonLaterRequestRefused(t *testing.T) {
 		}
 		return kmipkit.Send()
 	}) == nil, "the hook")
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
 	_, rewrapped := envelope.Rewrap(client, sealed, key)
 	_, retired := client.Retire(t.Context(), key, reason)
 	_, destroyed := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(key))
@@ -295,16 +295,16 @@ func TestCommonJwtVectors(t *testing.T) {
 			return kmipkit.KeyBlock{KeyFormatType: format, KeyMaterial: must(hex.DecodeString(key)),
 				CryptographicAlgorithm: kind, CryptographicLength: &bits}
 		}
-		register := func(object kmipkit.ObjectType, item *kmipkit.Item, use kmipkit.CryptographicUsageMask) string {
-			made := must(client.Register(t.Context(), &kmipkit.RegisterRequest{ObjectType: object, Object: item,
-				Attributes: kmipkit.NewAttributes().AddMask(kmipkit.TagCryptographicUsageMask, uint32(use))}))
+		register := func(object kmipkit.ObjectType, item kmipkit.ItemSource, use kmipkit.CryptographicUsageMask) string {
+			made := must(client.Register(t.Context(), (&kmipkit.RegisterRequest{ObjectType: object,
+				Attributes: kmipkit.NewAttributes().AddMask(kmipkit.TagCryptographicUsageMask, uint32(use))}).WithObject(item)))
 			must(client.Activate(t.Context(), &kmipkit.ActivateRequest{UniqueIdentifier: made.UniqueIdentifier}))
 			return made.UniqueIdentifier.Text
 		}
 		public := register(kmipkit.ObjectTypePublicKey,
-			kmipkit.PublicKey{KeyBlock: block(kmipkit.KeyFormatTypeX509, words[4])}.Item(), kmipkit.CryptographicUsageMaskVerify)
+			kmipkit.PublicKey{KeyBlock: block(kmipkit.KeyFormatTypeX509, words[4])}, kmipkit.CryptographicUsageMaskVerify)
 		private := register(kmipkit.ObjectTypePrivateKey,
-			kmipkit.PrivateKey{KeyBlock: block(kmipkit.KeyFormatTypePKCS8, words[3])}.Item(), kmipkit.CryptographicUsageMaskSign)
+			kmipkit.PrivateKey{KeyBlock: block(kmipkit.KeyFormatTypePKCS8, words[3])}, kmipkit.CryptographicUsageMaskSign)
 		key := readJWSKey(t, client, public, "")
 		if key.Algorithm() != words[1] || key.KID() != words[2] {
 			t.Errorf("%s: %s %s", words[0], key.Algorithm(), key.KID())

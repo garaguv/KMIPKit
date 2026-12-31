@@ -119,12 +119,13 @@ func (o NameOption) applyLocate(r *LocateRequest)     { o.name.applyLocate(r) }
 func (o NameOption) applyReKey(r *ReKeyRequest)       { o.name.applyReKey(r) }
 func (o NameOption) applyCertify(r *CertifyRequest)   { o.name.applyCertify(r) }
 
-// WithAttribute adds one more attribute: any item Attributes.Add takes; for
+// WithAttribute adds one more attribute: any item Attributes.Add takes, or a
+// structure by its fields (CryptographicDomainParameters{...}); for
 // a key pair, in the common attributes.
 //
 // Rust: `.attribute(attribute)`.
-func WithAttribute(attribute *Item) AttributeOption {
-	return AttributeOption{func(list *Attributes) { list.Add(attribute) }}
+func WithAttribute(attribute ItemSource) AttributeOption {
+	return AttributeOption{func(list *Attributes) { list.Add(itemOf(attribute)) }}
 }
 
 func (o AttributeOption) to(list **Attributes) {
@@ -183,15 +184,15 @@ type cryptographicFields struct {
 // it. Without them, or with nil, the server uses those of the key.
 //
 // Rust: `.parameters(parameters)`.
-func WithParameters(parameters *Item) CryptographicOption {
-	return CryptographicOption{func(f cryptographicFields) { *f.parameters = parameters }}
+func WithParameters(parameters ItemSource) CryptographicOption {
+	return CryptographicOption{func(f cryptographicFields) { *f.parameters = itemOf(parameters) }}
 }
 
 // The Cryptographic Parameters are themselves an option of the six requests, as
 // WithParameters with their item: NewSignRequest(key, data, parameters). If they
 // cannot be written, sending the request fails and says why. From 1.7.0 on.
 
-func (p CryptographicParameters) option() CryptographicOption { return WithParameters(itemOf(p)) }
+func (p CryptographicParameters) option() CryptographicOption { return WithParameters(p) }
 
 func (p CryptographicParameters) applyEncrypt(r *EncryptRequest)     { p.option().applyEncrypt(r) }
 func (p CryptographicParameters) applyDecrypt(r *DecryptRequest)     { p.option().applyDecrypt(r) }
@@ -338,15 +339,15 @@ func WithKeyPairUsage(private, public CryptographicUsageMask) CreateKeyPairOptio
 // WithPrivateKeyAttribute adds an attribute for the private key alone.
 //
 // Rust: `.private_key_attribute(attribute)`.
-func WithPrivateKeyAttribute(attribute *Item) CreateKeyPairOption {
-	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PrivateKeyAttributes).Add(attribute).settled() })
+func WithPrivateKeyAttribute(attribute ItemSource) CreateKeyPairOption {
+	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PrivateKeyAttributes).Add(itemOf(attribute)).settled() })
 }
 
 // WithPublicKeyAttribute adds an attribute for the public key alone.
 //
 // Rust: `.public_key_attribute(attribute)`.
-func WithPublicKeyAttribute(attribute *Item) CreateKeyPairOption {
-	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PublicKeyAttributes).Add(attribute).settled() })
+func WithPublicKeyAttribute(attribute ItemSource) CreateKeyPairOption {
+	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PublicKeyAttributes).Add(itemOf(attribute)).settled() })
 }
 
 type locateOption func(*LocateRequest)
@@ -395,13 +396,13 @@ func WithKeyCompression(compression KeyCompressionType) GetOption {
 }
 
 // WithWrapping asks the server to wrap the key before returning it: the
-// Key Wrapping Specification, a structure built as an item. A nil one is
+// Key Wrapping Specification, KeyWrappingSpecification{...} or its item. A nil one is
 // refused when the request is sent: the key would come unwrapped.
 //
 // Rust: `.wrapped_with(specification)`.
-func WithWrapping(specification *Item) GetOption {
+func WithWrapping(specification ItemSource) GetOption {
 	return getOption(func(r *GetRequest) {
-		r.KeyWrappingSpecification = orRefused(specification, TagKeyWrappingSpecification)
+		r.KeyWrappingSpecification = orRefused(itemOf(specification), TagKeyWrappingSpecification)
 	})
 }
 
@@ -454,9 +455,9 @@ func (f modifyAttributeOption) applyModifyAttribute(r *ModifyAttributeRequest) {
 // attribute whatever its value.
 //
 // Rust: `.replacing(current)`.
-func WithReplacing(current *Item) ModifyAttributeOption {
+func WithReplacing(current ItemSource) ModifyAttributeOption {
 	return modifyAttributeOption(func(r *ModifyAttributeRequest) {
-		r.CurrentAttribute = orRefused(current, TagCurrentAttribute)
+		r.CurrentAttribute = orRefused(itemOf(current), TagCurrentAttribute)
 	})
 }
 
@@ -536,14 +537,15 @@ func NewCreateKeyPairRequest(algorithm CryptographicAlgorithm, length int32, opt
 	return r
 }
 
-// NewRegisterRequest is a Register of object (SymmetricKey{...}.Item(),
-// Certificate{...}.Item()...), whose Object Type is read from it: a
+// NewRegisterRequest is a Register of object (SymmetricKey{...},
+// Certificate{...}...), whose Object Type is read from it: a
 // Symmetric Key is of type ObjectTypeSymmetricKey. An item that is not a
 // managed object leaves the Object Type 0, which sending refuses.
 //
 // Rust: `client.register(object)`.
-func NewRegisterRequest(object *Item, options ...RegisterOption) *RegisterRequest {
-	r := &RegisterRequest{ObjectType: objectTypeOf(object), Object: object}
+func NewRegisterRequest(object ItemSource, options ...RegisterOption) *RegisterRequest {
+	item := itemOf(object)
+	r := &RegisterRequest{ObjectType: objectTypeOf(item), Object: item}
 	for _, o := range options {
 		if o != nil {
 			o.applyRegister(r)
@@ -601,11 +603,11 @@ func NewActivateRequest(id ID) *ActivateRequest {
 }
 
 // NewRevokeRequest is a Revoke of the object id, for reason: a Revocation
-// Reason, RevocationReason{...}.Item().
+// Reason, RevocationReason{...}.
 //
 // Rust: `client.revoke(id, reason)`.
-func NewRevokeRequest(id ID, reason *Item, options ...RevokeOption) *RevokeRequest {
-	r := &RevokeRequest{UniqueIdentifier: given(id), RevocationReason: reason}
+func NewRevokeRequest(id ID, reason ItemSource, options ...RevokeOption) *RevokeRequest {
+	r := &RevokeRequest{UniqueIdentifier: given(id), RevocationReason: itemOf(reason)}
 	for _, o := range options {
 		if o != nil {
 			o.applyRevoke(r)
@@ -624,23 +626,23 @@ func NewDestroyRequest(id ID) *DestroyRequest {
 // NewAddAttributeRequest is an Add Attribute of attribute to the object id.
 //
 // Rust: `client.add_attribute(id, attribute)`.
-func NewAddAttributeRequest(id ID, attribute *Item) *AddAttributeRequest {
-	return &AddAttributeRequest{UniqueIdentifier: given(id), NewAttribute: attribute}
+func NewAddAttributeRequest(id ID, attribute ItemSource) *AddAttributeRequest {
+	return &AddAttributeRequest{UniqueIdentifier: given(id), NewAttribute: itemOf(attribute)}
 }
 
 // NewSetAttributeRequest is a Set Attribute of attribute on the object id.
 //
 // Rust: `client.set_attribute(id, attribute)`.
-func NewSetAttributeRequest(id ID, attribute *Item) *SetAttributeRequest {
-	return &SetAttributeRequest{UniqueIdentifier: given(id), NewAttribute: attribute}
+func NewSetAttributeRequest(id ID, attribute ItemSource) *SetAttributeRequest {
+	return &SetAttributeRequest{UniqueIdentifier: given(id), NewAttribute: itemOf(attribute)}
 }
 
 // NewModifyAttributeRequest is a Modify Attribute of the object id, to
 // attribute; WithReplacing says which value it replaces.
 //
 // Rust: `client.modify_attribute(id, attribute)`.
-func NewModifyAttributeRequest(id ID, attribute *Item, options ...ModifyAttributeOption) *ModifyAttributeRequest {
-	r := &ModifyAttributeRequest{UniqueIdentifier: given(id), NewAttribute: attribute}
+func NewModifyAttributeRequest(id ID, attribute ItemSource, options ...ModifyAttributeOption) *ModifyAttributeRequest {
+	r := &ModifyAttributeRequest{UniqueIdentifier: given(id), NewAttribute: itemOf(attribute)}
 	for _, o := range options {
 		if o != nil {
 			o.applyModifyAttribute(r)

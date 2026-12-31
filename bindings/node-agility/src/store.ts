@@ -4,6 +4,7 @@ import type { Options, Version } from 'kmipkit';
 import { Client, Item, Tag } from 'kmipkit';
 import type { Arena, Callback, Pointer } from 'kmipkit/internal';
 import {
+  credentialOf,
   callback,
   fields,
   Life,
@@ -193,7 +194,7 @@ function connectionToC(connection: Given, arena: Arena): Pointer {
     // The credentials are items of the other library: this one takes them in TTLV.
     const { credentials, ...rest } = options ?? {};
     if (present(credentials) && credentials.length > 0) {
-      const all = Item.structure(Tag.AUTHENTICATION, ...credentials);
+      const all = Item.structure(Tag.AUTHENTICATION, ...credentials.map(credentialOf));
       try {
         lendItem(all, struct.get('credentials'), arena, 'credentials');
       } finally {

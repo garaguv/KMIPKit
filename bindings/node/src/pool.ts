@@ -40,6 +40,7 @@ import { BEGIN, inParts } from './in_parts.ts';
 import { type SharedKey, type SharedKeyOptions, sharedFromC, sharedToC } from './kem.ts';
 import { Item, takeText } from './item.ts';
 import { keptBy, Life, tell } from './life.ts';
+import type { CredentialSource } from './named.ts';
 import type { Callback, Pointer } from './native.ts';
 import {
   callback,
@@ -645,10 +646,11 @@ export class AsyncPool extends Daily {
     }
   }
 
-  /** Adds a credential sent with every request from now on: a *Credential* structure. For one the
+  /** Adds a credential sent with every request from now on: a *Credential* structure, as an item or
+   * by its name in `types` (`{ credentialUsernameAndPassword: {...} }`). For one the
    * program gets later, such as a ticket that is renewed; one it has from the start goes in
    * `Options.credentials`. */
-  addCredential(credential: Item): void {
+  addCredential(credential: Item | CredentialSource): void {
     const given = credentialOf(credential);
     this.#change((handle, keep) => {
       attempt(keep, (error) => lib().kmip_async_pool_add_credential(handle, given.handle, error));
@@ -657,7 +659,7 @@ export class AsyncPool extends Daily {
 
   /** Stops sending a credential added with `addCredential` or given in the options: every one equal
    * to `credential` is removed. Gives whether there was one. */
-  removeCredential(credential: Item): boolean {
+  removeCredential(credential: Item | CredentialSource): boolean {
     const given = credentialOf(credential);
     return this.#change((handle, keep) => {
       const removed = keep.cell('b');

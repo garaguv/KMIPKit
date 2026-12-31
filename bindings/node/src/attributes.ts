@@ -8,6 +8,8 @@ import type { CryptographicUsageMask, NameType, ProtectionLevel } from './consta
 import { copiesOf, Item, shown, tagOf, takeText, vendorNameOf } from './item.ts';
 import type { VendorAttributeName, VendorAttributeValue } from './item.ts';
 import { Owned } from './life.ts';
+import type { AttributeSource } from './named.ts';
+import { attributeSource } from './named.ts';
 import type { Pointer } from './native.ts';
 import { lib } from './native.ts';
 import { StandardAttributes } from './standard_attributes.ts';
@@ -29,8 +31,9 @@ export class Attributes extends StandardAttributes {
   /** The indexes of what `addRaw` added: a copy of the list keeps them so. */
   readonly #asTheyAre = new Set<number>();
 
-  /** An empty list, or one with copies of `items` (added with `addItem`). */
-  constructor(...items: Item[]) {
+  /** An empty list, or one with copies of `items` (added with `addItem`); a structure is given as it
+   * is, by its name in `types`: `new Attributes({ name: {...} })`. */
+  constructor(...items: (Item | AttributeSource)[]) {
     super();
     const handle = lib().kmip_attributes_new();
     if (handle === null) throw new Error('no memory for a list of attributes');
@@ -42,7 +45,7 @@ export class Attributes extends StandardAttributes {
       },
       'list of attributes',
     );
-    for (const item of items) this.addItem(item);
+    for (const item of items) this.addItem(attributeSource.item(item));
   }
 
   /** A copy of a list that belongs to something else (a response). @internal */

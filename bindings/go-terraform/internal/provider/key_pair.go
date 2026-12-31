@@ -97,7 +97,7 @@ func (r *keyPair) Create(ctx context.Context, request resource.CreateRequest, re
 		common.AddInteger(kmipkit.TagCryptographicLength, length)
 	}
 	if curve, given := valueOf(kmipkit.TagRecommendedCurve, plan.RecommendedCurve.ValueString()); given {
-		common.Add(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurve(curve)}.Item())
+		common.AddCryptographicDomainParameters(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurve(curve)})
 	}
 	for key, value := range custom {
 		common.Add(customAttribute(key, value))

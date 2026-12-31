@@ -42,7 +42,7 @@ it any more: for data that has to be erased by law or by contract.
 
 ```go
 func eraseKey(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) error {
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	if _, err := client.Retire(ctx, key, reason); err != nil { // deactivated if Active, then destroyed
 		return err
 	}

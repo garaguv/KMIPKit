@@ -778,9 +778,7 @@ class Item:
         keep: list[Any] = []
         names = naming._c(keep)
         with self._lock:
-            described = _take_string(
-                _library.lib().kmip_item_describe(self._handle, byref(names))
-            )
+            described = _take_string(_library.lib().kmip_item_describe(self._handle, byref(names)))
         if described is None:
             raise ValueError("Naming.vendors: the library knows no product called so")
         return described

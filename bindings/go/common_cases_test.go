@@ -555,15 +555,15 @@ func TestCommonStructureWhereAnItemIsAsked(t *testing.T) {
 			WithEncryptionKeyInformation(new(kmipkit.KeyInformation).WithUniqueIdentifier(kmipkit.TextID("kek"))))
 	_, _ = client.Get(t.Context(), get)
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded, Message: "old"}
-	_, _ = client.Revoke(t.Context(), new(kmipkit.RevokeRequest).WithUniqueIdentifier(id).WithRevocationReason(reason))
-	_, _ = client.Retire(t.Context(), id, reason.Item(), kmipkit.WithState(kmipkit.StateActive))
+	_, _ = client.Revoke(t.Context(), kmipkit.NewRevokeRequest(id, reason))
+	_, _ = client.Retire(t.Context(), id, reason, kmipkit.WithState(kmipkit.StateActive))
 	name := new(kmipkit.ObjectName).WithValue("b-key").WithNameType(kmipkit.NameTypeUninterpretedTextString)
-	_, _ = client.AddAttribute(t.Context(), new(kmipkit.AddAttributeRequest).WithUniqueIdentifier(id).WithNewAttribute(name))
+	_, _ = client.AddAttribute(t.Context(), kmipkit.NewAddAttributeRequest(id, name))
 	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte{1, 2}}
-	_, _ = client.CreateAESKeyFor(t.Context(), 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(must(name.ToItem())))
+	_, _ = client.CreateAESKeyFor(t.Context(), 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(name))
 	_, _ = client.Validate(t.Context(), new(kmipkit.ValidateRequest).WithCertificates(certificate))
 	password := kmipkit.SecretText("pass")
-	user := must(kmipkit.CredentialUsernameAndPassword{Username: "user", Password: &password}.ToItem())
+	user := kmipkit.CredentialUsernameAndPassword{Username: "user", Password: &password}
 	expect(t, client.AddCredential(user) == nil, "a credential")
 	_, _ = client.Get(t.Context(), get)
 	expect(t, must(client.RemoveCredential(user)), "a credential")
@@ -580,7 +580,7 @@ func TestCommonStructureWhereAnItemIsAsked(t *testing.T) {
 	_, _ = client.Get(t.Context(), kmipkit.NewGetRequest(id, kmipkit.WithKeyFormat(kmipkit.KeyFormatTypeRaw), specification))
 	expect(t, bytes.HasSuffix(transport.sent[last+1], commonHex(rows[0][1])), fmt.Sprintf("%x", transport.sent[last+1]))
 	gcm := kmipkit.AESGCMParameters(true)
-	expected := kmipkit.NewEncryptRequest(id, nil, kmipkit.WithParameters(gcm.Item())).CryptographicParameters
+	expected := kmipkit.NewEncryptRequest(id, nil, kmipkit.WithParameters(gcm)).CryptographicParameters
 	for name, given := range map[string]*kmipkit.Item{
 		"Encrypt":          kmipkit.NewEncryptRequest(id, nil, gcm).CryptographicParameters,
 		"Decrypt":          kmipkit.NewDecryptRequest(id, nil, gcm).CryptographicParameters,
@@ -628,7 +628,7 @@ func TestCommonStructureThatIsRegistered(t *testing.T) {
 		KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: key,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, CryptographicLength: &length,
 	}}
-	register := new(kmipkit.RegisterRequest).WithObject(object)
+	register := kmipkit.NewRegisterRequest(object)
 	_, _ = client.Register(t.Context(), register)
 	expect(t, len(transport.sent) == 1, fmt.Sprint(len(transport.sent)))
 	expected := commonHex(commonRows(t, "structure_that_is_registered")[0][0])
@@ -817,8 +817,8 @@ func TestCommonRequestWithLimitsOfZero(t *testing.T) {
 
 func TestCommonRequestOfReProvision(t *testing.T) {
 	client, transport := commonInMemory(t)
-	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte("der")}.Item()
-	_, err := client.ReProvision(t.Context(), &kmipkit.ReProvisionRequest{Certificate: certificate})
+	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte("der")}
+	_, err := client.ReProvision(t.Context(), (&kmipkit.ReProvisionRequest{}).WithCertificate(certificate))
 	expect(t, kindOf(err) == kmipkit.StatusServer, fmt.Sprint(err))
 	sent := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
 	expect(t, sent.Find(kmipkit.TagOperation).Number == int64(kmipkit.OperationReProvision), "the operation")
@@ -831,7 +831,7 @@ func TestCommonHelpersTakeAReference(t *testing.T) {
 	envelope := must(kmipkit.NewEnvelope(key))
 	defer envelope.Close()
 	expect(t, envelope.Key() == key, "the key of the envelope")
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
 	for _, helper := range []func(*kmipkit.Client) error{
 		func(client *kmipkit.Client) error { _, err := client.Retire(t.Context(), key, reason); return err },
 		func(client *kmipkit.Client) error {
@@ -923,7 +923,7 @@ func TestCommonSecretsAreNotShown(t *testing.T) {
 	options := &kmipkit.Options{Host: "localhost", Username: "ana", Password: "hunter2", Version: kmipkit.Version21}
 	credential := kmipkit.CredentialUsernameAndPassword{Username: "ana", Password: &password}
 	request := kmipkit.NewRegisterRequest(kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword,
-		KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: secret}}.Item())
+		KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: secret}})
 	client, _ := commonInMemory(t)
 	if err := client.AddCredential(must(credential.ToItem())); err != nil {
 		t.Fatal(err)
@@ -1029,14 +1029,14 @@ func TestCommonParametersInARequest(t *testing.T) {
 		var err error
 		if row[1] == "aes_gcm" {
 			_, err = client.Encrypt(context.Background(), kmipkit.NewEncryptRequest(key, []byte("hello"),
-				kmipkit.WithParameters(kmipkit.AESGCMParameters(true).Item())))
+				kmipkit.WithParameters(kmipkit.AESGCMParameters(true))))
 		} else {
 			var said []byte
 			if row[1] == "ml_dsa" {
 				said = []byte("payments")
 			}
 			mlDSA := must(kmipkit.MLDSAParameters(kmipkit.CryptographicAlgorithmMLDSA65, said, false))
-			_, err = client.Sign(context.Background(), kmipkit.NewSignRequest(key, []byte("hello"), kmipkit.WithParameters(mlDSA.Item())))
+			_, err = client.Sign(context.Background(), kmipkit.NewSignRequest(key, []byte("hello"), kmipkit.WithParameters(mlDSA)))
 		}
 		client.Close()
 		if row[2] == "refused" {
@@ -1066,7 +1066,7 @@ func commonMakeTheKey(client *kmipkit.Client, kind string, args []string) (err e
 	default:
 		block := kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: make([]byte, 16),
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, CryptographicLength: ptr(int32(128))}
-		_, err = client.Register(ctx, kmipkit.NewRegisterRequest(kmipkit.SymmetricKey{KeyBlock: block}.Item(), active))
+		_, err = client.Register(ctx, kmipkit.NewRegisterRequest(kmipkit.SymmetricKey{KeyBlock: block}, active))
 	}
 	return err
 }

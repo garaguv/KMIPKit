@@ -60,7 +60,7 @@ func encryptStream(
 ) (iv, tag []byte, err error) {
 	random, ivLength, tagLength := true, int32(96), int32(16)
 	parameters := kmipkit.CryptographicParameters{
-		BlockCipherMode: kmipkit.BlockCipherModeGCM, RandomIV: &random, IVLength: &ivLength, TagLength: &tagLength}.Item()
+		BlockCipherMode: kmipkit.BlockCipherModeGCM, RandomIV: &random, IVLength: &ivLength, TagLength: &tagLength}
 	options := []kmipkit.EncryptOption{kmipkit.WithParameters(parameters), kmipkit.WithFirstPart()}
 	part := make([]byte, 1<<20)
 	for {

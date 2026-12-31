@@ -133,7 +133,7 @@ func lifeOfAKey(client *kmipkit.Client) ([]byte, error) {
 	if _, err := client.Get(ctx, kmipkit.NewGetRequest(kmipkit.TextID("no-such-object"))); !errors.Is(err, kmipkit.ErrServer) {
 		return nil, fmt.Errorf("the server has no such object: %v", err)
 	}
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	if _, err := client.Retire(ctx, id, reason); err != nil {
 		return nil, err
 	}

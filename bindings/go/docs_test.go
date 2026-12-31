@@ -510,9 +510,9 @@ func TestDocumentationOutputs(t *testing.T) {
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
-	}}.Item()
-	_, err = pusher.Put(ctx, &kmipkit.PutRequest{UniqueIdentifier: kmipkit.TextID("key-1"),
-		PutFunction: kmipkit.PutFunctionNew, Object: key})
+	}}
+	_, err = pusher.Put(ctx, (&kmipkit.PutRequest{UniqueIdentifier: kmipkit.TextID("key-1"),
+		PutFunction: kmipkit.PutFunctionNew}).WithObject(key))
 	if err == nil {
 		_, err = pusher.Notify(ctx, &kmipkit.NotifyRequest{UniqueIdentifier: kmipkit.TextID("key-1"),
 			Attributes: kmipkit.NewAttributes().Add(kmipkit.Enumeration(kmipkit.TagState, kmipkit.StateActive))})

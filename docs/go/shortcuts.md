@@ -51,7 +51,7 @@ Go has no overloading, and the methods named after the operations
   *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the
   reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](../shortcuts.md#retiring-an-object)).
   `Client`, `Pool` and `AsyncPool` have it:
-  `client.Retire(ctx, key, reason.Item())`, with
+  `client.Retire(ctx, key, reason)`, with
   `kmipkit.WithState(state)`, a `RetireOption`, for a state the program
   knows. `AsyncPool.Retire` waits for the answer as the pool's other
   methods do; the pool sends the requests one after the other on one of
@@ -128,9 +128,9 @@ Those of the other operations have no options ([below](#the-other-operations)).
 
 The arguments have the types of the fields they fill: an `ID`, data and
 signatures as `[]byte`, an attribute, a reason, an object or a wrapping
-specification as an `*Item` (built with the typed structures:
-`RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`,
-`CryptographicParameters{...}.Item()`; [items](requests.md#items-any-structure-of-kmip)),
+specification as a structure by its fields (`RevocationReason{...}`,
+`SymmetricKey{...}`, `CryptographicParameters{...}`) or an `*Item`
+([items](requests.md#items-any-structure-of-kmip)),
 an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`.
 
 ## The other operations
@@ -380,8 +380,8 @@ Exactly what Rust's calls fill, listed in
   `WithKeyPairUsage(private, public)` adds one to `PrivateKeyAttributes`
   and one to `PublicKeyAttributes`.
 - `NewRegisterRequest(object)` reads `ObjectType` from the object: a
-  `SymmetricKey{...}.Item()` is `ObjectTypeSymmetricKey`, a
-  `Certificate{...}.Item()` `ObjectTypeCertificate`. An item that is not a
+  `SymmetricKey{...}` is `ObjectTypeSymmetricKey`, a
+  `Certificate{...}` `ObjectTypeCertificate`. An item that is not a
   managed object leaves it 0, and sending the request fails before
   anything is sent.
 - `NewDeleteAttributeRequest(id, attribute)` and

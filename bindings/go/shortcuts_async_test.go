@@ -68,7 +68,7 @@ func TestRetireAsync(t *testing.T) {
 		t.Fatalf("asynchronous pool: %v", err)
 	}
 	defer pool.Close()
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 
 	active, err := pool.CreateAESKey(ctx, 128)
 	if err != nil {

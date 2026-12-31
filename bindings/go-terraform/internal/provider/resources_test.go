@@ -193,7 +193,7 @@ func TestActivation(t *testing.T) {
 	// Revoked outside: said, not replaced, and never activated again.
 	id := kmipkit.TextID(state.text(t, "id"))
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
-	must(other.Revoke(t.Context(), kmipkit.NewRevokeRequest(id, reason.Item())))(t)
+	must(other.Revoke(t.Context(), kmipkit.NewRevokeRequest(id, reason)))(t)
 	state, diagnostics := c.read(symmetric, state)
 	says(t, diagnostics, "is Deactivated", "terraform apply -replace")
 	equal(t, "state", state.text(t, "state"), "Deactivated")
@@ -207,7 +207,7 @@ func TestActivation(t *testing.T) {
 }
 
 // ceased is why the tests revoke an Active key: KMIP destroys no such one.
-var ceased = kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+var ceased = kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 
 func TestDrift(t *testing.T) {
 	kms := startFake(t)
@@ -521,7 +521,7 @@ func TestStateThatCannotBeRead(t *testing.T) {
 	equal(t, "state", read.text(t, "state"), "Active")
 	c.destroy(symmetric, read)
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
-	must(kms.client(t, kms.pairs).Revoke(t.Context(), kmipkit.NewRevokeRequest(kmipkit.TextID(public), reason.Item())))(t)
+	must(kms.client(t, kms.pairs).Revoke(t.Context(), kmipkit.NewRevokeRequest(kmipkit.TextID(public), reason)))(t)
 	_, diagnostics = c.read(pair, keys)
 	says(t, diagnostics, "The object "+public+" is Deactivated")
 }

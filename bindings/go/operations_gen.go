@@ -1439,8 +1439,9 @@ func (o operations) CreateCredential(ctx context.Context, request *CreateCredent
 // returns. From 1.6.0 on.
 //
 // Rust: `client.create_credential`.
-func NewCreateCredentialRequest(credentialType CredentialType, credential *Item) *CreateCredentialRequest {
-	return &CreateCredentialRequest{CredentialType: credentialType, Credential: credential}
+func NewCreateCredentialRequest(credentialType CredentialType, credential ItemSource) *CreateCredentialRequest {
+	item := itemOf(credential)
+	return &CreateCredentialRequest{CredentialType: credentialType, Credential: item}
 }
 
 // ---- CreateGroup ----
@@ -2897,8 +2898,9 @@ func (o operations) DelegatedLogin(ctx context.Context, request *DelegatedLoginR
 // returns. From 1.6.0 on.
 //
 // Rust: `client.delegated_login`.
-func NewDelegatedLoginRequest(rights *Item) *DelegatedLoginRequest {
-	return &DelegatedLoginRequest{Rights: rights}
+func NewDelegatedLoginRequest(rights ItemSource) *DelegatedLoginRequest {
+	item := itemOf(rights)
+	return &DelegatedLoginRequest{Rights: item}
 }
 
 // ---- DeleteAttribute ----
@@ -3225,8 +3227,9 @@ func (o operations) DeriveKey(ctx context.Context, request *DeriveKeyRequest) (*
 // returns. From 1.6.0 on.
 //
 // Rust: `client.derive_key`.
-func NewDeriveKeyRequest(objectType ObjectType, id ID, derivationMethod DerivationMethod, derivationParameters *Item) *DeriveKeyRequest {
-	return &DeriveKeyRequest{ObjectType: objectType, UniqueIdentifiers: []ID{given(id)}, DerivationMethod: derivationMethod, DerivationParameters: derivationParameters}
+func NewDeriveKeyRequest(objectType ObjectType, id ID, derivationMethod DerivationMethod, derivationParameters ItemSource) *DeriveKeyRequest {
+	item := itemOf(derivationParameters)
+	return &DeriveKeyRequest{ObjectType: objectType, UniqueIdentifiers: []ID{given(id)}, DerivationMethod: derivationMethod, DerivationParameters: item}
 }
 
 // ---- Destroy ----
@@ -5063,8 +5066,9 @@ func (o operations) Hash(ctx context.Context, request *HashRequest) (*HashRespon
 // returns. From 1.6.0 on.
 //
 // Rust: `client.hash`.
-func NewHashRequest(cryptographicParameters *Item, data []byte) *HashRequest {
-	return &HashRequest{CryptographicParameters: cryptographicParameters, Data: DataBytes(data)}
+func NewHashRequest(cryptographicParameters ItemSource, data []byte) *HashRequest {
+	item := itemOf(cryptographicParameters)
+	return &HashRequest{CryptographicParameters: item, Data: DataBytes(data)}
 }
 
 // ---- Import ----
@@ -5268,8 +5272,9 @@ func (o operations) Import(ctx context.Context, request *ImportRequest) (*Import
 // returns. From 1.6.0 on.
 //
 // Rust: `client.import`.
-func NewImportRequest(id ID, object *Item) *ImportRequest {
-	return &ImportRequest{UniqueIdentifier: given(id), Object: object, ObjectType: objectTypeOf(object)}
+func NewImportRequest(id ID, object ItemSource) *ImportRequest {
+	item := itemOf(object)
+	return &ImportRequest{UniqueIdentifier: given(id), Object: item, ObjectType: objectTypeOf(item)}
 }
 
 // ---- Interop ----
@@ -6244,8 +6249,9 @@ func (o operations) Logout(ctx context.Context, request *LogoutRequest) (*Logout
 // returns. From 1.6.0 on.
 //
 // Rust: `client.logout`.
-func NewLogoutRequest(ticket *Item) *LogoutRequest {
-	return &LogoutRequest{Ticket: ticket}
+func NewLogoutRequest(ticket ItemSource) *LogoutRequest {
+	item := itemOf(ticket)
+	return &LogoutRequest{Ticket: item}
 }
 
 // ---- MAC ----
@@ -8048,8 +8054,9 @@ func (o operations) Put(ctx context.Context, request *PutRequest) (*PutResponse,
 // returns. From 1.6.0 on.
 //
 // Rust: `client.put`.
-func NewPutRequest(id ID, object *Item) *PutRequest {
-	return &PutRequest{UniqueIdentifier: given(id), Object: object, PutFunction: PutFunctionNew}
+func NewPutRequest(id ID, object ItemSource) *PutRequest {
+	item := itemOf(object)
+	return &PutRequest{UniqueIdentifier: given(id), Object: item, PutFunction: PutFunctionNew}
 }
 
 // ---- Query ----
@@ -10184,8 +10191,9 @@ func (o operations) SetConstraints(ctx context.Context, request *SetConstraintsR
 // returns. From 1.6.0 on.
 //
 // Rust: `client.set_constraints`.
-func NewSetConstraintsRequest(constraints *Item) *SetConstraintsRequest {
-	return &SetConstraintsRequest{Constraints: constraints}
+func NewSetConstraintsRequest(constraints ItemSource) *SetConstraintsRequest {
+	item := itemOf(constraints)
+	return &SetConstraintsRequest{Constraints: item}
 }
 
 // ---- SetDefaults ----
@@ -10312,8 +10320,9 @@ func (o operations) SetDefaults(ctx context.Context, request *SetDefaultsRequest
 // returns. From 1.6.0 on.
 //
 // Rust: `client.set_defaults`.
-func NewSetDefaultsRequest(defaultsInformation *Item) *SetDefaultsRequest {
-	return &SetDefaultsRequest{DefaultsInformation: defaultsInformation}
+func NewSetDefaultsRequest(defaultsInformation ItemSource) *SetDefaultsRequest {
+	item := itemOf(defaultsInformation)
+	return &SetDefaultsRequest{DefaultsInformation: item}
 }
 
 // ---- SetEndpointRole ----
