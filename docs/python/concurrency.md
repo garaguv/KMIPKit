@@ -33,7 +33,7 @@ to it, and a request is sent with what they held when it was written.
 
 ## Changing the settings of a client
 
-`Client.set_settings` (and `set_unreadable_attributes`, `add_credential`,
+`Client.set_settings` (and `add_credential`,
 `remove_credential`, `add_vendor`, `set_trace`, `set_request_hook`) takes the same lock as a call: called while another thread is
 in a call on that client, it waits for the call to end, and what it sets
 applies to the calls that start after it returns. A call never sees half of
@@ -251,7 +251,7 @@ async def over_one_connection(pool: AsyncPool, key: str) -> None:
 
 What the `Options` said can be changed while the pool is used, with the
 methods of a connected client: `add_credential`, `remove_credential`,
-`add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`,
+`add_vendor`, `set_settings`, `settings`,
 `set_trace` and `set_request_hook`
 ([settings](settings.md#changing-a-connected-client)). To renew a ticket, for
 one:

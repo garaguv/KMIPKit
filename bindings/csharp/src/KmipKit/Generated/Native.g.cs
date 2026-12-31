@@ -625,9 +625,6 @@ internal static unsafe partial class Native
     internal static partial uint kmip_client_add_vendor(nint client, nint vendor, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_client_set_unreadable_attributes(nint client, uint unreadableAttributes, nint error);
-
-    [LibraryImport(LibraryName)]
     internal static partial uint kmip_client_set_settings(nint client, nint settings, nint error);
 
     [LibraryImport(LibraryName)]
@@ -926,9 +923,6 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_pool_add_vendor(nint poolPointer, nint vendor, nint error);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_async_pool_set_unreadable_attributes(nint poolPointer, uint unreadableAttributes, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_pool_set_settings(nint poolPointer, nint settings, nint error);
@@ -1704,7 +1698,6 @@ internal static unsafe partial class Native
         "kmip_client_add_credential",
         "kmip_client_remove_credential",
         "kmip_client_add_vendor",
-        "kmip_client_set_unreadable_attributes",
         "kmip_client_set_settings",
         "kmip_client_settings",
         "kmip_client_set_trace",
@@ -1804,7 +1797,6 @@ internal static unsafe partial class Native
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
         "kmip_async_pool_add_vendor",
-        "kmip_async_pool_set_unreadable_attributes",
         "kmip_async_pool_set_settings",
         "kmip_async_pool_settings",
         "kmip_async_pool_set_trace",
@@ -2018,7 +2010,6 @@ internal static unsafe partial class Native
         ("kmip_async_pool_add_credential", "async"),
         ("kmip_async_pool_remove_credential", "async"),
         ("kmip_async_pool_add_vendor", "async"),
-        ("kmip_async_pool_set_unreadable_attributes", "async"),
         ("kmip_async_pool_set_settings", "async"),
         ("kmip_async_pool_settings", "async"),
         ("kmip_async_pool_set_trace", "async"),

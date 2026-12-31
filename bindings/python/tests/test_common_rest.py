@@ -242,10 +242,14 @@ def test_common_client_changed_while_open(servers: Servers) -> None:
 
     def reading(open_: Any, sent: Callable[..., str]) -> None:
         assert sent(about) == "refused"
-        open_.set_unreadable_attributes(UnreadableAttributes.KEEP)
+        open_.set_settings(Settings(unreadable_attributes=UnreadableAttributes.KEEP))
         assert sent(about) == "taken"
-        open_.set_unreadable_attributes(UnreadableAttributes.FAIL)
+        open_.set_settings(Settings(unreadable_attributes=UnreadableAttributes.FAIL))
         assert sent(about) == "refused"
+        # What a program of 1.x wrote is told what to write now.
+        assert not hasattr(open_, "set_unreadable_attributes")
+        with pytest.raises(AttributeError, match=r"2\.0\.0 on: write set_settings"):
+            open_.set_unreadable_attributes(UnreadableAttributes.KEEP)
         open_.set_settings(Settings(mask_names=MaskNames.NUMBER))
         assert open_.settings().mask_names == MaskNames.NUMBER
 

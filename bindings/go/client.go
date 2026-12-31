@@ -951,18 +951,6 @@ func (c *Client) AddVendor(vendor Vendor) error {
 	})
 }
 
-// SetUnreadableAttributes changes what the client does with attributes it
-// cannot read.
-func (c *Client) SetUnreadableAttributes(what UnreadableAttributes) error {
-	return c.with(func(client *C.kmip_client) error {
-		var failure *C.kmip_error
-		if status := C.kmip_client_set_unreadable_attributes(client, C.uint32_t(what), &failure); status != C.KMIP_STATUS_OK {
-			return newError(status, failure)
-		}
-		return nil
-	})
-}
-
 // SetSettings changes the settings of the connection from now on: what s
 // says over what the client had (its Options, their profile, and what it
 // was told since); a field of s that is 0 leaves that setting as it was. A

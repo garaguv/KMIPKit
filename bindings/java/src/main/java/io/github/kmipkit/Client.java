@@ -614,22 +614,6 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * Changes what the client does with attributes it cannot read.
-     *
-     * @param what what to do
-     */
-    public void setUnreadableAttributes(UnreadableAttributes what) {
-        with(() -> {
-            try (Marshal marshal = new Marshal()) {
-                MemorySegment error = marshal.pointer();
-                KmipException.check(Native.kmip_client_set_unreadable_attributes(
-                    pointer(), what.number(), error), error);
-            }
-            return null;
-        });
-    }
-
-    /**
      * Changes the settings of the connection from now on: what
      * {@code settings} says over what the client had (its options, their
      * profile, and what it was told since); what it does not say stays as it

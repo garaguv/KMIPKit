@@ -417,7 +417,7 @@ fn unreadable_attributes_fail_unless_kept() {
     );
 
     // Told to, the client reads what it can and keeps the rest as it came.
-    client.set_unreadable_attributes(UnreadableAttributes::Keep);
+    client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
     let read = client.get_attributes("id-1").send().unwrap();
     assert_eq!(read.attributes, std::slice::from_ref(&good));
     assert_eq!(read.unread_attributes, [short_id.clone(), later.clone()]);
@@ -465,7 +465,7 @@ fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
         .clone()
         .unreadable_attributes(UnreadableAttributes::Keep);
     assert_eq!(client.send_raw(&request, &keep).unwrap(), whole);
-    client.set_unreadable_attributes(UnreadableAttributes::Keep);
+    client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
     assert_eq!(client.send_raw(&request, &none).unwrap(), whole);
     // A typed send with the same client does set them apart.
     let read = client.send(&request).unwrap();
@@ -889,7 +889,7 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         // Its answer to Get Attributes has one attribute against KMIP.
-        client.set_unreadable_attributes(UnreadableAttributes::Keep);
+        client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
         let state = |client: &mut Client, id: &Identifier| {
             let read = client
                 .get_attributes(id.clone())

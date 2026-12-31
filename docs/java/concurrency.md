@@ -96,7 +96,7 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
 - Hold a client for one unit of work, not for the life of a thread, or the
   other threads wait.
 - What is changed on a lent client (`setSettings`, `addCredential`,
-  `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`) lasts until it is
+  `addVendor`, `setTrace`, `setRequestHook`) lasts until it is
   given back: the next borrower has the pool's settings. The pool itself
   has no settings to change once opened: its threads share them, and a
   request that needs others says so with a `Call`. An `AsyncPool`
@@ -317,7 +317,7 @@ static CompletableFuture<Void> overOneConnection(AsyncPool pool, QueryRequest fi
 
 What the options said can be changed while the pool is used, with the
 methods of a connected client: `addCredential`, `removeCredential`,
-`addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`,
+`addVendor`, `setSettings`, `settings`,
 `setTrace` and `setRequestHook`
 ([what each does](settings.md#changing-a-connected-client)). To renew a
 ticket, for one:

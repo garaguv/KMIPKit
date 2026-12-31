@@ -163,7 +163,7 @@ int main() {
             numbers.mask_names = MaskNames::Number;
             pool.set_settings(numbers);
             KMIP_CHECK(!has(written(pool), "\"value\":\"Encrypt\""));
-            pool.set_unreadable_attributes(UnreadableAttributes::Keep);
+            pool.set_settings({.unreadable_attributes = UnreadableAttributes::Keep});
             // What is not said stays as it was.
             KMIP_CHECK(pool.settings().mask_names == MaskNames::Number);
             KMIP_CHECK(pool.settings().unreadable_attributes == UnreadableAttributes::Keep);
@@ -196,7 +196,7 @@ int main() {
                 failed = true;
             }
             KMIP_CHECK(failed);
-            pool.set_unreadable_attributes(UnreadableAttributes::Keep);
+            pool.set_settings({.unreadable_attributes = UnreadableAttributes::Keep});
             KMIP_CHECK_EQ(
                 pool.get_attributes(request).get().info.unread_attributes.size(),
                 std::size_t{1});

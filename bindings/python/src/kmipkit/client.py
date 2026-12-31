@@ -57,6 +57,7 @@ from ._core import (
 )
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, closed_meanwhile, received, taken
+from ._removed import Removed
 from ._values import buffer, kept, limit, number, set_field, spoken, wipe
 from ._values import text as c_text
 from .constants import (
@@ -1548,13 +1549,7 @@ class _Changeable(Uncopied):
         keep = _convert.Keep()
         self._change("add_vendor", byref(_vendor(vendor, keep)))
 
-    def set_unreadable_attributes(self, unreadable_attributes: int) -> None:
-        """Changes what is done with attributes that cannot be read
-        (`UnreadableAttributes`)."""
-        self._change(
-            "set_unreadable_attributes",
-            number(unreadable_attributes, c_uint32, "unreadable_attributes"),
-        )
+    set_unreadable_attributes = Removed("set_settings(Settings(unreadable_attributes=...))")
 
     def set_settings(self, settings: Settings) -> None:
         """Changes the settings from now on: what `settings` says over what
@@ -1671,7 +1666,6 @@ class Client(_Changeable, Operations, InParts):
         "add_credential": "kmip_client_add_credential",
         "remove_credential": "kmip_client_remove_credential",
         "add_vendor": "kmip_client_add_vendor",
-        "set_unreadable_attributes": "kmip_client_set_unreadable_attributes",
         "set_settings": "kmip_client_set_settings",
         "settings": "kmip_client_settings",
     }

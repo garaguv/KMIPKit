@@ -93,6 +93,14 @@ static kmip_client *connected(const kmip_options *options)
     return client;
 }
 
+/* Says what is done with attributes that cannot be read, and nothing else. */
+static kmip_status unreadable(kmip_client *client, uint32_t what, kmip_error **error)
+{
+    kmip_settings settings = KMIP_SETTINGS_INIT;
+    settings.unreadable_attributes = what;
+    return kmip_client_set_settings(client, &settings, error);
+}
+
 /* A Create of an AES key that encrypts and decrypts, active from `active` if it is
  * not 0. Its attributes are to free. */
 static kmip_create_request create(int64_t active)
@@ -740,9 +748,9 @@ static void common_client_changed_while_open(void)
     kmip_options given = to(watch("given"));
     client = connected(&given);
     CHECK(strcmp(alone(client, &asked, none), "refused") == 0);
-    OK(kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
+    OK(unreadable(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
     CHECK(strcmp(alone(client, &asked, none), "taken") == 0);
-    OK(kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_FAIL, &error));
+    OK(unreadable(client, KMIP_UNREADABLE_ATTRIBUTES_FAIL, &error));
     CHECK(strcmp(alone(client, &asked, none), "refused") == 0);
     kmip_settings settings = KMIP_SETTINGS_INIT, now = KMIP_SETTINGS_INIT;
     settings.mask_names = KMIP_MASK_NAMES_NUMBER;

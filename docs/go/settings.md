@@ -359,7 +359,6 @@ What can change after `Connect`:
 |---|---|
 | `SetSettings(settings)` | The twelve fields of [`Settings`](#settings-as-one-value) (the [table above](#server-compatibility) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](#an-answer-that-cannot-be-read)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](#a-call)). |
 | `Settings()` | The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard. |
-| `SetUnreadableAttributes(choice)` | As the option. |
 | `AddCredential(item)` | One more credential sent with every request from now on. |
 | `RemoveCredential(item)` | Stops sending a credential; whether it was there. |
 | `AddVendor(vendor)` | One more product the server is: from now on, requests are checked against its version and its names in JSON and XML are written and read as it does, as `Options.Vendors` does from the start. |

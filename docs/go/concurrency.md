@@ -413,7 +413,7 @@ func overOneConnection(ctx context.Context, pool *kmipkit.AsyncPool, key kmipkit
 
 What the `Options` said can be changed while the pool is used, with the
 methods of a connected client: `AddCredential`, `RemoveCredential`,
-`AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`,
+`AddVendor`, `SetSettings`, `Settings`,
 `SetTrace` and `SetRequestHook`
 ([what each does](settings.md#changing-a-connected-client)). To renew a
 ticket, for one:

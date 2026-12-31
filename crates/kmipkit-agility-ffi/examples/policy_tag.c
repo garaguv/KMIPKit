@@ -129,7 +129,9 @@ int main(void)
     if (status == KMIP_STATUS_OK) {
         /* An attribute the library cannot read, which a server may send with
          * the one asked for, is kept apart: it does not hide the mark. */
-        status = kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error);
+        kmip_settings settings = KMIP_SETTINGS_INIT;
+        settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
+        status = kmip_client_set_settings(client, &settings, &error);
     }
     int outcome = status == KMIP_STATUS_OK ? example(client, guard) : common_report(status, error);
     kmip_client_free(client);

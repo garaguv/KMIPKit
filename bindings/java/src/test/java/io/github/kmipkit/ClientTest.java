@@ -165,7 +165,7 @@ class ClientTest {
             Call keep = new Call().unreadableAttributes(UnreadableAttributes.KEEP);
             for (int told = 0; told < 3; told++) {
                 if (told == 2) {
-                    client.setUnreadableAttributes(UnreadableAttributes.KEEP);
+                    client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
                 }
                 Item shortId = client.sendRaw(attributesOf, told == 1 ? keep : null)
                     .child(Tag.ATTRIBUTES).child(Tag.SHORT_UNIQUE_IDENTIFIER);
@@ -176,7 +176,7 @@ class ClientTest {
             List<Item> unread = client.getAttributes(attributesOf).unreadAttributes();
             assertEquals(1, unread.size());
             assertEquals(Tag.SHORT_UNIQUE_IDENTIFIER, unread.get(0).tag());
-            client.setUnreadableAttributes(UnreadableAttributes.FAIL);
+            client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.FAIL));
 
             // An operation the server does not have.
             KmipException unsupported = assertThrows(KmipException.class,

@@ -75,7 +75,7 @@ public sealed class AsyncChangesTest
             Assert.Contains("\"value\":\"Encrypt\"", await Written(pool));
             pool.SetSettings(new Settings().WithMaskNames(MaskNames.Number));
             Assert.DoesNotContain("\"value\":\"Encrypt\"", await Written(pool));
-            pool.SetUnreadableAttributes(UnreadableAttributes.Keep);
+            pool.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Keep));
             // What is not said stays as it was.
             Assert.Equal(MaskNames.Number, pool.Settings().MaskNames);
             Assert.Equal(UnreadableAttributes.Keep, pool.Settings().UnreadableAttributes);
@@ -102,7 +102,7 @@ public sealed class AsyncChangesTest
         {
             GetAttributesRequest request = new GetAttributesRequest().WithUniqueIdentifier(id);
             await Fails<KmipLibraryException>(() => pool.GetAttributesAsync(request));
-            pool.SetUnreadableAttributes(UnreadableAttributes.Keep);
+            pool.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Keep));
             Assert.Single((await pool.GetAttributesAsync(request)).UnreadAttributes);
         }
         finally

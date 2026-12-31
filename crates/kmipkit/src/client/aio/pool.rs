@@ -16,9 +16,7 @@ use crate::client::core::{self as client_core, Core};
 use crate::client::hook::Hook;
 use crate::client::pool::patience;
 use crate::client::trace::Tracer;
-use crate::client::{
-    CallOptions, ClientBuilder, Error, Event, Settings, UnreadableAttributes, Verdict,
-};
+use crate::client::{CallOptions, ClientBuilder, Error, Event, Settings, Verdict};
 use crate::logging::{self, Ids, log_line_of};
 use crate::protocol::credential::Credential;
 use crate::protocol::message::RequestMessage;
@@ -631,12 +629,6 @@ impl Pool {
         state.text_changed = true;
     }
 
-    /// What the clients taken from now on do with an attribute of a response
-    /// that cannot be read: see [`ClientBuilder::unreadable_attributes`].
-    pub fn set_unreadable_attributes(&self, unreadable: UnreadableAttributes) {
-        self.set_settings(Settings::new().unreadable_attributes(unreadable));
-    }
-
     /// The settings of the clients taken from now on, over those the pool
     /// had: see [`Client::set_settings`](crate::Client::set_settings).
     pub fn set_settings(&self, settings: Settings) {
@@ -767,7 +759,7 @@ impl fmt::Debug for Pool {
 /// goes back to the pool when dropped.
 ///
 /// What is changed on it (`set_trace`, `set_request_hook`, `add_credential`,
-/// `add_vendor`, `set_unreadable_attributes`, `set_settings`) lasts until then: the next
+/// `add_vendor`, `set_settings`) lasts until then: the next
 /// to take the connection gets it as the pool says. What is to last is
 /// changed on the [`Pool`], which has the same methods.
 ///

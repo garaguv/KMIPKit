@@ -61,7 +61,7 @@ func TestAnAsyncPoolIsChangedWhileItIsUsed(t *testing.T) {
 	contains(t, sent(t, pool, nil), maskNames)
 	expect(t, pool.SetSettings(kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber}) == nil, "settings")
 	contains(t, sent(t, pool, nil), maskNumber)
-	expect(t, pool.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep) == nil, "unreadable")
+	expect(t, pool.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}) == nil, "unreadable")
 	settings, err := pool.Settings()
 	expect(t, err == nil && settings == kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber,
 		UnreadableAttributes: kmipkit.UnreadableAttributesKeep}, fmt.Sprint("settings: ", settings, err))
@@ -97,7 +97,7 @@ func TestAnAsyncPoolKeepsUnreadableAttributesOnceTold(t *testing.T) {
 	request := &kmipkit.GetAttributesRequest{UniqueIdentifier: key.UniqueIdentifier}
 	_, err = pool.GetAttributes(ctx, request)
 	expect(t, err != nil, "unreadable")
-	expect(t, pool.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep) == nil, "keep")
+	expect(t, pool.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}) == nil, "keep")
 	read, err := pool.GetAttributes(ctx, request)
 	expect(t, err == nil && len(read.UnreadAttributes) == 1, fmt.Sprint("kept: ", err))
 }
@@ -256,7 +256,9 @@ func TestTheTraceOfAnAsyncPoolMayChangeIt(t *testing.T) {
 	closing.Store(true)
 	closed := make(chan struct{})
 	go func() { pool.Close(); close(closed) }()
-	waitFor(t, "closing", func() bool { return pool.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep) != nil })
+	waitFor(t, "closing", func() bool {
+		return pool.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}) != nil
+	})
 	close(transport.answer)
 	<-closed
 	expect(t, (<-pending.Done).Err == nil, "answered")

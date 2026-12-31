@@ -394,9 +394,9 @@ macro_rules! changed_while_open {
             () => { came($given.send(&attributes())$($wait)*, false) };
         }
         assert_eq!(read!(), "refused");
-        $given.set_unreadable_attributes(UnreadableAttributes::Keep);
+        $given.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
         assert_eq!(read!(), "taken");
-        $given.set_unreadable_attributes(UnreadableAttributes::Fail);
+        $given.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Fail));
         assert_eq!(read!(), "refused");
         $given.set_settings(Settings::new().mask_names(MaskNames::Number));
         assert_eq!($given.settings().mask_names, Some(MaskNames::Number));

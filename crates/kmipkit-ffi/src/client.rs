@@ -805,15 +805,6 @@ pub(crate) unsafe fn vendor_given(vendor: *const kmip_vendor) -> Result<Product,
     product(&unsafe { memory::sized(vendor) }?)
 }
 
-/// One of `KMIP_UNREADABLE_ATTRIBUTES_*`; 0 is the default.
-pub(crate) fn unreadable(number: u32) -> Result<UnreadableAttributes, Failure> {
-    match number {
-        0 | KMIP_UNREADABLE_ATTRIBUTES_FAIL => Ok(UnreadableAttributes::Fail),
-        KMIP_UNREADABLE_ATTRIBUTES_KEEP => Ok(UnreadableAttributes::Keep),
-        _ => Err(Failure::argument("not one of KMIP_UNREADABLE_ATTRIBUTES_*")),
-    }
-}
-
 /// The settings a `kmip_settings` of the caller says.
 ///
 /// # Safety
@@ -2508,7 +2499,7 @@ pub unsafe extern "C" fn kmip_connect(
 ///
 /// What was changed on a client of a pool (`kmip_client_set_trace`,
 /// `kmip_client_add_credential`, `kmip_client_add_vendor`,
-/// `kmip_client_set_unreadable_attributes`, `kmip_client_set_settings`)
+/// `kmip_client_set_settings`)
 /// ends here: the pool lends the
 /// connection again as it makes them, and a trace function set on it is not
 /// called after this returns.
@@ -2699,22 +2690,6 @@ pub unsafe extern "C" fn kmip_client_add_vendor(
         let client = unsafe { kmip_client::of_stream(client) }?;
         // SAFETY: a `kmip_vendor` of the caller, which starts with its size.
         client.add_vendor(unsafe { vendor_given(vendor) }?);
-        Ok(())
-    })
-}
-
-/// Changes what the client does with attributes it cannot read
-/// (`KMIP_UNREADABLE_ATTRIBUTES_*`).
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_client_set_unreadable_attributes(
-    client: *mut kmip_client,
-    unreadable_attributes: u32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of_stream(client) }?;
-        client.set_unreadable_attributes(unreadable(unreadable_attributes)?);
         Ok(())
     })
 }

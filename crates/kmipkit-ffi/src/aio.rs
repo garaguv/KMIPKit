@@ -812,23 +812,6 @@ pub unsafe extern "C" fn kmip_async_pool_add_vendor(
     })
 }
 
-/// Changes what the pool does with attributes it cannot read
-/// (`KMIP_UNREADABLE_ATTRIBUTES_*`), for the requests that take a connection
-/// from now on.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_set_unreadable_attributes(
-    pool_pointer: *const kmip_async_pool,
-    unreadable_attributes: u32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        let pool = pool(pool_pointer)?;
-        pool.pool
-            .set_unreadable_attributes(client::unreadable(unreadable_attributes)?);
-        Ok(())
-    })
-}
-
 /// Changes the settings of the pool, for the requests that take a connection
 /// from now on: what `settings` says over what the pool had; a field that is
 /// 0 leaves that setting as it was (`kmip_client_set_settings`). A call

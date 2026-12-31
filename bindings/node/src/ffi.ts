@@ -3575,7 +3575,6 @@ export interface Functions {
   kmip_client_add_credential(client: Memory, credential: Memory, error: Memory): number;
   kmip_client_remove_credential(client: Memory, credential: Memory, removed: Memory, error: Memory): number;
   kmip_client_add_vendor(client: Memory, vendor: Memory, error: Memory): number;
-  kmip_client_set_unreadable_attributes(client: Memory, unreadableAttributes: number, error: Memory): number;
   kmip_client_set_settings(client: Memory, settings: Memory, error: Memory): number;
   kmip_client_settings(client: Memory, settings: Memory, error: Memory): number;
   kmip_client_set_trace(client: Memory, trace: Memory, user: Memory, error: Memory): number;
@@ -3675,7 +3674,6 @@ export interface Functions {
   kmip_async_pool_add_credential(poolPointer: Memory, credential: Memory, error: Memory): number;
   kmip_async_pool_remove_credential(poolPointer: Memory, credential: Memory, removed: Memory, error: Memory): number;
   kmip_async_pool_add_vendor(poolPointer: Memory, vendor: Memory, error: Memory): number;
-  kmip_async_pool_set_unreadable_attributes(poolPointer: Memory, unreadableAttributes: number, error: Memory): number;
   kmip_async_pool_set_settings(poolPointer: Memory, settings: Memory, error: Memory): number;
   kmip_async_pool_settings(poolPointer: Memory, settings: Memory, error: Memory): number;
   kmip_async_pool_set_trace(poolPointer: Memory, trace: Memory, user: Memory, error: Memory): number;
@@ -3890,7 +3888,6 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_add_credential: 'async',
   kmip_async_pool_remove_credential: 'async',
   kmip_async_pool_add_vendor: 'async',
-  kmip_async_pool_set_unreadable_attributes: 'async',
   kmip_async_pool_set_settings: 'async',
   kmip_async_pool_settings: 'async',
   kmip_async_pool_set_trace: 'async',

@@ -148,7 +148,6 @@ console.log((await client.settings()).maskNames === MaskNames.NUMBER);
 | Method | What it changes, for the calls after it |
 |---|---|
 | `setSettings(settings)`, `settings()` | The settings above that a [`call`](#call) has too; and what they are now |
-| `setUnreadableAttributes(value)` | That one |
 | `addCredential(item)`, `removeCredential(item)` | The credentials sent with each request |
 | `addVendor(vendor)` | The products the server is |
 | `setTrace(trace)`, `setRequestHook(hook)` | The trace and the hook; `null` for none |

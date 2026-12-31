@@ -3,7 +3,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import type { State, UnreadableAttributes } from './constants.ts';
+import type { State } from './constants.ts';
 import { Status, Version } from './constants.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
 import { Batch, batchOf, readBatch } from './batch.ts';
@@ -60,6 +60,7 @@ import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from
 import { DetectedProfile, settingsFromC } from './profiles.ts';
 import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
+import { removed } from './removed.ts';
 import type { Given } from './structure.ts';
 import type { RevocationReason } from './types.ts';
 import {
@@ -679,16 +680,6 @@ export class AsyncPool extends Operations<'client'> {
     });
   }
 
-  /** Changes what is done with attributes that cannot be read. */
-  setUnreadableAttributes(unreadableAttributes: UnreadableAttributes): void {
-    this.#change((handle, keep) => {
-      const given = number(unreadableAttributes, 'uint32_t', 'unreadableAttributes');
-      attempt(keep, (error) =>
-        lib().kmip_async_pool_set_unreadable_attributes(handle, given, error),
-      );
-    });
-  }
-
   /** The settings as they are now, as `Client.settings`. */
   settings(): Settings {
     return this.#change((handle, keep) => {
@@ -1229,6 +1220,9 @@ export class AsyncPool extends Operations<'client'> {
     });
   }
 }
+removed(AsyncPool.prototype, {
+  setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
+});
 
 /**
  * One connection of an `AsyncPool`, kept for several requests: what `await pool.acquire()` gives. It

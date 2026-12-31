@@ -347,7 +347,6 @@ function kmip_async_pool_remove_credential(const kmip_async_pool *, const kmip_i
 function kmip_async_pool_set_request_hook(const kmip_async_pool *, kmip_request_hook, void *, kmip_error **) -> kmip_status
 function kmip_async_pool_set_settings(const kmip_async_pool *, const kmip_settings *, kmip_error **) -> kmip_status
 function kmip_async_pool_set_trace(const kmip_async_pool *, kmip_trace_function, void *, kmip_error **) -> kmip_status
-function kmip_async_pool_set_unreadable_attributes(const kmip_async_pool *, uint32_t, kmip_error **) -> kmip_status
 function kmip_async_pool_settings(const kmip_async_pool *, kmip_settings *, kmip_error **) -> kmip_status
 function kmip_async_pool_size(const kmip_async_pool *) -> size_t
 function kmip_async_pool_version(const kmip_async_pool *) -> uint32_t
@@ -561,7 +560,6 @@ function kmip_client_serve(kmip_client *, const kmip_handler *, uint32_t *, kmip
 function kmip_client_set_request_hook(kmip_client *, kmip_request_hook, void *, kmip_error **) -> kmip_status
 function kmip_client_set_settings(kmip_client *, const kmip_settings *, kmip_error **) -> kmip_status
 function kmip_client_set_trace(kmip_client *, kmip_trace_function, void *, kmip_error **) -> kmip_status
-function kmip_client_set_unreadable_attributes(kmip_client *, uint32_t, kmip_error **) -> kmip_status
 function kmip_client_settings(kmip_client *, kmip_settings *, kmip_error **) -> kmip_status
 function kmip_client_version(kmip_client *) -> uint32_t
 function-type kmip_completion(void *, kmip_status, const void *, const kmip_error *) -> void

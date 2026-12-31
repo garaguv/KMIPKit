@@ -26,7 +26,6 @@ type opened interface {
 	AddCredential(*kmipkit.Item) error
 	RemoveCredential(*kmipkit.Item) (bool, error)
 	AddVendor(kmipkit.Vendor) error
-	SetUnreadableAttributes(kmipkit.UnreadableAttributes) error
 	SetSettings(kmipkit.Settings) error
 	Settings() (kmipkit.Settings, error)
 }
@@ -386,9 +385,9 @@ func TestCommonClientChangedWhileOpen(t *testing.T) {
 			expect(t, commonCame(t, err) == wanted, fmt.Sprint(kind, ": ", err))
 		}
 		reads("refused")
-		commonCheck(t, reader.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep))
+		commonCheck(t, reader.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}))
 		reads("taken")
-		commonCheck(t, reader.SetUnreadableAttributes(kmipkit.UnreadableAttributesFail))
+		commonCheck(t, reader.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesFail}))
 		reads("refused")
 		commonCheck(t, reader.SetSettings(kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber}))
 		expect(t, must(reader.Settings()).MaskNames == kmipkit.MaskNamesNumber, kind+": the settings")

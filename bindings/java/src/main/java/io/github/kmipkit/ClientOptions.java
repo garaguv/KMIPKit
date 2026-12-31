@@ -850,7 +850,7 @@ public final class ClientOptions {
     /**
      * What to do with an attribute of a response that cannot be read.
      * Default: what the profile says, or fail. A call or a batch may say
-     * otherwise, and {@link Client#setUnreadableAttributes} changes it later.
+     * otherwise, and {@link Client#setSettings} changes it later.
      *
      * @param what what to do, or null to leave it to the profile
      * @return these options

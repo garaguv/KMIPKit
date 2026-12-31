@@ -1909,12 +1909,6 @@ impl Client {
         self.core.add_product(product.into());
     }
 
-    /// What to do with an attribute of a response that cannot be read: see
-    /// [`ClientBuilder::unreadable_attributes`].
-    pub fn set_unreadable_attributes(&mut self, unreadable: UnreadableAttributes) {
-        self.core.settings.unreadable_attributes = Some(unreadable);
-    }
-
     /// The settings of the connection from now on, over those it had: see
     /// [`ClientBuilder::settings`]. What `settings` does not say stays as it
     /// was; a call still comes first. They apply to the calls that start

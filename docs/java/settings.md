@@ -323,7 +323,6 @@ connection itself (TLS, the transport, the encoding, the version and
 | `addCredential(Item)` | One more credential sent with every request from now on. |
 | `removeCredential(Item)` | Stops sending a credential: every one equal to the item given is removed, added this way or given in the options. Returns whether there was one. |
 | `addVendor(Vendor)` | One more product the server is, as the option `vendor` says from the start: a request that uses what its version does not have fails without being sent, and from now on its names in JSON and XML (tags, enumerations...) are written and read as that product does. |
-| `setUnreadableAttributes(UnreadableAttributes)` | As the option; the same as `setSettings(new Settings().unreadableAttributes(..))`. |
 | `setTrace(Consumer<Event>)` | Another trace function, or null for none. |
 | `setRequestHook(RequestHook)` | Another request hook, or null for none ([checking requests](request-hook.md)). |
 

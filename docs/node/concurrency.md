@@ -102,7 +102,7 @@ async function overOneConnection(pool: AsyncPool, key: string): Promise<void> {
 
 ### Changing the asynchronous pool
 
-`setSettings`, `setUnreadableAttributes`, `addCredential`,
+`setSettings`, `addCredential`,
 `removeCredential`, `addVendor`, `setTrace` and `setRequestHook` act at once,
 without a promise, on the requests that take a connection after them.
 `settings()` gives the settings, without a promise too.

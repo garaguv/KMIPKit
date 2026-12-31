@@ -64,6 +64,7 @@ from kmipkit import (
     vendors,
 )
 from kmipkit._attributes import StandardAttributes
+from kmipkit._removed import Removed
 
 from .conftest import ROOT, Servers
 from .conftest import test_server as server_program
@@ -630,7 +631,8 @@ def public_names() -> set[str]:
         for cls in value.__mro__:
             if not cls.__module__.startswith("kmipkit") or cls in GENERATED_METHODS:
                 continue
-            names |= {n for n in vars(cls) if not n.startswith("_")}
+            its = vars(cls).items()
+            names |= {n for n, it in its if not n.startswith("_") and not isinstance(it, Removed)}
             names |= {n for n in getattr(cls, "__annotations__", {}) if not n.startswith("_")}
     for name in constants.__all__:
         value = getattr(constants, name)
