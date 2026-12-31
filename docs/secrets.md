@@ -55,6 +55,7 @@ What a program needs to know is short:
 | `transport` | What is read from the connection: a TTLV message, a JSON or XML document read from TLS, the body of an HTTP response or request | `Zeroizing<Vec<u8>>` from the first byte, also when reading fails or an asynchronous call is cancelled. A buffer that grows (a document, a chunked body) moves to a larger one through `transport::reserve_erasing`, which erases the old one, so it leaves no copy behind; a body whose length is known is allocated once. |
 | `transport` | What is written to the connection; the JSON or XML text received | `Encoding::write` returns `Zeroizing`; `Encoding::read` erases the text. A text that cannot be read is erased too; its start, up to 1 MiB, goes in `transport::Error::DecodeText` as an `UnreadAnswer`, which the client erases at once unless its setting keeps it (a listener and `Client::serve` never keep it). |
 | `transport` | The PEM data and PKCS#12 archive of the TLS identity, its password, and the passphrase of an encrypted PEM key | `Zeroizing` in `TlsConfig` and `ListenerConfig`, and in every copy read from them. `Debug` says only whether they are set. |
+| `encoded` | A private key read from PEM or DER, its passphrase, and the PEM or DER of one that a server gave | The key that OpenSSL reads is erased by it. The PKCS#8 that is sent, and the PEM and the DER given, are `Secret`; the passphrase is written straight into the memory of OpenSSL. What the program gives stays its own. |
 
 ### The secret fields
 

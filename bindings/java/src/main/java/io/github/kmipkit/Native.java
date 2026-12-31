@@ -6250,6 +6250,132 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_REGISTER_REQUEST_SET_SYMMETRIC_KEY =
+        Library.function("kmip_register_request_set_symmetric_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.register_symmetric_key(algorithm, key,}
+     * usage){@code : a *Register* of the }key_len{@code  bytes of }key{@code , which are its length,}
+     * as a key of {@code algorithm} ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}) for {@code usage}
+     * ({@code KMIP_CRYPTOGRAPHIC_USAGE_MASK_*} joined with {@code |}).
+     *
+     * {@code object} receives the key, which the program frees with {@code kmip_item_free}
+     * after the request is sent. What the shortcut says of it goes first in
+     * {@code attributes} ({@code kmip_attributes_new}), to which the program adds the rest,
+     * and which it frees too. {@code request} comes from {@code KMIP_REGISTER_REQUEST_INIT},
+     * or is null: then only {@code object} and {@code attributes} are filled.
+     *
+     * An algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+     * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, fails with
+     * {@code KMIP_STATUS_CONFIGURATION}, and no usage with
+     * {@code KMIP_STATUS_INVALID_REQUEST}. Nothing is filled then.
+     */
+    static int kmip_register_request_set_symmetric_key(MemorySegment request, MemorySegment attributes, MemorySegment object, int algorithm, MemorySegment key, long keyLen, int usage, MemorySegment error) {
+        try {
+            return (int) KMIP_REGISTER_REQUEST_SET_SYMMETRIC_KEY.invokeExact(request, attributes, object, algorithm, key, keyLen, usage, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REGISTER_REQUEST_SET_PRIVATE_KEY =
+        Library.function("kmip_register_request_set_private_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.register_private_key(key, usage,}
+     * passphrase){@code : a *Register* of the private key that the }key_len{@code  bytes of}
+     * {@code key} have in PEM or DER (PKCS#8, PKCS#1 or SEC 1), as a file has them. It is
+     * sent in PKCS#8, not encrypted, with its algorithm and its length. The rest is
+     * as in {@code kmip_register_request_set_symmetric_key}.
+     *
+     * {@code passphrase} opens a key that is encrypted, and is null for none; an empty one opens nothing. Without it an
+     * encrypted key is an error, and nothing is asked for on the terminal. Bytes
+     * with no private key, or with more than one, and a key whose algorithm is not
+     * known here fail with {@code KMIP_STATUS_CONFIGURATION}.
+     */
+    static int kmip_register_request_set_private_key(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment key, long keyLen, int usage, MemorySegment passphrase, MemorySegment error) {
+        try {
+            return (int) KMIP_REGISTER_REQUEST_SET_PRIVATE_KEY.invokeExact(request, attributes, object, key, keyLen, usage, passphrase, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REGISTER_REQUEST_SET_PUBLIC_KEY =
+        Library.function("kmip_register_request_set_public_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.register_public_key(key, usage)}: a
+     * <em>Register</em> of the public key that the {@code key_len} bytes of {@code key} have in PEM
+     * or DER (a SubjectPublicKeyInfo, or an RSA one of PKCS#1). The rest is as in
+     * {@code kmip_register_request_set_private_key}.
+     */
+    static int kmip_register_request_set_public_key(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment key, long keyLen, int usage, MemorySegment error) {
+        try {
+            return (int) KMIP_REGISTER_REQUEST_SET_PUBLIC_KEY.invokeExact(request, attributes, object, key, keyLen, usage, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REGISTER_REQUEST_SET_CERTIFICATE =
+        Library.function("kmip_register_request_set_certificate", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.register_certificate(certificate,}
+     * usage){@code : a *Register* of the X.509 certificate that the }certificate_len{@code }
+     * bytes of {@code certificate} have in PEM or DER, whose key is for {@code usage}, with the
+     * attributes that KMIP requires of one, its <em>Certificate Length</em> and the
+     * algorithm and the length of its key, and its <em>Certificate Type</em>. The rest is as in
+     * {@code kmip_register_request_set_private_key}: of a chain, each is registered on
+     * its own.
+     */
+    static int kmip_register_request_set_certificate(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment certificate, long certificateLen, int usage, MemorySegment error) {
+        try {
+            return (int) KMIP_REGISTER_REQUEST_SET_CERTIFICATE.invokeExact(request, attributes, object, certificate, certificateLen, usage, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_TO_DER =
+        Library.function("kmip_item_to_der", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The DER of a managed object, the {@code object} of a {@code kmip_get_response} for
+     * example, as Rust's {@code ManagedObject::to_der}: that of an X.509 certificate, of
+     * a PKCS#10 request, of a public key (SubjectPublicKeyInfo) or of a private one
+     * (PKCS#8, not encrypted), which is read in PKCS#8, PKCS#1, <em>ECPrivateKey</em> or
+     * <em>Transparent EC Private Key</em>. {@code out} is freed with {@code kmip_buffer_free}, which
+     * erases it.
+     *
+     * Another object, one that is wrapped, or a format that is not read here fails
+     * with {@code KMIP_STATUS_CONFIGURATION}: a <em>Get</em> with the <em>Key Format Type</em> PKCS#8 or
+     * X.509 may give it.
+     */
+    static int kmip_item_to_der(MemorySegment object, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_ITEM_TO_DER.invokeExact(object, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_TO_PEM =
+        Library.function("kmip_item_to_pem", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_item_to_der} in PEM: the text of a {@code .pem} file, with no zero at its
+     * end.
+     */
+    static int kmip_item_to_pem(MemorySegment object, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_ITEM_TO_PEM.invokeExact(object, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROFILE_DETECT =
         Library.function("kmip_profile_detect", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -8826,6 +8952,12 @@ final class Native {
         "kmip_create_key_pair_request_set_algorithm_of",
         "kmip_register_request_set_object",
         "kmip_retire",
+        "kmip_register_request_set_symmetric_key",
+        "kmip_register_request_set_private_key",
+        "kmip_register_request_set_public_key",
+        "kmip_register_request_set_certificate",
+        "kmip_item_to_der",
+        "kmip_item_to_pem",
         "kmip_profile_detect",
         "kmip_profile_identify",
         "kmip_detected_vendor_identification",

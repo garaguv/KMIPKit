@@ -56,6 +56,10 @@ What the functions have in common:
 | `client.create_ec_key_pair(curve, purpose)` | `kmip_create_key_pair_request_set_ec(&request, common, private, public, curve, purpose, &error)` |
 | `client.create_key_pair_of(algorithm)` | `kmip_create_key_pair_request_set_algorithm_of(&request, common, private, public, algorithm, &error)` |
 | `client.register(object)` | `kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`) |
+| `client.register_symmetric_key(algorithm, key, usage)` | `kmip_register_request_set_symmetric_key(&request, attributes, &object, algorithm, key, usage, &error)`, with the length of the bytes after them |
+| `client.register_private_key(key, usage, passphrase)` | `kmip_register_request_set_private_key(&request, attributes, &object, key, usage, passphrase, &error)`, with the length of the bytes after them |
+| `client.register_public_key(key, usage)` | `kmip_register_request_set_public_key(&request, attributes, &object, key, usage, &error)`, with the length of the bytes after them |
+| `client.register_certificate(certificate, usage)` | `kmip_register_request_set_certificate(&request, attributes, &object, certificate, usage, &error)`, with the length of the bytes after them |
 | `client.locate()` | a `kmip_locate_request` |
 | `client.get(id)` | `unique_identifier` of a `kmip_get_request` |
 | `client.get_attributes(id)` | `unique_identifier` of a `kmip_get_attributes_request` |

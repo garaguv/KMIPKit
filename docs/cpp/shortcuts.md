@@ -46,6 +46,10 @@ auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 | `create_ec_key_pair(curve, purpose)` | Create Key Pair | `client.create_ec_key_pair(curve, purpose).send()` |
 | `create_key_pair_of(algorithm)` | Create Key Pair | `client.create_key_pair_of(algorithm).send()` |
 | `register_object(object)` | Register | `client.register_object(std::move(obj)).name("imported").send()` |
+| `register_symmetric_key(algorithm, key, usage)` | Register | `client.register_symmetric_key(algorithm, key, usage).send()` |
+| `register_private_key(key, usage, passphrase)` | Register | `client.register_private_key(key, usage, passphrase).send()` |
+| `register_public_key(key, usage)` | Register | `client.register_public_key(key, usage).send()` |
+| `register_certificate(certificate, usage)` | Register | `client.register_certificate(certificate, usage).send()` |
 | `locate()` | Locate | `client.locate().name("billing").maximum_items(10).send()` |
 | `get(id)` | Get | `client.get(key).send()` |
 | `get_attributes(id)` | Get Attributes | `client.get_attributes(key).send()` |

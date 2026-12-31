@@ -3600,6 +3600,12 @@ export interface Functions {
   kmip_create_key_pair_request_set_algorithm_of(request: Memory, commonAttributes: Memory, privateKeyAttributes: Memory, publicKeyAttributes: Memory, algorithm: number, error: Memory): number;
   kmip_register_request_set_object(request: Memory, attributes: Memory, object: Memory, error: Memory): number;
   kmip_retire(client: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, response: Memory, error: Memory): number;
+  kmip_register_request_set_symmetric_key(request: Memory, attributes: Memory, object: Memory, algorithm: number, key: Memory, keyLen: number | bigint, usage: number, error: Memory): number;
+  kmip_register_request_set_private_key(request: Memory, attributes: Memory, object: Memory, key: Memory, keyLen: number | bigint, usage: number, passphrase: Memory, error: Memory): number;
+  kmip_register_request_set_public_key(request: Memory, attributes: Memory, object: Memory, key: Memory, keyLen: number | bigint, usage: number, error: Memory): number;
+  kmip_register_request_set_certificate(request: Memory, attributes: Memory, object: Memory, certificate: Memory, certificateLen: number | bigint, usage: number, error: Memory): number;
+  kmip_item_to_der(object: Memory, out: Memory, error: Memory): number;
+  kmip_item_to_pem(object: Memory, out: Memory, error: Memory): number;
   kmip_profile_detect(client: Memory, detected: Memory, error: Memory): number;
   kmip_profile_identify(answer: Memory, detected: Memory, error: Memory): number;
   kmip_detected_vendor_identification(detected: Memory): Pointer | null;

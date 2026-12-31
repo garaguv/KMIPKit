@@ -247,6 +247,34 @@ void sent_by(Call& call) {
     }
 }
 
+/// The bytes of a text in hexadecimal.
+std::vector<std::uint8_t> octets(const std::string& digits) {
+    const std::string text = digits == "-" ? "" : unhex(digits);
+    return {text.begin(), text.end()};
+}
+
+/// Asks for the *Register* of a line of `keys_and_certificates_registered`, of a client or a pool.
+template <typename On>
+void register_the_line(On& on, const Row& row) {
+    const auto usage = static_cast<spec::CryptographicUsageMask>(std::stoul(row[2]));
+    const auto data = octets(row[4]);
+    if (row[0] == "symmetric_key") {
+        auto call = on.register_symmetric_key(
+            static_cast<spec::CryptographicAlgorithm>(std::stoul(row[1])), data, usage);
+        sent_by(call);
+    } else if (row[0] == "private_key") {
+        auto call = row[3] == "-" ? on.register_private_key(data, usage)
+                                  : on.register_private_key(data, usage, Secret(octets(row[3])));
+        sent_by(call);
+    } else if (row[0] == "public_key") {
+        auto call = on.register_public_key(data, usage);
+        sent_by(call);
+    } else {
+        auto call = on.register_certificate(data, usage);
+        sent_by(call);
+    }
+}
+
 /// Asks for the key of a line of `keys_made_for_one_thing`, to be active, of a client or a pool.
 template <typename On>
 void make_the_key(On& client, const Row& row) {
@@ -1033,6 +1061,52 @@ int main() {
                 check(row, *sent, [&] { make_the_key(pool, row); });
             }
         }},
+        {"common_keys_and_certificates_registered", [] {
+            const auto check = [](const Row& row, const std::vector<Item>& sent, const auto& make) {
+                std::optional<ErrorKind> failed;
+                try {
+                    make();
+                } catch (const Error& error) {
+                    failed = error.kind();
+                    KMIP_CHECK(std::string(error.what()).find("another") == std::string::npos);
+                }
+                if (row[5] == "unreadable" || row[5] == "refused") {
+                    KMIP_CHECK(failed == (row[5] == "refused" ? ErrorKind::InvalidRequest
+                                                             : ErrorKind::Configuration));
+                    KMIP_CHECK(sent.empty());
+                    return;
+                }
+                KMIP_CHECK_EQ(sent.size(), 1u);
+                const Item* payload = sent.at(0).child(Tag::BatchItem)->child(Tag::RequestPayload);
+                KMIP_CHECK_EQ(hex(payload->encode(Encoding::Ttlv)), row[5]);
+            };
+            for (const auto& row : rows("keys_and_certificates_registered")) {
+                Connected on;
+                check(row, *on.sent, [&] { register_the_line(on.client, row); });
+                auto transport = std::make_unique<AtOnce>();
+                const auto sent = transport->sent;
+                auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
+                check(row, *sent, [&] { register_the_line(pool, row); });
+            }
+        }},
+
+        {"common_objects_as_files", [] {
+            for (const auto& row : rows("objects_as_files")) {
+                const Item object = Item::decode(Encoding::Ttlv, octets(row[0]));
+                if (row[1] == "unreadable") {
+                    const auto no_to_der = error_of<ConfigurationError>(
+                        [&] { (void)Structures::to_der(object); }, ErrorKind::Configuration);
+                    KMIP_CHECK(std::string(no_to_der.what()).find(row[2]) != std::string::npos);
+                    const auto no_to_pem = error_of<ConfigurationError>(
+                        [&] { (void)Structures::to_pem(object); }, ErrorKind::Configuration);
+                    KMIP_CHECK(std::string(no_to_pem.what()).find(row[2]) != std::string::npos);
+                } else {
+                    KMIP_CHECK(Structures::to_der(object).bytes() == octets(row[1]));
+                    KMIP_CHECK(Structures::to_pem(object).bytes() == octets(row[2]));
+                }
+            }
+        }},
+
         {"common_usage_and_date_said_again", [] {
             using Usage = spec::CryptographicUsageMask;
             Connected on;

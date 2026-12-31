@@ -225,6 +225,24 @@ public:
     [[nodiscard]] CreateKeyPairCall<CreateKeyPairResponse> create_key_pair_of(
         spec::CryptographicAlgorithm algorithm);
     [[nodiscard]] RegisterCall<RegisterResponse> register_object(Item object);
+    /// A *Register* of a symmetric key from its bytes, which are its length. An algorithm that is
+    /// not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20, ChaCha20-Poly1305 or an HMAC, or that has
+    /// no key of that length, is a `ConfigurationError`.
+    [[nodiscard]] RegisterCall<RegisterResponse> register_symmetric_key(
+        spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> key,
+        spec::CryptographicUsageMask usage);
+    /// A *Register* of a private key as a file has it, in PEM or DER. One that is encrypted without
+    /// its passphrase is a `ConfigurationError`: nobody is asked for it.
+    [[nodiscard]] RegisterCall<RegisterResponse> register_private_key(
+        std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage,
+        const std::optional<Secret>& passphrase = std::nullopt);
+    /// A *Register* of a public key as a file has it, in PEM or DER.
+    [[nodiscard]] RegisterCall<RegisterResponse> register_public_key(
+        std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage);
+    /// A *Register* of an X.509 certificate as a file has it, in PEM or DER, whose key is for
+    /// `usage`, with the attributes that KMIP requires of one. Of a chain, each on its own.
+    [[nodiscard]] RegisterCall<RegisterResponse> register_certificate(
+        std::span<const std::uint8_t> certificate, spec::CryptographicUsageMask usage);
     [[nodiscard]] LocateCall<LocateResponse> locate();
     [[nodiscard]] GetCall<GetResponse> get(std::string_view id);
     [[nodiscard]] GetCall<GetResponse> get(Id id);

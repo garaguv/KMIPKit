@@ -169,17 +169,32 @@ Item key_wrapping_specification(
     return spec_item;
 }
 
-Secret key_bytes(const Item& object, Version version) {
+namespace {
+
+/// What a function of C writes of an object.
+template <typename Write>
+Secret written(const Item& object, Write write) {
     const detail::ItemPtr native = detail::to_c_item(object);
     detail::Buffer buffer;
     kmip_error* err = nullptr;
-    const kmip_status st = kmip_object_key_bytes(
-        native.get(), static_cast<std::uint32_t>(version), &buffer.value, &err);
+    const kmip_status st = write(native.get(), &buffer.value, &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
     return Secret(std::span<const std::uint8_t>(buffer.value.data, buffer.value.len));
 }
+
+} // namespace
+
+Secret key_bytes(const Item& object, Version version) {
+    return written(object, [version](const kmip_item* item, kmip_buffer* out, kmip_error** error) {
+        return kmip_object_key_bytes(item, static_cast<std::uint32_t>(version), out, error);
+    });
+}
+
+Secret to_der(const Item& object) { return written(object, kmip_item_to_der); }
+
+Secret to_pem(const Item& object) { return written(object, kmip_item_to_pem); }
 
 std::optional<spec::ObjectType> object_type_of(const Item& object) {
     if (object.empty()) {

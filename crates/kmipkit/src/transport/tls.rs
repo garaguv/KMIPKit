@@ -1282,7 +1282,7 @@ pub(crate) const ALGORITHM_NOT_THERE: &str =
 
 /// Whether OpenSSL looked for an algorithm and no provider had it: MD5 or the
 /// key derivation of PKCS#12 with the FIPS provider, RC2 without the legacy one.
-fn lacks_an_algorithm(error: &ErrorStack) -> bool {
+pub(crate) fn lacks_an_algorithm(error: &ErrorStack) -> bool {
     // `ERR_R_UNSUPPORTED` of the library `ERR_LIB_EVP`. Other libraries raise
     // the same reason for a file they do not know.
     error

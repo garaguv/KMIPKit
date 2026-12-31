@@ -512,35 +512,39 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 // their names in Go; the refinements marked "all", by theirs.
 var (
 	goStarts = map[string][]string{
-		"create":               {"NewCreateRequest"},
-		"create_symmetric_key": {"NewSymmetricKeyRequest", "operations.CreateSymmetricKey"},
-		"create_aes_key":       {"NewAESKeyRequest", "operations.CreateAESKey"},
-		"create_key_pair":      {"NewCreateKeyPairRequest"},
-		"create_aes_key_for":   {"NewAESKeyForRequest", "operations.CreateAESKeyFor"},
-		"create_hmac_key":      {"NewHMACKeyRequest", "operations.CreateHMACKey"},
-		"create_rsa_key_pair":  {"NewRSAKeyPairRequest", "operations.CreateRSAKeyPair"},
-		"create_ec_key_pair":   {"NewECKeyPairRequest", "operations.CreateECKeyPair"},
-		"create_key_pair_of":   {"NewKeyPairOfRequest", "operations.CreateKeyPairOf"},
-		"register":             {"NewRegisterRequest"},
-		"locate":               {"NewLocateRequest"},
-		"get":                  {"NewGetRequest"},
-		"get_attributes":       {"NewGetAttributesRequest"},
-		"activate":             {"NewActivateRequest"},
-		"revoke":               {"NewRevokeRequest"},
-		"destroy":              {"NewDestroyRequest"},
-		"add_attribute":        {"NewAddAttributeRequest"},
-		"set_attribute":        {"NewSetAttributeRequest"},
-		"modify_attribute":     {"NewModifyAttributeRequest"},
-		"delete_attribute":     {"NewDeleteAttributeRequest"},
-		"re_key":               {"NewReKeyRequest"},
-		"re_key_key_pair":      {"NewReKeyKeyPairRequest"},
-		"certify":              {"NewCertifyRequest"},
-		"encrypt":              {"NewEncryptRequest"},
-		"decrypt":              {"NewDecryptRequest"},
-		"sign":                 {"NewSignRequest"},
-		"signature_verify":     {"NewSignatureVerifyRequest"},
-		"mac":                  {"NewMACRequest"},
-		"mac_verify":           {"NewMACVerifyRequest"},
+		"create":                 {"NewCreateRequest"},
+		"create_symmetric_key":   {"NewSymmetricKeyRequest", "operations.CreateSymmetricKey"},
+		"create_aes_key":         {"NewAESKeyRequest", "operations.CreateAESKey"},
+		"create_key_pair":        {"NewCreateKeyPairRequest"},
+		"create_aes_key_for":     {"NewAESKeyForRequest", "operations.CreateAESKeyFor"},
+		"create_hmac_key":        {"NewHMACKeyRequest", "operations.CreateHMACKey"},
+		"create_rsa_key_pair":    {"NewRSAKeyPairRequest", "operations.CreateRSAKeyPair"},
+		"create_ec_key_pair":     {"NewECKeyPairRequest", "operations.CreateECKeyPair"},
+		"create_key_pair_of":     {"NewKeyPairOfRequest", "operations.CreateKeyPairOf"},
+		"register":               {"NewRegisterRequest"},
+		"register_symmetric_key": {"NewSymmetricKeyRegisterRequest", "operations.RegisterSymmetricKey"},
+		"register_private_key":   {"NewPrivateKeyRegisterRequest", "operations.RegisterPrivateKey"},
+		"register_public_key":    {"NewPublicKeyRegisterRequest", "operations.RegisterPublicKey"},
+		"register_certificate":   {"NewCertificateRegisterRequest", "operations.RegisterCertificate"},
+		"locate":                 {"NewLocateRequest"},
+		"get":                    {"NewGetRequest"},
+		"get_attributes":         {"NewGetAttributesRequest"},
+		"activate":               {"NewActivateRequest"},
+		"revoke":                 {"NewRevokeRequest"},
+		"destroy":                {"NewDestroyRequest"},
+		"add_attribute":          {"NewAddAttributeRequest"},
+		"set_attribute":          {"NewSetAttributeRequest"},
+		"modify_attribute":       {"NewModifyAttributeRequest"},
+		"delete_attribute":       {"NewDeleteAttributeRequest"},
+		"re_key":                 {"NewReKeyRequest"},
+		"re_key_key_pair":        {"NewReKeyKeyPairRequest"},
+		"certify":                {"NewCertifyRequest"},
+		"encrypt":                {"NewEncryptRequest"},
+		"decrypt":                {"NewDecryptRequest"},
+		"sign":                   {"NewSignRequest"},
+		"signature_verify":       {"NewSignatureVerifyRequest"},
+		"mac":                    {"NewMACRequest"},
+		"mac_verify":             {"NewMACVerifyRequest"},
 	}
 	goRefinements = map[string]string{
 		"name":                   "WithName",
@@ -581,13 +585,13 @@ func TestShortcutsParity(t *testing.T) {
 	for _, m := range row.FindAllStringSubmatch(starts, -1) {
 		all = append(all, m[1])
 	}
-	if len(all) != 29 {
-		t.Fatalf("docs/rust/shortcuts.md marks %d starts \"all\", not 29: %v", len(all), all)
+	if len(all) != 33 {
+		t.Fatalf("docs/rust/shortcuts.md marks %d starts \"all\", not 33: %v", len(all), all)
 	}
 
-	// The doc comment of each name, read from the two files that have them.
+	// The doc comment of each name, read from the files that have them.
 	comments := map[string]string{}
-	for _, file := range []string{"shortcuts.go", "keys.go"} {
+	for _, file := range []string{"shortcuts.go", "keys.go", "files.go"} {
 		parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ParseComments)
 		if err != nil {
 			t.Fatal(err)

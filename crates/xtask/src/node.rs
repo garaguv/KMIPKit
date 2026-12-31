@@ -1194,6 +1194,18 @@ fn given_type(field: &PayloadField) -> Result<(String, bool), String> {
 fn shortcut_expression(python: &str) -> Result<&'static str, String> {
     Ok(match python {
         "ObjectType.SYMMETRIC_KEY" => "ObjectType.SYMMETRIC_KEY",
+        "_shortcuts.registered(\"register_symmetric_key\", (algorithm, key, usage), attributes, name=name, active=active)" => {
+            "shortcuts.registered({ algorithm, key, usage }, attributes, { name, active })"
+        }
+        "_shortcuts.registered(\"register_private_key\", (key, usage), attributes, name=name, active=active, passphrase=passphrase)" => {
+            "shortcuts.registered({ privateKey: key, usage, passphrase }, attributes, { name, active })"
+        }
+        "_shortcuts.registered(\"register_public_key\", (key, usage), attributes, name=name, active=active)" => {
+            "shortcuts.registered({ publicKey: key, usage }, attributes, { name, active })"
+        }
+        "_shortcuts.registered(\"register_certificate\", (certificate, usage), attributes, name=name, active=active)" => {
+            "shortcuts.registered({ certificate, usage }, attributes, { name, active })"
+        }
         "_shortcuts.attributes(attributes, name=name)" => {
             "shortcuts.attributes(attributes, { name })"
         }
@@ -1262,6 +1274,7 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
         "str | None" => "string | null",
         "int | None" => "number | null",
         "int" => "number",
+        "Bytes" => "Uint8Array",
         "bool" => "boolean",
         "tuple[int, int] | None" => "readonly [number, number] | null",
         "tuple[str, str] | None" => "readonly [string, string] | null",
@@ -1635,6 +1648,10 @@ fn shortcut_code(
             .iter()
             .map(|parameter| parameter.name.to_string()),
     );
+    if let Some(together) = shortcut.together {
+        taken.push("attributes".to_string());
+        let _ = writeln!(fills, "    ...{},", shortcut_expression(together)?);
+    }
     let filled = |name: &str| shortcut.fills.iter().any(|(fill, _)| *fill == name);
     for name in shortcut.positional.iter().filter(|name| !filled(name)) {
         let _ = match python::refused_if_missing(name, fields) {
@@ -1707,7 +1724,7 @@ fn shortcut_code(
     );
     // The library may refuse to make the request: the call then rejects.
     let made = |(_, fill): &(&str, &str)| fill.contains(".key(") || fill.contains(".pair(");
-    let made = if shortcut.fills.iter().any(made) {
+    let made = if shortcut.together.is_some() || shortcut.fills.iter().any(made) {
         "() => "
     } else {
         ""

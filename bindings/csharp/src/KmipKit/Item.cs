@@ -304,6 +304,20 @@ public sealed class Item : IEquatable<Item>
     public byte[] KeyBytes(KmipVersion version) => Kmip.ObjectKeyBytes(this, version);
 
     /// <summary>
+    /// The DER of a managed object, the object of a <see cref="GetResponse"/> for example: that of an X.509
+    /// certificate, of a PKCS#10 request, of a public key (SubjectPublicKeyInfo) or of a private one (PKCS#8, not
+    /// encrypted), which is read in PKCS#8, PKCS#1, ECPrivateKey or Transparent EC Private Key.
+    /// </summary>
+    /// <exception cref="KmipException">
+    /// Of the kind <see cref="ErrorKind.Configuration"/> if it is another object, is wrapped, or came in a format that is
+    /// not read here: a Get with the Key Format Type PKCS#8 or X.509 may give it.
+    /// </exception>
+    public byte[] ToDer() => Kmip.Written(this, Native.kmip_item_to_der);
+
+    /// <summary>The same as <see cref="ToDer"/> in PEM: the text of a <c>.pem</c> file.</summary>
+    public string ToPem() => System.Text.Encoding.ASCII.GetString(Kmip.Written(this, Native.kmip_item_to_pem));
+
+    /// <summary>
     /// Human-readable description from the native library with secrets redacted and, from 1.6.0 on, the texts and
     /// numbers that KMIP does not say what they are: the value of a vendor's attribute, and what is under a tag that is
     /// not KMIP's. It is cut at 1 MiB, and its last line then says how many items are not shown whole.

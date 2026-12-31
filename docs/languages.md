@@ -100,6 +100,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | *Cryptographic Parameters* ready to use for AES, ChaCha20-Poly1305, RSA, ECDSA, HMAC, CMAC, ML-DSA and SLH-DSA, and the post-quantum algorithms by their security category | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key, or a pair, of one kind made in one call, with the usage that its purpose needs and nothing else, and *Active* in the same request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A structure by its fields where an item is asked for, in a request and in a shortcut [(33)](#notes) | ✅ | ❌ (33) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A key or a certificate that a file has in PEM or DER, registered in one call with the attributes that KMIP requires, and what a server gives written in PEM or DER | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The error of one request of a batch as a value, without an exception | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of an answer of a batch that could not be read, by its receipt [(3)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -389,6 +390,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - *Cryptographic Parameters* ready to use: `parameters_ready_to_use`, `parameters_in_a_request`.
 - A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`, `usage_and_date_said_again`.
 - A structure by its fields where an item is asked for: `structure_where_an_item_is_asked`, `structure_that_is_registered`.
+- A key or a certificate that a file has in PEM or DER: `keys_and_certificates_registered`, `objects_as_files`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`.
 - The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.
 - A receipt of another batch is refused: `batch_with_the_receipt_of_another`.

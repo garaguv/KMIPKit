@@ -473,12 +473,22 @@ public final class Kmip {
      *     ({@code object.child(Tag.CERTIFICATE_VALUE)})
      */
     public static byte[] objectKeyBytes(Item object, KmipVersion version) {
+        return written(object, (pointer, buffer, error) ->
+            Native.kmip_object_key_bytes(pointer, version.number(), buffer, error));
+    }
+
+    /** A function of C that writes what it reads in an item. */
+    interface Writes {
+        int write(MemorySegment item, MemorySegment buffer, MemorySegment error);
+    }
+
+    static byte[] written(Item object, Writes writes) {
         Objects.requireNonNull(object, "object");
         MemorySegment pointer = object.toNative();
         try (Marshal marshal = new Marshal()) {
             MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);
             MemorySegment error = marshal.pointer();
-            int status = Native.kmip_object_key_bytes(pointer, version.number(), buffer, error);
+            int status = writes.write(pointer, buffer, error);
             try {
                 KmipException.check(status, error);
                 byte[] bytes = Read.buffer(buffer);

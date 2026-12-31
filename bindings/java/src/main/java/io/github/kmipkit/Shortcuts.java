@@ -211,6 +211,69 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
     }
 
     /**
+     * <em>Register</em> of a symmetric key from its bytes, which are its length. An
+     * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+     * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is refused.
+     * Rust: {@code client.register_symmetric_key(algorithm, key, usage)}.
+     *
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param key the bytes of the key
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if it cannot be read, or
+     *     ({@link ErrorKind#INVALID_REQUEST}) if the usage is empty; nothing is sent
+     */
+    default RegisterCall<RegisterResponse> registerSymmetricKey(int algorithm, byte[] key, int usage) {
+        return new RegisterCall<>(Starts.registerSymmetricKey(algorithm, key, usage), via());
+    }
+
+    /**
+     * <em>Register</em> of a private key as a file has it, in PEM or DER. One that is
+     * encrypted without its passphrase is an error: nobody is asked for it.
+     * Rust: {@code client.register_private_key(key, usage, passphrase)}.
+     *
+     * @param key the bytes of the file
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @param passphrase the passphrase, or null if it is not encrypted
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if it cannot be read, or
+     *     ({@link ErrorKind#INVALID_REQUEST}) if the usage is empty; nothing is sent
+     */
+    default RegisterCall<RegisterResponse> registerPrivateKey(byte[] key, int usage, String passphrase) {
+        return new RegisterCall<>(Starts.registerPrivateKey(key, usage, passphrase), via());
+    }
+
+    /**
+     * <em>Register</em> of a public key as a file has it, in PEM or DER.
+     * Rust: {@code client.register_public_key(key, usage)}.
+     *
+     * @param key the bytes of the file
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if it cannot be read, or
+     *     ({@link ErrorKind#INVALID_REQUEST}) if the usage is empty; nothing is sent
+     */
+    default RegisterCall<RegisterResponse> registerPublicKey(byte[] key, int usage) {
+        return new RegisterCall<>(Starts.registerPublicKey(key, usage), via());
+    }
+
+    /**
+     * <em>Register</em> of an X.509 certificate as a file has it, in PEM or DER, whose
+     * key is for {@code usage}, with the attributes that KMIP requires of one. Of a
+     * chain, each is registered on its own.
+     * Rust: {@code client.register_certificate(certificate, usage)}.
+     *
+     * @param certificate the bytes of the file
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if it cannot be read, or
+     *     ({@link ErrorKind#INVALID_REQUEST}) if the usage is empty; nothing is sent
+     */
+    default RegisterCall<RegisterResponse> registerCertificate(byte[] certificate, int usage) {
+        return new RegisterCall<>(Starts.registerCertificate(certificate, usage), via());
+    }
+
+    /**
      * <em>Locate</em>, with no condition yet: the objects that have the attributes
      * given with the methods of the shortcut, or every object if none is.
      * Rust: {@code client.locate()}.

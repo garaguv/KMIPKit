@@ -73,6 +73,10 @@ taking Rust's arguments in Rust's order. Passing `null` throws
 | `create_ec_key_pair(curve, purpose)` | `client.CreateEcKeyPair(curve, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_key_pair_of(algorithm)` | `client.CreateKeyPairOf(algorithm)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `register(object)` | `client.Register(managedObject)` (an `Item`, e.g. `Structures.SymmetricKey(...)`) | `RegisterCall<RegisterResponse>` |
+| `register_symmetric_key(algorithm, key, usage)` | `client.RegisterSymmetricKey(algorithm, key, usage)` | `RegisterCall<RegisterResponse>` |
+| `register_private_key(key, usage, passphrase)` | `client.RegisterPrivateKey(key, usage, passphrase)` | `RegisterCall<RegisterResponse>` |
+| `register_public_key(key, usage)` | `client.RegisterPublicKey(key, usage)` | `RegisterCall<RegisterResponse>` |
+| `register_certificate(certificate, usage)` | `client.RegisterCertificate(certificate, usage)` | `RegisterCall<RegisterResponse>` |
 | `locate()` | `client.Locate()` | `LocateCall<LocateResponse>` |
 | `get(id)` | `client.Get(id)` (`string` or `Id`) | `GetCall<GetResponse>` |
 | `get_attributes(id)` | `client.GetAttributes(id)` | `GetAttributesCall<GetAttributesResponse>` |

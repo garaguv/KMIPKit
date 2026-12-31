@@ -1806,6 +1806,116 @@ static void common_keys_made_for_one_thing(void)
     kmip_attributes_free(own);
 }
 
+/* Whether the line needs what OpenSSL's FIPS provider has not, and it is on (docs/fips.md). */
+static bool without(const char *mark)
+{
+    if (strcmp(mark, "not_in_fips") != 0 || !kmip_copy_fips_state(NULL, NULL, NULL, NULL)) {
+        return false;
+    }
+    fprintf(stderr, "not tried with the FIPS provider: a line of the common cases\n");
+    return true;
+}
+
+static void key_or_certificate_registered(const row *row)
+{
+    struct in_memory on = {0};
+    open_in(&on, KMIP_VERSION_2_1);
+    static uint8_t data[FIELD], secret[FIELD];
+    const size_t len = strcmp(row->field[4], "-") == 0 ? 0 : unhex(row->field[4], data);
+    const uint32_t usage = (uint32_t)strtoul(row->field[2], NULL, 10);
+    kmip_register_request request = KMIP_REGISTER_REQUEST_INIT;
+    kmip_attributes *list = kmip_attributes_new();
+    kmip_item *object = NULL;
+    kmip_error *failure = NULL;
+    kmip_status status;
+    if (strcmp(row->field[0], "symmetric_key") == 0) {
+        status = kmip_register_request_set_symmetric_key(
+            &request, list, &object, (uint32_t)strtoul(row->field[1], NULL, 10), data, len, usage,
+            &failure);
+    } else if (strcmp(row->field[0], "private_key") == 0) {
+        const bool open = strcmp(row->field[3], "-") == 0;
+        secret[open ? 0 : unhex(row->field[3], secret)] = 0;
+        status = kmip_register_request_set_private_key(
+            &request, list, &object, data, len, usage, open ? NULL : (const char *)secret, &failure);
+    } else if (strcmp(row->field[0], "public_key") == 0) {
+        status = kmip_register_request_set_public_key(&request, list, &object, data, len, usage,
+                                                      &failure);
+    } else {
+        status = kmip_register_request_set_certificate(&request, list, &object, data, len, usage,
+                                                       &failure);
+    }
+    const char *expected = without(row->field[6]) ? "unreadable" : row->field[5];
+    if (strcmp(expected, "unreadable") == 0 || strcmp(expected, "refused") == 0) {
+        CHECK(status == (expected[0] == 'r' ? KMIP_STATUS_INVALID_REQUEST
+                                            : KMIP_STATUS_CONFIGURATION));
+        CHECK(strstr(kmip_error_message(failure), "another") == NULL);
+        CHECK(object == NULL && kmip_attributes_count(list) == 0 && request.object == NULL);
+    } else {
+        CHECK(status == KMIP_STATUS_OK && request.object == object && request.attributes == list);
+        kmip_register_response response = KMIP_REGISTER_RESPONSE_INIT;
+        (void)kmip_register(on.client, &request, &response, &failure);
+        kmip_response_free(&response);
+        const kmip_item *item = kmip_item_child(on.first, KMIP_TAG_BATCH_ITEM);
+        kmip_buffer written = KMIP_BUFFER_INIT;
+        OK(kmip_item_encode(kmip_item_child(item, KMIP_TAG_REQUEST_PAYLOAD), KMIP_ENCODING_TTLV,
+                            &written, &error));
+        const size_t size = unhex(expected, data);
+        CHECK(written.len == size && memcmp(written.data, data, size) == 0);
+        kmip_buffer_free(&written);
+    }
+    kmip_error_free(failure);
+    kmip_item_free(object);
+    kmip_attributes_free(list);
+    close_in_memory(&on);
+}
+
+static void common_keys_and_certificates_registered(void)
+{
+    rows("keys_and_certificates_registered", key_or_certificate_registered);
+    /* Without a list, or a place for the object, nothing is filled. */
+    static const uint8_t key[16] = {0};
+    kmip_item *object = NULL;
+    CHECK(kmip_register_request_set_symmetric_key(NULL, NULL, &object,
+                                                  KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, key, 16, 4,
+                                                  NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(object == NULL);
+    kmip_attributes *list = kmip_attributes_new();
+    CHECK(kmip_register_request_set_symmetric_key(NULL, list, NULL,
+                                                  KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, key, 16, 4,
+                                                  NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_attributes_count(list) == 0);
+    kmip_attributes_free(list);
+}
+
+static void object_as_a_file(const row *row)
+{
+    static uint8_t bytes[FIELD];
+    kmip_item *object = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, bytes, unhex(row->field[0], bytes), &object, &error));
+    for (int form = 0; form < 2; form++) {
+        kmip_buffer out = KMIP_BUFFER_INIT;
+        kmip_error *failure = NULL;
+        const kmip_status status = form == 0 ? kmip_item_to_der(object, &out, &failure)
+                                             : kmip_item_to_pem(object, &out, &failure);
+        if (strcmp(row->field[1], "unreadable") == 0) {
+            CHECK(status == KMIP_STATUS_CONFIGURATION && out.data == NULL);
+            CHECK(strstr(kmip_error_message(failure), row->field[2]) != NULL);
+        } else {
+            const size_t len = unhex(row->field[1 + form], bytes);
+            CHECK(status == KMIP_STATUS_OK && out.len == len && memcmp(out.data, bytes, len) == 0);
+        }
+        kmip_error_free(failure);
+        kmip_buffer_free(&out);
+    }
+    kmip_item_free(object);
+}
+
+static void common_objects_as_files(void)
+{
+    rows("objects_as_files", object_as_a_file);
+    CHECK(kmip_item_to_der(NULL, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
 /* The only value of `tag` in the list; -1 if there is none, or more than one. */
 static int64_t only(const kmip_attributes *list, uint32_t tag)
 {
@@ -3018,6 +3128,8 @@ int main(void)
     common_parameters_in_a_request();
     common_keys_made_for_one_thing();
     common_usage_and_date_said_again();
+    common_keys_and_certificates_registered();
+    common_objects_as_files();
     common_message_of_too_many_items();
     common_answers_of_a_handler();
     common_respond_to_so_many_items();

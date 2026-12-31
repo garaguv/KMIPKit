@@ -162,6 +162,70 @@ for_both_clients! {
         })
     }
 
+    /// *Register*: stores a symmetric key from its bytes, for `usage`
+    /// ([`RegisterRequest::symmetric_key`]).
+    pub fn register_symmetric_key(
+        &mut self,
+        algorithm: CryptographicAlgorithm,
+        key: impl Into<Secret<Vec<u8>>>,
+        usage: CryptographicUsageMask,
+    ) -> Result<Call<'_, RegisterRequest, Self>, Error> {
+        let request = RegisterRequest::symmetric_key(algorithm, key, usage)?;
+        Ok(Call::new(self, request))
+    }
+
+    /// *Register*: stores a private key that a file has in PEM or DER, for
+    /// `usage` ([`RegisterRequest::private_key`]). `passphrase` opens one that is
+    /// encrypted: without it that is an error, and nobody is asked for it.
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), Box<dyn std::error::Error>> {
+    /// use kmipkit::spec::CryptographicUsageMask;
+    ///
+    /// let file = std::fs::read("signer.pem")?;
+    /// let id = client
+    ///     .register_private_key(&file, CryptographicUsageMask::SIGN, None)?
+    ///     .name("signer")
+    ///     .active()
+    ///     .send()?
+    ///     .unique_identifier;
+    /// # let _ = id;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn register_private_key(
+        &mut self,
+        key: &[u8],
+        usage: CryptographicUsageMask,
+        passphrase: Option<&str>,
+    ) -> Result<Call<'_, RegisterRequest, Self>, Error> {
+        let request = RegisterRequest::private_key(key, usage, passphrase)?;
+        Ok(Call::new(self, request))
+    }
+
+    /// *Register*: stores a public key that a file has in PEM or DER, for
+    /// `usage` ([`RegisterRequest::public_key`]).
+    pub fn register_public_key(
+        &mut self,
+        key: &[u8],
+        usage: CryptographicUsageMask,
+    ) -> Result<Call<'_, RegisterRequest, Self>, Error> {
+        let request = RegisterRequest::public_key(key, usage)?;
+        Ok(Call::new(self, request))
+    }
+
+    /// *Register*: stores an X.509 certificate that a file has in PEM or DER,
+    /// whose key is for `usage`, with the attributes that KMIP requires of one
+    /// ([`RegisterRequest::certificate`]).
+    pub fn register_certificate(
+        &mut self,
+        certificate: &[u8],
+        usage: CryptographicUsageMask,
+    ) -> Result<Call<'_, RegisterRequest, Self>, Error> {
+        let request = RegisterRequest::certificate(certificate, usage)?;
+        Ok(Call::new(self, request))
+    }
+
     /// *Import*: stores an object exported from another server, under the
     /// unique identifier it had there.
     pub fn import(

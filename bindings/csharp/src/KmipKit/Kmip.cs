@@ -365,9 +365,15 @@ public static class Kmip
     }
 
     /// <summary>Extracts raw key/secret bytes from an unwrapped KMIP managed object returned in <paramref name="version"/>.</summary>
-    public static unsafe byte[] ObjectKeyBytes(Item managedObject, KmipVersion version)
+    public static byte[] ObjectKeyBytes(Item managedObject, KmipVersion version)
     {
         ArgumentNullException.ThrowIfNull(managedObject);
+        return Written(managedObject, (item, buffer, error) => Native.kmip_object_key_bytes(item, (uint)version, buffer, error));
+    }
+
+    /// <summary>What a function of C writes of an item.</summary>
+    internal static unsafe byte[] Written(Item managedObject, Func<nint, nint, nint, uint> write)
+    {
         Library.EnsureLoaded();
         nint itemPtr = managedObject.ToNative();
         try
@@ -375,7 +381,7 @@ public static class Kmip
             using var arena = new MarshalArena();
             KmipBuffer* buffer = arena.AllocBuffer();
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_object_key_bytes(itemPtr, (uint)version, (nint)buffer, errPtr);
+            uint status = write(itemPtr, (nint)buffer, errPtr);
             try
             {
                 KmipException.Check(status, errPtr);

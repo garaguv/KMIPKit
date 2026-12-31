@@ -6441,6 +6441,92 @@ export function registerRequest(
   });
 }
 
+/** What `registerSymmetricKey` takes besides what goes before it. */
+export type RegisterSymmetricKeyOptions = Omit<RegisterFields, 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerSymmetricKey` sends, without sending it.
+ *
+ * Rust: `client.register_symmetric_key(algorithm, key, usage)`.
+ * A symmetric key from its bytes, for `usage`; its length is that of the bytes. An
+ * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+ * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
+ * `ConfigurationError`.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function registerSymmetricKeyRequest(
+  algorithm: number, key: Uint8Array, usage: number, options: RegisterSymmetricKeyOptions = {},
+): RegisterRequest {
+  const { name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.registered({ algorithm, key, usage }, attributes, { name, active }),
+  });
+}
+
+/** What `registerPrivateKey` takes besides what goes before it. */
+export type RegisterPrivateKeyOptions = Omit<RegisterFields, 'objectType' | 'object'> & { passphrase?: string | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerPrivateKey` sends, without sending it.
+ *
+ * Rust: `client.register_private_key(key, usage, passphrase)`.
+ * A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
+ * needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
+ * is asked for on the terminal.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function registerPrivateKeyRequest(
+  key: Uint8Array, usage: number, options: RegisterPrivateKeyOptions = {},
+): RegisterRequest {
+  const { passphrase, name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.registered({ privateKey: key, usage, passphrase }, attributes, { name, active }),
+  });
+}
+
+/** What `registerPublicKey` takes besides what goes before it. */
+export type RegisterPublicKeyOptions = Omit<RegisterFields, 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerPublicKey` sends, without sending it.
+ *
+ * Rust: `client.register_public_key(key, usage)`.
+ * A public key as a file has it, in PEM or DER, for `usage`.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function registerPublicKeyRequest(
+  key: Uint8Array, usage: number, options: RegisterPublicKeyOptions = {},
+): RegisterRequest {
+  const { name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.registered({ publicKey: key, usage }, attributes, { name, active }),
+  });
+}
+
+/** What `registerCertificate` takes besides what goes before it. */
+export type RegisterCertificateOptions = Omit<RegisterFields, 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerCertificate` sends, without sending it.
+ *
+ * Rust: `client.register_certificate(certificate, usage)`.
+ * An X.509 certificate as a file has it, in PEM or DER, whose key is for `usage`,
+ * with the attributes that KMIP requires of one. Of a chain, each on its own.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function registerCertificateRequest(
+  certificate: Uint8Array, usage: number, options: RegisterCertificateOptions = {},
+): RegisterRequest {
+  const { name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.registered({ certificate, usage }, attributes, { name, active }),
+  });
+}
+
 /** What `revoke` takes besides what goes before it. */
 export type RevokeOptions = Omit<RevokeFields, 'uniqueIdentifier' | 'revocationReason'>;
 
@@ -7111,6 +7197,68 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   ): Answer<M, RegisterResponse> {
     const [fields, call] = split(options);
     return this.perform(registerRequest(object, fields), call);
+  }
+
+  /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_symmetric_key(algorithm, key, usage)`.
+   * A symmetric key from its bytes, for `usage`; its length is that of the bytes. An
+   * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+   * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
+   * `ConfigurationError`.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  registerSymmetricKey(
+    algorithm: number, key: Uint8Array, usage: number, options?: RegisterSymmetricKeyOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerSymmetricKeyRequest(algorithm, key, usage, fields), call);
+  }
+
+  /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_private_key(key, usage, passphrase)`.
+   * A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
+   * needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
+   * is asked for on the terminal.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  registerPrivateKey(
+    key: Uint8Array, usage: number, options?: RegisterPrivateKeyOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerPrivateKeyRequest(key, usage, fields), call);
+  }
+
+  /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_public_key(key, usage)`.
+   * A public key as a file has it, in PEM or DER, for `usage`.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  registerPublicKey(
+    key: Uint8Array, usage: number, options?: RegisterPublicKeyOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerPublicKeyRequest(key, usage, fields), call);
+  }
+
+  /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_certificate(certificate, usage)`.
+   * An X.509 certificate as a file has it, in PEM or DER, whose key is for `usage`,
+   * with the attributes that KMIP requires of one. Of a chain, each on its own.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  registerCertificate(
+    certificate: Uint8Array, usage: number, options?: RegisterCertificateOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerCertificateRequest(certificate, usage, fields), call);
   }
 
   /**

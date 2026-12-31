@@ -117,6 +117,10 @@ STARTS: dict[str, tuple[str, list[str]]] = {
     "create_ec_key_pair": ("create_ec_key_pair", ["curve", "purpose"]),
     "create_key_pair_of": ("create_key_pair_of", ["algorithm"]),
     "register": ("register", ["object"]),
+    "register_symmetric_key": ("register_symmetric_key", ["algorithm", "key", "usage"]),
+    "register_private_key": ("register_private_key", ["key", "usage"]),
+    "register_public_key": ("register_public_key", ["key", "usage"]),
+    "register_certificate": ("register_certificate", ["certificate", "usage"]),
     "locate": ("locate", []),
     "get": ("get", ["unique_identifier"]),
     "get_attributes": ("get_attributes", ["unique_identifier"]),
@@ -143,12 +147,14 @@ STARTS: dict[str, tuple[str, list[str]]] = {
 NAMED = {"create", "create_symmetric_key", "create_aes_key", "create_key_pair", "register"}
 KINDS = {"create_aes_key_for", "create_hmac_key", "create_rsa_key_pair"}
 KINDS |= {"create_ec_key_pair", "create_key_pair_of"}
+KINDS |= {"register_symmetric_key", "register_private_key", "register_public_key"}
+KINDS |= {"register_certificate"}
 NAMED |= {"locate", "re_key", "certify"} | KINDS
 WITH_USAGE = {"create", "create_symmetric_key", "create_aes_key", "create_key_pair", "register"}
 
 
-def test_there_are_the_29_starts() -> None:
-    assert len(STARTS) == 29
+def test_there_are_the_33_starts() -> None:
+    assert len(STARTS) == 33
 
 
 @pytest.mark.parametrize("sender", [Client, AsyncPool, Batch], ids=lambda c: c.__name__)

@@ -40,6 +40,10 @@ arguments do not say. They are the same in every language.
 | `create_ec_key_pair(curve, purpose)` | *Create Key Pair* | *Cryptographic Algorithm* (*EC* to sign, *ECDH* to agree on a secret), the *Cryptographic Length* in the name of the curve and *Cryptographic Domain Parameters* with it; the usage *Sign* and *Verify*, or in both keys *Key Agreement* and *Derive Key* |
 | `create_key_pair_of(algorithm)` | *Create Key Pair* | *Cryptographic Algorithm*; *Cryptographic Length* only for Ed25519 and X25519 (256) and Ed448 and X448 (448); the usage *Sign* and *Verify*, in both keys *Key Agreement* and *Derive Key* (X25519, X448), or in both *Key Agreement* (ML-KEM and its hybrids) |
 | `register(object)` | *Register* | *Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*) |
+| `register_symmetric_key(algorithm, key, usage)` | *Register* | *Object Type*; the object, with its *Cryptographic Algorithm* and the *Cryptographic Length* of its bytes; the attribute *Cryptographic Usage Mask* |
+| `register_private_key(key, usage, passphrase)` | *Register* | as `register_symmetric_key`, with the algorithm and the length read in the key, which goes in PKCS#8, not encrypted |
+| `register_public_key(key, usage)` | *Register* | the same, in X.509 (a SubjectPublicKeyInfo) |
+| `register_certificate(certificate, usage)` | *Register* | *Object Type*, the object, and the attributes *Cryptographic Usage Mask*, *Certificate Type*, *Certificate Length*, *Cryptographic Algorithm* and *Cryptographic Length*. Not the *Digital Signature Algorithm*, which the certificate has |
 | `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
 | `.name(private, public)` | *Create Key Pair* | a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |

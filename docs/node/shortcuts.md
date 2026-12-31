@@ -63,6 +63,10 @@ them.
 | `create_ec_key_pair(curve, purpose)` | `createEcKeyPair(curve, purpose)` | *Create Key Pair* |
 | `create_key_pair_of(algorithm)` | `createKeyPairOf(algorithm)` | *Create Key Pair* |
 | `register(object)` | `register(object)` | *Register*, the *Object Type* read from the object |
+| `register_symmetric_key(algorithm, key, usage)` | `registerSymmetricKey(algorithm, key, usage)` | *Register* |
+| `register_private_key(key, usage, passphrase)` | `registerPrivateKey(key, usage, { passphrase })` | *Register* |
+| `register_public_key(key, usage)` | `registerPublicKey(key, usage)` | *Register* |
+| `register_certificate(certificate, usage)` | `registerCertificate(certificate, usage)` | *Register* |
 | `locate()` | `locate()` | *Locate*. A `name` of `null` or `undefined` is none, and finds every object |
 | `get(id)`, `get_attributes(id)` | `get(key)`, `getAttributes(key)` | *Get*, *Get Attributes* |
 | `activate(id)`, `destroy(id)` | `activate(key)`, `destroy(key)` | *Activate*, *Destroy* |

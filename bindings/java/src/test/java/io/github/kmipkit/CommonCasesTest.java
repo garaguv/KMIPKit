@@ -973,6 +973,57 @@ class CommonCasesTest {
         }
     }
 
+    /** The call of a line of {@code keys_and_certificates_registered}. */
+    private static Shortcut<?, ?, ?> fileOf(Client client, String[] row) {
+        int usage = Integer.parseInt(row[2]);
+        byte[] data = unhex(row[4]);
+        return switch (row[0]) {
+            case "symmetric_key" -> client.registerSymmetricKey(Integer.parseInt(row[1]), data, usage);
+            case "private_key" -> client.registerPrivateKey(data, usage,
+                row[3].equals("-") ? null : new String(unhex(row[3]), StandardCharsets.UTF_8));
+            case "public_key" -> client.registerPublicKey(data, usage);
+            default -> client.registerCertificate(data, usage);
+        };
+    }
+
+    @Test
+    void commonKeysAndCertificatesRegistered() {
+        for (String[] row : rows("keys_and_certificates_registered")) {
+            String line = String.join(" ", row);
+            try (InMemory on = new InMemory()) {
+                KmipException failed = assertThrows(KmipException.class, () -> fileOf(on.client, row).send(), line);
+                assertFalse(failed.toString().contains("another"), line);
+                switch (row[5]) {
+                    case "unreadable" -> assertEquals(ErrorKind.CONFIGURATION, failed.kind(), line);
+                    case "refused" -> assertEquals(ErrorKind.INVALID_REQUEST, failed.kind(), line);
+                    default -> {
+                        Item payload = on.sent.getFirst().child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD);
+                        assertEquals(row[5], HexFormat.of().formatHex(payload.encode(Encoding.TTLV)), line);
+                        continue;
+                    }
+                }
+                assertTrue(on.sent.isEmpty(), line);
+            }
+        }
+    }
+
+    @Test
+    void commonObjectsAsFiles() {
+        for (String[] row : rows("objects_as_files")) {
+            Item object = Item.decode(Encoding.TTLV, unhex(row[0]));
+            if (row[1].equals("unreadable")) {
+                for (Executable read : List.<Executable>of(object::toDer, object::toPem)) {
+                    KmipException failed = assertThrows(KmipException.class, read);
+                    assertEquals(ErrorKind.CONFIGURATION, failed.kind());
+                    assertTrue(failed.getMessage().contains(row[2]), failed.getMessage());
+                }
+            } else {
+                assertArrayEquals(unhex(row[1]), object.toDer());
+                assertEquals(new String(unhex(row[2]), StandardCharsets.US_ASCII), object.toPem());
+            }
+        }
+    }
+
     @Test
     void commonUsageAndDateSaidAgain() {
         try (InMemory on = new InMemory()) {

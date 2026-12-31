@@ -13,7 +13,7 @@ build the fields of their request; nothing here sends anything.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from ctypes import byref, c_int32, c_void_p
+from ctypes import byref, c_int32, c_uint32, c_void_p
 from typing import TYPE_CHECKING, Any
 
 from . import _convert, _library
@@ -110,6 +110,49 @@ def pair(
     handles = [each._handle for each in lists]
     check(call(None, *handles, *_numbers(values), byref(error)), error)
     return attributes(given, name=name, active=active, made=lists[which])
+
+
+#: The function of the library that reads what each registers.
+_FILES = {
+    "register_symmetric_key": "kmip_register_request_set_symmetric_key",
+    "register_private_key": "kmip_register_request_set_private_key",
+    "register_public_key": "kmip_register_request_set_public_key",
+    "register_certificate": "kmip_register_request_set_certificate",
+}
+
+
+def registered(
+    kind: str,
+    values: tuple[Any, ...],
+    given: Attributes | None,
+    *,
+    name: str | None,
+    active: bool,
+    passphrase: str | None = None,
+) -> dict[str, Any]:
+    """The fields of a *Register* of what a file has, which the library reads:
+    `values` are its algorithm, if it is a symmetric key, its bytes, and what it
+    is for."""
+    *algorithm, data, usage = values
+    made, error, item, keep = Attributes(), c_void_p(), c_void_p(), _convert.Keep()
+    last: list[Any] = [c_uint32(number(usage, c_uint32, "the usage"))]
+    call = getattr(_lib(), _FILES[kind])
+    what = "a certificate" if kind == "register_certificate" else "a key"
+    try:
+        if kind == "register_private_key":
+            secret = None if passphrase is None else keep.secret_text(passphrase, "the passphrase")
+            last.append(secret)
+        file = keep.data(data, True, what)
+        first = [made._handle, byref(item), *_numbers(tuple(algorithm))]
+        check(call(None, *first, file.data, file.len, *last, byref(error)), error)
+    finally:
+        keep.wipe()
+    stored = Item._own(item.value)
+    return {
+        "object_type": stored.object_type(),
+        "attributes": attributes(given, name=name, active=active, made=made),
+        "object": stored,
+    }
 
 
 def _numbers(values: tuple[int, ...]) -> list[int]:

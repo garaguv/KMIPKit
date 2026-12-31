@@ -759,6 +759,28 @@ export class Item {
     });
   }
 
+  /**
+   * The DER of a managed object, the `object` of a `GetResponse` for example: that of an X.509
+   * certificate, of a PKCS#10 request, of a public key (SubjectPublicKeyInfo) or of a private one
+   * (PKCS#8, not encrypted), which is read in PKCS#8, PKCS#1, *ECPrivateKey* or *Transparent EC
+   * Private Key*.
+   *
+   * Another object, one that is wrapped, or a format that is not read here is a
+   * `ConfigurationError`: a *Get* with the `keyFormatType` PKCS_8 or X_509 may give it.
+   */
+  toDer(): Buffer {
+    return withBuffer((out, arena) => {
+      attempt(arena, (error) => lib().kmip_item_to_der(this.handle, out, error));
+    });
+  }
+
+  /** The same as `toDer` in PEM: the text of a `.pem` file. */
+  toPem(): string {
+    return withBuffer((out, arena) => {
+      attempt(arena, (error) => lib().kmip_item_to_pem(this.handle, out, error));
+    }).toString('ascii');
+  }
+
   /** Whether `other` is the same: the tag, the type and the value, and those of all that is inside,
    * in the same order. A Big Integer is its bytes: `01` is not `00 01`, though TTLV may write both
    * alike. */

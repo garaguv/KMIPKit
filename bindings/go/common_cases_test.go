@@ -1079,6 +1079,56 @@ func TestCommonKeysMadeForOneThing(t *testing.T) {
 	}
 }
 
+func commonRegisterTheLine(client *kmipkit.Client, row []string) (err error) {
+	ctx, usage, data := context.Background(), kmipkit.CryptographicUsageMask(commonNumber(row[2])), commonHex(row[4])
+	switch row[0] {
+	case "symmetric_key":
+		_, err = client.RegisterSymmetricKey(ctx, kmipkit.CryptographicAlgorithm(commonNumber(row[1])), data, usage)
+	case "private_key":
+		_, err = client.RegisterPrivateKey(ctx, data, usage, string(commonHex(row[3])))
+	case "public_key":
+		_, err = client.RegisterPublicKey(ctx, data, usage)
+	default:
+		_, err = client.RegisterCertificate(ctx, data, usage)
+	}
+	return err
+}
+
+func TestCommonKeysAndCertificatesRegistered(t *testing.T) {
+	refusals := map[string]kmipkit.Status{"unreadable": kmipkit.StatusConfiguration, "refused": kmipkit.StatusInvalidRequest}
+	for _, row := range commonRows(t, "keys_and_certificates_registered") {
+		client, transport := commonInMemory(t)
+		err := commonRegisterTheLine(client, row)
+		expect(t, err != nil && !strings.Contains(err.Error(), "another"), fmt.Sprint(row, ": ", err))
+		if status, refused := refusals[row[5]]; refused {
+			expect(t, errors.Is(err, status) && transport.exchanges == 0, fmt.Sprint(row, ": ", err))
+			continue
+		}
+		if transport.exchanges != 1 {
+			t.Fatal(row, err)
+		}
+		message := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
+		payload := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload)
+		expect(t, fmt.Sprintf("%x", must(kmipkit.Encode(payload, kmipkit.EncodingTTLV))) == row[5], fmt.Sprint(row))
+	}
+}
+
+func TestCommonObjectsAsFiles(t *testing.T) {
+	for _, row := range commonRows(t, "objects_as_files") {
+		object := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[0])))
+		der, noDER := kmipkit.ObjectDER(object)
+		pem, noPEM := kmipkit.ObjectPEM(object)
+		if row[1] == "unreadable" {
+			expect(t, errors.Is(noDER, kmipkit.StatusConfiguration) && errors.Is(noPEM, kmipkit.StatusConfiguration), fmt.Sprint(row))
+			expect(t, strings.Contains(fmt.Sprint(noDER), row[2]) && strings.Contains(fmt.Sprint(noPEM), row[2]), fmt.Sprint(row, ": ", noDER))
+			continue
+		}
+		commonCheck(t, noDER)
+		commonCheck(t, noPEM)
+		expect(t, bytes.Equal(der, commonHex(row[1])) && bytes.Equal(pem, commonHex(row[2])), fmt.Sprint(row))
+	}
+}
+
 func TestCommonUsageAndDateSaidAgain(t *testing.T) {
 	client, transport := commonInMemory(t)
 	ctx := context.Background()

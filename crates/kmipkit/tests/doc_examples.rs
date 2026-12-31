@@ -2172,6 +2172,34 @@ mod docs_rust_keys_15 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let certificate: kmipkit::protocol::Identifier = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        use kmipkit::spec::CryptographicUsageMask;
+
+        let file = std::fs::read("signer.pem")?;
+        let signer = client
+            .register_private_key(&file, CryptographicUsageMask::SIGN, None)?
+            .name("signer")
+            .active()
+            .send()?;
+        let file = std::fs::read("signer-certificate.pem")?;
+        let certificate = client
+            .register_certificate(&file, CryptographicUsageMask::VERIFY)?
+            .send()?;
+
+        let object = client.get(&certificate.unique_identifier).send()?.object;
+        std::fs::write("copy.pem", object.to_pem()?.as_bytes())?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/keys.md`, example 16.
+#[rustfmt::skip]
+mod docs_rust_keys_16 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
         let id: kmipkit::protocol::Identifier = todo!();
         let tag: Vec<u8> = todo!();
         let item: Ttlv = todo!();
@@ -2236,9 +2264,9 @@ mod docs_rust_keys_15 {
     }
 }
 
-/// `docs/rust/keys.md`, example 16.
+/// `docs/rust/keys.md`, example 17.
 #[rustfmt::skip]
-mod docs_rust_keys_16 {
+mod docs_rust_keys_17 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6391,8 +6419,8 @@ mod docs_rust_operations_2 {
         use kmipkit::protocol::Identifier;
         use kmipkit::protocol::operations::{DerivationParameters, KeyPurpose};
         use kmipkit::spec::{
-            CredentialType, CryptographicAlgorithm, DerivationMethod, HashingAlgorithm, ObjectType, RecommendedCurve,
-            SplitKeyMethod,
+            CredentialType, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, HashingAlgorithm,
+            ObjectType, RecommendedCurve, SplitKeyMethod,
         };
 
         client.create(ObjectType::SymmetricKey);                          // Create
@@ -6404,6 +6432,11 @@ mod docs_rust_operations_2 {
         client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
         client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage
         client.create_key_pair_of(CryptographicAlgorithm::MlDsa65)?;        // Create Key Pair, with its usage
+        let (pem, mask) = (std::fs::read("key.pem")?, CryptographicUsageMask::SIGN);
+        client.register_symmetric_key(CryptographicAlgorithm::Aes, [0; 32], mask)?; // Register, of the bytes of a key
+        client.register_private_key(&pem, mask, None)?;  // Register, of what a file has
+        client.register_public_key(&pem, mask)?;         // Register, of what a file has
+        client.register_certificate(&pem, mask)?;        // Register, of what a file has
         client.register(object.clone());                                  // Register
         client.import(&id, object.clone());                               // Import
         client.get(&id);                                                  // Get

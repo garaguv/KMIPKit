@@ -3286,6 +3286,30 @@ static void call_kmip_retire(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const kmip_item *, uint32_t, kmip_destroy_response *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, a[4].p, a[5].p);
 }
+static void call_kmip_register_request_set_symmetric_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, kmip_item **, uint32_t, const uint8_t *, size_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, a[4].p, (size_t)a[5].u, (uint32_t)a[6].u, a[7].p);
+}
+static void call_kmip_register_request_set_private_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, kmip_item **, const uint8_t *, size_t, uint32_t, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (size_t)a[4].u, (uint32_t)a[5].u, a[6].p, a[7].p);
+}
+static void call_kmip_register_request_set_public_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, kmip_item **, const uint8_t *, size_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (size_t)a[4].u, (uint32_t)a[5].u, a[6].p);
+}
+static void call_kmip_register_request_set_certificate(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, kmip_item **, const uint8_t *, size_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (size_t)a[4].u, (uint32_t)a[5].u, a[6].p);
+}
+static void call_kmip_item_to_der(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_item *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_item_to_pem(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_item *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
 static void call_kmip_profile_detect(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, kmip_detected **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4750,6 +4774,12 @@ static const struct function FUNCTIONS[] = {
     {"kmip_create_key_pair_request_set_algorithm_of", call_kmip_create_key_pair_request_set_algorithm_of, "ppppup", 'u'},
     {"kmip_register_request_set_object", call_kmip_register_request_set_object, "pppp", 'u'},
     {"kmip_retire", call_kmip_retire, "pppupp", 'u'},
+    {"kmip_register_request_set_symmetric_key", call_kmip_register_request_set_symmetric_key, "pppupzup", 'u'},
+    {"kmip_register_request_set_private_key", call_kmip_register_request_set_private_key, "ppppzupp", 'u'},
+    {"kmip_register_request_set_public_key", call_kmip_register_request_set_public_key, "ppppzup", 'u'},
+    {"kmip_register_request_set_certificate", call_kmip_register_request_set_certificate, "ppppzup", 'u'},
+    {"kmip_item_to_der", call_kmip_item_to_der, "ppp", 'u'},
+    {"kmip_item_to_pem", call_kmip_item_to_pem, "ppp", 'u'},
     {"kmip_profile_detect", call_kmip_profile_detect, "ppp", 'u'},
     {"kmip_profile_identify", call_kmip_profile_identify, "ppp", 'u'},
     {"kmip_detected_vendor_identification", call_kmip_detected_vendor_identification, "p", 'p'},

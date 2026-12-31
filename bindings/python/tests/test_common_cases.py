@@ -861,6 +861,49 @@ def test_common_keys_made_for_one_thing() -> None:
             assert before + date + "0" * 16 + after[16:] == expected, (kind, args)
 
 
+def _register_the_line(client: Client, row: list[str]) -> None:
+    kind, algorithm, mask, secret, digits, *_ = row
+    usage, data = int(mask), bytes.fromhex(digits.strip("-"))
+    if kind == "symmetric_key":
+        client.register_symmetric_key(int(algorithm), data, usage)
+    elif kind == "private_key":
+        passphrase = None if secret == "-" else bytes.fromhex(secret).decode()
+        client.register_private_key(data, usage, passphrase=passphrase)
+    elif kind == "public_key":
+        client.register_public_key(data, usage)
+    else:
+        client.register_certificate(data, usage)
+
+
+def test_common_keys_and_certificates_registered() -> None:
+    errors = {"unreadable": kmipkit.ConfigurationError, "refused": kmipkit.InvalidRequest}
+    for row in rows("keys_and_certificates_registered"):
+        client, sent = in_memory()
+        with client, pytest.raises(kmipkit.KmipError) as failed:
+            _register_the_line(client, list(row))
+        assert "another" not in str(failed.value)
+        if row[5] in errors:
+            assert isinstance(failed.value, errors[row[5]]), row
+            assert not sent, row
+            continue
+        item = sent[0].child(Tag.BATCH_ITEM)
+        payload = None if item is None else item.child(Tag.REQUEST_PAYLOAD)
+        assert payload is not None
+        assert payload.encode().hex() == row[5], row
+
+
+def test_common_objects_as_files() -> None:
+    for written, der, pem in rows("objects_as_files"):
+        item = Item.decode(bytes.fromhex(written))
+        if der == "unreadable":
+            for read in (item.to_der, item.to_pem):
+                with pytest.raises(kmipkit.ConfigurationError, match=pem):
+                    read()
+        else:
+            assert item.to_der().hex() == der
+            assert item.to_pem().encode().hex() == pem
+
+
 def test_common_usage_and_date_said_again() -> None:
     client, sent = in_memory()
     mask = CryptographicUsageMask

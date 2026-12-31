@@ -1080,6 +1080,24 @@ internal static unsafe partial class Native
     internal static partial uint kmip_retire(nint client, nint uniqueIdentifier, nint reason, uint state, nint response, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_register_request_set_symmetric_key(nint request, nint attributes, nint @object, uint algorithm, nint key, nuint keyLen, uint usage, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_register_request_set_private_key(nint request, nint attributes, nint @object, nint key, nuint keyLen, uint usage, nint passphrase, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_register_request_set_public_key(nint request, nint attributes, nint @object, nint key, nuint keyLen, uint usage, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_register_request_set_certificate(nint request, nint attributes, nint @object, nint certificate, nuint certificateLen, uint usage, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_item_to_der(nint @object, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_item_to_pem(nint @object, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_profile_detect(nint client, nint detected, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1752,6 +1770,12 @@ internal static unsafe partial class Native
         "kmip_create_key_pair_request_set_algorithm_of",
         "kmip_register_request_set_object",
         "kmip_retire",
+        "kmip_register_request_set_symmetric_key",
+        "kmip_register_request_set_private_key",
+        "kmip_register_request_set_public_key",
+        "kmip_register_request_set_certificate",
+        "kmip_item_to_der",
+        "kmip_item_to_pem",
         "kmip_profile_detect",
         "kmip_profile_identify",
         "kmip_detected_vendor_identification",

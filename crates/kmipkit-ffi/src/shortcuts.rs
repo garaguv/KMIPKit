@@ -42,7 +42,11 @@ use crate::status::{Failure, guard, kmip_error, kmip_status};
 ///
 /// # Safety
 /// `request` is null or points to a structure whose first field is its size.
-unsafe fn reaching<T>(request: *mut T, offset: usize, width: usize) -> Result<(), Failure> {
+pub(crate) unsafe fn reaching<T>(
+    request: *mut T,
+    offset: usize,
+    width: usize,
+) -> Result<(), Failure> {
     // SAFETY: the caller's promise.
     unsafe { check_size(request.cast_const(), offset + width) }.map(drop)
 }
@@ -225,7 +229,7 @@ fn purpose_of(purpose: u32) -> Result<KeyPurpose, Failure> {
 ///
 /// # Safety
 /// `attributes` is null or a list of the program.
-unsafe fn first(
+pub(crate) unsafe fn first(
     attributes: *mut kmip_attributes,
     name: &str,
     made: &[Attribute],

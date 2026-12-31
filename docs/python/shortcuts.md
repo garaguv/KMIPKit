@@ -85,6 +85,10 @@ Rust call takes.
 | `create_ec_key_pair(curve, purpose)` | `create_ec_key_pair(curve, purpose)` | *Create Key Pair* |
 | `create_key_pair_of(algorithm)` | `create_key_pair_of(algorithm)` | *Create Key Pair* |
 | `register(object)` | `register(object)` | *Register*, the *Object Type* read from the object |
+| `register_symmetric_key(algorithm, key, usage)` | `register_symmetric_key(algorithm, key, usage)` | *Register* |
+| `register_private_key(key, usage, passphrase)` | `register_private_key(key, usage, passphrase=...)` | *Register* |
+| `register_public_key(key, usage)` | `register_public_key(key, usage)` | *Register* |
+| `register_certificate(certificate, usage)` | `register_certificate(certificate, usage)` | *Register* |
 | `locate()` | `locate()` | *Locate* |
 | `get(id)` | `get(key)` | *Get* |
 | `get_attributes(id)` | `get_attributes(key)` | *Get Attributes* |

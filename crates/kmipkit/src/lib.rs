@@ -185,6 +185,7 @@ pub mod blind_index;
 pub mod byok;
 pub mod client;
 pub mod codec;
+mod encoded;
 pub mod envelope;
 mod files;
 mod fips;
