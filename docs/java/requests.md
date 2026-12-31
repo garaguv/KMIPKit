@@ -21,10 +21,9 @@ what the other pages start with. The request form is the one to use:
 
 | Java | What it is | In C |
 |---|---|---|
-| `client.create(request)`, `client.get(request)`... | One method per operation (the interface `Operations`). | `kmip_create`... |
 | `client.createAesKey(256, KeyPurpose.ENCRYPT)`, `client.get(key)`... | A shortcut: the request of the operation, started as Rust starts it ([shortcuts](shortcuts.md)); `.request()` is that request. | `kmip_create_request_set_aes_key`... |
 | `CreateRequest`, `CreateResponse`... | The request (a class with fluent setters) and the response (a record) of each operation. | `kmip_create_request`... |
-| `client.send(request)`, `client.send(request, call)` | Sends any request; the response has the type the request says. | `kmip_send_with` |
+| `client.send(request)`, `client.send(request, call)` | Sends any request; the response has the type the request says. | `kmip_create`..., `kmip_send_with` |
 | `client.sendRaw(request)`, `client.sendRaw(request, call)` | Sends any request and gives the payload of the response unread, as an `Item` ([below](#payloads-the-library-does-not-read)). | `kmip_send_raw` |
 | `client.sendOperation(number, fields)` | Sends an operation with a payload you write ([below](#a-payload-you-write-yourself)). | `kmip_send_operation` |
 | `client.exchange(message)` | Sends a message you encoded ([below](#a-message-already-encoded)). | `kmip_client_exchange` |
@@ -35,9 +34,8 @@ what the other pages start with. The request form is the one to use:
 | `io.github.kmipkit.spec` | Every tag, enumeration and mask of the specification, as `int` constants. | `KMIP_*` |
 | `Kmip` | Names of tags and values, the library's version. | `kmip_tag_name`... |
 
-`client.create(request)` and `client.send(request)` do the same. `send` is
-the one that takes a [`Call`](#more-than-the-fields-a-call), and the one to
-use in code that handles requests of any operation.
+`send` is the one method for a request that is made, of any operation (the
+interface `Operations`), and takes a [`Call`](#more-than-the-fields-a-call) too.
 
 ## The fields of an operation
 
@@ -64,7 +62,7 @@ Item parameters = new CryptographicParameters()
     .randomIv(true) // the server makes the IV
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
-EncryptResponse encrypted = client.encrypt(new EncryptRequest()
+EncryptResponse encrypted = client.send(new EncryptRequest()
     .uniqueIdentifier(key)
     .cryptographicParameters(parameters)
     .data("hello".getBytes(StandardCharsets.UTF_8)));
@@ -281,7 +279,7 @@ Item gcm = new CryptographicParameters()
     .item();
 Item reason = Structures.revocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost");
 List<ProtocolVersion> versions = ProtocolVersion.all(
-    client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions());
+    client.send(new DiscoverVersionsRequest()).protocolVersions());
 System.out.println("the server speaks KMIP " + versions);       // [2.1, 2.0]
 ```
 
@@ -306,7 +304,7 @@ KeyWrappingSpecification wrapping = new KeyWrappingSpecification()
         .uniqueIdentifier(wrappingKey)
         .cryptographicParameters(new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.NISTKEYWRAP)));
-GetResponse got = client.get(new GetRequest()
+GetResponse got = client.send(new GetRequest()
     .uniqueIdentifier(key)
     .keyWrappingSpecification(wrapping.item()));
 SymmetricKey wrapped = SymmetricKey.of(got.object());
@@ -378,7 +376,7 @@ static void later(Client client, String key, Item vendorField) {
         if (pending.kind() != ErrorKind.PENDING) {
             throw pending;
         }
-        client.poll(new PollRequest().asynchronousCorrelationValue(pending.correlationValue()));
+        client.send(new PollRequest().asynchronousCorrelationValue(pending.correlationValue()));
     }
 }
 ```
@@ -525,7 +523,7 @@ The names are the specification's, in Java's case.
 
 | KMIP | Java |
 |---|---|
-| The operation *Re-key Key Pair* | `client.reKeyKeyPair(new ReKeyKeyPairRequest())`, `ReKeyKeyPairResponse` |
+| The operation *Re-key Key Pair* | `client.send(new ReKeyKeyPairRequest())`, `ReKeyKeyPairResponse` |
 | The field *Unique Identifier* | `uniqueIdentifier` |
 | The tag *Cryptographic Usage Mask* | `Tag.CRYPTOGRAPHIC_USAGE_MASK` |
 | The value *Symmetric Key* of *Object Type* | `ObjectType.SYMMETRIC_KEY` |

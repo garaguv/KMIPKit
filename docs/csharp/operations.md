@@ -4,14 +4,14 @@ Part of the [C# guide](../csharp.md). KMIP has an operation for each thing a
 client asks of a server. Each one has a page here, with a basic and an advanced
 example, its fields and what can go wrong.
 
-Every operation is a method of `Client` (`IOperations`) that takes its request
-and returns its response: *Create* is `client.Create(new CreateRequest()...)`,
+Every operation has a request, which `client.Send` sends and whose response it
+returns: *Create* is `client.Send(new CreateRequest()...)`,
 which returns a `CreateResponse`. The ones programs use most also start with a
 [shortcut](shortcuts.md), which fills the request and ends with `.Send()`:
 
 ```csharp
 // The request form: every operation has it.
-QueryResponse server = client.Query(new QueryRequest()
+QueryResponse server = client.Send(new QueryRequest()
     .WithQueryFunctions([QueryFunction.QueryServerInformation]));
 Console.WriteLine(server.VendorIdentification);
 
@@ -21,10 +21,8 @@ Console.WriteLine(created.UniqueIdentifier!.Text);
 ```
 
 Both throw a `KmipException` if something goes wrong ([errors](errors.md)).
-`AsyncPool` has the same methods (`IAsyncOperations`, suffixed with `Async`,
-such as `CreateAsync`, `QueryAsync`), each returning a `Task<TResponse>`, as
-well as the shortcuts, whose `.Send()` returns
-`Task<TResponse>`
+`AsyncPool` has `SendAsync`, which returns a `Task<TResponse>`, and the
+shortcuts, whose `.Send()` returns one too
 ([the asynchronous pool](concurrency.md#without-blocking-the-asynchronous-pool)).
 
 In the tables, *KMIP* is the versions that have the operation. One that the
@@ -159,7 +157,7 @@ The client answers these ([how](server-requests.md)).
 
 <!-- /generated -->
 
-## Not methods of `IOperations`
+## The rest of a client
 
 | | How |
 |---|---|

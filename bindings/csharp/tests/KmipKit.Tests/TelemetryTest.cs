@@ -82,7 +82,7 @@ public sealed class TelemetryTest
             using (var client = pool.Acquire())
             {
                 Assert.Equal(1, pool.InUse);
-                client.DiscoverVersions(new DiscoverVersionsRequest());
+                client.Send(new DiscoverVersionsRequest());
                 Assert.Throws<KmipServerException>(() => client.Get("no-such-object").Send());
                 meters.RecordObservableInstruments();
             }
@@ -207,7 +207,7 @@ public sealed class TelemetryTest
         using var client = Client.Connect(EnvelopeTest.Options().WithTrace(Telemetry.Record));
         using var envelope = new Envelope(EnvelopeTest.KmsKey(client));
         using var task = new Activity("task").Start();
-        client.Query(Query);
+        client.Send(Query);
         using var batch = client.Batch();
         batch.Add(Query);
         batch.Send();
@@ -227,8 +227,8 @@ public sealed class TelemetryTest
             using var batch = pool.Batch();
             batch.Add(Query);
             // In flight at once, those of the other task too.
-            await Task.WhenAll(pool.QueryAsync(Query), pool.SendRawAsync(Query), batch.SendAsync());
-            await pool.QueryAsync(Query);
+            await Task.WhenAll(pool.SendAsync(Query), pool.SendRawAsync(Query), batch.SendAsync());
+            await pool.SendAsync(Query);
             Assert.Same(task, Activity.Current);
             return task;
         }
@@ -273,7 +273,7 @@ public sealed class TelemetryTest
         });
         using var stop = new CancellationTokenSource();
         using var task = new Activity("task").Start();
-        Task sent = pool.QueryAsync(Query, stop.Token);
+        Task sent = pool.SendAsync(Query, stop.Token);
         Assert.True(await transport.Asked.WaitAsync(TimeSpan.FromSeconds(30)));
         stop.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sent);

@@ -23,7 +23,7 @@ Ends the use of a key. It may still decrypt and verify what it protected
 before, if the server allows it.
 
 ```csharp
-DeactivateResponse done = client.Deactivate(new DeactivateRequest().WithUniqueIdentifier(key));
+DeactivateResponse done = client.Send(new DeactivateRequest().WithUniqueIdentifier(key));
 Console.WriteLine($"{done.UniqueIdentifier!.Text} is out of use");
 ```
 
@@ -33,7 +33,7 @@ Says why the key is out of use, for whoever reads its attributes later, and
 checks that it is.
 
 ```csharp
-client.Deactivate(new DeactivateRequest()
+client.Send(new DeactivateRequest()
     .WithUniqueIdentifier(key)
     .WithDeactivationReason(Item.Structure(Tag.DeactivationReason,
         Item.Enumeration(Tag.DeactivationReasonCode, DeactivationReasonCode.Unspecified),

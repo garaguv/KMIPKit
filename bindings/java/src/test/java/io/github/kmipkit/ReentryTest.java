@@ -55,15 +55,15 @@ class ReentryTest {
         try (Client client = loopBack(new Handler())) {
             client.setTrace(event -> {
                 attempt(thrown, client::close);
-                attempt(thrown, () -> client.query(QUERY));
+                attempt(thrown, () -> client.send(QUERY));
                 attempt(thrown, () -> client.setTrace(null));
             });
-            client.query(QUERY);
+            client.send(QUERY);
             assertFalse(client.isClosed());
             allRefused(thrown);
             // Still a client like any other.
             client.setTrace(null);
-            client.query(QUERY);
+            client.send(QUERY);
         }
     }
 
@@ -79,7 +79,7 @@ class ReentryTest {
         };
         try (Client client = Client.over(transport, KmipVersion.V3_0)) {
             self.set(client);
-            client.query(QUERY);
+            client.send(QUERY);
             assertFalse(client.isClosed());
             allRefused(thrown);
         }
@@ -90,13 +90,13 @@ class ReentryTest {
         List<Throwable> thrown = new CopyOnWriteArrayList<>();
         AtomicReference<Client> self = new AtomicReference<>();
         Handler handler = new Handler().onQuery((query, version, answer) -> {
-            attempt(thrown, () -> self.get().query(QUERY));
+            attempt(thrown, () -> self.get().send(QUERY));
             attempt(thrown, () -> self.get().close());
             return answer;
         });
         try (Client client = loopBack(handler)) {
             self.set(client);
-            client.query(QUERY);
+            client.send(QUERY);
             allRefused(thrown);
         }
     }
@@ -173,7 +173,7 @@ class ReentryTest {
         try (Pool pool = Pool.open(options, 1)) {
             self.set(pool);
             try (Client client = pool.acquire()) {
-                assertThrows(KmipException.class, () -> client.get(new GetRequest().uniqueIdentifier("no-such")));
+                assertThrows(KmipException.class, () -> client.send(new GetRequest().uniqueIdentifier("no-such")));
             }
             allRefused(thrown);
             try (Client again = pool.acquire()) {
@@ -233,7 +233,7 @@ class ReentryTest {
                 }
             });
             try (Client server = Client.connect(test.options().port(listener.port()).version(KmipVersion.V2_1))) {
-                server.query(QUERY);
+                server.send(QUERY);
             }
             assertEquals(ServeEnd.CLOSED, served.get(30, TimeUnit.SECONDS));
         }
@@ -301,7 +301,7 @@ class ReentryTest {
     void closingAnAsyncPoolDoesNotWaitForItself() throws Exception {
         AsyncPool pool = AsyncPool.open(TestServer.get().options(), 2, Runnable::run);
         GetRequest missing = new GetRequest().uniqueIdentifier("no-such");
-        CompletableFuture<GetResponse> chained = pool.get(missing).handle((response, failure) -> pool.get(missing))
+        CompletableFuture<GetResponse> chained = pool.send(missing).handle((response, failure) -> pool.send(missing))
             .thenCompose(next -> next);
         Thread closer = new Thread(pool::close, "closer");
         closer.setDaemon(true);
@@ -311,7 +311,7 @@ class ReentryTest {
         Throwable failure = assertThrows(CompletionException.class, chained::join).getCause();
         assertTrue(failure instanceof IllegalStateException || failure instanceof KmipException, failure.toString());
         // After close, sending fails in the future it returns.
-        Throwable after = assertThrows(CompletionException.class, () -> pool.get(missing).join()).getCause();
+        Throwable after = assertThrows(CompletionException.class, () -> pool.send(missing).join()).getCause();
         assertInstanceOf(IllegalStateException.class, after);
         assertEquals("AsyncPool[closed]", pool.toString());
     }
@@ -323,7 +323,7 @@ class ReentryTest {
         AsyncPool unrelated = AsyncPool.open(TestServer.get().options(), 1);
         try (Client client = loopBack(new Handler())) {
             client.setTrace(event -> attempt(thrown, unrelated::close));
-            client.query(QUERY);
+            client.send(QUERY);
         }
         assertEquals(List.of(), thrown);
         assertEquals("AsyncPool[closed]", unrelated.toString());
@@ -336,7 +336,7 @@ class ReentryTest {
         // On this thread, then on the library's.
         assertTimeoutPreemptively(Duration.ofSeconds(30), () -> pool.validateRequest(QUERY));
         assertEquals(1, thrown.size());
-        pool.query(QUERY).join();
+        pool.send(QUERY).join();
         assertEquals(2, thrown.size());
         allRefused(thrown);
         pool.close();

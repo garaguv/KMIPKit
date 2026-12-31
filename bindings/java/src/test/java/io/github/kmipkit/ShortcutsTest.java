@@ -332,6 +332,25 @@ class ShortcutsTest {
         return new Attributes().addName(name).addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage).addItem(contact("c"));
     }
 
+    /** The name of an operation only prepares it: what sends a request that is made is {@code send}. */
+    @Test
+    void aRequestThatIsMadeIsSentWithSendAlone() {
+        for (Class<?> of : List.of(Client.class, AsyncPool.class)) {
+            Set<String> names = new TreeSet<>();
+            for (Method method : of.getMethods()) {
+                Class<?>[] takes = method.getParameterTypes();
+                // Those of data in parts send nothing yet (CommonPartsTest).
+                if (takes.length > 0 && Request.class.isAssignableFrom(takes[0]) && !method.getName().endsWith("Parts")) {
+                    names.add(method.getName());
+                }
+            }
+            assertEquals(Set.of("previewRequest", "send", "sendRaw", "validateRequest"), names, of.getSimpleName());
+        }
+        for (Class<?> of : List.of(Operations.class, AsyncOperations.class)) {
+            assertEquals(1, of.getMethods().length, of.getSimpleName());
+        }
+    }
+
     @Test
     void everyStartBuildsTheRequestOfTheRequestForm() {
         TestServer server = TestServer.get();
@@ -824,17 +843,15 @@ class ShortcutsTest {
             assertThrows(NullPointerException.class, () -> client.encrypt("k", (OperationData) null));
             assertThrows(NullPointerException.class, () -> client.revoke("k", null));
             assertThrows(NullPointerException.class, () -> client.register((Item) null));
-            assertThrows(NullPointerException.class, () -> client.register((RegisterRequest) null));
-            assertThrows(NullPointerException.class, () -> client.get((GetRequest) null));
+            assertThrows(NullPointerException.class, () -> client.send((RegisterRequest) null));
+            assertThrows(NullPointerException.class, () -> client.send((GetRequest) null));
         }
     }
 
     /**
-     * A shortcut and the request form of the same operation are two methods of
-     * one name ({@code register(Item)}, {@code register(RegisterRequest)}), and
-     * Java cannot choose between them for a {@code null} written as is: that
-     * does not compile, which is what docs/java/shortcuts.md says. Neither call
-     * takes null; with a cast, each throws (above).
+     * An identifier is a text or an {@code Id}, and Java cannot choose between them for a
+     * {@code null} written as is: that does not compile, which is what docs/java/shortcuts.md
+     * says. Neither takes null; with a cast, each throws (above).
      */
     @Test
     void aNullLiteralNamesNoMethod(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory)
@@ -847,7 +864,6 @@ class ShortcutsTest {
 
             class Wrong {
                 void wrong(Client client) {
-                    client.register(null);
                     client.get(null);
                 }
             }
@@ -864,9 +880,8 @@ class ShortcutsTest {
         List<String> messages = diagnostics.getDiagnostics().stream()
             .map(diagnostic -> diagnostic.getLineNumber() + ": " + diagnostic.getMessage(java.util.Locale.ROOT))
             .toList();
-        assertEquals(2, messages.size(), messages::toString);
-        assertTrue(messages.get(0).startsWith("5: reference to register is ambiguous"), messages::toString);
-        assertTrue(messages.get(1).startsWith("6: reference to get is ambiguous"), messages::toString);
+        assertEquals(1, messages.size(), messages::toString);
+        assertTrue(messages.get(0).startsWith("5: reference to get is ambiguous"), messages::toString);
     }
 
     /** Every start the list names, and only them, in Java's order of the list (for the page of the guide). */

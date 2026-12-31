@@ -30,7 +30,7 @@ Usage Mask*): Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and 
 0.17.0 do.
 
 ```java
-CheckResponse checked = client.check(new CheckRequest()
+CheckResponse checked = client.send(new CheckRequest()
     .uniqueIdentifier(key)
     .cryptographicUsageMask(CryptographicUsageMask.ENCRYPT));
 // An answer that does not name the key allows nothing.

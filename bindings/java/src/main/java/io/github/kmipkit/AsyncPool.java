@@ -36,7 +36,7 @@ import java.util.function.ToLongFunction;
  * try (AsyncPool pool = AsyncPool.open(options, 4)) {
  *     List<CompletableFuture<CreateResponse>> created = new ArrayList<>();
  *     for (int i = 0; i < 100; i++) {
- *         created.add(pool.create(request));
+ *         created.add(pool.send(request));
  *     }
  *     CompletableFuture.allOf(created.toArray(CompletableFuture[]::new)).join();
  * }

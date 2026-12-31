@@ -11,7 +11,7 @@ The algorithm fixes the sizes, so the request has no length and
 `client.createKeyPair(algorithm, length, purpose)` is not used:
 
 ```java
-CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest()
+CreateKeyPairResponse pair = client.send(new CreateKeyPairRequest()
     .commonAttributes(new Attributes()
         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_DSA_65))
     .privateKeyAttributes(new Attributes()
@@ -42,11 +42,11 @@ boolean valid = client.signatureVerify(publicKey, data, signed).send()
 Item kem = new CryptographicParameters().kemAlgorithm(KemAlgorithm.MLKEM).item();
 Attributes toDerive = new Attributes()
     .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.DERIVE_KEY);
-EncapsulateResponse sent = client.encapsulate(new EncapsulateRequest()
+EncapsulateResponse sent = client.send(new EncapsulateRequest()
     .uniqueIdentifier(Id.of(publicKey)).cryptographicParameters(kem).attributes(toDerive));
 
 // sent.data() goes to the receiver, who has the private key.
-DecapsulateResponse received = client.decapsulate(new DecapsulateRequest()
+DecapsulateResponse received = client.send(new DecapsulateRequest()
     .uniqueIdentifier(Id.of(privateKey)).cryptographicParameters(kem)
     .data(sent.data()).attributes(toDerive));
 

@@ -37,7 +37,7 @@ the others are those of the old pair.
 ```csharp
 static Id RenewIdentity(Client client, string privateKey)
 {
-    ReKeyKeyPairResponse pair = client.ReKeyKeyPair(new ReKeyKeyPairRequest()
+    ReKeyKeyPairResponse pair = client.Send(new ReKeyKeyPairRequest()
         .WithPrivateKeyUniqueIdentifier(privateKey)
         .WithCommonAttributes(new Attributes().AddInteger(Tag.CryptographicLength, 4096)));
 

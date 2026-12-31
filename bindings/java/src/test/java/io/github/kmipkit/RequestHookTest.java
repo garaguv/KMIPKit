@@ -87,7 +87,7 @@ class RequestHookTest {
                 return Verdict.send();
             });
         try (Client client = Client.connect(options)) {
-            String id = client.create(aes()).uniqueIdentifier().text();
+            String id = client.send(aes()).uniqueIdentifier().text();
             client.destroy(id).send();
         }
         assertEquals(2, seen.size());
@@ -101,7 +101,7 @@ class RequestHookTest {
     @Test
     void aRefusedRequestThrowsAndIsNotSent() {
         try (Client client = Client.connect(TestServer.get().options().requestHook(NO_DESTROY))) {
-            String id = client.create(aes()).uniqueIdentifier().text();
+            String id = client.send(aes()).uniqueIdentifier().text();
             KmipException refused = assertThrows(KmipException.class, () -> client.destroy(id).send());
             assertEquals(ErrorKind.REFUSED, refused.kind());
             assertTrue(refused instanceof KmipLibraryException);
@@ -109,7 +109,7 @@ class RequestHookTest {
             assertTrue(refused.getMessage().startsWith("KMIPKit: "), refused.getMessage());
             assertTrue(refused.getMessage().contains("never destroys keys"), refused.getMessage());
             // Not sent: the key is still there.
-            client.get(new GetRequest().uniqueIdentifier(id));
+            client.send(new GetRequest().uniqueIdentifier(id));
             client.setRequestHook(null);
             client.destroy(id).send();
         }
@@ -120,7 +120,7 @@ class RequestHookTest {
         RequestHook grouped = message -> Verdict.fill(withGroup(message));
         try (Client client = Client.connect(TestServer.get().options().requestHook(grouped))) {
             assertTrue(client.previewRequest(aes()).contains("by-policy"));
-            String id = client.create(aes()).uniqueIdentifier().text();
+            String id = client.send(aes()).uniqueIdentifier().text();
             client.setRequestHook(null);
             assertFalse(client.previewRequest(aes()).contains("by-policy"));
             client.destroy(id).send();
@@ -143,7 +143,7 @@ class RequestHookTest {
                 {answersNull, "not a Verdict"},
             }) {
                 client.setRequestHook((RequestHook) pair[0]);
-                KmipException refused = assertThrows(KmipException.class, () -> client.create(aes()));
+                KmipException refused = assertThrows(KmipException.class, () -> client.send(aes()));
                 assertEquals(ErrorKind.REFUSED, refused.kind());
                 assertTrue(refused.getMessage().contains((String) pair[1]), refused.getMessage());
             }
@@ -168,7 +168,7 @@ class RequestHookTest {
         }, KmipVersion.V2_1)) {
             client.setRequestHook(fails);
             assertEquals(ErrorKind.REFUSED,
-                assertThrows(KmipException.class, () -> client.query(new QueryRequest())).kind());
+                assertThrows(KmipException.class, () -> client.send(new QueryRequest())).kind());
         }
         try (AsyncPool pool = AsyncPool.over(request -> {
             sent.incrementAndGet();
@@ -176,7 +176,7 @@ class RequestHookTest {
         }, KmipVersion.V2_1)) {
             pool.setRequestHook(fails);
             CompletionException failed =
-                assertThrows(CompletionException.class, () -> pool.query(new QueryRequest()).join());
+                assertThrows(CompletionException.class, () -> pool.send(new QueryRequest()).join());
             assertEquals(ErrorKind.REFUSED, ((KmipException) failed.getCause()).kind());
         }
         assertEquals(0, sent.get());
@@ -190,7 +190,7 @@ class RequestHookTest {
             for (int i = 0; i < 4; i++) {
                 done.add(threads.submit(() -> {
                     try (Client client = pool.acquire()) {
-                        String id = client.create(aes()).uniqueIdentifier().text();
+                        String id = client.send(aes()).uniqueIdentifier().text();
                         KmipException refused = assertThrows(KmipException.class, () -> client.destroy(id).send());
                         assertEquals(ErrorKind.REFUSED, refused.kind());
                         // Until the client is given back to the pool.

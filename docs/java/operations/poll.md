@@ -40,7 +40,7 @@ static Id createLater(Client client) throws InterruptedException {
     while (true) {
         Thread.sleep(1000);
         try {
-            PollResponse done = client.poll(new PollRequest().asynchronousCorrelationValue(correlation));
+            PollResponse done = client.send(new PollRequest().asynchronousCorrelationValue(correlation));
             // The answer is that of Create.
             return CreateResponse.fromPoll(done, client.version()).uniqueIdentifier();
         } catch (KmipException still) {
@@ -74,7 +74,7 @@ static Optional<List<Item>> waitFor(Client client, byte[] correlation, Duration 
         Thread.sleep(pause);
         pause = Math.min(pause * 2, 10_000);
     }
-    int result = client.cancel(new CancelRequest()
+    int result = client.send(new CancelRequest()
         .asynchronousCorrelationValue(correlation)).cancellationResult();
     return result == CancellationResult.COMPLETED ? ask(client, correlation) : Optional.empty();
 }
@@ -82,7 +82,7 @@ static Optional<List<Item>> waitFor(Client client, byte[] correlation, Duration 
 /** The fields of the answer, or empty if the server has not finished. */
 static Optional<List<Item>> ask(Client client, byte[] correlation) {
     try {
-        return Optional.of(client.poll(new PollRequest()
+        return Optional.of(client.send(new PollRequest()
             .asynchronousCorrelationValue(correlation)).fields());
     } catch (KmipException pending) {
         if (pending.kind() != ErrorKind.PENDING) {

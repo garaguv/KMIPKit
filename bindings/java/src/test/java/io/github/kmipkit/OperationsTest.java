@@ -6,13 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -91,18 +89,8 @@ class OperationsTest {
         }
     }
 
-    /** Calls the method of {@code on} that is of the operation. */
-    private static Object call(Object on, Request<?> request) throws Exception {
-        List<Method> methods = Arrays.stream(on.getClass().getMethods())
-            .filter(m -> m.getParameterCount() == 1 && m.getParameterTypes()[0] == request.getClass())
-            // Those of data in parts send nothing yet (CommonPartsTest).
-            .filter(m -> !m.getName().endsWith("Parts")).toList();
-        assertEquals(1, methods.size(), request.getClass().getSimpleName());
-        try {
-            return methods.get(0).invoke(on, request);
-        } catch (InvocationTargetException e) {
-            throw e.getCause() instanceof Exception cause ? cause : e;
-        }
+    private static Object call(Object on, Request<?> request) {
+        return on instanceof Client client ? client.send(request) : ((AsyncPool) on).send(request);
     }
 
     /** Gives the request that a shortcut started the fields that it leaves empty. */
@@ -281,7 +269,7 @@ class OperationsTest {
                     if (operation.equals("Poll")) {
                         continue;
                     }
-                    PollResponse polled = client.poll(new PollRequest()
+                    PollResponse polled = client.send(new PollRequest()
                         .asynchronousCorrelationValue(operation.getBytes(StandardCharsets.UTF_8)));
                     Object response = Class.forName("io.github.kmipkit." + operation + "Response")
                         .getMethod("fromPoll", PollResponse.class, KmipVersion.class).invoke(null, polled, version);

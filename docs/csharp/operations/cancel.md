@@ -26,7 +26,7 @@ exception.
 ```csharp
 static bool Cancel(Client client, byte[] correlation)
 {
-    CancelResponse answer = client.Cancel(new CancelRequest()
+    CancelResponse answer = client.Send(new CancelRequest()
         .WithAsynchronousCorrelationValue(correlation));
     Console.WriteLine(Kmip.ValueName(Tag.CancellationResult, answer.CancellationResult));
     return answer.CancellationResult == CancellationResult.Canceled;
@@ -42,7 +42,7 @@ destroys it.
 ```csharp
 static void CancelCreate(Client client, byte[] correlation, string name)
 {
-    uint result = client.Cancel(new CancelRequest()
+    uint result = client.Send(new CancelRequest()
         .WithAsynchronousCorrelationValue(correlation)).CancellationResult;
     switch (result)
     {

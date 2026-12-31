@@ -237,14 +237,8 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
             response(operation, &classes)?,
         ));
     }
-    files.push((
-        "IOperations.g.cs".into(),
-        operations_interface(&operations, false),
-    ));
-    files.push((
-        "IAsyncOperations.g.cs".into(),
-        operations_interface(&operations, true),
-    ));
+    files.push(("IOperations.g.cs".into(), operations_interface(false)));
+    files.push(("IAsyncOperations.g.cs".into(), operations_interface(true)));
     files.push((
         "OperationShortcuts.g.cs".into(),
         operation_shortcuts(&operations)?,
@@ -1908,7 +1902,7 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
     Ok(out)
 }
 
-fn operations_interface(operations: &[Operation], asynchronous: bool) -> String {
+fn operations_interface(asynchronous: bool) -> String {
     let usings: &[&str] = if asynchronous {
         &["System.Threading", "System.Threading.Tasks"]
     } else {
@@ -1918,8 +1912,7 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     if asynchronous {
         out.push_str(
             "/// <summary>\n\
-             /// One asynchronous method per KMIP operation: each forwards to\n\
-             /// <see cref=\"SendAsync{TResponse}\"/>.\n\
+             /// What sends a request without blocking: an <see cref=\"AsyncPool\"/>, or a class of the program in its tests.\n\
              /// </summary>\n\
              public interface IAsyncOperations\n\
              {\n\
@@ -1930,7 +1923,7 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     } else {
         out.push_str(
             "/// <summary>\n\
-             /// One method per KMIP operation: each forwards to <see cref=\"Send{TResponse}\"/>.\n\
+             /// What sends a request: a <see cref=\"Client\"/>, or a class of the program in its tests.\n\
              /// </summary>\n\
              public interface IOperations\n\
              {\n\
@@ -1939,54 +1932,7 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
              \x20       where TResponse : Response;\n\n",
         );
     }
-    for op in operations {
-        let req = op.request_class();
-        let resp = op.response_class();
-        let method = op.method();
-        if asynchronous {
-            let _ = writeln!(
-                out,
-                "    /// <summary>Sends {title} without blocking.</summary>\n    \
-                 Task<{resp}> {method}Async({req} request, CancellationToken cancellationToken = default)\n        \
-                 => SendAsync(request, cancellationToken);\n",
-                title = xml_escape(&op.title)
-            );
-        } else {
-            let _ = writeln!(
-                out,
-                "    /// <summary>Sends {title} and waits for the answer.</summary>\n    \
-                 {resp} {method}({req} request) => Send(request);\n",
-                title = xml_escape(&op.title)
-            );
-        }
-    }
-    out.push_str("}\n\n");
-    if asynchronous {
-        out.push_str("public partial class AsyncPool\n{\n");
-    } else {
-        out.push_str("public sealed partial class Client\n{\n");
-    }
-    for op in operations {
-        let req = op.request_class();
-        let resp = op.response_class();
-        let method = op.method();
-        if asynchronous {
-            let _ = writeln!(
-                out,
-                "    /// <summary>Sends {title} without blocking.</summary>\n    \
-                 public Task<{resp}> {method}Async({req} request, CancellationToken cancellationToken = default)\n        \
-                 => SendAsync(request, cancellationToken);\n",
-                title = xml_escape(&op.title)
-            );
-        } else {
-            let _ = writeln!(
-                out,
-                "    /// <summary>Sends {title} and waits for the answer.</summary>\n    \
-                 public {resp} {method}({req} request) => Send(request);\n",
-                title = xml_escape(&op.title)
-            );
-        }
-    }
+    out.pop();
     out.push_str("}\n");
     out
 }
@@ -2692,7 +2638,7 @@ fn c_names(
         names.insert(format!("kmip_{}", op.snake), format!("Client.{method}"));
         names.insert(
             format!("kmip_async_{}", op.snake),
-            format!("AsyncPool.{method}Async"),
+            format!("AsyncPool.{method}"),
         );
         names.insert(format!("kmip_batch_add_{}", op.snake), "Batch.Add".into());
         names.insert(

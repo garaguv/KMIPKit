@@ -21,7 +21,7 @@ does both in one request.
 Prints which attributes an object has, without their values.
 
 ```java
-List<Item> has = client.getAttributeList(new GetAttributeListRequest()
+List<Item> has = client.send(new GetAttributeListRequest()
     .uniqueIdentifier(key)).attributeReferences();
 for (Item reference : has) {
     if (reference.isStructure()) {                // an attribute of a vendor
@@ -40,7 +40,7 @@ avoids replacing a contact that another person wrote.
 
 ```java
 static boolean addContactIfMissing(Client client, String key, String contact) {
-    boolean has = client.getAttributeList(new GetAttributeListRequest().uniqueIdentifier(key))
+    boolean has = client.send(new GetAttributeListRequest().uniqueIdentifier(key))
         .attributeReferences().stream()
         .filter(reference -> !reference.isStructure())
         .anyMatch(reference -> reference.enumerationValue() == Tag.CONTACT_INFORMATION);

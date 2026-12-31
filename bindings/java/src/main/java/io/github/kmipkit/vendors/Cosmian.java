@@ -91,7 +91,7 @@ public final class Cosmian {
      *     .subjectO("Example")
      *     .subjectC("ES")
      *     .item();
-     * client.certify(new CertifyRequest()
+     * client.send(new CertifyRequest()
      *     .uniqueIdentifier(publicKey)
      *     .attributes(new Attributes().addItem(subject)));
      * }</pre>

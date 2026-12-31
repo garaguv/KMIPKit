@@ -22,7 +22,7 @@ to choose one; a program needs it only to show them.
 Prints the KMIP versions the server speaks, the one it prefers first.
 
 ```java
-DiscoverVersionsResponse answer = client.discoverVersions(new DiscoverVersionsRequest());
+DiscoverVersionsResponse answer = client.send(new DiscoverVersionsRequest());
 for (ProtocolVersion version : ProtocolVersion.all(answer.protocolVersions())) {
     System.out.println("KMIP " + version);
 }
@@ -38,7 +38,7 @@ static Optional<KmipVersion> common(Client client) {
     List<Item> accepted = List.of(
         ProtocolVersion.of(KmipVersion.V2_1).item(),      // the preferred one first
         ProtocolVersion.of(KmipVersion.V2_0).item());
-    List<ProtocolVersion> both = ProtocolVersion.all(client.discoverVersions(
+    List<ProtocolVersion> both = ProtocolVersion.all(client.send(
         new DiscoverVersionsRequest().protocolVersions(accepted)).protocolVersions());
     for (Item item : accepted) {
         ProtocolVersion version = ProtocolVersion.of(item);

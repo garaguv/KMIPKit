@@ -47,7 +47,7 @@ internal static class PostQuantumExample
     /// </summary>
     private static (Id Private, Id Public) ActivePair(Client client, uint algorithm, uint privateUsage, uint publicUsage)
     {
-        CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()
+        CreateKeyPairResponse pair = client.Send(new CreateKeyPairRequest()
             .WithCommonAttributes(new Attributes().AddEnumeration(Tag.CryptographicAlgorithm, algorithm))
             .WithPrivateKeyAttributes(new Attributes().AddMask(Tag.CryptographicUsageMask, privateUsage))
             .WithPublicKeyAttributes(new Attributes().AddMask(Tag.CryptographicUsageMask, publicUsage)));
@@ -88,13 +88,13 @@ internal static class PostQuantumExample
             .AddMask(Tag.CryptographicUsageMask, CryptographicUsageMask.DeriveKey)
             .AddDateTime(Tag.ActivationDate, DateTimeOffset.UtcNow);
 
-        EncapsulateResponse sent = client.Encapsulate(new EncapsulateRequest()
+        EncapsulateResponse sent = client.Send(new EncapsulateRequest()
             .WithUniqueIdentifier(pair.Public).WithCryptographicParameters(kem).WithAttributes(attributes));
         Made(sent.UniqueIdentifier);
         Console.WriteLine($"ML-KEM-768: {sent.Data!.Length} bytes to send");
 
         // Only sent.Data travels from one to the other.
-        Id received = Made(client.Decapsulate(new DecapsulateRequest()
+        Id received = Made(client.Send(new DecapsulateRequest()
             .WithUniqueIdentifier(pair.Private).WithCryptographicParameters(kem)
             .WithData(sent.Data).WithAttributes(attributes)).UniqueIdentifier);
 
@@ -130,7 +130,7 @@ internal static class PostQuantumExample
     /// An AES-256 key derived from a shared secret with <see cref="Derivation"/> and SHA-256. The same secret and the
     /// same Derivation Data give the same key on both sides.
     /// </summary>
-    private static Id AesKey(Client client, Id secret) => Made(client.DeriveKey(new DeriveKeyRequest()
+    private static Id AesKey(Client client, Id secret) => Made(client.Send(new DeriveKeyRequest()
         .WithObjectType(ObjectType.SymmetricKey)
         .WithUniqueIdentifiers([secret])
         .WithDerivationMethod(Derivation)

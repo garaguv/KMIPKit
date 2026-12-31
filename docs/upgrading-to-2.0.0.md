@@ -92,6 +92,7 @@ The program compiles, and does another thing. Look at these first.
 | `kmipkit.library.checkAbi` in Java, `load_library(check_abi=)` in Python, `loadLibrary(path, { checkAbi })` in Node.js | Nothing: a library of another binary interface is always refused. Use the one of the same release |
 | C, crypto-agility: `kmip_agility_inventory_with`, `kmip_agility_certificates_with`, and those of `_start` | The names without `_with`, which take the options, or null, in place of the size of the pages; `kmip_agility_inventory_start` takes a guard, or null, before them |
 | Rust: `Error::Byok { step, hint, error }` | `Error::Interrupted(of)`: `of.message`, `of.error`, `of.left`, and `error.hint()` |
+| Java, C#: `client.activate(request)`, `client.Activate(request)`, `pool.ActivateAsync(request)`, and those of every operation | `client.send(request)`, `client.Send(request)`, `pool.SendAsync(request)`; in C#, `client.Send(new ActivateRequest { ... })`, as `new() { ... }` does not say which. `client.activate("id").send()` is as it was |
 
 In Python and Node.js the error of an old name says the new one.
 
@@ -104,7 +105,6 @@ In Python and Node.js the error of an old name says the new one.
 | Rust: `AdjustmentValue` | It is not `Copy`, as it can be a Big Integer | `.clone()`, to use it twice |
 | Rust: `Version::ALL`, `ErrorKind::ALL`, `profiles::ALL` and the other lists of every value | Slices | `for &version in Version::ALL` |
 | TypeScript: a structure in `EncryptFields`, `GetOptions` and the like | An `Item` or its own fields | A function that reads one looks at which it is |
-| C#: `client.Check(new() { ... })`, and the other operations whose shortcut was an extension method | Does not compile: it may be an `Id` | `client.Check(new CheckRequest { ... })` |
 | Java, C#, C++ and Node.js: the options of a transfer | Have to be given | |
 | Go: what `NewRegisterRequest`, `NewRevokeRequest`, `WithAttribute`, `AddCredential` and the like take | An `ItemSource`: an `*Item`, or a structure by its fields | Nothing in a call; the type of a variable or of an interface that keeps one of them |
 | Rust, crypto-agility: `SendAnswer::Failed`, `KeyError::Several`, `Asked::Migrate` | They have other fields | `SendAnswer::Failed(&SendFailure::from(&error))`; `KeyError::Several { message, .. }`; `options: MigrateOptions::default()` |

@@ -108,8 +108,8 @@ worker thread inside `kmipkit_c`. Every completion uses
 `await` continuations resume on the .NET thread pool rather than blocking the
 native worker thread.
 
-`AsyncPool` implements `IAsyncOperations` (`CreateAsync`, `GetAsync`,
-`EncryptAsync`..., each accepting an optional `CancellationToken`),
+`AsyncPool` implements `IAsyncOperations` (`SendAsync`, with an optional
+`CancellationToken`),
 and has all the shortcuts, whose `.Send()` returns `Task<TResponse>`,
 `Retire(...)`, `DetectProfileAsync(...)`, `SendRawAsync(...)`, `Batch()`,
 `AcquireAsync()` for [one connection to keep](#keeping-one-connection),
@@ -129,7 +129,7 @@ static async Task CreateManyAsync(ClientOptions options, CreateRequest request, 
 
 static async Task<Id> CreateAndDestroyAsync(AsyncPool pool, CreateRequest request, CancellationToken ct)
 {
-    CreateResponse created = await pool.CreateAsync(request, ct);
+    CreateResponse created = await pool.SendAsync(request, ct);
     DestroyResponse destroyed = await pool.Destroy(created.UniqueIdentifier!).Send();
     return destroyed.UniqueIdentifier!;
 }
@@ -196,8 +196,8 @@ back. From 1.5.0 on.
 static async Task OverOneConnectionAsync(AsyncPool pool, QueryRequest first, GetRequest second, CancellationToken ct)
 {
     await using AsyncClient client = await pool.AcquireAsync(ct);
-    await client.QueryAsync(first, ct);
-    GetResponse answer = await client.GetAsync(second, ct);
+    await client.SendAsync(first, ct);
+    GetResponse answer = await client.SendAsync(second, ct);
     Console.WriteLine(answer.Object);
 }
 ```

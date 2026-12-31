@@ -20,8 +20,8 @@ bindings/csharp/
       Structs.g.cs                             Blittable [StructLayout(LayoutKind.Sequential)] structs
       Abi.g.cs                                 ABI constants (AbiVersion, encodings, origins, log levels)
       ErrorKind.g.cs                           ErrorKind enum and FromStatus/Number helpers
-      IOperations.g.cs                         IOperations interface and Client partial methods
-      IAsyncOperations.g.cs                    IAsyncOperations interface and AsyncPool partial methods
+      IOperations.g.cs                         IOperations interface
+      IAsyncOperations.g.cs                    IAsyncOperations interface
       Operations/*Request.g.cs, *Response.g.cs All 66 KMIP request and response types
       Spec/*.g.cs                              All KMIP tags, enumerations, masks (KmipKit.Spec)
       Types/*.g.cs                             The structures of KMIP (KmipKit.Types)

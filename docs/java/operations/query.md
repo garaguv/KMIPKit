@@ -23,7 +23,7 @@ the server has to say.
 What the server is and which operations it has.
 
 ```java
-QueryResponse answer = client.query(new QueryRequest().queryFunctions(List.of(
+QueryResponse answer = client.send(new QueryRequest().queryFunctions(List.of(
     QueryFunction.QUERY_SERVER_INFORMATION, QueryFunction.QUERY_OPERATIONS)));
 System.out.println("made by " + answer.vendorIdentification());
 for (int operation : answer.operations()) {
@@ -38,7 +38,7 @@ says what is missing. It is better than an error in the middle of the work.
 
 ```java
 static List<String> missing(Client client) {
-    QueryResponse server = client.query(new QueryRequest().queryFunctions(List.of(
+    QueryResponse server = client.send(new QueryRequest().queryFunctions(List.of(
         QueryFunction.QUERY_OPERATIONS, QueryFunction.QUERY_OBJECTS, QueryFunction.QUERY_PROFILES)));
     List<Integer> operations = server.operations() == null ? List.of() : server.operations();
     List<Integer> types = server.objectTypes() == null ? List.of() : server.objectTypes();

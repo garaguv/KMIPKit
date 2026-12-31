@@ -36,7 +36,7 @@ the others are those of the old pair.
 
 ```java
 static Id renewIdentity(Client client, String privateKey) {
-    ReKeyKeyPairResponse pair = client.reKeyKeyPair(new ReKeyKeyPairRequest()
+    ReKeyKeyPairResponse pair = client.send(new ReKeyKeyPairRequest()
         .privateKeyUniqueIdentifier(privateKey)
         .commonAttributes(new Attributes().addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 4096)));
 

@@ -34,7 +34,7 @@ public class JwsKeyTest
         {
             common.AddInteger(Tag.CryptographicLength, length);
         }
-        CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()
+        CreateKeyPairResponse pair = client.Send(new CreateKeyPairRequest()
             .WithCommonAttributes(common)
             .WithPrivateKeyAttributes(new Attributes().AddMask(Tag.CryptographicUsageMask, CryptographicUsageMask.Sign))
             .WithPublicKeyAttributes(new Attributes().AddMask(Tag.CryptographicUsageMask, CryptographicUsageMask.Verify)));
@@ -76,7 +76,7 @@ public class JwsKeyTest
 
     private static string Register(Client client, uint type, Item made, uint use)
     {
-        string identifier = client.Register(new RegisterRequest
+        string identifier = client.Send(new RegisterRequest
         {
             ObjectType = type,
             Object = made,

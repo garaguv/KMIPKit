@@ -23,7 +23,7 @@ Gets a ticket and adds it to the client, which sends it with every request
 from then on.
 
 ```csharp
-Item ticket = client.Login(new LoginRequest()).Ticket!;
+Item ticket = client.Send(new LoginRequest()).Ticket!;
 client.AddCredential(Item.Structure(Tag.Credential,
     Item.Enumeration(Tag.CredentialType, CredentialType.Ticket),
     Item.Structure(Tag.CredentialValue, ticket)));
@@ -43,7 +43,7 @@ another client, and the ticket ends with the task, whatever happens.
 ```csharp
 static void WithTicket(Client login, Client worker, Action<Client> task)
 {
-    Item ticket = login.Login(new LoginRequest()
+    Item ticket = login.Send(new LoginRequest()
         .WithLeaseTime(Item.Interval(Tag.LeaseTime, (uint)TimeSpan.FromMinutes(10).TotalSeconds))
         .WithRequestCount(20)).Ticket!;
     Item credential = Item.Structure(Tag.Credential,
@@ -57,7 +57,7 @@ static void WithTicket(Client login, Client worker, Action<Client> task)
     finally
     {
         worker.RemoveCredential(credential);
-        login.Logout(new LogoutRequest().WithTicket(ticket));
+        login.Send(new LogoutRequest().WithTicket(ticket));
     }
 }
 ```

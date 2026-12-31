@@ -155,7 +155,7 @@ class UnreadAnswerTest {
             .negotiation(Negotiation.ONLY_REFUSALS).keepUnreadAnswer(4096);
         KmipException error = assertThrows(KmipException.class, () -> {
             try (Client client = Client.connect(options)) {
-                client.query(query());
+                client.send(query());
             }
         });
         assertEquals(ErrorKind.INVALID_RESPONSE, error.kind(), error.toString());

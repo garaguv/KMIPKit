@@ -65,7 +65,7 @@ public sealed class AspNetCoreTest
         using IHost host = Host();
         await host.StartAsync();
         using Client client = host.Services.GetRequiredService<Pool>().Acquire();
-        Assert.NotEmpty(client.DiscoverVersions(new DiscoverVersionsRequest()).ProtocolVersions!);
+        Assert.NotEmpty(client.Send(new DiscoverVersionsRequest()).ProtocolVersions!);
         Assert.Throws<InvalidOperationException>(() => host.Services.GetRequiredService<Envelope>());
         await host.StopAsync();
     }
@@ -329,8 +329,8 @@ public sealed class AspNetCoreTest
             });
             using (Client client = host.Services.GetRequiredService<Pool>().Acquire())
             {
-                client.DiscoverVersions(new DiscoverVersionsRequest());
-                client.DiscoverVersions(new DiscoverVersionsRequest());
+                client.Send(new DiscoverVersionsRequest());
+                client.Send(new DiscoverVersionsRequest());
             }
             Assert.Equal(disabled == "true", TestServer.Get().Say($"resumed {port}").EndsWith(" 0", StringComparison.Ordinal));
         }
@@ -349,7 +349,7 @@ public sealed class AspNetCoreTest
         });
         Pool pool = host.Services.GetRequiredService<Pool>();
         using Client client = pool.Acquire();
-        client.DiscoverVersions(new DiscoverVersionsRequest());
+        client.Send(new DiscoverVersionsRequest());
         Assert.Equal(ErrorKind.PoolTimeout, Assert.ThrowsAny<KmipException>(() => pool.Acquire()).Kind);
     }
 
@@ -399,7 +399,7 @@ public sealed class AspNetCoreTest
         }))
         {
             using Client client = host.Services.GetRequiredService<Pool>().Acquire();
-            Assert.ThrowsAny<KmipException>(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+            Assert.ThrowsAny<KmipException>(() => client.Send(new DiscoverVersionsRequest()));
         }
         string said = await received.WaitAsync(TimeSpan.FromSeconds(20));
         Assert.StartsWith("POST /kms ", said);

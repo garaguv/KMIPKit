@@ -23,7 +23,7 @@ server. It is new in KMIP 2.1.
 Prints the limits of the server.
 
 ```csharp
-Item? constraints = client.GetConstraints(new GetConstraintsRequest()).Constraints;
+Item? constraints = client.Send(new GetConstraintsRequest()).Constraints;
 if (constraints is null || constraints.Count == 0)
 {
     Console.WriteLine("there are no constraints");
@@ -46,7 +46,7 @@ is the problem an AES key of that length has, or null if it has none.
 ```csharp
 static string? ProblemWithAes(Client client, int length)
 {
-    Item? constraints = client.GetConstraints(new GetConstraintsRequest()).Constraints;
+    Item? constraints = client.Send(new GetConstraintsRequest()).Constraints;
     if (constraints is null)
     {
         return null;

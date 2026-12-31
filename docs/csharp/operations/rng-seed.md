@@ -23,7 +23,7 @@ and reads how many it used.
 
 ```csharp
 byte[] seed = RandomNumberGenerator.GetBytes(32);
-int used = client.RngSeed(new RngSeedRequest().WithData(seed)).DataLength;
+int used = client.Send(new RngSeedRequest().WithData(seed)).DataLength;
 Console.WriteLine($"the server used {used} of {seed.Length} bytes");
 ```
 
@@ -39,7 +39,7 @@ static byte[] SeedAndRetrieve(Client client, byte[] fromHardware, int length)
     byte[] left = fromHardware;
     while (left.Length > 0)
     {
-        int used = client.RngSeed(new RngSeedRequest().WithData(left)).DataLength;
+        int used = client.Send(new RngSeedRequest().WithData(left)).DataLength;
         if (used <= 0)
         {
             Console.WriteLine("the server does not take more seed");
@@ -47,7 +47,7 @@ static byte[] SeedAndRetrieve(Client client, byte[] fromHardware, int length)
         }
         left = left[Math.Min(used, left.Length)..];
     }
-    return client.RngRetrieve(new RngRetrieveRequest().WithDataLength(length)).Data!;
+    return client.Send(new RngRetrieveRequest().WithDataLength(length)).Data!;
 }
 ```
 

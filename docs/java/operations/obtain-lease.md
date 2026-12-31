@@ -23,7 +23,7 @@ Asks for how long the program may use its copy of a key, and when the key
 last changed.
 
 ```java
-ObtainLeaseResponse lease = client.obtainLease(new ObtainLeaseRequest().uniqueIdentifier(key));
+ObtainLeaseResponse lease = client.send(new ObtainLeaseRequest().uniqueIdentifier(key));
 System.out.println("the copy may be used for " + lease.leaseTime() + " seconds");
 System.out.println("last change: " + java.time.Instant.ofEpochSecond(lease.lastChangeDate()));
 ```
@@ -50,7 +50,7 @@ static final class LeasedKey {
             return material;
         }
         long asked = System.nanoTime();
-        ObtainLeaseResponse lease = client.obtainLease(new ObtainLeaseRequest().uniqueIdentifier(id));
+        ObtainLeaseResponse lease = client.send(new ObtainLeaseRequest().uniqueIdentifier(id));
         if (material == null || lease.lastChangeDate() != changed) {
             material = client.keyBytes(client.get(id).send().object());
             changed = lease.lastChangeDate();

@@ -64,11 +64,11 @@ public final class Connect {
             // A Protocol Version is a structure, read as an item;
             // ProtocolVersion reads it, and writes it as "2.1".
             List<ProtocolVersion> spoken = ProtocolVersion.all(
-                client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions());
+                client.send(new DiscoverVersionsRequest()).protocolVersions());
             System.out.println("the server speaks KMIP "
                 + String.join(", ", spoken.stream().map(ProtocolVersion::toString).toList()));
 
-            QueryResponse answer = client.query(new QueryRequest().queryFunctions(List.of(
+            QueryResponse answer = client.send(new QueryRequest().queryFunctions(List.of(
                 QueryFunction.QUERY_SERVER_INFORMATION,
                 QueryFunction.QUERY_OPERATIONS,
                 QueryFunction.QUERY_OBJECTS)));

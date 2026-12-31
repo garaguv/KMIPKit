@@ -26,7 +26,7 @@ Reserves 1000 units of what a key may still protect. The unit, bytes or
 objects, is in the *Usage Limits* of the key.
 
 ```java
-client.getUsageAllocation(new GetUsageAllocationRequest()
+client.send(new GetUsageAllocationRequest()
     .uniqueIdentifier(key)
     .usageLimitsCount(1000));
 System.out.println("1000 units reserved");
@@ -55,7 +55,7 @@ static Id createLimitedKey(Client client) {
 static long reserveBlock(Client client, Id key) {
     final long block = 1000;
     try {
-        client.getUsageAllocation(new GetUsageAllocationRequest()
+        client.send(new GetUsageAllocationRequest()
             .uniqueIdentifier(key).usageLimitsCount(block));
         return block;
     } catch (KmipServerException refused) {

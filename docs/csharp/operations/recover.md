@@ -22,7 +22,7 @@ answer later, to a request sent asynchronously.
 Brings a key back from the archive, and reads it.
 
 ```csharp
-client.Recover(new RecoverRequest().WithUniqueIdentifier(key));
+client.Send(new RecoverRequest().WithUniqueIdentifier(key));
 byte[] material = client.KeyBytes(client.Get(key).Send().Object!);
 Console.WriteLine($"recovered: {material.Length * 8} bits");
 CryptographicOperations.ZeroMemory(material);
@@ -52,7 +52,7 @@ static void RecoverSlowly(Client client, string key)
         Thread.Sleep(10_000);
         try
         {
-            client.Poll(new PollRequest().WithAsynchronousCorrelationValue(correlation));
+            client.Send(new PollRequest().WithAsynchronousCorrelationValue(correlation));
             return;                                 // recovered
         }
         catch (KmipException still) when (still.Kind == ErrorKind.Pending)

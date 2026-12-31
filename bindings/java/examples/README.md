@@ -12,7 +12,7 @@ They start their requests with the
 [shortcuts](../../../docs/java/shortcuts.md), the Rust client's calls with
 the same names in Java's case: `client.createAesKey(256, KeyPurpose.ENCRYPT).name(name).send()`.
 `Diagnostics.java` writes its requests in the request form instead
-(`client.create(new CreateRequest()...)`), the one every operation and every
+(`client.send(new CreateRequest()...)`), the one every operation and every
 field has, and says when to use it.
 
 | Example | What it shows |
@@ -179,9 +179,9 @@ timeout (`TIMEOUT`), after which it accepts again, and a closed listener
   collected, which may be never).
 - A request starts with a [shortcut](../../../docs/java/shortcuts.md) of
   the client, refined and sent: `client.encrypt(key, data).parameters(p).send()`.
-  Its answer is a record (`EncryptResponse`). The request form, the method
-  of the operation taking a request built with setters named as its fields
-  (`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`),
+  Its answer is a record (`EncryptResponse`). The request form, `send`
+  with a request built with setters named as its fields
+  (`client.send(new EncryptRequest().uniqueIdentifier(key).data(bytes))`),
   has every field of every operation; `Connect.java` and `Diagnostics.java`
   use it. A request can also be built first and sent, previewed or
   validated later (`client.send(request)`, `client.previewRequest(request)`).

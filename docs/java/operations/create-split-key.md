@@ -26,7 +26,7 @@ A new AES-256 key in three parts. With the method XOR all the parts are
 needed to have the key again, so the threshold is three too.
 
 ```java
-CreateSplitKeyResponse split = client.createSplitKey(new CreateSplitKeyRequest()
+CreateSplitKeyResponse split = client.send(new CreateSplitKeyRequest()
     .objectType(ObjectType.SPLIT_KEY)
     .splitKeyParts(3)
     .splitKeyThreshold(3)
@@ -48,7 +48,7 @@ rebuild it: one part may be lost, and one person alone can do nothing. This
 needs a method of polynomials; XOR always needs every part.
 
 ```java
-CreateSplitKeyResponse shares = client.createSplitKey(new CreateSplitKeyRequest()
+CreateSplitKeyResponse shares = client.send(new CreateSplitKeyRequest()
     .objectType(ObjectType.SPLIT_KEY)
     .uniqueIdentifier(key)                        // the key to split
     .splitKeyParts(3)

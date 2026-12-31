@@ -45,7 +45,7 @@ the server sends, and `Kmip.Respond` makes each answer.
 ```csharp
 static void ServeByHand(Client client, Handler handler, Stream input, Stream output)
 {
-    SetEndpointRoleResponse taken = client.SetEndpointRole(
+    SetEndpointRoleResponse taken = client.Send(
         new SetEndpointRoleRequest().WithEndpointRole(EndpointRole.Server));
     if (taken.EndpointRole != EndpointRole.Server)
     {

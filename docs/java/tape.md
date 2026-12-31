@@ -25,7 +25,7 @@ class TapeKeys {
 
     /** Makes the key. The KAD is what the program writes on the tape: in LTO-6, at most 32 bytes. */
     static Id create(Client client, byte[] kad, String barcode) {
-        return client.create(new CreateRequest()
+        return client.send(new CreateRequest()
             .objectType(ObjectType.SYMMETRIC_KEY)
             .attributes(Tape.attributesToCreate(TapeFormat.LTO6, kad, NONE, barcode)
                 .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
@@ -36,7 +36,7 @@ class TapeKeys {
 
     /** The tape is back in the drive: which is its key? */
     static Id find(Client client, byte[] kad) {
-        List<Id> keys = client.locate(new LocateRequest()
+        List<Id> keys = client.send(new LocateRequest()
             .attributes(Tape.attributesToLocate(TapeFormat.LTO6, kad, NONE))).uniqueIdentifiers();
         if (keys.size() != 1) {
             throw new IllegalStateException(keys.size() + " keys for this tape");

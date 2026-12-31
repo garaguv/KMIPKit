@@ -23,7 +23,7 @@ Recovers the secret from the data that came from the other side. The secret
 stays in the server: the answer has its identifier.
 
 ```java
-DecapsulateResponse recovered = client.decapsulate(new DecapsulateRequest()
+DecapsulateResponse recovered = client.send(new DecapsulateRequest()
     .uniqueIdentifier(privateKey)
     .cryptographicParameters(new CryptographicParameters().kemAlgorithm(KemAlgorithm.MLKEM).item())
     .data(data));                                 // what Encapsulate returned
@@ -40,7 +40,7 @@ request say that the secret may be used to derive keys.
 static byte[] openMessage(Client client, String privateKey, byte[] encapsulated,
         byte[] ciphertext, byte[] iv, byte[] tag) {
     long now = System.currentTimeMillis() / 1000;
-    Id secret = client.decapsulate(new DecapsulateRequest()
+    Id secret = client.send(new DecapsulateRequest()
         .uniqueIdentifier(privateKey)
         .cryptographicParameters(new CryptographicParameters().kemAlgorithm(KemAlgorithm.MLKEM).item())
         .data(encapsulated)
@@ -48,7 +48,7 @@ static byte[] openMessage(Client client, String privateKey, byte[] encapsulated,
             .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.DERIVE_KEY)
             .addDateTime(Tag.ACTIVATION_DATE, now))).uniqueIdentifier();
 
-    Id messageKey = client.deriveKey(new DeriveKeyRequest()
+    Id messageKey = client.send(new DeriveKeyRequest()
         .objectType(ObjectType.SYMMETRIC_KEY)
         .uniqueIdentifiers(List.of(secret))
         .derivationMethod(DerivationMethod.HKDF)

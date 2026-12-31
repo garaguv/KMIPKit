@@ -93,7 +93,7 @@ public class KmipKitHealthIndicator implements HealthIndicator {
     private static Answer ask(Client client) {
         String version = client.version().toString();
         try {
-            client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+            client.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
             return new Answer(version, null);
         } catch (KmipServerException failure) {
             return switch (failure.resultReason()) {

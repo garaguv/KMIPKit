@@ -22,7 +22,7 @@ same identifier.
 Reads an object with all its attributes and prints some of them.
 
 ```csharp
-ExportResponse exported = client.Export(new ExportRequest().WithUniqueIdentifier(key));
+ExportResponse exported = client.Send(new ExportRequest().WithUniqueIdentifier(key));
 Attributes attributes = exported.Attributes!;
 Console.WriteLine($"name: {attributes.Name()}");
 Console.WriteLine($"state: {Kmip.ValueName(Tag.State, attributes.First(Tag.State)!.EnumerationValue!.Value)}");
@@ -56,7 +56,7 @@ static Id MoveWrapped(Client source, Client target, string key, string wrappingK
         EncodingOption = EncodingOption.NoEncoding,
     };
 
-    ExportResponse exported = source.Export(new ExportRequest()
+    ExportResponse exported = source.Send(new ExportRequest()
         .WithUniqueIdentifier(key)
         .WithKeyWrappingSpecification(specification.ToItem()));
     if (exported.Object!.Find(Tag.KeyWrappingData) is null)
@@ -66,7 +66,7 @@ static Id MoveWrapped(Client source, Client target, string key, string wrappingK
 
     // The object says which key wrapped it: the target unwraps it and
     // stores the key.
-    return target.Import(new ImportRequest()
+    return target.Send(new ImportRequest()
         .WithUniqueIdentifier(exported.UniqueIdentifier)
         .WithObjectType(exported.ObjectType)
         .WithKeyWrapType(KeyWrapType.NotWrapped)

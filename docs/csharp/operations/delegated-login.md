@@ -26,7 +26,7 @@ Item onlyEncrypt = Item.Structure(Tag.Rights,
     Item.Structure(Tag.Right,
         Item.Structure(Tag.Operations, Item.Enumeration(Tag.Operation, Operation.Encrypt)),
         Item.Structure(Tag.Objects, client.UniqueIdentifier(Tag.UniqueIdentifier, key))));
-Item ticket = client.DelegatedLogin(new DelegatedLoginRequest().WithRights(onlyEncrypt)).Ticket!;
+Item ticket = client.Send(new DelegatedLoginRequest().WithRights(onlyEncrypt)).Ticket!;
 byte[] toSend = ticket.Encode(Encoding.Ttlv);     // for the other program
 ```
 
@@ -51,7 +51,7 @@ static Item TicketForPartner(Client client, string encryptingKey, string verifyi
     Item mayVerify = Item.Structure(Tag.Right,
         Item.Structure(Tag.Operations, Item.Enumeration(Tag.Operation, Operation.SignatureVerify)),
         Item.Structure(Tag.Objects, client.UniqueIdentifier(Tag.UniqueIdentifier, verifyingKey)));
-    return client.DelegatedLogin(new DelegatedLoginRequest()
+    return client.Send(new DelegatedLoginRequest()
         .WithLeaseTime(Item.Interval(Tag.LeaseTime, (uint)TimeSpan.FromHours(1).TotalSeconds))
         .WithRights(Item.Structure(Tag.Rights, mayEncrypt, mayVerify))).Ticket!;
 }

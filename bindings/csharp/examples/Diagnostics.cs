@@ -61,7 +61,7 @@ internal static class Diagnostics
         //    says whether it can be written in the KMIP version of the connection.
         Console.WriteLine($"--- what would be sent ---\n{client.PreviewRequest(create)}");
         client.ValidateRequest(create);
-        Id key = client.Create(create).UniqueIdentifier!;
+        Id key = client.Send(create).UniqueIdentifier!;
         try
         {
             // Something this version of KMIP does not have is found without the server: before KMIP 3.0 an object cannot be

@@ -253,7 +253,7 @@ static Id NewKeyFromTheRequestForm(ClientOptions options)
             .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)
             .AddInteger(Tag.CryptographicLength, 256)
             .AddName("backups"));
-    CreateResponse response = client.Create(request); // ...a method per operation exchanges it.
+    CreateResponse response = client.Send(request);   // ...and Send exchanges it.
     return response.UniqueIdentifier!;
 }
 ```
@@ -285,7 +285,7 @@ any operation ([requests](csharp/requests.md)).
   ([requests, responses, attributes and items](csharp/requests.md)).
 
 The names are the specification's in C# PascalCase: *Re-key* is
-`client.ReKey(key)` and `client.ReKey(new ReKeyRequest())`, *Unique Identifier*
+`client.ReKey(key)` and `client.Send(new ReKeyRequest())`, *Unique Identifier*
 is `UniqueIdentifier`, *Import* is `client.Import(...)`, and *PKCS#11*
 *Interface* is `Pkcs11Request.Interface`.
 
@@ -388,8 +388,7 @@ is needed to start.
 The NuGet package ships `KmipKit.xml` alongside `KmipKit.dll`
 (`<GenerateDocumentationFile>true</GenerateDocumentationFile>`), so Visual
 Studio, Rider and VS Code show the full API documentation inline: every
-operation is a method of `Client` (`IOperations`) and `AsyncPool`
-(`IAsyncOperations`), every shortcut is a method of both,
+shortcut is a method of `Client` and of `AsyncPool`,
 every request and response is a class in `KmipKit`, every tag, enumeration and
 mask of the specification is a `uint` constant in `KmipKit.Spec`, and vendor
 extensions live in `KmipKit.Vendors`.

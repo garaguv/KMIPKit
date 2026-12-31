@@ -63,7 +63,7 @@ class AsyncPoolTest {
         };
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1, inCompletion)) {
             self.set(pool);
-            pool.discoverVersions(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
+            pool.send(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
         }
         assertNull(failure.get());
         assertEquals(1, previews.size());
@@ -93,10 +93,10 @@ class AsyncPoolTest {
 
             // A future may give the pool more to do.
             for (int i = 0; i < KEYS; i++) {
-                destroyed.add(pool.create(aesKey()).thenCompose(response ->
-                    pool.destroy(new DestroyRequest().uniqueIdentifier(response.uniqueIdentifier()))));
+                destroyed.add(pool.send(aesKey()).thenCompose(response ->
+                    pool.send(new DestroyRequest().uniqueIdentifier(response.uniqueIdentifier()))));
             }
-            refused = pool.get(new GetRequest().uniqueIdentifier("no-such-object"));
+            refused = pool.send(new GetRequest().uniqueIdentifier("no-such-object"));
 
             // A batch: create a key and destroy it, the second naming the first.
             try (Batch batch = pool.batch()) {
@@ -164,7 +164,7 @@ class AsyncPoolTest {
                 assertEquals(ItemType.TEXT_STRING, shortId.type());
             }
             // A typed answer does set it apart.
-            assertEquals(1, kept.getAttributes(attributesOf).get(30, TimeUnit.SECONDS)
+            assertEquals(1, kept.send(attributesOf).get(30, TimeUnit.SECONDS)
                 .unreadAttributes().size());
             // A refusal of the server is an error as always.
             CompletionException refused = assertThrows(CompletionException.class,
@@ -172,7 +172,7 @@ class AsyncPoolTest {
             assertEquals(ErrorKind.SERVER, assertInstanceOf(KmipException.class, refused.getCause()).kind());
             Item got = pool.sendRaw(new GetRequest().uniqueIdentifier(id)).get(30, TimeUnit.SECONDS);
             assertEquals(ObjectType.SYMMETRIC_KEY, got.child(Tag.OBJECT_TYPE).enumerationValue());
-            pool.destroy(new DestroyRequest().uniqueIdentifier(id)).get(30, TimeUnit.SECONDS);
+            pool.send(new DestroyRequest().uniqueIdentifier(id)).get(30, TimeUnit.SECONDS);
         }
     }
 
@@ -226,9 +226,9 @@ class AsyncPoolTest {
                 throw thrown;
             };
             AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1, refusing);
-            CompletableFuture<Throwable> second = pool.get(ask)
+            CompletableFuture<Throwable> second = pool.send(ask)
                 .handle((response, failure) -> KmipException.from(
-                    assertThrows(ExecutionException.class, () -> pool.get(ask).get(10, TimeUnit.SECONDS))).orElseThrow());
+                    assertThrows(ExecutionException.class, () -> pool.send(ask).get(10, TimeUnit.SECONDS))).orElseThrow());
             chained.countDown();
             assertInstanceOf(KmipServerException.class, second.get(20, TimeUnit.SECONDS));
             pool.close();
@@ -244,7 +244,7 @@ class AsyncPoolTest {
             asked.set(request.clone());
             return answer;
         }, KmipVersion.V2_1);
-        CompletableFuture<QueryResponse> query = pool.query(new QueryRequest().queryFunctions(List.of(1)));
+        CompletableFuture<QueryResponse> query = pool.send(new QueryRequest().queryFunctions(List.of(1)));
         List<Thread> closing = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             closing.add(Thread.ofPlatform().daemon().start(pool::close));
@@ -281,7 +281,7 @@ class AsyncPoolTest {
         AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1, closing);
         opened.set(pool);
         try {
-            pool.get(new GetRequest().uniqueIdentifier("no-such-object"));
+            pool.send(new GetRequest().uniqueIdentifier("no-such-object"));
             assertInstanceOf(IllegalStateException.class, refused.get(30, TimeUnit.SECONDS));
         } finally {
             pool.close();

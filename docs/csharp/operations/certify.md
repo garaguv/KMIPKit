@@ -50,7 +50,7 @@ static byte[] SignRequest(Client client, byte[] pkcs10, string authorityKey)
     // Link in KMIP 2.x, Private Key Link in 3.0.
     Item signer = Item.Link(LinkType.PrivateKeyLink, authorityKey, client.Version);
 
-    Id issued = client.Certify(new CertifyRequest()
+    Id issued = client.Send(new CertifyRequest()
         .WithCertificateRequestType(CertificateRequestType.Pkcs10)
         .WithCertificateRequestValue(pkcs10)
         .WithAttributes(new Attributes()

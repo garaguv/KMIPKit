@@ -23,7 +23,7 @@ Gets a ticket and adds it to the client, which sends it with every request
 from then on.
 
 ```java
-Item ticket = client.login(new LoginRequest()).ticket();
+Item ticket = client.send(new LoginRequest()).ticket();
 client.addCredential(Item.structure(Tag.CREDENTIAL,
     Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.TICKET),
     Item.structure(Tag.CREDENTIAL_VALUE, ticket)));
@@ -42,7 +42,7 @@ another client, and the ticket ends with the task, whatever happens.
 
 ```java
 static void withTicket(Client login, Client worker, java.util.function.Consumer<Client> task) {
-    Item ticket = login.login(new LoginRequest()
+    Item ticket = login.send(new LoginRequest()
         .leaseTime(Item.interval(Tag.LEASE_TIME, (int) Duration.ofMinutes(10).toSeconds()))
         .requestCount(20)).ticket();
     Item credential = Item.structure(Tag.CREDENTIAL,
@@ -53,7 +53,7 @@ static void withTicket(Client login, Client worker, java.util.function.Consumer<
         task.accept(worker);
     } finally {
         worker.removeCredential(credential);
-        login.logout(new LogoutRequest().ticket(ticket));
+        login.send(new LogoutRequest().ticket(ticket));
     }
 }
 ```

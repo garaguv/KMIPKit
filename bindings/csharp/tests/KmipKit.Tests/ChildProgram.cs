@@ -192,7 +192,7 @@ internal static class ChildProgram
                 {
                     using var client = Client.Connect(options.WithHttps().WithEncoding(encoding));
                     Id id = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
-                    Item deep = client.Get(new GetRequest().WithUniqueIdentifier(id)).Extensions[0];
+                    Item deep = client.Send(new GetRequest().WithUniqueIdentifier(id)).Extensions[0];
                     int levels = 0;
                     for (Item? at = deep; at is not null; at = at.Children.Count > 0 ? at.Children[0] : null)
                     {

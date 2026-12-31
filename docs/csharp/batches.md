@@ -243,7 +243,7 @@ static CreateResponse CreateLater(Client client, CreateRequest request)
         try
         {
             // The answer to Poll is that of the operation polled.
-            return CreateResponse.FromPoll(client.Poll(new PollRequest()
+            return CreateResponse.FromPoll(client.Send(new PollRequest()
                 .WithAsynchronousCorrelationValue(correlation)), client.Version);
         }
         catch (KmipServerException still) when (still.Kind == ErrorKind.Pending)

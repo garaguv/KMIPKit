@@ -826,11 +826,11 @@ public sealed class CommonRestTest
             {
                 if (answers)
                 {
-                    client.Query(new QueryRequest());
+                    client.Send(new QueryRequest());
                 }
                 else
                 {
-                    Assert.ThrowsAny<KmipException>(() => client.Query(new QueryRequest()));
+                    Assert.ThrowsAny<KmipException>(() => client.Send(new QueryRequest()));
                 }
             }
             if (answers)

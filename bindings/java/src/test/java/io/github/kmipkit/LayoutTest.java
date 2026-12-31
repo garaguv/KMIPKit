@@ -10,7 +10,6 @@ import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.StructLayout;
 import java.lang.foreign.ValueLayout;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -125,13 +124,10 @@ class LayoutTest {
             }
         }
         Set<Class<?>> classes = new HashSet<>();
-        for (Method method : Operations.class.getMethods()) {
-            if (method.getParameterCount() == 1 && Request.class.isAssignableFrom(method.getParameterTypes()[0])
-                && method.getParameterTypes()[0] != Request.class) {
-                classes.add(method.getParameterTypes()[0]);
-                classes.add(method.getReturnType());
-            }
-        }
+        Cases.operations().forEach((request, response) -> {
+            classes.add(request);
+            classes.add(response);
+        });
         for (Class<?> c : classes) {
             Field field = c.getDeclaredField("LAYOUT");
             field.setAccessible(true);

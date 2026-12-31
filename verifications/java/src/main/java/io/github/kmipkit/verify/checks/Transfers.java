@@ -307,7 +307,7 @@ public final class Transfers {
      */
     private static boolean encrypts(Client client) {
         try {
-            List<Integer> operations = Operations.listOf(client.query(
+            List<Integer> operations = Operations.listOf(client.send(
                 new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS))).operations());
             return operations.contains(Operation.ENCRYPT) && operations.contains(Operation.DECRYPT);
         } catch (KmipException e) {
@@ -542,7 +542,7 @@ public final class Transfers {
         Kit.activate(s, here);
         String there;
         try {
-            there = Kit.text(second.register(new RegisterRequest().objectType(ObjectType.SYMMETRIC_KEY)
+            there = Kit.text(second.send(new RegisterRequest().objectType(ObjectType.SYMMETRIC_KEY)
                 .attributes(wrappingAttributes().addName(s.name())).object(wrapping)).uniqueIdentifier());
         } catch (KmipException e) {
             throw Session.fail("Register in --to-host", e);

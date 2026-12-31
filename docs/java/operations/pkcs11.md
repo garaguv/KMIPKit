@@ -29,7 +29,7 @@ Calls `C_Initialize`, the first function of PKCS#11. Functions are numbered
 by their place in the list of PKCS#11, from 1: `Pkcs11Function` has them all.
 
 ```java
-Pkcs11Response initialized = client.pkcs11(new Pkcs11Request()
+Pkcs11Response initialized = client.send(new Pkcs11Request()
     .function(Pkcs11Function.C_INITIALIZE)
     .inputParameters(new byte[] {1}));            // version 1 of how parameters are written
 if (initialized.returnCode() != 0) {              // 0 is CKR_OK
@@ -69,7 +69,7 @@ static final class Pkcs11Calls {
     }
 
     byte[] call(String name, int function, byte[] input) {
-        Pkcs11Response answer = client.pkcs11(new Pkcs11Request()
+        Pkcs11Response answer = client.send(new Pkcs11Request()
             .function(function)
             .correlationValue(correlation)
             .inputParameters(input));

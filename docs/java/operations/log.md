@@ -22,7 +22,7 @@ Writes a message in the log of the server, next to what the server writes
 there by itself.
 
 ```java
-client.log(new LogRequest().logMessage("nightly rotation: started"));
+client.send(new LogRequest().logMessage("nightly rotation: started"));
 System.out.println("written");
 ```
 
@@ -50,7 +50,7 @@ static void runJob(Client client, Runnable job) {
 
 static void logOnServer(Client client, String message) {
     try {
-        client.log(new LogRequest().logMessage(message));
+        client.send(new LogRequest().logMessage(message));
     } catch (KmipException notWritten) {
         System.err.println("not in the log of the server: " + notWritten.getMessage());
     }

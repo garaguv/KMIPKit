@@ -144,7 +144,7 @@ public final class Main {
         }
         try (client) {
             try {
-                DiscoverVersionsResponse discovered = client.discoverVersions(new DiscoverVersionsRequest());
+                DiscoverVersionsResponse discovered = client.send(new DiscoverVersionsRequest());
                 List<String> listed = new ArrayList<>();
                 for (Item item : discovered.protocolVersions()) {
                     Item major = item.child(Tag.PROTOCOL_VERSION_MAJOR);
@@ -158,7 +158,7 @@ public final class Main {
                 // The versions stay unknown.
             }
             try {
-                QueryResponse answer = client.query(
+                QueryResponse answer = client.send(
                     new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)));
                 if (answer.vendorIdentification() != null) {
                     vendor = answer.vendorIdentification();

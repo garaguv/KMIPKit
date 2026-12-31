@@ -28,7 +28,7 @@ It is new in KMIP 2.1.
 From now on AES keys have 256 bits.
 
 ```csharp
-client.SetConstraints(new SetConstraintsRequest().WithConstraints(
+client.Send(new SetConstraintsRequest().WithConstraints(
     Item.Structure(Tag.Constraints,
         Item.Structure(Tag.Constraint,
             Item.Structure(Tag.ObjectTypes,
@@ -36,7 +36,7 @@ client.SetConstraints(new SetConstraintsRequest().WithConstraints(
             Item.Structure(Tag.Attributes,
                 Item.Enumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes),
                 Item.Integer(Tag.CryptographicLength, 256))))));
-Console.Write(client.GetConstraints(new GetConstraintsRequest()).Constraints?.Describe());
+Console.Write(client.Send(new GetConstraintsRequest()).Constraints?.Describe());
 ```
 
 This removes every other constraint the server had.
@@ -50,7 +50,7 @@ writes them all back.
 ```csharp
 static void RequireRsa(Client client, int length)
 {
-    Item? now = client.GetConstraints(new GetConstraintsRequest()).Constraints;
+    Item? now = client.Send(new GetConstraintsRequest()).Constraints;
     var all = new List<Item>();
     if (now is not null)
     {
@@ -70,13 +70,13 @@ static void RequireRsa(Client client, int length)
         Item.Structure(Tag.Attributes,
             Item.Enumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Rsa),
             Item.Integer(Tag.CryptographicLength, length))));
-    client.SetConstraints(new SetConstraintsRequest()
+    client.Send(new SetConstraintsRequest()
         .WithConstraints(Item.Structure(Tag.Constraints, all)));
 }
 
 // Without any constraint in the request, the server has none.
 static void RemoveConstraints(Client client) =>
-    client.SetConstraints(new SetConstraintsRequest());
+    client.Send(new SetConstraintsRequest());
 ```
 
 If two programs do this at the same time, the changes of one of them are

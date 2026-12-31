@@ -52,7 +52,7 @@ public sealed class ClientTest
             }),
             1);
         Client client = pool.Acquire();
-        Task<DiscoverVersionsResponse> sending = Task.Run(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+        Task<DiscoverVersionsResponse> sending = Task.Run(() => client.Send(new DiscoverVersionsRequest()));
         Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
         Task closed = Task.CompletedTask;
         if (waits)
@@ -72,7 +72,7 @@ public sealed class ClientTest
         goesOn.Set();
         Assert.NotEmpty((await sending).ProtocolVersions!);
         await closed;
-        Assert.Throws<ObjectDisposedException>(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+        Assert.Throws<ObjectDisposedException>(() => client.Send(new DiscoverVersionsRequest()));
         pool.Dispose();
     }
 
@@ -84,7 +84,7 @@ public sealed class ClientTest
         Assert.Equal(KmipVersion.V2_1, client.Version);
         Assert.False(client.IsClosed);
 
-        var created = client.Create(new CreateRequest()
+        var created = client.Send(new CreateRequest()
             .WithObjectType(ObjectType.SymmetricKey)
             .WithAttributes(new Attributes()
                 .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)
@@ -97,13 +97,13 @@ public sealed class ClientTest
         Assert.NotNull(created.RawTtlv);
         Assert.Null(created.RawJson);
 
-        var got = client.Get(new GetRequest().WithUniqueIdentifier(id));
+        var got = client.Send(new GetRequest().WithUniqueIdentifier(id));
         Assert.Equal(id, got.UniqueIdentifier);
         Assert.NotNull(got.Object);
         byte[] keyBytes = client.KeyBytes(got.Object!);
         Assert.Equal(32, keyBytes.Length);
 
-        client.Activate(new ActivateRequest().WithUniqueIdentifier(id));
+        client.Send(new ActivateRequest().WithUniqueIdentifier(id));
 
         var plaintext = System.Text.Encoding.UTF8.GetBytes("hello from KmipKit C#");
         var enc = client.Encrypt(id, plaintext).Send();
@@ -128,7 +128,7 @@ public sealed class ClientTest
             server.HttpsOptions(encoding).WithHttps(false).WithHttpsPath("/kmip")); // The path turns it on.
         Assert.Equal(KmipVersion.V3_0, client.Version);
 
-        var query = client.Query(new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));
+        var query = client.Send(new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));
         Assert.NotNull(query);
         if (encoding == Encoding.Ttlv) Assert.NotNull(query.RawTtlv);
         if (encoding == Encoding.Json) Assert.NotNull(query.RawJson);
@@ -153,7 +153,7 @@ public sealed class ClientTest
             .WithCertificatePem(certPem)
             .WithKeyPem(keyPem)))
         {
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
 
         string encKeyPath = server.FilePath("client-encrypted.key");
@@ -165,7 +165,7 @@ public sealed class ClientTest
             using var client = Client.Connect(server.Options()
                 .WithKeyFile(encKeyPath)
                 .WithKeyPassphrase("kmipkit test passphrase"));
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
 
         // The certificate of the server, which its authority signed too.
@@ -175,7 +175,7 @@ public sealed class ClientTest
                 .WithPort(server.Port)
                 .WithCaPem(caPem)
                 .WithPkcs12(File.ReadAllBytes(p12Path), "kmipkit test passphrase"));
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
     }
 
@@ -239,7 +239,7 @@ public sealed class ClientTest
                 Assert.Contains("SN-0042", preview);
                 Assert.Contains("someone", preview);
                 Assert.DoesNotContain("hunter2", preview);
-                client.Query(request);
+                client.Send(request);
             }
         }
         using (var pool = AsyncPool.Open(options, 1))
@@ -256,13 +256,13 @@ public sealed class ClientTest
         var server = TestServer.Get();
         var events = new List<Event>();
         using var client = Client.Connect(server.Options().WithTrace(e => events.Add(e)));
-        client.DiscoverVersions(new DiscoverVersionsRequest());
+        client.Send(new DiscoverVersionsRequest());
         Assert.Contains(events, e => e.Kind == EventKind.Request);
         Assert.Contains(events, e => e.Kind == EventKind.Response);
 
         events.Clear();
         client.SetTrace(null);
-        client.DiscoverVersions(new DiscoverVersionsRequest());
+        client.Send(new DiscoverVersionsRequest());
         Assert.Empty(events);
     }
 
@@ -385,7 +385,7 @@ public sealed class ClientTest
             {
                 for (int sent = 0; sent < 3; sent++)
                 {
-                    client.DiscoverVersions(new DiscoverVersionsRequest());
+                    client.Send(new DiscoverVersionsRequest());
                 }
             }
             return int.Parse(server.Ask($"resumed {port}").Split(' ')[2], CultureInfo.InvariantCulture);
@@ -592,8 +592,8 @@ public sealed class ClientTest
             Assert.Null(pool.TryAcquire());
             var timeout = Assert.Throws<KmipLibraryException>(() => pool.Acquire());
             Assert.Equal(ErrorKind.PoolTimeout, timeout.Kind);
-            c1.DiscoverVersions(new DiscoverVersionsRequest());
-            c2!.DiscoverVersions(new DiscoverVersionsRequest());
+            c1.Send(new DiscoverVersionsRequest());
+            c2!.Send(new DiscoverVersionsRequest());
         }
 
         Assert.True(pool.Idle >= 1);
@@ -601,7 +601,7 @@ public sealed class ClientTest
         var tasks = Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
         {
             using var c = pool.Acquire();
-            c.DiscoverVersions(new DiscoverVersionsRequest());
+            c.Send(new DiscoverVersionsRequest());
         })).ToArray();
         await Task.WhenAll(tasks);
     }
@@ -623,13 +623,13 @@ public sealed class ClientTest
 
         using var client = Client.Over(failing, KmipVersion.V2_1);
         Assert.Equal(KmipVersion.V2_1, client.Version);
-        var ex = Assert.Throws<KmipLibraryException>(() => client.Ping(new PingRequest()));
+        var ex = Assert.Throws<KmipLibraryException>(() => client.Send(new PingRequest()));
         Assert.Equal(ErrorKind.Connection, ex.Kind);
         Assert.Equal(1, calls);
         Assert.True(disposed);
 
         // Subsequent calls fail immediately without hitting the transport again.
-        Assert.Throws<KmipLibraryException>(() => client.Ping(new PingRequest()));
+        Assert.Throws<KmipLibraryException>(() => client.Send(new PingRequest()));
         Assert.Equal(1, calls);
     }
 

@@ -51,7 +51,7 @@ static byte[] MacOf(Client client, string key, Stream stream)
     {
         byte[] next = ReadChunk(stream, 1 << 20);
         bool last = next.Length == 0;
-        MacResponse answer = client.Mac(new MacRequest()
+        MacResponse answer = client.Send(new MacRequest()
             .WithUniqueIdentifier(key)
             .WithCryptographicParameters(hmac)
             .WithData(part)

@@ -55,7 +55,7 @@ static byte[] SignFile(Client client, string privateKey, string file)
         .WithMaskGenerator(MaskGenerator.Mgf1)
         .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
         .ToItem();
-    return client.Sign(new SignRequest()
+    return client.Send(new SignRequest()
         .WithUniqueIdentifier(privateKey)
         .WithCryptographicParameters(pss)
         .WithDigestedData(digest)).SignatureData!;

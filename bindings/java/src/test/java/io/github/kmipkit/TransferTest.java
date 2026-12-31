@@ -142,10 +142,10 @@ class TransferTest {
                 }
                 done.countDown();
             };
-            Thread other = new Thread(() -> clients[1 - in].query(new QueryRequest()));
+            Thread other = new Thread(() -> clients[1 - in].send(new QueryRequest()));
             other.start();
             held.await();
-            clients[in].query(new QueryRequest());
+            clients[in].send(new QueryRequest());
             other.join();
             assertTrue(inTime.get());
             assertEquals(2, refused.size());

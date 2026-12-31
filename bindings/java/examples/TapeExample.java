@@ -26,7 +26,7 @@ public final class TapeExample {
     private static void find(Client client, byte[] kad) {
         System.out.println("key identifier: " + Tape.keyIdentifier(TapeFormat.LTO6, kad, NONE));
         // By the KAD, never by the barcode: two keys can have the same.
-        List<Id> keys = client.locate(new LocateRequest()
+        List<Id> keys = client.send(new LocateRequest()
             .attributes(Tape.attributesToLocate(TapeFormat.LTO6, kad, NONE)
                 .addEnumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY))).uniqueIdentifiers();
         if (keys.size() != 1) {
@@ -44,7 +44,7 @@ public final class TapeExample {
             // most 32 bytes of unauthenticated KAD and 60 of authenticated in LTO-6.
             // This one is new for each process only: enough here, where its key is destroyed.
             byte[] kad = Common.uniqueName("tape").getBytes(StandardCharsets.UTF_8);
-            Id key = client.create(new CreateRequest()
+            Id key = client.send(new CreateRequest()
                 .objectType(ObjectType.SYMMETRIC_KEY)
                 .attributes(Tape.attributesToCreate(TapeFormat.LTO6, kad, NONE, "XXA012L6")
                     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)

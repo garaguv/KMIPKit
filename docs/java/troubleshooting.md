@@ -438,7 +438,7 @@ speaks. A program for servers of several versions asks first:
 
 ```java
 if (client.version().compareTo(KmipVersion.V3_0) >= 0) {
-    client.deactivate(new DeactivateRequest().uniqueIdentifier(key));
+    client.send(new DeactivateRequest().uniqueIdentifier(key));
 }
 ```
 

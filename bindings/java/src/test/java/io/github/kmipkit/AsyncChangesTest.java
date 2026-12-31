@@ -108,11 +108,11 @@ class AsyncChangesTest {
             Id id = pool.createAesKey(256, KeyPurpose.ENCRYPT).send().get(30, TimeUnit.SECONDS).uniqueIdentifier();
             try {
                 GetAttributesRequest request = new GetAttributesRequest().uniqueIdentifier(id);
-                failure(pool.getAttributes(request));
+                failure(pool.send(request));
                 pool.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
-                assertEquals(1, pool.getAttributes(request).get(30, TimeUnit.SECONDS).unreadAttributes().size());
+                assertEquals(1, pool.send(request).get(30, TimeUnit.SECONDS).unreadAttributes().size());
             } finally {
-                pool.destroy(new DestroyRequest().uniqueIdentifier(id)).get(30, TimeUnit.SECONDS);
+                pool.send(new DestroyRequest().uniqueIdentifier(id)).get(30, TimeUnit.SECONDS);
             }
         }
     }
@@ -128,7 +128,7 @@ class AsyncChangesTest {
 
     /** Sends a request, again when it is answered, until told to stop. */
     private static CompletableFuture<DiscoverVersionsResponse> keepAsking(AsyncPool pool, CountDownLatch stop) {
-        return pool.discoverVersions(new DiscoverVersionsRequest()).thenCompose(answer ->
+        return pool.send(new DiscoverVersionsRequest()).thenCompose(answer ->
             stop.getCount() == 0 ? CompletableFuture.completedFuture(answer) : keepAsking(pool, stop));
     }
 
@@ -137,7 +137,7 @@ class AsyncChangesTest {
     void theTraceChangesWhileRequestsRun() throws Exception {
         Counter first = new Counter();
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options().trace(first), 2)) {
-            pool.discoverVersions(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
+            pool.send(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
             assertTrue(first.events.get() > 0);
             CountDownLatch stop = new CountDownLatch(1);
             List<CompletableFuture<?>> asking = new ArrayList<>();
@@ -166,7 +166,7 @@ class AsyncChangesTest {
             waitFor("nothing in flight", () -> pool.inFlight() == 0);
             int seen = last.events.get();
             int before = first.events.get();
-            pool.discoverVersions(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
+            pool.send(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
             assertEquals(seen, last.events.get());
             assertEquals(before, first.events.get());
         }
@@ -209,7 +209,7 @@ class AsyncChangesTest {
             });
             for (int i = 0; i < 40; i++) {
                 for (int j = 0; j < 4; j++) {
-                    sent.add(pool.discoverVersions(new DiscoverVersionsRequest()));
+                    sent.add(pool.send(new DiscoverVersionsRequest()));
                 }
                 Judge judge = new Judge(asked, Verdict.send());
                 pool.setRequestHook(judge);
@@ -231,11 +231,11 @@ class AsyncChangesTest {
                 System.gc();
                 return replaced.stream().allMatch(reference -> reference.get() == null);
             });
-            KmipException refused = failure(pool.discoverVersions(new DiscoverVersionsRequest()));
+            KmipException refused = failure(pool.send(new DiscoverVersionsRequest()));
             assertEquals(ErrorKind.REFUSED, refused.kind());
             assertTrue(refused.getMessage().contains("not now"), refused.getMessage());
             pool.setRequestHook(null);
-            pool.discoverVersions(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
+            pool.send(new DiscoverVersionsRequest()).get(30, TimeUnit.SECONDS);
             assertEquals(1, refusals.get());
         }
         assertThrows(IllegalStateException.class, () -> closed.setRequestHook(null));
@@ -251,16 +251,16 @@ class AsyncChangesTest {
                 throw new UnsupportedOperationException("read only");
             });
             // It cannot close its pool, and a hook that throws refuses.
-            KmipException refused = failure(pool.query(QUERY));
+            KmipException refused = failure(pool.send(QUERY));
             assertEquals(ErrorKind.REFUSED, refused.kind());
             assertTrue(refused.getMessage().contains("read only"), refused.getMessage());
             assertEquals(0, transport.seen.size());
             pool.setRequestHook(message -> Verdict.fill(RequestHookTest.withGroup(message)));
             // The handler makes no keys: what it was sent is what counts.
-            failure(pool.create(RequestHookTest.aes()));
+            failure(pool.send(RequestHookTest.aes()));
             assertTrue(transport.seen.get(0).contains("by-policy"));
             pool.setRequestHook(null);
-            failure(pool.create(RequestHookTest.aes()));
+            failure(pool.send(RequestHookTest.aes()));
             assertFalse(transport.seen.get(1).contains("by-policy"));
         }
     }
@@ -417,7 +417,7 @@ class AsyncChangesTest {
     void whatSaysWhetherItWasSentMayWaitForTheRequest() throws Exception {
         Held transport = new Held();
         try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
-            CompletableFuture<QueryResponse> request = pool.query(QUERY);
+            CompletableFuture<QueryResponse> request = pool.send(QUERY);
             CompletableFuture<Boolean> sent = AsyncPool.wasSent(request);
             CompletableFuture<QueryResponse> after = sent.thenApply(was -> request.join());
             CompletableFuture<Boolean> before = request.thenApply(answer -> sent.join());
@@ -432,7 +432,7 @@ class AsyncChangesTest {
     void cancellingAFutureAbandonsItsRequest() throws Exception {
         Held transport = new Held();
         try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
-            CompletableFuture<QueryResponse> underWay = pool.query(QUERY);
+            CompletableFuture<QueryResponse> underWay = pool.send(QUERY);
             assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
             CompletableFuture<LocateResponse> waiting = pool.locate().send();
             assertTrue(waiting.cancel(true));
@@ -458,7 +458,7 @@ class AsyncChangesTest {
     void theRequestIsCancelledBeforeWhatWaitsForItRuns() throws Exception {
         Held transport = new Held();
         AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
-        CompletableFuture<QueryResponse> underWay = pool.query(QUERY);
+        CompletableFuture<QueryResponse> underWay = pool.send(QUERY);
         assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
         CompletableFuture<Void> closed = underWay.handle((answer, failure) -> {
             pool.close();
@@ -477,7 +477,7 @@ class AsyncChangesTest {
     void aCancelledFutureIsAlwaysCancelled() throws Exception {
         Held transport = new Held();
         try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
-            CompletableFuture<QueryResponse> underWay = pool.query(QUERY);
+            CompletableFuture<QueryResponse> underWay = pool.send(QUERY);
             assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
             for (int turn = 0; turn < 200; turn++) {
                 CompletableFuture<LocateResponse> waiting = pool.locate().send();
@@ -509,7 +509,7 @@ class AsyncChangesTest {
         Counter changed = new Counter();
         try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
             pool.setTrace(old);
-            CompletableFuture<QueryResponse> query = pool.query(QUERY);
+            CompletableFuture<QueryResponse> query = pool.send(QUERY);
             assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
             int before = old.events.get();
             pool.setTrace(changed);
@@ -535,7 +535,7 @@ class AsyncChangesTest {
             pool.setTrace(null);
             said.add("changed");
         });
-        pool.query(QUERY).get(30, TimeUnit.SECONDS);
+        pool.send(QUERY).get(30, TimeUnit.SECONDS);
         pool.close();
         assertFalse(said.isEmpty());
     }
@@ -562,13 +562,13 @@ class AsyncChangesTest {
                     }
                     List<CompletableFuture<QueryResponse>> queries = new ArrayList<>();
                     for (int i = 0; i < 5; i++) {
-                        queries.add(pool.query(QUERY));
+                        queries.add(pool.send(QUERY));
                     }
                     for (CompletableFuture<QueryResponse> query : queries) {
                         query.get(30, TimeUnit.SECONDS);
                     }
                     pool.addCredential(user("anastasia"));
-                    pool.query(QUERY).get(30, TimeUnit.SECONDS);
+                    pool.send(QUERY).get(30, TimeUnit.SECONDS);
                     assertTrue(transport.seen.get(transport.seen.size() - 1).contains("anastasia"));
                     assertEquals(0, transport.closed.get());
                 }
@@ -616,12 +616,12 @@ class AsyncChangesTest {
             };
             AtomicInteger closedWhenTold = new AtomicInteger();
             try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
-                KmipException failed = failure(pool.query(QUERY).whenComplete(
+                KmipException failed = failure(pool.send(QUERY).whenComplete(
                     (answer, failure) -> closedWhenTold.set(transport.closed.get())));
                 assertEquals(ErrorKind.CONNECTION, failed.kind());
                 assertTrue(failed.getMessage().contains(broken.says), failed.getMessage());
                 assertEquals(1, closedWhenTold.get());
-                assertEquals(ErrorKind.CONNECTION, failure(pool.query(QUERY)).kind());
+                assertEquals(ErrorKind.CONNECTION, failure(pool.send(QUERY)).kind());
                 assertEquals(1, transport.handed.size());
             }
             assertEquals(1, transport.closed.get());

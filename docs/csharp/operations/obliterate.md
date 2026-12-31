@@ -26,7 +26,7 @@ another object may use it. It is new in KMIP 3.0.
 Removes an object and all its attributes from the server.
 
 ```csharp
-client.Obliterate(new ObliterateRequest().WithUniqueIdentifier(key));
+client.Send(new ObliterateRequest().WithUniqueIdentifier(key));
 Console.WriteLine($"{key} is gone");
 ```
 
@@ -43,7 +43,7 @@ static void RemoveCompletely(Client client, string key)
 {
     client.Retire(key, Structures.RevocationReason(
         RevocationReasonCode.CessationOfOperation, "the customer asked for it")).Send();
-    client.Obliterate(new ObliterateRequest().WithUniqueIdentifier(key));
+    client.Send(new ObliterateRequest().WithUniqueIdentifier(key));
 
     try
     {

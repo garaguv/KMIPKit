@@ -122,7 +122,7 @@ public sealed class LifetimeTest
         {
             await Assert.ThrowsAsync<ObjectDisposedException>(() => one.WaitAsync(Limit));
         }
-        Assert.Throws<ObjectDisposedException>(() => lent.Ping(new PingRequest()));
+        Assert.Throws<ObjectDisposedException>(() => lent.Send(new PingRequest()));
         Assert.Throws<ObjectDisposedException>(() => pool.Acquire());
         lent.Dispose();
     }
@@ -140,7 +140,7 @@ public sealed class LifetimeTest
                 refused.Add(Record.Exception(() => pool.Acquire()));
                 Assert.Null(pool.TryAcquire());
             });
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
         Assert.NotEmpty(refused);
         Assert.All(refused, one => Assert.IsType<InvalidOperationException>(one));
@@ -161,7 +161,7 @@ public sealed class LifetimeTest
         using (pool = Pool.Open(TestServer.Get().Options().WithTrace(Trace), 1))
         {
             using Client client = pool.Acquire();
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
             Assert.IsType<InvalidOperationException>(refused);
             Assert.False(pool.IsClosed);
         }
@@ -246,7 +246,7 @@ public sealed class LifetimeTest
         using (Client client = Client.Connect(options))
         {
             client.SetTrace(_ => thrown.Enqueue(Record.Exception(unrelated.Dispose)));
-            await InTime(() => client.Query(new QueryRequest()));
+            await InTime(() => client.Send(new QueryRequest()));
         }
         Assert.NotEmpty(thrown);
         Assert.All(thrown, Assert.Null);
@@ -269,7 +269,7 @@ public sealed class LifetimeTest
         {
             await InTime(() => pool.ValidateRequest(new QueryRequest()));
             await InTime(() => pool.PreviewRequest(new QueryRequest()));
-            await pool.QueryAsync(new QueryRequest()).WaitAsync(Limit);
+            await pool.SendAsync(new QueryRequest()).WaitAsync(Limit);
             pool.SetRequestHook(hook);
         }
         Assert.Equal(12, thrown.Count);
@@ -301,7 +301,7 @@ public sealed class LifetimeTest
                 refused.TrySetResult((Record.Exception(open.Dispose), Record.Exception(() => { open.DisposeAsync(); })));
             }
         }), 1);
-        await Record.ExceptionAsync(() => pool.PingAsync(new PingRequest()).WaitAsync(Limit));
+        await Record.ExceptionAsync(() => pool.SendAsync(new PingRequest()).WaitAsync(Limit));
         var (now, later) = await refused.Task.WaitAsync(Limit);
         Assert.IsType<InvalidOperationException>(now);
         Assert.IsType<InvalidOperationException>(later);
@@ -394,7 +394,7 @@ public sealed class LifetimeTest
                 refused = Record.Exception(pool.Dispose);
             }
         });
-        Task call = InTime(() => closing.DiscoverVersions(new DiscoverVersionsRequest()));
+        Task call = InTime(() => closing.Send(new DiscoverVersionsRequest()));
         Assert.True(inside.Wait(Limit));
         Task close = InTime(closing.Dispose);
         while (!closing.IsClosed)
@@ -450,7 +450,7 @@ public sealed class LifetimeTest
         Client client = pool.Acquire();
         client.SetTrace(_ => Assert.False(client.IsClosed));
         client.SetRequestHook(_ => client.IsClosed ? Verdict.Refuse("closed") : Verdict.Send());
-        client.DiscoverVersions(new DiscoverVersionsRequest());
+        client.Send(new DiscoverVersionsRequest());
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -492,7 +492,7 @@ public sealed class LifetimeTest
         var transport = new Closing();
         var pool = AsyncPool.Over(transport, KmipVersion.V2_1);
         transport.Pool = pool;
-        await Assert.ThrowsAsync<KmipLibraryException>(() => pool.PingAsync(new PingRequest()).WaitAsync(Limit));
+        await Assert.ThrowsAsync<KmipLibraryException>(() => pool.SendAsync(new PingRequest()).WaitAsync(Limit));
         Assert.IsType<InvalidOperationException>(transport.Refused);
         Assert.False(pool.IsClosed);
         await InTime(pool.Dispose);

@@ -27,7 +27,7 @@ things: the identifier of the secret, which stays in the server, and the
 data to send.
 
 ```java
-EncapsulateResponse made = client.encapsulate(new EncapsulateRequest()
+EncapsulateResponse made = client.send(new EncapsulateRequest()
     .uniqueIdentifier(publicKey)
     .cryptographicParameters(new CryptographicParameters().kemAlgorithm(KemAlgorithm.MLKEM).item()));
 
@@ -51,10 +51,10 @@ static boolean agree(Client ana, String publicKeyOfLuis, Client luis, String pri
         .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.DERIVE_KEY)
         .addDateTime(Tag.ACTIVATION_DATE, System.currentTimeMillis() / 1000);
 
-    EncapsulateResponse made = ana.encapsulate(new EncapsulateRequest()
+    EncapsulateResponse made = ana.send(new EncapsulateRequest()
         .uniqueIdentifier(publicKeyOfLuis).cryptographicParameters(kem).attributes(forDeriving));
     // made.data() travels from Ana to Luis.
-    Id received = luis.decapsulate(new DecapsulateRequest()
+    Id received = luis.send(new DecapsulateRequest()
         .uniqueIdentifier(privateKeyOfLuis).cryptographicParameters(kem)
         .data(made.data()).attributes(forDeriving)).uniqueIdentifier();
 
@@ -63,7 +63,7 @@ static boolean agree(Client ana, String publicKeyOfLuis, Client luis, String pri
 }
 
 static byte[] confirmation(Client client, Id secret) {
-    Id macKey = client.deriveKey(new DeriveKeyRequest()
+    Id macKey = client.send(new DeriveKeyRequest()
         .objectType(ObjectType.SYMMETRIC_KEY)
         .uniqueIdentifiers(List.of(secret))
         .derivationMethod(DerivationMethod.HKDF)

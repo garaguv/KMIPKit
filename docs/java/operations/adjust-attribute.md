@@ -30,7 +30,7 @@ Adds one day to the *Protection Period* of a key, without reading it first.
 
 ```java
 int day = (int) Duration.ofDays(1).toSeconds();
-client.adjustAttribute(new AdjustAttributeRequest()
+client.send(new AdjustAttributeRequest()
     .uniqueIdentifier(key)
     .attributeReference(Structures.attributeReference(Tag.PROTECTION_PERIOD))
     .adjustmentType(AdjustmentType.INCREMENT)
@@ -54,7 +54,7 @@ static void forbidReading(Client client, String key) {
     if (!extractable(client, key)) {
         return;                                   // a second Negate would open it
     }
-    client.adjustAttribute(new AdjustAttributeRequest()
+    client.send(new AdjustAttributeRequest()
         .uniqueIdentifier(key)
         .attributeReference(Structures.attributeReference(Tag.EXTRACTABLE))
         .adjustmentType(AdjustmentType.NEGATE));

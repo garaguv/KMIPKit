@@ -20,8 +20,8 @@ The server stops accepting the ticket of *Login* or *Delegated Login*.
 Ends a ticket. From then on the server refuses it.
 
 ```java
-Item ticket = client.login(new LoginRequest()).ticket();
-client.logout(new LogoutRequest().ticket(ticket));
+Item ticket = client.send(new LoginRequest()).ticket();
+client.send(new LogoutRequest().ticket(ticket));
 System.out.println("the ticket has ended");
 ```
 
@@ -32,7 +32,7 @@ ticket that ended before by itself is not an error here.
 
 ```java
 static void withSession(Client client, java.util.function.Consumer<Item> work) {
-    Item ticket = client.login(new LoginRequest()).ticket();
+    Item ticket = client.send(new LoginRequest()).ticket();
     try {
         work.accept(ticket);
     } finally {
@@ -42,7 +42,7 @@ static void withSession(Client client, java.util.function.Consumer<Item> work) {
 
 static void logout(Client client, Item ticket) {
     try {
-        client.logout(new LogoutRequest().ticket(ticket));
+        client.send(new LogoutRequest().ticket(ticket));
     } catch (KmipServerException refused) {
         if (refused.resultReason() != ResultReason.INVALID_TICKET) {
             throw refused;

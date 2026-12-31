@@ -22,7 +22,7 @@ Writes a message in the log of the server, next to what the server writes
 there by itself.
 
 ```csharp
-client.Log(new LogRequest().WithLogMessage("nightly rotation: started"));
+client.Send(new LogRequest().WithLogMessage("nightly rotation: started"));
 Console.WriteLine("written");
 ```
 
@@ -56,7 +56,7 @@ static void LogOnServer(Client client, string message)
 {
     try
     {
-        client.Log(new LogRequest().WithLogMessage(message));
+        client.Send(new LogRequest().WithLogMessage(message));
     }
     catch (KmipException notWritten)
     {

@@ -35,7 +35,7 @@ public class KmipKitExample {
         return args -> {
             try (Client client = pool.acquire()) {
                 System.out.println("the server speaks KMIP "
-                    + ProtocolVersion.all(client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions()));
+                    + ProtocolVersion.all(client.send(new DiscoverVersionsRequest()).protocolVersions()));
                 Envelope sealer = envelope.getIfAvailable();
                 if (sealer != null) {
                     byte[] context = "example".getBytes(StandardCharsets.UTF_8);

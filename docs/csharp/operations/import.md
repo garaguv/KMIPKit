@@ -32,8 +32,8 @@ identifier.
 ```csharp
 static Id Copy(Client source, Client target, string key)
 {
-    ExportResponse exported = source.Export(new ExportRequest().WithUniqueIdentifier(key));
-    ImportResponse imported = target.Import(new ImportRequest()
+    ExportResponse exported = source.Send(new ExportRequest().WithUniqueIdentifier(key));
+    ImportResponse imported = target.Send(new ImportRequest()
         .WithUniqueIdentifier(exported.UniqueIdentifier)
         .WithObjectType(exported.ObjectType)
         .WithAttributes(exported.Attributes)
@@ -61,12 +61,12 @@ static Id ImportOrReplace(Client target, ExportResponse exported, bool replace)
         .WithObject(exported.Object);
     try
     {
-        return target.Import(request).UniqueIdentifier!;
+        return target.Send(request).UniqueIdentifier!;
     }
     catch (KmipServerException refused) when (refused.ResultReason == ResultReason.ObjectAlreadyExists && replace)
     {
         // The object of the target, its key included, is lost.
-        return target.Import(request.WithReplaceExisting(true)).UniqueIdentifier!;
+        return target.Send(request.WithReplaceExisting(true)).UniqueIdentifier!;
     }
 }
 ```

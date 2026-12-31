@@ -177,12 +177,12 @@ boolean authentic = checked.validityIndicator() == ValidityIndicator.VALID;
 
 // A digest: no key, the algorithm in the parameters. In the
 // request form, as RNG Retrieve below.
-byte[] digest = client.hash(new HashRequest()
+byte[] digest = client.send(new HashRequest()
     .cryptographicParameters(new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item())
     .data(message)).data();
 
 // Random bytes from the server's generator.
-byte[] random = client.rngRetrieve(new RngRetrieveRequest().dataLength(32)).data();
+byte[] random = client.send(new RngRetrieveRequest().dataLength(32)).data();
 ```
 
 KMIP 3.0 adds key encapsulation: `client.encapsulate(...)` with a public

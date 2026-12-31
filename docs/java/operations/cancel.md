@@ -25,7 +25,7 @@ exception.
 
 ```java
 static boolean cancel(Client client, byte[] correlation) {
-    CancelResponse answer = client.cancel(new CancelRequest()
+    CancelResponse answer = client.send(new CancelRequest()
         .asynchronousCorrelationValue(correlation));
     System.out.println(Kmip.valueName(Tag.CANCELLATION_RESULT, answer.cancellationResult()));
     return answer.cancellationResult() == CancellationResult.CANCELED;
@@ -40,7 +40,7 @@ destroys it.
 
 ```java
 static void cancelCreate(Client client, byte[] correlation, String name) {
-    int result = client.cancel(new CancelRequest()
+    int result = client.send(new CancelRequest()
         .asynchronousCorrelationValue(correlation)).cancellationResult();
     switch (result) {
         case CancellationResult.CANCELED -> System.out.println("canceled: there is no key");

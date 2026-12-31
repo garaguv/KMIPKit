@@ -23,7 +23,7 @@ server. It is new in KMIP 2.1.
 Prints the limits of the server.
 
 ```java
-Item constraints = client.getConstraints(new GetConstraintsRequest()).constraints();
+Item constraints = client.send(new GetConstraintsRequest()).constraints();
 if (constraints == null || constraints.count() == 0) {
     System.out.println("there are no constraints");
 } else {
@@ -41,7 +41,7 @@ is the problem an AES key of that length has, or empty if it has none.
 
 ```java
 static Optional<String> problemWithAes(Client client, int length) {
-    Item constraints = client.getConstraints(new GetConstraintsRequest()).constraints();
+    Item constraints = client.send(new GetConstraintsRequest()).constraints();
     if (constraints == null) {
         return Optional.empty();
     }

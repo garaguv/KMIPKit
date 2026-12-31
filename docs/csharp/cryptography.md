@@ -173,14 +173,14 @@ MacVerifyResponse checkedMac = client.MacVerify(key, message, mac).Send();
 bool authentic = checkedMac.ValidityIndicator == ValidityIndicator.Valid;
 
 // Server-side digest (request form).
-byte[] digest = client.Hash(new HashRequest()
+byte[] digest = client.Send(new HashRequest()
     .WithCryptographicParameters(new CryptographicParameters()
         .WithHashingAlgorithm(HashingAlgorithm.Sha256)
         .ToItem())
     .WithData(message)).Data!;
 
 // Random bytes from the server's RNG (request form).
-byte[] random = client.RngRetrieve(new RngRetrieveRequest().WithDataLength(32)).Data!;
+byte[] random = client.Send(new RngRetrieveRequest().WithDataLength(32)).Data!;
 ```
 
 KMIP 3.0 also provides key encapsulation via `client.Encapsulate(...)` and

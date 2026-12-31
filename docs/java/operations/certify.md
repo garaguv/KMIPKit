@@ -49,7 +49,7 @@ static byte[] signRequest(Client client, byte[] pkcs10, String authorityKey) {
     // Link in KMIP 2.x, Private Key Link in 3.0.
     Item signer = Item.link(LinkType.PRIVATE_KEY_LINK, authorityKey, client.version());
 
-    Id issued = client.certify(new CertifyRequest()
+    Id issued = client.send(new CertifyRequest()
         .certificateRequestType(CertificateRequestType.PKCS_10)
         .certificateRequestValue(pkcs10)
         .attributes(new Attributes()

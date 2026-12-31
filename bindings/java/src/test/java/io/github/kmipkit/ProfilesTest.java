@@ -544,7 +544,7 @@ class ProfilesTest {
         // read the mask, and the hint names what would avoid it.
         TestServer test = TestServer.get();
         try (Client client = Client.connect(test.echoOptions(Encoding.JSON))) {
-            KmipException refused = assertThrows(KmipException.class, () -> client.create(create()
+            KmipException refused = assertThrows(KmipException.class, () -> client.send(create()
                 .attributes(new Attributes()
                     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
                     .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
@@ -578,7 +578,7 @@ class ProfilesTest {
             });
             try (Client server = Client.connect(test.options().port(listener.port())
                     .encoding(Encoding.JSON).version(KmipVersion.V2_1))) {
-                QueryResponse answer = server.query(new QueryRequest()
+                QueryResponse answer = server.send(new QueryRequest()
                     .queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)));
                 String raw = new String(answer.rawJson(), StandardCharsets.UTF_8);
                 contains(raw, "{\"tag\":\"0x42007B\",");

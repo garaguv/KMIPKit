@@ -46,7 +46,7 @@ public sealed class RequestHookTest
                 return Verdict.Send();
             })))
         {
-            client.Destroy(client.Create(Aes()).UniqueIdentifier!).Send();
+            client.Destroy(client.Send(Aes()).UniqueIdentifier!).Send();
         }
         Assert.Equal([Operation.Create, Operation.Destroy], seen.SelectMany(OperationsOf));
         Assert.All(seen, message => Assert.Null(message.Child(Tag.RequestHeader)!.Find(Tag.Credential)));
@@ -56,7 +56,7 @@ public sealed class RequestHookTest
     public void ARefusedRequestThrowsAndIsNotSent()
     {
         using var client = Client.Connect(TestServer.Get().Options().WithRequestHook(NoDestroy));
-        Id id = client.Create(Aes()).UniqueIdentifier!;
+        Id id = client.Send(Aes()).UniqueIdentifier!;
         var refused = Assert.Throws<KmipLibraryException>(() => client.Destroy(id).Send());
         Assert.Equal(ErrorKind.Refused, refused.Kind);
         Assert.True(refused.NothingWasSent);
@@ -74,7 +74,7 @@ public sealed class RequestHookTest
     {
         using var client = Client.Connect(TestServer.Get().Options().WithRequestHook(Grouped));
         Assert.Contains("by-policy", client.PreviewRequest(Aes()));
-        Id id = client.Create(Aes()).UniqueIdentifier!;
+        Id id = client.Send(Aes()).UniqueIdentifier!;
         client.SetRequestHook(null);
         Assert.DoesNotContain("by-policy", client.PreviewRequest(Aes()));
         client.Destroy(id).Send();
@@ -100,12 +100,12 @@ public sealed class RequestHookTest
             (_ => Verdict.Refuse("a NUL \0 in it"), "in it"),
             (_ => throw new Mute(), "refused"),
             // A callback cannot use the client it runs under.
-            (_ => { client.Create(Aes()); return Verdict.Send(); }, "already in a call"),
+            (_ => { client.Send(Aes()); return Verdict.Send(); }, "already in a call"),
         ];
         foreach (var (hook, reason) in wrong)
         {
             client.SetRequestHook(hook);
-            var refused = Assert.Throws<KmipLibraryException>(() => client.Create(Aes()));
+            var refused = Assert.Throws<KmipLibraryException>(() => client.Send(Aes()));
             Assert.Equal(ErrorKind.Refused, refused.Kind);
             Assert.Contains(reason, refused.Message);
         }
@@ -118,7 +118,7 @@ public sealed class RequestHookTest
         await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
         {
             using Client client = pool.Acquire();
-            Id id = client.Create(Aes()).UniqueIdentifier!;
+            Id id = client.Send(Aes()).UniqueIdentifier!;
             Assert.Equal(ErrorKind.Refused, Assert.Throws<KmipLibraryException>(() => client.Destroy(id).Send()).Kind);
             // Until the client is given back to the pool.
             client.SetRequestHook(null);
@@ -185,6 +185,6 @@ public sealed class RequestHookTest
             Thread.Sleep(20);
         }
         Assert.All(gone, one => Assert.False(one.IsAlive));
-        kept.DiscoverVersions(new DiscoverVersionsRequest());
+        kept.Send(new DiscoverVersionsRequest());
     }
 }

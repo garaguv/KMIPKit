@@ -23,7 +23,7 @@ Renews a certificate for the same public key. The answer has the identifier
 of the new one.
 
 ```csharp
-Id renewed = client.ReCertify(new ReCertifyRequest().WithUniqueIdentifier(certificate)).UniqueIdentifier!;
+Id renewed = client.Send(new ReCertifyRequest().WithUniqueIdentifier(certificate)).UniqueIdentifier!;
 byte[] der = client.Get(renewed).Send().Object!.Child(Tag.CertificateValue)!.BytesValue!;
 Console.WriteLine($"renewed as {renewed.Text}, {der.Length} bytes");
 ```
@@ -36,7 +36,7 @@ old certificate, the links lead to the one in use.
 
 ```csharp
 static Id RenewFor(Client client, string certificate, TimeSpan startsIn) =>
-    client.ReCertify(new ReCertifyRequest()
+    client.Send(new ReCertifyRequest()
         .WithUniqueIdentifier(certificate)
         .WithOffset((uint)startsIn.TotalSeconds)).UniqueIdentifier!;
 

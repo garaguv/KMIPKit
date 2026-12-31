@@ -14,7 +14,7 @@
  *     Id key = client.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send().uniqueIdentifier();
  *     client.activate(key).send();
  *     // The request form: the same Create, field by field.
- *     Id other = client.create(new CreateRequest()
+ *     Id other = client.send(new CreateRequest()
  *         .objectType(ObjectType.SYMMETRIC_KEY)
  *         .attributes(new Attributes()
  *             .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)

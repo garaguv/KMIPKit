@@ -100,7 +100,7 @@ internal static class RequestHookExample
         {
             Console.WriteLine($"the request carries the group {Group}, which the program did not write");
         }
-        Id key = client.Create(request).UniqueIdentifier!;
+        Id key = client.Send(request).UniqueIdentifier!;
         Console.WriteLine($"created {key}");
         try
         {

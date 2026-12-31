@@ -23,7 +23,7 @@ Tells the server that a key will not be used for a long time, so it may move
 it to slower storage.
 
 ```csharp
-ArchiveResponse archived = client.Archive(new ArchiveRequest().WithUniqueIdentifier(key));
+ArchiveResponse archived = client.Send(new ArchiveRequest().WithUniqueIdentifier(key));
 Console.WriteLine($"archived {archived.UniqueIdentifier!.Text}");
 ```
 

@@ -263,7 +263,7 @@ static CreateResponse createLater(Client client, CreateRequest request) throws I
         try {
             // The answer to Poll is that of the operation polled.
             return CreateResponse.fromPoll(
-                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)),
+                client.send(new PollRequest().asynchronousCorrelationValue(correlation)),
                 client.version());
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {

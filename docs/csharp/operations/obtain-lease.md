@@ -23,7 +23,7 @@ Asks for how long the program may use its copy of a key, and when the key
 last changed.
 
 ```csharp
-ObtainLeaseResponse lease = client.ObtainLease(new ObtainLeaseRequest().WithUniqueIdentifier(key));
+ObtainLeaseResponse lease = client.Send(new ObtainLeaseRequest().WithUniqueIdentifier(key));
 Console.WriteLine($"the copy may be used for {lease.LeaseTime} seconds");
 Console.WriteLine($"last change: {DateTimeOffset.FromUnixTimeSeconds(lease.LastChangeDate)}");
 ```
@@ -54,7 +54,7 @@ sealed class LeasedKey
                 return _material;
             }
             long askedAtMs = Environment.TickCount64;
-            ObtainLeaseResponse lease = client.ObtainLease(
+            ObtainLeaseResponse lease = client.Send(
                 new ObtainLeaseRequest().WithUniqueIdentifier(_id));
             if (_material is null || lease.LastChangeDate != _changed)
             {

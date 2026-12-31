@@ -87,7 +87,7 @@ class ProfileLoadingTest {
         try (Client client = Client.connect(test.identityOptions(EXAMPLE).profile(detected.profile()))) {
             assertEquals(MaskNames.NUMBER, client.settings().maskNames());
             // The same from an answer to Query the program has.
-            QueryResponse answer = client.query(new QueryRequest()
+            QueryResponse answer = client.send(new QueryRequest()
                 .queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)));
             Profile.Detected identified = Profile.identify(answer);
             assertEquals("example", identified.vendorIdentification());

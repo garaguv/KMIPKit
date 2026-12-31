@@ -99,13 +99,10 @@ class SecretsTest {
     /** Every request and response class: what the operations take and give. */
     private static Set<Class<?>> operationClasses() {
         Set<Class<?>> classes = new LinkedHashSet<>();
-        for (Method method : Operations.class.getMethods()) {
-            if (method.getParameterCount() == 1 && Request.class.isAssignableFrom(method.getParameterTypes()[0])
-                && method.getParameterTypes()[0] != Request.class) {
-                classes.add(method.getParameterTypes()[0]);
-                classes.add(method.getReturnType());
-            }
-        }
+        Cases.operations().forEach((request, response) -> {
+            classes.add(request);
+            classes.add(response);
+        });
         return classes;
     }
 

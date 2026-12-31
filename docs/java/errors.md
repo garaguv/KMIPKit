@@ -11,7 +11,7 @@ exceptions, both a `KmipException`, and the first question is which:
 
 ```java
 try {
-    client.get(new GetRequest().uniqueIdentifier(key));
+    client.send(new GetRequest().uniqueIdentifier(key));
 } catch (KmipServerException refused) {
     // The server answered, and refused: resultReason() says why.
     System.err.println(refused.getMessage());
@@ -43,7 +43,7 @@ comes from where is the same in every language
 
 ```java
 try {
-    client.get(new GetRequest().uniqueIdentifier(key));
+    client.send(new GetRequest().uniqueIdentifier(key));
 } catch (KmipException error) {
     System.err.println("error: " + error.getMessage());    // what happened
     if (error.hint() != null) {                            // what may fix it, when the library can tell
@@ -134,14 +134,14 @@ the server may have done it:
 ```java
 static Id createOnce(Client client, CreateRequest request, String name) {
     try {
-        return client.create(request).uniqueIdentifier();
+        return client.send(request).uniqueIdentifier();
     } catch (KmipException error) {
         if (error.nothingWasSent()) {
             throw error;       // the request never left: asking again cannot make a second key
         }
         if (error.isConnectionFailure()) {
             // The connection failed or timed out half way. Was it made? The name tells.
-            List<Id> found = client.locate(new LocateRequest()
+            List<Id> found = client.send(new LocateRequest()
                 .attributes(new Attributes().addName(name))).uniqueIdentifiers();
             if (!found.isEmpty()) {
                 return found.get(0);
@@ -165,7 +165,7 @@ and the exception has the three things KMIP returns:
 ```java
 static byte[] find(Client client, String key) {
     try {
-        return client.keyBytes(client.get(new GetRequest().uniqueIdentifier(key)).object());
+        return client.keyBytes(client.send(new GetRequest().uniqueIdentifier(key)).object());
     } catch (KmipException error) {
         if (error.kind() == ErrorKind.SERVER && error.resultReason() == ResultReason.ITEM_NOT_FOUND) {
             return null;

@@ -27,9 +27,9 @@ public sealed class AsyncChangesTest
         Item.Structure(Tag.CredentialValue, Item.Text(Tag.Username, name)));
 
     private static Task<DiscoverVersionsResponse> Ask(AsyncPool pool) =>
-        pool.DiscoverVersionsAsync(new DiscoverVersionsRequest()).WaitAsync(Long);
+        pool.SendAsync(new DiscoverVersionsRequest()).WaitAsync(Long);
 
-    private static Task<QueryResponse> Query(AsyncPool pool) => pool.QueryAsync(new QueryRequest()).WaitAsync(Long);
+    private static Task<QueryResponse> Query(AsyncPool pool) => pool.SendAsync(new QueryRequest()).WaitAsync(Long);
 
     private static Task<T> Fails<T>(Func<Task> call) where T : Exception => Assert.ThrowsAsync<T>(call);
 
@@ -101,9 +101,9 @@ public sealed class AsyncChangesTest
         try
         {
             GetAttributesRequest request = new GetAttributesRequest().WithUniqueIdentifier(id);
-            await Fails<KmipLibraryException>(() => pool.GetAttributesAsync(request));
+            await Fails<KmipLibraryException>(() => pool.SendAsync(request));
             pool.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Keep));
-            Assert.Single((await pool.GetAttributesAsync(request)).UnreadAttributes);
+            Assert.Single((await pool.SendAsync(request)).UnreadAttributes);
         }
         finally
         {
@@ -203,7 +203,7 @@ public sealed class AsyncChangesTest
         pool.SetTrace(null);
         await LetGo(replaced);
         int before = seen;
-        await client.QueryAsync(new QueryRequest());
+        await client.SendAsync(new QueryRequest());
         Assert.True(seen > before);
     }
 
@@ -279,10 +279,10 @@ public sealed class AsyncChangesTest
         Assert.Empty(transport.Seen);
         pool.SetRequestHook(RequestHookTest.Grouped);
         // The handler makes no keys: what it was sent is what counts.
-        await Fails<KmipServerException>(() => pool.CreateAsync(RequestHookTest.Aes()));
+        await Fails<KmipServerException>(() => pool.SendAsync(RequestHookTest.Aes()));
         Assert.Contains("by-policy", transport.Seen.Last());
         pool.SetRequestHook(null);
-        await Fails<KmipServerException>(() => pool.CreateAsync(RequestHookTest.Aes()));
+        await Fails<KmipServerException>(() => pool.SendAsync(RequestHookTest.Aes()));
         Assert.DoesNotContain("by-policy", transport.Seen.Last());
     }
 
@@ -407,7 +407,7 @@ public sealed class AsyncChangesTest
         await using var pool = AsyncPool.Over(transport, KmipVersion.V2_1);
         using var underWay = new CancellationTokenSource();
         using var waiting = new CancellationTokenSource();
-        Task sent = pool.DiscoverVersionsAsync(new DiscoverVersionsRequest(), underWay.Token);
+        Task sent = pool.SendAsync(new DiscoverVersionsRequest(), underWay.Token);
         await held.Asked.WaitAsync();
         Task queued = pool.Locate().Send(waiting.Token);
         using var batch = pool.Batch();

@@ -9,7 +9,7 @@ the library is a `KmipException` — always either `KmipServerException` or
 ```csharp
 try
 {
-    client.Get(new GetRequest().WithUniqueIdentifier(key));
+    client.Send(new GetRequest().WithUniqueIdentifier(key));
 }
 catch (KmipServerException refused)
 {
@@ -41,7 +41,7 @@ catch (KmipLibraryException failed)
 ```csharp
 try
 {
-    client.Get(new GetRequest().WithUniqueIdentifier(key));
+    client.Send(new GetRequest().WithUniqueIdentifier(key));
 }
 catch (KmipException error)
 {
@@ -140,7 +140,7 @@ static Id CreateOnce(Client client, CreateRequest request, string name)
 {
     try
     {
-        return client.Create(request).UniqueIdentifier!;
+        return client.Send(request).UniqueIdentifier!;
     }
     catch (KmipException error)
     {

@@ -114,7 +114,7 @@ Item subject = new Cosmian.CertificateAttributes()
     .subjectO("Example")
     .subjectC("ES")
     .item();
-Id issued = client.certify(new CertifyRequest()
+Id issued = client.send(new CertifyRequest()
         .uniqueIdentifier(publicKey)
         .attributes(new Attributes().addItem(subject)))
     .uniqueIdentifier();
@@ -151,7 +151,7 @@ among the others, as the item it is; a vendor's field of a response is in
 `response.extensions()`:
 
 ```java
-Attributes read = client.getAttributes(new GetAttributesRequest().uniqueIdentifier(key)).attributes();
+Attributes read = client.send(new GetAttributesRequest().uniqueIdentifier(key)).attributes();
 Item fromVendor = read.first(Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
 if (fromVendor != null) {
     System.out.println(fromVendor.describe());

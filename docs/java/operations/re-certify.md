@@ -23,7 +23,7 @@ Renews a certificate for the same public key. The answer has the identifier
 of the new one.
 
 ```java
-Id renewed = client.reCertify(new ReCertifyRequest().uniqueIdentifier(certificate)).uniqueIdentifier();
+Id renewed = client.send(new ReCertifyRequest().uniqueIdentifier(certificate)).uniqueIdentifier();
 byte[] der = client.get(renewed).send().object().child(Tag.CERTIFICATE_VALUE).bytesValue();
 System.out.println("renewed as " + renewed.text() + ", " + der.length + " bytes");
 ```
@@ -36,7 +36,7 @@ old certificate, the links lead to the one in use.
 
 ```java
 static Id renewFor(Client client, String certificate, Duration startsIn) {
-    return client.reCertify(new ReCertifyRequest()
+    return client.send(new ReCertifyRequest()
         .uniqueIdentifier(certificate)
         .offset((int) startsIn.toSeconds())).uniqueIdentifier();
 }

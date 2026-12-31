@@ -20,7 +20,7 @@ internal static class TapeExample
         // and 60 of authenticated in LTO-6.
         // This one is new for each process only: enough here, where its key is destroyed.
         byte[] kad = System.Text.Encoding.UTF8.GetBytes(Common.UniqueName("tape"));
-        Id? key = client.Create(new CreateRequest()
+        Id? key = client.Send(new CreateRequest()
             .WithObjectType(ObjectType.SymmetricKey)
             .WithAttributes(Tape.AttributesToCreate(TapeFormat.Lto6, kad, [], "XXA012L6")
                 .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)
@@ -41,7 +41,7 @@ internal static class TapeExample
     {
         Console.WriteLine($"key identifier: {Tape.KeyIdentifier(TapeFormat.Lto6, kad, [])}");
         // By the KAD, never by the barcode: two keys can have the same.
-        IReadOnlyList<Id> keys = client.Locate(new LocateRequest()
+        IReadOnlyList<Id> keys = client.Send(new LocateRequest()
             .WithAttributes(Tape.AttributesToLocate(TapeFormat.Lto6, kad, [])
                 .AddEnumeration(Tag.ObjectType, ObjectType.SymmetricKey))).UniqueIdentifiers ?? [];
         if (keys.Count != 1)

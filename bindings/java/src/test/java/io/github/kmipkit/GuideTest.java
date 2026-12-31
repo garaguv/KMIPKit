@@ -208,14 +208,10 @@ class GuideTest {
 
     @Test
     void theOperationsPageHasEveryOperation() throws IOException {
-        Set<String> operations = new TreeSet<>();
-        for (Method method : Operations.class.getDeclaredMethods()) {
-            if (method.isDefault()) {
-                operations.add(method.getName());
-            }
-        }
-        assertTrue(operations.size() >= 60, operations::toString);
-        assertNames("docs/java/operations.md", operations, "client.", "(new ");
+        Set<String> requests = new TreeSet<>();
+        Cases.operations().keySet().forEach(request -> requests.add(request.getSimpleName()));
+        assertTrue(requests.size() >= 60, requests::toString);
+        assertNames("docs/java/operations.md", requests, "client.send(new ", "(");
     }
 
     /**
@@ -298,7 +294,7 @@ class GuideTest {
 
     private static void connect(ClientOptions options) {
         try (Client client = Client.connect(options)) {
-            client.discoverVersions(new DiscoverVersionsRequest());
+            client.send(new DiscoverVersionsRequest());
         }
     }
 
@@ -314,22 +310,22 @@ class GuideTest {
         cases.put("not-found", () -> connect(server.options().port(server.httpsPort).https(true).httpsPath("/nothing")));
         cases.put("not-in-version", () -> {
             try (Client client = Client.connect(server.options())) {
-                client.deactivate(new DeactivateRequest().uniqueIdentifier("x"));
+                client.send(new DeactivateRequest().uniqueIdentifier("x"));
             }
         });
         cases.put("not-supported", () -> {
             try (Client client = Client.connect(server.options())) {
-                client.check(new CheckRequest().uniqueIdentifier("nothing"));
+                client.send(new CheckRequest().uniqueIdentifier("nothing"));
             }
         });
         cases.put("not-found-object", () -> {
             try (Client client = Client.connect(server.options())) {
-                client.get(new GetRequest().uniqueIdentifier("nothing"));
+                client.send(new GetRequest().uniqueIdentifier("nothing"));
             }
         });
         cases.put("no-such-object", () -> {
             try (Client client = Client.connect(server.options())) {
-                client.get(new GetRequest().uniqueIdentifier("there is no such object"));
+                client.send(new GetRequest().uniqueIdentifier("there is no such object"));
             }
         });
         // The echo server answers with the request itself: a name that says
@@ -337,7 +333,7 @@ class GuideTest {
         // numbers says, as far as the library can tell.
         cases.put("mask-form", () -> {
             try (Client client = Client.connect(server.echoOptions(Encoding.JSON))) {
-                client.create(new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(new Attributes()
+                client.send(new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(new Attributes()
                     .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.ENCRYPT)
                     .addName("invalid mask")));
             }
@@ -345,19 +341,19 @@ class GuideTest {
         // The server whose answers cannot be read: JSON that is not KMIP.
         cases.put("unread-answer", () -> {
             try (Client client = Client.connect(server.unreadableOptions(Encoding.JSON))) {
-                client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+                client.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
             }
         });
         // The server whose answers name another object than the request did.
         cases.put("other-identifier", () -> {
             try (Client client = Client.connect(server.otherIdentifierOptions())) {
-                String id = client.create(new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY)
+                String id = client.send(new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY)
                     .attributes(new Attributes()
                         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
                         .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)))
                     .uniqueIdentifier().text();
                 try {
-                    client.get(new GetRequest().uniqueIdentifier(id));
+                    client.send(new GetRequest().uniqueIdentifier(id));
                 } finally {
                     client.send(new DestroyRequest().uniqueIdentifier(id),
                         new Call().identifierCheck(IdentifierCheck.OFF));
@@ -379,8 +375,8 @@ class GuideTest {
                  Client first = pool.acquire();
                  Client second = pool.acquire()) {
                 // Not reached: the second waits for the first, which is not given back.
-                first.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
-                second.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+                first.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+                second.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
             }
         });
         return cases;

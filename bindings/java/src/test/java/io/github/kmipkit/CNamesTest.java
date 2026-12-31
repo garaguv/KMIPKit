@@ -107,7 +107,7 @@ class CNamesTest {
             throw new IllegalStateException("nothing is sent");
         }, KmipVersion.V2_1);
         try (client) {
-            KmipException missing = assertThrows(KmipException.class, () -> client.create(new CreateRequest()));
+            KmipException missing = assertThrows(KmipException.class, () -> client.send(new CreateRequest()));
             assertEquals(ErrorKind.INVALID_ARGUMENT, missing.kind());
             assertEquals("KMIPKit: objectType: is required", missing.getMessage());
         }
@@ -147,7 +147,7 @@ class CNamesTest {
         List<Event> events = new CopyOnWriteArrayList<>();
         try (Client client = Client.connect(TestServer.get().options().trace(events::add))) {
             assertThrows(KmipException.class,
-                () -> client.get(new GetRequest().uniqueIdentifier("there is no such object")));
+                () -> client.send(new GetRequest().uniqueIdentifier("there is no such object")));
         }
         Event failed = events.stream().filter(e -> e.kind() == EventKind.FAILED).findFirst().orElseThrow();
         assertNotNull(failed.hint(), failed.toString());
@@ -182,7 +182,7 @@ class CNamesTest {
         // A server that has no object: what the library hints names Client.locate.
         try (Client client = Client.connect(TestServer.get().options())) {
             KmipException missing = assertThrows(KmipException.class,
-                () -> client.get(new GetRequest().uniqueIdentifier("there is no such object")));
+                () -> client.send(new GetRequest().uniqueIdentifier("there is no such object")));
             assertEquals(ResultStatus.OPERATION_FAILED, missing.resultStatus());
             assertTrue(missing.resultReason() == ResultReason.ITEM_NOT_FOUND
                 || missing.resultReason() == ResultReason.OBJECT_NOT_FOUND);

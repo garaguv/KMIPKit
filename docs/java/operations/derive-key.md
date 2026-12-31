@@ -35,7 +35,7 @@ static Id keyFromPassword(Client client, byte[] password, byte[] salt) {
         .send().uniqueIdentifier();
     client.activate(secret).send();
 
-    return client.deriveKey(new DeriveKeyRequest()
+    return client.send(new DeriveKeyRequest()
         .objectType(ObjectType.SYMMETRIC_KEY)
         .uniqueIdentifiers(List.of(secret))
         .derivationMethod(DerivationMethod.PBKDF2)
@@ -64,7 +64,7 @@ give the same key. The *Derivation Data* is what makes each key different.
 ```java
 static Id customerKey(Client client, String masterKey, String customer) {
     byte[] info = ("customer-key/v1/" + customer).getBytes(StandardCharsets.UTF_8);
-    return client.deriveKey(new DeriveKeyRequest()
+    return client.send(new DeriveKeyRequest()
         .objectType(ObjectType.SYMMETRIC_KEY)
         .uniqueIdentifiers(List.of(Id.of(masterKey)))
         .derivationMethod(DerivationMethod.HKDF)

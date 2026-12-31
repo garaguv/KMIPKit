@@ -21,7 +21,7 @@ where it takes the place of the *Object Group* attribute of 2.0 and 2.1.
 A group with a name.
 
 ```csharp
-Id team = client.CreateGroup(new CreateGroupRequest()
+Id team = client.Send(new CreateGroupRequest()
     .WithAttributes(new Attributes().AddName("payments"))).UniqueIdentifier!;
 Console.WriteLine($"group {team.Text}");
 ```

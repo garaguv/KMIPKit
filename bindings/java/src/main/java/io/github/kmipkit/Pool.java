@@ -23,7 +23,7 @@ import java.util.function.ToLongFunction;
  * try (Pool pool = Pool.open(options, 4)) {
  *     // In each thread:
  *     try (Client client = pool.acquire()) {
- *         client.get(new GetRequest().uniqueIdentifier(id));
+ *         client.send(new GetRequest().uniqueIdentifier(id));
  *     }
  * }
  * }</pre>

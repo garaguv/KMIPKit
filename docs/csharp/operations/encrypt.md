@@ -61,7 +61,7 @@ static Sealed EncryptFile(Client client, string key, string from, string to)
     {
         byte[] next = ReadChunk(input, 1 << 20);
         bool last = next.Length == 0;
-        EncryptResponse answer = client.Encrypt(new EncryptRequest()
+        EncryptResponse answer = client.Send(new EncryptRequest()
             .WithUniqueIdentifier(key)
             .WithCryptographicParameters(gcm)
             .WithData(part)

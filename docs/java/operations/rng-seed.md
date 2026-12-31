@@ -24,7 +24,7 @@ and reads how many it used.
 ```java
 byte[] seed = new byte[32];
 new java.security.SecureRandom().nextBytes(seed);
-int used = client.rngSeed(new RngSeedRequest().data(seed)).dataLength();
+int used = client.send(new RngSeedRequest().data(seed)).dataLength();
 System.out.println("the server used " + used + " of " + seed.length + " bytes");
 ```
 
@@ -38,14 +38,14 @@ the seed, or none, and that is not an error: its own generator is enough.
 static byte[] seedAndRetrieve(Client client, byte[] fromHardware, int length) {
     byte[] left = fromHardware;
     while (left.length > 0) {
-        int used = client.rngSeed(new RngSeedRequest().data(left)).dataLength();
+        int used = client.send(new RngSeedRequest().data(left)).dataLength();
         if (used <= 0) {
             System.out.println("the server does not take more seed");
             break;
         }
         left = Arrays.copyOfRange(left, Math.min(used, left.length), left.length);
     }
-    return client.rngRetrieve(new RngRetrieveRequest().dataLength(length)).data();
+    return client.send(new RngRetrieveRequest().dataLength(length)).data();
 }
 ```
 

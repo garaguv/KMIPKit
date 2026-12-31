@@ -22,7 +22,7 @@ invalid or unknown.
 Checks a certificate the server has, with its chain.
 
 ```java
-int validity = client.validate(new ValidateRequest()
+int validity = client.send(new ValidateRequest()
     .uniqueIdentifiers(List.of(Id.of(certificate)))).validityIndicator();
 if (validity != ValidityIndicator.VALID) {
     System.out.println("do not trust it: " + Kmip.valueName(Tag.VALIDITY_INDICATOR, validity));
@@ -44,7 +44,7 @@ static boolean wasValid(Client client, List<byte[]> chain, java.time.Instant sig
     for (byte[] der : chain) {
         certificates.add(Structures.certificate(CertificateType.X_509, der));
     }
-    int validity = client.validate(new ValidateRequest()
+    int validity = client.send(new ValidateRequest()
         .certificates(certificates)
         .validityDate(signedAt.getEpochSecond())).validityIndicator();
     if (validity == ValidityIndicator.UNKNOWN) {

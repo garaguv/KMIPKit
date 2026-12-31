@@ -43,7 +43,7 @@ static Id CreateLater(Client client)
         Thread.Sleep(1000);
         try
         {
-            PollResponse done = client.Poll(new PollRequest()
+            PollResponse done = client.Send(new PollRequest()
                 .WithAsynchronousCorrelationValue(correlation));
             // The answer is that of Create.
             return CreateResponse.FromPoll(done, client.Version).UniqueIdentifier!;
@@ -80,7 +80,7 @@ static IReadOnlyList<Item>? WaitFor(Client client, byte[] correlation, TimeSpan 
         Thread.Sleep(pauseMs);
         pauseMs = Math.Min(pauseMs * 2, 10_000);
     }
-    uint result = client.Cancel(new CancelRequest()
+    uint result = client.Send(new CancelRequest()
         .WithAsynchronousCorrelationValue(correlation)).CancellationResult;
     return result == CancellationResult.Completed ? Ask(client, correlation) : null;
 }
@@ -90,7 +90,7 @@ static IReadOnlyList<Item>? Ask(Client client, byte[] correlation)
 {
     try
     {
-        return client.Poll(new PollRequest()
+        return client.Send(new PollRequest()
             .WithAsynchronousCorrelationValue(correlation)).Fields ?? [];
     }
     catch (KmipException pending) when (pending.Kind == ErrorKind.Pending)

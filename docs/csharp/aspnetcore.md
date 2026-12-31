@@ -57,7 +57,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/versions", (Pool pool) =>
 {
     using Client client = pool.Acquire();
-    return string.Join(", ", (client.DiscoverVersions(new DiscoverVersionsRequest()).ProtocolVersions ?? [])
+    return string.Join(", ", (client.Send(new DiscoverVersionsRequest()).ProtocolVersions ?? [])
         .Select(version => version.ProtocolVersionValue()));
 });
 app.Run();

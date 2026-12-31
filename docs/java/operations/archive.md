@@ -23,7 +23,7 @@ Tells the server that a key will not be used for a long time, so it may move
 it to slower storage.
 
 ```java
-ArchiveResponse archived = client.archive(new ArchiveRequest().uniqueIdentifier(key));
+ArchiveResponse archived = client.send(new ArchiveRequest().uniqueIdentifier(key));
 System.out.println("archived " + archived.uniqueIdentifier().text());
 ```
 

@@ -27,7 +27,7 @@ in KMIP 2.1.
 An AES key whose request does not give a length has 256 bits from now on.
 
 ```csharp
-client.SetDefaults(new SetDefaultsRequest().WithDefaultsInformation(
+client.Send(new SetDefaultsRequest().WithDefaultsInformation(
     Item.Structure(Tag.DefaultsInformation,
         Item.Structure(Tag.ObjectDefaults,
             Item.Enumeration(Tag.ObjectType, ObjectType.SymmetricKey),
@@ -35,7 +35,7 @@ client.SetDefaults(new SetDefaultsRequest().WithDefaultsInformation(
                 Item.Enumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes),
                 Item.Integer(Tag.CryptographicLength, 256))))));
 
-QueryResponse answer = client.Query(new QueryRequest()
+QueryResponse answer = client.Send(new QueryRequest()
     .WithQueryFunctions([QueryFunction.QueryDefaultsInformation]));
 Console.Write(answer.DefaultsInformation?.Describe());
 ```
@@ -50,7 +50,7 @@ returns the current ones, and the request has them all.
 ```csharp
 static void AddDefault(Client client, uint objectType, params Item[] attributes)
 {
-    Item? now = client.Query(new QueryRequest()
+    Item? now = client.Send(new QueryRequest()
         .WithQueryFunctions([QueryFunction.QueryDefaultsInformation])).DefaultsInformation;
     var all = new List<Item>();
     if (now is not null)
@@ -67,7 +67,7 @@ static void AddDefault(Client client, uint objectType, params Item[] attributes)
     all.Add(Item.Structure(Tag.ObjectDefaults,
         Item.Enumeration(Tag.ObjectType, objectType),
         Item.Structure(Tag.Attributes, attributes)));
-    client.SetDefaults(new SetDefaultsRequest()
+    client.Send(new SetDefaultsRequest()
         .WithDefaultsInformation(Item.Structure(Tag.DefaultsInformation, all)));
 }
 

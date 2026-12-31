@@ -43,7 +43,7 @@ public sealed class ProfilesAndProbeTest
         Assert.Equal("5.30.0", detected.Version);
         Assert.Equal(cosmian, detected.Profile);
 
-        var query = idClient.Query(new QueryRequest().WithQueryFunctions([QueryFunction.QueryServerInformation]));
+        var query = idClient.Send(new QueryRequest().WithQueryFunctions([QueryFunction.QueryServerInformation]));
         var identified = Profile.Identify(query);
         Assert.Equal(cosmian, identified.Profile);
 
@@ -73,7 +73,7 @@ public sealed class ProfilesAndProbeTest
             string Sent(ClientOptions options)
             {
                 using var client = Client.Connect(options);
-                return Assert.Throws<KmipServerException>(() => client.Create(new CreateRequest()
+                return Assert.Throws<KmipServerException>(() => client.Send(new CreateRequest()
                     .WithObjectType(ObjectType.SymmetricKey)
                     .WithAttributes(new Attributes().AddMask(Tag.CryptographicUsageMask,
                         (uint)(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt))))).ResultMessage!;
@@ -95,7 +95,7 @@ public sealed class ProfilesAndProbeTest
     {
         var server = TestServer.Get();
         using var client = Client.Connect(server.EchoOptions(Encoding.Json).WithTagNames(TagNames.Hexadecimal));
-        var ex = Assert.Throws<KmipServerException>(() => client.Ping(new PingRequest()));
+        var ex = Assert.Throws<KmipServerException>(() => client.Send(new PingRequest()));
         Assert.Contains("0x420078", ex.ResultMessage ?? ex.Message);
     }
 

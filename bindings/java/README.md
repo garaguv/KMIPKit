@@ -27,7 +27,7 @@ The calls are the Rust client's, with the same names in Java's case
 (`create_aes_key` is `createAesKey`): the
 [shortcuts](../../docs/java/shortcuts.md) start the requests programs write
 most. Every operation of KMIP also has its request class
-(`connected.create(new CreateRequest()...)`), with a setter for every
+(`connected.send(new CreateRequest()...)`), with a setter for every
 field.
 
 **The guide is [`docs/java.md`](../../docs/java.md)**: what it needs, a
