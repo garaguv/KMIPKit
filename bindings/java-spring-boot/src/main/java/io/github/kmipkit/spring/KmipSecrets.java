@@ -18,6 +18,7 @@ import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -63,6 +64,8 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     private final Set<String> withDefault = ConcurrentHashMap.newKeySet();
     /** Every value given, also those since replaced: a bean may still have them. */
     private final Set<String> given = ConcurrentHashMap.newKeySet();
+    /** The same in Base64, as /configprops shows a {@code byte[]}. */
+    private final Set<String> givenInBase64 = ConcurrentHashMap.newKeySet();
     /** Set in the thread that reads the settings of the connection. */
     private final ThreadLocal<Boolean> connecting = new ThreadLocal<>();
 
@@ -180,9 +183,9 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                 .anyMatch(text -> text.contains("${" + property + "}") || text.contains("${" + property + ":")));
     }
 
-    /** Whether {@code text} has one of the values given. */
+    /** Whether {@code text} has one of the values given, also in Base64 as /configprops shows a {@code byte[]}. */
     boolean isIn(String text) {
-        return given.stream().anyMatch(text::contains);
+        return given.stream().anyMatch(text::contains) || givenInBase64.stream().anyMatch(text::contains);
     }
 
     /**
@@ -202,7 +205,10 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
 
     private void keep(Map<String, Optional<String>> fresh) {
         synchronized (given) {
-            fresh.values().forEach(value -> value.ifPresent(given::add));
+            fresh.values().forEach(value -> value.ifPresent(text -> {
+                given.add(text);
+                givenInBase64.add(Base64.getEncoder().encodeToString(text.getBytes(StandardCharsets.UTF_8)));
+            }));
             Map<String, Optional<String>> all = new HashMap<>(values);
             all.putAll(fresh);
             values = all;
@@ -405,10 +411,18 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         if (bytes.length == 0) {
             throw new IllegalStateException(shown(id) + " is empty");
         }
+        CharBuffer decoded = null;
         try {
-            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+            decoded = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes));
+            return decoded.toString();
         } catch (CharacterCodingException failure) {
             throw new IllegalStateException(shown(id) + " is not text in UTF-8", failure);
+        } finally {
+            // The String stays (decision 0057); the copies on the way to it do not.
+            Arrays.fill(bytes, (byte) 0);
+            if (decoded != null && decoded.hasArray()) {
+                Arrays.fill(decoded.array(), '\0');
+            }
         }
     }
 

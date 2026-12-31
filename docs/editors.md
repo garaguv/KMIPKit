@@ -102,6 +102,10 @@ configuration file, its variables (`KMIP_HOST`...), a password from
 | `kmipkit.config` | empty | The full path of the configuration file (`--config`). Empty: the tool's own. |
 | `kmipkit.validateOnSave` | `true` | Validate a policy when it is saved. |
 
+From 2.0.0 on, `kmipkit.path` and `kmipkit.config` are taken from the settings of the user (in a remote window, those of the
+remote machine), and not from those of a workspace. `kmipkit.server` may be of a workspace: it names one
+of the servers of that configuration file.
+
 ## JetBrains IDEs
 
 One plugin, `io.github.kmipkit`, for IntelliJ IDEA, PyCharm, GoLand,

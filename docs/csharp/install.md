@@ -168,7 +168,7 @@ searches in this order:
 | 3 | `<AppContext.BaseDirectory>/<file>` | A native library placed right next to the executable or `KmipKit.dll`. |
 | 4 | `<AppContext.BaseDirectory>/runtimes/<rid>/native/<file>` | Standard .NET RID layout (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`). |
 | 5 | From 1.1.0 on, the package's own (`kmipkit_c-system`, `kmipkit_c-bundled`), where the build put it | Everything else: [the library inside the package](#the-library-inside-the-package). |
-| 6 | One installed on the system. Linux: `libkmipkit_c.so` where the system's loader looks (`LD_LIBRARY_PATH`, the directories of `ldconfig`). macOS: `/usr/local/lib/libkmipkit_c.dylib`. Windows: `kmipkit_c.dll` next to the program or in `System32` | A package built without the libraries, or a platform it has none for. |
+| 6 | One installed on the system. Linux: `libkmipkit_c.so.2`, then `libkmipkit_c.so`, where the system's loader looks (`LD_LIBRARY_PATH`, the directories of `ldconfig`); the number is the ABI. macOS: `libkmipkit_c.2.dylib`, then `libkmipkit_c.dylib`, in `/usr/local/lib`. Windows: `kmipkit_c.dll` next to the program or in `System32` | A package built without the libraries, or a platform it has none for. |
 
 Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)`
 or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded,
@@ -182,7 +182,8 @@ for a name without a directory in rows 1 and 2: write `./libkmipkit_c.so`.
 A program with more rights than who started it (setuid, setgid, or a file with
 capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor
 `KMIPKIT_OPENSSL`: who started it wrote its environment. It calls
-`Kmip.LoadLibrary(path)`.
+`Kmip.LoadLibrary(path)`. On macOS, from 2.0.0 on, row 6 is for such a program only if
+`/usr/local/lib` is root's and nobody else may write in it.
 
 Calling `Kmip.LoadLibrary(path)` after the library is
 already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()`

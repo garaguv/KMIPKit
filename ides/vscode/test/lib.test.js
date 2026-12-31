@@ -51,3 +51,10 @@ test('an error of the tool says its message and hint', () => {
   assert.strictEqual(lib.errorMessage('{"error":{"kind":"usage","message":"no host","hint":"--host"}}'), 'no host (--host)');
   assert.strictEqual(lib.errorMessage('plain\n'), 'plain');
 });
+
+test('the tool and its configuration file are settings of the user', () => {
+  const manifest = require('../package.json');
+  const properties = manifest.contributes.configuration.properties;
+  assert.strictEqual(properties['kmipkit.path'].scope, 'machine');
+  assert.strictEqual(properties['kmipkit.config'].scope, 'machine');
+});

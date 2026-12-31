@@ -1766,9 +1766,36 @@ def test_an_order_to_stop_in_the_hook_of_an_async_pool_refuses(servers: Servers)
 def test_a_bare_name_is_not_looked_for_in_the_working_directory_on_windows(
     monkeypatch: pytest.MonkeyPatch, path: str, added: list[str]
 ) -> None:
+    """And the directory of a path is in the search of DLLs while it is
+    loaded only, not for every other DLL of the process after it."""
     searched: list[str] = []
+    events: list[str] = []
+
+    class Added:
+        def __init__(self, directory: str) -> None:
+            searched.append(directory)
+            events.append("added")
+
+        def __enter__(self) -> Added:
+            return self
+
+        def __exit__(self, *raised: object) -> None:
+            events.append("removed")
+
+    def load(name: str) -> str:
+        events.append("loaded")
+        if name.startswith("."):
+            raise OSError("not a library")
+        return name
+
     monkeypatch.setattr("sys.platform", "win32")
-    monkeypatch.setattr("os.add_dll_directory", searched.append, raising=False)
-    monkeypatch.setattr("ctypes.CDLL", lambda name: name)
-    _library.open_library(path)
+    monkeypatch.setattr("os.add_dll_directory", Added, raising=False)
+    monkeypatch.setattr("ctypes.CDLL", load)
+    if added:
+        with pytest.raises(OSError, match="not a library"):
+            _library.open_library(path)
+        assert events == ["added", "loaded", "removed"]
+    else:
+        _library.open_library(path)
+        assert events == ["loaded"]
     assert searched == added

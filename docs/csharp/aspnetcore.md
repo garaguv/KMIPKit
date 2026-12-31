@@ -194,7 +194,14 @@ app.MapPost("/reload", () => ((IConfigurationRoot)app.Configuration).Reload()).R
 `GetDebugView()` shows `(hidden)` in place of these values. What the program reads
 itself has them: the indexer, `AsEnumerable()`. What tells the two apart is the
 stack of the call, which a program published with NativeAOT, or trimmed, may not
-have: that was not tried. Do not print `GetDebugView()` in one.
+have: that was not tried. Do not print `GetDebugView()` in one. The settings of the connection
+(`KmipKit:Password`, `KmipKit:KeyPassphrase`...) are of the sources that the program added, and
+`GetDebugView()` shows them: hide them with its argument.
+
+```csharp
+string view = ((IConfigurationRoot)builder.Configuration).GetDebugView(context =>
+    context.Path.StartsWith("KmipKit:", StringComparison.OrdinalIgnoreCase) ? "(hidden)" : context.Value ?? "");
+```
 
 ## Health
 

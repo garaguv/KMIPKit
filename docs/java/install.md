@@ -297,18 +297,22 @@ per JVM. It is looked for in this order:
 | 1 | The file named by the system property `kmipkit.library.path` | A deployment that knows where it put the file: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so` |
 | 2 | The file named by the environment variable `KMIPKIT_LIBRARY` | The same, when the command line is not yours. |
 | 3 | From 1.1.0 on, the one inside the jar | Everything else: [the library inside the jar](#the-library-inside-the-jar). |
-| 4 | One installed on the system: on Linux where its loader looks (`LD_LIBRARY_PATH`, the system's directories), on macOS in `/usr/local/lib`, and on each system in the directories of `java.library.path` | A jar built without the libraries, or a platform it has none for. |
+| 4 | One installed on the system: `libkmipkit_c.so.2`, then `libkmipkit_c.so` (the number is the ABI; macOS: `libkmipkit_c.2.dylib`, `libkmipkit_c.dylib`; Windows: `kmipkit_c.dll`): on Linux where its loader looks (`LD_LIBRARY_PATH`, the system's directories), on macOS in `/usr/local/lib`, and on each system in the directories of `java.library.path` | A jar built without the libraries, or a platform it has none for. |
 
 The first two name the **file**, not its directory. A file named and not
 found, or not usable, is an error at once; the search does not go on to the
 next row. A library installed on the system is the last, from 1.6.0 on: the
 property or the variable names it if it is the one to use. The working directory is not searched: the entries of
-`java.library.path` that are not whole paths are left out.
+`java.library.path` that are not whole paths are left out. On Windows, from 2.0.0 on, `PATH` is not
+searched: when the property is not given, the JVM puts in it the directory of `java.exe`, those of the
+system and then those of `PATH`, which are left out. To use a library that is in one of them, name the
+file with `kmipkit.library.path`.
 
 A program with more rights than who started it (setuid, setgid, or a file with
 capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor
 `KMIPKIT_OPENSSL`: who started it wrote its environment. The properties serve
-there.
+there. On macOS, from 2.0.0 on, row 4 has for such a program only the directories that are root's and
+in which nobody else may write.
 
 The file's own dependencies are found by the system, not by Java: OpenSSL 3
 must be where the system's loader finds it, unless the library carries it

@@ -185,18 +185,26 @@ one, the first of 3 and 4 that loads is used:
 2. The path in the environment variable `KMIPKIT_LIBRARY`.
 3. A copy inside the package, `kmipkit/_lib/` (what a [wheel](#wheels) for
    one platform carries).
-4. One installed on the system: what `ctypes.util.find_library("kmipkit_c")`
-   finds (on Windows, in `PATH`), then the file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`,
-   `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the
-   number is the package's ABI, the name `make install` gives the library).
-   On Linux the loader looks for it where it always does (`LD_LIBRARY_PATH`,
-   the directories of the system), and on Windows next to `python.exe` and in
-   `System32`. On macOS it is the one in `/usr/local/lib`.
+4. One installed on the system, by its file name, the one of the package's ABI
+   first (`libkmipkit_c.so.2` and `libkmipkit_c.so`, `libkmipkit_c.2.dylib` and
+   `libkmipkit_c.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the
+   name `make install` gives the library). On Linux the loader looks for it
+   where it always does (`LD_LIBRARY_PATH`, the directories of the system), and
+   on Windows next to `python.exe` and in `System32`, not in `PATH`. On macOS it
+   is the one in `/usr/local/lib`.
+
+The system is only looked at if no copy of 3 loads. Without a path, one of
+another ABI is passed over for the next, and the error, if none loads, says
+each. From 2.0.0 on nowhere else is searched: to use a library of another
+place (a directory of `PATH` on Windows, `~/lib` or `/opt/homebrew/lib` on
+macOS), name it (1 or 2).
 
 The working directory is not searched, on any system. A program with more
 rights than who started it (setuid, setgid, or a Python with capabilities)
 does not read `KMIPKIT_LIBRARY`, nor `KMIPKIT_AGILITY_LIBRARY`: who started it
-wrote its environment. It gives the path to `load_library`.
+wrote its environment. It gives the path to `load_library`. On macOS, from 2.0.0 on, it
+uses `/usr/local/lib` only if that directory is root's and nobody else may
+write in it, which is not so where Homebrew is installed there.
 
 When none loads, the error says what was tried and why each failed
 ([what that looks like](troubleshooting.md#the-library-is-not-found)).
@@ -226,10 +234,11 @@ package 1.6.1 library 1.6.1
 `abi_version()` the library's ABI. The two versions are equal here because
 both are at `1.6.1`; they are released apart and need not be.
 
-On Windows, the directory of the library is added to the DLL search path
-(`os.add_dll_directory`) before it is loaded, so that DLLs next to it
-(OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any
-program does.
+On Windows, the directory of the library is in the DLL search path
+(`os.add_dll_directory`) while it is loaded, and from 2.0.0 on only then: the
+DLLs next to it (OpenSSL's) are found. A `kmipkit_agility_c.dll` that is there
+too is named with `KMIPKIT_AGILITY_LIBRARY`. On Linux and macOS the library
+finds OpenSSL as any program does.
 
 A bare name given in 1 or 2 (`kmipkit_c.dll`) is looked for where the last of 4
 says, and not in the working directory: give a path for that (`./kmipkit_c.dll`).

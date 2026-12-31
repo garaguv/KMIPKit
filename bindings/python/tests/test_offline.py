@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -227,24 +228,140 @@ def test_a_library_in_the_working_directory_is_not_loaded() -> None:
         assert ran.stdout.startswith("the KMIPKit C library (kmipkit_c) cannot be loaded"), named
 
 
-@pytest.mark.parametrize("found", ["libkmipkit_c.dylib", "kmipkit_c.framework/kmipkit_c", None])
-def test_on_macos_only_whole_paths_are_opened(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, found: str | None
+@pytest.mark.parametrize("platform", ["linux", "darwin", "win32", "freebsd14"])
+def test_find_library_is_never_called(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, platform: str
 ) -> None:
-    """What `find_library` gives there for one of the working directory, and what the
-    loader is given: its search of a name alone begins there."""
+    """The names go to the system's loader as they are, and on macOS with their directory."""
+
+    def forbidden(name: str) -> str | None:
+        raise AssertionError(f"ctypes.util.find_library({name!r}) was called")
+
+    monkeypatch.setattr(ctypes.util, "find_library", forbidden)
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setattr(_library, "_privileged", lambda: False)
+    monkeypatch.delenv("KMIPKIT_LIBRARY", raising=False)
+    monkeypatch.setattr(_library, "__file__", str(tmp_path / "_library.py"))
+    files = _library._file_names()
+    expected = [f"/usr/local/lib/{file}" for file in files] if platform == "darwin" else files
+    assert _library._candidates(None) == expected
+
+
+def test_the_name_of_the_abi_is_tried_first() -> None:
+    """The development link may be that of a newer ABI installed beside it."""
+    abi = _library.ABI
+    names = {
+        "linux": [f"libkmipkit_c.so.{abi}", "libkmipkit_c.so"],
+        "darwin": [f"libkmipkit_c.{abi}.dylib", "libkmipkit_c.dylib"],
+        "win32": ["kmipkit_c.dll"],
+    }
+    for platform, expected in names.items():
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(sys, "platform", platform)
+            assert _library._file_names() == expected
+
+
+def test_on_macos_only_whole_paths_are_opened(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Its loader's search of a name alone begins in the working directory."""
     monkeypatch.setattr(sys, "platform", "darwin")
-    monkeypatch.setattr(ctypes.util, "find_library", lambda name: found)
+    monkeypatch.setattr(_library, "_privileged", lambda: False)
     monkeypatch.setattr(ctypes, "CDLL", lambda path: path)
-    files = ["libkmipkit_c.dylib", "libkmipkit_c.2.dylib"]
+    files = ["libkmipkit_c.2.dylib", "libkmipkit_c.dylib"]
     opened = [_library.open_library(file) for file in _library.installed("kmipkit_c", files)]
     assert cast(list[str], opened) == [
-        "/usr/local/lib/libkmipkit_c.dylib",
         "/usr/local/lib/libkmipkit_c.2.dylib",
+        "/usr/local/lib/libkmipkit_c.dylib",
     ]
-    whole = str(tmp_path / files[0])
-    monkeypatch.setattr(ctypes.util, "find_library", lambda name: whole)
-    assert _library.installed("kmipkit_c", files) == [whole, *files]
+    assert cast(str, _library.open_library("libkmipkit_c.dylib")) == (
+        "/usr/local/lib/libkmipkit_c.dylib"
+    )
+
+
+@pytest.mark.parametrize(
+    ("owner", "mode", "trusted"),
+    [(0, 0o040755, True), (501, 0o040755, False), (0, 0o040775, False), (0, 0o040757, False)],
+)
+def test_on_macos_a_program_with_more_rights_loads_only_from_a_directory_of_root(
+    monkeypatch: pytest.MonkeyPatch, owner: int, mode: int, trusted: bool
+) -> None:
+    """`/usr/local/lib` is that of an administrator where Homebrew is installed."""
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(_library, "_privileged", lambda: True)
+
+    def status(path: str) -> os.stat_result:
+        assert path == "/usr/local/lib"
+        return os.stat_result((mode, 0, 0, 0, owner, 0, 0, 0, 0, 0))
+
+    # In that module only: pytest needs the true one to say what fails.
+    monkeypatch.setattr(_library, "os", SimpleNamespace(stat=status))
+    files = ["libkmipkit_c.2.dylib"]
+    expected = ["/usr/local/lib/libkmipkit_c.2.dylib"] if trusted else []
+    assert _library.installed("kmipkit_c", files) == expected
+    monkeypatch.setattr(_library, "_privileged", lambda: False)
+    assert _library.installed("kmipkit_c", files) == ["/usr/local/lib/libkmipkit_c.2.dylib"]
+
+
+def test_the_system_is_not_looked_at_when_the_copy_of_the_package_loads(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    bundled = tmp_path / "_lib" / _library._file_names()[0]
+    bundled.parent.mkdir()
+    bundled.write_bytes(b"")
+    monkeypatch.setattr(_library, "__file__", str(tmp_path / "_library.py"))
+    monkeypatch.delenv("KMIPKIT_LIBRARY", raising=False)
+
+    def installed(name: str, files: list[str]) -> list[str]:
+        raise AssertionError("the system was looked at")
+
+    monkeypatch.setattr(_library, "installed", installed)
+    assert next(_library._iter_candidates(None)) == (str(bundled), False)
+
+
+class _Library:
+    """What `open_library` gives, of the ABI `abi`."""
+
+    def __init__(self, name: str, abi: int) -> None:
+        self._name = name
+        self.kmip_abi_version = lambda: abi
+
+
+def test_one_of_another_abi_that_was_not_named_is_passed_over(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`libkmipkit_c.so` of a newer ABI, beside the one of the package's."""
+    abi = _library.ABI
+    files = {"libkmipkit_c.so": abi + 1, f"libkmipkit_c.so.{abi}": abi}
+    tried: list[str] = []
+
+    def open_library(path: str) -> _Library:
+        tried.append(path)
+        return _Library(path, files[path])
+
+    def found(explicit: object) -> Iterator[tuple[str, bool]]:
+        if explicit is not None:
+            yield "libkmipkit_c.so", True
+            return
+        yield from ((file, False) for file in files)
+
+    monkeypatch.setattr(_library, "open_library", open_library)
+    monkeypatch.setattr(_library, "_iter_candidates", found)
+    monkeypatch.setattr(_library, "_declare", lambda library: frozenset())
+    monkeypatch.setattr(_library, "_loaded_too", [])
+    monkeypatch.setattr(_library, "_library", None)
+    _library.load_library()
+    assert tried == ["libkmipkit_c.so", f"libkmipkit_c.so.{abi}"]
+    assert cast(_Library, _library.loaded())._name == f"libkmipkit_c.so.{abi}"
+    # One that was named is the only one: its ABI is an error.
+    monkeypatch.setattr(_library, "_library", None)
+    with pytest.raises(OSError, match=rf"libkmipkit_c.so: it has ABI {abi + 1} "):
+        _library.load_library("named")
+    # When none is of its ABI, the error says each.
+    monkeypatch.setattr(_library, "_library", None)
+    files[f"libkmipkit_c.so.{abi}"] = abi + 2
+    with pytest.raises(OSError, match="cannot be loaded") as error:
+        _library.load_library()
+    assert f"has ABI {abi + 1}" in str(error.value)
+    assert f"has ABI {abi + 2}" in str(error.value)
 
 
 def test_the_environment_does_not_choose_the_library_of_a_program_with_more_rights(

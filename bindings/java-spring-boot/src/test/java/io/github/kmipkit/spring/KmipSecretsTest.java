@@ -68,10 +68,53 @@ class KmipSecretsTest {
     @ConfigurationProperties("mail")
     public static class Mail {
         private String password;
+        private char[] chars;
+        private byte[] keyBytes;
+        private String optional;
+        private String embedded;
+        private String indirect;
+        private String indirectDefault;
+        private String optionalZero;
+        private String unrelatedZero;
 
         public String getPassword() { return password; }
 
-        public void setPassword(String password) { this.password = password; }
+        public void setPassword(String password) {
+            this.password = password;
+            this.keyBytes = password == null ? null : password.getBytes(StandardCharsets.UTF_8);
+        }
+
+        public char[] getChars() { return chars; }
+
+        public void setChars(char[] chars) { this.chars = chars; }
+
+        public byte[] getKeyBytes() { return keyBytes; }
+
+        public void setKeyBytes(byte[] keyBytes) { this.keyBytes = keyBytes; }
+
+        public String getOptional() { return optional; }
+
+        public void setOptional(String optional) { this.optional = optional; }
+
+        public String getEmbedded() { return embedded; }
+
+        public void setEmbedded(String embedded) { this.embedded = embedded; }
+
+        public String getIndirect() { return indirect; }
+
+        public void setIndirect(String indirect) { this.indirect = indirect; }
+
+        public String getIndirectDefault() { return indirectDefault; }
+
+        public void setIndirectDefault(String indirectDefault) { this.indirectDefault = indirectDefault; }
+
+        public String getOptionalZero() { return optionalZero; }
+
+        public void setOptionalZero(String optionalZero) { this.optionalZero = optionalZero; }
+
+        public String getUnrelatedZero() { return unrelatedZero; }
+
+        public void setUnrelatedZero(String unrelatedZero) { this.unrelatedZero = unrelatedZero; }
     }
 
     @SpringBootConfiguration
@@ -659,5 +702,103 @@ class KmipSecretsTest {
             System.setOut(console);
         }
         assertThat(logs.toString(StandardCharsets.UTF_8)).contains("TRACE").doesNotContain("needle");
+    }
+
+    @Test
+    void actuatorHidesConnectionPasswordsArraysAndOptionalDefaults() throws Exception {
+        String name = unique("arrays");
+        String value = unique("secret-array");
+        String encoded = java.util.Base64.getEncoder().encodeToString(value.getBytes(StandardCharsets.UTF_8));
+        register(name, value);
+        String missing = unique("absent");
+        String yaml = """
+            mail:
+              password: "${kmip@name=%s}"
+              chars: "${kmip@name=%s}"
+              optional: "${kmip-optional@name=%s:fallback-secret-one}"
+              embedded: "https://user:${kmip-optional@name=%s:fallback-secret-two}@host"
+              indirect: "${mail.raw-ref}"
+              indirect-default: "${not.set:${mail.raw-ref}}"
+              raw-ref: "${kmip-optional@name=%s:fallback-secret-three}"
+              optional-zero: "${kmip-optional@name=%s:0}"
+              unrelated-zero: "0"
+            """.formatted(name, name, missing, missing, missing, missing);
+        try (ConfigurableApplicationContext context = start(Application.class, yaml,
+                "--kmipkit.username=testuser",
+                "--kmipkit.password=master-kmip-pass",
+                "--kmipkit.key-passphrase=master-key-pass",
+                "--kmipkit.device-serial-number=dev-1",
+                "--kmipkit.device-password=master-device-pass")) {
+            Mail mail = context.getBean(Mail.class);
+            assertThat(new String(mail.getChars())).isEqualTo(value);
+            assertThat(new String(mail.getKeyBytes(), StandardCharsets.UTF_8)).isEqualTo(value);
+            assertThat(mail.getOptional()).isEqualTo("fallback-secret-one");
+            assertThat(mail.getEmbedded()).isEqualTo("https://user:fallback-secret-two@host");
+            assertThat(mail.getIndirect()).isEqualTo("fallback-secret-three");
+            assertThat(mail.getOptionalZero()).isEqualTo("0");
+            assertThat(mail.getUnrelatedZero()).isEqualTo("0");
+
+            List<SanitizingFunction> functions = sanitizers(context);
+            EnvironmentEndpoint env = new EnvironmentEndpoint(context.getEnvironment(), functions, Show.ALWAYS);
+            StringBuilder envText = new StringBuilder();
+            env.environment(null).getPropertySources().forEach(source -> source.getProperties()
+                .forEach((key, each) -> envText.append(key).append('=').append(each.getValue()).append('\n')));
+            assertThat(envText.toString())
+                .doesNotContain("master-kmip-pass")
+                .doesNotContain("master-key-pass")
+                .doesNotContain("master-device-pass")
+                .doesNotContain("secret-array")
+                .doesNotContain(encoded)
+                .doesNotContain("fallback-secret-one")
+                .doesNotContain("fallback-secret-two")
+                .doesNotContain("fallback-secret-three");
+            for (String key : List.of("kmipkit.password", "kmipkit.key-passphrase",
+                    "kmipkit.device-password", "mail.optional", "mail.embedded", "mail.indirect", "mail.indirect-default", "mail.optional-zero")) {
+                assertThat(env.environmentEntry(key).getProperty().getValue()).as(key).isEqualTo("******");
+            }
+            // An unrelated setting with the same short value as an optional default is not touched.
+            assertThat(env.environmentEntry("mail.unrelated-zero").getProperty().getValue()).isEqualTo("0");
+
+            var propsEndpoint = new ConfigurationPropertiesReportEndpoint(functions, Show.ALWAYS);
+            propsEndpoint.setApplicationContext(context);
+            var beans = propsEndpoint.configurationProperties().getContexts().values().iterator().next().getBeans().values();
+            var kmipBean = beans.stream().filter(each -> each.getPrefix().equals("kmipkit")).findFirst().orElseThrow();
+            assertThat(kmipBean.getProperties())
+                .containsEntry("password", "******")
+                .containsEntry("keyPassphrase", "******")
+                .containsEntry("devicePassword", "******");
+            assertThat(kmipBean.getInputs().toString())
+                .doesNotContain("master-kmip-pass")
+                .doesNotContain("master-key-pass")
+                .doesNotContain("master-device-pass");
+
+            var mailBean = beans.stream().filter(each -> each.getPrefix().equals("mail")).findFirst().orElseThrow();
+            assertThat(mailBean.getProperties())
+                .containsEntry("password", "******")
+                .containsEntry("chars", "******")
+                .containsEntry("keyBytes", "******")
+                .containsEntry("optional", "******")
+                .containsEntry("embedded", "******")
+                .containsEntry("indirect", "******")
+                .containsEntry("indirectDefault", "******")
+                .containsEntry("optionalZero", "******")
+                .containsEntry("unrelatedZero", "0");
+            assertThat(mailBean.getInputs().toString())
+                .doesNotContain("secret-array")
+                .doesNotContain(encoded)
+                .doesNotContain("fallback-secret-one")
+                .doesNotContain("fallback-secret-two")
+                .doesNotContain("fallback-secret-three");
+
+            // Also kmipkit.pkcs12-password and raw char[]/byte[] values passed directly to the sanitizer.
+            SanitizingFunction sanitizer = functions.getFirst();
+            var pkcs12 = new org.springframework.boot.actuate.endpoint.SanitizableData(null, "kmipkit.pkcs12-password", "p12-pass");
+            assertThat(sanitizer.apply(pkcs12).getValue()).isEqualTo("******");
+            var rawChars = new org.springframework.boot.actuate.endpoint.SanitizableData(null, "other.chars", value.toCharArray());
+            assertThat(sanitizer.apply(rawChars).getValue()).isEqualTo("******");
+            var rawBytes = new org.springframework.boot.actuate.endpoint.SanitizableData(null, "other.bytes",
+                value.getBytes(StandardCharsets.UTF_8));
+            assertThat(sanitizer.apply(rawBytes).getValue()).isEqualTo("******");
+        }
     }
 }

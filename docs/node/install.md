@@ -77,17 +77,18 @@ It is looked for in this order:
    ([with a FIPS provider](../fips.md)); the one with OpenSSL
    built in is used where the first does not load. macOS and Windows have the
    second only.
-4. One that an administrator installed. Linux: `libkmipkit_c.so` or
-   `libkmipkit_c.so.2`, where the system's loader looks (`LD_LIBRARY_PATH`,
-   the folders of `ldconfig`). macOS: `libkmipkit_c.dylib` or
-   `libkmipkit_c.2.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
+4. One that an administrator installed. Linux: `libkmipkit_c.so.2`, then
+   `libkmipkit_c.so`, where the system's loader looks (`LD_LIBRARY_PATH`,
+   the folders of `ldconfig`). macOS: `libkmipkit_c.2.dylib`,
+   then `libkmipkit_c.dylib`, in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
    to `node.exe` or in `System32`. Neither the working folder nor, on
    Windows, `PATH` is searched.
 
 A program with more rights than who started it (setuid, setgid, or a Node.js
 with capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY`
 nor `KMIPKIT_OPENSSL`: who started it wrote its environment. It gives the path
-to `loadLibrary`.
+to `loadLibrary`. On macOS, from 2.0.0 on, step 4 is for such a program only if
+`/usr/local/lib` is root's and nobody else may write in it.
 
 The first two name one file, and only that file is tried. When none loads,
 the `LibraryError` says each file that was tried and why it failed

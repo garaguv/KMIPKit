@@ -132,7 +132,7 @@ final class Native {
             return NativeLibraries.load(Native.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
             List<String> problems = new ArrayList<>();
-            SymbolLookup installed = NativeLibraries.installed(NAME, file, Native::abiProblem, problems);
+            SymbolLookup installed = NativeLibraries.installed(NAME, ABI, file, Native::abiProblem, problems);
             if (installed != null) {
                 return installed;
             }

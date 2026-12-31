@@ -41,6 +41,39 @@ public class NativeLibrariesTest
     }
 
     [Fact]
+    public void TheFileOfTheAbiIsLookedForFirst()
+    {
+        string[] expected = OperatingSystem.IsWindows() ? ["kmipkit_c.dll"]
+            : OperatingSystem.IsMacOS() ? ["/usr/local/lib/libkmipkit_c.7.dylib", "/usr/local/lib/libkmipkit_c.dylib"]
+            : ["libkmipkit_c.so.7", "libkmipkit_c.so"];
+        Assert.Equal(expected, Library.Installed("kmipkit_c", 7, privileged: false));
+    }
+
+    [Theory]
+    [InlineData(0x41EDu, 0u, true)] // drwxr-xr-x
+    [InlineData(0x41EDu, 501u, false)]
+    [InlineData(0x41FDu, 0u, false)] // drwxrwxr-x
+    [InlineData(0x41EFu, 0u, false)] // drwxr-xrwx
+    [InlineData(0x81EDu, 0u, false)] // a file
+    public void AFolderOfRootAloneIsTold(uint mode, uint owner, bool expected) =>
+        Assert.Equal(expected, Library.OfRootAlone(mode, owner));
+
+    [Fact]
+    public void OnMacosAProgramWithMoreRightsLoadsOnlyFromAFolderOfRoot()
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+        Assert.True(Library.Trusted("/usr"));
+        Assert.False(Library.Trusted("/tmp"));
+        Assert.False(Library.Trusted("/nowhere"));
+        Assert.Equal(
+            Library.Trusted("/usr/local/lib") ? 2 : 0,
+            Library.Installed("kmipkit_c", 7, privileged: true).Count);
+    }
+
+    [Fact]
     public void APackageWithoutTheLibrariesSaysSo()
     {
         var problems = new List<string>();
