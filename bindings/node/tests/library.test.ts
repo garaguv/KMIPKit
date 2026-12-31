@@ -21,6 +21,7 @@ import {
   trusted,
 } from '../src/native.ts';
 import * as ffi from '../src/ffi.ts';
+import { Life, tell } from '../src/life.ts';
 
 /** Runs `code`, a module, in a process of its own, where no library is loaded. */
 function alone(code: string, environment: Record<string, string> = {}, cwd?: string): string {
@@ -300,4 +301,23 @@ test('what `using` ends is what `dispose` and `close` end', async () => {
     ended.push(name);
   }
   assert.ok(ended.length >= 8, ended.join(' '));
+});
+
+test('what is only told something is not inside the call that tells it, also after a wait', async () => {
+  const freed = () => Promise.resolve();
+  const life = new Life({}, 1n, freed, 'thing');
+  const told: boolean[] = [];
+  await life.during(
+    () =>
+      new Promise<void>((resolve) => {
+        tell('a listener', async () => {
+          told.push(life.inside);
+          await life.use(freed);
+          told.push(life.inside);
+          resolve();
+        });
+      }),
+  );
+  assert.deepEqual(told, [false, false]);
+  await life.close();
 });
