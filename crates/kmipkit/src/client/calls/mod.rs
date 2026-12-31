@@ -43,10 +43,12 @@
 //! - `purge`: [`Client::plan_purge`] and [`Client::purge`], another, which
 //!   destroys an object and all trace of it;
 //! - `wait`: [`Client::wait_for`], another over *Poll*;
-//! - `parts`: [`Call::in_parts`], data that goes in several requests.
+//! - `parts`: [`Call::in_parts`], data that goes in several requests;
+//! - `daily`: what programs ask for most, with the answer read for them.
 
 mod attributes;
 mod cryptography;
+mod daily;
 mod kem;
 mod objects;
 mod parts;
@@ -55,6 +57,7 @@ mod retire;
 mod server;
 mod wait;
 
+pub use daily::{CallFor, EncryptedData, Found, PostQuantumReadiness};
 pub use kem::{AesKeyFromKem, SharedKey};
 #[doc(hidden)]
 pub use parts::Machine;

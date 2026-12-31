@@ -74,6 +74,18 @@ Profile profile_from_c(const kmip_profile* p) {
     return profile_from_c_impl(p);
 }
 
+PostQuantumReadiness readiness_from_c(const kmip_readiness* readiness) {
+    const auto answer = [readiness](std::uint32_t of) -> std::optional<bool> {
+        const std::uint32_t said = kmip_readiness_answer(readiness, of);
+        return said == KMIP_READINESS_NOT_KNOWN ? std::nullopt
+                                                : std::optional<bool>(said == KMIP_READINESS_YES);
+    };
+    return PostQuantumReadiness{
+        answer(KMIP_READINESS_OF_ALL), answer(KMIP_READINESS_OF_CONNECTION),
+        answer(KMIP_READINESS_OF_SERVER), answer(KMIP_READINESS_OF_ENCAPSULATION),
+        get_text(kmip_readiness_explanation(readiness))};
+}
+
 DetectedProfile detected_from_c(const kmip_detected* d) {
     DetectedProfile out{};
     if (d == nullptr) {

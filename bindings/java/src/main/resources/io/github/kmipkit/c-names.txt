@@ -1510,6 +1510,9 @@ KMIP_WRAPPING_METHOD_ENCRYPT_THEN_MAC_SIGN	WrappingMethod.ENCRYPT_THEN_MAC_SIGN
 KMIP_WRAPPING_METHOD_MAC_SIGN	WrappingMethod.MAC_SIGN
 KMIP_WRAPPING_METHOD_MAC_SIGN_THEN_ENCRYPT	WrappingMethod.MAC_SIGN_THEN_ENCRYPT
 KMIP_WRAPPING_METHOD_TR_31	WrappingMethod.TR_31
+KMIP_WRAP_MODE_OF_THE_KEY	WrapMode.OF_THE_KEY
+KMIP_WRAP_MODE_PADDED	WrapMode.PADDED
+KMIP_WRAP_MODE_UNPADDED	WrapMode.UNPADDED
 KMIP_XML_NAMESPACE_OMITTED	XmlNamespace.OMITTED
 KMIP_XML_NAMESPACE_WRITTEN	XmlNamespace.WRITTEN
 adjustment_type	AdjustAttributeRequest.adjustmentType
@@ -1678,6 +1681,7 @@ kmip_async_pool_set_trace	AsyncPool.setTrace
 kmip_async_pool_settings	AsyncPool.settings()
 kmip_async_pool_size	AsyncPool.size()
 kmip_async_pool_version	AsyncPool.version()
+kmip_async_post_quantum_readiness	AsyncPool.postQuantumReadiness()
 kmip_async_process	AsyncPool.process
 kmip_async_purge	AsyncPool.purge
 kmip_async_put	AsyncPool.put
@@ -2370,6 +2374,7 @@ kmip_pool_send_with	Pool.send
 kmip_pool_size	Pool.size()
 kmip_pool_try_get	Pool.tryGet()
 kmip_pool_wait_for	Pool.waitFor
+kmip_post_quantum_readiness	Client.postQuantumReadiness()
 kmip_private_key	PrivateKey
 kmip_probe_finding	ProbeFinding
 kmip_probe_finding.details	ProbeFinding.details()

@@ -6536,6 +6536,35 @@ mod docs_rust_operations_5 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let (aes, mask) = (CryptographicAlgorithm::Aes, CryptographicUsageMask::ENCRYPT);
+        let encrypted = client.encrypt_aes_gcm(&key, b"text").send()?;           // Encrypt
+        client.decrypt_aes_gcm(&encrypted)?;                                     // Decrypt
+        let encrypted = client.encrypt_chacha20_poly1305(&key, b"text").send()?; // Encrypt
+        client.decrypt_chacha20_poly1305(&encrypted)?;                           // Decrypt
+        client.find_by_name("cards");                                            // Locate
+        client.derive_aes_key_hkdf(&key, 256, KeyPurpose::Encrypt, b"", b"what for", None)?;    // Derive Key
+        client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, [7; 16], None, None)?;     // Derive Key
+        let wrapped = client.get_wrapped_key(&key, &id, None).send()?;           // Get
+        client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask, None)?; // Register
+        client.import_wrapped_key("new", aes, 256, wrapped, &id, mask, None)?;   // Import
+        client.certify_csr(&std::fs::read("request.pem")?)?;                     // Certify
+        client.post_quantum_readiness()?;                                        // Query
+        Ok(())
+    }
+}
+
+/// `docs/rust/operations.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_operations_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
         let correlation_value: Vec<u8> = todo!();
         let rights: kmipkit::protocol::operations::Rights = todo!();
         let ticket: kmipkit::protocol::credential::Ticket = todo!();
@@ -8015,6 +8044,112 @@ mod docs_secrets_1 {
         let plaintext = client.decrypt(&id, ciphertext).send()?.data.unwrap();
         plaintext.len();                               // reads like a Vec<u8>
         let copy = plaintext.to_vec();                 // a copy: yours to erase
+        Ok(())
+    }
+}
+
+/// `docs/shortcuts.md`, example 1.
+#[rustfmt::skip]
+mod docs_shortcuts_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let iv: Vec<u8> = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::client::WithAttributes;
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        // A key that never leaves the server, not even wrapped.
+        let key = client
+            .create_aes_key_for(256, KeyPurpose::Encrypt)?
+            .name("cards")
+            .extractable(false)
+            .active()
+            .send()?
+            .unique_identifier;
+
+        let encrypted = client
+            .encrypt_aes_gcm(key, b"4111 1111 1111 1111")
+            .additional_data(b"customer 42")
+            .send()?;
+        // The program stores key, iv, data and tag, and makes it again from them.
+        let card = client
+            .decrypt_aes_gcm(&encrypted)?
+            .additional_data(b"customer 42")
+            .send()?;
+        Ok(())
+    }
+}
+
+/// `docs/shortcuts.md`, example 2.
+#[rustfmt::skip]
+mod docs_shortcuts_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let wrapping_key: kmipkit::protocol::Identifier = todo!();
+        let certificate: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::client::WithAttributes;
+        use kmipkit::protocol::attributes::Link;
+        use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, LinkType, SecretDataType};
+
+        // The password, stored in the server; and an AES key derived from it. The salt, of 16 bytes at
+        // random, is kept to derive the same key again.
+        let block = KeyBlock::opaque(b"correct horse battery".to_vec());
+        let password = client
+            .register(ManagedObject::SecretData(SecretData::new(SecretDataType::Password, block)))
+            .usage(CryptographicUsageMask::DERIVE_KEY)
+            .active()
+            .send()?
+            .unique_identifier;
+        let salt = [7; 16];
+        let of_password = client
+            .derive_aes_key_pbkdf2(password, 256, KeyPurpose::Encrypt, salt, None, None)?
+            .active()
+            .send()?
+            .unique_identifier;
+
+        // A key to derive others from, and one of them.
+        let parent = client
+            .create_aes_key(256)
+            .usage(CryptographicUsageMask::DERIVE_KEY)
+            .active()
+            .send()?
+            .unique_identifier;
+        let for_invoices = client
+            .derive_aes_key_hkdf(parent, 256, KeyPurpose::Encrypt, b"", b"invoices", None)?
+            .active()
+            .send()?
+            .unique_identifier;
+
+        // A key to wrap others with; and one of them, read wrapped with it and stored again.
+        let wrapping_key = client
+            .create_aes_key_for(256, KeyPurpose::Wrap)?
+            .active()
+            .send()?
+            .unique_identifier;
+        let wrapped = client.get_wrapped_key(for_invoices, &wrapping_key, None).send()?;
+        let usage = CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT;
+        let copied = client
+            .register_wrapped_key(CryptographicAlgorithm::Aes, 256, wrapped, &wrapping_key, usage, None)?
+            .active()
+            .send()?
+            .unique_identifier;
+
+        // A certificate for the request, signed by an authority of the server.
+        let version = client.version();
+        let certificate = client
+            .certify_csr(&std::fs::read("request.pem")?)?
+            .attribute(Link::new(LinkType::CertificateLink, "the authority").to_attribute(version)?)
+            .send()?
+            .unique_identifier;
         Ok(())
     }
 }

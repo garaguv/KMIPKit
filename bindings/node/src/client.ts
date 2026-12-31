@@ -36,11 +36,13 @@ import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Arena, Callback, Layout, Pointer, Struct } from './native.ts';
 import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
-import { DestroyResponse, Operations, PollResponse } from './operations.ts';
+import { DestroyResponse, PollResponse } from './operations.ts';
 import type { Line, Made } from './parts.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import type { DetectedProfile } from './profiles.ts';
+import { Daily, takeReadiness } from './daily.ts';
+import type { PostQuantumReadiness } from './daily.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
@@ -303,7 +305,7 @@ export function closeTransport(transport: Transport): void {
  * It sends one request at a time: calls made while one is in progress wait for their turn. For
  * several at once, an `AsyncPool` or a `Pool`. Nothing waits on the thread of JavaScript.
  */
-export class Client extends inParts(Operations<'client'>) {
+export class Client extends inParts(Daily) {
   readonly #life: Life;
   readonly #turns = new Turns();
   readonly #version: Version;
@@ -646,7 +648,7 @@ export class Client extends inParts(Operations<'client'>) {
 
   /** Sends a request and gives its response, or a `KmipError`. `call` says what it is sent with
    * besides its fields. */
-  send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+  override send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
     return Client.sending(request, call, (body) => this.#call(body));
   }
 
@@ -1062,6 +1064,21 @@ export class Client extends inParts(Operations<'client'>) {
       const detected = keep.cell('p');
       await attemptOff(keep, (error) => off().kmip_profile_detect(handle, detected.address, error));
       return takeDetected(detected.get('value')!);
+    });
+  }
+
+  /** Whether the server is ready for post-quantum cryptography: what it says in *Query*, and what TLS
+   * agreed on for this connection. What the server does not say is not known, and the answer says
+   * so. A refusal of *Query* is an error.
+   *
+   * Rust: `client.post_quantum_readiness()`. From 2.0.0 on. */
+  postQuantumReadiness(): Promise<PostQuantumReadiness> {
+    return this.#call(async (handle, keep) => {
+      const out = keep.cell('p');
+      await attemptOff(keep, (error) =>
+        off().kmip_post_quantum_readiness(handle, out.address, error),
+      );
+      return takeReadiness(out.get('value')!);
     });
   }
 

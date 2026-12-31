@@ -330,6 +330,99 @@ the same fields; a program writes it to keep a request, build it in one
 place and send it in another, or add it to a batch with `batch.add`
 ([requests as objects](requests.md#requests-as-objects)).
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `encrypt_aes_gcm(key, data)` |
+| Decrypt it | `decrypt_aes_gcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `encrypt_chacha20_poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `decrypt_chacha20_poly1305(encrypted)` |
+| An object by its name | `find_by_name(name)` |
+| An AES key by HKDF | `derive_aes_key_hkdf(key, length, purpose, info=...)` |
+| An AES key by PBKDF2 | `derive_aes_key_pbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `get_wrapped_key(key, wrapping_key, how=...)` |
+| The same, registered | `register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` |
+| The same, imported | `import_wrapped_key(new_identifier, algorithm, length, wrapped, wrapping_key, usage)` |
+| A certificate for a CSR | `certify_csr(csr)` |
+| Is the server ready for post-quantum | `post_quantum_readiness()` |
+
+`encrypt_aes_gcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`find_by_name` a `Found` (`one`, `all`); and `post_quantum_readiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where None is *not known*. They
+are in `Client` and in `AsyncPool`, and send the request.
+
+`how` a key is wrapped is a `WrapMode`: `PADDED` if it is not said, `UNPADDED` or `OF_THE_KEY`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `active=True` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says.
+
+```python
+import os
+
+from kmipkit import Attributes, Client, Id, Item
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    CryptographicUsageMask,
+    KeyFormatType,
+    KeyPurpose,
+    LinkType,
+    SecretDataType,
+)
+from kmipkit.structures import KeyBlock, SecretData
+
+
+def key_of_a_password(client: Client, password: str) -> tuple[str | Id, bytes]:
+    """The password, stored in the server; and an AES key derived from it, with the salt,
+    which is kept to derive the same key again."""
+    block = KeyBlock(KeyFormatType.OPAQUE, password.encode())
+    stored = client.register(
+        SecretData(SecretDataType.PASSWORD, block).to_item(),
+        usage=CryptographicUsageMask.DERIVE_KEY,
+        active=True,
+    )
+    salt = os.urandom(16)
+    key = client.derive_aes_key_pbkdf2(
+        stored.unique_identifier, 256, KeyPurpose.ENCRYPT, salt, active=True
+    )
+    return key.unique_identifier, salt
+
+
+def key_for_invoices(client: Client) -> str | Id:
+    """A key to derive others from, and one of them."""
+    usage = CryptographicUsageMask.DERIVE_KEY
+    parent = client.create_aes_key(256, usage=usage, active=True).unique_identifier
+    key = client.derive_aes_key_hkdf(
+        parent, 256, KeyPurpose.ENCRYPT, info=b"invoices", active=True
+    )
+    return key.unique_identifier
+
+
+def copied(client: Client, key: str | Id) -> str | Id:
+    """A key to wrap others with; and `key`, read wrapped with it and stored again."""
+    made = client.create_aes_key_for(256, KeyPurpose.WRAP, active=True)
+    wrapping_key = made.unique_identifier
+    wrapped = client.get_wrapped_key(key, wrapping_key)
+    usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
+    aes = client.register_wrapped_key(
+        CryptographicAlgorithm.AES, 256, wrapped, wrapping_key, usage, active=True
+    )
+    return aes.unique_identifier
+
+
+def signed(client: Client, csr: bytes, authority: str) -> str | Id:
+    """A certificate for the request, signed by an authority of the server."""
+    link = Item.link(LinkType.CERTIFICATE_LINK, authority, client.version)
+    return client.certify_csr(csr, attributes=Attributes().add_item(link)).unique_identifier
+```
+
 ## Retiring an object
 
 `client.retire(unique_identifier, reason, state=None)` is Rust's

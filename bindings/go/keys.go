@@ -85,7 +85,7 @@ func pairRequest(options []CreateKeyPairOption, fill func(lists []*C.kmip_attrib
 func WithActive() ActiveOption { return ActiveOption{} }
 
 // ActiveOption is what WithActive returns. It refines Create (and its
-// shortcuts), Create Key Pair and Register.
+// shortcuts), Create Key Pair, Register, and the Derive Key and the Import of a shortcut.
 type ActiveOption struct{}
 
 func (ActiveOption) applyCreate(r *CreateRequest) { grown(&r.Attributes).AddActive().settled() }
@@ -107,6 +107,10 @@ func (l *Attributes) AddActive() *Attributes {
 // NewAESKeyForRequest is a Create of an AES key of 128, 192 or 256 bits
 // that can only do what the purpose needs: to encrypt and decrypt, or to
 // wrap and unwrap other keys. Another purpose or length is refused.
+//
+// The server decides whether the key may be taken out of it:
+// WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
 //
 // Rust: `client.create_aes_key_for(length, purpose)`.
 func NewAESKeyForRequest(length int32, purpose KeyPurpose, options ...CreateOption) (*CreateRequest, error) {
@@ -131,6 +135,10 @@ func (o operations) CreateAESKeyFor(ctx context.Context, length int32, purpose K
 // bytes, to make and verify HMAC codes with a hash. Another length, or a
 // hash that KMIP has no HMAC for, is refused.
 //
+// The server decides whether the key may be taken out of it:
+// WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
+//
 // Rust: `client.create_hmac_key(hashing_algorithm, length)`.
 func NewHMACKeyRequest(hashingAlgorithm HashingAlgorithm, length int32, options ...CreateOption) (*CreateRequest, error) {
 	return keyRequest(options, func(lists []*C.kmip_attributes, failure **C.kmip_error) C.kmip_status {
@@ -154,6 +162,10 @@ func (o operations) CreateHMACKey(ctx context.Context, hashingAlgorithm HashingA
 // bits, in whole bytes, each of whose keys can only do its part of the
 // purpose: to sign, to encrypt or to wrap. Another purpose or length is
 // refused.
+//
+// The server decides whether the private key may be taken out of it:
+// WithPrivateKeyAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
 //
 // Rust: `client.create_rsa_key_pair(length, purpose)`.
 func NewRSAKeyPairRequest(length int32, purpose KeyPurpose, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {
@@ -181,6 +193,10 @@ func (o operations) CreateRSAKeyPair(ctx context.Context, length int32, purpose 
 // KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
 // bits, with the curve.
 //
+// The server decides whether the private key may be taken out of it:
+// WithPrivateKeyAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
+//
 // Rust: `client.create_ec_key_pair(curve, purpose)`.
 func NewECKeyPairRequest(curve RecommendedCurve, purpose KeyPurpose, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {
 	return pairRequest(options, func(lists []*C.kmip_attributes, failure **C.kmip_error) C.kmip_status {
@@ -204,6 +220,10 @@ func (o operations) CreateECKeyPair(ctx context.Context, curve RecommendedCurve,
 // name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and
 // X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one.
 // Any other is refused.
+//
+// The server decides whether the private key may be taken out of it:
+// WithPrivateKeyAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
 //
 // Rust: `client.create_key_pair_of(algorithm)`.
 func NewKeyPairOfRequest(algorithm CryptographicAlgorithm, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {

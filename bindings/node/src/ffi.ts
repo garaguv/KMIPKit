@@ -3708,6 +3708,7 @@ export interface Functions {
   kmip_async_plan_purge(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_purge(poolPointer: Memory, plan: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_post_quantum_readiness(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_refusal_accept(refusal: Memory): undefined;
@@ -3755,6 +3756,24 @@ export interface Functions {
   kmip_register_request_set_certificate(request: Memory, attributes: Memory, object: Memory, certificate: Memory, certificateLen: number | bigint, usage: number, error: Memory): number;
   kmip_item_to_der(object: Memory, out: Memory, error: Memory): number;
   kmip_item_to_pem(object: Memory, out: Memory, error: Memory): number;
+  kmip_encrypt_request_set_aead(request: Memory, parameters: Memory, algorithm: number, key: Memory, data: Memory, dataLen: number | bigint, additional: Memory, additionalLen: number | bigint, error: Memory): number;
+  kmip_encrypted_check(ivLen: number | bigint, tagLen: number | bigint, encryptedLen: number | bigint, dataLen: number | bigint, error: Memory): number;
+  kmip_decrypt_request_set_aead(request: Memory, parameters: Memory, algorithm: number, encrypted: Memory, additional: Memory, additionalLen: number | bigint, error: Memory): number;
+  kmip_decrypt_check(ivLen: number | bigint, tagLen: number | bigint, error: Memory): number;
+  kmip_decrypted_check(dataLen: number | bigint, encryptedLen: number | bigint, error: Memory): number;
+  kmip_locate_request_set_name(request: Memory, attributes: Memory, name: Memory, error: Memory): number;
+  kmip_located_one(count: number | bigint, locatedItems: Memory, one: Memory, error: Memory): number;
+  kmip_derive_key_request_set_aes_hkdf(request: Memory, attributes: Memory, parameters: Memory, from: Memory, length: number, purpose: number, salt: Memory, saltLen: number | bigint, info: Memory, infoLen: number | bigint, hash: number, error: Memory): number;
+  kmip_derive_key_request_set_aes_pbkdf2(request: Memory, attributes: Memory, parameters: Memory, password: Memory, length: number, purpose: number, salt: Memory, saltLen: number | bigint, iterations: number, hash: number, error: Memory): number;
+  kmip_get_request_set_wrapped(request: Memory, specification: Memory, key: Memory, wrappingKey: Memory, how: number, error: Memory): number;
+  kmip_object_wrapped_key(object: Memory, wrappingKey: Memory, how: number, out: Memory, error: Memory): number;
+  kmip_register_request_set_wrapped_key(request: Memory, attributes: Memory, object: Memory, algorithm: number, length: number, wrapped: Memory, wrappedLen: number | bigint, wrappingKey: Memory, usage: number, how: number, error: Memory): number;
+  kmip_import_request_set_wrapped_key(request: Memory, attributes: Memory, object: Memory, id: Memory, algorithm: number, length: number, wrapped: Memory, wrappedLen: number | bigint, wrappingKey: Memory, usage: number, how: number, error: Memory): number;
+  kmip_certify_request_set_csr(request: Memory, der: Memory, csr: Memory, csrLen: number | bigint, error: Memory): number;
+  kmip_post_quantum_readiness(client: Memory, readiness: Memory, error: Memory): number;
+  kmip_readiness_answer(readiness: Memory, of: number): number;
+  kmip_readiness_explanation(readiness: Memory): Pointer | null;
+  kmip_readiness_free(readiness: Memory): undefined;
   kmip_wait_for(client: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, polled: Memory, error: Memory): number;
   kmip_pool_wait_for(poolPointer: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, polled: Memory, error: Memory): number;
   kmip_profile_detect(client: Memory, detected: Memory, error: Memory): number;
@@ -3922,6 +3941,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_plan_purge: 'async',
   kmip_async_purge: 'async',
   kmip_async_detect_profile: 'async',
+  kmip_async_post_quantum_readiness: 'async',
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',
   kmip_probe_stop_new: 'probe',

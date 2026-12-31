@@ -31,6 +31,7 @@ pub mod blind_index;
 pub mod byok;
 pub mod client;
 pub mod convert;
+pub mod daily;
 pub mod detect;
 pub mod encoded;
 pub mod envelope;

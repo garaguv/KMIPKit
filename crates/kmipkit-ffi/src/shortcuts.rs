@@ -211,7 +211,7 @@ pub const KMIP_KEY_PURPOSE_SIGN: u32 = 3;
 /// Key*, the operation of KMIP that does it.
 pub const KMIP_KEY_PURPOSE_KEY_AGREEMENT: u32 = 4;
 
-fn purpose_of(purpose: u32) -> Result<KeyPurpose, Failure> {
+pub(crate) fn purpose_of(purpose: u32) -> Result<KeyPurpose, Failure> {
     Ok(match purpose {
         KMIP_KEY_PURPOSE_ENCRYPT => KeyPurpose::Encrypt,
         KMIP_KEY_PURPOSE_WRAP => KeyPurpose::Wrap,
@@ -339,6 +339,10 @@ impl Pair {
 /// enumeration is not one of KMIP, and with `KMIP_STATUS_INVALID_REQUEST` if no
 /// such key is made: another purpose or length. Nothing is then written.
 ///
+/// The server decides whether the key may be taken out of it;
+/// `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+/// wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
+///
 /// # Safety
 /// As `kmip_create_request_set_symmetric_key`.
 #[unsafe(no_mangle)]
@@ -361,6 +365,10 @@ pub unsafe extern "C" fn kmip_create_request_set_aes_key_for(
 /// to make and verify HMAC codes with `hashing_algorithm`
 /// (`KMIP_HASHING_ALGORITHM_*`). The rest is as in
 /// `kmip_create_request_set_aes_key_for`.
+///
+/// The server decides whether the key may be taken out of it;
+/// `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+/// wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
 ///
 /// # Safety
 /// As `kmip_create_request_set_symmetric_key`.
@@ -389,6 +397,10 @@ pub unsafe extern "C" fn kmip_create_request_set_hmac_key(
 ///
 /// `request` is null or comes from `KMIP_CREATE_KEY_PAIR_REQUEST_INIT`. It fails
 /// as `kmip_create_request_set_aes_key_for` does.
+///
+/// The server decides whether the private key may be taken out of it;
+/// `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
+/// it out only wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
 ///
 /// # Safety
 /// `request` is null or a request of the program that starts with its size; each
@@ -426,6 +438,10 @@ pub unsafe extern "C" fn kmip_create_key_pair_request_set_rsa(
 /// 256 bits with the curve is the way. The rest is as in
 /// `kmip_create_key_pair_request_set_rsa`.
 ///
+/// The server decides whether the private key may be taken out of it;
+/// `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
+/// it out only wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
+///
 /// # Safety
 /// As `kmip_create_key_pair_request_set_rsa`.
 #[unsafe(no_mangle)]
@@ -459,6 +475,10 @@ pub unsafe extern "C" fn kmip_create_key_pair_request_set_ec(
 /// for the last, whose keys have *Key Agreement*. The post-quantum ones go
 /// without a length, as KMIP 3.0 asks. Any other algorithm is refused. The rest
 /// is as in `kmip_create_key_pair_request_set_rsa`.
+///
+/// The server decides whether the private key may be taken out of it;
+/// `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
+/// it out only wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
 ///
 /// # Safety
 /// As `kmip_create_key_pair_request_set_rsa`.

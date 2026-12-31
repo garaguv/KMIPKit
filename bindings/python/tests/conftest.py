@@ -155,6 +155,11 @@ class Servers:
         """How many requests of `operation` that server was sent."""
         return int(self._ask(f"sent {port} {operation}").removeprefix("sent "))
 
+    def shortcuts(self, words: str) -> int:
+        """The port of a new server with what the calls that programs use most need,
+        done as `words` say."""
+        return int(self._ask(f"shortcuts {words}").removeprefix("shortcuts "))
+
     def opens(self, port: int, cloud: str, key: str, wrapped: bytes) -> str:
         """Whether `cloud` finds the key `key` of that server in `wrapped`, and
         how many objects it holds: `opens yes 1`."""

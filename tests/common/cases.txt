@@ -719,7 +719,7 @@ then The Request Payload of the message that left is that of the line, whose Act
 data 2.0 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
 data 2.1 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
 data 3.0 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
-data 2.1 aes_key_for 128 2 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000000800000000042002c0200000004000000300000000042000109000000080000000000000000
+data 2.1 aes_key_for 128 2 42007901000000804200570500000004000000020000000042012501000000684200280500000004000000030000000042002a0200000004000000800000000042002c0200000004000000300000000042002b010000002042001105000000040000000c000000004200280500000004000000030000000042000109000000080000000000000000
 data 2.1 hmac_key 6 256 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000090000000042002a0200000004000001000000000042002c0200000004000001800000000042000109000000080000000000000000
 data 2.1 hmac_key 17 112 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000260000000042002a0200000004000000700000000042002c0200000004000001800000000042000109000000080000000000000000
 data 2.1 rsa 3072 3 420079010000006842012601000000304200280500000004000000040000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c02000000040000000100000000420128010000001042002c02000000040000000200000000
@@ -1990,3 +1990,114 @@ then The ciphertext, and the tag after it, are those of the line: the same in ev
 data KEM 128 6f72646572732c2032303237 e2ca8fc6337cd338c9317f837d3160409c78379e29e80c3c
 data KEM 192 6f72646572732c2032303237 f6195e3df896fee39d37eab0aa2f69aac72be0845535e0c1
 data KEM 256 6f72646572732c2032303237 82acd4f21a2bfa23444c17a8a4eef50ee1fad302da274285
+
+# The calls that programs use most (docs/shortcuts.md). The servers are of
+# `shortcuts WORDS` (docs/testing.md), one for each case or line.
+
+case shortcut_data_in_one_call
+row Data encrypted and decrypted in one call
+server test
+do On the server `plain`, for each line, creates two active keys of the algorithm of the line, 256 bits, to encrypt. Encrypts `a text`, and nothing at all, with the first key and the call of the algorithm, with a client and with an asynchronous pool, with the additional data `for 42`; makes the result again from its four fields, and decrypts it with the same additional data.
+then The result has the identifier of the key, 12 bytes of nonce, 16 of tag and as many of data as the text has; what is decrypted is the text. Without the additional data, with another, with a bit changed in the data, in the nonce or in the tag, and with the identifier of the second key, the error is of the server, its reason is *Cryptographic Failure*, and its hint says that all of them have to be the same.
+data AES
+data ChaCha20Poly1305
+
+case shortcut_data_of_a_vector
+row Data encrypted and decrypted in one call
+server test
+do On the server `plain`, registers the key of the line, active and to decrypt, and decrypts the data of the line with its nonce, its tag and its additional data. The lines are RFC 7714 16.2.1 and RFC 8439 2.8.2.
+then It is the text of the line. The fields are the algorithm, the key, the nonce, the additional data, the encrypted data, the tag and the text.
+data ChaCha20Poly1305 808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f 070000004041424344454647 50515253c0c1c2c3c4c5c6c7 d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116 1ae10b594f09e26a7e902ecbd0600691 4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e
+data AES 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f 51753c6580c2726f20718414 8040f17b8041f8d35501a0b2 32b1de78a822fe12ef9f78fa332e33aab18012389a58e2f3b50b2a0276ffae0f1ba63799b87b 7aa3db36dfffd6b0f9bb7878d7a76c13 47616c6c696120657374206f6d6e69732064697669736120696e207061727465732074726573
+
+case shortcut_data_that_is_not_whole
+row Data encrypted and decrypted in one call
+server test
+do On the server of the line, creates an active AES key to encrypt, and encrypts `a text` with AES-GCM; if the line says `decrypt`, decrypts then what it gave. Then, on the server `plain`, decrypts with AES-GCM a result whose nonce or tag has the sizes of each line of `before`.
+then On the first, the error is of an invalid response, and says the words of the line, with a space for each `_`. On the second it is of an invalid request, says the words, and nothing was sent.
+data encrypt no-iv a_nonce_of_0_bytes
+data encrypt no-tag a_tag_of_0_bytes
+data encrypt half-tag a_tag_of_8_bytes
+data decrypt no-data 0_bytes_of_the_6
+data before 11 16 the_nonce_has_12_bytes
+data before 12 15 the_tag_has_16_bytes
+data before 12 0 the_tag_has_16_bytes
+
+case shortcut_object_by_its_name
+row An object by its name
+server test
+do On the server of the line, creates as many AES keys named `the name` as the line says, and looks for that name, with a client and with an asynchronous pool.
+then There is one only if the line says so, and it is the key; and there are as many in all as the line says. If the line says `refused`, it is an invalid response.
+data plain 0 no 0
+data plain 1 yes 1
+data plain 2 no 2
+data one-alone 1 yes 1
+data one-alone 2 no 1
+data none-given 1 refused 0
+
+case shortcut_key_derived
+row An AES key derived from another or from a password
+server test
+do On the server `plain`, registers the bytes of the line, active and for *Derive Key*: a *Secret Data*, of the type *Seed* for `hkdf` and *Password* for `pbkdf2`. Derives an active AES key from it to encrypt, with the salt, the information (or, for `pbkdf2`, the iterations), the length and the hash of the line, where `-` is not given, and reads it with a *Get*. The first lines are RFC 5869 A.1 to A.3, up to 32 bytes.
+then The key is that of the line, and it encrypts and decrypts `a text` with AES-GCM.
+data hkdf 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b 000102030405060708090a0b0c f0f1f2f3f4f5f6f7f8f9 256 - 3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf
+data hkdf 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f 606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf b0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff 256 - b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c
+data hkdf 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b - - 256 - 8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d
+data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f - 256 - ef177144eec9420cbc1093d2a8b344a92bc506d0d4ec9c028dd19f8324d8c1e6
+data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f 1000 128 - a69b179e3add3c1e0aaf227a0eb3aa2a
+data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f 210000 256 SHA_512 b5f3fa7459cc14b9bce1eac5142fe1583cdbe9f02300f080b3446f24b8aee716
+
+case shortcut_key_derived_refused
+row An AES key derived from another or from a password
+server test
+do On the server `plain`, derives an AES key with the method of the line from an object of any name, with a salt of as many bytes, as many iterations (`-`: not given), a length, a purpose and a hash as the line says.
+then The error is of an invalid request, says the words of the line, with a space for each `_`, and nothing was sent.
+data pbkdf2 15 - 256 encrypt - 16_bytes_or_more
+data pbkdf2 16 999 256 encrypt - 1000_iterations_or_more
+data pbkdf2 16 - 512 encrypt - 128,_192_or_256_bits
+data pbkdf2 16 - 256 encrypt SHA_1 not_derived_with_SHA-1
+data hkdf 16 - 256 sign - encrypting_or_wrapping
+data hkdf 16 - 100 wrap - 128,_192_or_256_bits
+data hkdf 16 - 256 encrypt SHA_1 not_derived_with_SHA-1
+
+case shortcut_key_wrapped_with_another
+row A key wrapped with another, read, registered and imported
+server test
+do On the server `plain`, for each line: creates an active AES key to wrap, saying nothing else, but in the line 1, whose key has besides the *Cryptographic Parameters* of AES Key Wrap without padding; and registers the AES key `000102030405060708090a0b0c0d0e0f`, active and to encrypt and decrypt. Reads it wrapped with the first, with a client and with an asynchronous pool, in the way of the line: 0, which is with padding and is not said, 1 without padding, or 2 that of the wrapping key. Registers what it reads, in the same way, active and to encrypt and decrypt, and imports it, the same, with the identifier `imported`; gets the two; and encrypts `a text` with the one that was registered, in one call, and decrypts it with the first key.
+then What was read has 24 bytes, and is not the key. The two are the key of 16 bytes, and have its algorithm and its length. What was decrypted is `a text`.
+data 0
+data 1
+data 2
+
+case shortcut_key_that_is_not_wrapped
+row A key wrapped with another, read, registered and imported
+server test
+do The same as the line 0 on the servers `in-clear`, `another-key` and `another-way`, up to the reading. Then, on `plain`, registers and imports as an AES key of 128 bits wrapped with a key of any name the bytes that each line of `before` has, for the usage that it says, in decimal, and with the length that it says.
+then The first three are of an invalid response, and say `without wrapping it`, `and not with` and `and not with AESKeyWrapPadding`. The others are errors of the kind of the line that say its words, with a space for each `_`, and nothing was sent.
+data before 16 12 128 Configuration not_a_key_of_128_bits_wrapped
+data before 24 12 100 Configuration whole_bytes
+data before 24 12 512 Configuration no_key_of_64_bytes
+data before 24 0 128 InvalidRequest what_the_object_may_be_used_for
+
+case shortcut_certificate_of_a_request
+row A certificate from a certificate request
+server test
+do On the server `plain`, asks for a certificate for the request of the line `csr`, in base 64, in PEM, with the first label of each line of `label`, and in DER; and gets it. Then for bytes that are not one: those of `not`, in hexadecimal; the PEM twice; and the DER with a byte more.
+then Each certificate is an X.509 one whose DER is given. The others are errors of the configuration, and nothing was sent.
+data csr MIHZMIGBAgEAMB8xHTAbBgNVBAMMFHNob3J0Y3V0LmV4YW1wbGUuY29tMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7uCVtMg8cUbpqjVFRecR0MWaN6IKCAvzWip1ygkMkry47J8UyoaxCdpZEECCpR5XvtJ7reCbSA0J8tDaKVWBK6AAMAoGCCqGSM49BAMCA0cAMEQCIBNanco9pCn+fhaZpvxUsAFJCXDAUYdDMC6zV+7hisESAiAyBLXgimvVNjM4CC3MKczzAZiFo7d6rGUirOZiXU6Z3w==
+data label CERTIFICATE_REQUEST
+data label NEW_CERTIFICATE_REQUEST
+data not -
+data not 00
+data not 3003020101
+
+case shortcut_ready_for_post_quantum
+row Whether a server is ready for post-quantum cryptography
+server test
+do On the server of the line, with TLS and the groups `x25519`, asks whether it is ready for post-quantum cryptography, with a client and with an asynchronous pool.
+then The connection is not, and neither is the whole; what the server says of itself and its *Encapsulate* are what the line says, where `-` is that it is not known; and the explanation begins with `Not ready for post-quantum`, and has the words of the line, with a space for each `_`.
+data plain - - does_not_say_whether_it_is_quantum_safe
+data safe yes - says_that_it_is_quantum_safe
+data not-safe no - says_that_it_is_not_quantum_safe
+data profile yes - KMIP_2.1
+data safe,3.0 yes no does_not_have_Encapsulate

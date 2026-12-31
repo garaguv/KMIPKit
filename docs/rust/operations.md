@@ -262,6 +262,29 @@ client.decapsulate(&private_key, data);                           // Decapsulate
 
 Guide: [Cryptography on the server](cryptography.md).
 
+### What programs use most
+
+```rust
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+let (aes, mask) = (CryptographicAlgorithm::Aes, CryptographicUsageMask::ENCRYPT);
+let encrypted = client.encrypt_aes_gcm(&key, b"text").send()?;           // Encrypt
+client.decrypt_aes_gcm(&encrypted)?;                                     // Decrypt
+let encrypted = client.encrypt_chacha20_poly1305(&key, b"text").send()?; // Encrypt
+client.decrypt_chacha20_poly1305(&encrypted)?;                           // Decrypt
+client.find_by_name("cards");                                            // Locate
+client.derive_aes_key_hkdf(&key, 256, KeyPurpose::Encrypt, b"", b"what for", None)?;    // Derive Key
+client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, [7; 16], None, None)?;     // Derive Key
+let wrapped = client.get_wrapped_key(&key, &id, None).send()?;           // Get
+client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask, None)?; // Register
+client.import_wrapped_key("new", aes, 256, wrapped, &id, mask, None)?;   // Import
+client.certify_csr(&std::fs::read("request.pem")?)?;                     // Certify
+client.post_quantum_readiness()?;                                        // Query
+```
+
+Guide: [Shortcuts](../shortcuts.md#what-programs-use-most).
+
 ### The server, sessions and asynchronous requests
 
 ```rust

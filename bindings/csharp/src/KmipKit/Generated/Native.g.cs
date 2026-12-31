@@ -1027,6 +1027,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_async_detect_profile(nint poolPointer, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_post_quantum_readiness(nint poolPointer, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_async_batch_new(nint poolPointer);
 
     [LibraryImport(LibraryName)]
@@ -1168,6 +1171,60 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_to_pem(nint @object, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_encrypt_request_set_aead(nint request, nint parameters, uint algorithm, nint key, nint data, nuint dataLen, nint additional, nuint additionalLen, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_encrypted_check(nuint ivLen, nuint tagLen, nuint encryptedLen, nuint dataLen, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_decrypt_request_set_aead(nint request, nint parameters, uint algorithm, nint encrypted, nint additional, nuint additionalLen, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_decrypt_check(nuint ivLen, nuint tagLen, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_decrypted_check(nuint dataLen, nuint encryptedLen, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_locate_request_set_name(nint request, nint attributes, nint name, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_located_one(nuint count, nint locatedItems, nint one, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_derive_key_request_set_aes_hkdf(nint request, nint attributes, nint parameters, nint from, int length, uint purpose, nint salt, nuint saltLen, nint info, nuint infoLen, uint hash, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_derive_key_request_set_aes_pbkdf2(nint request, nint attributes, nint parameters, nint password, int length, uint purpose, nint salt, nuint saltLen, int iterations, uint hash, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_get_request_set_wrapped(nint request, nint specification, nint key, nint wrappingKey, uint how, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_object_wrapped_key(nint @object, nint wrappingKey, uint how, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_register_request_set_wrapped_key(nint request, nint attributes, nint @object, uint algorithm, int length, nint wrapped, nuint wrappedLen, nint wrappingKey, uint usage, uint how, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_import_request_set_wrapped_key(nint request, nint attributes, nint @object, nint id, uint algorithm, int length, nint wrapped, nuint wrappedLen, nint wrappingKey, uint usage, uint how, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_certify_request_set_csr(nint request, nint der, nint csr, nuint csrLen, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_post_quantum_readiness(nint client, nint readiness, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_readiness_answer(nint readiness, uint of);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_readiness_explanation(nint readiness);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_readiness_free(nint readiness);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_wait_for(nint client, nint value, nuint valueLen, nint wait, nint call, nint polled, nint error);
@@ -1831,6 +1888,7 @@ internal static unsafe partial class Native
         "kmip_async_plan_purge",
         "kmip_async_purge",
         "kmip_async_detect_profile",
+        "kmip_async_post_quantum_readiness",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
         "kmip_refusal_accept",
@@ -1878,6 +1936,24 @@ internal static unsafe partial class Native
         "kmip_register_request_set_certificate",
         "kmip_item_to_der",
         "kmip_item_to_pem",
+        "kmip_encrypt_request_set_aead",
+        "kmip_encrypted_check",
+        "kmip_decrypt_request_set_aead",
+        "kmip_decrypt_check",
+        "kmip_decrypted_check",
+        "kmip_locate_request_set_name",
+        "kmip_located_one",
+        "kmip_derive_key_request_set_aes_hkdf",
+        "kmip_derive_key_request_set_aes_pbkdf2",
+        "kmip_get_request_set_wrapped",
+        "kmip_object_wrapped_key",
+        "kmip_register_request_set_wrapped_key",
+        "kmip_import_request_set_wrapped_key",
+        "kmip_certify_request_set_csr",
+        "kmip_post_quantum_readiness",
+        "kmip_readiness_answer",
+        "kmip_readiness_explanation",
+        "kmip_readiness_free",
         "kmip_wait_for",
         "kmip_pool_wait_for",
         "kmip_profile_detect",
@@ -2044,6 +2120,7 @@ internal static unsafe partial class Native
         ("kmip_async_plan_purge", "async"),
         ("kmip_async_purge", "async"),
         ("kmip_async_detect_profile", "async"),
+        ("kmip_async_post_quantum_readiness", "async"),
         ("kmip_async_batch_new", "async"),
         ("kmip_async_batch_send", "async"),
         ("kmip_probe_stop_new", "probe"),

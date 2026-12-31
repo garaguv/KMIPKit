@@ -5960,6 +5960,28 @@ export function certifyRequest(
   });
 }
 
+/** What `certifyCsr` takes besides what goes before it. */
+export type CertifyCsrOptions = Omit<CertifyFields, 'uniqueIdentifier' | 'certificateRequestType' | 'certificateRequestValue'> & { name?: string | null | undefined; };
+
+/**
+ * The request of *Certify* that `certifyCsr` sends, without sending it.
+ *
+ * Rust: `client.certify_csr(csr)`.
+ * A certificate for the certificate request (CSR) that a file has in PEM or DER. Bytes
+ * that are not one are a `ConfigurationError`. The answer has the identifier of the
+ * certificate, which `client.get` gives and `Item.toPem` writes.
+ * `name` is Rust's `.name(text)`.
+ */
+export function certifyCsrRequest(
+  csr: Uint8Array, options: CertifyCsrOptions = {},
+): CertifyRequest {
+  const { name, attributes, ...fields } = options;
+  return new CertifyRequest({
+    ...fields,
+    ...shortcuts.csr(csr, attributes, { name }),
+  });
+}
+
 /** What `create` takes besides what goes before it. */
 export type CreateOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
@@ -6045,6 +6067,10 @@ export type CreateAesKeyForOptions = Omit<CreateFields, 'objectType'> & { name?:
  * An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
  * `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createAesKeyForRequest(
   length: number, purpose: number, options: CreateAesKeyForOptions = {},
@@ -6067,6 +6093,10 @@ export type CreateHmacKeyOptions = Omit<CreateFields, 'objectType'> & { name?: s
  * A key of `length` bits, 112 or more, to make and verify HMAC codes with a
  * `HashingAlgorithm`. Another length is an `InvalidRequest`.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createHmacKeyRequest(
   hashingAlgorithm: number, length: number, options: CreateHmacKeyOptions = {},
@@ -6122,6 +6152,10 @@ export type CreateRsaKeyPairOptions = CreateKeyPairFields & { name?: readonly [s
  * is an `InvalidRequest`.
  * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
  * and `.active()`.
+ *
+ * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createRsaKeyPairRequest(
   length: number, purpose: number, options: CreateRsaKeyPairOptions = {},
@@ -6153,6 +6187,10 @@ export type CreateEcKeyPairOptions = CreateKeyPairFields & { name?: readonly [st
  * bits, with the curve.
  * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
  * and `.active()`.
+ *
+ * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createEcKeyPairRequest(
   curve: number, purpose: number, options: CreateEcKeyPairOptions = {},
@@ -6181,6 +6219,10 @@ export type CreateKeyPairOfOptions = CreateKeyPairFields & { name?: readonly [st
  * X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
  * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
  * and `.active()`.
+ *
+ * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createKeyPairOfRequest(
   algorithm: number, options: CreateKeyPairOfOptions = {},
@@ -6234,6 +6276,75 @@ export function deleteAttributeRequest(
     ...options,
     attributeReference: shortcuts.reference(attributeReference),
     uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+  });
+}
+
+/** What `deriveAesKeyHkdf` takes besides what goes before it. */
+export type DeriveAesKeyHkdfOptions = Omit<DeriveKeyFields, 'objectType' | 'uniqueIdentifiers' | 'derivationMethod' | 'derivationParameters'> & { salt?: Uint8Array | undefined; info?: Uint8Array | undefined; hash?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Derive Key* that `deriveAesKeyHkdf` sends, without sending it.
+ *
+ * Rust: `client.derive_aes_key_hkdf(key, length, purpose, salt, info, hash)`.
+ * An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
+ * secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
+ * key is for: `purpose` is not part of what is derived, so each use needs its own.
+ * `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+ * `InvalidRequestError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function deriveAesKeyHkdfRequest(
+  key: Identifier, length: number, purpose: number, options: DeriveAesKeyHkdfOptions = {},
+): DeriveKeyRequest {
+  const { salt, info, hash, name, active, attributes, ...fields } = options;
+  return new DeriveKeyRequest({
+    ...fields,
+    ...shortcuts.derived(
+      { from: key, length, purpose, salt, info, hash },
+      attributes,
+      { name, active },
+    ),
+  });
+}
+
+/** What `deriveAesKeyPbkdf2` takes besides what goes before it. */
+export type DeriveAesKeyPbkdf2Options = Omit<DeriveKeyFields, 'objectType' | 'uniqueIdentifiers' | 'derivationMethod' | 'derivationParameters'> & { iterations?: number | null | undefined; hash?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Derive Key* that `deriveAesKeyPbkdf2` sends, without sending it.
+ *
+ * Rust: `client.derive_aes_key_pbkdf2(password, length, purpose, salt, iterations, hash)`.
+ * An AES key for `purpose`, a `KeyPurpose`, derived with PBKDF2 from a password that
+ * the server has as a *Secret Data* for *Derive Key*: KMIP takes an object, and not the
+ * text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
+ * again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
+ * is an `InvalidRequestError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * **Warning**: with fewer iterations a password is guessed sooner. Say another number
+ * only for a key that was derived with it.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function deriveAesKeyPbkdf2Request(
+  password: Identifier, length: number, purpose: number, salt: Uint8Array, options: DeriveAesKeyPbkdf2Options = {},
+): DeriveKeyRequest {
+  const { iterations, hash, name, active, attributes, ...fields } = options;
+  return new DeriveKeyRequest({
+    ...fields,
+    ...shortcuts.derived(
+      { from: password, length, purpose, salt, iterations, hash },
+      attributes,
+      { name, active },
+    ),
   });
 }
 
@@ -6308,6 +6419,36 @@ export function getAttributesRequest(
     ...fields,
     attributeReferences: shortcuts.references(attributeReferences),
     uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+  });
+}
+
+/** What `importWrappedKey` takes besides what goes before it. */
+export type ImportWrappedKeyOptions = Omit<ImportFields, 'uniqueIdentifier' | 'objectType' | 'keyWrapType' | 'object'> & { how?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Import* that `importWrappedKey` sends, without sending it.
+ *
+ * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
+ * The key of `client.registerWrappedKey`, with the identifier that it has to have. The
+ * server unwraps it before it stores it. More servers take the *Register*.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function importWrappedKeyRequest(
+  newIdentifier: Identifier, algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options: ImportWrappedKeyOptions = {},
+): ImportRequest {
+  const { how, name, active, attributes, ...fields } = options;
+  return new ImportRequest({
+    ...fields,
+    ...shortcuts.imported(
+      newIdentifier,
+      { algorithm, length, wrapped, wrappingKey, usage, how },
+      attributes,
+      { name, active },
+    ),
   });
 }
 
@@ -6458,6 +6599,9 @@ export type RegisterSymmetricKeyOptions = Omit<RegisterFields, 'objectType' | 'o
  * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
  * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
  * `ConfigurationError`.
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  */
 export function registerSymmetricKeyRequest(
@@ -6480,6 +6624,9 @@ export type RegisterPrivateKeyOptions = Omit<RegisterFields, 'objectType' | 'obj
  * A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
  * needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
  * is asked for on the terminal.
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  */
 export function registerPrivateKeyRequest(
@@ -6530,6 +6677,37 @@ export function registerCertificateRequest(
   return new RegisterRequest({
     ...fields,
     ...shortcuts.registered({ certificate, usage }, attributes, { name, active }),
+  });
+}
+
+/** What `registerWrappedKey` takes besides what goes before it. */
+export type RegisterWrappedKeyOptions = Omit<RegisterFields, 'objectType' | 'object'> & { how?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerWrappedKey` sends, without sending it.
+ *
+ * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`.
+ * A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
+ * `wrappingKey` of the server: what `client.getWrappedKey` gives, or another program.
+ * `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+ * not longer than the key, which may be in clear, are a `ConfigurationError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function registerWrappedKeyRequest(
+  algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options: RegisterWrappedKeyOptions = {},
+): RegisterRequest {
+  const { how, name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage, how }, attributes, {
+      name,
+      active,
+    }),
   });
 }
 
@@ -6673,6 +6851,22 @@ export abstract class Operations<M extends 'client' | 'batch'> {
     return this.perform(certifyRequest(uniqueIdentifier, fields), call);
   }
 
+  /**
+   * *Certify*, as `CertifyRequest` has its fields.
+   *
+   * Rust: `client.certify_csr(csr)`.
+   * A certificate for the certificate request (CSR) that a file has in PEM or DER. Bytes
+   * that are not one are a `ConfigurationError`. The answer has the identifier of the
+   * certificate, which `client.get` gives and `Item.toPem` writes.
+   * `name` is Rust's `.name(text)`.
+   */
+  certifyCsr(
+    csr: Uint8Array, options?: CertifyCsrOptions & Sent<M>,
+  ): Answer<M, CertifyResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => certifyCsrRequest(csr, fields), call);
+  }
+
   /** *Check*: the options are the fields of `CheckRequest`. */
   check(options?: CheckFields & Sent<M>): Answer<M, CheckResponse> {
     const [fields, call] = split(options);
@@ -6734,6 +6928,10 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
    * `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createAesKeyFor(
     length: number, purpose: number, options?: CreateAesKeyForOptions & Sent<M>,
@@ -6749,6 +6947,10 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * A key of `length` bits, 112 or more, to make and verify HMAC codes with a
    * `HashingAlgorithm`. Another length is an `InvalidRequest`.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createHmacKey(
     hashingAlgorithm: number, length: number, options?: CreateHmacKeyOptions & Sent<M>,
@@ -6795,6 +6997,10 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * is an `InvalidRequest`.
    * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
    * and `.active()`.
+   *
+   * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createRsaKeyPair(
     length: number, purpose: number, options?: CreateRsaKeyPairOptions & Sent<M>,
@@ -6814,6 +7020,10 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * bits, with the curve.
    * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
    * and `.active()`.
+   *
+   * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createEcKeyPair(
     curve: number, purpose: number, options?: CreateEcKeyPairOptions & Sent<M>,
@@ -6830,6 +7040,10 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
    * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
    * and `.active()`.
+   *
+   * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createKeyPairOf(
     algorithm: number, options?: CreateKeyPairOfOptions & Sent<M>,
@@ -6899,6 +7113,55 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   deriveKey(options?: DeriveKeyFields & Sent<M>): Answer<M, DeriveKeyResponse> {
     const [fields, call] = split(options);
     return this.perform(new DeriveKeyRequest(fields), call);
+  }
+
+  /**
+   * *Derive Key*, as `DeriveKeyRequest` has its fields.
+   *
+   * Rust: `client.derive_aes_key_hkdf(key, length, purpose, salt, info, hash)`.
+   * An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
+   * secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
+   * key is for: `purpose` is not part of what is derived, so each use needs its own.
+   * `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+   * `InvalidRequestError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  deriveAesKeyHkdf(
+    key: Identifier, length: number, purpose: number, options?: DeriveAesKeyHkdfOptions & Sent<M>,
+  ): Answer<M, DeriveKeyResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => deriveAesKeyHkdfRequest(key, length, purpose, fields), call);
+  }
+
+  /**
+   * *Derive Key*, as `DeriveKeyRequest` has its fields.
+   *
+   * Rust: `client.derive_aes_key_pbkdf2(password, length, purpose, salt, iterations, hash)`.
+   * An AES key for `purpose`, a `KeyPurpose`, derived with PBKDF2 from a password that
+   * the server has as a *Secret Data* for *Derive Key*: KMIP takes an object, and not the
+   * text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
+   * again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
+   * is an `InvalidRequestError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * **Warning**: with fewer iterations a password is guessed sooner. Say another number
+   * only for a key that was derived with it.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  deriveAesKeyPbkdf2(
+    password: Identifier, length: number, purpose: number, salt: Uint8Array, options?: DeriveAesKeyPbkdf2Options & Sent<M>,
+  ): Answer<M, DeriveKeyResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => deriveAesKeyPbkdf2Request(password, length, purpose, salt, fields), call);
   }
 
   /**
@@ -6998,6 +7261,25 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   import(options?: ImportFields & Sent<M>): Answer<M, ImportResponse> {
     const [fields, call] = split(options);
     return this.perform(new ImportRequest(fields), call);
+  }
+
+  /**
+   * *Import*, as `ImportRequest` has its fields.
+   *
+   * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
+   * The key of `client.registerWrappedKey`, with the identifier that it has to have. The
+   * server unwraps it before it stores it. More servers take the *Register*.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  importWrappedKey(
+    newIdentifier: Identifier, algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options?: ImportWrappedKeyOptions & Sent<M>,
+  ): Answer<M, ImportResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => importWrappedKeyRequest(newIdentifier, algorithm, length, wrapped, wrappingKey, usage, fields), call);
   }
 
   /** *Interop*: the options are the fields of `InteropRequest`. */
@@ -7207,6 +7489,9 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
    * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
    * `ConfigurationError`.
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    */
   registerSymmetricKey(
@@ -7223,6 +7508,9 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
    * needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
    * is asked for on the terminal.
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    */
   registerPrivateKey(
@@ -7259,6 +7547,28 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   ): Answer<M, RegisterResponse> {
     const [fields, call] = split(options);
     return this.perform(() => registerCertificateRequest(certificate, usage, fields), call);
+  }
+
+  /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`.
+   * A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
+   * `wrappingKey` of the server: what `client.getWrappedKey` gives, or another program.
+   * `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+   * not longer than the key, which may be in clear, are a `ConfigurationError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  registerWrappedKey(
+    algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options?: RegisterWrappedKeyOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerWrappedKeyRequest(algorithm, length, wrapped, wrappingKey, usage, fields), call);
   }
 
   /**

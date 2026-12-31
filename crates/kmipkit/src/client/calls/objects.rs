@@ -97,6 +97,9 @@ for_both_clients! {
     /// # Ok(())
     /// # }
     /// ```
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
     pub fn create_aes_key_for(
         &mut self,
         length: i32,
@@ -108,6 +111,9 @@ for_both_clients! {
 
     /// *Create*: generates a key of `length` bits, 112 or more, to make and
     /// verify HMAC codes with a hash ([`CreateRequest::hmac_key`]).
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
     pub fn create_hmac_key(
         &mut self,
         hashing_algorithm: HashingAlgorithm,
@@ -120,6 +126,10 @@ for_both_clients! {
     /// *Create Key Pair*: generates an RSA pair of 2048 bits or more, each of
     /// whose keys can only do its part of `purpose`: to sign, to encrypt or to
     /// wrap ([`CreateKeyPairRequest::rsa`]).
+    ///
+    /// The server decides whether the private key may be taken out of it;
+    /// `.private_key_attribute(Attribute::Sensitive(true))` lets it out only wrapped,
+    /// and `Attribute::Extractable(false)` never.
     pub fn create_rsa_key_pair(
         &mut self,
         length: i32,
@@ -132,6 +142,10 @@ for_both_clients! {
     /// *Create Key Pair*: generates a pair of an elliptic curve, to sign or to
     /// agree on a secret, with the length of the curve
     /// ([`CreateKeyPairRequest::ec`]).
+    ///
+    /// The server decides whether the private key may be taken out of it;
+    /// `.private_key_attribute(Attribute::Sensitive(true))` lets it out only wrapped,
+    /// and `Attribute::Extractable(false)` never.
     pub fn create_ec_key_pair(
         &mut self,
         curve: RecommendedCurve,
@@ -144,6 +158,10 @@ for_both_clients! {
     /// *Create Key Pair*: generates a pair of an algorithm whose name says all:
     /// Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA, ML-KEM and the hybrids of
     /// ML-KEM ([`CreateKeyPairRequest::of`]).
+    ///
+    /// The server decides whether the private key may be taken out of it;
+    /// `.private_key_attribute(Attribute::Sensitive(true))` lets it out only wrapped,
+    /// and `Attribute::Extractable(false)` never.
     pub fn create_key_pair_of(
         &mut self,
         algorithm: CryptographicAlgorithm,
@@ -164,6 +182,9 @@ for_both_clients! {
 
     /// *Register*: stores a symmetric key from its bytes, for `usage`
     /// ([`RegisterRequest::symmetric_key`]).
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
     pub fn register_symmetric_key(
         &mut self,
         algorithm: CryptographicAlgorithm,
@@ -193,6 +214,9 @@ for_both_clients! {
     /// # Ok(())
     /// # }
     /// ```
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
     pub fn register_private_key(
         &mut self,
         key: &[u8],
@@ -586,7 +610,13 @@ macro_rules! calls_that_can_activate {
     };
 }
 
-calls_that_can_activate!(CreateRequest, CreateKeyPairRequest, RegisterRequest);
+calls_that_can_activate!(
+    CreateRequest,
+    CreateKeyPairRequest,
+    RegisterRequest,
+    DeriveKeyRequest,
+    ImportRequest
+);
 
 /// A method for each attribute, for both keys: see `calls_with_attributes`.
 impl<C> WithAttributes for Call<'_, CreateKeyPairRequest, C> {

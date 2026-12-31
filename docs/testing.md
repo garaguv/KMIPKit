@@ -237,6 +237,10 @@ To the line `envelope` it answers `envelope <port>`: the port of a new server th
 of the [vectors of suite 2](envelope/format.md#test-vectors) and encrypts for real, so that every
 language opens them.
 
+To the line `shortcuts <words>` it answers `shortcuts <port>`: the port of a new server with
+what the [calls that programs use most](shortcuts.md#what-programs-use-most) need, done well
+(`plain`) or as the words say, separated by commas (`fake::daily::server`).
+
 To the line `wraps <how>` it answers `wraps <port>`: the port of a new server whose Gets
 wrap for real, and it writes `wrapping-key.pem`, the public key of a cloud, beside the
 certificates. `well` is a server that wraps as KMIP says; `in-clear` gives the key without

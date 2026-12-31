@@ -20,9 +20,9 @@ from . import _convert, _library
 from ._core import Bytes, DataSource, Id
 from ._values import flag, number
 from .attributes import Attributes
-from .constants import Tag
+from .constants import CertificateRequestType, DerivationMethod, KeyWrapType, ObjectType, Tag
 from .errors import check
-from .item import Item
+from .item import Item, _new_buffer, _take_buffer
 
 if TYPE_CHECKING:
     from ._convert import Structure
@@ -152,6 +152,118 @@ def registered(
         "object_type": stored.object_type(),
         "attributes": attributes(given, name=name, active=active, made=made),
         "object": stored,
+    }
+
+
+def derived(
+    kind: str,
+    values: tuple[str | Id, int, int, Bytes, Bytes | int | None, int | None],
+    given: Attributes | None,
+    *,
+    name: str | None,
+    active: bool,
+) -> dict[str, Any]:
+    """The fields of a *Derive Key*, which the library makes: `values` are the object to
+    derive from, the length, the purpose, the salt, the information (`hkdf`) or the
+    iterations (`pbkdf2`), and the hash."""
+    key, length, purpose, salt, more, hash_ = values
+    if key is None:
+        raise TypeError("what a key is derived from is a str or an Id, not None")
+    made, error, item, keep = Attributes(), c_void_p(), c_void_p(), _convert.Keep()
+    first = [None, made._handle, byref(item), None, *_numbers((length, purpose))]
+    salted = keep.data(salt, False, "the salt")
+    first += [salted.data, salted.len]
+    if kind == "hkdf":
+        assert not isinstance(more, int)
+        info = keep.data(b"" if more is None else more, False, "the information")
+        first += [info.data, info.len]
+        call, method = _lib().kmip_derive_key_request_set_aes_hkdf, DerivationMethod.HKDF
+    else:
+        assert more is None or isinstance(more, int)
+        # What is not given is 0 in C, and a 0 that is given is too few.
+        rounds = 0 if more is None else more or -1
+        first.append(number(rounds, c_int32, "the iterations"))
+        call, method = _lib().kmip_derive_key_request_set_aes_pbkdf2, DerivationMethod.PBKDF2
+    of = c_uint32(0 if hash_ is None else number(hash_, c_uint32, "the hash"))
+    check(call(*first, of, byref(error)), error)
+    return {
+        "object_type": ObjectType.SYMMETRIC_KEY,
+        "unique_identifiers": [key],
+        "derivation_method": method,
+        "derivation_parameters": Item._own(item.value),
+        "attributes": attributes(given, name=name, active=active, made=made),
+    }
+
+
+def mode_of(how: int | None) -> c_uint32:
+    """The number of a `WrapMode`: 0, with padding, if it is not said."""
+    return c_uint32(0 if how is None else number(how, c_uint32, "how it is wrapped"))
+
+
+def wrapped(
+    values: tuple[int, int, Bytes, str | Id, int, int | None],
+    given: Attributes | None,
+    *,
+    name: str | None,
+    active: bool,
+) -> dict[str, Any]:
+    """The fields of a *Register* of a key that came wrapped, which the library makes:
+    `values` are its algorithm, its length, its bytes, the wrapping key, what it is for
+    and how it was wrapped."""
+    algorithm, length, data, wrapping_key, usage, how = values
+    made, error, item, keep = Attributes(), c_void_p(), c_void_p(), _convert.Keep()
+    key = keep.data(data, False, "the wrapped key")
+    status = _lib().kmip_register_request_set_wrapped_key(
+        None,
+        made._handle,
+        byref(item),
+        *_numbers((algorithm, length)),
+        key.data,
+        key.len,
+        _convert.id_pointer(wrapping_key, "the wrapping key"),
+        c_uint32(number(usage, c_uint32, "the usage")),
+        mode_of(how),
+        byref(error),
+    )
+    check(status, error)
+    stored = Item._own(item.value)
+    return {
+        "object_type": stored.object_type(),
+        "attributes": attributes(given, name=name, active=active, made=made),
+        "object": stored,
+    }
+
+
+def imported(
+    identifier: str | Id,
+    values: tuple[int, int, Bytes, str | Id, int, int | None],
+    given: Attributes | None,
+    *,
+    name: str | None,
+    active: bool,
+) -> dict[str, Any]:
+    """The fields of the *Import* of the same key, with its identifier."""
+    if identifier is None:
+        raise TypeError("the identifier of an imported key is a str or an Id, not None")
+    fields = wrapped(values, given, name=name, active=active)
+    # The server unwraps it before it stores it, so that it can be used there.
+    return {
+        "unique_identifier": identifier,
+        "key_wrap_type": KeyWrapType.NOT_WRAPPED,
+        **fields,
+    }
+
+
+def csr(data: Bytes, given: Attributes | None, *, name: str | None) -> dict[str, Any]:
+    """The fields of the *Certify* of a certificate request, which the library reads."""
+    out, error, keep = _new_buffer(), c_void_p(), _convert.Keep()
+    file = keep.data(data, False, "a certificate request")
+    call = _lib().kmip_certify_request_set_csr
+    check(call(None, byref(out), file.data, file.len, byref(error)), error)
+    return {
+        "certificate_request_type": CertificateRequestType.PKCS_10,
+        "certificate_request_value": _take_buffer(out),
+        "attributes": attributes(given, name=name),
     }
 
 

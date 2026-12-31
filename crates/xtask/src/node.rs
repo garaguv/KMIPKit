@@ -1265,6 +1265,19 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))" => {
             "shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n    })"
         }
+        "_shortcuts.csr(csr, attributes, name=name)" => "shortcuts.csr(csr, attributes, { name })",
+        "_shortcuts.derived(\"hkdf\", (key, length, purpose, salt, info, hash), attributes, name=name, active=active)" => {
+            "shortcuts.derived(\n      { from: key, length, purpose, salt, info, hash },\n      attributes,\n      { name, active },\n    )"
+        }
+        "_shortcuts.derived(\"pbkdf2\", (password, length, purpose, salt, iterations, hash), attributes, name=name, active=active)" => {
+            "shortcuts.derived(\n      { from: password, length, purpose, salt, iterations, hash },\n      attributes,\n      { name, active },\n    )"
+        }
+        "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
+            "shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage, how }, attributes, {\n      name,\n      active,\n    })"
+        }
+        "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
+            "shortcuts.imported(\n      newIdentifier,\n      { algorithm, length, wrapped, wrappingKey, usage, how },\n      attributes,\n      { name, active },\n    )"
+        }
         "_shortcuts.object_type(object_type, object)" => "shortcuts.objectType(objectType, object)",
         "_shortcuts.references(attribute_references)" => {
             "shortcuts.references(attributeReferences)"
@@ -1281,6 +1294,7 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
         "int" => "number",
         "Bytes" => "Uint8Array",
         "bool" => "boolean",
+        "str | Id" => "Identifier",
         "tuple[int, int] | None" => "readonly [number, number] | null",
         "tuple[str, str] | None" => "readonly [string, string] | null",
         "Sequence[Item | int | tuple[str, str]] | None" => {
@@ -1736,6 +1750,15 @@ fn node_doc(line: &str) -> String {
     line.replace("`usage=(private, public)`", "`usage: [private, public]`")
         .replace("`name=(private, public)`", "`name: [private, public]`")
         .replace("`active=True`", "`active: true`")
+        .replace(
+            "`Attributes().add_boolean(Tag.SENSITIVE, True)`",
+            "`new Attributes().addBoolean(Tag.SENSITIVE, true)`",
+        )
+        .replace(
+            "`add_boolean(Tag.EXTRACTABLE, False)`",
+            "`addBoolean(Tag.EXTRACTABLE, false)`",
+        )
+        .replace("`Item.to_pem`", "`Item.toPem`")
         .split('`')
         .enumerate()
         .map(|(index, part)| {

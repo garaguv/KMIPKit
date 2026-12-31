@@ -46,7 +46,8 @@ use crate::status::{
 /// `const kmip_item *`, the payload, for `kmip_async_send_raw` and
 /// `kmip_async_send_operation`; a `const kmip_bytes *`, the answer, for
 /// `kmip_async_exchange`; a
-/// `const kmip_detected *` for `kmip_async_detect_profile`), and if not
+/// `const kmip_detected *` for `kmip_async_detect_profile`; a
+/// `const kmip_readiness *` for `kmip_async_post_quantum_readiness`), and if not
 /// `error` has the details. Both live only during the call: what is
 /// to be kept is copied (`kmip_item_clone` for a payload,
 /// `kmip_error_clone` for the error), and nothing is freed. A response
@@ -436,6 +437,21 @@ impl Completion<Callback> {
                 // SAFETY: the function the caller gave, with the user it
                 // gave; the detection lives until it returns.
                 unsafe { function(user, KMIP_STATUS_OK, detected.cast(), std::ptr::null()) };
+            }
+            Err(failure) => self.fail(failure),
+        }
+    }
+
+    /// Calls the function with whether the server is ready for post-quantum
+    /// cryptography, lent for the call as a response structure is.
+    fn complete_readiness(self, result: Result<kmipkit::client::PostQuantumReadiness, Failure>) {
+        match result.map(crate::daily::kmip_readiness::new) {
+            Ok(readiness) => {
+                let (function, user, _flight) = self.take();
+                let readiness: *const crate::daily::kmip_readiness = &readiness;
+                // SAFETY: the function the caller gave, with the user it
+                // gave; the readiness lives until it returns.
+                unsafe { function(user, KMIP_STATUS_OK, readiness.cast(), std::ptr::null()) };
             }
             Err(failure) => self.fail(failure),
         }
@@ -2345,6 +2361,34 @@ pub unsafe extern "C" fn kmip_async_detect_profile(
             Completion::new(function, user),
             async move |mut client| client.detect_profile().await,
             Completion::complete_detected,
+        );
+        Ok(())
+    })
+}
+
+/// `kmip_post_quantum_readiness` without waiting, through a connection of the pool. It
+/// returns at once, and `completion` is called with `user` on the thread of the pool: if
+/// it went well, its `response` is a `const kmip_readiness *`, lent for the call as a
+/// response structure is, which `kmip_readiness_answer` and
+/// `kmip_readiness_explanation` read. From 2.0.0 on.
+///
+/// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, nothing is sent and `completion` is never
+/// called, if `pool` or `completion` is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_post_quantum_readiness(
+    pool_pointer: *const kmip_async_pool,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let pool = pool(pool_pointer)?;
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| client.post_quantum_readiness().await,
+            Completion::complete_readiness,
         );
         Ok(())
     })

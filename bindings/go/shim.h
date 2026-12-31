@@ -192,6 +192,8 @@ kmip_status kmipkit_go_async_purge(const kmip_async_pool *pool, const kmip_purge
                                    const kmip_call *call, uintptr_t handle, kmip_error **error);
 kmip_status kmipkit_go_async_detect_profile(const kmip_async_pool *pool, uintptr_t handle,
                                             kmip_error **error);
+kmip_status kmipkit_go_async_post_quantum_readiness(const kmip_async_pool *pool, uintptr_t handle,
+                                                    kmip_error **error);
 
 void kmipkit_go_completion(void *user, kmip_status status, const void *response,
                            const kmip_error *error);
