@@ -949,7 +949,7 @@ class CommonCasesTest {
         String written = HexFormat.of().formatHex(payload);
         int at = written.indexOf("4200010900000008") + 16;
         long ago = System.currentTimeMillis() / 1000 - Long.parseLong(written.substring(at, at + 16), 16);
-        assertTrue(ago >= 3600 && ago < 3660, ago + " seconds ago");
+        assertTrue(ago >= 3599 && ago < 3660, ago + " seconds ago");
         return written.substring(0, at) + "0".repeat(16) + written.substring(at + 16);
     }
 

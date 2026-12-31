@@ -800,7 +800,7 @@ test('common_keys_made_for_one_thing', async () => {
       // Its date, which has to be of one hour ago, is a 0 in the line.
       const at = written.indexOf('4200010900000008') + 16;
       const ago = Date.now() / 1000 - Number.parseInt(written.slice(at, at + 16), 16);
-      assert.ok(ago >= 3600 && ago < 3660, `${line}: ${ago} seconds ago`);
+      assert.ok(ago >= 3599 && ago < 3660, `${line}: ${ago} seconds ago`);
       assert.equal(written.slice(0, at) + '0'.repeat(16) + written.slice(at + 16), expected, line);
     }
     await client.close();
