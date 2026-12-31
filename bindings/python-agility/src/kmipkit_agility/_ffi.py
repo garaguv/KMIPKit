@@ -14,6 +14,7 @@ import ctypes
 import os
 import sys
 import threading
+from collections.abc import Iterator
 from ctypes import (
     CFUNCTYPE,
     POINTER,
@@ -450,10 +451,10 @@ _library: ctypes.CDLL | None = None
 def _file_names() -> list[str]:
     if sys.platform == "win32":
         return ["kmipkit_agility_c.dll"]
-    # And the name an installed library has for its ABI, as the core's.
+    # The name an installed library has for its ABI first, as the core's.
     if sys.platform == "darwin":
-        return ["libkmipkit_agility_c.dylib", f"libkmipkit_agility_c.{ABI}.dylib"]
-    return ["libkmipkit_agility_c.so", f"libkmipkit_agility_c.so.{ABI}"]
+        return [f"libkmipkit_agility_c.{ABI}.dylib", "libkmipkit_agility_c.dylib"]
+    return [f"libkmipkit_agility_c.so.{ABI}", "libkmipkit_agility_c.so"]
 
 
 def _check_abi(library: ctypes.CDLL) -> None:
@@ -475,35 +476,51 @@ def _check_abi(library: ctypes.CDLL) -> None:
         )
 
 
+def _iter_candidates(path: str | os.PathLike[str] | None) -> Iterator[tuple[str, bool]]:
+    """Yields `(candidate, named)` lazily so a wheel copy in `_lib/` never
+    probes the system when it already loads."""
+    if path is not None:
+        yield os.fspath(path), True
+        return
+    if named := from_environment(ENVIRONMENT):
+        yield named, True
+        return
+    bundled = Path(__file__).parent / "_lib"
+    for name in _file_names():
+        if (bundled / name).is_file():
+            yield str(bundled / name), False
+    yield from ((file, False) for file in installed("kmipkit_agility_c", _file_names()))
+
+
 def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
     """Loads the library, from `path` if given, and declares its functions.
-    Called by the first use of the package; call it first to name the file."""
+    Called by the first use of the package; call it first to name the file.
+    Without a name, one of another ABI is passed over for the next place."""
     global _library  # noqa: PLW0603 - loaded once, for the process
     with _lock:
         if _library is not None:
             return _library
-        if path is not None:
-            candidates = [os.fspath(path)]
-        elif named := from_environment(ENVIRONMENT):
-            candidates = [named]
-        else:
-            bundled = Path(__file__).parent / "_lib"
-            candidates = [str(bundled / n) for n in _file_names() if (bundled / n).is_file()]
-            candidates += installed("kmipkit_agility_c", _file_names())
         problems: list[str] = []
-        for candidate in candidates:
+        for candidate, named in _iter_candidates(path):
             try:
                 library = open_library(candidate)
-                break
             except OSError as why:
                 problems.append(f"{candidate}: {why}")
+                continue
+            try:
+                _check_abi(library)
+            except OSError as why:
+                if named:
+                    raise
+                problems.append(str(why))
+                continue
+            break
         else:
             raise OSError(
                 "cannot load the kmipkit-agility library (kmipkit_agility_c): name its file "
                 f"with the environment variable {ENVIRONMENT} or load_library(path) "
                 "(docs/python/agility.md); tried " + "; ".join(problems)
             )
-        _check_abi(library)
         for name, (result, arguments) in FUNCTIONS.items():
             function = getattr(library, name, None)
             if function is None:

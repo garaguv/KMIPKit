@@ -36,6 +36,19 @@ class NativeLibrariesTest {
     }
 
     @Test
+    void onWindowsTheDirectoriesOfPathAreNotSearched() {
+        // What the JVM puts in java.library.path when it is not given: its
+        // own, System32, those of PATH and ".".
+        List<String> property = List.of("C:\\jdk\\bin", "C:\\Windows\\Sun\\Java\\bin",
+            "C:\\Users\\Shared\\Tools\\", "c:/apps/bin", "D:\\app\\lib", ".");
+        String path = "C:\\WINDOWS\\system32;\"c:\\users\\shared\\tools\";C:\\Apps\\Bin\\;;.";
+        assertEquals(List.of("C:\\Users\\Shared\\Tools\\", "c:/apps/bin", "."),
+            NativeLibraries.searchPath(path, property));
+        assertEquals(List.of(), NativeLibraries.searchPath(null, property));
+        assertEquals(List.of(), NativeLibraries.searchPath(" ", property));
+    }
+
+    @Test
     void linuxTriesTheSystemsOpenSslFirst() {
         assertEquals(List.of("system", "bundled"), NativeLibraries.flavours("linux-x86_64", null));
         assertEquals(List.of("bundled"), NativeLibraries.flavours("linux-x86_64", "bundled"));

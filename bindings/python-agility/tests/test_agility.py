@@ -189,12 +189,23 @@ def test_the_library_a_wheel_carries_is_found(
     monkeypatch.delenv(_ffi.ENVIRONMENT)
     monkeypatch.setattr(_ffi, "__file__", str(tmp_path / "_ffi.py"))
     monkeypatch.setattr(_ffi, "_library", None)
-    assert _ffi.load_library()._name == str(bundled)
+    # The system is not looked at when the copy of the package loads.
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            _ffi,
+            "installed",
+            lambda name, files: (_ for _ in ()).throw(AssertionError("the system was looked at")),
+        )
+        assert _ffi.load_library()._name == str(bundled)
     # One of another ABI is refused, with its file and both numbers.
     monkeypatch.setattr(_ffi, "_library", None)
     monkeypatch.setattr(_ffi, "ABI", 99)
     with pytest.raises(OSError, match=r"_agility_c\S* has ABI 3 .* needs ABI 99"):
         _ffi.load_library(bundled)
+    # Not named, it is passed over for the next place, and the error says it.
+    monkeypatch.setattr(_ffi, "_file_names", lambda: [bundled.name])
+    with pytest.raises(OSError, match=r"^cannot load .*_agility_c\S* has ABI 2 .* needs ABI 99"):
+        _ffi.load_library()
 
 
 def test_what_is_inside_a_recipe() -> None:

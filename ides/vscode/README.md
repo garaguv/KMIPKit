@@ -54,7 +54,10 @@ Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia).
 The tool is run as a program with a list of arguments, never through a
 shell, so a file name is never read as a command. In a workspace that is
 not trusted nothing is run, and the workspace cannot set the tool's path,
-its configuration file or its server. The extension sends nothing anywhere:
+its configuration file or its server. In any workspace, also a trusted one,
+`kmipkit.path` and `kmipkit.config` are only taken from the settings of the
+user, as in the JetBrains plugin: the `.vscode/settings.json` of a repository
+cannot choose the program that runs, nor send the connection elsewhere. The extension sends nothing anywhere:
 only the tool talks to the server you configure.
 
 The guide: [Editors](https://garaguv.github.io/KMIPKit/docs/editors.html).

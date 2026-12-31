@@ -350,7 +350,10 @@ public final class NativeLibraries {
      * file there is opened by its whole path, and a directory that is not
      * absolute is left out: the loaders of Windows and macOS look for a name
      * alone in the working directory too, and Java in the {@code .} that both
-     * have in that property.
+     * have in that property. On Windows, a directory of {@code PATH} is left
+     * out too: the JVM copies {@code PATH} into that property when it is not
+     * given, and a user may write in some of its directories, which the loader
+     * of Windows does not search either.
      *
      * @param name the library's name, without what each system adds to it
      * @param file where to say which file was loaded, as {@link #load} does
@@ -368,6 +371,8 @@ public final class NativeLibraries {
             directories.add("/usr/local/lib");
         } else if (os.startsWith("linux")) {
             directories.add(0, null); // its loader's
+        } else if (os.startsWith("windows")) {
+            directories.removeAll(searchPath(System.getenv("PATH"), directories));
         }
         for (String directory : directories) {
             try {
@@ -398,6 +403,44 @@ public final class NativeLibraries {
             }
         }
         return null;
+    }
+
+    /**
+     * The entries of {@code directories} that are directories of {@code path}
+     * (the variable {@code PATH} of Windows), compared as Windows does: without
+     * case and without a separator at the end.
+     *
+     * @param path the variable {@code PATH}, or null
+     * @param directories the directories of {@code java.library.path}
+     * @return those that are in {@code PATH}
+     */
+    static List<String> searchPath(String path, List<String> directories) {
+        List<String> inPath = new ArrayList<>();
+        if (path == null || path.isBlank()) {
+            return inPath;
+        }
+        List<String> searched = new ArrayList<>();
+        for (String each : path.split(";")) {
+            searched.add(windowsDirectory(each));
+        }
+        for (String directory : directories) {
+            if (directory != null && searched.contains(windowsDirectory(directory))) {
+                inPath.add(directory);
+            }
+        }
+        return inPath;
+    }
+
+    private static String windowsDirectory(String directory) {
+        String trimmed = directory.strip();
+        if (trimmed.length() > 1 && trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+            trimmed = trimmed.substring(1, trimmed.length() - 1);
+        }
+        trimmed = trimmed.replace('/', '\\');
+        while (trimmed.length() > 3 && trimmed.endsWith("\\")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed.toLowerCase(Locale.ROOT);
     }
 
     /** {@code in} copied to the directory of this process, as {@code fileName}. */

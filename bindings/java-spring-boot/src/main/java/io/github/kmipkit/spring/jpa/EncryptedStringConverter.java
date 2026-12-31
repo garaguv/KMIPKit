@@ -79,12 +79,18 @@ public abstract class EncryptedStringConverter implements AttributeConverter<Str
             throw new IllegalArgumentException(column() + ": the column does not hold a sealed value: it is not base64");
         }
         byte[] opened = KmipFieldEncryption.open(sealed, context);
+        CharBuffer chars = null;
         try {
-            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(opened)).toString();
+            chars = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(opened));
+            return chars.toString();
         } catch (CharacterCodingException failure) {
             throw new IllegalArgumentException(column() + ": the text is not valid Unicode");
         } finally {
             Arrays.fill(opened, (byte) 0);
+            // The decoder's copy too, as utf8 wipes the encoder's.
+            if (chars != null && chars.hasArray()) {
+                Arrays.fill(chars.array(), '\0');
+            }
         }
     }
 

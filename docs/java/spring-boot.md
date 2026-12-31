@@ -238,7 +238,11 @@ there was, without waiting. The `HikariDataSource` of Spring Boot is not refresh
 Cloud leaves it out): restart the application for a new password of the database.
 
 **Actuator does not show them**: in `/env` and `/configprops` a setting with a
-value of the KMS is `******`, also with `show-values: always`.
+value of the KMS is `******`, also with `show-values: always`; so are a setting
+whose text has a placeholder `${kmip@...}` or `${kmip-optional@...}`, the default
+of an optional one, and the passwords of the connection (`kmipkit.password`,
+`kmipkit.key-passphrase`, `kmipkit.pkcs12-password`, `kmipkit.device-password`),
+which cannot come from the KMS.
 
 ## Health
 

@@ -163,7 +163,7 @@
         "kmipkit.path": {
           "type": "string",
           "default": "kmipkit",
-          "scope": "machine-overridable",
+          "scope": "machine",
           "description": "The tool kmipkit: its name on the PATH, or its full path."
         },
         "kmipkit.server": {
@@ -174,7 +174,7 @@
         "kmipkit.config": {
           "type": "string",
           "default": "",
-          "scope": "machine-overridable",
+          "scope": "machine",
           "description": "The full path of the configuration file of kmipkit (--config). Empty: ~/.config/kmipkit/config.yaml."
         },
         "kmipkit.validateOnSave": {

@@ -20,6 +20,7 @@ import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.OpenTelemetry;
 import jakarta.persistence.EntityManagerFactory;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Duration;
 import java.util.Arrays;
@@ -32,6 +33,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.actuate.endpoint.SanitizableData;
 import org.springframework.boot.actuate.endpoint.SanitizingFunction;
 import org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -39,6 +41,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.source.ConfigurationProperty;
+import org.springframework.boot.context.properties.source.ConfigurationPropertyName;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySource;
 import org.springframework.boot.health.autoconfigure.contributor.ConditionalOnEnabledHealthIndicator;
 import org.springframework.cloud.context.environment.EnvironmentChangeEvent;
 import org.springframework.context.annotation.Bean;
@@ -48,6 +53,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.PropertySource;
 
 /**
  * The beans of KMIPKit, each only when the program has none of its own: the
@@ -246,17 +252,130 @@ public class KmipKitAutoConfiguration {
         }
     }
 
-    /** Actuator's /env and /configprops, also with show-values, hide every value that came from the KMS. */
+    /**
+     * Actuator's /env and /configprops, also with show-values, hide every value that came from the KMS, every setting
+     * whose definition has a placeholder of the KMS (also when an optional one fell back to its default), and the
+     * passwords of the connection to the KMS, which cannot come from it.
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.boot.actuate.endpoint.SanitizingFunction")
     static class SecretsSanitizingConfiguration {
+        /** The settings kmipkit.* (and KMIP_*) that are secrets, without case, {@code -}, {@code _} and dots. */
+        private static final List<String> CONNECTION_SECRETS = List.of(
+            "kmipkitpassword", "kmipkitkeypassphrase", "kmipkitpkcs12password", "kmipkitdevicepassword",
+            "kmippassword", "kmipkeypassphrase", "kmippkcs12password", "kmipdevicepassword");
+
         @Bean
         @Lazy(false)
         SanitizingFunction kmipKitSecretsSanitizer(ConfigurableEnvironment environment) {
             // During a refresh another one is in its place, which knows only what it gave itself.
             Optional<KmipSecrets> original = secrets(environment);
-            return data -> data.getValue() != null && Stream.concat(original.stream(), secrets(environment).stream())
-                .anyMatch(secrets -> secrets.isIn(data.getValue().toString())) ? data.withSanitizedValue() : data;
+            return data -> hides(data, environment,
+                Stream.concat(original.stream(), secrets(environment).stream()).toList()) ? data.withSanitizedValue() : data;
+        }
+
+        /**
+         * Whether Actuator hides {@code data}: a password of the connection, whatever the form of its name
+         * ({@code kmipkit.key-passphrase}, {@code kmipkit.keyPassphrase}, {@code KMIPKIT_KEY_PASSPHRASE}); a setting
+         * whose raw definition (or value) has a placeholder of the KMS, also when an optional one fell back to its
+         * default; or a value (text, {@code char[]} or {@code byte[]}) that has one of the secrets given by the KMS.
+         */
+        static boolean hides(SanitizableData data, ConfigurableEnvironment environment, List<KmipSecrets> secrets) {
+            Object value = data.getValue();
+            if (value == null) {
+                return false;
+            }
+            String key = data.getKey();
+            if (key != null && CONNECTION_SECRETS.contains(key.replaceAll("[-_.]", "").toLowerCase(Locale.ROOT))) {
+                return true;
+            }
+            String raw = rawText(data.getPropertySource(), key, environment);
+            if (raw != null && usesKmipPlaceholder(raw, environment, 5)) {
+                return true;
+            }
+            if (value instanceof char[] chars) {
+                String text = new String(chars);
+                return usesKmipPlaceholder(text, environment, 0) || secrets.stream().anyMatch(each -> each.isIn(text));
+            }
+            if (value instanceof byte[] bytes) {
+                String utf8 = new String(bytes, StandardCharsets.UTF_8);
+                String base64 = Base64.getEncoder().encodeToString(bytes);
+                return usesKmipPlaceholder(utf8, environment, 0)
+                    || secrets.stream().anyMatch(each -> each.isIn(utf8) || each.isIn(base64));
+            }
+            String text = value.toString();
+            return usesKmipPlaceholder(text, environment, 0) || secrets.stream().anyMatch(each -> each.isIn(text));
+        }
+
+        /** The unresolved text of {@code key} in {@code source} (or in {@code environment} if {@code source} is null). */
+        private static String rawText(PropertySource<?> source, String key, ConfigurableEnvironment environment) {
+            if (key == null || key.isEmpty()) {
+                return null;
+            }
+            if (source != null) {
+                return rawIn(source, key);
+            }
+            if (environment == null) {
+                return null;
+            }
+            for (PropertySource<?> each : environment.getPropertySources()) {
+                String found = rawIn(each, key);
+                if (found != null) {
+                    return found;
+                }
+            }
+            return null;
+        }
+
+        private static String rawIn(PropertySource<?> source, String key) {
+            // Never ask KmipSecrets here: Actuator must not call the KMS.
+            if (source instanceof KmipSecrets) {
+                return null;
+            }
+            Object direct = source.getProperty(key);
+            if (direct != null) {
+                return direct.toString();
+            }
+            ConfigurationPropertyName name = configurationName(key);
+            if (name == null) {
+                return null;
+            }
+            ConfigurationPropertySource adapted = ConfigurationPropertySource.from(source);
+            ConfigurationProperty property = adapted == null ? null : adapted.getConfigurationProperty(name);
+            return property == null || property.getValue() == null ? null : property.getValue().toString();
+        }
+
+        private static ConfigurationPropertyName configurationName(String key) {
+            try {
+                return ConfigurationPropertyName.adapt(key, '.');
+            } catch (RuntimeException ignored) {
+                return null;
+            }
+        }
+
+        private static boolean usesKmipPlaceholder(String text, ConfigurableEnvironment environment, int depth) {
+            if (text.contains("${kmip@") || text.contains("${kmip-optional@")) {
+                return true;
+            }
+            if (depth <= 0 || environment == null) {
+                return false;
+            }
+            int at = 0;
+            while ((at = text.indexOf("${", at)) >= 0) {
+                int end = text.indexOf('}', at + 2);
+                if (end < 0) {
+                    break;
+                }
+                String reference = text.substring(at + 2, end);
+                int colon = reference.indexOf(':');
+                String name = colon >= 0 ? reference.substring(0, colon) : reference;
+                String referenced = rawText(null, name, environment);
+                if (referenced != null && usesKmipPlaceholder(referenced, environment, depth - 1)) {
+                    return true;
+                }
+                at = end + 1;
+            }
+            return false;
         }
     }
 
@@ -359,10 +478,17 @@ public class KmipKitAutoConfiguration {
             if (properties.getCert() != null) {
                 throw wrong("kmipkit.pkcs12", "it has the certificate and the key: it goes without kmipkit.cert and kmipkit.key");
             }
+            byte[] archive = null;
             try {
-                options.pkcs12(Files.readAllBytes(properties.getPkcs12()), properties.getPkcs12Password());
+                archive = Files.readAllBytes(properties.getPkcs12());
+                options.pkcs12(archive, properties.getPkcs12Password());
             } catch (IOException failure) {
                 throw wrong("kmipkit.pkcs12", properties.getPkcs12() + " cannot be read");
+            } finally {
+                // The options keep a copy of their own: this one, with the private key, does not stay in the heap.
+                if (archive != null) {
+                    Arrays.fill(archive, (byte) 0);
+                }
             }
         } else if (properties.getPkcs12Password() != null) {
             throw wrong("kmipkit.pkcs12-password", "it needs kmipkit.pkcs12, which it opens");

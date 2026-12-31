@@ -102,6 +102,10 @@ configuration file, its variables (`KMIP_HOST`...), a password from
 | `kmipkit.config` | empty | The full path of the configuration file (`--config`). Empty: the tool's own. |
 | `kmipkit.validateOnSave` | `true` | Validate a policy when it is saved. |
 
+`kmipkit.path` and `kmipkit.config` are taken from the settings of the user only, never from those of a
+workspace, also a trusted one: the `.vscode/settings.json` of a repository cannot choose the program that runs
+when a policy is saved, nor the server the connection goes to.
+
 ## JetBrains IDEs
 
 One plugin, `io.github.kmipkit`, for IntelliJ IDEA, PyCharm, GoLand,

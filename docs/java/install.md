@@ -303,7 +303,10 @@ The first two name the **file**, not its directory. A file named and not
 found, or not usable, is an error at once; the search does not go on to the
 next row. A library installed on the system is the last, from 1.6.0 on: the
 property or the variable names it if it is the one to use. The working directory is not searched: the entries of
-`java.library.path` that are not whole paths are left out.
+`java.library.path` that are not whole paths are left out. On Windows, those that are
+directories of `PATH` are left out too: the JVM copies `PATH` there when the
+property is not given, and the loader of Windows does not search `PATH` either. Name the file
+with `kmipkit.library.path` instead.
 
 A program with more rights than who started it (setuid, setgid, or a file with
 capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor

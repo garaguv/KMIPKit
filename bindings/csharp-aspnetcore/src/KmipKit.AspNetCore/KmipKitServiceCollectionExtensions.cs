@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -172,13 +173,20 @@ public static class KmipKitServiceCollectionExtensions
             {
                 throw Wrong("Pkcs12", "it has the certificate and the key: it goes without KmipKit:Cert and KmipKit:Key");
             }
+            byte[]? bytes = null;
             try
             {
-                options.WithPkcs12(File.ReadAllBytes(archive), settings.Pkcs12Password);
+                bytes = File.ReadAllBytes(archive);
+                options.WithPkcs12(bytes, settings.Pkcs12Password);
             }
             catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
             {
                 throw Wrong("Pkcs12", $"{archive} cannot be read", failure);
+            }
+            finally
+            {
+                // The options keep a copy of their own: this one, with the private key, does not stay in the heap.
+                CryptographicOperations.ZeroMemory(bytes);
             }
         }
         else if (settings.Pkcs12Password is not null)
