@@ -1766,7 +1766,8 @@ fn the_settings_of_tls_reach_the_connection() {
         ("disable-tls-session-reuse", "yes"),
     ] {
         let flag = format!("--{setting}");
-        let wrong = lab.bare(&["info", "--host", "elsewhere.invalid", &flag, value], &[]);
+        let given = format!("{flag}={value}");
+        let wrong = lab.bare(&["info", "--host", "elsewhere.invalid", &given], &[]);
         assert_ne!(wrong.code, 0);
         assert!(
             wrong.err.contains(&format!("{flag} {value}")),
