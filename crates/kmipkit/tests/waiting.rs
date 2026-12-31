@@ -613,7 +613,7 @@ fn a_pool_lends_its_connection_between_two_polls() {
     using.join().unwrap();
     assert_eq!(line.sent(Operation::Create), 4);
     // Closed, no Poll leaves.
-    pool.close();
+    pool.close_now();
     let of = interrupted(Who::Pool, waited!(pool, told));
     assert_eq!((polled(&of.done), of.may_repeat), (None, true));
 }

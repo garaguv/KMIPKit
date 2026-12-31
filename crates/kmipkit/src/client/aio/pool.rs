@@ -254,7 +254,7 @@ impl Pool {
     ///
     /// If every connection is in use and the pool is at its size, waits for
     /// one to come back. Fails only if a new connection cannot be opened, or
-    /// if the pool was closed ([`close`](Pool::close)).
+    /// if the pool was closed ([`close_now`](Pool::close_now)).
     ///
     /// Once 30 seconds pass without any coming back, or what the builder said
     /// ([`ClientBuilder::pool_wait`]), it fails with [`Error::PoolTimeout`].
@@ -447,8 +447,8 @@ impl Pool {
     /// twice does nothing.
     ///
     /// Dropping every clone of a pool closes it too, but a client it lent
-    /// goes on working until it is dropped. From 1.5.0 on.
-    pub fn close(&self) {
+    /// goes on working until it is dropped. It was `close` before 2.0.0.
+    pub fn close_now(&self) {
         if let Some(idle) = self.end() {
             self.shared.log_closed(idle);
         }
@@ -482,7 +482,7 @@ impl Pool {
     /// fails so too.
     ///
     /// Nothing happens until it is awaited. If its future is dropped, or if
-    /// [`close`](Pool::close) is not to wait any more, that one closes the pool at
+    /// [`close_now`](Pool::close_now) is not to wait any more, that one closes the pool at
     /// once. Not to be awaited by what a request waits for (a transport). From
     /// 1.6.0 on.
     pub async fn close_and_wait(&self) {
@@ -501,7 +501,7 @@ impl Pool {
             }
             none.await;
         }
-        self.close();
+        self.close_now();
     }
 
     /// Ends with [`Error::PoolClosed`] every [`get`](Pool::get), also one that
@@ -512,7 +512,7 @@ impl Pool {
         self.shared.permits.close();
     }
 
-    /// Whether it is closed, or being closed ([`close`](Pool::close),
+    /// Whether it is closed, or being closed ([`close_now`](Pool::close_now),
     /// [`close_and_wait`](Pool::close_and_wait)). From 1.5.0 on.
     pub fn is_closed(&self) -> bool {
         self.shared.lender.closing.load(Ordering::SeqCst) || self.closed()

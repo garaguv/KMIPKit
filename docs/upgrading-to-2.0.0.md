@@ -14,6 +14,7 @@ The program compiles, and does another thing. Look at these first.
 | What | In 2.0.0 | What to do |
 |---|---|---|
 | A call that waits for a connection of a pool that has them all in use | Fails with `PoolTimeout`, with nothing sent, once 30 seconds pass without any coming back. It waited for ever | Nothing, for most: the calls of a long queue that moves do not fail. If each call may hold a connection for longer, say a longer `pool_wait`, or none (`None` in Rust, a negative time in the others): [configuration](configuration.md#timeouts) |
+| The counts of a pool that is closed (not Rust, nor C) | `size` is the one it had, and the others are 0. All were 0 in C++ and Go, and an error in the rest | Ask `is_closed` whether it is closed |
 | A transfer that does not say what it moves (not Rust) | Is an error of the kind `InvalidArgument`, and neither server is asked. It moved all, and in Go nothing | Say `everything`, or `only` a list. In the command line, `--everything`: look at what is scheduled |
 | C: `kmip_error_unread_encoding` and `kmip_sent.encoding` when there is no encoding to say | `KMIP_ENCODING_UNKNOWN`, `0xFFFFFFFF`; it was 0, which is TTLV | Compare with it before using it as the index of an array, or ask `kmip_error_has_unread_answer` first |
 | C#: an extension method of the program with the name and the parameters of a shortcut | The shortcut is called, as it is a method now | Call it by its class, or give it another name |
@@ -27,6 +28,7 @@ The program compiles, and does another thing. Look at these first.
 | `new_key` of a blind index without a context, in every language | `new_key_for_any_column` (`newKeyForAnyColumn`, `NewKeyForAnyColumn`, `NewBlindIndexKeyForAnyColumn`, `kmip_blind_index_new_key_for_any_column`). A key for one column is made with its name: `new_key` |
 | `client.set_unreadable_attributes(what)`, and that of the asynchronous pool, in every language | `client.set_settings(...)` with that setting alone: what it does not say stays as it was |
 | Rust: `TransferOptions::new()`, `TransferOptions::new().only(ids)` | `TransferOptions::everything()`, `TransferOptions::only(ids)` |
+| Rust and C: `pool.close()`, `kmip_pool_close`, `kmip_async_pool_close` | `pool.close_now()`, `kmip_pool_close_now`, `kmip_async_pool_close_now`, which do the same; or `close_and_wait`, which waits for the calls under way, but not in a function that one of them waits for |
 | C: `kmip_error_unread_answer_encoding` | `kmip_error_unread_encoding` |
 | C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |
 | C#: `OperationShortcuts.Check(client, id)`, `KeyShortcuts.CreateHmacKey(client, ...)` | `client.Check(id)`, `client.CreateHmacKey(...)` |

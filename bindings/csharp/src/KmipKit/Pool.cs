@@ -255,7 +255,7 @@ public sealed class Pool : IDisposable
     public void CloseNow()
     {
         RefuseInACall("close the pool");
-        _lock.Stop(Native.kmip_pool_close);
+        _lock.Stop(Native.kmip_pool_close_now);
         _lent.All().ForEach(client => client.Stop());
         ThreadPool.UnsafeQueueUserWorkItem(static pool => pool.Dispose(), this, preferLocal: false);
     }

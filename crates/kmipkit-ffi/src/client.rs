@@ -2973,15 +2973,15 @@ pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usi
 /// freed. Closing twice does nothing. Null is accepted. It does not wait for
 /// the calls under way: `kmip_pool_close_and_wait` does. From 1.5.0 on.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
+pub unsafe extern "C" fn kmip_pool_close_now(pool_pointer: *const kmip_pool) {
     guard_void(|| {
         if let Ok(pool) = pool(pool_pointer) {
-            pool.close();
+            pool.close_now();
         }
     })
 }
 
-/// `kmip_pool_close`, and waits until no request of the clients it lent is
+/// `kmip_pool_close_now`, and waits until no request of the clients it lent is
 /// under way. It does not wait for those clients to be freed. Not to be called
 /// from a function that a request waits for (a trace, a request hook, a
 /// `kmip_transport`): it would wait for itself. Null is accepted. From 1.6.0 on.
@@ -2994,15 +2994,15 @@ pub unsafe extern "C" fn kmip_pool_close_and_wait(pool_pointer: *const kmip_pool
     })
 }
 
-/// Whether the pool was closed (`kmip_pool_close`, `kmip_pool_close_and_wait`).
+/// Whether the pool was closed (`kmip_pool_close_now`, `kmip_pool_close_and_wait`).
 /// True if `pool` is null. From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_is_closed(pool_pointer: *const kmip_pool) -> bool {
     guard_value(true, || pool(pool_pointer).map_or(true, Pool::is_closed))
 }
 
-/// Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
-/// be using the pool: where another thread may be, call `kmip_pool_close` first,
+/// Closes the pool, as `kmip_pool_close_now` does, and frees it. No other call may
+/// be using the pool: where another thread may be, call `kmip_pool_close_now` first,
 /// and this once that thread is done. A client it lent may be freed before or
 /// after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. Null is
 /// accepted.
@@ -3012,7 +3012,7 @@ pub unsafe extern "C" fn kmip_pool_free(pool: *mut kmip_pool) {
         if !pool.is_null() {
             // SAFETY: a pool this library returned, freed once (kmipkit.h).
             let pool = unsafe { Box::from_raw(pool) };
-            pool.0.close();
+            pool.0.close_now();
         }
     })
 }

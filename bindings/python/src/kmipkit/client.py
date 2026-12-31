@@ -2667,7 +2667,7 @@ class Pool(Uncopied):
         `close` after it waits. Not from a function that one of its clients
         calls: `RuntimeError`, and the pool stays open. From 1.6.0 on."""
         self._not_in_a_call("close the pool")
-        self._life.stop_with(_lib().kmip_pool_close)
+        self._life.stop_with(_lib().kmip_pool_close_now)
         for client in self._not_back():
             client._life.stop()
         closed_meanwhile(self.close)

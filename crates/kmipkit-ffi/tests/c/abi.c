@@ -1139,9 +1139,9 @@ static void test_closed_pool(void)
     kmip_discover_versions_response answer = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
     OK(kmip_discover_versions(lent, &asked, &answer, &error));
     kmip_response_free(&answer);
-    kmip_pool_close(pool);
-    kmip_pool_close(pool);
-    kmip_pool_close(NULL);
+    kmip_pool_close_now(pool);
+    kmip_pool_close_now(pool);
+    kmip_pool_close_now(NULL);
     kmip_error *refused = NULL;
     CHECK(kmip_discover_versions(lent, &asked, &answer, &refused) == KMIP_STATUS_CONFIGURATION);
     CHECK(kmip_error_nothing_was_sent(refused));
@@ -5488,7 +5488,7 @@ static void test_async_answer_too_large(void)
 static void common_async_pool_closed_at_once(void)
 {
     CHECK(kmip_async_pool_is_closed(NULL));
-    kmip_async_pool_close(NULL);
+    kmip_async_pool_close_now(NULL);
     for (int waits = 0; waits < 2; waits++) {
         struct outcomes first, second, late;
         struct tunnel tunnel;
@@ -5502,7 +5502,7 @@ static void common_async_pool_closed_at_once(void)
         wait_asked(&tunnel, 1);
         ask_versions(pool, NULL, &second);
         if (!waits) {
-            kmip_async_pool_close(pool);
+            kmip_async_pool_close_now(pool);
             CHECK(kmip_async_pool_is_closed(pool));
             CHECK(outcome(&second, 1) == KMIP_STATUS_CONFIGURATION && second.nothing_was_sent);
             ask_versions(pool, NULL, &late);
@@ -5535,7 +5535,7 @@ static void common_async_pool_closed_at_once(void)
     tunnel_start(&tunnel, HELD);
     kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
     kmip_async_client *client = take(pool, &taken);
-    kmip_async_pool_close(pool);
+    kmip_async_pool_close_now(pool);
     ask_versions(kmip_async_client_pool(client), NULL, &late);
     CHECK(outcome(&late, 1) == KMIP_STATUS_CONFIGURATION && tunnel.asked == 0);
     kmip_async_client_free(client);
@@ -6498,7 +6498,7 @@ static void common_pool_closed_at_once(void)
             CHECK(holding.goes_on);
             pthread_join(telling, NULL);
         } else {
-            kmip_pool_close(pool);
+            kmip_pool_close_now(pool);
             CHECK(!holding.answered);
             holding.goes_on = true;
         }

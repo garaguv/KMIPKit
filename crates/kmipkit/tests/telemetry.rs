@@ -186,7 +186,7 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
     // One that is closed says nothing.
     let closed = Client::builder("localhost").pool(3).unwrap();
     telemetry.observe_pool("closed", &closed);
-    closed.close();
+    closed.close_now();
     metrics.reset();
     meters.force_flush().unwrap();
     let finished = metrics.get_finished_metrics().unwrap();

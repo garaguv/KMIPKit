@@ -366,7 +366,7 @@ fn a_pool_closed_while_it_connects_lends_nothing() {
     let error = thread::scope(|scope| {
         let waiting = scope.spawn(|| pool.get().map(drop).unwrap_err());
         thread::sleep(Duration::from_millis(500));
-        pool.close();
+        pool.close_now();
         waiting.join().unwrap()
     });
     assert!(matches!(error, Error::PoolClosed), "{error:?}");

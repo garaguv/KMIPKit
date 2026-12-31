@@ -288,7 +288,7 @@ static bool pool_closed(session *s, const void *argument)
         return false;
     }
     keep_other(s, client, release_client);
-    kmip_pool_close(pool);
+    kmip_pool_close_now(pool);
     if (!closed(s, "a request of the client that was lent", versions_with(client, &s->error))) {
         return false;
     }

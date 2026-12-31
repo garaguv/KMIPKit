@@ -267,7 +267,7 @@ pub enum Error {
         waited: Duration,
     },
     /// The pool, or the one that lent this client, was closed
-    /// ([`Pool::close`]). Nothing was sent. From 1.5.0 on.
+    /// ([`Pool::close_now`]). Nothing was sent. From 1.5.0 on.
     PoolClosed,
     /// The data in parts ended before: they failed, they were finished, or a request
     /// of theirs did not end ([`Parts`]). Nothing was sent. From 2.0.0 on.

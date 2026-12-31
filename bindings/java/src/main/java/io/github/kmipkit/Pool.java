@@ -353,7 +353,7 @@ public final class Pool implements AutoCloseable {
     public void closeNow() {
         refuseReentry("close it");
         closing = true;
-        handle.ifOpen(Native::kmip_pool_close);
+        handle.ifOpen(Native::kmip_pool_close_now);
         Handle.closeLater(this);
     }
 

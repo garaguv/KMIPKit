@@ -66,7 +66,7 @@ func (h *poolHeld) stop(now bool) {
 	h.mu.Unlock()
 	// Not with the lock: a handler of the logs may use the pool.
 	if now && pool != nil {
-		C.kmip_pool_close(pool)
+		C.kmip_pool_close_now(pool)
 	}
 	h.returned(nil)
 }

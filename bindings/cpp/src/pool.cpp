@@ -106,7 +106,7 @@ void Pool::close_now() {
             state->closing = true;
         }
         if (pool.handle() != nullptr) {
-            kmip_pool_close(pool.handle());
+            kmip_pool_close_now(pool.handle());
         }
     }
     std::thread([state] { Pool(state).close(); }).detach();

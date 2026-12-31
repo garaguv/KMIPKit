@@ -653,7 +653,7 @@ void AsyncPool::close_now() {
         const detail::Share pool(state);
         state->closing = true;
         if (pool.handle() != nullptr) {
-            kmip_async_pool_close(pool.handle());
+            kmip_async_pool_close_now(pool.handle());
         }
     }
     // shortcut: as in `let_go`, a program that ends at once may end before that thread.

@@ -345,7 +345,7 @@ export class Pool {
    * too. `close` after it waits. From 1.6.0 on. */
   closeNow(): void {
     this.#outside();
-    this.#life.whileOpen((pool) => lib().kmip_pool_close(pool));
+    this.#life.whileOpen((pool) => lib().kmip_pool_close_now(pool));
     this.close().catch(() => undefined);
   }
 
@@ -572,7 +572,7 @@ export class AsyncPool extends Daily {
    * sent; those made from now on, with a `StateError`. `close` after it waits. From 1.6.0 on. */
   closeNow(): void {
     this.#life.outside();
-    this.#life.whileOpen((pool) => lib().kmip_async_pool_close(pool));
+    this.#life.whileOpen((pool) => lib().kmip_async_pool_close_now(pool));
     this.close().catch(() => undefined);
   }
 

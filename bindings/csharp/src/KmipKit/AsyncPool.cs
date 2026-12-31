@@ -993,7 +993,7 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
     /// </summary>
     public void CloseNow()
     {
-        _lock.Stop(Native.kmip_async_pool_close);
+        _lock.Stop(Native.kmip_async_pool_close_now);
         // It is not in the exchange that may have called this.
         ThreadPool.UnsafeQueueUserWorkItem(static pool => pool.Dispose(), this, preferLocal: false);
     }

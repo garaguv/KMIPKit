@@ -231,7 +231,7 @@ func (p *AsyncPool) CloseNow() {
 	// Not alone with the lock: a handler of the logs may use the pool.
 	p.mu.RLock()
 	if p.held != nil {
-		C.kmip_async_pool_close(p.held.pool)
+		C.kmip_async_pool_close_now(p.held.pool)
 	}
 	p.mu.RUnlock()
 	go func() { _ = p.Close() }()

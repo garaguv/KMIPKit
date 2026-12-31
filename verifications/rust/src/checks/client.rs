@@ -137,7 +137,7 @@ fn pools(s: &mut Session) {
         |s| {
             let pool = s.builder().pool(2).map_err(failed("make the pool"))?;
             let mut client = pool.get().map_err(failed("connect"))?;
-            pool.close();
+            pool.close_now();
             let sent = client.discover_versions().send();
             closed("a request of the client that was lent", sent)?;
             closed("asking the pool for another", pool.get())

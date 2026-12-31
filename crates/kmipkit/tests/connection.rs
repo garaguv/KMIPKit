@@ -551,7 +551,7 @@ fn common_pool_closed_at_once() {
                 // The request ended: the server answered it.
                 assert_eq!(server.state.lock().unwrap().received.len(), 1);
             } else {
-                pool.close();
+                pool.close_now();
                 assert!(!answered.load(Ordering::SeqCst));
                 go_on.send(()).unwrap();
             }
@@ -787,8 +787,8 @@ fn a_closed_pool_closes_the_clients_it_lent() {
     };
     std::thread::sleep(Duration::from_millis(50));
 
-    pool.close();
-    pool.close();
+    pool.close_now();
+    pool.close_now();
     assert!(pool.is_closed());
     let woken = waits.join().unwrap();
     assert!(matches!(woken, Err(Error::PoolClosed)), "{woken:?}");

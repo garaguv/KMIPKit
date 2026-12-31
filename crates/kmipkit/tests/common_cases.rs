@@ -2125,7 +2125,7 @@ mod asynchronous {
                 if waits {
                     closing.close_and_wait().await;
                 } else {
-                    closing.close();
+                    closing.close_now();
                 }
             });
             while !pool.is_closed() {
@@ -2150,7 +2150,7 @@ mod asynchronous {
         }
         let pool = Pool::over(Told::new(), Version::V2_1);
         let mut client = pool.get().await.unwrap();
-        pool.close();
+        pool.close_now();
         let refused = client.send(&destroy("a-key")).await.unwrap_err();
         assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
     }
@@ -2185,8 +2185,8 @@ mod asynchronous {
         let pool = Client::builder("127.0.0.1").port(1).pool(3).unwrap();
         let other = kmipkit::aio::Pool::over(NeverAsked, Version::V2_1);
         assert_eq!((pool.size(), other.size()), (3, 1));
-        pool.close();
-        other.close();
+        pool.close_now();
+        other.close_now();
         assert_eq!((pool.size(), pool.idle(), pool.in_use()), (3, 0, 0));
         assert_eq!((other.size(), other.idle(), other.in_use()), (1, 0, 0));
         assert_eq!(other.in_flight(), 0);

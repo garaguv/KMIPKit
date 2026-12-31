@@ -847,7 +847,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         then, on another thread; those that wait for a connection raise
         `ConfigurationError`, and are not sent; those made from now on raise
         `ClosedError`. `close` or `aclose` after it wait. From 1.6.0 on."""
-        self._life.stop_with(_lib().kmip_async_pool_close)
+        self._life.stop_with(_lib().kmip_async_pool_close_now)
         for client in self._taken_from_it():
             client.close()
         closed_meanwhile(self.close)

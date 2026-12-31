@@ -92,7 +92,7 @@ NOT_WRAPPED = {
     # made by building the new item, so nothing is lent to be changed in place.
     "kmip_item_at_mut": "items read from an Item are copies",
     # What the binding knows without asking the library.
-    "kmip_pool_close": "Pool.close closes its clients itself",
+    "kmip_pool_close_now": "Pool.close closes its clients itself",
     "kmip_settings_naming": "Settings.naming makes a Naming of Python",
     "kmip_listener_is_closed": "Listener.closed says whether close was called",
     "kmip_envelope_key": "Envelope.key gives what it was made with",

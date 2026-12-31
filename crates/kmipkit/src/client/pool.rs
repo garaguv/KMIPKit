@@ -58,7 +58,7 @@ struct Shared {
     state: Mutex<State>,
     #[cfg(test)]
     ahead: Mutex<Duration>,
-    /// Set by `Pool::close`, with the state locked; each client lent has it.
+    /// Set by `Pool::close_now`, with the state locked; each client lent has it.
     /// What each client lent knows of the pool.
     lender: Arc<Lender>,
 }
@@ -329,7 +329,7 @@ impl Pool {
     ///
     /// If every connection is in use and the pool is at its size, waits for
     /// one to come back. Fails only if a new connection cannot be opened, or
-    /// if the pool was closed ([`close`](Pool::close)).
+    /// if the pool was closed ([`close_now`](Pool::close_now)).
     ///
     /// Once 30 seconds pass without any coming back, or what the builder said
     /// ([`ClientBuilder::pool_wait`]), it fails with [`Error::PoolTimeout`].
@@ -459,8 +459,9 @@ impl Pool {
     ///
     /// Dropping every clone of a pool closes it too, but a client it lent
     /// goes on working until it is dropped. It does not wait for the calls under
-    /// way: [`close_and_wait`](Pool::close_and_wait) does. From 1.5.0 on.
-    pub fn close(&self) {
+    /// way: [`close_and_wait`](Pool::close_and_wait) does. It was `close` before
+    /// 2.0.0.
+    pub fn close_now(&self) {
         let mut state = self.lock();
         if self.shared.lender.closed.swap(true, Ordering::SeqCst) {
             return;
@@ -476,12 +477,12 @@ impl Pool {
         self.shared.log_closed(idle.len());
     }
 
-    /// [`close`](Pool::close), and waits until no request of the clients it
+    /// [`close_now`](Pool::close_now), and waits until no request of the clients it
     /// lent is under way. It does not wait for those clients to be dropped. Not
     /// to be called by what a request waits for (a trace, a request hook, a
     /// transport): it would wait for itself. From 1.6.0 on.
     pub fn close_and_wait(&self) {
-        self.close();
+        self.close_now();
         let mut running = self.shared.lender.running();
         while *running > 0 {
             let none = &self.shared.lender.none;
@@ -489,7 +490,7 @@ impl Pool {
         }
     }
 
-    /// Whether it was closed ([`close`](Pool::close),
+    /// Whether it was closed ([`close_now`](Pool::close_now),
     /// [`close_and_wait`](Pool::close_and_wait)). From 1.5.0 on.
     pub fn is_closed(&self) -> bool {
         self.shared.lender.closed.load(Ordering::SeqCst)

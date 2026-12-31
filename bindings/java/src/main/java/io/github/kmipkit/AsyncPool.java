@@ -1483,7 +1483,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             throw new IllegalStateException("an asynchronous pool cannot be closed by its own request hook");
         }
         shut();
-        handle.ifOpen(open -> Native.kmip_async_pool_close(pointer));
+        handle.ifOpen(open -> Native.kmip_async_pool_close_now(pointer));
         Handle.closeLater(this);
     }
 

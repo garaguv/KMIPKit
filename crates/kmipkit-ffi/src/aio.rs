@@ -744,17 +744,17 @@ pub unsafe extern "C" fn kmip_async_pool_cancel(
 /// nothing. Null is accepted. It does nothing with the pool of a client
 /// (`kmip_async_client_pool`). From 1.6.0 on.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_close(pool_pointer: *const kmip_async_pool) {
+pub unsafe extern "C" fn kmip_async_pool_close_now(pool_pointer: *const kmip_async_pool) {
     guard_void(|| {
         if let Ok(pool) = pool(pool_pointer)
             && !pool.of_client
         {
-            pool.pool.close();
+            pool.pool.close_now();
         }
     })
 }
 
-/// Whether the pool was closed (`kmip_async_pool_close`), or is null; false for
+/// Whether the pool was closed (`kmip_async_pool_close_now`), or is null; false for
 /// the pool of a client (`kmip_async_client_pool`). From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_pool_is_closed(pool_pointer: *const kmip_async_pool) -> bool {
@@ -984,7 +984,7 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// on the thread of the pool: from a completion function, a trace function,
 /// a request hook or a function of a `kmip_async_transport`. Null is accepted.
 /// `kmip_async_pool_cancel` ends sooner what is not worth waiting for, and
-/// `kmip_async_pool_close`, called before, what waits for a connection.
+/// `kmip_async_pool_close_now`, called before, what waits for a connection.
 ///
 /// The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
 /// then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
@@ -1014,7 +1014,7 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
         }
         // Shared until then: the functions it waits for may use the pool.
         shared.in_flight.wait_for_none(&shared.pool);
-        shared.pool.close();
+        shared.pool.close_now();
         // One that began meanwhile, in a client that is kept: no other is sent.
         shared.in_flight.wait_for_none(&shared.pool);
         // What the program still has keeps no connection: its transport may be the

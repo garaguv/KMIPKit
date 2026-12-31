@@ -130,7 +130,7 @@ async fn a_pool_closed_as_it_lends_opens_nothing() {
             if let kmipkit::client::Event::PoolWaited { .. } = event
                 && let Some(pool) = closing.lock().unwrap().take()
             {
-                pool.close();
+                pool.close_now();
             }
         })
         .pool_async(1)
@@ -177,8 +177,8 @@ async fn a_closed_pool_closes_the_clients_it_lent() {
     }
     assert_eq!(pool.in_flight(), 1);
 
-    pool.close();
-    pool.close();
+    pool.close_now();
+    pool.close_now();
     assert!(pool.is_closed());
     let woken = waits.await.unwrap();
     assert!(matches!(woken, Err(Error::PoolClosed)), "{woken:?}");

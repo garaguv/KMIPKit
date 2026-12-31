@@ -2524,7 +2524,7 @@ static void common_pool_counts_after_closing(void)
     kmip_pool *pool = NULL;
     OK(kmip_pool_new(&options, 3, &pool, &error));
     CHECK(kmip_pool_size(pool) == 3);
-    kmip_pool_close(pool);
+    kmip_pool_close_now(pool);
     CHECK(kmip_pool_size(pool) == 3 && kmip_pool_idle(pool) == 0 && kmip_pool_in_use(pool) == 0);
     kmip_pool_free(pool);
 }

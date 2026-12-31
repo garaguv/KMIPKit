@@ -49,13 +49,13 @@ client.encrypt(&key, data).send()?;
   (`client.encrypt(...)`), take a client. The pool of [`aio`](#asynchronous-code)
   has both too, to await. From 1.5.0 on.
 - A `size` of 0 is refused, here and in `pool_async`.
-- `pool.close()` closes the pool, for all its clones, and the clients it lent,
+- `pool.close_now()` closes the pool, for all its clones, and the clients it lent,
   each after the call it is in (from 1.5.0 on). From then on `get`, one that
   waits too, and every call of those clients fail with `Error::PoolClosed`, and
   nothing is sent. The connection of a client that is lent is closed when the
   client is dropped. `pool.is_closed()` says it. Dropping every clone closes
   the pool too, but a client that is lent goes on working until it is dropped.
-- `pool.close()` does not wait for the calls under way. `pool.close_and_wait()`,
+- `pool.close_now()` does not wait for the calls under way. `pool.close_and_wait()`,
   from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is
   awaited, and the requests of `send` that wait for a connection are sent too.
 - What holds for every pool, in every language (the first connection
