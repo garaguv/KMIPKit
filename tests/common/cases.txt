@@ -499,8 +499,8 @@ then The trace is told of each as one call that was cancelled. It says of the fi
 case retry_as_it_was_said
 row Opening the connection again, and retrying what is safe to send again
 server test
-do For each line, with a retry of its attempts, its delay, its backoff and its longest delay in milliseconds (0 is one not given): sends a Locate, in KMIP 2.1, to a server that loses its first two answers (`watch loses-2`), and connects to one that closes its first two connections (`watch closes-2`) with the same retry for connecting. Then sends a Create to a server that loses its first answer, with a retry of one attempt, and with one that is also for Create.
-then The Locate and the connection of each line end well, no sooner than the milliseconds of its end and in less than twenty seconds. The first Create is an error, and the second makes the key.
+do For each line, with a retry of its attempts, its delay, its backoff and its longest delay in milliseconds (0 is one not given): sends a Locate, in KMIP 2.1, to a server that loses its first two answers (`watch loses-2`), and connects to one that closes its first two connections (`watch closes-2`) with the same retry for connecting. Then sends a Create to a server that loses its first answer, with a retry of one attempt, and with one that is also for Create. And to one like it, with a retry of one attempt that is also for Encrypt, the Encrypt of `a-key`, which it does not have; and to another, the same with an Init Indicator, the first part of a stream.
+then The Locate and the connection of each line end well, no sooner than the milliseconds of its end and in less than twenty seconds. The first Create is an error, and the second makes the key. The first Encrypt is sent again, and the server refuses it; the part is not, and is an error of the connection.
 data 2:100:5:0 600
 data 2:100:1000:200 300
 

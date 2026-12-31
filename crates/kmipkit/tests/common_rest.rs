@@ -493,9 +493,18 @@ fn common_retry_as_it_was_said() {
     let mut client = connected("loses-1", once.clone(), Retry::never());
     let lost = client.create_aes_key(256).send().unwrap_err();
     assert!(lost.is_connection_failure() && !lost.nothing_was_sent());
-    let also = once.also([kmipkit::spec::Operation::Create]);
+    let also = once.clone().also([kmipkit::spec::Operation::Create]);
     let mut client = connected("loses-1", also, Retry::never());
     client.create_aes_key(256).send().unwrap();
+    for part in [false, true] {
+        let also = once.clone().also([kmipkit::spec::Operation::Encrypt]);
+        let mut client = connected("loses-1", also, Retry::never());
+        let call = client.encrypt("a-key", b"one").with(|request| {
+            request.init_indicator = part.then_some(true);
+        });
+        let error = call.send().unwrap_err();
+        assert_eq!(error.is_connection_failure(), part, "{error:?}");
+    }
 }
 
 #[test]

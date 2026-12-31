@@ -349,6 +349,12 @@ def test_common_retry_as_it_was_said(servers: Servers) -> None:
     also = Retry(attempts=1, also=[Operation.CREATE])
     with Client(to(servers, watch(servers, "loses-1"), retry=also)) as client:
         assert client.send(create).unique_identifier
+    also = Retry(attempts=1, also=[Operation.ENCRYPT])
+    for part in (None, True):
+        with Client(to(servers, watch(servers, "loses-1"), retry=also)) as client:
+            with pytest.raises(kmipkit.KmipError) as refused:
+                client.encrypt("a-key", b"one", init_indicator=part)
+            assert isinstance(refused.value, ConnectionFailure) == bool(part)
 
 
 def test_common_transfer_that_cannot_begin(servers: Servers, tmp_path: Path) -> None:

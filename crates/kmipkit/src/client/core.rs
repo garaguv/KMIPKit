@@ -20,7 +20,7 @@ use super::hook::Hook;
 use super::trace::Tracer;
 use super::{
     CallOptions, ClientBuilder, Connection, Error, Event, IdentifierCheck, Negotiation, Retry,
-    Sent, Settings, identifiers, result,
+    Sent, Settings, identifiers, is_part, result,
 };
 use crate::codec;
 use crate::logging::{self, Calls, Ids, Scope, log_line_of, log_message_of};
@@ -537,7 +537,7 @@ impl Core {
         let repeatable = message
             .batch_items
             .iter()
-            .all(|item| self.retry.repeats(&item.operation));
+            .all(|item| self.retry.repeats(&item.operation) && !is_part(&item.payload));
         Ok(Outgoing {
             bytes,
             repeatable,

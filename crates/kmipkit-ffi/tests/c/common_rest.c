@@ -529,6 +529,29 @@ static void common_retry_as_it_was_said(void)
         done(&request);
         kmip_client_free(client);
     }
+    static const uint32_t encrypts[] = {KMIP_OPERATION_ENCRYPT};
+    static const bool first = true;
+    for (int part = 0; part < 2; part++) {
+        kmip_retry retry = KMIP_RETRY_INIT;
+        retry.attempts = 1;
+        retry.also.items = encrypts;
+        retry.also.count = 1;
+        kmip_options loses = to(watch("loses-1"));
+        loses.retry = &retry;
+        kmip_client *client = connected(&loses);
+        kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
+        request.unique_identifier.text = "a-key";
+        request.data.data = (const uint8_t *)"one";
+        request.data.len = 3;
+        request.init_indicator = part ? &first : NULL;
+        kmip_encrypt_response response = KMIP_ENCRYPT_RESPONSE_INIT;
+        kmip_error *error = NULL;
+        CHECK(kmip_encrypt(client, &request, &response, &error) != KMIP_STATUS_OK);
+        CHECK(kmip_error_is_connection_failure(error) == (part == 1));
+        kmip_error_free(error);
+        kmip_response_free(&response);
+        kmip_client_free(client);
+    }
 }
 
 static void common_transfer_that_cannot_begin(void)

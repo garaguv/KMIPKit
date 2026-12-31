@@ -105,12 +105,12 @@ use crate::protocol::message::{RequestMessage, ResponseBatchItem, ResponseMessag
 use crate::protocol::operations::{Operation, Payload, ProtocolVersion, RawMessages, Response};
 use crate::protocol::{self, Enumerated};
 use crate::s2c;
-use crate::spec::{self, EndpointRole, ResultReason, ResultStatus};
+use crate::spec::{self, EndpointRole, ResultReason, ResultStatus, Tag};
 use crate::transport::https::{DEFAULT_PATH, HttpsTransport, Target};
 use crate::transport::listener;
 use crate::transport::tls::{self, DEFAULT_PORT, TlsConfig, TlsTransport};
 use crate::transport::{self, Encoding, Transport};
-use crate::ttlv::{self, Limits, TagId, Ttlv};
+use crate::ttlv::{self, Limits, TagId, Ttlv, Value};
 use crate::vendors::{Product, ProductVersion};
 use crate::{Secret, Version};
 
@@ -1436,7 +1436,9 @@ impl Retry {
     /// program that knows repeating them is harmless for it: for example
     /// `Encrypt` with a key that has no usage limits, or `Activate`, which
     /// a server refuses the second time. Whoever adds an operation accepts
-    /// that the server may perform it twice.
+    /// that the server may perform it twice. A request that is a part of a stream
+    /// (*Init Indicator*, *Final Indicator*, *Correlation Value*) is not sent
+    /// again even so: the server would have the same part twice.
     pub fn also(mut self, operations: impl IntoIterator<Item = spec::Operation>) -> Retry {
         self.also.extend(operations);
         self
@@ -1475,6 +1477,16 @@ pub enum Connection {
     /// a TLS handshake per request. For servers or networks that do not
     /// keep idle connections, and for clients that talk rarely.
     PerRequest,
+}
+
+/// Whether a request with this payload begins, continues or ends a stream.
+fn is_part(payload: &[Ttlv]) -> bool {
+    payload.iter().any(|field| {
+        let is = |tag: Tag| field.tag == tag;
+        is(Tag::CorrelationValue)
+            || (is(Tag::InitIndicator) || is(Tag::FinalIndicator))
+                && field.value == Value::Boolean(true)
+    })
 }
 
 /// Whether performing the operation twice leaves the server as performing
