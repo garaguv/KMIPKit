@@ -76,7 +76,7 @@ not ask for that.
 | Field | Type | What it is |
 |---|---|---|
 | `queryFunctions` | `readonly QueryFunction[]` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `objectGroups` | `Item` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`. |
+| `objectGroups` | `Item \| Given<types.ObjectGroups>` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`. |
 
 ## What the client answers
 
