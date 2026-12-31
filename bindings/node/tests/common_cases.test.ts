@@ -933,6 +933,10 @@ test('common_usage_and_date_said_again', async () => {
   await assert.rejects(client.createAesKey(256, ENCRYPT, { active: true, attributes: said }));
   await assert.rejects(client.createRsaKeyPair(3072, SIGN, { privateKeyAttributes: signs }));
   await assert.rejects(client.locate({ attributes: range }));
+  const batch = client.batch();
+  const both = new k.Attributes().addUsage(mask.SIGN | mask.VERIFY);
+  batch.createRsaKeyPair(3072, SIGN, { commonAttributes: both });
+  await batch.send();
   const values = (at: number, list: number, tag: number) =>
     sent[at]!.child(Tag.BATCH_ITEM)!
       .child(Tag.REQUEST_PAYLOAD)!
@@ -944,6 +948,10 @@ test('common_usage_and_date_said_again', async () => {
   assert.deepEqual(values(1, Tag.PRIVATE_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [4097]);
   assert.deepEqual(values(1, Tag.PUBLIC_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [2]);
   assert.deepEqual(values(2, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE), [1000, 2000]);
+  assert.deepEqual(values(3, Tag.COMMON_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [3]);
+  const payload = sent[3]!.child(Tag.BATCH_ITEM)!.child(Tag.REQUEST_PAYLOAD)!;
+  assert.equal(payload.child(Tag.PRIVATE_KEY_ATTRIBUTES), null);
+  assert.equal(payload.child(Tag.PUBLIC_KEY_ATTRIBUTES), null);
   await client.close();
 });
 

@@ -3745,7 +3745,7 @@ class Operations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_rsa_key_pair(
         self,
@@ -3777,7 +3777,7 @@ class Operations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_ec_key_pair(
         self,
@@ -3811,7 +3811,7 @@ class Operations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_key_pair_of(
         self,
@@ -3841,7 +3841,7 @@ class Operations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_split_key(
         self,
@@ -5057,7 +5057,7 @@ class AsyncOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_rsa_key_pair(
         self,
@@ -5089,7 +5089,7 @@ class AsyncOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_ec_key_pair(
         self,
@@ -5123,7 +5123,7 @@ class AsyncOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_key_pair_of(
         self,
@@ -5153,7 +5153,7 @@ class AsyncOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_split_key(
         self,
@@ -6353,7 +6353,7 @@ class BatchOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_rsa_key_pair(
         self,
@@ -6384,7 +6384,7 @@ class BatchOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_ec_key_pair(
         self,
@@ -6417,7 +6417,7 @@ class BatchOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_key_pair_of(
         self,
@@ -6446,7 +6446,7 @@ class BatchOperations:
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_split_key(
         self,
@@ -7554,7 +7554,7 @@ def create_rsa_key_pair_request(
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def create_ec_key_pair_request(
@@ -7592,7 +7592,7 @@ def create_ec_key_pair_request(
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def create_key_pair_request(
@@ -7629,7 +7629,7 @@ def create_key_pair_request(
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def create_key_pair_of_request(
@@ -7663,7 +7663,7 @@ def create_key_pair_of_request(
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def decrypt_request(

@@ -5,7 +5,7 @@ import java.util.Objects;
 
 /**
  * The shortcut of <em>Create Key Pair</em>: what
- * {@code createKeyPair(algorithm, length)} returns. {@link #attribute(Item)} goes to the
+ * {@code createKeyPair(algorithm, length, purpose)} returns. {@link #attribute(Item)} goes to the
  * <em>Common Attributes</em> (both keys);
  * {@link #privateKeyAttribute(Item)} and {@link #publicKeyAttribute(Item)} to
  * one key. Rust: {@code Call<CreateKeyPairRequest>}.
@@ -27,6 +27,26 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     @Override
     CreateKeyPairCall<T> self() {
         return this;
+    }
+
+    /**
+     * Adds an attribute for both keys. A <em>Cryptographic Usage Mask</em> takes the place of
+     * those that each key has, which would win over it.
+     *
+     * @param attribute the attribute
+     * @return this shortcut
+     */
+    @Override
+    public CreateKeyPairCall<T> attribute(Item attribute) {
+        if (Objects.requireNonNull(attribute, "attribute").tag() == Tag.CRYPTOGRAPHIC_USAGE_MASK) {
+            if (privateKey().emptyWithoutUsage()) {
+                request().privateKeyAttributes(null);
+            }
+            if (publicKey().emptyWithoutUsage()) {
+                request().publicKeyAttributes(null);
+            }
+        }
+        return super.attribute(attribute);
     }
 
     /**

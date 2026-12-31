@@ -2353,7 +2353,8 @@ final class Native {
     /**
      * Adds an attribute whose value is a bit mask (<em>Cryptographic Usage Mask</em>
      * with {@code KMIP_CRYPTOGRAPHIC_USAGE_MASK_*}...): an Integer, given unsigned
-     * as the constants of the header are.
+     * as the constants of the header are. A <em>Cryptographic Usage Mask</em> takes the
+     * place of that of the purpose of a key, as every other way to add one.
      */
     static boolean kmip_attributes_add_mask(MemorySegment attributes, int tag, int bits) {
         try {

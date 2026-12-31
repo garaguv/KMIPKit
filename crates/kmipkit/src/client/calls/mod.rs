@@ -351,7 +351,7 @@ impl<O: Operation, C> Call<'_, O, C> {
     ///
     /// // ML-KEM is of KMIP 3.0, and some servers take it in 2.1.
     /// client
-    ///     .create_key_pair(CryptographicAlgorithm::MlKem768, 0, KeyPurpose::Sign)?
+    ///     .create_key_pair(CryptographicAlgorithm::MlKem768, 0, KeyPurpose::KeyAgreement)?
     ///     .values_as_given()
     ///     .send()?;
     /// # Ok(())

@@ -296,7 +296,7 @@ public:
     }
 
     CreateCall& attributes(Attributes attrs) {
-        this->request_.attributes.append(std::move(attrs));
+        this->request_.attributes.say(std::move(attrs));
         return *this;
     }
 
@@ -363,7 +363,16 @@ public:
     /// An attribute of both keys: `common_attribute`.
     CreateKeyPairCall& attribute(Item item) { return common_attribute(std::move(item)); }
 
+    /// Of both keys. A *Cryptographic Usage Mask* takes the place of those that each key has, which
+    /// would win over it.
     CreateKeyPairCall& common_attribute(Item item) {
+        if (item.tag() == Tag::CryptographicUsageMask) {
+            for (auto* own : {&this->request_.private_key_attributes, &this->request_.public_key_attributes}) {
+                if (*own && (*own)->without_usage().empty()) {
+                    own->reset();
+                }
+            }
+        }
         this->present(this->request_.common_attributes).say(std::move(item));
         return *this;
     }
@@ -424,7 +433,7 @@ public:
     }
 
     RegisterCall& attributes(Attributes attrs) {
-        this->request_.attributes.append(std::move(attrs));
+        this->request_.attributes.say(std::move(attrs));
         return *this;
     }
 

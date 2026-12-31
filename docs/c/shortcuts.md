@@ -17,7 +17,7 @@ kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
 /* client.create_aes_key(256, KeyPurpose::Encrypt)?: a Symmetric Key, AES, 256 bits */
 kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
-kmip_attributes_add_name(attributes, "backups", 0);              /* .name("backups") */ /* .usage(...) */
+kmip_attributes_add_name(attributes, "backups", 0);              /* .name("backups") */
 kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK) {
     status = kmip_create(client, &create, &created, &error);    /* .send() */

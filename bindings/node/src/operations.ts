@@ -6170,10 +6170,12 @@ export function createRsaKeyPairRequest(
     privateKeyAttributes: shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
       usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
     }),
     publicKeyAttributes: shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
       usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
     }),
   });
 }
@@ -6208,10 +6210,12 @@ export function createEcKeyPairRequest(
     privateKeyAttributes: shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
       usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
     }),
     publicKeyAttributes: shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
       usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
     }),
   });
 }
@@ -6244,10 +6248,12 @@ export function createKeyPairRequest(
     privateKeyAttributes: shortcuts.pair('algorithm', [algorithm, length, purpose], 1, privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
       usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
     }),
     publicKeyAttributes: shortcuts.pair('algorithm', [algorithm, length, purpose], 2, publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
       usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
     }),
   });
 }
@@ -6279,10 +6285,12 @@ export function createKeyPairOfRequest(
     privateKeyAttributes: shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
       usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
     }),
     publicKeyAttributes: shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
       usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
     }),
   });
 }

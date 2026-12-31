@@ -2,10 +2,10 @@
 `operations.py` (docs/shortcuts.md and docs/python/shortcuts.md in the
 repository).
 
-`client.create_aes_key(256, name="k", usage=...)` is Rust's
+`client.create_aes_key(256, KeyPurpose.ENCRYPT, name="k")` is Rust's
 `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k")`: a *Create* of a
 *Symmetric Key* whose attributes are, in this order, *Cryptographic
-Algorithm*, *Cryptographic Length*, *Name*, *Cryptographic Usage Mask*, and
+Algorithm*, *Cryptographic Length*, *Cryptographic Usage Mask*, *Name*, and
 then those of the `attributes` given. The methods call these functions to
 build the fields of their request; nothing here sends anything.
 """
@@ -93,7 +93,7 @@ def key(
     (`_KINDS`), with the rest as `attributes` adds it."""
     made, error = Attributes(), c_void_p()
     call = getattr(_lib(), _KINDS[kind])
-    check(call(None, made._handle, *_numbers(values), byref(error)), error)
+    check(call(None, made._handle, *_numbers(call, 2, values), byref(error)), error)
     return attributes(given, name=name, usage=usage, active=active, made=made)
 
 
@@ -106,15 +106,20 @@ def pair(
     name: str | None = None,
     usage: int | None = None,
     active: bool = False,
+    common: Attributes | None = None,
 ) -> Attributes | None:
     """The same of a new pair of a kind:
     one of its three lists, the common one (0), that of the private key (1) or
-    that of the public one (2)."""
+    that of the public one (2). A usage in `common`, those of both keys, takes the
+    place of that of the purpose, which would win over it."""
     lists, error = [Attributes() for _ in range(3)], c_void_p()
     call = getattr(_lib(), _KINDS[kind])
     handles = [each._handle for each in lists]
-    check(call(None, *handles, *_numbers(values), byref(error)), error)
-    return attributes(given, name=name, usage=usage, active=active, made=lists[which])
+    check(call(None, *handles, *_numbers(call, 4, values), byref(error)), error)
+    made = lists[which]
+    if common is not None and Tag.CRYPTOGRAPHIC_USAGE_MASK in common:
+        made = Attributes(*(each for each in made if each.tag != Tag.CRYPTOGRAPHIC_USAGE_MASK))
+    return attributes(given, name=name, usage=usage, active=active, made=made) or None
 
 
 #: The function of the library that reads what each registers.
@@ -149,7 +154,7 @@ def registered(
             secret = None if passphrase is None else keep.secret_text(passphrase, "the passphrase")
             last.append(secret)
         file = keep.data(data, True, what)
-        first = [made._handle, byref(item), *_numbers(tuple(algorithm))]
+        first = [made._handle, byref(item), *_numbers(call, 3, tuple(algorithm))]
         check(call(None, *first, file.data, file.len, *last, byref(error)), error)
     finally:
         keep.wipe()
@@ -176,7 +181,13 @@ def derived(
     if key is None:
         raise TypeError("what a key is derived from is a str or an Id, not None")
     made, error, item, keep = Attributes(), c_void_p(), c_void_p(), _convert.Keep()
-    first = [None, made._handle, byref(item), None, *_numbers((length, purpose))]
+    first = [
+        None,
+        made._handle,
+        byref(item),
+        None,
+        *_numbers(_lib().kmip_derive_key_request_set_aes_hkdf, 4, (length, purpose)),
+    ]
     salted = keep.data(salt, False, "the salt")
     first += [salted.data, salted.len]
     if kind == "hkdf":
@@ -219,11 +230,12 @@ def wrapped(
     algorithm, length, data, wrapping_key, usage, how = values
     made, error, item, keep = Attributes(), c_void_p(), c_void_p(), _convert.Keep()
     key = keep.data(data, False, "the wrapped key")
-    status = _lib().kmip_register_request_set_wrapped_key(
+    call = _lib().kmip_register_request_set_wrapped_key
+    status = call(
         None,
         made._handle,
         byref(item),
-        *_numbers((algorithm, length)),
+        *_numbers(call, 3, (algorithm, length)),
         key.data,
         key.len,
         _convert.id_pointer(wrapping_key, "the wrapping key"),
@@ -288,9 +300,14 @@ def csr(data: Bytes, given: Attributes | None, *, name: str | None) -> dict[str,
     }
 
 
-def _numbers(values: tuple[int, ...]) -> list[int]:
-    # All fit in an int32_t: a length, or a value of an enumeration of KMIP.
-    return [number(value, c_int32, "a length or an enumeration") for value in values]
+def _numbers(call: Any, at: int, values: tuple[int, ...]) -> list[int]:
+    """`values` as the arguments of `call` from `at` on: a length is an int32_t, and an
+    enumeration, which may be of a vendor, a uint32_t."""
+    types = call.argtypes[at:]
+    return [
+        number(value, ctype, "a length or an enumeration")
+        for value, ctype in zip(values, types, strict=False)
+    ]
 
 
 def given(identifier: str | Id | None, instead: object = None) -> str | Id | None:

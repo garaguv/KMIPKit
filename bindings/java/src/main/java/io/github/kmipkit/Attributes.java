@@ -175,6 +175,12 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
         return this;
     }
 
+    /** Takes the usage out: whether nothing is left. */
+    boolean emptyWithoutUsage() {
+        added.removeIf(each -> each.tag() == Tag.CRYPTOGRAPHIC_USAGE_MASK);
+        return added.isEmpty();
+    }
+
     /** What a list of the library has, as a list built here. */
     static Attributes copied(MemorySegment list) {
         Attributes made = new Attributes();

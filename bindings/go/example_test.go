@@ -42,7 +42,7 @@ func ExampleConnect() {
 
 // The request form: every field of the request, for what no shortcut
 // covers (here, ProtectionStorageMasks). Without that field, this request
-// is the one CreateAESKey(ctx, 256, WithName("backups")) sends.
+// is the one CreateAESKey(ctx, 256, KeyPurposeEncrypt, WithName("backups")) sends.
 func ExampleClient_Create() {
 	client, err := kmipkit.Connect(&kmipkit.Options{Host: "kms.example.com", CAFile: "ca.pem"})
 	if err != nil {

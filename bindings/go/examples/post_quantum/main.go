@@ -33,7 +33,7 @@ func usage(mask kmipkit.CryptographicUsageMask) *kmipkit.Attributes {
 // activePair is a new key pair, Active. The algorithm says the parameter
 // set, which fixes the sizes: there is no Cryptographic Length to give, so
 // the request is written with its fields, and not with
-// NewCreateKeyPairRequest(algorithm, length).
+// NewCreateKeyPairRequest(algorithm, length, purpose).
 func (p *party) activePair(ctx context.Context, algorithm kmipkit.CryptographicAlgorithm,
 	privateUsage, publicUsage kmipkit.CryptographicUsageMask) (privateKey, publicKey kmipkit.ID, err error) {
 	pair, err := p.client.CreateKeyPair(ctx, &kmipkit.CreateKeyPairRequest{

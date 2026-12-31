@@ -1133,7 +1133,8 @@ int main() {
             Connected on;
             const auto date = [](std::int64_t seconds) { return Item::date_time(Tag::ActivationDate, seconds); };
             fails([&] {
-                (void)on.client.create_aes_key(256, KeyPurpose::Encrypt).active().usage(Usage::Encrypt)
+                (void)on.client.create_aes_key(256, KeyPurpose::Encrypt).active()
+                    .attributes(Attributes{}.usage(Usage::Encrypt))
                     .attribute(date(1000)).send();
             });
             fails([&] {
@@ -1141,6 +1142,13 @@ int main() {
                     .usage(Usage::Sign | Usage::CertificateSign, Usage::Verify).send();
             });
             fails([&] { (void)on.client.locate().attribute(date(1000)).attribute(date(2000)).send(); });
+            {
+                const auto both = static_cast<std::int32_t>(Usage::Sign | Usage::Verify);
+                Batch batch = on.client.batch();
+                (void)batch.add(on.client.create_rsa_key_pair(3072, KeyPurpose::Sign)
+                    .attribute(Item::integer(Tag::CryptographicUsageMask, both)).request());
+                (void)batch.send();
+            }
             const auto list = [&](std::size_t at, Tag tag) -> const Item& {
                 return *on.sent->at(at).child(Tag::BatchItem)->child(Tag::RequestPayload)->child(tag);
             };
@@ -1163,6 +1171,10 @@ int main() {
             KMIP_CHECK_EQ(masks(list(1, Tag::PrivateKeyAttributes)), std::string("4097 "));
             KMIP_CHECK_EQ(masks(list(1, Tag::PublicKeyAttributes)), std::string("2 "));
             KMIP_CHECK_EQ(dates(list(2, Tag::Attributes)), std::string("1000 2000 "));
+            KMIP_CHECK_EQ(masks(list(3, Tag::CommonAttributes)), std::string("3 "));
+            const Item* payload = on.sent->at(3).child(Tag::BatchItem)->child(Tag::RequestPayload);
+            KMIP_CHECK(payload->child(Tag::PrivateKeyAttributes) == nullptr);
+            KMIP_CHECK(payload->child(Tag::PublicKeyAttributes) == nullptr);
         }},
         // Functions of the program.
         {"common_hook_that_throws", [] {

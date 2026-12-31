@@ -1224,13 +1224,15 @@ pub mod create_key_pair {
             Ok(kmipkit::protocol::operations::CreateKeyPairRequest {
                 common_attributes: get::optional_attributes(&self.common_attributes, context)
                     .map_err(|failure| failure.at("common_attributes"))?,
-                private_key_attributes: get::optional_attributes(
+                private_key_attributes: get::attributes_of_key(
                     &self.private_key_attributes,
+                    self.common_attributes,
                     context,
                 )
                 .map_err(|failure| failure.at("private_key_attributes"))?,
-                public_key_attributes: get::optional_attributes(
+                public_key_attributes: get::attributes_of_key(
                     &self.public_key_attributes,
+                    self.common_attributes,
                     context,
                 )
                 .map_err(|failure| failure.at("public_key_attributes"))?,
@@ -6629,13 +6631,15 @@ pub mod re_key_key_pair {
                     .map_err(|failure| failure.at("offset"))?,
                 common_attributes: get::optional_attributes(&self.common_attributes, context)
                     .map_err(|failure| failure.at("common_attributes"))?,
-                private_key_attributes: get::optional_attributes(
+                private_key_attributes: get::attributes_of_key(
                     &self.private_key_attributes,
+                    self.common_attributes,
                     context,
                 )
                 .map_err(|failure| failure.at("private_key_attributes"))?,
-                public_key_attributes: get::optional_attributes(
+                public_key_attributes: get::attributes_of_key(
                     &self.public_key_attributes,
+                    self.common_attributes,
                     context,
                 )
                 .map_err(|failure| failure.at("public_key_attributes"))?,

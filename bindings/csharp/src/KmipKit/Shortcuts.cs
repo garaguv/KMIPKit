@@ -294,10 +294,16 @@ public abstract class AttributesCall<TRequest, TResult, TSelf> : Shortcut<TReque
         return Self();
     }
 
-    /// <summary>Appends an attribute item.</summary>
+    /// <summary>Appends an attribute item. Of a pair it is of both keys, and a Cryptographic Usage Mask takes the place of
+    /// those that each key has, which would win over it.</summary>
     public TSelf WithAttribute(Item attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
+        if (Request is CreateKeyPairRequest pair && attribute.Tag == Tag.CryptographicUsageMask)
+        {
+            pair.PrivateKeyAttributes = pair.PrivateKeyAttributes?.WithoutUsage();
+            pair.PublicKeyAttributes = pair.PublicKeyAttributes?.WithoutUsage();
+        }
         EnsureAttributes().AddItem(attribute);
         // Of what is looked for, two dates are a range.
         if (this is not LocateCall<TResult>)

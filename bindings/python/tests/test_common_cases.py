@@ -941,6 +941,10 @@ def test_common_usage_and_date_said_again() -> None:
             client.create_rsa_key_pair(3072, KeyPurpose.SIGN, private_key_attributes=signs)
         with pytest.raises(kmipkit.KmipError):
             client.locate(attributes=dates)
+        batch = client.batch()
+        both = Attributes().add_usage(mask.SIGN | mask.VERIFY)
+        batch.create_rsa_key_pair(3072, KeyPurpose.SIGN, common_attributes=both)
+        batch.send()
 
     def values(at: int, attributes: int, tag: int) -> list[Any]:
         item: Item | None = sent[at]
@@ -955,6 +959,12 @@ def test_common_usage_and_date_said_again() -> None:
     assert values(1, Tag.PRIVATE_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [4097]
     assert values(1, Tag.PUBLIC_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [2]
     assert values(2, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE) == [1000, 2000]
+    assert values(3, Tag.COMMON_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [3]
+    item = sent[3].child(Tag.BATCH_ITEM)
+    payload = None if item is None else item.child(Tag.REQUEST_PAYLOAD)
+    assert payload is not None
+    assert payload.child(Tag.PRIVATE_KEY_ATTRIBUTES) is None
+    assert payload.child(Tag.PUBLIC_KEY_ATTRIBUTES) is None
 
 
 # Functions of the program.

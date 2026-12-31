@@ -1289,7 +1289,7 @@ fn make_the_key(client: &mut Client, kind: &str, args: &[&str]) -> Result<(), Er
             .map(drop),
         "symmetric_key" => client
             .create_symmetric_key(
-                of::<CryptographicAlgorithm>(args[0]),
+                Enumerated::from_value(args[0].parse().unwrap()),
                 length(1),
                 purpose_of(args[2]),
             )?
@@ -1298,7 +1298,7 @@ fn make_the_key(client: &mut Client, kind: &str, args: &[&str]) -> Result<(), Er
             .map(drop),
         "algorithm" => client
             .create_key_pair(
-                of::<CryptographicAlgorithm>(args[0]),
+                Enumerated::from_value(args[0].parse().unwrap()),
                 length(1),
                 purpose_of(args[2]),
             )?
@@ -1437,6 +1437,12 @@ fn common_usage_and_date_said_again() {
         .activation_date(1000)
         .activation_date(2000)
         .send();
+    let pair = client.create_rsa_key_pair(3072, KeyPurpose::Sign).unwrap();
+    let both = pair.attribute(Attribute::CryptographicUsageMask(U::SIGN | U::VERIFY));
+    let both = both.into_request();
+    let mut batch = client.batch();
+    batch.add(&both).unwrap();
+    let _ = batch.send();
     let masks = |list: &Ttlv| -> Vec<_> {
         let all = list.children().iter();
         all.filter(|each| each.tag == Tag::CryptographicUsageMask)
@@ -1464,6 +1470,12 @@ fn common_usage_and_date_said_again() {
     assert_eq!(masks(&list(1, public)), [Value::Integer(2)]);
     let range = [Value::DateTime(1000), Value::DateTime(2000)];
     assert_eq!(dates(&list(2, Tag::Attributes)), range);
+    let common = list(3, Tag::CommonAttributes);
+    assert_eq!(masks(&common), [Value::Integer(3)]);
+    let message = sent[3].encode().unwrap();
+    let payload = message.child(Tag::BatchItem).unwrap();
+    let payload = payload.child(Tag::RequestPayload).unwrap();
+    assert!(payload.child(private).is_none() && payload.child(public).is_none());
 }
 
 // Functions of the program.

@@ -92,11 +92,7 @@ static kmip_client *connect_with(session *s, const char *name, const connecting 
 static kmip_status aes_key(kmip_create_request *request, kmip_attributes *attributes,
                            int32_t bits, kmip_error **error)
 {
-    kmip_status status = kmip_create_request_set_aes_key(request, attributes, bits, KMIP_KEY_PURPOSE_ENCRYPT, error);
-    if (status == KMIP_STATUS_OK) {
-        kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
-    }
-    return status;
+    return kmip_create_request_set_aes_key(request, attributes, bits, KMIP_KEY_PURPOSE_ENCRYPT, error);
 }
 
 static kmip_status create_with(kmip_client *client, int32_t bits, char **id, kmip_error **error)
@@ -842,7 +838,6 @@ static bool hook_fills(session *s, const void *argument)
               kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &s->error))) {
         return false;
     }
-    kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
     kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
     const bool created =
         set_hook(s, fill, given_name) && GO(s, "Create", kmip_create, &request, &made);
@@ -1042,7 +1037,6 @@ static bool shown_is_sent(session *s, const void *argument)
               kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &s->error))) {
         return false;
     }
-    kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
     if (!step(s, "validate the request",
               kmip_request_validate(client, KMIP_OPERATION_CREATE, &request, NULL, &s->error)) ||
         !step(s, "show the request",

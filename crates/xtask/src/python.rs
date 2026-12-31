@@ -655,8 +655,8 @@ macro_rules! made_pair {
             trailing: &[NAMES, USAGES, ACTIVE],
             fills: &[
                 ("common_attributes", concat!($pair, "0, common_attributes, active=active)")),
-                ("private_key_attributes", concat!($pair, "1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))")),
-                ("public_key_attributes", concat!($pair, "2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))")),
+                ("private_key_attributes", concat!($pair, "1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)")),
+                ("public_key_attributes", concat!($pair, "2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)")),
             ],
             ..plain("create_key_pair", concat!("client.", $method, "(", $takes, ")"), &[])
         }
@@ -1847,6 +1847,8 @@ fn crossings(generated: &str) -> BTreeMap<(String, String), String> {
                 .chars()
                 .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
                 .collect();
+            // What it does with the usage of a purpose is only of the lists of C.
+            let function = function.replace("attributes_of_key", "optional_attributes");
             if field.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
                 out.insert((structure.clone(), field.to_string()), function);
             }

@@ -28,6 +28,9 @@ pub struct kmip_attributes {
     pub(crate) items: Vec<Ttlv>,
     /// Which of them (by position) are sent as they are.
     as_they_are: Vec<usize>,
+    /// Its *Cryptographic Usage Mask* is that of the purpose of a key
+    /// (`shortcuts.rs`): one that the program says takes its place.
+    of_purpose: bool,
     /// What the first `kmip_attributes_add_*` that added nothing said: the
     /// call that uses the list fails with it.
     refused: Option<String>,
@@ -59,12 +62,55 @@ impl kmip_attributes {
 
     /// Puts `items` before the attributes already in the list: those a
     /// shortcut fills come first, as in Rust (`shortcuts.rs`).
-    pub(crate) fn put_first(&mut self, items: Vec<Ttlv>) {
+    pub(crate) fn put_first(&mut self, mut items: Vec<Ttlv>) {
+        // An object has one: what the program said before stands.
+        if self.has_usage() {
+            items.retain(|item| item.tag != Tag::CryptographicUsageMask);
+        }
+        self.of_purpose |= items
+            .iter()
+            .any(|item| item.tag == Tag::CryptographicUsageMask);
         let count = items.len();
         self.items.splice(0..0, items);
         for position in &mut self.as_they_are {
             *position += count;
         }
+    }
+
+    fn has_usage(&self) -> bool {
+        let mut items = self.items.iter();
+        items.any(|item| item.tag == Tag::CryptographicUsageMask)
+    }
+
+    /// Adds an attribute. A usage takes the place of that of the purpose.
+    fn push(&mut self, item: Ttlv) {
+        if item.tag == Tag::CryptographicUsageMask && std::mem::take(&mut self.of_purpose) {
+            let at = self.items.iter().position(|own| own.tag == item.tag);
+            if let Some(at) = at {
+                self.items.remove(at);
+                for position in &mut self.as_they_are {
+                    *position -= usize::from(*position > at);
+                }
+            }
+        }
+        self.items.push(item);
+    }
+
+    /// The list of one key of a pair, beside the `common` one: the usage of
+    /// the purpose, which would win over that of `common`, gives way to it.
+    pub(crate) fn read_beside(
+        &self,
+        common: Option<&kmip_attributes>,
+        version: Version,
+    ) -> Result<Option<Vec<Attribute>>, Failure> {
+        let mut attributes = self.read(version)?;
+        if self.of_purpose && common.is_some_and(kmip_attributes::has_usage) {
+            attributes.retain(|each| each.tag() != Tag::CryptographicUsageMask);
+            if attributes.is_empty() {
+                return Ok(None);
+            }
+        }
+        Ok(Some(attributes))
     }
 
     /// Adds what an object has only one of, in the place of the one there is.
@@ -83,6 +129,7 @@ impl kmip_attributes {
                 .map(|attribute| crate::convert::as_received(version, |v| attribute.encode(v)))
                 .collect::<Result<_, _>>()?,
             as_they_are: Vec::new(),
+            of_purpose: false,
             refused: None,
         })
     }
@@ -118,7 +165,7 @@ fn add(attributes: *mut kmip_attributes, tag: u32, value: Value) -> bool {
     let Some(list) = (unsafe { attributes.as_mut() }) else {
         return refuse(attributes, tag, "the list is null");
     };
-    list.items.push(Ttlv::new(tag, value));
+    list.push(Ttlv::new(tag, value));
     true
 }
 
@@ -127,7 +174,10 @@ fn add(attributes: *mut kmip_attributes, tag: u32, value: Value) -> bool {
 fn say(attributes: *mut kmip_attributes, tag: Tag, value: Value) -> bool {
     // SAFETY: null, or a list the caller owns (kmipkit.h).
     let list = unsafe { attributes.as_mut() };
-    let there = list.and_then(|list| list.items.iter_mut().find(|own| own.tag == tag));
+    let there = list.and_then(|list| {
+        list.of_purpose &= tag != Tag::CryptographicUsageMask;
+        list.items.iter_mut().find(|own| own.tag == tag)
+    });
     match there {
         Some(own) => {
             own.value = value;
@@ -209,7 +259,8 @@ pub unsafe extern "C" fn kmip_attributes_add_integer(
 
 /// Adds an attribute whose value is a bit mask (*Cryptographic Usage Mask*
 /// with `KMIP_CRYPTOGRAPHIC_USAGE_MASK_*`...): an Integer, given unsigned
-/// as the constants of the header are.
+/// as the constants of the header are. A *Cryptographic Usage Mask* takes the
+/// place of that of the purpose of a key, as every other way to add one.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_attributes_add_mask(
     attributes: *mut kmip_attributes,
@@ -409,7 +460,7 @@ pub unsafe extern "C" fn kmip_attributes_add_item(
         let Some(list) = (unsafe { attributes.as_mut() }) else {
             return refuse(attributes, item.tag, "the list is null");
         };
-        list.items.push(*item);
+        list.push(*item);
         true
     })
 }

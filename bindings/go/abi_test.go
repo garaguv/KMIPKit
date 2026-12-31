@@ -97,12 +97,9 @@ var noWrapper = map[string]string{
 	// constructors (shortcuts.go) fill the Go request, which crosses to C
 	// whole when it is sent. Only kmip_item_object_type and
 	// kmip_item_attribute_reference, which read or write KMIP, are called.
-	"kmip_attributes_add_usage":                  "AddUsage and WithUsage add a Mask item in Go, given with kmip_attributes_add_item",
-	"kmip_create_request_set_symmetric_key":      "NewSymmetricKeyRequest fills the Go CreateRequest",
-	"kmip_create_request_set_aes_key":            "NewAESKeyRequest fills the Go CreateRequest",
-	"kmip_create_key_pair_request_set_algorithm": "NewCreateKeyPairRequest fills the Go CreateKeyPairRequest",
-	"kmip_item_link":                             "LinkAttribute gives the identifier to kmip_item_link_to",
-	"kmip_register_request_set_object":           "NewRegisterRequest fills the Go RegisterRequest, its type from kmip_item_object_type",
+	"kmip_attributes_add_usage":        "AddUsage and WithUsage add a Mask item in Go, given with kmip_attributes_add_item",
+	"kmip_item_link":                   "LinkAttribute gives the identifier to kmip_item_link_to",
+	"kmip_register_request_set_object": "NewRegisterRequest fills the Go RegisterRequest, its type from kmip_item_object_type",
 }
 
 // readText reads a text file of the repository with its line ends as \n:

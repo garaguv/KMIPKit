@@ -1183,6 +1183,14 @@ func TestCommonUsageAndDateSaidAgain(t *testing.T) {
 	expect(t, said(kmipkit.TagPublicKeyAttributes, mask) == "0000000200000000", said(kmipkit.TagPublicKeyAttributes, mask))
 	client.Locate(ctx, kmipkit.NewLocateRequest(date(1000), date(2000)))
 	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8 00000000000007d0", said(kmipkit.TagAttributes, activation))
+	batch := client.NewBatch()
+	both := kmipkit.Mask(mask, kmipkit.CryptographicUsageMaskSign|kmipkit.CryptographicUsageMaskVerify)
+	must(batch.Add(must(kmipkit.NewRSAKeyPairRequest(3072, kmipkit.KeyPurposeSign, kmipkit.WithAttribute(both))), nil))
+	batch.Send(ctx)
+	expect(t, said(kmipkit.TagCommonAttributes, mask) == "0000000300000000", said(kmipkit.TagCommonAttributes, mask))
+	payload := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)).Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload)
+	expect(t, payload.Child(kmipkit.TagPrivateKeyAttributes) == nil && payload.Child(kmipkit.TagPublicKeyAttributes) == nil,
+		"a key of the pair has a list of its own")
 }
 
 // Functions of the program.

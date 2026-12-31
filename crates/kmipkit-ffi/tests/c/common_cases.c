@@ -1724,9 +1724,10 @@ static void common_parameters_in_a_request(void)
 static kmip_status make_the_key(kmip_client *client, const row *row, kmip_error **error)
 {
     const char *kind = row->field[1];
-    const int32_t first = (int32_t)strtol(row->field[2], NULL, 10);
+    const uint32_t one = (uint32_t)strtoul(row->field[2], NULL, 10);
+    const int32_t first = (int32_t)one;
     const int32_t second = (int32_t)strtol(row->field[3], NULL, 10);
-    const uint32_t one = (uint32_t)first, two = (uint32_t)second;
+    const uint32_t two = (uint32_t)second;
     const uint32_t three = (uint32_t)strtoul(row->field[4], NULL, 10);
     kmip_attributes *lists[3] = {kmip_attributes_new(), kmip_attributes_new(),
                                  kmip_attributes_new()};
@@ -2005,6 +2006,45 @@ static void common_usage_and_date_said_again(void)
                                                   KMIP_CRYPTOGRAPHIC_USAGE_MASK_CERTIFICATE_SIGN));
     CHECK(only(lists[1], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 4097);
     CHECK(only(lists[2], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 2);
+    /* Said before, and with the function of any mask. */
+    kmip_attributes *before = kmip_attributes_new();
+    CHECK(kmip_attributes_add_usage(before, KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT));
+    OK(kmip_create_request_set_aes_key(NULL, before, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
+    CHECK(only(before, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 8);
+    kmip_attributes_free(before);
+    before = kmip_attributes_new();
+    OK(kmip_create_request_set_aes_key(NULL, before, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
+    CHECK(kmip_attributes_add_mask(before, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK,
+                                   KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT));
+    CHECK(only(before, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 8);
+    kmip_attributes_free(before);
+    for (size_t at = 0; at < 3; at++) {
+        kmip_attributes_free(lists[at]);
+        lists[at] = kmip_attributes_new();
+    }
+    struct in_memory on = {0};
+    open_in_memory(&on);
+    kmip_create_key_pair_request pair = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
+    OK(kmip_create_key_pair_request_set_rsa(&pair, lists[0], lists[1], lists[2], 3072,
+                                            KMIP_KEY_PURPOSE_SIGN, &error));
+    CHECK(kmip_attributes_add_mask(
+        lists[0], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK,
+        KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN | KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY));
+    kmip_batch *batch = kmip_batch_new(on.client);
+    add(batch, KMIP_OPERATION_CREATE_KEY_PAIR, &pair);
+    kmip_batch_results *results = NULL;
+    OK(kmip_batch_send(batch, &results, &error));
+    const kmip_item *payload = kmip_item_child(on.first, KMIP_TAG_BATCH_ITEM);
+    payload = kmip_item_child(payload, KMIP_TAG_REQUEST_PAYLOAD);
+    const kmip_item *common = kmip_item_child(payload, KMIP_TAG_COMMON_ATTRIBUTES);
+    int32_t mask = 0;
+    CHECK(kmip_item_get_integer(kmip_item_child(common, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK), &mask));
+    CHECK(mask == 3);
+    CHECK(kmip_item_child(payload, KMIP_TAG_PRIVATE_KEY_ATTRIBUTES) == NULL);
+    CHECK(kmip_item_child(payload, KMIP_TAG_PUBLIC_KEY_ATTRIBUTES) == NULL);
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    close_in_memory(&on);
     for (size_t at = 0; at < 3; at++) {
         kmip_attributes_free(lists[at]);
     }

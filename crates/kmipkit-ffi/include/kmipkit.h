@@ -2673,7 +2673,8 @@ bool kmip_attributes_add_integer(kmip_attributes *attributes, uint32_t tag, int3
 /**
  * Adds an attribute whose value is a bit mask (*Cryptographic Usage Mask*
  * with `KMIP_CRYPTOGRAPHIC_USAGE_MASK_*`...): an Integer, given unsigned
- * as the constants of the header are.
+ * as the constants of the header are. A *Cryptographic Usage Mask* takes the
+ * place of that of the purpose of a key, as every other way to add one.
  */
 bool kmip_attributes_add_mask(kmip_attributes *attributes, uint32_t tag, uint32_t bits);
 

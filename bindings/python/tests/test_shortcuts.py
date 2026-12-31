@@ -251,21 +251,21 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
     (
         "create_symmetric_key",
         lambda b: b.create_symmetric_key(
-            CryptographicAlgorithm.HMAC_SHA256,
+            CryptographicAlgorithm.CAMELLIA,
             256,
             KeyPurpose.ENCRYPT,
             name="m",
-            usage=CryptographicUsageMask.MAC_GENERATE | CryptographicUsageMask.MAC_VERIFY,
+            usage=CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
         ),
         lambda: CreateRequest(
             object_type=ObjectType.SYMMETRIC_KEY,
             attributes=Attributes()
-            .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.HMAC_SHA256)
+            .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.CAMELLIA)
             .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)
             .add_name("m")
             .add_mask(
                 Tag.CRYPTOGRAPHIC_USAGE_MASK,
-                CryptographicUsageMask.MAC_GENERATE | CryptographicUsageMask.MAC_VERIFY,
+                CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
             ),
         ),
     ),

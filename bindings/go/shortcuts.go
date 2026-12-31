@@ -12,6 +12,8 @@ package kmipkit
 */
 import "C"
 
+import "slices"
+
 // ---------------------------------------------------------------------------
 // The options: one interface per request, so that an option given to a
 // request it does not refine does not compile
@@ -138,12 +140,34 @@ func (o AttributeOption) said(list **Attributes) {
 	(*list).settled()
 }
 
-func (o AttributeOption) applyCreate(r *CreateRequest)               { o.said(&r.Attributes) }
-func (o AttributeOption) applyCreateKeyPair(r *CreateKeyPairRequest) { o.said(&r.CommonAttributes) }
-func (o AttributeOption) applyRegister(r *RegisterRequest)           { o.said(&r.Attributes) }
-func (o AttributeOption) applyLocate(r *LocateRequest)               { o.to(&r.Attributes) }
-func (o AttributeOption) applyReKey(r *ReKeyRequest)                 { o.to(&r.Attributes) }
-func (o AttributeOption) applyCertify(r *CertifyRequest)             { o.to(&r.Attributes) }
+func (o AttributeOption) applyCreate(r *CreateRequest)     { o.said(&r.Attributes) }
+func (o AttributeOption) applyRegister(r *RegisterRequest) { o.said(&r.Attributes) }
+func (o AttributeOption) applyLocate(r *LocateRequest)     { o.to(&r.Attributes) }
+func (o AttributeOption) applyReKey(r *ReKeyRequest)       { o.to(&r.Attributes) }
+func (o AttributeOption) applyCertify(r *CertifyRequest)   { o.to(&r.Attributes) }
+
+// applyCreateKeyPair is said for both keys: a usage takes the place of those that
+// each key has, which would win over it.
+func (o AttributeOption) applyCreateKeyPair(r *CreateKeyPairRequest) {
+	o.said(&r.CommonAttributes)
+	entries := r.CommonAttributes.entries
+	if len(entries) == 0 || !isUsage(entries[len(entries)-1]) {
+		return
+	}
+	for _, own := range []**Attributes{&r.PrivateKeyAttributes, &r.PublicKeyAttributes} {
+		if *own == nil {
+			continue
+		}
+		(*own).entries = slices.DeleteFunc((*own).entries, isUsage)
+		if len((*own).entries) == 0 {
+			*own = nil
+		}
+	}
+}
+
+func isUsage(entry attribute) bool {
+	return entry.item != nil && entry.item.Tag == TagCryptographicUsageMask
+}
 
 // UsageOption is what the new object may be used for: what WithUsage
 // returns. It refines Create (and its shortcuts) and Register.

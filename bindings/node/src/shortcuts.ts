@@ -50,15 +50,19 @@ export function attributes(
   const ofProgram = given?.has(Tag.CRYPTOGRAPHIC_USAGE_MASK) ?? false;
   if (ofProgram) usage = null;
   if (ofProgram || usage != null) {
-    const others = [...made].filter((each) => each.tag !== Tag.CRYPTOGRAPHIC_USAGE_MASK);
-    made = new Attributes();
-    for (const each of others) made.addItem(each);
+    made = withoutUsage(made);
   }
   if (given?.has(Tag.ACTIVATION_DATE)) active = false;
   if (name != null) made.addName(name);
   if (usage != null) made.addUsage(usage);
   if (active) made.addActive();
   if (given != null) made.addCopies(given);
+  return made;
+}
+
+function withoutUsage(all: Attributes): Attributes {
+  const made = new Attributes();
+  for (const each of all) if (each.tag !== Tag.CRYPTOGRAPHIC_USAGE_MASK) made.addItem(each);
   return made;
 }
 
@@ -73,7 +77,9 @@ export function key(
   rest: Rest,
 ): Attributes | null | undefined {
   const made = new Attributes();
-  const [one = 0, two = 0, three = 0] = values.map(whole);
+  const [one = 0, two = 0, three = 0] = values.map((value, at) =>
+    at === 0 && kind !== 'aes_key' ? enumerated(value) : whole(value),
+  );
   withArena((arena) => {
     attempt(arena, (error) =>
       kind === 'hmac_key'
@@ -93,11 +99,13 @@ export function pair(
   values: readonly number[],
   which: 0 | 1 | 2,
   given: Attributes | null | undefined,
-  rest: Rest,
+  rest: Rest & { common?: Attributes | null | undefined },
 ): Attributes | null | undefined {
   const lists = [new Attributes(), new Attributes(), new Attributes()] as const;
   const to = [null, lists[0].handle, lists[1].handle, lists[2].handle] as const;
-  const [one = 0, two = 0, three = 0] = values.map(whole);
+  const [one = 0, two = 0, three = 0] = values.map((value, at) =>
+    at === 0 && kind !== 'rsa' ? enumerated(value) : whole(value),
+  );
   withArena((arena) => {
     attempt(arena, (error) => {
       switch (kind) {
@@ -112,7 +120,12 @@ export function pair(
       }
     });
   });
-  return attributes(given, rest, lists[which]);
+  // A usage of both keys takes the place of that of the purpose, which would win over it.
+  const own = rest.common?.has(Tag.CRYPTOGRAPHIC_USAGE_MASK)
+    ? withoutUsage(lists[which])
+    : lists[which];
+  const made = attributes(given, rest, own);
+  return made?.length === 0 ? null : made;
 }
 
 /** What a file has, for `registered`: one of these, and what it is for. */
@@ -139,7 +152,7 @@ export function registered(
     what,
   );
   const usage = number(file.usage, 'uint32_t', 'the usage');
-  const algorithm = file.algorithm === undefined ? 0 : whole(file.algorithm);
+  const algorithm = file.algorithm === undefined ? 0 : enumerated(file.algorithm);
   const made = new Attributes();
   const object = withArena((arena) => {
     const list = made.handle;
@@ -211,7 +224,12 @@ export function registered(
   return { objectType: object.objectType()!, attributes: attributes(given, rest, made), object };
 }
 
-/** A length, or a value of an enumeration of KMIP: all fit in it. */
+/** A value of an enumeration, which may be of a vendor. */
+function enumerated(value: number): number {
+  return number(value, 'uint32_t', 'an enumeration');
+}
+
+/** A length, or a value of an enumeration that only KMIP has. */
 function whole(value: number): number {
   return number(value, 'int32_t', 'a length or an enumeration');
 }
@@ -381,7 +399,7 @@ export const modeOf = (how: number | null | undefined) =>
 export function wrapped(key: Wrapped, given: Attributes | null | undefined, rest: Rest) {
   const data = bytes(key.wrapped, 'the wrapped key');
   const usage = number(key.usage, 'uint32_t', 'the usage');
-  const [algorithm, length] = [whole(key.algorithm), whole(key.length)];
+  const [algorithm, length] = [enumerated(key.algorithm), whole(key.length)];
   const how = modeOf(key.how);
   const made = new Attributes();
   const object = keepingNow((keep) => {

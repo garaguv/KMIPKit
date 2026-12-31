@@ -202,6 +202,28 @@ Attributes& Attributes::say(Item item) {
     return put(std::move(item), false);
 }
 
+Attributes& Attributes::say(Attributes other) {
+    for (std::size_t i = 0; i < other.size(); ++i) {
+        if (other.is_raw(i)) {
+            put(std::move(other.items_[i]), true);
+        } else {
+            say(std::move(other.items_[i]));
+        }
+    }
+    return *this;
+}
+
+Attributes& Attributes::without_usage() {
+    raw_flags_.resize(items_.size());
+    for (std::size_t i = items_.size(); i-- > 0;) {
+        if (items_[i].tag() == Tag::CryptographicUsageMask) {
+            items_.erase(items_.begin() + static_cast<std::ptrdiff_t>(i));
+            raw_flags_.erase(raw_flags_.begin() + static_cast<std::ptrdiff_t>(i));
+        }
+    }
+    return *this;
+}
+
 Attributes& Attributes::append(Attributes other) {
     for (std::size_t i = 0; i < other.size(); ++i) {
         put(std::move(other.items_[i]), other.is_raw(i));

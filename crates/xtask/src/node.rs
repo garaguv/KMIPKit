@@ -1255,38 +1255,38 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.pair(\"rsa\", (length, purpose), 0, common_attributes, active=active)" => {
             "shortcuts.pair('rsa', [length, purpose], 0, commonAttributes, { active })"
         }
-        "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))" => {
-            "shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n    })"
+        "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
         }
-        "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))" => {
-            "shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n    })"
+        "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
         }
         "_shortcuts.pair(\"ec\", (curve, purpose), 0, common_attributes, active=active)" => {
             "shortcuts.pair('ec', [curve, purpose], 0, commonAttributes, { active })"
         }
-        "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))" => {
-            "shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n    })"
+        "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
         }
-        "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))" => {
-            "shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n    })"
+        "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
         }
         "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 0, common_attributes, active=active)" => {
             "shortcuts.pair('algorithm', [algorithm, length, purpose], 0, commonAttributes, { active })"
         }
-        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))" => {
-            "shortcuts.pair('algorithm', [algorithm, length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n    })"
+        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('algorithm', [algorithm, length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
         }
-        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))" => {
-            "shortcuts.pair('algorithm', [algorithm, length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n    })"
+        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('algorithm', [algorithm, length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
         }
         "_shortcuts.pair(\"algorithm_of\", (algorithm,), 0, common_attributes, active=active)" => {
             "shortcuts.pair('algorithm_of', [algorithm], 0, commonAttributes, { active })"
         }
-        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))" => {
-            "shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n    })"
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
         }
-        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))" => {
-            "shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n    })"
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
         }
         "_shortcuts.csr(csr, attributes, name=name)" => "shortcuts.csr(csr, attributes, { name })",
         "_shortcuts.derived(\"hkdf\", (key, length, purpose, salt, info, hash), attributes, name=name, active=active)" => {

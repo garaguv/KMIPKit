@@ -1143,6 +1143,12 @@ public sealed class CommonCasesTest
             .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.CertificateSign,
                 CryptographicUsageMask.Verify).Send());
         Assert.ThrowsAny<KmipException>(() => client.Locate().WithAttribute(Date(1000)).WithAttribute(Date(2000)).Send());
+        using (Batch batch = client.Batch())
+        {
+            batch.Add(client.CreateRsaKeyPair(3072, KeyPurpose.Sign).WithAttribute(Item.Integer(
+                Tag.CryptographicUsageMask, (int)(CryptographicUsageMask.Sign | CryptographicUsageMask.Verify))).Request);
+            batch.Send();
+        }
         Item List(int at, uint tag) => sent[at].Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!.Child(tag)!;
         static int?[] Masks(Item list) =>
             [.. list.ChildrenWith(Tag.CryptographicUsageMask).Select(each => each.IntegerValue)];
@@ -1152,6 +1158,9 @@ public sealed class CommonCasesTest
         Assert.Equal([4097], Masks(List(1, Tag.PrivateKeyAttributes)));
         Assert.Equal([2], Masks(List(1, Tag.PublicKeyAttributes)));
         Assert.Equal([1000, 2000], Dates(List(2, Tag.Attributes)));
+        Assert.Equal([3], Masks(List(3, Tag.CommonAttributes)));
+        Assert.Null(List(3, Tag.PrivateKeyAttributes));
+        Assert.Null(List(3, Tag.PublicKeyAttributes));
     }
 
     // Functions of the program.

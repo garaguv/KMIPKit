@@ -73,9 +73,6 @@ NOT_WRAPPED = {
     # same request as a dataclass (_shortcuts.py, with kmip_item_object_type and
     # the kmip_attributes_add_* the setters use), and test_shortcuts.py
     # compares each with the request form.
-    "kmip_create_request_set_symmetric_key": "Client.create_symmetric_key",
-    "kmip_create_request_set_aes_key": "Client.create_aes_key",
-    "kmip_create_key_pair_request_set_algorithm": "Client.create_key_pair",
     "kmip_register_request_set_object": "Client.register",
     "kmip_encrypt_request_set_aead": "Client.encrypt_aes_gcm",
     "kmip_decrypt_request_set_aead": "Client.decrypt_aes_gcm",

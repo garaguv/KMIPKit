@@ -164,8 +164,8 @@ impl CreateRequest {
     /// [`Wrap`](KeyPurpose::Wrap), for those that have no function of their own.
     /// Neither the length nor what the algorithm can do is checked: the server
     /// says it. An AES one to wrap says how, as [`aes_key`](CreateRequest::aes_key)
-    /// does. Fails for another purpose: a key that signs is one of
-    /// [`hmac_key`](CreateRequest::hmac_key).
+    /// does. Fails for another purpose, and for an algorithm of HMAC: a key for its
+    /// codes is one of [`hmac_key`](CreateRequest::hmac_key).
     pub fn symmetric_key(
         algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
         length: i32,
@@ -173,14 +173,15 @@ impl CreateRequest {
     ) -> Result<CreateRequest, Error> {
         use CryptographicUsageMask as U;
         let algorithm = algorithm.into();
+        let hmac = (algorithm.known()).is_some_and(|known| known.name().starts_with("HMAC"));
         let usage = match purpose {
-            KeyPurpose::Encrypt => U::ENCRYPT | U::DECRYPT,
-            KeyPurpose::Wrap => U::WRAP_KEY | U::UNWRAP_KEY,
+            KeyPurpose::Encrypt if !hmac => U::ENCRYPT | U::DECRYPT,
+            KeyPurpose::Wrap if !hmac => U::WRAP_KEY | U::UNWRAP_KEY,
             _ => {
                 return Err(invalid(
                     Tag::CryptographicUsageMask,
                     "a symmetric key is made for encrypting or wrapping: \
-                     for HMAC codes, `create_hmac_key`",
+                     for HMAC codes there is the call that creates an HMAC key",
                 ));
             }
         };

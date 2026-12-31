@@ -156,6 +156,10 @@ public:
     /// Adds an attribute of a new object. It has one *Cryptographic Usage Mask* and one *Activation
     /// Date*: another takes the place of the one that is there. Everything else is as `add_item`.
     Attributes& say(Item item);
+    /// `say` of each of another list, in its order.
+    Attributes& say(Attributes other);
+    /// Takes its *Cryptographic Usage Mask* out, if it has one.
+    Attributes& without_usage();
 
 private:
     Attributes& put(Item item, bool raw);

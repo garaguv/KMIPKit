@@ -90,8 +90,7 @@ func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey k
 
 func withKeys(ctx context.Context, client *kmipkit.Client) error {
 	// The wrapping key: it may wrap and unwrap other keys, nothing else.
-	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName(common.UniqueName("wrapping")),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskWrapKey|kmipkit.CryptographicUsageMaskUnwrapKey),
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeWrap, kmipkit.WithName(common.UniqueName("wrapping")),
 		kmipkit.WithAttribute(keyWrap))
 	if err != nil {
 		return err

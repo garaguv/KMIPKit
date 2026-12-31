@@ -22,7 +22,7 @@ use crate::spec::{
     CertificateRequestType, CredentialType, CryptographicAlgorithm, CryptographicUsageMask,
     DerivationMethod, HashingAlgorithm, KeyCompressionType, KeyFormatType, KeyWrapType,
     ObjectClassMask, ObjectGroupMember, ObjectType, ProtectionStorageMask, PutFunction,
-    RecommendedCurve, SecretDataType, SplitKeyMethod, StorageStatusMask,
+    RecommendedCurve, SecretDataType, SplitKeyMethod, StorageStatusMask, Tag,
 };
 
 calls_on_one_object! {
@@ -633,14 +633,30 @@ impl<C> WithAttributes for Call<'_, ReKeyKeyPairRequest, C> {
     }
 }
 
+/// Takes the usage out of the attributes of one key of a pair.
+fn without_usage(attributes: &mut Option<Vec<Attribute>>) {
+    if let Some(own) = attributes {
+        own.retain(|each| each.tag() != Tag::CryptographicUsageMask);
+        if own.is_empty() {
+            *attributes = None;
+        }
+    }
+}
+
 macro_rules! key_pair_attribute_methods {
     ($($request:ident),*) => {
         $(
             impl<C> Call<'_, $request, C> {
-                /// Adds an attribute for both keys.
+                /// Adds an attribute for both keys. A *Cryptographic Usage Mask* takes
+                /// the place of those that each key has, which would win over it.
                 pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
+                    let attribute = attribute.into();
+                    if attribute.tag() == Tag::CryptographicUsageMask {
+                        without_usage(&mut self.request.private_key_attributes);
+                        without_usage(&mut self.request.public_key_attributes);
+                    }
                     let attributes = &mut self.request.common_attributes;
-                    say(attributes.get_or_insert_default(), attribute.into());
+                    say(attributes.get_or_insert_default(), attribute);
                     self
                 }
 

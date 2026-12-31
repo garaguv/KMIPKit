@@ -110,6 +110,20 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
         return this;
     }
 
+    /// <summary>These without the usage: null if nothing is left.</summary>
+    internal Attributes? WithoutUsage()
+    {
+        var left = new Attributes();
+        for (int at = 0; at < _items.Count; at++)
+        {
+            if (_items[at].Tag != Tag.CryptographicUsageMask)
+            {
+                _ = _rawIndices.Contains(at) ? left.AddRaw(_items[at]) : left.AddItem(_items[at]);
+            }
+        }
+        return left._items.Count == 0 ? null : left;
+    }
+
     public Attributes AddLongInteger(uint tag, long value) { _items.Add(Item.LongInteger(tag, value)); return this; }
     public Attributes AddEnumeration(uint tag, uint value) { _items.Add(Item.Enumeration(tag, value)); return this; }
     public Attributes AddBoolean(uint tag, bool value) { _items.Add(Item.Bool(tag, value)); return this; }

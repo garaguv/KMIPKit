@@ -953,7 +953,7 @@ class CommonCasesTest {
     }
 
     private static Shortcut<?, ?, ?> keyOf(Client client, String kind, String[] args) {
-        int first = args[0].equals("-") ? 0 : Integer.parseInt(args[0]);
+        int first = args[0].equals("-") ? 0 : Integer.parseUnsignedInt(args[0]);
         KeyPurpose purpose = args.length > 1 && !kind.equals("hmac_key")
             ? KeyPurpose.values()[Integer.parseInt(args[args.length - 1]) - 1] : null;
         return switch (kind) {
@@ -1062,6 +1062,12 @@ class CommonCasesTest {
                     .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 2000)))) {
                 assertThrows(KmipException.class, call::send);
             }
+            try (Batch batch = on.client.batch()) {
+                int both = CryptographicUsageMask.SIGN | CryptographicUsageMask.VERIFY;
+                batch.add(on.client.createRsaKeyPair(3072, KeyPurpose.SIGN)
+                    .attribute(Item.integer(Tag.CRYPTOGRAPHIC_USAGE_MASK, both)).request());
+                batch.send();
+            }
             List<Item> sent = on.sent.stream()
                 .map(message -> message.child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD)).toList();
             Item key = sent.get(0).child(Tag.ATTRIBUTES);
@@ -1073,6 +1079,10 @@ class CommonCasesTest {
                 .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
             assertEquals(List.of(1000L, 2000L), sent.get(2).child(Tag.ATTRIBUTES)
                 .childrenWith(Tag.ACTIVATION_DATE).stream().map(Item::dateTimeValue).toList());
+            assertEquals(List.of(3), sent.get(3).child(Tag.COMMON_ATTRIBUTES)
+                .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertNull(sent.get(3).child(Tag.PRIVATE_KEY_ATTRIBUTES));
+            assertNull(sent.get(3).child(Tag.PUBLIC_KEY_ATTRIBUTES));
         }
     }
 

@@ -121,10 +121,6 @@ fn wrapping_key_in_both(
 
     let pair = target
         .create_key_pair(CryptographicAlgorithm::Rsa, 3072, KeyPurpose::Wrap)?
-        .usage(
-            CryptographicUsageMask::UNWRAP_KEY,
-            CryptographicUsageMask::WRAP_KEY,
-        )
         .attribute(Attribute::CryptographicParameters(oaep.clone()))
         .send()?;
     let (private, public) = (
@@ -147,9 +143,7 @@ fn wrapping_key_in_both(
     source.activate(&once).send()?;
     let usage = CryptographicUsageMask::WRAP_KEY | CryptographicUsageMask::UNWRAP_KEY;
     let in_source = source
-        .create_aes_key(256, KeyPurpose::Encrypt)?
-        .usage(usage)
-        .attribute(Attribute::CryptographicParameters(key_wrap.clone()))
+        .create_aes_key(256, KeyPurpose::Wrap)?
         .send()?
         .unique_identifier;
     source.activate(&in_source).send()?;

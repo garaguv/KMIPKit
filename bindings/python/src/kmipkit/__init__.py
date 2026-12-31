@@ -23,7 +23,8 @@ What is where:
                          operation (client.create, client.get...), with the
                          fields of the request as keyword arguments; the
                          Rust client's shortcuts take the arguments of its
-                         call first: client.create_aes_key(256, name="k"),
+                         call first:
+                         client.create_aes_key(256, KeyPurpose.ENCRYPT),
                          client.encrypt(key, data).
     Profile, Call        A server's profile, for its connection (built in,
                          or loaded from a file; client.detect_profile()

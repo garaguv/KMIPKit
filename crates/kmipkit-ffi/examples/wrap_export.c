@@ -32,11 +32,9 @@ static kmip_status create_wrapping_key(kmip_client *client, kmip_id *key, kmip_e
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
+    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_WRAP, error);
     if (status == KMIP_STATUS_OK) {
         if (!kmip_attributes_add_name(attributes, name, 0) ||
-            !kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY |
-                                                       KMIP_CRYPTOGRAPHIC_USAGE_MASK_UNWRAP_KEY) ||
             !kmip_attributes_add_item(attributes, kmip_item_cryptographic_parameters(&key_wrap))) {
             fprintf(stderr, "could not build the attributes of the key\n");
             exit(EXIT_FAILURE);

@@ -31,7 +31,7 @@ arguments do not say. They are the same in every language.
 | Shortcut (Rust) | Operation | What it fills besides its arguments |
 |---|---|---|
 | `create(object_type)` | *Create* | nothing |
-| `create_symmetric_key(algorithm, length, purpose)` | *Create* | *Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm*, *Cryptographic Length* and *Cryptographic Usage Mask* (*Encrypt* and *Decrypt*, or *Wrap Key* and *Unwrap Key*), first in the list |
+| `create_symmetric_key(algorithm, length, purpose)` | *Create* | *Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm*, *Cryptographic Length* and *Cryptographic Usage Mask* (*Encrypt* and *Decrypt*, or *Wrap Key* and *Unwrap Key*), first in the list; one of *AES* to wrap has the *Cryptographic Parameters* of AES Key Wrap with padding too. An algorithm of HMAC is refused |
 | `create_key_pair(algorithm, length, purpose)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys), and the usage of each key: *Sign* and *Verify*, *Decrypt* and *Encrypt*, *Unwrap Key* and *Wrap Key*, or in both *Key Agreement* and *Derive Key* |
 | `create_aes_key(length, purpose)` | *Create* | as `create_symmetric_key`, with the algorithm *AES*, whose length is checked |
 | `create_hmac_key(hashing_algorithm, length)` | *Create* | as `create_symmetric_key`, with the HMAC of that hash, and the usage *MAC Generate* and *MAC Verify* |
@@ -231,7 +231,8 @@ in its memory; and the envelope for the rest.
   not given. *Import* asks the server to unwrap the key before it stores it; more servers take the
   *Register*. A wrapping key that was made without parameters gets them with an *Add Attribute* of those of
   AES Key Wrap with padding. PyKMIP 0.11.0 refuses *Cryptographic Parameters* in a *Create*, and these
-  three calls do not work there; a key to wrap is made with `create_aes_key` and its usage.
+  three calls do not work there; a key to wrap is made there with
+  `create_aes_key(256, KeyPurpose::Encrypt)` and `.usage(WRAP_KEY | UNWRAP_KEY)`, which has none.
 - **A certificate for a CSR.** A PKCS#10 request, sent in DER. The server signs with its authority. One
   that has several, or none of its own, takes it from a link of the new certificate to that of the
   authority (*Certificate Link*). If one asks for the private key of the authority, it is a *Private Key

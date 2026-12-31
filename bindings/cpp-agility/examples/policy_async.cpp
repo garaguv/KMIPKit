@@ -35,7 +35,7 @@ static int example(AsyncPool& pool, const agility::Guard& guard) {
         // Another request, on any connection of the pool: the same policy refuses a DES key, and
         // nothing is sent.
         const auto made =
-            pool.create_symmetric_key(spec::CryptographicAlgorithm::DES, 64).send().get();
+            pool.create_symmetric_key(spec::CryptographicAlgorithm::DES, 64, KeyPurpose::Encrypt).send().get();
         std::cerr << "the policy did not refuse " << examples::escaped(made.unique_identifier.text)
                   << '\n';
     } catch (const RefusedError& refused) {
