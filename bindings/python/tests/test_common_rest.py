@@ -51,6 +51,7 @@ from kmipkit.constants import (
     Tag,
     TagNames,
     TextReading,
+    TransferOutcome,
     UnreadableAttributes,
     Version,
     XmlNamespace,
@@ -387,6 +388,23 @@ def test_common_transfer_that_says_nothing(servers: Servers, tmp_path: Path) -> 
         none = transfer.run(old, new, "old", journal, only=[])
         assert (none.complete, none.objects) == (True, ())
     assert servers.holds(target) == 1
+
+
+def test_common_transfer_journal_of_an_older_version(servers: Servers, tmp_path: Path) -> None:
+    source, target = servers.transfer("import")
+    journal = tmp_path / "old.journal"
+    older = unhex(rows("transfer_journal_of_an_older_version")[0][0])
+    with Client(to(servers, source)) as old, Client(to(servers, target)) as new:
+
+        def run() -> list[TransferOutcome | int]:
+            both = ["aes", "aes-old"]
+            report = transfer.run(old, new, "old", journal, only=both, allow_clear_material=True)
+            return [object.outcome for object in report.objects]
+
+        assert run() == [TransferOutcome.MOVED] * 2
+        journal.write_bytes(older)
+        assert run() == [TransferOutcome.ALREADY_THERE] * 2
+        assert journal.read_bytes() == older
 
 
 def test_common_envelope_rewrapped_alone(servers: Servers, tmp_path: Path) -> None:

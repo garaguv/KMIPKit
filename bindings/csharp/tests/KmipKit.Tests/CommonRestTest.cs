@@ -357,6 +357,29 @@ public sealed class CommonRestTest
     }
 
     [Fact]
+    public void CommonTransferJournalOfAnOlderVersion()
+    {
+        string folder = Directory.CreateTempSubdirectory("kmipkit-csharp-rest").FullName;
+        string journal = Path.Combine(folder, "old.journal");
+        byte[] older = Convert.FromHexString(Cases.Rows("transfer_journal_of_an_older_version").First()[0]);
+        string[] ports = TestServer.Get().Ask("transfer import").Split(' ');
+        using (Client from = Client.Connect(To(int.Parse(ports[1], Plain))))
+        using (Client target = Client.Connect(To(int.Parse(ports[2], Plain))))
+        {
+            TransferOutcome[] Run() => [.. Transfer.Run(from, target, "old", journal, new TransferOptions
+            {
+                Only = ["aes", "aes-old"],
+                AllowClearMaterial = true,
+            }).Objects.Select(each => each.Outcome)];
+            Assert.Equal([TransferOutcome.Moved, TransferOutcome.Moved], Run());
+            File.WriteAllBytes(journal, older);
+            Assert.Equal([TransferOutcome.AlreadyThere, TransferOutcome.AlreadyThere], Run());
+            Assert.Equal(older, File.ReadAllBytes(journal));
+        }
+        Directory.Delete(folder, recursive: true);
+    }
+
+    [Fact]
     public void CommonEnvelopeRewrappedAlone()
     {
         string folder = Directory.CreateTempSubdirectory("kmipkit-csharp-rest").FullName;

@@ -342,6 +342,15 @@ fn common_agility_listener_that_throws() {
 }
 
 #[test]
+fn common_agility_policy_signed_by_an_older_version() {
+    for row in rows("agility_policy_signed_by_an_older_version") {
+        let trusted = TrustedKey::from_pem(&bytes(row[0])).unwrap();
+        let policy = Policy::from_signed_yaml(&text(row[1]), &[trusted]).unwrap();
+        assert_eq!(policy.name(), "payments");
+    }
+}
+
+#[test]
 fn common_agility_serials_of_each_key() {
     let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("common-serials");
     let _ = std::fs::remove_dir_all(&folder);

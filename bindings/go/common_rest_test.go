@@ -327,6 +327,25 @@ func TestCommonTransferThatSaysNothing(t *testing.T) {
 	expect(t, s.ask(t, "holds "+ports[2]) == "holds 1", "the target has something new")
 }
 
+func TestCommonTransferJournalOfAnOlderVersion(t *testing.T) {
+	s := needServer(t)
+	ports := strings.Fields(s.ask(t, "transfer import"))
+	source := commonConnect(t, commonTo(t, uint16(commonNumber(ports[1]))))
+	target := commonConnect(t, commonTo(t, uint16(commonNumber(ports[2]))))
+	journal := filepath.Join(t.TempDir(), "old.journal")
+	older := commonHex(commonRows(t, "transfer_journal_of_an_older_version")[0][0])
+	for _, outcome := range []kmipkit.TransferOutcome{kmipkit.TransferMoved, kmipkit.TransferAlreadyThere} {
+		report := must(kmipkit.Transfer(source, target, "old", journal,
+			&kmipkit.TransferOptions{Only: []string{"aes", "aes-old"}, AllowClearMaterial: true}))
+		expect(t, len(report.Objects) == 2 && report.Objects[0].Outcome == outcome &&
+			report.Objects[1].Outcome == outcome, fmt.Sprintf("%+v", report))
+		if outcome == kmipkit.TransferMoved {
+			commonCheck(t, os.WriteFile(journal, older, 0o600))
+		}
+	}
+	expect(t, bytes.Equal(must(os.ReadFile(journal)), older), "the journal")
+}
+
 func TestCommonEnvelopeRewrappedAlone(t *testing.T) {
 	folder, envelopes := t.TempDir(), []*kmipkit.Envelope{}
 	at := func(name string) string { return filepath.Join(folder, name) }

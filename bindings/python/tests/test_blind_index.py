@@ -36,6 +36,25 @@ def test_common_blind_index_vectors(servers: Servers) -> None:
         assert checked == 15
 
 
+def test_common_made_by_an_older_version(servers: Servers) -> None:
+    given = options(servers)
+    given.port = servers.envelope()
+    with Client(given) as client, Envelope("vector-kms-key") as envelope:
+        for kind, *words in rows("made_by_an_older_version"):
+            column, value, made = map(unhex, words[:3])
+            if kind == "value":
+                assert envelope.open(client, made, column) == value
+                continue
+            with BlindIndex(envelope, client, made, column) as index:
+                assert index.fingerprint(value) == words[3]
+            if kind == "any":
+                with pytest.raises(Integrity):
+                    BlindIndex.open_bound(envelope, client, made, column)
+            else:
+                with BlindIndex.open_bound(envelope, client, made, column) as index:
+                    assert index.fingerprint(value) == words[3]
+
+
 def test_common_blind_index_key_of_a_column(servers: Servers) -> None:
     iban, email = b"customers.iban", b"customers.email"
     with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:

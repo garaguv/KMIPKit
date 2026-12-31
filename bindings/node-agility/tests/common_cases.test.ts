@@ -262,6 +262,14 @@ test('common_agility_cancelled_rotation_keeps_the_new_key', async () => {
   assert.ok(rotated.problems.length > 0);
 });
 
+test('common_agility_policy_signed_by_an_older_version', () => {
+  for (const [key, signed] of rows('agility_policy_signed_by_an_older_version')) {
+    const trusted = new TrustedKey(unhex(key!).toString());
+    const policy = Policy.fromSignedYaml(unhex(signed!).toString(), [trusted]);
+    assert.equal(policy.name, 'payments');
+  }
+});
+
 test('common_agility_serials_of_each_key', async () => {
   const where = folder();
   const pairs = { one: keys(where, 'one'), two: keys(where, 'two') };

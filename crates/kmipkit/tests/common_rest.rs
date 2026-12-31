@@ -21,7 +21,7 @@ use kmipkit::protocol::operations::{
     CreateRequest, Data, DestroyRequest, GetAttributesRequest, Operation,
 };
 use kmipkit::spec::{AsynchronousIndicator, CryptographicUsageMask};
-use kmipkit::transfer::{TransferOptions, transfer};
+use kmipkit::transfer::{TransferOptions, TransferOutcome, transfer};
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{self, Limits, Ttlv};
 use kmipkit::{Client, Error, ErrorKind, Version, vendors};
@@ -526,6 +526,32 @@ fn common_transfer_that_cannot_begin() {
     assert!(error.to_string().contains("`nothing`"), "{error}");
     assert!(!error.nothing_was_sent());
     assert_eq!(target.state.lock().unwrap().stored(), 1);
+}
+
+#[test]
+fn common_transfer_journal_of_an_older_version() {
+    let certificates = Certificates::new();
+    let (source, target) =
+        servers::serve_transfer(&certificates, fake::moving::Moves::ExportAndImport);
+    let connect = |port| {
+        builder(&certificates, port, Encoding::Ttlv)
+            .connect()
+            .unwrap()
+    };
+    let (mut from, mut to) = (connect(source.port), connect(target.port));
+    let journal = std::env::temp_dir().join(format!("kmipkit-older-{}", std::process::id()));
+    let options = TransferOptions::only(["aes", "aes-old"]).allow_clear_material(true);
+    let mut run = || {
+        let report = transfer(&mut from, &mut to, "old", &journal, &options).unwrap();
+        let outcomes = report.objects.iter().map(|its| its.outcome);
+        outcomes.collect::<Vec<_>>()
+    };
+    assert_eq!(run(), [TransferOutcome::Moved; 2]);
+    let older = hex(rows("transfer_journal_of_an_older_version")[0][0]);
+    std::fs::write(&journal, &older).unwrap();
+    assert_eq!(run(), [TransferOutcome::AlreadyThere; 2]);
+    assert_eq!(std::fs::read(&journal).unwrap(), older);
+    std::fs::remove_file(journal).unwrap();
 }
 
 /// One that says neither `everything` nor `only`, or both, does not compile.

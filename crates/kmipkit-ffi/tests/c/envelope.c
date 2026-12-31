@@ -823,6 +823,53 @@ static void sealed_by_hand(const row *row)
     kmip_buffer_free(&sealed);
 }
 
+static void made_by_an_older_version(const row *row)
+{
+    uint8_t context[FIELD], value[FIELD], made[FIELD];
+    const char *kind = row->field[0], *fingerprint = row->field[4];
+    const size_t context_len = unhex(row->field[1], context), len = unhex(row->field[2], value);
+    kmip_bytes stored = {made, unhex(row->field[3], made)};
+    kmip_error *error = NULL;
+    if (strcmp(kind, "value") == 0) {
+        kmip_buffer opened = KMIP_BUFFER_INIT;
+        OK(kmip_envelope_open(of_the_rows, asking, stored.data, stored.len, context, context_len,
+                              &opened, &error));
+        CHECK(opened.len == len && (len == 0 || memcmp(opened.data, value, len) == 0));
+        kmip_buffer_free(&opened);
+        return;
+    }
+    for (int bound = 0; bound < 2; bound++) {
+        kmip_blind_index *index = NULL;
+        char *found = NULL;
+        const kmip_status status = STATUS((bound ? kmip_blind_index_open_bound : kmip_blind_index_open)(
+            of_the_rows, asking, stored.data, stored.len, context, context_len, &index, &error));
+        if (bound && strcmp(kind, "any") == 0) {
+            CHECK(status == KMIP_STATUS_INTEGRITY && index == NULL);
+            continue;
+        }
+        CHECK(status == KMIP_STATUS_OK);
+        OK(kmip_blind_index_fingerprint(index, value, len, &found, &error));
+        CHECK(found != NULL && strcmp(found, fingerprint) == 0);
+        kmip_string_free(found);
+        kmip_blind_index_free(index);
+    }
+}
+
+static void common_made_by_an_older_version(void)
+{
+    kmip_options opts = options();
+    opts.port = (uint16_t)atoi(env("KMIP_TEST_ENVELOPE_PORT"));
+    kmip_client *client = NULL;
+    kmip_envelope *envelope = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    OK(kmip_envelope_new(&(kmip_id){.text = "vector-kms-key"}, &envelope, &error));
+    of_the_rows = envelope;
+    asking = client;
+    rows("made_by_an_older_version", made_by_an_older_version);
+    kmip_envelope_free(envelope);
+    kmip_client_free(client);
+}
+
 static void common_blind_index_key_of_a_column(kmip_client *client, const char *key)
 {
     static const char IBAN[] = "customers.iban", EMAIL[] = "customers.email";
@@ -905,6 +952,7 @@ int main(void)
     test_pool(key);
     common_blind_index_vectors(client, other);
     common_blind_index_key_of_a_column(client, other);
+    common_made_by_an_older_version();
     common_envelope_cleared_while_calls_run(client, key);
     test_data_keys_kept(client, key);
     free(key);

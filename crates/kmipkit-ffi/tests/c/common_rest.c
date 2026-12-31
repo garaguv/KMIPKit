@@ -591,6 +591,53 @@ static void common_transfer_that_cannot_begin(void)
     kmip_client_free(target);
 }
 
+static void journal_of_an_older_version(const row *row)
+{
+    uint8_t older[FIELD], now[FIELD];
+    const size_t len = unhex(row->field[0], older);
+    char *ports = (char *)env("KMIP_TEST_TRANSFER_PORTS");
+    kmip_options of_source = to((uint16_t)strtoul(ports, &ports, 10));
+    kmip_options of_target = to((uint16_t)strtoul(ports, &ports, 10));
+    kmip_client *source = connected(&of_source), *target = connected(&of_target);
+    char journal[FIELD];
+    snprintf(journal, sizeof journal, "%s/older.journal", env("KMIP_TEST_FOLDER"));
+    remove(journal);
+    static const char *const both[] = {"aes", "aes-old"};
+    kmip_transfer_options options = KMIP_TRANSFER_OPTIONS_INIT;
+    options.only.items = both;
+    options.only.count = 2;
+    options.allow_clear_material = true;
+    for (int again = 0; again < 2; again++) {
+        kmip_transfer_report *report = NULL;
+        OK(kmip_transfer(source, target, "old", journal, &options, &report, &error));
+        CHECK(kmip_transfer_report_object_count(report) == 2);
+        for (size_t i = 0; i < 2; i++) {
+            const kmip_transferred_object *object = kmip_transfer_report_object(report, i);
+            CHECK(object->outcome
+                  == (again ? KMIP_TRANSFER_OUTCOME_ALREADY_THERE : KMIP_TRANSFER_OUTCOME_MOVED));
+        }
+        kmip_transfer_report_free(report);
+        if (again) {
+            FILE *file = fopen(journal, "rb");
+            CHECK(file != NULL && fread(now, 1, sizeof now, file) == len);
+            CHECK(memcmp(now, older, len) == 0);
+            fclose(file);
+        } else {
+            FILE *file = fopen(journal, "wb");
+            CHECK(file != NULL && fwrite(older, 1, len, file) == len);
+            fclose(file);
+        }
+    }
+    kmip_client_free(source);
+    kmip_client_free(target);
+}
+
+/* After the tests that count what the target has. */
+static void common_transfer_journal_of_an_older_version(void)
+{
+    rows("transfer_journal_of_an_older_version", journal_of_an_older_version);
+}
+
 static void count_sent(void *user, const kmip_event *event)
 {
     if (event->kind == KMIP_EVENT_REQUEST) {
@@ -600,14 +647,15 @@ static void count_sent(void *user, const kmip_event *event)
 
 static void common_transfer_that_says_nothing(void)
 {
-    static int sent;
+    static int sent[2];
     char *ports = (char *)env("KMIP_TEST_TRANSFER_PORTS");
     kmip_options of_source = to((uint16_t)strtoul(ports, &ports, 10));
     kmip_options of_target = to((uint16_t)strtoul(ports, &ports, 10));
     of_source.trace = of_target.trace = count_sent;
-    of_source.trace_user = of_target.trace_user = &sent;
+    of_source.trace_user = &sent[0];
+    of_target.trace_user = &sent[1];
     kmip_client *source = connected(&of_source), *target = connected(&of_target);
-    const int before = sent;
+    const int before[] = {sent[0], sent[1]};
     char journal[FIELD];
     snprintf(journal, sizeof journal, "%s/nothing.journal", env("KMIP_TEST_FOLDER"));
     remove(journal);
@@ -622,8 +670,8 @@ static void common_transfer_that_says_nothing(void)
               == KMIP_STATUS_INVALID_ARGUMENT);
         CHECK(report == NULL && kmip_error_nothing_was_sent(error));
         kmip_error_free(error);
+        CHECK(sent[0] == before[0] && sent[1] == before[1]);
     }
-    CHECK(sent == before);
     options.everything = false;
     OK(kmip_transfer(source, target, "old", journal, &options, &report, &error));
     CHECK(kmip_transfer_report_complete(report) && kmip_transfer_report_object_count(report) == 0);
@@ -631,7 +679,12 @@ static void common_transfer_that_says_nothing(void)
     kmip_locate_request all = KMIP_LOCATE_REQUEST_INIT;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
     OK(kmip_locate(target, &all, &found, &error));
-    CHECK(found.unique_identifiers.count == 1 && sent > before);
+    CHECK(found.unique_identifiers.count == 1 && sent[0] > before[0] && sent[1] > before[1]);
+    options.everything = options.dry_run = true;
+    options.only.items = NULL;
+    OK(kmip_transfer(source, target, "old", journal, &options, &report, &error));
+    CHECK(kmip_transfer_report_object_count(report) > 2);
+    kmip_transfer_report_free(report);
     kmip_response_free(&found);
     kmip_client_free(source);
     kmip_client_free(target);
@@ -857,6 +910,7 @@ int main(void)
     common_retry_as_it_was_said();
     common_transfer_that_cannot_begin();
     common_transfer_that_says_nothing();
+    common_transfer_journal_of_an_older_version();
     common_envelope_rewrapped_alone();
     common_client_changed_while_open();
     items();
