@@ -18,6 +18,7 @@ pub mod servers;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 use certificates::Certificates;
 use kmipkit::Client;
@@ -31,12 +32,17 @@ pub fn module() -> PathBuf {
     if let Some(given) = std::env::var_os("KMIPKIT_PKCS11_MODULE") {
         return given.into();
     }
-    let built = Command::new(env!("CARGO"))
-        .args(["build", "--package", "kmipkit-pkcs11", "--quiet"])
-        .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
-        .status()
-        .expect("cargo runs");
-    assert!(built.success(), "`cargo build -p kmipkit-pkcs11` failed");
+    // Once for all the tests: another build puts the file in place again, and a
+    // test that loads it at that moment does not find it.
+    static BUILT: OnceLock<()> = OnceLock::new();
+    BUILT.get_or_init(|| {
+        let built = Command::new(env!("CARGO"))
+            .args(["build", "--package", "kmipkit-pkcs11", "--quiet"])
+            .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
+            .status()
+            .expect("cargo runs");
+        assert!(built.success(), "`cargo build -p kmipkit-pkcs11` failed");
+    });
     let target = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .parent()
         .expect("the directory for tests is in the target directory");

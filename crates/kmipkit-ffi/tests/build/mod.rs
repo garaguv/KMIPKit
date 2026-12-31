@@ -6,16 +6,22 @@
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 /// Builds the library as a C program links it (`cargo test` builds only
-/// what the Rust tests need) and says where it is.
+/// what the Rust tests need) and says where it is. Once for all the tests of a
+/// program: each `cargo build` takes the file away and puts it back, also if
+/// nothing changed, and another test may be linking it then.
 pub fn library_dir() -> PathBuf {
-    let built = Command::new(env!("CARGO"))
-        .args(["build", "--package", "kmipkit-ffi", "--quiet"])
-        .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
-        .status()
-        .expect("cargo runs");
-    assert!(built.success(), "`cargo build -p kmipkit-ffi` failed");
+    static BUILT: OnceLock<()> = OnceLock::new();
+    BUILT.get_or_init(|| {
+        let built = Command::new(env!("CARGO"))
+            .args(["build", "--package", "kmipkit-ffi", "--quiet"])
+            .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
+            .status()
+            .expect("cargo runs");
+        assert!(built.success(), "`cargo build -p kmipkit-ffi` failed");
+    });
     let target = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .parent()
         .expect("the directory for tests is in the target directory");
