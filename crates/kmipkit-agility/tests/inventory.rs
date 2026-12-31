@@ -114,7 +114,7 @@ const FAR_AHEAD: i64 = 4_102_444_800;
 
 #[test]
 fn each_key_is_compared_with_the_policies_in_force() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = connected(version);
         let old = active(&mut client, &guard, "dek", "old", LONG_AGO);
         let policies = guard.policies();
@@ -862,7 +862,7 @@ fn the_inventory_is_exported_as_csv_and_cbom() {
 /// nothing is said of the policies: not that a key is allowed.
 #[test]
 fn without_policies_nothing_is_said_of_them() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = connected(version);
         let aes = active(&mut client, &guard, "dek", "k", LONG_AGO);
         active(&mut client, &guard, "signing", "signing", now());

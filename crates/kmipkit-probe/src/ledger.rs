@@ -336,7 +336,8 @@ fn read_id(text: &str) -> Result<(String, bool), &'static str> {
 /// A place as a ledger writes it.
 fn place_text(place: Place) -> String {
     let settings: BTreeMap<&str, &str> = Knob::ALL
-        .into_iter()
+        .iter()
+        .copied()
         .filter(|knob| place.choice.get(*knob) != knob.standard())
         .map(|knob| (knob.name(), place.choice.get(knob).value()))
         .collect();
@@ -353,11 +354,12 @@ fn read_place(text: &str) -> Option<Place> {
     let channel = Channel::from_key(place.get("channel")?.as_str()?)?;
     let version = place.get("version")?.as_str()?;
     let version = Version::ALL
-        .into_iter()
+        .iter()
+        .copied()
         .find(|known| known.to_string() == version)?;
     let mut choice = Choice::standard();
     for (name, value) in place.get("settings")?.as_object()? {
-        let knob = Knob::ALL.into_iter().find(|knob| knob.name() == name)?;
+        let knob = Knob::ALL.iter().copied().find(|knob| knob.name() == name)?;
         let value = value.as_str()?;
         let value = knob.values().into_iter().find(|v| v.value() == value)?;
         choice = choice.with(knob, value);

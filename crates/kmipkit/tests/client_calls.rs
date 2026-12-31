@@ -185,7 +185,7 @@ macro_rules! call_everything {
 
 #[test]
 fn every_client_to_server_operation_has_a_call() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         call_everything!(client);
@@ -232,7 +232,7 @@ impl kmipkit::aio::AsyncTransport for Shared {
 #[cfg(feature = "tokio")]
 #[tokio::test]
 async fn every_call_of_the_asynchronous_client_sends_what_the_blocking_one_does() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (blocking, asynchronous) = (Shared::new(&[version]), Shared::new(&[version]));
         let mut client = Client::over(blocking.clone(), version);
         call_everything!(client);

@@ -562,7 +562,7 @@ fn common_names_of_the_standard() {
         let tag = Tag::from_value(u32::from_str_radix(row[0], 16).unwrap()).unwrap();
         assert_eq!(value_from_name(tag, &name), expected, "{name}");
         if let Some(value) = expected {
-            for version in Version::ALL {
+            for &version in Version::ALL {
                 let has = row[3].split(',').any(|each| each == version.to_string());
                 assert_eq!(value_in_version(tag, value, version), has, "{name}");
             }

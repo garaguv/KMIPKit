@@ -147,7 +147,7 @@ async fn without_waiting<O: Operation + Sync>(
 #[test]
 fn common_operations_in_every_form() {
     let certificates = Certificates::new();
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let list = List::new(version);
         let builder = builder(&certificates, version);
         let mut client = builder.clone().connect().unwrap();
@@ -166,7 +166,7 @@ fn common_operations_in_every_form() {
 /// Sends what other versions have and this one has not.
 fn is_refused<O: Operation>(client: &mut Client, list: &List, refused: &mut usize) {
     let here = list.version;
-    for other in Version::ALL.into_iter().filter(|other| *other != here) {
+    for other in Version::ALL.iter().copied().filter(|other| *other != here) {
         let Some(fields) = list.fields::<O>("request", other) else {
             continue;
         };
@@ -187,7 +187,7 @@ fn is_refused<O: Operation>(client: &mut Client, list: &List, refused: &mut usiz
 fn common_operations_refused_by_a_version() {
     let certificates = Certificates::new();
     let mut refused = 0;
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let list = List::new(version);
         let mut client = builder(&certificates, version).connect().unwrap();
         every_operation!(is_refused(&mut client, &list, &mut refused));
@@ -198,7 +198,7 @@ fn common_operations_refused_by_a_version() {
 #[test]
 fn common_operations_in_json_and_xml() {
     let certificates = Certificates::new();
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let list = List::new(version);
         for encoding in [Encoding::Json, Encoding::Xml] {
             let builder = builder(&certificates, version).encoding(encoding);
@@ -218,7 +218,7 @@ fn is_polled<O: Operation>(client: &mut Client, list: &List) {
 #[test]
 fn common_operations_polled() {
     let certificates = Certificates::new();
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let list = List::new(version);
         let mut client = builder(&certificates, version).connect().unwrap();
         every_operation!(is_polled(&mut client, &list));
@@ -237,7 +237,7 @@ fn there_and_back<O: Operation>(list: &List) {
 /// A payload is made of its fields here: there is no item of the whole of it.
 #[test]
 fn common_operations_as_items() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let list = List::new(version);
         every_operation!(there_and_back(&list));
     }
@@ -279,7 +279,7 @@ impl starts::Each for Starting<'_> {
 #[test]
 fn every_shortcut_puts_its_values_in_their_fields() {
     let certificates = Certificates::new();
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let list = List::new(version);
         let mut client = builder(&certificates, version).connect().unwrap();
         let mut each = Starting {

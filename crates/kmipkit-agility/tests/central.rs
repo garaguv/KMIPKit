@@ -1892,7 +1892,7 @@ fn a_client_without_a_line_is_answered_in_its_version_and_closed() {
         let reason = answer.batch_items[0].result_reason.unwrap();
         (answer.header.version, reason.known().unwrap())
     };
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let message = |undo: bool, more: usize| {
             let filling = ttlv::Ttlv::new(Tag::Comment, ttlv::Value::ByteString(vec![0; more]));
             let payload = if more > 0 { vec![filling] } else { Vec::new() };

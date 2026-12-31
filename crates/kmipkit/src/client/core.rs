@@ -1067,7 +1067,8 @@ fn only_item(response: &ResponseMessage) -> Result<&ResponseBatchItem, Error> {
 /// them: those of `allowed` the library has, the newest first.
 pub(crate) fn newest_first(allowed: &[Version]) -> impl Iterator<Item = Version> + '_ {
     Version::ALL
-        .into_iter()
+        .iter()
+        .copied()
         .rev()
         .filter(|version| allowed.contains(version))
 }
@@ -1301,9 +1302,9 @@ mod tests {
             })
         };
         let allowed = Version::ALL;
-        let refusal = agreed(unreadable(), &allowed, Negotiation::UnreadableIsRefusal);
+        let refusal = agreed(unreadable(), allowed, Negotiation::UnreadableIsRefusal);
         assert!(matches!(refusal, Ok(Err(_))), "the next version is tried");
-        let failure = agreed(unreadable(), &allowed, Negotiation::OnlyRefusals);
+        let failure = agreed(unreadable(), allowed, Negotiation::OnlyRefusals);
         assert!(failure.is_err(), "the agreement ends");
         // A refusal is one either way.
         let refused = || {
@@ -1316,7 +1317,7 @@ mod tests {
         };
         for negotiation in [Negotiation::UnreadableIsRefusal, Negotiation::OnlyRefusals] {
             assert!(matches!(
-                agreed(refused(), &allowed, negotiation),
+                agreed(refused(), allowed, negotiation),
                 Ok(Err(_))
             ));
         }

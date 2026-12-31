@@ -1140,7 +1140,7 @@ fn check_recipes(policy: &Policy, positions: &[Position]) -> Result<(), Problem>
     for (recipe, at) in policy.recipes.iter().zip(positions) {
         let key = format!("recipes.{}", recipe.name);
         let mut checked = false;
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let all = recipe
                 .attributes
                 .iter()

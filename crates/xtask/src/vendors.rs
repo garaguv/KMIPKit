@@ -120,8 +120,7 @@ pub fn generate(root: &Path, spec: &Spec) -> Result<Vec<(String, String)>, Strin
     let _ = writeln!(
         index,
         "\n/// Every vendor this library has tables for.\n\
-         pub static ALL: [&crate::vendors::Vendor; {}] = [{}];",
-        vendors.len(),
+         pub const ALL: &[&crate::vendors::Vendor] = &[{}];",
         vendors
             .iter()
             .map(|vendor| format!("&{}::VENDOR", vendor.module))
@@ -520,7 +519,7 @@ impl Vendor {
                 "}}\n\n\
                  impl {name} {{\n\
                  \x20   /// Every value, sorted by number.\n\
-                 \x20   pub const ALL: [{name}; {count}] = [{all}];\n\n\
+                 \x20   pub const ALL: &[{name}] = &[{all}];\n\n\
                  \x20   /// The row of the vendor's table for this value.\n\
                  \x20   pub fn entry(self) -> &'static ValueEntry {{\n\
                  \x20       &VALUES[{index}]\n\
@@ -531,9 +530,8 @@ impl Vendor {
                  \x20   }}\n\n\
                  \x20   /// The value with this number, if it is one of these.\n\
                  \x20   pub fn from_value(value: u32) -> Option<{name}> {{\n\
-                 \x20       Self::ALL.into_iter().find(|known| known.value() == value)\n\
+                 \x20       Self::ALL.iter().copied().find(|known| known.value() == value)\n\
                  \x20   }}",
-                count = variants.len(),
                 index = if offset == 0 {
                     "self as usize".to_string()
                 } else {
@@ -618,11 +616,10 @@ impl Vendor {
              \x20   /// given another, write the pair: `(\"other\", attribute.name())`.\n\
              \x20   pub const VENDOR_IDENTIFICATION: &'static str = {vendor:?};\n\n\
              \x20   /// Every one of them.\n\
-             \x20   pub const ALL: [Attribute; {}] = [{}];\n\n\
+             \x20   pub const ALL: &[Attribute] = &[{}];\n\n\
              \x20   /// The *Attribute Name*, as it travels.\n\
              \x20   pub const fn name(self) -> &'static str {{\n\
              \x20       match self {{",
-            all.len(),
             all.join(", ")
         );
         for (one, variant) in self.attributes.iter().zip(&variants) {

@@ -92,7 +92,7 @@ type Tried<T> = Result<T, kmipkit::protocol::Error>;
 /// writes a *Unique Identifier* or a *Rotate Name* in another. What is read
 /// is then sent as `version` writes it. The error is the one of `version`.
 pub(crate) fn or_earlier<T>(version: Version, read: impl Fn(Version) -> Tried<T>) -> Tried<T> {
-    let earlier = Version::ALL.into_iter().rev().filter(|v| *v < version);
+    let earlier = Version::ALL.iter().copied().rev().filter(|v| *v < version);
     read(version).or_else(|why| earlier.map(read).find_map(Result::ok).ok_or(why))
 }
 
@@ -452,7 +452,8 @@ pub(crate) fn as_received(
     write(version)
         .or_else(|error| match error {
             NotInVersion { .. } => Version::ALL
-                .into_iter()
+                .iter()
+                .copied()
                 .rev()
                 .find_map(|version| write(version).ok())
                 .ok_or(error),

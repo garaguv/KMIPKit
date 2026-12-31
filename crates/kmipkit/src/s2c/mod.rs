@@ -68,7 +68,7 @@ use crate::transport::{self, Responder};
 use crate::ttlv::{self, EncodeError, Limits, TagId, Ttlv};
 
 /// The operations a server may ask of a client.
-pub const OPERATIONS: [Operation; 5] = [
+pub const OPERATIONS: &[Operation] = &[
     Operation::DiscoverVersions,
     Operation::Notify,
     Operation::Put,
@@ -646,7 +646,11 @@ fn failure(operation: Option<Enumerated<Operation>>, refusal: Refusal) -> Respon
 /// them, or those among the ones the server lists.
 pub fn default_discover_versions(request: &DiscoverVersionsRequest) -> DiscoverVersionsResponse {
     let asked = &request.protocol_versions;
-    let own = Version::ALL.into_iter().rev().map(ProtocolVersion::from);
+    let own = Version::ALL
+        .iter()
+        .copied()
+        .rev()
+        .map(ProtocolVersion::from);
     DiscoverVersionsResponse {
         protocol_versions: own
             .filter(|version| asked.is_empty() || asked.contains(version))
@@ -681,7 +685,7 @@ pub fn default_query(query: &QueryRequest, version: Version) -> QueryResponse {
     let defined = |versions: crate::VersionSet| versions.contains(version);
     let mut response = QueryResponse::default();
     if asks(QueryFunction::QueryOperations) {
-        response.operations = OPERATIONS.map(Into::into).to_vec();
+        response.operations = OPERATIONS.iter().copied().map(Into::into).collect();
     }
     if asks(QueryFunction::QueryObjects) {
         response.object_types = ObjectType::ENTRIES

@@ -406,7 +406,8 @@ pub fn parse(
             .filter(|name| !name.is_empty())
         {
             let version = Version::ALL
-                .into_iter()
+                .iter()
+                .copied()
                 .find(|version| version.to_string() == name)
                 .ok_or_else(|| format!("--versions {name}: KMIPKit speaks 2.0, 2.1 and 3.0"))?;
             if !options.versions.contains(&version) {

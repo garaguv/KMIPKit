@@ -1833,7 +1833,7 @@ impl Client {
     pub fn negotiate(transport: impl Transport + 'static) -> Result<Client, Error> {
         Client::negotiate_among(
             transport,
-            &Version::ALL,
+            Version::ALL,
             Negotiation::default(),
             (Settings::new(), None),
             Limits::default(),

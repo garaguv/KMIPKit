@@ -24,7 +24,7 @@ pub enum Version {
 
 impl Version {
     /// All supported versions, oldest first.
-    pub const ALL: [Version; 3] = [Version::V2_0, Version::V2_1, Version::V3_0];
+    pub const ALL: &[Version] = &[Version::V2_0, Version::V2_1, Version::V3_0];
 
     /// The newest supported version.
     pub const LATEST: Version = Version::V3_0;
@@ -128,7 +128,10 @@ impl VersionSet {
 
     /// The versions in this set, oldest first.
     pub fn iter(self) -> impl Iterator<Item = Version> {
-        Version::ALL.into_iter().filter(move |v| self.contains(*v))
+        Version::ALL
+            .iter()
+            .copied()
+            .filter(move |v| self.contains(*v))
     }
 }
 
@@ -151,9 +154,20 @@ impl fmt::Display for VersionSet {
 mod tests {
     use super::*;
 
+    /// A list with its length in its type breaks a program when it grows.
+    #[test]
+    fn the_lists_have_no_length() {
+        let _: &'static [Version] = Version::ALL;
+        let _: &'static [crate::ErrorKind] = crate::ErrorKind::ALL;
+        let _: &'static [&str] = crate::logging::TARGETS;
+        let _: &'static [crate::spec::Operation] = crate::s2c::OPERATIONS;
+        let _: &'static [&crate::profiles::Table] = crate::profiles::ALL;
+        let _: &'static [&crate::vendors::Vendor] = crate::vendors::ALL;
+    }
+
     #[test]
     fn versions_round_trip_through_major_minor() {
-        for v in Version::ALL {
+        for &v in Version::ALL {
             assert_eq!(Version::from_parts(v.major(), v.minor()), Some(v));
         }
         assert_eq!(Version::from_parts(1, 4), None);

@@ -91,7 +91,7 @@ pub const FFI: &str = "kmipkit::ffi";
 
 /// Every target the library logs with. All start with `kmipkit`, so a
 /// filter on `kmipkit` takes them all.
-pub const TARGETS: [&str; 6] = [CLIENT, TRANSPORT, POOL, PROFILES, LISTENER, FFI];
+pub const TARGETS: &[&str] = &[CLIENT, TRANSPORT, POOL, PROFILES, LISTENER, FFI];
 
 /// The level a text names: `off`, `error`, `warn`, `info`, `debug` or
 /// `trace`, in any case and with spaces around; `None` for anything else.

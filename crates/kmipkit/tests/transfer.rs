@@ -155,12 +155,12 @@ fn mark(id: &str) -> Attribute {
     })
 }
 
-const EACH: [Version; 3] = Version::ALL;
+const EACH: &[Version] = Version::ALL;
 
 #[test]
 fn export_and_import_keep_the_identifier_the_state_and_the_dates() {
-    for from in EACH {
-        for to in EACH {
+    for &from in EACH {
+        for &to in EACH {
             let pair = Pair::new((from, to), Moves::ExportAndImport, Moves::ExportAndImport);
             let before = pair.source(|source| source.live());
             let report = pair.run(&wrapped());
@@ -227,8 +227,8 @@ fn export_and_import_keep_the_identifier_the_state_and_the_dates() {
 
 #[test]
 fn get_and_register_rebuild_the_state_and_say_what_is_lost() {
-    for from in EACH {
-        for to in EACH {
+    for &from in EACH {
+        for &to in EACH {
             for refuses_past_dates in [false, true] {
                 let pair = Pair::new((from, to), Moves::GetAndRegister, Moves::GetAndRegister);
                 pair.target(|target| target.refuses_past_dates = refuses_past_dates);

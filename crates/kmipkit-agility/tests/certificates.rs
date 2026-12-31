@@ -83,7 +83,7 @@ fn register(client: &mut Client, name: &str, value: Vec<u8>) -> Identifier {
 
 #[test]
 fn it_says_which_expire_and_what_it_could_not_read() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared) = connected(version);
         let before = shared.0.lock().unwrap().live();
         shared.0.lock().unwrap().received.clear();
@@ -416,7 +416,7 @@ fn what_cannot_be_renewed_is_refused_before_anything_is_sent() {
 /// that has ended, has them, and the problem says so.
 #[test]
 fn what_re_certify_moved_before_the_comparison_is_told() {
-    for (version, ended) in Version::ALL.map(|v| [(v, false), (v, true)]).concat() {
+    for (version, ended) in Version::ALL.iter().flat_map(|&v| [(v, false), (v, true)]) {
         let (mut client, shared) = connected(version);
         let (old, options) = if ended {
             shared.0.lock().unwrap().issued_days = 0;
@@ -546,7 +546,7 @@ fn revoke(client: &mut Client, id: &Identifier) {
 /// it warns again, and it can be renewed again.
 #[test]
 fn one_whose_replacement_is_out_of_use_warns_and_is_renewed() {
-    for (version, destroyed) in Version::ALL.map(|v| [(v, false), (v, true)]).concat() {
+    for (version, destroyed) in Version::ALL.iter().flat_map(|&v| [(v, false), (v, true)]) {
         let (mut client, shared) = connected(version);
         let old = id_of(&mut client, "web");
         let options = RenewOptions::default();
@@ -1412,7 +1412,7 @@ fn it_says_the_algorithms_of_a_certificate() {
 /// component, and what could not be read is said.
 #[test]
 fn the_cbom_has_the_certificates() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, _) = connected(version);
         let found = within(&mut client, 30);
         let keys = inventory(&mut client, InventoryOptions::default()).unwrap();
@@ -1574,7 +1574,7 @@ fn a_public_key_that_cannot_be_read_says_which_its_certificate_is() {
 /// *Revoke* changes the state of one object, not that of the certificate.
 #[test]
 fn a_key_that_is_compromised_gets_no_other_certificate() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         for own in [true, false] {
             for private in [true, false] {
                 let (mut client, shared) = connected(version);

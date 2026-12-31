@@ -26,7 +26,7 @@ use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
 #[test]
 fn a_batch_travels_in_one_message_and_each_request_has_its_answer() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         let create = client.create_aes_key(256).into_request();
@@ -512,7 +512,7 @@ fn an_ephemeral_request_keeps_its_data_on_the_server() {
     use kmipkit::protocol::message::EphemeralSetting;
     use kmipkit::protocol::operations::Data;
 
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         let old = client.create_aes_key(256).send().unwrap().unique_identifier;

@@ -251,7 +251,7 @@ fn tags_outside_unused_ranges_are_accepted_even_if_unknown() {
 
 #[test]
 fn tags_in_unused_ranges_are_rejected() {
-    for range in &UNUSED_TAGS {
+    for range in UNUSED_TAGS {
         assert!(TagId::new(*range.start()).is_err());
         assert!(TagId::new(*range.end()).is_err());
     }

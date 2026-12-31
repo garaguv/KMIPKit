@@ -154,7 +154,7 @@ fn each_cloud_opens_each_key_it_takes() {
         // Its two halves, as some libraries keep it.
         (Algorithm::Ed25519, 512, Some(&ed25519), None, [aws, no, google]),
     ];
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared) = connected(version);
         for (algorithm, bits, key, curve, takes) in &keys {
             let (id, bytes) = registered(&mut client, *algorithm, *bits, *key, *curve);

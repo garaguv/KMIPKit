@@ -194,7 +194,10 @@ fn in_each_version<P: Payload + PartialEq + Debug, S: Structure<Rust = P>>(
 /// that have the field writes it, that one before the others.
 fn line<P: Payload>(name: &str, version: Version, make: Make<P>, field: &Field) -> String {
     let payload = make(version, &|each| is_needed(each) || each == field.0);
-    let others = Version::ALL.into_iter().filter(|other| *other != version);
+    let others = Version::ALL
+        .iter()
+        .copied()
+        .filter(|other| *other != version);
     let mut tried = [version].into_iter().chain(others);
     let items = tried.find_map(|version| payload.encode(version).ok());
     let items = items.unwrap_or_else(|| panic!("{name}.{}: in no version", field.0));
@@ -236,7 +239,7 @@ where
 {
     let operation = Rq::Rust::OPERATION;
     let is_in = |version: &Version| operation.is_defined_in(*version);
-    let (versions, others): (Vec<_>, Vec<_>) = Version::ALL.into_iter().partition(is_in);
+    let (versions, others): (Vec<_>, Vec<_>) = Version::ALL.iter().copied().partition(is_in);
     let mut requests = in_each_version::<_, Rq>(name, &versions, request, Tag::RequestPayload);
     // What a version without the operation says of the request of one that has it.
     let absent = refused(versions[0], request.0, request.1);
