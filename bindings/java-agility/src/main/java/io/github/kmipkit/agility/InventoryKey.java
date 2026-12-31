@@ -2,7 +2,6 @@ package io.github.kmipkit.agility;
 
 import io.github.kmipkit.Id;
 import java.math.BigInteger;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -35,28 +34,6 @@ import java.util.Map;
 public record InventoryKey(Id uniqueIdentifier, int objectType, List<String> names, Integer state,
         Integer algorithm, Integer length, MadeUnder madeUnder, List<MarkedPolicy> policies, String recipe,
         RulesToday today, Boolean due, String error, Boolean quantumSafe) {
-
-    /**
-     * Whether the other is the same key, as before 1.2.0: {@link #quantumSafe()} follows from the algorithm and the
-     * length, and is not looked at.
-     *
-     * @param other another key
-     * @return whether they are equal
-     */
-    @Override
-    public boolean equals(Object other) {
-        return other instanceof InventoryKey that && compared().equals(that.compared());
-    }
-
-    @Override
-    public int hashCode() {
-        return compared().hashCode();
-    }
-
-    private List<Object> compared() {
-        return Arrays.asList(uniqueIdentifier, objectType, names, state, algorithm, length, madeUnder, policies, recipe,
-            today, due, error);
-    }
 
     /** Which policies a key was made under, as its mark says. */
     public enum MadeUnder {

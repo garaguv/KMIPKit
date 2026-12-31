@@ -267,7 +267,7 @@ class MigrationTest {
             // That key did it already.
             assertNull(on.guard.reencrypt(on.client, "dek", "java-inside", moved));
             // The server refuses data that is not whole: the client's own exception.
-            Encrypted wrong = new Encrypted(kept.uniqueIdentifier(), kept.data(), kept.ivCounterNonce(),
+            Encrypted wrong = new Encrypted(kept.id(), kept.data(), kept.ivCounterNonce(),
                 new byte[16], SHELF, gcm());
             for (boolean through : List.of(false, true)) {
                 assertThrows(KmipException.class, () -> on.guard.reencrypt(on.client, "dek", "java-inside", wrong,
@@ -332,7 +332,7 @@ class MigrationTest {
                 on.guard.verifyDualSteps(version, ORDER, again, new VerifyOptions()), on.client)));
 
             List<KeySignature> altered =
-                List.of(first, new KeySignature(signed.get(1).publicKey(), new byte[2], sha256));
+                List.of(first, new KeySignature(signed.get(1).id(), new byte[2], sha256));
             AgilityException why = fails(AgilityException.NOT_VERIFIED,
                 () -> on.guard.verifyDual(on.client, ORDER, altered));
             assertEquals(List.of(State.VALID, State.INVALID), states(why.checks()));

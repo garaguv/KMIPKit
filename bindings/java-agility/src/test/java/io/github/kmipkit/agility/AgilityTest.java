@@ -1451,14 +1451,14 @@ class AgilityTest {
     /** What holds bytes is compared by them, and hashed alike. */
     @Test
     void whatHoldsBytesIsComparedByThem() {
-        KeySignature one = new KeySignature("k", new byte[] {1}, null);
-        assertEquals(one, new KeySignature("k", new byte[] {1}, null));
-        assertEquals(one.hashCode(), new KeySignature("k", new byte[] {1}, null).hashCode());
-        assertNotEquals(one, new KeySignature("k", new byte[] {2}, null));
-        assertNotEquals(one, new KeySignature("other", new byte[] {1}, null));
+        KeySignature one = new KeySignature(Id.of("k"), new byte[] {1}, null);
+        assertEquals(one, new KeySignature(Id.of("k"), new byte[] {1}, null));
+        assertEquals(one.hashCode(), new KeySignature(Id.of("k"), new byte[] {1}, null).hashCode());
+        assertNotEquals(one, new KeySignature(Id.of("k"), new byte[] {2}, null));
+        assertNotEquals(one, new KeySignature(Id.of("other"), new byte[] {1}, null));
         List<Encrypted> same = new ArrayList<>();
         for (byte last : new byte[] {1, 1, 2}) {
-            same.add(new Encrypted("k", new byte[] {1}, null, new byte[] {last}, null, null));
+            same.add(new Encrypted(Id.of("k"), new byte[] {1}, null, new byte[] {last}, null, null));
         }
         assertEquals(same.get(0), same.get(1));
         assertEquals(same.get(0).hashCode(), same.get(1).hashCode());

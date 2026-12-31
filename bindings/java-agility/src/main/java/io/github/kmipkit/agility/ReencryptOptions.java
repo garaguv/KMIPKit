@@ -25,17 +25,7 @@ public record ReencryptOptions(boolean throughTheClient, Item cryptographicParam
 
     /** The plaintext does not leave the server, and the parameters are the key's own. */
     public ReencryptOptions() {
-        this(false, null);
-    }
-
-    /**
-     * Without old keys, as before 1.6.0.
-     *
-     * @param throughTheClient whether the plaintext may come to this program
-     * @param cryptographicParameters those of the new data, or null
-     */
-    public ReencryptOptions(boolean throughTheClient, Item cryptographicParameters) {
-        this(throughTheClient, cryptographicParameters, List.of());
+        this(false, null, List.of());
     }
 
     /**

@@ -56,6 +56,8 @@ The program compiles, and does another thing. Look at these first.
 | Go: `kmipkit.RevocationReason{...}.Item()`, and that of the other eight structures | The structure as it is, where it is given; `ToItem()` for the item, or the error |
 | Node.js: `client.sendBatch(batch)`, `pool.sendBatch(batch, { signal })` | `batch.send()`, `batch.send({ signal })` |
 | Rust: `error.kind().nothing_was_sent()` | `error.nothing_was_sent()`, which knows what the call had sent |
+| Java, crypto-agility: `new Encrypted("id", ...)`, `new KeySignature("id", ...)` | `new Encrypted(Id.of("id"), ...)`, `new KeySignature(Id.of("id"), ...)` |
+| Java, crypto-agility: `new RenewOptions(offset, key, request, attributes)`, `new ReencryptOptions(through, parameters)` | `new RenewOptions().offset(...).publicKey(...)`, `new ReencryptOptions().throughTheClient(...)` |
 | C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |
 | C#: `OperationShortcuts.Check(client, id)`, `KeyShortcuts.CreateHmacKey(client, ...)` | `client.Check(id)`, `client.CreateHmacKey(...)` |
 | Java: `Abi.ABI_VERSION`; `NativeLibraries`, which was for the jars of KMIPKit | `Kmip.abiVersion()`; nothing |

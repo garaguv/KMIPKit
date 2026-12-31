@@ -1041,7 +1041,7 @@ public final class Policies {
         byte[] wrong = first.signature().clone();
         wrong[0] ^= 1;
         List<KeySignature> altered =
-            List.of(new KeySignature(first.publicKey(), wrong, first.cryptographicParameters()), signed.get(1));
+            List.of(new KeySignature(first.id(), wrong, first.cryptographicParameters()), signed.get(1));
         boolean taken = step(s, "verifying one altered", c -> {
             try {
                 guard.verifyDual(c, PLAINTEXT, altered);

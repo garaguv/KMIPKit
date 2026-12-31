@@ -25,8 +25,8 @@ public record CertificateInventory(List<InventoryCertificate> certificates, bool
     }
 
     /**
-     * Whether the other has the same certificates and is as complete, as before 1.4.0: {@link #json()} says the
-     * same again, and is not looked at.
+     * Whether the other has the same certificates and is as complete. {@link #json()} is not looked at: one made
+     * by the program has none, and is equal to the one read that has its certificates.
      *
      * @param other another inventory
      * @return whether they are equal

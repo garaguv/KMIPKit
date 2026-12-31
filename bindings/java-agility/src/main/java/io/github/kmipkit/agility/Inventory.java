@@ -33,8 +33,8 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
     }
 
     /**
-     * Whether the other has the same keys and is as complete, as before 1.2.0: {@link #json()} says the same
-     * again, and is not looked at.
+     * Whether the other has the same keys and is as complete. {@link #json()} is not looked at: one made by the
+     * program has none, and is equal to the one read that has its keys.
      *
      * @param other another inventory
      * @return whether they are equal
