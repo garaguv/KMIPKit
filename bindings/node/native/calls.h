@@ -3653,11 +3653,11 @@ static void call_kmip_sealed_info_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_sealed_info *))f)(a[0].p);
 }
-static void call_kmip_blind_index_new_key(void *f, const value *a, value *r) {
+static void call_kmip_blind_index_new_key_for_any_column(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
-static void call_kmip_blind_index_new_key_for(void *f, const value *a, value *r) {
+static void call_kmip_blind_index_new_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, a[5].p);
 }
@@ -5054,8 +5054,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_envelope_info", call_kmip_envelope_info, "pzpp", 'u'},
     {"kmip_envelope_info_file", call_kmip_envelope_info_file, "ppp", 'u'},
     {"kmip_sealed_info_free", call_kmip_sealed_info_free, "p", 'v'},
-    {"kmip_blind_index_new_key", call_kmip_blind_index_new_key, "pppp", 'u'},
-    {"kmip_blind_index_new_key_for", call_kmip_blind_index_new_key_for, "pppzpp", 'u'},
+    {"kmip_blind_index_new_key_for_any_column", call_kmip_blind_index_new_key_for_any_column, "pppp", 'u'},
+    {"kmip_blind_index_new_key", call_kmip_blind_index_new_key, "pppzpp", 'u'},
     {"kmip_blind_index_bind_key", call_kmip_blind_index_bind_key, "pppzpzpp", 'u'},
     {"kmip_blind_index_open", call_kmip_blind_index_open, "pppzpzpp", 'u'},
     {"kmip_blind_index_open_bound", call_kmip_blind_index_open_bound, "pppzpzpp", 'u'},

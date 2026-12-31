@@ -82,7 +82,7 @@ test('common_blind_index_key_of_a_column', async () => {
   assert.ok(any);
   assert.equal(bound, any);
   assert.deepEqual(await made(ofIban, email), [null, null]);
-  const ofAny = await BlindIndex.newKey(envelope, client);
+  const ofAny = await BlindIndex.newKeyForAnyColumn(envelope, client);
   const [shared, refused] = await made(ofAny, iban);
   assert.ok(shared);
   assert.equal(refused, null);
@@ -93,6 +93,9 @@ test('common_blind_index_key_of_a_column', async () => {
   assert.deepEqual(await made(ofEmail, iban), [null, null]);
   const none = Buffer.alloc(0);
   await assert.rejects(BlindIndex.newKey(envelope, client, none), ConfigurationError);
+  // As JavaScript lets a program write it.
+  const nothing = undefined as unknown as Uint8Array;
+  await assert.rejects(BlindIndex.newKey(envelope, client, nothing), /newKeyForAnyColumn/);
   await assert.rejects(BlindIndex.bindKey(envelope, client, ofAny, none), ConfigurationError);
   await assert.rejects(BlindIndex.openBound(envelope, client, ofIban, none), ConfigurationError);
   for (const [context, opens, fingerprint] of rows('blind_index_key_of_a_column')) {
@@ -120,7 +123,7 @@ test('the context of a new key is the one that was given, although its buffer gr
 test('a new key outlives its KMS key, and what is no key does not open', async () => {
   const [old, rotated] = [await kmsKey(), await kmsKey()];
   const [first, second] = [closing(new Envelope(old)), closing(new Envelope(rotated))];
-  const key = await BlindIndex.newKey(first, client);
+  const key = await BlindIndex.newKeyForAnyColumn(first, client);
   const index = await BlindIndex.open(first, client, key, CONTEXT);
   const made = index.fingerprint('a value');
   assert.match(made, /^[0-9a-f]{64}$/);

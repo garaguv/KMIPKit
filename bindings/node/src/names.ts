@@ -293,7 +293,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_blind_index_bind_key': 'BlindIndex.bindKey',
   'kmip_blind_index_fingerprint': 'BlindIndex.fingerprint',
   'kmip_blind_index_new_key': 'BlindIndex.newKey',
-  'kmip_blind_index_new_key_for': 'BlindIndex.newKey',
+  'kmip_blind_index_new_key_for_any_column': 'BlindIndex.newKeyForAnyColumn',
   'kmip_blind_index_open': 'BlindIndex.open',
   'kmip_blind_index_open_bound': 'BlindIndex.openBound',
   'kmip_call': 'Call',

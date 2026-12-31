@@ -309,8 +309,8 @@ fn logs_are_off_until_turned_on_and_never_carry_a_secret() {
         .unwrap();
     client.activate(&created.unique_identifier).send().unwrap();
     let envelope = Envelope::new(created.unique_identifier.to_string());
-    let of_any = BlindIndex::new_key(&envelope, &mut client).unwrap();
-    let of_one = BlindIndex::new_key_for(&envelope, &mut client, b"t.c").unwrap();
+    let of_any = BlindIndex::new_key_for_any_column(&envelope, &mut client).unwrap();
+    let of_one = BlindIndex::new_key(&envelope, &mut client, b"t.c").unwrap();
     BlindIndex::open(&envelope, &mut client, &of_one, b"t.c").unwrap();
     let said = || {
         let lines = CAPTURE.lines.lock().unwrap();

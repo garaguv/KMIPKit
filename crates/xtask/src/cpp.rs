@@ -1821,8 +1821,11 @@ fn generate_c_names_cpp(
         ("KMIP_STATUS_CANCELLED", "CancelledError"),
         ("kmip_async_pool_cancel", "std::stop_token"),
         ("kmip_blind_index", "BlindIndex"),
+        (
+            "kmip_blind_index_new_key_for_any_column",
+            "BlindIndex::new_key_for_any_column",
+        ),
         ("kmip_blind_index_new_key", "BlindIndex::new_key"),
-        ("kmip_blind_index_new_key_for", "BlindIndex::new_key"),
         ("kmip_blind_index_bind_key", "BlindIndex::bind_key"),
         ("kmip_blind_index_open", "BlindIndex::BlindIndex"),
         ("kmip_blind_index_open_bound", "BlindIndex::open_bound"),

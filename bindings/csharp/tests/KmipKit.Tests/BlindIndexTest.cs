@@ -73,7 +73,7 @@ public sealed class BlindIndexTest
         Assert.Null(Made(ofIban, Email, bound: false));
         Assert.Null(Made(ofIban, Email, bound: true));
 
-        byte[] ofAny = BlindIndex.NewKey(envelope, client);
+        byte[] ofAny = BlindIndex.NewKeyForAnyColumn(envelope, client);
         Assert.NotNull(Made(ofAny, Iban, bound: false));
         Assert.Null(Made(ofAny, Iban, bound: true));
         string? before = Made(ofAny, Email, bound: false);
@@ -117,7 +117,7 @@ public sealed class BlindIndexTest
         string old = EnvelopeTest.KmsKey(client), rotated = EnvelopeTest.KmsKey(client);
         using var first = new Envelope(old);
         using var second = new Envelope(rotated);
-        byte[] key = BlindIndex.NewKey(first, client);
+        byte[] key = BlindIndex.NewKeyForAnyColumn(first, client);
         var index = new BlindIndex(first, client, key, "t.c"u8);
         string fingerprint = index.Fingerprint("a value");
         Assert.Null(index.Fingerprint((string?)null));

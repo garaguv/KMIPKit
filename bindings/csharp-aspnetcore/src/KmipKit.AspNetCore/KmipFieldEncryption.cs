@@ -65,7 +65,7 @@ public static class KmipFieldEncryption
     /// <param name="property">The property that returns the encrypted one.</param>
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
-    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> gave.</param>
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.iban</c>: equal values of columns with
     /// different contexts have different fingerprints.</param>
     /// <returns><paramref name="property"/>.</returns>
@@ -78,7 +78,7 @@ public static class KmipFieldEncryption
     /// <param name="property">The property that returns the encrypted one.</param>
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
-    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> or
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey"/> or
     /// <see cref="BlindIndex.BindKey(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.iban</c>.</param>
     /// <param name="bound">True: a key of no column, as every one before 1.6.0, does not open
@@ -97,7 +97,7 @@ public static class KmipFieldEncryption
     /// <param name="property">The property that returns the encrypted one.</param>
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
-    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> gave.</param>
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.document</c>.</param>
     /// <returns><paramref name="property"/>.</returns>
     /// <exception cref="ArgumentException">The property holds a value of its own.</exception>
@@ -109,7 +109,7 @@ public static class KmipFieldEncryption
     /// <param name="property">The property that returns the encrypted one.</param>
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
-    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> or
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey"/> or
     /// <see cref="BlindIndex.BindKey(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.document</c>.</param>
     /// <param name="bound">True: a key of no column, as every one before 1.6.0, does not open

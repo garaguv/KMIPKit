@@ -28,7 +28,7 @@ func openIndex(t *testing.T, envelope *kmipkit.Envelope, client *kmipkit.Client,
 
 func newIndexKey(t *testing.T, envelope *kmipkit.Envelope, client *kmipkit.Client) []byte {
 	t.Helper()
-	key, err := kmipkit.NewBlindIndexKey(envelope, client)
+	key, err := kmipkit.NewBlindIndexKeyForAnyColumn(envelope, client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,12 +93,12 @@ func TestCommonBlindIndexKeyOfAColumn(t *testing.T) {
 		return of(kmipkit.OpenBlindIndex(envelope, client, key, []byte(column))),
 			of(kmipkit.OpenBoundBlindIndex(envelope, client, key, []byte(column)))
 	}
-	ofIBAN := must(kmipkit.NewBlindIndexKeyFor(envelope, client, []byte(iban)))
+	ofIBAN := must(kmipkit.NewBlindIndexKey(envelope, client, []byte(iban)))
 	any, bound := made(ofIBAN, iban)
 	expect(t, any != "" && any == bound, "the key of the column")
 	any, bound = made(ofIBAN, email)
 	expect(t, any == "" && bound == "", "that of another column")
-	ofAny := must(kmipkit.NewBlindIndexKey(envelope, client))
+	ofAny := must(kmipkit.NewBlindIndexKeyForAnyColumn(envelope, client))
 	any, bound = made(ofAny, iban)
 	expect(t, any != "" && bound == "", "that of no column")
 	before, _ := made(ofAny, email)
@@ -108,7 +108,7 @@ func TestCommonBlindIndexKeyOfAColumn(t *testing.T) {
 	any, bound = made(ofEmail, iban)
 	expect(t, any == "" && bound == "", "bound to another")
 
-	_, noKey := kmipkit.NewBlindIndexKeyFor(envelope, client, nil)
+	_, noKey := kmipkit.NewBlindIndexKey(envelope, client, nil)
 	_, notBound := kmipkit.BindBlindIndexKey(envelope, client, ofAny, nil)
 	_, notOpen := kmipkit.OpenBoundBlindIndex(envelope, client, ofIBAN, nil)
 	for _, err := range []error{noKey, notBound, notOpen} {
@@ -139,7 +139,7 @@ func TestBlindIndexWhatIsNotAKeyDoesNotOpenAndAClosedOneSaysSo(t *testing.T) {
 	if _, err := kmipkit.OpenBlindIndex(envelope, client, value, []byte("customers.iban")); kindOf(err) != kmipkit.StatusIntegrity {
 		t.Fatal(err)
 	}
-	if _, err := kmipkit.NewBlindIndexKey(nil, client); kindOf(err) != kmipkit.StatusInvalidArgument {
+	if _, err := kmipkit.NewBlindIndexKeyForAnyColumn(nil, client); kindOf(err) != kmipkit.StatusInvalidArgument {
 		t.Errorf("no envelope: %v", err)
 	}
 	if _, err := kmipkit.OpenBlindIndex(nil, client, value, nil); kindOf(err) != kmipkit.StatusInvalidArgument {

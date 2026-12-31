@@ -8,7 +8,7 @@ from __future__ import annotations
 import weakref
 from collections.abc import Callable
 from ctypes import byref, c_void_p
-from typing import Any, overload
+from typing import Any, cast, overload
 
 from . import _library
 from ._life import Life, Uncopied, received, taken
@@ -123,31 +123,42 @@ class BlindIndex(Uncopied):
     def new_key(
         envelope: Envelope,
         client: Client,
-        context: bytes | bytearray | memoryview | None = None,
+        context: bytes | bytearray | memoryview = cast(bytes, None),  # noqa: B008
     ) -> bytes:
         """A new random key for the fingerprints of the column that `context`
         names, sealed by `envelope` with one *Encrypt* of `client`: it opens
         for that column alone. The program keeps it, and every program that
         uses the column needs the same: if it is lost, every fingerprint must
         be computed again. `Envelope.rewrap` moves it to another KMS key, and
-        the fingerprints do not change.
-
-        Without `context`, which is from 1.6.0 on, it opens for any column, as
-        those of 1.5: for a key that several columns share, or that a program
-        older than 1.6.0 reads."""
+        the fingerprints do not change. For a key of no column,
+        `new_key_for_any_column`."""
         lib = _lib()
+        # Not given, as in 1.x, or None: a type checker lets the first pass.
         if context is None:
-            return _sealed(
-                envelope,
-                client,
-                lambda h, cl_, out, e: lib.kmip_blind_index_new_key(h, cl_, byref(out), byref(e)),
+            raise TypeError(
+                "context is required: give the name of the column, "
+                "or call BlindIndex.new_key_for_any_column"
             )
         c, cl = buffer(context, "context")
         return _sealed(
             envelope,
             client,
-            lambda h, cl_, out, e: lib.kmip_blind_index_new_key_for(
+            lambda h, cl_, out, e: lib.kmip_blind_index_new_key(
                 h, cl_, c, cl, byref(out), byref(e)
+            ),
+        )
+
+    @staticmethod
+    def new_key_for_any_column(envelope: Envelope, client: Client) -> bytes:
+        """A new random key that opens for any column, as those of 1.5: for one
+        that several columns share, or that a program older than 1.6.0 reads.
+        For any other, `new_key`. From 2.0.0 on."""
+        lib = _lib()
+        return _sealed(
+            envelope,
+            client,
+            lambda h, cl_, out, e: lib.kmip_blind_index_new_key_for_any_column(
+                h, cl_, byref(out), byref(e)
             ),
         )
 

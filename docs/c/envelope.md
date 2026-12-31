@@ -108,7 +108,7 @@ static const char column[] = "customers.iban"; /* the key opens for no other */
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed_key = KMIP_BUFFER_INIT;
 if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
-    kmip_blind_index_new_key_for(envelope, client, (const uint8_t *)column, sizeof column - 1,
+    kmip_blind_index_new_key(envelope, client, (const uint8_t *)column, sizeof column - 1,
                                  &sealed_key, &error) == KMIP_STATUS_OK) {
     FILE *file = fopen("iban-index.key", "wbx"); /* x: fail if there is one already */
     bool stored = file != NULL && fwrite(sealed_key.data, 1, sealed_key.len, file) == sealed_key.len;
@@ -157,8 +157,8 @@ a `value` of `NULL` with a length of 0 is the empty text, which has a fingerprin
 data, or to change its key:
 [the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
 
-From 1.6.0 on the sealed key opens for its column alone. `kmip_blind_index_new_key`, without
-a column, makes one that opens for any, as those of 1.5, which `kmip_blind_index_open` still
+From 1.6.0 on the sealed key opens for its column alone. `kmip_blind_index_new_key_for_any_column`
+makes one that opens for any, as those of 1.5, which `kmip_blind_index_open` still
 reads. `kmip_blind_index_bind_key` seals one of those again for its column, with the same
 fingerprints, and `kmip_blind_index_open_bound` takes no other:
 [of one column, or of any](../blind-index.md#of-one-column-or-of-any).

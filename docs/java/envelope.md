@@ -60,7 +60,7 @@ try (Envelope envelope = new Envelope(key)) {
 It is of one column, serves many threads at once, and asks the KMS only when it is
 opened. `fingerprint` takes a text or a `byte[]`, and gives null for null.
 
-From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes
+From 1.6.0 on the sealed key opens for its column alone. `newKeyForAnyColumn` makes
 one that opens for any, as those of 1.5, which the constructor still reads.
 `BlindIndex.bindKey(envelope, client, sealedKey, column)` seals one of those again for its
 column, with the same fingerprints, and `BlindIndex.openBound` takes no other:

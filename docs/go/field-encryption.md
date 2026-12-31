@@ -86,7 +86,7 @@ func customerWithIBAN(db *sql.DB, column sqlfield.Column, ibans *kmipkit.BlindIn
 ```
 
 The index is opened once, when the program starts, with a key that is made once
-(`NewBlindIndexKeyFor`, or [the command line](../blind-index.md#the-key)) and kept
+(`NewBlindIndexKey`, or [the command line](../blind-index.md#the-key)) and kept
 with the settings of the program:
 
 ```go

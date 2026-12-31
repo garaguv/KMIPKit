@@ -24,7 +24,7 @@
 //!
 //! let envelope = Envelope::new("the-kms-key-id");
 //! // Once, and kept with the settings of the program:
-//! let sealed_key = BlindIndex::new_key_for(&envelope, client, b"customers.iban")?;
+//! let sealed_key = BlindIndex::new_key(&envelope, client, b"customers.iban")?;
 //! // Each time the program starts, for each column:
 //! let ibans = BlindIndex::open(&envelope, client, &sealed_key, b"customers.iban")?;
 //! // INSERT ... (iban, iban_fingerprint), and WHERE iban_fingerprint = ?
@@ -112,7 +112,7 @@ impl BlindIndex {
     /// is lost, every fingerprint must be computed again**. It is moved to
     /// another KMS key with [`Envelope::rewrap`], and the fingerprints do not
     /// change. From 1.6.0 on.
-    pub fn new_key_for(
+    pub fn new_key(
         envelope: &Envelope,
         client: &mut Client,
         context: &[u8],
@@ -123,12 +123,15 @@ impl BlindIndex {
 
     /// A new random key that opens for any column, as those of 1.5: for one
     /// that several columns share, or that a program older than 1.6.0 reads. For
-    /// any other, [`BlindIndex::new_key_for`].
-    pub fn new_key(envelope: &Envelope, client: &mut Client) -> Result<Vec<u8>, Error> {
+    /// any other, [`BlindIndex::new_key`]. From 2.0.0 on.
+    pub fn new_key_for_any_column(
+        envelope: &Envelope,
+        client: &mut Client,
+    ) -> Result<Vec<u8>, Error> {
         envelope.seal(client, &random()?, ANY_COLUMN)
     }
 
-    /// The key `sealed_key`, of [`BlindIndex::new_key`] or already of the column
+    /// The key `sealed_key`, of [`BlindIndex::new_key_for_any_column`] or already of the column
     /// that `context` names, sealed again for that column alone: one *Decrypt*
     /// and one *Encrypt* of the KMS. **The fingerprints do not change.** One key
     /// that several columns share gives one for each. From 1.6.0 on.
@@ -145,8 +148,8 @@ impl BlindIndex {
         })
     }
 
-    /// The index of one column, with the key that [`BlindIndex::new_key_for`]
-    /// or [`BlindIndex::new_key`] gave: one *Decrypt* of the KMS. `context` names
+    /// The index of one column, with the key that [`BlindIndex::new_key`]
+    /// or [`BlindIndex::new_key_for_any_column`] gave: one *Decrypt* of the KMS. `context` names
     /// the column, as `b"customers.iban"`: equal values of columns with different
     /// contexts have different fingerprints, and the key of another column does
     /// not open. The key stays in memory until this is dropped.
