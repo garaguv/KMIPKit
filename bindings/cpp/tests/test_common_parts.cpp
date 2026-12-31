@@ -76,7 +76,7 @@ std::vector<Bytes> cut(const Bytes& data, std::size_t pieces) {
     std::vector<Bytes> all;
     for (std::size_t at = 0; at < data.size(); at += size) {
         const auto begins = data.begin() + static_cast<std::ptrdiff_t>(at);
-        const auto length = static_cast<std::ptrdiff_t>(std::min(size, data.size() - at));
+        const auto length = static_cast<std::ptrdiff_t>((std::min)(size, data.size() - at)); // In parentheses: windows.h has a macro min.
         all.emplace_back(begins, begins + length);
     }
     return all;
