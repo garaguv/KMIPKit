@@ -25,7 +25,7 @@ import java.util.List;
  * <ol>
  *   <li>the file the system property {@value #PROPERTY} names;
  *   <li>the file the environment variable {@value #VARIABLE} names;
- *   <li>the one the jar carries, from 1.1.0 on ({@link NativeLibraries});
+ *   <li>the one the jar carries, from 1.1.0 on ({@link InternalNativeLibraries});
  *   <li>last, one installed on the system ({@code libkmipkit_c.so},
  *       {@code libkmipkit_c.dylib}, {@code kmipkit_c.dll}): on Linux where its
  *       loader looks for libraries ({@code LD_LIBRARY_PATH}, the system's
@@ -131,11 +131,11 @@ final class Library {
             throw new UnsatisfiedLinkError("KMIPKit for Java needs a 64-bit system");
         }
         // A wrong KMIPKIT_OPENSSL is an error wherever the library comes from.
-        NativeLibraries.forced();
+        InternalNativeLibraries.forced();
         String named = System.getProperty(PROPERTY);
         String from = "the system property " + PROPERTY;
         if (named == null || named.isBlank()) {
-            named = NativeLibraries.variable(VARIABLE);
+            named = InternalNativeLibraries.variable(VARIABLE);
             from = "the environment variable " + VARIABLE;
         }
         if (named != null && !named.isBlank()) {
@@ -148,10 +148,10 @@ final class Library {
             return open(path, from);
         }
         try {
-            return NativeLibraries.load(Library.class, NAME, file);
+            return InternalNativeLibraries.load(Library.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
             List<String> problems = new ArrayList<>();
-            SymbolLookup installed = NativeLibraries.installed(NAME, Abi.ABI_VERSION, file,
+            SymbolLookup installed = InternalNativeLibraries.installed(NAME, Abi.ABI_VERSION, file,
                 found -> abiProblem(found, file[0]), problems);
             if (installed != null) {
                 return installed;
@@ -323,7 +323,7 @@ final class Library {
     // logs on as soon as it is loaded, as KMIPKIT_LOG does.
     static {
         if (LOOKUP != null) {
-            NativeLibraries.inUse();
+            InternalNativeLibraries.inUse();
             Logs.fromProperty();
         }
     }

@@ -173,7 +173,7 @@ class LoadingTest {
             run(Where.class, directory, classPath, Map.of(), installed));
         // What a jar with the libraries has, in a directory of the class path.
         Path inside = Files.createDirectories(directory.resolve("jar").resolve("native").resolve(
-            NativeLibraries.platform(System.getProperty("os.name"), System.getProperty("os.arch"))));
+            InternalNativeLibraries.platform(System.getProperty("os.name"), System.getProperty("os.arch"))));
         Path own = inside.resolve(System.mapLibraryName(Library.NAME + "-bundled"));
         if (File.separatorChar == '\\') {
             Files.copy(library, own); // A link needs a privilege there.
@@ -182,7 +182,7 @@ class LoadingTest {
         }
         Path copies = Files.createDirectory(directory.resolve("copies"));
         List<String> lines = run(Where.class, directory, directory.resolve("jar") + File.pathSeparator + classPath,
-            Map.of(), installed, "-D" + NativeLibraries.DIRECTORY_PROPERTY + "=" + copies);
+            Map.of(), installed, "-D" + InternalNativeLibraries.DIRECTORY_PROPERTY + "=" + copies);
         assertEquals(1, lines.size(), lines.toString());
         assertTrue(lines.get(0).startsWith(copies.toString()) && lines.get(0).endsWith(own.getFileName().toString()),
             lines.get(0));
@@ -219,6 +219,7 @@ class LoadingTest {
     @Test
     void theLibraryIsOfTheAbiOfTheJar() {
         assertEquals(Abi.ABI_VERSION, Kmip.abiVersion());
+        assertFalse(java.lang.reflect.Modifier.isPublic(Abi.class.getModifiers()));
         assertTrue(Kmip.libraryVersion().matches("\\d+\\.\\d+\\.\\d+"), Kmip.libraryVersion());
         assertTrue(Kmip.openSslVersion().startsWith("OpenSSL "), Kmip.openSslVersion());
         assertTrue(java.nio.file.Path.of(Kmip.libraryPath()).getFileName().toString().contains("kmipkit_c"),

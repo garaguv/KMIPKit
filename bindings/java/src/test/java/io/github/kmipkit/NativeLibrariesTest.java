@@ -29,13 +29,13 @@ import org.junit.jupiter.api.io.TempDir;
 class NativeLibrariesTest {
     @Test
     void thePlatformIsNamedAsTheRelease() {
-        assertEquals("linux-x86_64", NativeLibraries.platform("Linux", "amd64"));
-        assertEquals("linux-aarch64", NativeLibraries.platform("Linux", "aarch64"));
-        assertEquals("macos-arm64", NativeLibraries.platform("Mac OS X", "aarch64"));
-        assertEquals("macos-x86_64", NativeLibraries.platform("Mac OS X", "x86_64"));
-        assertEquals("windows-x86_64", NativeLibraries.platform("Windows 11", "amd64"));
-        assertNull(NativeLibraries.platform("Windows 11", "aarch64"));
-        assertNull(NativeLibraries.platform("FreeBSD", "amd64"));
+        assertEquals("linux-x86_64", InternalNativeLibraries.platform("Linux", "amd64"));
+        assertEquals("linux-aarch64", InternalNativeLibraries.platform("Linux", "aarch64"));
+        assertEquals("macos-arm64", InternalNativeLibraries.platform("Mac OS X", "aarch64"));
+        assertEquals("macos-x86_64", InternalNativeLibraries.platform("Mac OS X", "x86_64"));
+        assertEquals("windows-x86_64", InternalNativeLibraries.platform("Windows 11", "amd64"));
+        assertNull(InternalNativeLibraries.platform("Windows 11", "aarch64"));
+        assertNull(InternalNativeLibraries.platform("FreeBSD", "amd64"));
     }
 
     @Test
@@ -47,69 +47,69 @@ class NativeLibrariesTest {
         List<String> property = new ArrayList<>(before);
         property.addAll(List.of("C:\\WINDOWS\\system32", "C:\\Tools\\", "c:/apps/bin", "C:\\jdk\\bin", "."));
         String path = "C:\\WINDOWS\\system32;\"c:\\tools\";C:\\Apps\\Bin\\;C:\\jdk\\bin;.";
-        assertEquals(before, NativeLibraries.withoutPath(path, property));
-        assertEquals(property, NativeLibraries.withoutPath(null, property));
+        assertEquals(before, InternalNativeLibraries.withoutPath(path, property));
+        assertEquals(property, InternalNativeLibraries.withoutPath(null, property));
         // One that the program gives is searched, also if PATH has it.
-        assertEquals(List.of("C:\\tools"), NativeLibraries.withoutPath(path, List.of("C:\\tools")));
+        assertEquals(List.of("C:\\tools"), InternalNativeLibraries.withoutPath(path, List.of("C:\\tools")));
     }
 
     @Test
     void theFileOfTheAbiIsLookedForFirst() {
-        assertEquals(List.of("libkmipkit_c.so.7", "libkmipkit_c.so"), NativeLibraries.fileNames("libkmipkit_c.so", 7));
+        assertEquals(List.of("libkmipkit_c.so.7", "libkmipkit_c.so"), InternalNativeLibraries.fileNames("libkmipkit_c.so", 7));
         assertEquals(List.of("libkmipkit_c.7.dylib", "libkmipkit_c.dylib"),
-            NativeLibraries.fileNames("libkmipkit_c.dylib", 7));
-        assertEquals(List.of("kmipkit_c.dll"), NativeLibraries.fileNames("kmipkit_c.dll", 7));
+            InternalNativeLibraries.fileNames("libkmipkit_c.dylib", 7));
+        assertEquals(List.of("kmipkit_c.dll"), InternalNativeLibraries.fileNames("kmipkit_c.dll", 7));
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
     void onMacosAProgramWithMoreRightsLoadsOnlyFromADirectoryOfRoot(@TempDir Path directory) throws IOException {
         Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwxrwxrwx"));
-        assertFalse(NativeLibraries.trusted(directory));
-        assertFalse(NativeLibraries.trusted(directory.resolve("nothing")));
-        assertTrue(NativeLibraries.trusted(Path.of("/usr")));
+        assertFalse(InternalNativeLibraries.trusted(directory));
+        assertFalse(InternalNativeLibraries.trusted(directory.resolve("nothing")));
+        assertTrue(InternalNativeLibraries.trusted(Path.of("/usr")));
         List<String> given = List.of("/usr", directory.toString());
         assertEquals(List.of("/usr", directory.toString(), "/usr/local/lib"),
-            NativeLibraries.directories("mac os x", given, null, false));
+            InternalNativeLibraries.directories("mac os x", given, null, false));
         List<String> privileged = new ArrayList<>(List.of("/usr"));
-        if (NativeLibraries.trusted(Path.of("/usr/local/lib"))) {
+        if (InternalNativeLibraries.trusted(Path.of("/usr/local/lib"))) {
             privileged.add("/usr/local/lib");
         }
-        assertEquals(privileged, NativeLibraries.directories("mac os x", given, null, true));
+        assertEquals(privileged, InternalNativeLibraries.directories("mac os x", given, null, true));
     }
 
     @Test
     void linuxTriesTheSystemsOpenSslFirst() {
-        assertEquals(List.of("system", "bundled"), NativeLibraries.flavours("linux-x86_64", null));
-        assertEquals(List.of("bundled"), NativeLibraries.flavours("linux-x86_64", "bundled"));
-        assertEquals(List.of("system"), NativeLibraries.flavours("linux-aarch64", "system"));
-        assertEquals(List.of("bundled"), NativeLibraries.flavours("macos-arm64", null));
+        assertEquals(List.of("system", "bundled"), InternalNativeLibraries.flavours("linux-x86_64", null));
+        assertEquals(List.of("bundled"), InternalNativeLibraries.flavours("linux-x86_64", "bundled"));
+        assertEquals(List.of("system"), InternalNativeLibraries.flavours("linux-aarch64", "system"));
+        assertEquals(List.of("bundled"), InternalNativeLibraries.flavours("macos-arm64", null));
         UnsatisfiedLinkError error = assertThrows(UnsatisfiedLinkError.class,
-            () -> NativeLibraries.flavours("windows-x86_64", "system"));
+            () -> InternalNativeLibraries.flavours("windows-x86_64", "system"));
         assertTrue(error.getMessage().contains("KMIPKIT_LIBRARY"), error.getMessage());
     }
 
     @Test
     void theFlavourIsSystemOrBundled() {
-        assertNull(NativeLibraries.forced(null, ""));
-        assertEquals("bundled", NativeLibraries.forced(null, "bundled"));
-        assertEquals("system", NativeLibraries.forced("system", "bundled"));
+        assertNull(InternalNativeLibraries.forced(null, ""));
+        assertEquals("bundled", InternalNativeLibraries.forced(null, "bundled"));
+        assertEquals("system", InternalNativeLibraries.forced("system", "bundled"));
         UnsatisfiedLinkError error = assertThrows(UnsatisfiedLinkError.class,
-            () -> NativeLibraries.forced(null, "vendored"));
+            () -> InternalNativeLibraries.forced(null, "vendored"));
         assertEquals("the environment variable KMIPKIT_OPENSSL is \"vendored\": it must be system "
             + "or bundled (docs/configuration.md)", error.getMessage());
     }
 
     @Test
     void theEnvironmentDoesNotChooseTheLibraryOfAProgramWithMoreRights() {
-        assertNotNull(NativeLibraries.variable("PATH"));
-        assertNotNull(NativeLibraries.variable("PATH", false));
-        assertNull(NativeLibraries.variable("PATH", true));
+        assertNotNull(InternalNativeLibraries.variable("PATH"));
+        assertNotNull(InternalNativeLibraries.variable("PATH", false));
+        assertNull(InternalNativeLibraries.variable("PATH", true));
     }
 
     @Test
     void theDirectoryOfTheCopiesIsOfItsUserOnly(@TempDir Path parent) throws Exception {
-        Path own = NativeLibraries.privateDirectory(parent);
+        Path own = InternalNativeLibraries.privateDirectory(parent);
         try (Stream<Path> all = Files.list(parent)) {
             assertEquals(List.of(own), all.toList());
         }
@@ -128,12 +128,12 @@ class NativeLibrariesTest {
 
     @Test
     void onlyOldCopiesOfOurOwnAreRemoved(@TempDir Path parent) throws Exception {
-        Path old = Files.createDirectory(parent.resolve(NativeLibraries.PREFIX + "1"));
+        Path old = Files.createDirectory(parent.resolve(InternalNativeLibraries.PREFIX + "1"));
         Files.writeString(old.resolve("kmipkit_c-bundled.dll"), "x");
-        Path kept = Files.createDirectory(parent.resolve(NativeLibraries.PREFIX + "2"));
+        Path kept = Files.createDirectory(parent.resolve(InternalNativeLibraries.PREFIX + "2"));
         Files.writeString(kept.resolve("kmipkit_c-bundled.dll"), "x");
         Files.writeString(kept.resolve("notes.txt"), "the user's");
-        Path recent = Files.createDirectory(parent.resolve(NativeLibraries.PREFIX + "3"));
+        Path recent = Files.createDirectory(parent.resolve(InternalNativeLibraries.PREFIX + "3"));
         Path other = Files.createDirectory(parent.resolve("kmipkit-build"));
         FileTime hoursAgo = FileTime.from(Instant.now().minusSeconds(7200));
         for (Path each : List.of(old, kept, other)) {
@@ -142,12 +142,12 @@ class NativeLibrariesTest {
         // Those of other users, which cannot be read, do not stop it.
         List<Path> closed = new ArrayList<>();
         for (int n = 4; n < 12 && Files.getFileAttributeView(parent, PosixFileAttributeView.class) != null; n++) {
-            Path each = Files.createDirectory(parent.resolve(NativeLibraries.PREFIX + n));
+            Path each = Files.createDirectory(parent.resolve(InternalNativeLibraries.PREFIX + n));
             Files.setLastModifiedTime(each, hoursAgo);
             Files.setPosixFilePermissions(each, Set.of());
             closed.add(each);
         }
-        NativeLibraries.removeLeftovers(parent);
+        InternalNativeLibraries.removeLeftovers(parent);
         for (Path each : closed) {
             Files.deleteIfExists(each);
         }

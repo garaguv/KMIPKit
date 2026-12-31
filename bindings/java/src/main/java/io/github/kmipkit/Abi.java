@@ -8,7 +8,7 @@ package io.github.kmipkit;
  * settings of a connection. The enumerations of the runtime
  * ({@link KmipVersion}, {@link Encoding}...) are made of them.
  */
-public final class Abi {
+final class Abi {
     private Abi() {}
 
     /**

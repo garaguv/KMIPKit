@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipVersion;
-import io.github.kmipkit.NativeLibraries;
+import io.github.kmipkit.InternalNativeLibraries;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.spec.Tag;
 import java.io.File;
@@ -98,7 +98,7 @@ class LoadingTest {
         Path inside = Files.createDirectories(directory.resolve("jar/native/" + platform));
         Files.createSymbolicLink(inside.resolve("libkmipkit_agility_c-bundled.so"), LIBRARY);
         String said = run(directory, directory.resolve("jar") + File.pathSeparator + classPath, installed,
-            "-D" + NativeLibraries.DIRECTORY_PROPERTY + "=" + directory);
+            "-D" + InternalNativeLibraries.DIRECTORY_PROPERTY + "=" + directory);
         assertTrue(said.startsWith(directory.toString()) && said.endsWith("/libkmipkit_agility_c-bundled.so"), said);
     }
 }
