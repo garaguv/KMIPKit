@@ -107,7 +107,7 @@ OpenSSL on Linux) or by copying its parameters, which a key of the KMS does not 
 | System | What to use |
 |---|---|
 | Windows, macOS and Linux | The TLS of Bouncy Castle, which asks an interface for each signature, [as below](#tls-with-bouncy-castle) |
-| Linux, .NET 9 or later | Also `SslStream` and Kestrel, with the PKCS#11 module of KMIPKit, [as below](#tls-on-linux) |
+| Linux | Also `SslStream` and Kestrel, with the PKCS#11 module of KMIPKit, [as below](#tls-on-linux) |
 | Any | A proxy in front that ends TLS, such as nginx with the PKCS#11 module |
 
 ### TLS with Bouncy Castle

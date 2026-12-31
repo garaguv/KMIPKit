@@ -176,7 +176,26 @@ public sealed class ProcessTest
     }
 
     [Fact]
-    public async Task ASignalTheProgramCancelsStopsItsProbeAndNotTheProgram()
+    public void ASecondSignalDuringTheCleanupChangesNothing()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+        using var server = TestServer.Start();
+        using var probe = ProbeWithAnObject(server, "default");
+        Signal(probe, "TERM");
+        Signal(probe, "TERM");
+        Assert.True(probe.WaitForExit(60_000), "the probe did not end");
+        Assert.Equal(143, probe.ExitCode);
+        Assert.Equal(0, server.Stored());
+    }
+
+    /// <summary>With SIGTERM, what a Generic Host does.</summary>
+    [Theory]
+    [InlineData("INT")]
+    [InlineData("TERM")]
+    public async Task ASignalTheProgramCancelsStopsItsProbeAndNotTheProgram(string signal)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -184,7 +203,7 @@ public sealed class ProcessTest
         }
         using var server = TestServer.Start();
         using var probe = ProbeWithAnObject(server, "own");
-        Signal(probe, "INT");
+        Signal(probe, signal);
         Task<string> output = probe.StandardOutput.ReadToEndAsync();
         if (!probe.WaitForExit(60_000))
         {

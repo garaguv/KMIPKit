@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using KmipKit.Spec;
 
@@ -140,6 +141,11 @@ internal static class ChildProgram
     private static int RunProbe(string[] arguments)
     {
         bool own = arguments[3] == "own";
+        using var terminate = !own ? null : PosixSignalRegistration.Create(PosixSignal.SIGTERM, signal =>
+        {
+            signal.Cancel = true;
+            Console.WriteLine("own handler");
+        });
         if (own)
         {
             Console.CancelKeyPress += (_, e) =>

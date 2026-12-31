@@ -124,11 +124,15 @@ Whatever stops a probe run cleanly, temporary objects are destroyed first
 - **`AppDomain.CurrentDomain.ProcessExit`**: while a
   probe is running, `Probe` attaches a `ProcessExit` handler that triggers
   `kmip_probe_stop_now` and waits for cleanup to finish before the process exits.
-- **Ctrl-C (`SIGINT`) and `SIGTERM`**: while a probe is running, they stop it and
-  wait for its cleanup; then the signal does what it would have done, which is to
-  end the process. If a handler of the program cancels it (`e.Cancel = true` in
-  `Console.CancelKeyPress`), the process goes on, with a result whose `Stopped` is
-  true.
+- **Ctrl-C (`SIGINT`), `SIGTERM`, and on Windows closing the console**: while a probe
+  is running, they stop it and wait for its cleanup; then the signal does what it
+  would have done, which is to end the process. Windows gives a few seconds for it.
+  If a handler that the program registered before the run cancels the signal
+  (`e.Cancel = true` in `Console.CancelKeyPress`), the probe stops too and the
+  process goes on, with a result whose `Stopped` is true. One registered during the
+  run is asked first: if it cancels the signal, the probe goes on.
+- A program that returns at once after `Run` may end with its own exit code, and not
+  with that of the signal (143 for `SIGTERM`).
 
 ```csharp
 using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(1));

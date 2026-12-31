@@ -375,8 +375,7 @@ public static class Probe
     {
         private readonly object _sync = new();
         private readonly CancellationTokenRegistration _cancelReg;
-        private readonly PosixSignalRegistration? _interrupt;
-        private readonly PosixSignalRegistration _terminate;
+        private readonly List<PosixSignalRegistration> _signals = [];
         private bool _done;
         private nint _stop;
 
@@ -390,15 +389,18 @@ public static class Probe
             try
             {
                 _cancelReg = ct.Register(Stop);
-                // Neither ends a .NET process with a ProcessExit.
-                _interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal);
-                _terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal);
+                // None of them ends a .NET process with a ProcessExit.
+                _signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal));
+                _signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal));
+                if (OperatingSystem.IsWindows())
+                {
+                    // Its console is closed.
+                    _signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGHUP, OnSignal));
+                }
             }
             catch
             {
-                _cancelReg.Dispose();
-                _interrupt?.Dispose();
-                Native.kmip_probe_stop_free(_stop);
+                Dispose();
                 throw;
             }
             // Last: it waits for Dispose, which nobody would call if this failed.
@@ -461,8 +463,7 @@ public static class Probe
                 }
             }
             // Last: a handler that is running waits for what is above.
-            _interrupt!.Dispose();
-            _terminate.Dispose();
+            _signals.ForEach(signal => signal.Dispose());
         }
     }
 }
