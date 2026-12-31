@@ -618,6 +618,7 @@ test('a function gives each connection', async () => {
           () => store.guard(Mode.ENFORCE),
           () => store.close(),
           () => store.checkWith('x', connection(server, 1)),
+          () => Promise.resolve().then(() => store.onChange(null)),
         ]) {
           await assert.rejects(use, { code: 'ERR_KMIP_REENTRANT' });
         }

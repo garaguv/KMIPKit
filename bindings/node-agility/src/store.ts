@@ -562,6 +562,7 @@ export class Store {
   /** Calls `listener` with every change from now on; null stops it. Nothing waits for it: it is told a
    * moment after, and may use its store. What it throws is a warning of the process. */
   onChange(listener: ((change: Change) => unknown) | null): void {
+    this.#life.outside();
     const store = this.#life.handle;
     this.#listening.set(listener, (given, user, error) =>
       lib().kmip_agility_store_on_change(store, given, user, error),
