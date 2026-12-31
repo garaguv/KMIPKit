@@ -172,7 +172,7 @@ pub const COMMANDS: &[Command] = &[
 ];
 
 /// The algorithms that agree on a secret, or carry one, and do not sign.
-fn agrees(algorithm: CryptographicAlgorithm) -> bool {
+pub fn agrees(algorithm: CryptographicAlgorithm) -> bool {
     use CryptographicAlgorithm as A;
     matches!(
         algorithm,

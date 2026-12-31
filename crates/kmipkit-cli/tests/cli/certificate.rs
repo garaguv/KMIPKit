@@ -4,7 +4,11 @@
 use super::objects::{sent, text};
 use super::*;
 use fake::authority;
-use kmipkit::protocol::operations::{CertifyRequest, ValidateRequest};
+use kmipkit::protocol::operations::{CertifyRequest, RegisterRequest, ValidateRequest};
+use kmipkit::spec::{CertificateType, CryptographicAlgorithm, CryptographicUsageMask};
+use openssl::asn1::Asn1Time;
+use openssl::hash::MessageDigest;
+use openssl::pkey::{PKey, Private};
 use openssl::x509::X509;
 use serde_json::json;
 
@@ -176,4 +180,68 @@ fn what_is_no_certificate_is_shown_with_a_command_to_paste() {
         "{}",
         ran.err
     );
+}
+
+/// Register requires the usage, the length and the algorithm of a certificate (KMIP
+/// 2.1 6.1.43); what --attribute says of them is what is sent.
+#[test]
+fn what_register_requires_of_a_certificate_is_sent() {
+    let lab = Lab::new("certificate-required");
+    let ed25519 = PKey::generate_ed25519().unwrap();
+    let x25519 = PKey::generate_x25519().unwrap();
+    let rsa = authority::key();
+    let import = |key: &PKey<Private>, unknown: bool, more: &[&str]| {
+        let mut one = X509::builder().unwrap();
+        one.set_pubkey(key).unwrap();
+        one.set_not_before(&Asn1Time::days_from_now(0).unwrap())
+            .unwrap();
+        one.set_not_after(&Asn1Time::days_from_now(9).unwrap())
+            .unwrap();
+        one.sign(&rsa, MessageDigest::sha256()).unwrap();
+        let mut der = one.build().to_der().unwrap();
+        if unknown {
+            // Ed25519 is 1.3.101.112; this is of nobody.
+            let at = der.windows(3).position(|oid| oid == [0x2b, 0x65, 0x70]);
+            der[at.unwrap() + 2] = 0x63;
+        }
+        let file = lab.path("one.der");
+        std::fs::write(&file, &der).unwrap();
+        lab.ok(&[&["certificate", "import", &file, "--json"], more].concat());
+        let asked: RegisterRequest = sent(&lab, Operation::Register);
+        (asked.attributes, der.len() as i32)
+    };
+    let required = |usage, size, algorithm: CryptographicAlgorithm, length| {
+        vec![
+            Attribute::CryptographicUsageMask(usage),
+            Attribute::CertificateType(CertificateType::X509.into()),
+            Attribute::CertificateLength(size),
+            Attribute::CryptographicAlgorithm(algorithm.into()),
+            Attribute::CryptographicLength(length),
+        ]
+    };
+    use CryptographicAlgorithm as A;
+    use CryptographicUsageMask as U;
+    let (all, size) = import(&rsa, false, &[]);
+    let bits = rsa.bits() as i32;
+    let algorithm = if rsa.rsa().is_ok() { A::Rsa } else { A::Ec };
+    assert_eq!(all, required(U::VERIFY, size, algorithm, bits));
+    let (all, size) = import(&ed25519, false, &[]);
+    assert_eq!(all, required(U::VERIFY, size, A::Ed25519, 256));
+
+    let own = ["--attribute", "cryptographic usage mask=encrypt"];
+    let (all, _) = import(&rsa, false, &own);
+    let masks = all
+        .iter()
+        .filter(|own| own.tag() == Tag::CryptographicUsageMask);
+    let masks: Vec<_> = masks.collect();
+    assert_eq!(masks, [&Attribute::CryptographicUsageMask(U::ENCRYPT)]);
+    assert_eq!(all.len(), 5);
+
+    // One that 1.6.1 registered goes on being registered.
+    let (all, size) = import(&ed25519, true, &[]);
+    assert_eq!(all, [Attribute::CertificateLength(size)]);
+
+    lab.server.state.lock().unwrap().versions = vec![Version::V3_0];
+    let (all, size) = import(&x25519, false, &[]);
+    assert_eq!(all, required(U::KEY_AGREEMENT, size, A::X25519, 256));
 }

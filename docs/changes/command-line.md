@@ -9,3 +9,6 @@ Fixed: cli
   passed it said *Pre-Active* of an *Active* one. If the server does not say it, neither does the
   command. `activated` in `--json` is that too, in every command that makes an object, and null if it
   is not known; and `--activate` of one that is *Active* already is no error.
+- `kmipkit certificate import` says what *Register* requires of a certificate and it left out: its usage
+  (*Verify*, or *Key Agreement* for a key that agrees), its length and type, and the algorithm and length
+  of its key. What `--attribute` gives is sent instead.
