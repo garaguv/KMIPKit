@@ -287,6 +287,14 @@ func TestCommonRetryAsItWasSaid(t *testing.T) {
 			expect(t, errors.As(err, &lost) && lost.ConnectionFailure && !lost.NothingWasSent, fmt.Sprint(err))
 		}
 	}
+	for _, options := range [][]kmipkit.EncryptOption{nil, {kmipkit.WithFirstPart()}} {
+		loses := commonTo(t, commonWatch(t, "loses-1"))
+		loses.Retry = &kmipkit.Retry{Attempts: 1, Also: []kmipkit.Operation{kmipkit.OperationEncrypt}}
+		encrypt := kmipkit.NewEncryptRequest(kmipkit.TextID("a-key"), []byte("one"), options...)
+		_, err := commonConnect(t, loses).Encrypt(ctx, encrypt)
+		var lost *kmipkit.Error
+		expect(t, errors.As(err, &lost) && lost.ConnectionFailure == (options != nil), fmt.Sprint(err))
+	}
 }
 
 func TestCommonTransferThatCannotBegin(t *testing.T) {

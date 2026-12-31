@@ -301,6 +301,15 @@ public sealed class CommonRestTest
         {
             Assert.NotEmpty(client.Send(Create()).UniqueIdentifier.Text!);
         }
+        foreach (bool part in new[] { false, true })
+        {
+            Retry encrypts = Retry.Times(1).WithAlso(Operation.Encrypt);
+            using Client client = Client.Connect(To(Watch("loses-1")).WithRetry(encrypts));
+            EncryptRequest encrypt = new EncryptRequest().WithUniqueIdentifier("a-key").WithData([1]);
+            encrypt.InitIndicator = part ? true : null;
+            KmipException error = Assert.ThrowsAny<KmipException>(() => client.Send(encrypt));
+            Assert.Equal(part, error.IsConnectionFailure);
+        }
     }
 
     [Fact]

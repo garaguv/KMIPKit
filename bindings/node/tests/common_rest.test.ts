@@ -222,6 +222,13 @@ test('common_retry_as_it_was_said', async () => {
   });
   const also = await loses({ attempts: 1, also: [k.Operation.CREATE] });
   assert.ok((await also.send(create())).uniqueIdentifier);
+  for (const initIndicator of [undefined, true]) {
+    const client = await loses({ attempts: 1, also: [k.Operation.ENCRYPT] });
+    await assert.rejects(
+      client.encrypt('a-key', Buffer.from('one'), { initIndicator }),
+      (error) => error instanceof k.ConnectionFailure === (initIndicator === true),
+    );
+  }
 });
 
 test('common_transfer_that_cannot_begin', async () => {

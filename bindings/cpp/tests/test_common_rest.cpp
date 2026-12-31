@@ -384,6 +384,26 @@ void retry_as_it_was_said() {
         }
         KMIP_CHECK(lost == !also);
     }
+    for (const bool part : {false, true}) {
+        ClientOptions loses = to(port_of("watch loses-1"));
+        loses.retry = RetryPolicy{};
+        loses.retry->attempts = 1;
+        loses.retry->also = {spec::Operation::Encrypt};
+        auto client = Client::connect(loses);
+        EncryptRequest encrypt{};
+        encrypt.unique_identifier = Id::of("a-key");
+        encrypt.data = OperationData::of(Secret("one"));
+        if (part) {
+            encrypt.init_indicator = true;
+        }
+        std::optional<bool> lost;
+        try {
+            (void)client.encrypt(encrypt);
+        } catch (const Error& error) {
+            lost = error.is_connection_failure();
+        }
+        KMIP_CHECK(lost == part);
+    }
 }
 
 void transfer_that_cannot_begin() {

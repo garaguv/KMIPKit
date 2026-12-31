@@ -169,7 +169,7 @@ once. The
 wait before each repetition doubles each time up to 30 seconds (`backoff`
 and `max_delay` change both). A program for which repeating some other
 operation is harmless says so (`also`), and the last row no longer
-applies to it. Each language's connecting page shows it in code.
+applies to it, but for a request that is part of a stream. Each language's connecting page shows it in code.
 
 ## Timeouts
 

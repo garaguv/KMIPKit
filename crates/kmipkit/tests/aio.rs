@@ -17,9 +17,10 @@ use certificates::Certificates;
 use kmipkit::aio::{AsyncHttpsTransport, AsyncTlsTransport, Client};
 use kmipkit::client::{ClientBuilder, Connection, Event, Retry, Verdict};
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::RevocationReason;
+use kmipkit::protocol::attributes::{CryptographicParameters, RevocationReason};
 use kmipkit::protocol::credential::Credential;
-use kmipkit::spec::RevocationReasonCode;
+use kmipkit::protocol::operations::{EncryptRequest, GetRequest, HashRequest, Pkcs11Request};
+use kmipkit::spec::{HashingAlgorithm, RevocationReasonCode};
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, ErrorKind, Version};
@@ -278,6 +279,84 @@ async fn a_request_that_changes_the_server_is_not_repeated() {
     // It is not left unusable: the next call opens a connection.
     client.create_aes_key(256).send().await.unwrap();
     assert_eq!(server.state.lock().unwrap().stored(), 3);
+}
+
+/// The server may have taken it: sent again it would be the same part twice. So it
+/// is in both clients, whatever the program says of the operation.
+#[tokio::test]
+async fn a_part_of_a_stream_is_not_repeated() {
+    use kmipkit::spec::Operation::{Encrypt, Hash, Pkcs11};
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let retry = Retry::times(2).also([Encrypt, Hash, Pkcs11]);
+    let build = || builder(&certificates, &server).retry(retry.clone());
+    let mut client = build().connect_async().await.unwrap();
+    let mut blocking = build().connect().unwrap();
+    let encrypt = |first, last, correlation: Option<&[u8]>| EncryptRequest {
+        unique_identifier: Some("nobody".into()),
+        data: Some(b"part".to_vec().into()),
+        init_indicator: first,
+        final_indicator: last,
+        correlation_value: correlation.map(<[u8]>::to_vec),
+        ..EncryptRequest::default()
+    };
+    // How many times each arrives when the first answer is lost.
+    macro_rules! arrives {
+        ($times:expr, $request:expr) => {
+            let request = $request;
+            for asynchronous in [true, false] {
+                let before = server.state.lock().unwrap().received.len();
+                server.lose(1);
+                let error = match asynchronous {
+                    true => client.send(&request).await.map(drop).unwrap_err(),
+                    false => blocking.send(&request).map(drop).unwrap_err(),
+                };
+                server.lose(0);
+                let arrived = server.state.lock().unwrap().received.len() - before;
+                assert_eq!(arrived, $times, "asynchronous: {asynchronous}, {request:?}");
+                // Sent again, it is the server that answers.
+                assert_eq!(error.is_connection_failure(), $times == 1, "{error:?}");
+            }
+        };
+    }
+    arrives!(2, encrypt(None, None, None));
+    arrives!(2, encrypt(Some(false), Some(false), None));
+    arrives!(1, encrypt(Some(true), None, None));
+    arrives!(1, encrypt(None, None, Some(b"seven")));
+    arrives!(1, encrypt(None, Some(true), Some(b"seven")));
+    arrives!(1, encrypt(None, Some(true), None));
+    let begins = HashRequest {
+        cryptographic_parameters: CryptographicParameters::new()
+            .hashing_algorithm(HashingAlgorithm::Sha256),
+        data: Some(b"part".to_vec().into()),
+        correlation_value: None,
+        init_indicator: Some(true),
+        final_indicator: None,
+    };
+    arrives!(1, begins);
+    let goes_on = Pkcs11Request {
+        interface: None,
+        function: 1,
+        correlation_value: Some(b"seven".to_vec()),
+        input_parameters: None,
+    };
+    arrives!(1, goes_on);
+
+    // One part is enough for its whole batch.
+    for (request, times) in [
+        (encrypt(None, None, None), 2),
+        (encrypt(Some(true), None, None), 1),
+    ] {
+        let mut batch = client.batch();
+        batch.add(&GetRequest::default()).unwrap();
+        batch.add(&request).unwrap();
+        let before = server.state.lock().unwrap().received.len();
+        server.lose(1);
+        let sent = batch.send().await;
+        assert_eq!(sent.is_err(), times == 1);
+        let arrived = server.state.lock().unwrap().received.len() - before;
+        assert_eq!(arrived, times);
+    }
 }
 
 /// What the tests of the same names check of the synchronous client. The

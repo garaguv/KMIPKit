@@ -297,6 +297,15 @@ class CommonRestTest {
         try (Client client = Client.connect(to(watch("loses-1")).retry(also))) {
             assertFalse(client.send(create()).uniqueIdentifier().text().isEmpty());
         }
+        Retry encrypts = new Retry(1, once.delay(), once.backoff(), once.maxDelay(), List.of(Operation.ENCRYPT));
+        for (boolean part : new boolean[] {false, true}) {
+            try (Client client = Client.connect(to(watch("loses-1")).retry(encrypts))) {
+                EncryptRequest encrypt = new EncryptRequest().uniqueIdentifier("a-key").data(new byte[] {1})
+                    .initIndicator(part ? true : null);
+                KmipException error = assertThrows(KmipException.class, () -> client.send(encrypt));
+                assertEquals(part, error.isConnectionFailure(), error.toString());
+            }
+        }
     }
 
     private static void took(String least, Runnable task) {

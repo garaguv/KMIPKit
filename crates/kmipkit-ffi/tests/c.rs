@@ -1121,6 +1121,8 @@ fn the_rest_of_the_common_tests_pass_from_c() {
         "closes-2",
         "loses-1",
         "loses-1",
+        "loses-1",
+        "loses-1",
     ]
     .into_iter()
     .map(|how| {
