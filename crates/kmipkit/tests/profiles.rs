@@ -18,6 +18,7 @@ use kmipkit::client::{
 use kmipkit::profiles::{self, Setting};
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::operations::{KeyPurpose, QueryResponse, ServerInformation};
+#[cfg(feature = "tokio")]
 use kmipkit::spec::CryptographicUsageMask;
 use kmipkit::transport::Encoding;
 use kmipkit::vendors::{ProductVersion, cosmian};

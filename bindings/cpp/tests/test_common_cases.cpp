@@ -281,7 +281,8 @@ void register_the_line(On& on, const Row& row) {
 template <typename On>
 void make_the_key(On& client, const Row& row) {
     const std::string& kind = row[1];
-    const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stol(row[at])); };
+    // Unsigned: a vendor's algorithm does not fit in the `long` of Windows.
+    const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stoul(row[at])); };
     const auto purpose = [&](std::size_t at = 3) { return static_cast<KeyPurpose>(std::stoul(row[at])); };
     if (kind == "aes_key") {
         sent_by(client.create_aes_key(number(2), purpose()).active());
