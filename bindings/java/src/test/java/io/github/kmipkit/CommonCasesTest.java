@@ -1590,6 +1590,37 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonAsyncPoolClosedByItsHook() throws Exception {
+        AsyncPool own = AsyncPool.over(new Told(), KmipVersion.V2_1);
+        own.setRequestHook(message -> {
+            own.closeNow();
+            return Verdict.send();
+        });
+        own.validateRequest(new DiscoverVersionsRequest());
+        assertTrue(own.isClosed());
+        own.close();
+        for (boolean lent : new boolean[] {false, true}) {
+            AsyncPool pool = AsyncPool.over(new Told(), KmipVersion.V2_1);
+            AsyncPool on = lent ? pool.acquire().get(30, TimeUnit.SECONDS) : pool;
+            CompletableFuture<Void> asked = new CompletableFuture<>();
+            CompletableFuture<Void> told = new CompletableFuture<>();
+            on.setRequestHook(message -> {
+                asked.complete(null);
+                told.join();
+                return Verdict.send();
+            });
+            CompletableFuture<Void> check =
+                CompletableFuture.runAsync(() -> on.validateRequest(new DiscoverVersionsRequest()));
+            asked.get(30, TimeUnit.SECONDS);
+            CompletableFuture.runAsync(pool::closeNow).get(20, TimeUnit.SECONDS);
+            assertTrue(pool.isClosed() && on.isClosed() && !check.isDone());
+            told.complete(null);
+            check.get(30, TimeUnit.SECONDS);
+            pool.close();
+        }
+    }
+
+    @Test
     void commonAsyncPoolOpeningThatIsEnded() throws Exception {
         try (ServerSocket silent = new ServerSocket(0, 4, InetAddress.getLoopbackAddress())) {
             Duration minute = Duration.ofMinutes(1);

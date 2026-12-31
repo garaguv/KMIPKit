@@ -2155,6 +2155,39 @@ mod asynchronous {
         assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
     }
 
+    #[tokio::test]
+    async fn common_async_pool_closed_by_its_hook() {
+        let pool = Pool::over(Told::new(), Version::V2_1);
+        let closing = pool.clone();
+        pool.set_request_hook(move |_| {
+            closing.close_now();
+            Verdict::Send
+        });
+        (pool.validate_request(&destroy("a-key"), &CallOptions::new())).unwrap();
+        assert!(pool.is_closed());
+        pool.close_and_wait().await;
+
+        let pool = Pool::over(Told::new(), Version::V2_1);
+        let (asked, waiting) = std::sync::mpsc::channel();
+        let (tell, told) = std::sync::mpsc::channel::<()>();
+        let told = std::sync::Mutex::new(told);
+        pool.set_request_hook(move |_| {
+            asked.send(()).unwrap();
+            told.lock().unwrap().recv().unwrap();
+            Verdict::Send
+        });
+        let checking = pool.clone();
+        let check = std::thread::spawn(move || {
+            checking.validate_request(&destroy("a-key"), &CallOptions::new())
+        });
+        waiting.recv().unwrap();
+        pool.close_now();
+        assert!(pool.is_closed() && !check.is_finished());
+        tell.send(()).unwrap();
+        check.join().unwrap().unwrap();
+        pool.close_and_wait().await;
+    }
+
     /// An opening is ended as any other future: it is dropped.
     #[tokio::test]
     async fn common_async_pool_opening_that_is_ended() {

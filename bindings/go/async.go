@@ -225,16 +225,26 @@ func (p *AsyncPool) Close() error {
 // A Close after it waits. From 1.6.0 on.
 func (p *AsyncPool) CloseNow() {
 	p = original(p.self, p)
-	p.mu.Lock()
 	p.stopped.Store(true)
-	p.mu.Unlock()
-	// Not alone with the lock: a handler of the logs may use the pool.
-	p.mu.RLock()
-	if p.held != nil {
-		C.kmip_async_pool_close_now(p.held.pool)
+	// With mu held.
+	stop := func() {
+		if p.held != nil {
+			C.kmip_async_pool_close_now(p.held.pool)
+		}
+		p.mu.RUnlock()
 	}
-	p.mu.RUnlock()
-	go func() { _ = p.Close() }()
+	// The one who calls may be inside with, in a request hook: it waits for nothing.
+	now := p.mu.TryRLock()
+	if now {
+		stop()
+	}
+	go func() {
+		if !now {
+			p.mu.RLock()
+			stop()
+		}
+		_ = p.Close()
+	}()
 }
 
 // Closed is whether it is closed, or being closed. From 1.3.0 on.
@@ -440,7 +450,7 @@ func (p *Pending) complete(write func()) {
 	func() {
 		defer func() {
 			if failure := recover(); failure != nil {
-				p.Err = argumentError("the answer could not be read: %v", failure)
+				p.Err = afterSending(argumentError("the answer could not be read: %v", failure))
 			}
 		}()
 		write()

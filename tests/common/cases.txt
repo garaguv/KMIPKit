@@ -1186,6 +1186,25 @@ server none
 do Gives two requests to an asynchronous pool over a transport of the program that answers when it is told to, and with the first in the transport closes the pool without waiting; then the transport answers. Then the same with another pool, which it closes waiting. Last, takes a client of a third one, and closes that pool without waiting.
 then The first pool says that it is closed, the request that waited for the connection is not sent and is the error of what is closed, and the other is answered. With the second pool both are answered before it is closed. The client is closed as soon as its pool is: a request with it is the error of what is closed.
 
+case async_pool_closed_by_its_hook
+row Closing a pool without waiting, or waiting
+server none
+do Checks a request, that is not sent, with an asynchronous pool over a transport of the program, whose request hook closes the pool without waiting. Then with another, whose hook waits to be told, and who closes that pool without waiting tells it after.
+then No closing waits, nor is it an error. The check ends, the pool says that it is closed, and closing it again, waiting, ends too.
+
+case async_pool_closed_with_parts_kept
+row Closing a pool without waiting, or waiting
+server test
+do Takes the only client of an asynchronous pool, begins a *Hash* in parts with it and adds one, and gives a *Query* to the pool, which waits for the connection. Then closes the pool, waiting, and the parts after it.
+then The closing ends. The *Query* is the error of what is closed, and it was not sent.
+data Streams
+
+case envelope_stream_fails_with_another_call
+row An error of what the server gave
+server test
+do Seals a stream whose writer fails with an error of the library that says that nothing was sent, with an envelope that asks the KMS for each data key, and with one that has one kept.
+then The error is that of the writer. The first says that something may have been sent, and the second that nothing was.
+
 case async_pool_opening_that_is_ended
 row Opening an asynchronous pool without holding the thread, and ending it
 server none

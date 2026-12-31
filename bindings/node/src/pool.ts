@@ -368,7 +368,14 @@ export class Pool {
 const closedPool = () => new StateError('the pool is closed');
 
 /** What an `AsyncClient` is made with besides what a pool is. */
+/** How many things of the program have a connection. */
+interface Kept {
+  by: number;
+}
+
 interface Taken {
+  readonly keeps: Kept;
+  readonly kept: Set<Kept>;
   /** What C calls the pool it was taken from, and what holds it. */
   readonly requests: Pointer;
   readonly of: Life;
@@ -376,6 +383,11 @@ interface Taken {
   readonly tls: (() => TlsDetails | null) | undefined;
   /** The client itself. */
   readonly client: Pointer;
+}
+
+function letGo(kept: Set<Kept>, keeps: Kept): void {
+  keeps.by -= 1;
+  if (keeps.by === 0) kept.delete(keeps);
 }
 
 /** Checks the signal of a call before anything is made for it: one already aborted ends it here. */
@@ -417,6 +429,9 @@ export class AsyncPool extends Daily {
   /** What C calls the client, if it is one that was taken from a pool. */
   readonly #client: Pointer | undefined;
   readonly #lent = new Set<WeakRef<AsyncClient>>();
+  /** The connections that the program has, by a client or by data in parts of it. */
+  readonly #kept: Set<Kept>;
+  readonly #keeps: Kept | undefined;
   /** What the transport of the program says, if it has one. */
   readonly #tls: (() => TlsDetails | null) | undefined;
 
@@ -434,6 +449,8 @@ export class AsyncPool extends Daily {
     this.#traced = traced;
     this.#requests = taken?.requests ?? handle;
     this.#client = taken?.client;
+    this.#kept = taken?.kept ?? new Set();
+    this.#keeps = taken?.keeps;
     const releases = new Map<'trace' | 'hook', () => void>();
     const first = given?.map((each) => each.release);
     keptBy.set(this, given);
@@ -570,11 +587,15 @@ export class AsyncPool extends Daily {
 
   /** `close` for who does not wait: the requests under way end as they would, and what the pool has
    * is freed then; those that wait for a connection fail with a `ConfigurationError`, and are not
-   * sent; those made from now on, with a `StateError`. `close` after it waits. From 1.6.0 on. */
+   * sent; those made from now on, with a `StateError`. `close` after it waits. From anywhere, a
+   * function the pool calls too. From 1.6.0 on. */
   closeNow(): void {
-    this.#life.outside();
     this.#life.whileOpen((pool) => lib().kmip_async_pool_close_now(pool));
-    this.close().catch(() => undefined);
+    this.#life.closeInside();
+    for (const lent of this.#lent) {
+      const client = lent.deref();
+      if (client !== undefined) client.#life.closeInside();
+    }
   }
 
   /** Closes the clients taken from it (`acquire`), waits until every request has been answered, and
@@ -584,6 +605,10 @@ export class AsyncPool extends Daily {
     this.#life.outside();
     const closed = this.#life.close();
     await Promise.all([...this.#lent].map(async (lent) => lent.deref()?.close()));
+    // Data in parts has every connection: what waits for one would wait for whoever closes this.
+    if (this.#kept.size >= this.#size) {
+      this.#life.whileOpen((pool) => lib().kmip_async_pool_close_now(pool));
+    }
     await closed;
   }
 
@@ -944,8 +969,11 @@ export class AsyncPool extends Daily {
         () => (pool, completion, user, error) =>
           lib().kmip_async_pool_acquire(pool, completion, user, error),
         (taken) => {
+          const keeps = { by: 1 };
+          this.#kept.add(keeps);
           const giveBack = () => {
             lib().kmip_async_client_free(taken);
+            letGo(this.#kept, keeps);
             returned();
           };
           const handle = lib().kmip_async_client_pool(taken)!;
@@ -955,6 +983,8 @@ export class AsyncPool extends Daily {
             giveBack,
             tls: this.#tls,
             client: taken,
+            keeps,
+            kept: this.#kept,
           };
           // It has one of those of when it was asked for, which wait for it, or these; not later ones.
           this.#has.set(back.promise, [...this.#callbacks.values()]);
@@ -1149,8 +1179,13 @@ export class AsyncPool extends Daily {
         return await Promise.resolve(made.get('value')!);
       }),
     );
+    const [kept, keeps] = [this.#kept, this.#keeps!];
+    keeps.by += 1;
     return new AsyncLine(
       parts,
+      () => {
+        letGo(kept, keeps);
+      },
       (prepare, read) => this.#submit('kmip_completion', prepare, read, call?.signal),
       () => {
         this.#life.outside();
@@ -1271,11 +1306,12 @@ class AsyncLine implements Line {
   readonly #submit: Submit;
   readonly #outside: () => void;
 
-  constructor(parts: Pointer, submit: Submit, outside: () => void) {
+  constructor(parts: Pointer, freed: () => void, submit: Submit, outside: () => void) {
     this.#submit = submit;
     this.#outside = outside;
     const free = (handle: Pointer) => {
       lib().kmip_async_parts_free(handle);
+      freed();
       return Promise.resolve();
     };
     this.#life = new Life(this, parts, free, 'data in parts');

@@ -1615,6 +1615,45 @@ int main() {
             } catch (const ClosedError&) {
             }
         }},
+        {"common_async_pool_closed_by_its_hook", [] {
+            const auto over = [] {
+                return AsyncPool::over(
+                    std::make_unique<Tunnel>(std::make_shared<Told>()), Version::V2_1);
+            };
+            auto own = over();
+            own.set_request_hook([&](const Item&) {
+                own.close_now();
+                return Verdict::send();
+            });
+            own.validate_request(DiscoverVersionsRequest{});
+            KMIP_CHECK(!own.is_open());
+            own.close();
+            for (const bool lent : {false, true}) {
+                auto pool = over();
+                std::optional<AsyncClient> client;
+                if (lent) {
+                    client = pool.acquire().get();
+                }
+                AsyncPool& on = lent ? *client : pool;
+                std::promise<void> asked, told;
+                on.set_request_hook([&](const Item&) {
+                    asked.set_value();
+                    told.get_future().wait();
+                    return Verdict::send();
+                });
+                auto check = std::async(std::launch::async,
+                    [&] { on.validate_request(DiscoverVersionsRequest{}); });
+                asked.get_future().wait();
+                auto closed = std::async(std::launch::async, [&] { pool.close_now(); });
+                const bool at_once =
+                    closed.wait_for(std::chrono::seconds(20)) == std::future_status::ready;
+                KMIP_CHECK(at_once && !pool.is_open() && !on.is_open());
+                told.set_value();
+                check.get();
+                closed.get();
+                pool.close();
+            }
+        }},
         {"common_async_transport_with_a_time_of_its_own", [] {
             const auto told = std::make_shared<Told>();
             auto transport = std::make_unique<Tunnel>(told);

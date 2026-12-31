@@ -77,7 +77,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * send again (and must then fail, not wait for the lock).
      */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-    /** Set, under the write lock, when the pool starts closing. The clients taken from it read it with no lock. */
+    /** Set when the pool starts closing; {@link #close} waits then for who has the read lock. The clients taken from it read it with no lock. */
     private volatile boolean closing;
     /** The pool a client was taken from; else null. */
     private final AsyncPool from;
@@ -1473,16 +1473,12 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * wait for a connection fail with a {@link KmipException} of kind
      * {@link ErrorKind#CONFIGURATION}, and are not sent; those made from now on
      * fail with {@link IllegalStateException}. A {@link #close()} after it
-     * waits. It may be called on the library's thread, but not by the pool's own
-     * request hook. From 1.6.0 on.
-     *
-     * @throws IllegalStateException if called by its own request hook
+     * waits. It may be called from anywhere, a function the pool calls too. From
+     * 1.6.0 on.
      */
     public void closeNow() {
-        if (inCall()) {
-            throw new IllegalStateException("an asynchronous pool cannot be closed by its own request hook");
-        }
-        shut();
+        // Not with the lock: a request hook that waits for this has it.
+        closing = true;
         handle.ifOpen(open -> Native.kmip_async_pool_close_now(pointer));
         Handle.closeLater(this);
     }

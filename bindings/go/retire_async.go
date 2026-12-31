@@ -40,7 +40,7 @@ func (p *AsyncPool) Retire(ctx context.Context, id ID, reason ItemSource, option
 		a := newArena()
 		defer a.free()
 		named := a.idPointer(id)
-		r := a.item(itemOf(reason))
+		r := a.item(told.reason)
 		if a.err != nil {
 			return a.err
 		}

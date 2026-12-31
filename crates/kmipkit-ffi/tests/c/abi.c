@@ -1758,6 +1758,16 @@ static void test_sizes_of_what_the_library_reads(void)
     shorter.close = count_close;
     OK(kmip_client_over(&shorter, KMIP_VERSION_2_1, &server, &error));
 
+    /* A size that ends inside a pointer is none. */
+    kmip_reading cut = KMIP_READING_INIT;
+    cut.size = offsetof(kmip_reading, names) + sizeof(void *) / 2;
+    kmip_item *none = NULL;
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, (const uint8_t *)"", 0, &cut, &none, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "is not a size") != NULL && none == NULL);
+    kmip_error_free(error);
+    error = NULL;
+
     /* A credential added is removed once; a second time there is none. */
     kmip_item *value = kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE);
     kmip_item_add(value, kmip_item_text(KMIP_TAG_USERNAME, "alice"));
@@ -5587,6 +5597,60 @@ static void *cancel_later(void *opening)
     return NULL;
 }
 
+/* What a request hook closes, and what it waits for before it answers. */
+struct closing_hook {
+    kmip_async_pool *closes;
+    pthread_barrier_t *asked, *told;
+};
+
+static void on_closing(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
+{
+    const struct closing_hook *hook = user;
+    (void)message, (void)len, (void)verdict;
+    kmip_async_pool_close_now(hook->closes);
+    if (hook->asked != NULL) {
+        pthread_barrier_wait(hook->asked);
+        pthread_barrier_wait(hook->told);
+    }
+}
+
+static void *check_a_request(void *pool)
+{
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    kmip_error *why = NULL;
+    CHECK(kmip_async_request_validate(pool, KMIP_OPERATION_QUERY, &query, NULL, &why) == KMIP_STATUS_OK);
+    kmip_error_free(why);
+    return NULL;
+}
+
+static void common_async_pool_closed_by_its_hook(void)
+{
+    pthread_barrier_t asked, told;
+    pthread_barrier_init(&asked, NULL, 2);
+    pthread_barrier_init(&told, NULL, 2);
+    for (int waits = 0; waits < 2; waits++) {
+        struct tunnel tunnel;
+        tunnel_start(&tunnel, AT_ONCE);
+        kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+        struct closing_hook hook = {waits ? NULL : pool, waits ? &asked : NULL, &told};
+        OK(kmip_async_pool_set_request_hook(pool, on_closing, &hook, &error));
+        pthread_t thread;
+        pthread_create(&thread, NULL, check_a_request, pool);
+        if (waits) {
+            pthread_barrier_wait(&asked);
+            kmip_async_pool_close_now(pool);
+            CHECK(kmip_async_pool_is_closed(pool));
+            pthread_barrier_wait(&told);
+        }
+        pthread_join(thread, NULL);
+        CHECK(kmip_async_pool_is_closed(pool));
+        kmip_async_pool_free(pool);
+        tunnel_end(&tunnel);
+    }
+    pthread_barrier_destroy(&asked);
+    pthread_barrier_destroy(&told);
+}
+
 static void common_async_pool_opening_that_is_ended(void)
 {
     /* Nobody accepts what connects to it. */
@@ -7905,6 +7969,7 @@ int main(void)
     common_pool_sends_by_itself();
     common_pool_closed_at_once();
     common_async_pool_closed_at_once();
+    common_async_pool_closed_by_its_hook();
     common_async_pool_opening_that_is_ended();
     common_async_transport_with_a_time_of_its_own();
     common_async_transport_with_a_wait_of_its_own();

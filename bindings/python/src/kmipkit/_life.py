@@ -211,9 +211,10 @@ class Life:
             self._state.notify_all()
 
     def stop_with(self, body: Callable[[int], object]) -> None:
-        """`stop`, and then `body` with the handle, if nobody has freed it."""
-        self.stop()
+        """`stop` from anywhere, and then `body` with the handle, if nobody has freed it."""
         with self._state:
+            self._closing = True
+            self._state.notify_all()
             if self.handle is None or self._freer is not None:
                 return
             handle = self.handle

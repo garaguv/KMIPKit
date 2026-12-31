@@ -510,8 +510,11 @@ impl Pool {
     }
 
     /// How many connections are lent now: taken with [`acquire`](Pool::acquire)
-    /// and not given back yet. From 1.2.0 on.
+    /// and not given back yet. 0 once it is closed. From 1.2.0 on.
     pub fn in_use(&self) -> usize {
+        if self.is_closed() {
+            return 0;
+        }
         let state = self.lock();
         state.open - state.idle.len()
     }

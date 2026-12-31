@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -360,6 +361,19 @@ class CommonPartsTest {
                 }
             }
             assertEquals(Integer.parseInt(row[1]), hashes(port));
+        }
+    }
+
+    @Test
+    void commonAsyncPoolClosedWithPartsKept() throws Exception {
+        for (String[] row : Cases.rows("async_pool_closed_with_parts_kept")) {
+            AsyncPool pool = AsyncPool.open(to(row[0]), 1);
+            AsyncParts<HashResponse> parts = begun(pool.acquire().join());
+            CompletableFuture<QueryResponse> waiting = pool.query(new QueryRequest());
+            CompletableFuture.runAsync(pool::close).get(20, TimeUnit.SECONDS);
+            KmipException refused = (KmipException) assertThrows(CompletionException.class, waiting::join).getCause();
+            assertTrue(refused.kind() == ErrorKind.CONFIGURATION && refused.nothingWasSent());
+            parts.close();
         }
     }
 

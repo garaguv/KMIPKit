@@ -892,10 +892,11 @@ func (c *Client) PreviewRequest(request Request, options *CallOptions) (string, 
 // connected, such as the ticket of a Login; one it has from the start goes in
 // Options.Credentials.
 func (c *Client) AddCredential(credential ItemSource) error {
+	given := itemOf(credential)
 	return c.with(func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		item := a.item(itemOf(credential))
+		item := a.item(given)
 		if a.err != nil {
 			return a.err
 		}
@@ -913,10 +914,11 @@ func (c *Client) AddCredential(credential ItemSource) error {
 // credential that changed.
 func (c *Client) RemoveCredential(credential ItemSource) (bool, error) {
 	var removed bool
+	given := itemOf(credential)
 	err := c.with(func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		item := a.item(itemOf(credential))
+		item := a.item(given)
 		if a.err != nil {
 			return a.err
 		}

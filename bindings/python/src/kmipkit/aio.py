@@ -847,10 +847,11 @@ class AsyncPool(_Changeable, AsyncOperations):
         requests under way end as they would, and what the pool has is freed
         then, on another thread; those that wait for a connection raise
         `ConfigurationError`, and are not sent; those made from now on raise
-        `ClosedError`. `close` or `aclose` after it wait. From 1.6.0 on."""
+        `ClosedError`. `close` or `aclose` after it wait. From anywhere, a function
+        the pool calls too. From 1.6.0 on."""
         self._life.stop_with(_lib().kmip_async_pool_close_now)
         for client in self._taken_from_it():
-            client.close()
+            client._life.stop_with(lambda _: None)
         closed_meanwhile(self.close)
 
     def _taken_from_it(self) -> list[AsyncClient]:

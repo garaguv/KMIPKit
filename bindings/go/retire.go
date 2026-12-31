@@ -17,7 +17,8 @@ type RetireOption interface{ applyRetire(*retirement) }
 
 // retirement is what Retire is told besides the object and the reason.
 type retirement struct {
-	state State
+	reason *Item
+	state  State
 }
 
 type retireOption func(*retirement)
@@ -78,7 +79,7 @@ func (c *Client) Retire(ctx context.Context, id ID, reason ItemSource, options .
 		a := newArena()
 		defer a.free()
 		named := a.idPointer(id)
-		r := a.item(itemOf(reason))
+		r := a.item(told.reason)
 		if a.err != nil {
 			return a.err
 		}
@@ -108,7 +109,7 @@ func retireArguments(ctx context.Context, reason ItemSource, options []RetireOpt
 			return told, err
 		}
 	}
-	if itemOf(reason) == nil {
+	if told.reason = itemOf(reason); told.reason == nil {
 		return told, argumentError("Retire needs a reason: RevocationReason{...}")
 	}
 	for _, o := range options {

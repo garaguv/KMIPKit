@@ -160,11 +160,11 @@ func getDone(list C.kmip_done_list) (all []Done) {
 //
 // Rust: `client.plan_purge(id, reason)`.
 func (c *Client) PlanPurge(ctx context.Context, id ID, reason ItemSource, options *CallOptions) (*PurgePlan, error) {
-	plan := &PurgePlan{}
+	plan, given := &PurgePlan{}, itemOf(reason)
 	err := c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		named, why, call := a.idPointer(id), a.item(itemOf(reason)), a.call(options)
+		named, why, call := a.idPointer(id), a.item(given), a.call(options)
 		if a.err != nil {
 			return a.err
 		}

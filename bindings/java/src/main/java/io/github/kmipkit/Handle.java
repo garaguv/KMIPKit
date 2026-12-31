@@ -24,6 +24,7 @@ final class Handle {
         private final Consumer<MemorySegment> free;
         @SuppressWarnings("unused")
         private final Object keepAlive;
+        private final Object freeing = new Object();
         private MemorySegment pointer;
 
         State(MemorySegment pointer, Consumer<MemorySegment> free, Object keepAlive) {
@@ -32,12 +33,14 @@ final class Handle {
             this.keepAlive = keepAlive;
         }
 
+        /** Freeing may wait for a function that asks for the pointer: that one is told that there is none. */
         @Override
-        public synchronized void run() {
-            MemorySegment freed = pointer;
-            pointer = null;
-            if (freed != null) {
-                free.accept(freed);
+        public void run() {
+            synchronized (freeing) {
+                MemorySegment freed = take();
+                if (freed != null) {
+                    free.accept(freed);
+                }
             }
         }
 

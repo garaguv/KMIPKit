@@ -12,7 +12,16 @@ from typing import Any
 
 import pytest
 
-from kmipkit import AsyncPool, Client, InvalidArgument, KmipError, Options, Pool, Retry
+from kmipkit import (
+    AsyncPool,
+    Client,
+    ConfigurationError,
+    InvalidArgument,
+    KmipError,
+    Options,
+    Pool,
+    Retry,
+)
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -239,6 +248,25 @@ def test_common_parts_closed_by_a_cancellation(servers: Servers) -> None:
         given = to(servers, script)
         asyncio.run(main(given))
         assert servers.sent(given.port or 0, "Hash") == int(sent)
+
+
+def test_common_async_pool_closed_with_parts_kept(servers: Servers) -> None:
+    async def main(given: Options) -> None:
+        pool = await AsyncPool.connect(given, 1)
+        client = await pool.acquire()
+        parts = client.hash_parts(SHA256)
+        await parts.add(b"one")
+        waiting = asyncio.create_task(pool.query())
+        while pool.in_flight < 1:
+            await asyncio.sleep(0)
+        await asyncio.wait_for(pool.aclose(), 20)
+        with pytest.raises(ConfigurationError) as refused:
+            await waiting
+        assert refused.value.nothing_was_sent
+        parts.close()
+
+    for (script,) in rows("async_pool_closed_with_parts_kept"):
+        asyncio.run(main(to(servers, script)))
 
 
 def test_common_parts_closed_by_what_was_not_added(servers: Servers) -> None:

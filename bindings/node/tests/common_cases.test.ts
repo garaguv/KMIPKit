@@ -1358,6 +1358,36 @@ test('common_async_pool_closed_at_once', async () => {
   await pool.close();
 });
 
+test('common_async_pool_closed_by_its_hook', async () => {
+  const other = await k.AsyncPool.over(told().transport, Version.V2_1);
+  other.setRequestHook(() => {
+    other.closeNow();
+    return 'send';
+  });
+  await other.validateRequest(new k.QueryRequest());
+  assert.ok(other.closed);
+  await other.close();
+
+  for (const lent of [false, true]) {
+    const pool = await k.AsyncPool.over(told().transport, Version.V2_1);
+    const on = lent ? await pool.acquire() : pool;
+    const asked = Promise.withResolvers<void>();
+    const answer = Promise.withResolvers<void>();
+    on.setRequestHook(async () => {
+      asked.resolve();
+      await answer.promise;
+      return 'send';
+    });
+    const check = on.validateRequest(new k.QueryRequest());
+    await asked.promise;
+    pool.closeNow();
+    assert.ok(pool.closed && on.closed);
+    answer.resolve();
+    await check;
+    await pool.close();
+  }
+});
+
 test('common_async_pool_opening_that_is_ended', async () => {
   const sockets: Socket[] = [];
   const silent = createServer((socket) => void sockets.push(socket.on('error', () => {})));

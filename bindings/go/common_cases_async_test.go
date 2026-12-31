@@ -155,6 +155,49 @@ func TestCommonAsyncPoolClosedAtOnce(t *testing.T) {
 	expect(t, pool.Close() == nil, "closing after")
 }
 
+func TestCommonAsyncPoolClosedByItsHook(t *testing.T) {
+	within := func(what func()) {
+		t.Helper()
+		done := make(chan struct{})
+		go func() { defer close(done); what() }()
+		select {
+		case <-done:
+		case <-time.After(20 * time.Second):
+			t.Fatal("it waits for the one who calls it")
+		}
+	}
+	own := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
+	expect(t, own.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict { own.CloseNow(); return kmipkit.Send() }) == nil, "its hook")
+	within(func() { expect(t, own.ValidateRequest(&kmipkit.DiscoverVersionsRequest{}, nil) == nil, "the check") })
+	expect(t, own.Closed() && own.Close() == nil, "it is closed")
+
+	for _, lent := range []bool{false, true} {
+		pool := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
+		on := pool
+		if lent {
+			on = &must(pool.Acquire(t.Context())).AsyncPool
+		}
+		asked, told, check := make(chan struct{}), make(chan struct{}), make(chan error, 1)
+		expect(t, on.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict { close(asked); <-told; return kmipkit.Send() }) == nil, "its hook")
+		go func() { check <- on.ValidateRequest(&kmipkit.DiscoverVersionsRequest{}, nil) }()
+		<-asked
+		within(pool.CloseNow)
+		expect(t, pool.Closed() && on.Closed() && len(check) == 0, "the check is under way")
+		close(told)
+		expect(t, <-check == nil && pool.Close() == nil, "the check ends")
+	}
+
+	// The structure of a program is asked before the pool is used.
+	pool := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
+	within(func() { _ = pool.AddCredential(closesPool{pool}) })
+	expect(t, pool.Closed() && pool.Close() == nil, "it is closed")
+}
+
+// closesPool is a credential that closes a pool when it is asked what it is.
+type closesPool struct{ pool *kmipkit.AsyncPool }
+
+func (c closesPool) ToItem() (*kmipkit.Item, error) { return nil, c.pool.Close() }
+
 func TestCommonAsyncPoolOpeningThatIsEnded(t *testing.T) {
 	silent := must(net.Listen("tcp", "127.0.0.1:0"))
 	defer silent.Close()

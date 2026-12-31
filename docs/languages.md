@@ -474,7 +474,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A pool of size zero is refused: `pool_of_size_zero`.
 - The counts of a pool, also once it is closed: `pool_counts_after_closing`.
 - Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`.
-- Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`.
+- Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`, `async_pool_closed_by_its_hook`, `async_pool_closed_with_parts_kept`.
 - Opening an asynchronous pool without holding the thread, and ending it: `async_pool_opening_that_is_ended`.
 - The attempts of a retry, without a wait between them: `retry_without_a_wait`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
@@ -501,7 +501,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A server that connects to a listener and says nothing: `listener_that_nobody_holds`.
 - The kind of error, whose it is: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`.
 - The encoding of an answer that cannot be read: `unread_answer_says_its_encoding`.
-- An error of what the server gave: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`.
+- An error of what the server gave: `envelope_stream_fails_with_another_call`, `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
 - The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_in_another_version`, `refusal_says_how_it_was_sent`.
@@ -573,7 +573,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(25)** In Python, Go and Node.js the settings of a batch are fields, and those of now are the ones that are sent. In Rust, C, Java, C# and C++ each is told by a call that adds to those before, and one call takes them all back: `clear_settings`, `kmip_batch_clear_settings`, `clearSettings`, `ClearSettings`.
 - **(26)** In C a text ends at its zero, and the library cannot see what comes after. An item can have a zero in its text, in every language, and is sent whole: the payload of `send_operation`, or the *Attribute Value* of a vendor attribute. An answer whose identifier has one is given by Rust, and in the others it cannot be read (`InvalidResponse`): the payload as an item has it.
 - **(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV may write both alike.
-- **(28)** In Rust, `Pool::close_now` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close_now` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close_now` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent.
+- **(28)** In Rust, `Pool::close_now` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close_now` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close_now` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent. No closing waits for the one who calls it: one that waits is an error, and closes nothing, in a function that it would wait for (a request hook, a trace, a transport), where Rust and C, which do not look, must not call it; that of an asynchronous pool that does not wait can be called from anywhere, those functions too, and is never an error.
 - **(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_new` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers.
 - **(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module.
 - **(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library.

@@ -47,6 +47,7 @@ from kmipkit import (
     Refused,
     Retry,
     SecretData,
+    Send,
     TlsDetails,
     byok,
     parameters,
@@ -1362,6 +1363,46 @@ def test_common_async_pool_closed_at_once(waits: bool) -> None:
         with pytest.raises(kmipkit.ClosedError):
             await client.discover_versions()
         await pool.aclose()
+
+    asyncio.run(main())
+
+
+def test_common_async_pool_closed_by_its_hook() -> None:
+    async def main() -> None:
+        pool = await AsyncPool.over(Told(), Version.V2_1)
+
+        def closes(_: Any) -> Send:
+            pool.close_now()
+            return Send()
+
+        pool.set_request_hook(closes)
+        await pool.validate_request(QueryRequest())
+        assert pool.closed
+        await pool.aclose()
+
+        for lent in (False, True):
+            pool = await AsyncPool.over(Told(), Version.V2_1)
+            on = await pool.acquire() if lent else pool
+            asked, told = threading.Event(), threading.Event()
+
+            def waits(_: Any, asked: Any = asked, told: Any = told) -> Send:
+                asked.set()
+                assert told.wait(30)
+                return Send()
+
+            on.set_request_hook(waits)
+            request = QueryRequest()
+            check = asyncio.create_task(
+                asyncio.to_thread(asyncio.run, on.validate_request(request))
+            )
+            await asyncio.to_thread(asked.wait, 30)
+            started = time.monotonic()
+            pool.close_now()
+            assert time.monotonic() - started < 20
+            assert pool.closed and on.closed and not check.done()
+            told.set()
+            await check
+            await pool.aclose()
 
     asyncio.run(main())
 

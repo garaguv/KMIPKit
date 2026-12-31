@@ -1226,6 +1226,36 @@ fn common_parts_closed_by_a_cancellation() {
 }
 
 #[test]
+fn common_async_pool_closed_with_parts_kept() {
+    let certificates = Certificates::new();
+    for row in rows("async_pool_closed_with_parts_kept") {
+        let (_line, builder) = scripted(&certificates, row[0]);
+        #[cfg(feature = "tokio")]
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let pool = builder.pool_async(1).await.unwrap();
+            let mut client = pool.acquire().await.unwrap();
+            let mut parts = client.hash(sha256(), b"").in_parts().unwrap();
+            parts.add(b"one").await.unwrap();
+            let other = pool.clone();
+            let query = kmipkit::protocol::operations::QueryRequest::default();
+            let waiting = tokio::spawn(async move { other.send(&query).await });
+            while pool.in_flight() < 1 {
+                tokio::task::yield_now().await;
+            }
+            let closing = pool.close_and_wait();
+            tokio::time::timeout(std::time::Duration::from_secs(20), closing)
+                .await
+                .unwrap();
+            let refused = waiting.await.unwrap().unwrap_err();
+            assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
+            assert_eq!(pool.in_use(), 0);
+        });
+        #[cfg(not(feature = "tokio"))]
+        let _ = builder;
+    }
+}
+
+#[test]
 fn common_parts_closed_by_what_was_not_added() {
     let certificates = Certificates::new();
     for row in rows("parts_closed_by_what_was_not_added") {

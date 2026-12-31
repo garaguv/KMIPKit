@@ -1698,6 +1698,40 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public async Task CommonAsyncPoolClosedByItsHook()
+    {
+        AsyncPool own = AsyncPool.Over(new Told(), KmipVersion.V2_1);
+        own.SetRequestHook(_ =>
+        {
+            own.CloseNow();
+            return Verdict.Send();
+        });
+        own.ValidateRequest(new DiscoverVersionsRequest());
+        Assert.True(own.IsClosed);
+        await own.DisposeAsync();
+        foreach (bool lent in new[] { false, true })
+        {
+            AsyncPool pool = AsyncPool.Over(new Told(), KmipVersion.V2_1);
+            AsyncPool on = lent ? await pool.AcquireAsync() : pool;
+            var asked = new TaskCompletionSource();
+            var told = new TaskCompletionSource();
+            on.SetRequestHook(_ =>
+            {
+                asked.SetResult();
+                told.Task.Wait();
+                return Verdict.Send();
+            });
+            Task check = Task.Run(() => on.ValidateRequest(new DiscoverVersionsRequest()));
+            await asked.Task;
+            await Task.Run(pool.CloseNow).WaitAsync(TimeSpan.FromSeconds(20));
+            Assert.True(pool.IsClosed && on.IsClosed && !check.IsCompleted);
+            told.SetResult();
+            await check;
+            await pool.DisposeAsync();
+        }
+    }
+
+    [Fact]
     public async Task CommonAsyncPoolOpeningThatIsEnded()
     {
         using var silent = new TcpListener(IPAddress.Loopback, 0);

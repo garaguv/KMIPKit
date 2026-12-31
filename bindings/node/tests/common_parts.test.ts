@@ -13,6 +13,7 @@ import {
   BlockCipherMode,
   CancelledError,
   Client,
+  ConfigurationError,
   CryptographicAlgorithm,
   DigitalSignatureAlgorithm,
   HashingAlgorithm,
@@ -125,6 +126,22 @@ test('common_parts_give_what_one_request_gives', async () => {
       await givesWhatOneRequestGives(on, client, unhex(data!), Number(count));
     }
     await taken.close();
+  }
+});
+
+test('common_async_pool_closed_with_parts_kept', async () => {
+  for (const [script] of rows('async_pool_closed_with_parts_kept')) {
+    const pool = await AsyncPool.connect(await to(script!), 1);
+    const client = await pool.acquire();
+    const parts = await client.hashParts(SHA256);
+    await parts.add(Buffer.from('one'));
+    const refused = assert.rejects(
+      pool.query({}),
+      (error) => error instanceof ConfigurationError && error.nothingWasSent,
+    );
+    await pool.close();
+    await refused;
+    await parts.close();
   }
 });
 

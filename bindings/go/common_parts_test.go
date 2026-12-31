@@ -298,6 +298,30 @@ func TestCommonPartsClosedByACancellation(t *testing.T) {
 	}
 }
 
+func TestCommonAsyncPoolClosedWithPartsKept(t *testing.T) {
+	s := needServer(t)
+	for _, row := range commonRows(t, "async_pool_closed_with_parts_kept") {
+		pool, ctx := must(kmipkit.NewAsyncPool(s.scripted(t, row[0]), 1)), t.Context()
+		client := must(pool.Acquire(ctx))
+		parts := must(client.HashParts(ctx, &kmipkit.HashRequest{CryptographicParameters: partsSHA256}, nil))
+		if err := parts.Add(ctx, []byte("one")); err != nil {
+			t.Fatal(err)
+		}
+		waiting, closed := must(pool.Go(&kmipkit.QueryRequest{}, nil, nil, nil)), make(chan error, 1)
+		go func() { closed <- pool.Close() }()
+		select {
+		case <-closed:
+		case <-time.After(20 * time.Second):
+			t.Fatal("it waits for the parts")
+		}
+		var refused *kmipkit.Error
+		if err := (<-waiting.Done).Err; !errors.As(err, &refused) || !refused.NothingWasSent {
+			t.Fatal(err)
+		}
+		_ = parts.Close()
+	}
+}
+
 func TestCommonPartsClosedByWhatWasNotAdded(t *testing.T) {
 	s := needServer(t)
 	for _, row := range commonRows(t, "parts_closed_by_what_was_not_added") {

@@ -320,6 +320,18 @@ int main() {
                 KMIP_CHECK_EQ(hashes(options), row[1]);
             }
         }},
+        {"common_async_pool_closed_with_parts_kept", [] {
+            for (const auto& row : rows("async_pool_closed_with_parts_kept")) {
+                auto pool = AsyncPool::open(to(row[0]), 1);
+                auto client = pool.acquire().get();
+                auto parts = client.hash_parts(hashing());
+                parts.add(Bytes{1}).get();
+                auto waiting = pool.query(QueryRequest{});
+                pool.close();
+                KMIP_CHECK(failure([&] { (void)waiting.get(); }).nothing_was_sent());
+                parts.close();
+            }
+        }},
         {"common_parts_closed_by_what_was_not_added", [] {
             for (const auto& row : rows("parts_closed_by_what_was_not_added")) {
                 const ClientOptions options = to(row[0]);

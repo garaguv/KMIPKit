@@ -300,6 +300,22 @@ public sealed class CommonPartsTest
     }
 
     [Fact]
+    public async Task CommonAsyncPoolClosedWithPartsKept()
+    {
+        foreach (string[] row in Rows("async_pool_closed_with_parts_kept"))
+        {
+            AsyncPool pool = AsyncPool.Open(To(Script(row[0])), 1);
+            AsyncParts<HashResponse> parts = (await pool.AcquireAsync()).HashParts(Hashing());
+            await parts.AddAsync([1]);
+            Task<QueryResponse> waiting = pool.SendAsync(new QueryRequest());
+            await pool.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(20));
+            KmipException refused = await Assert.ThrowsAnyAsync<KmipException>(() => waiting);
+            Assert.True(refused.Kind == ErrorKind.Configuration && refused.NothingWasSent);
+            parts.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task CommonPartsClosedByWhatWasNotAdded()
     {
         foreach (string[] row in Rows("parts_closed_by_what_was_not_added"))

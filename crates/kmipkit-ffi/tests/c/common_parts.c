@@ -663,6 +663,25 @@ static void cancelled_on_its_way(void)
     kmip_async_pool_free(pool);
 }
 
+static void pool_closed_with_them(const row *row)
+{
+    const kmip_options options = to(row->field[0], "pool_closed_with_them");
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL));
+    struct told taken = {0}, told = {0}, asked = {0};
+    OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
+    OK(wait_for_it(&taken));
+    kmip_async_parts *parts = hashing_later(taken.client);
+    kmip_async_client_free(taken.client);
+    OK(kmip_async_parts_add(parts, (const uint8_t *)"one", 3, piece, &told, NULL));
+    OK(wait_for_it(&told));
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    OK(kmip_async_send(pool, KMIP_OPERATION_QUERY, &query, only_ends, &asked, NULL));
+    kmip_async_pool_free(pool);
+    CHECK(wait_for_it(&asked) == KMIP_STATUS_CONFIGURATION && !asked.may_be_done);
+    kmip_async_parts_free(parts);
+}
+
 static void not_added(const row *row)
 {
     const kmip_options options = to(row->field[0], "not_added");
@@ -742,6 +761,11 @@ static void common_parts_refuse_the_client_meanwhile(void)
     rows("parts_refuse_the_client_meanwhile", meanwhile);
 }
 
+static void common_async_pool_closed_with_parts_kept(void)
+{
+    rows("async_pool_closed_with_parts_kept", pool_closed_with_them);
+}
+
 int main(void)
 {
     common_parts_give_what_one_request_gives();
@@ -752,6 +776,7 @@ int main(void)
     common_parts_refuse_the_client_meanwhile();
     common_parts_closed_by_a_cancellation();
     cancelled_on_its_way();
+    common_async_pool_closed_with_parts_kept();
     common_parts_closed_by_what_was_not_added();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);
