@@ -141,10 +141,12 @@ internal static class ChildProgram
     private static int RunProbe(string[] arguments)
     {
         bool own = arguments[3] == "own";
+        using var said = new ManualResetEventSlim();
         using var terminate = !own ? null : PosixSignalRegistration.Create(PosixSignal.SIGTERM, signal =>
         {
             signal.Cancel = true;
             Console.WriteLine("own handler");
+            said.Set();
         });
         if (own)
         {
@@ -152,6 +154,7 @@ internal static class ChildProgram
             {
                 e.Cancel = true;
                 Console.WriteLine("own handler");
+                said.Set();
             };
         }
         ClientOptions connection = Options(arguments);
@@ -165,6 +168,10 @@ internal static class ChildProgram
             .WithProductVendor("Test")
             .WithProgress((_, _) => Thread.Sleep(10)));
         Console.WriteLine($"stopped {result.Stopped}");
+        if (own)
+        {
+            said.Wait(20_000);
+        }
         // A signal that was not cancelled ends the program here, not its return.
         if (!own)
         {

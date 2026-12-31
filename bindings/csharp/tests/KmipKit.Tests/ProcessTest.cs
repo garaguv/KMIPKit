@@ -185,7 +185,7 @@ public sealed class ProcessTest
         using var server = TestServer.Start();
         using var probe = ProbeWithAnObject(server, "default");
         Signal(probe, "TERM");
-        Signal(probe, "TERM");
+        Signal(probe, "TERM", mayHaveEnded: true);
         Assert.True(probe.WaitForExit(60_000), "the probe did not end");
         Assert.Equal(143, probe.ExitCode);
         Assert.Equal(0, server.Stored());
@@ -237,11 +237,11 @@ public sealed class ProcessTest
         return probe;
     }
 
-    private static void Signal(Process process, string signal)
+    private static void Signal(Process process, string signal, bool mayHaveEnded = false)
     {
         using var kill = Process.Start("kill", ["-" + signal, process.Id.ToString(CultureInfo.InvariantCulture)]);
         kill.WaitForExit();
-        Assert.Equal(0, kill.ExitCode);
+        Assert.True(kill.ExitCode == 0 || mayHaveEnded, $"kill: {kill.ExitCode}");
     }
 
     [Fact]
