@@ -528,3 +528,41 @@ fn an_attribute_says_the_algorithm_and_the_length() {
         );
     }
 }
+
+/// With an Activation Date that has passed the server makes it Active: that is what
+/// is said, and nothing if the server does not say its state.
+#[test]
+fn a_new_key_is_said_to_be_as_the_server_has_it() {
+    let lab = Lab::new("create-state");
+    let create = ["key", "create", "--algorithm"];
+    let past = ["--attribute", "Activation Date=2020-01-01"];
+    let run = |more: &[&str]| lab.run(&[&create[..], more].concat());
+    for (algorithm, date, state) in [
+        ("aes", &past[..], "Active"),
+        ("aes", &[], "Pre-Active"),
+        ("rsa", &past, "Active"),
+        ("rsa", &[], "Pre-Active"),
+    ] {
+        let said = run(&[&[algorithm], date].concat());
+        assert_eq!(said.code, 0, "{}", said.err);
+        assert!(said.out.ends_with(&format!(" ({state})\n")), "{}", said.out);
+        let made = run(&[&[algorithm, "--json"], date].concat()).json();
+        assert_eq!(made["activated"], state == "Active");
+        // It is Active already, which is what --activate asks for.
+        let said = run(&[&[algorithm, "--activate"], date].concat());
+        assert!(
+            said.out.ends_with(" (Active)\n"),
+            "{}{}",
+            said.out,
+            said.err
+        );
+    }
+    lab.server.state.lock().unwrap().refuses = vec![Operation::GetAttributes];
+    for algorithm in ["aes", "rsa"] {
+        let said = run(&[&[algorithm], &past[..]].concat());
+        assert_eq!(said.code, 0, "{}", said.err);
+        assert!(!said.out.contains("ctive"), "{}", said.out);
+        let made = run(&[&[algorithm, "--json"], &past[..]].concat()).json();
+        assert_eq!(made["activated"], Value::Null);
+    }
+}

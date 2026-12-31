@@ -392,15 +392,14 @@ fn otherwise(asked: &CryptographicParameters, used: &CryptographicParameters) ->
     fn other<T: PartialEq>(asked: Option<T>, used: Option<T>) -> bool {
         asked.zip(used).is_some_and(|(asked, used)| asked != used)
     }
+    // Without the hash of the mask of OAEP, it is SHA-1 (KMIP 2.1 4.16).
+    let mask = (used.mask_generator_hashing_algorithm).or(Some(HashingAlgorithm::Sha1.into()));
     other(asked.cryptographic_algorithm, used.cryptographic_algorithm)
         || other(asked.block_cipher_mode, used.block_cipher_mode)
         || other(asked.padding_method, used.padding_method)
         || other(asked.hashing_algorithm, used.hashing_algorithm)
         || other(asked.mask_generator, used.mask_generator)
-        || other(
-            asked.mask_generator_hashing_algorithm,
-            used.mask_generator_hashing_algorithm,
-        )
+        || other(asked.mask_generator_hashing_algorithm, mask)
 }
 
 /// The bytes of an object that was asked for wrapped as `with` says: an
@@ -437,8 +436,15 @@ pub fn wrapped_bytes<'a>(
         return wrong("the server does not say that it wrapped it with that key");
     };
     let both = (with.cryptographic_parameters.as_ref()).zip(used.cryptographic_parameters.as_ref());
-    if both.is_some_and(|(asked, used)| otherwise(asked, used)) {
-        return wrong("the server says that it wrapped it in another way");
+    if let Some((asked, used)) = both
+        && otherwise(asked, used)
+    {
+        return wrong(match used.mask_generator_hashing_algorithm {
+            None if asked.mask_generator_hashing_algorithm.is_some() => {
+                "the server says that it wrapped it in another way: it names no hash for the mask of OAEP, which in KMIP is SHA-1"
+            }
+            _ => "the server says that it wrapped it in another way",
+        });
     }
     Ok(bytes)
 }
@@ -545,6 +551,28 @@ mod tests {
         );
         assert!(wrapped_bytes(&given(Some(other)), &asked()).is_err());
         assert!(wrapped_bytes(&given(None), &asked()).is_err());
+    }
+
+    /// Whoever opens it with SHA-256 in the mask, as it was asked for, could not.
+    #[test]
+    fn a_key_wrapped_with_the_hash_of_the_mask_left_out_is_refused() {
+        let sha256 = HashingAlgorithm::Sha256;
+        let oaep = CryptographicParameters::rsa_oaep(sha256, sha256, []).unwrap();
+        let mut asked = asked();
+        asked.cryptographic_parameters = Some(oaep.clone());
+        assert!(wrapped_bytes(&given(Some(asked.clone())), &asked).is_ok());
+        let mut used = asked.clone();
+        used.cryptographic_parameters = Some(CryptographicParameters {
+            mask_generator_hashing_algorithm: None,
+            ..oaep
+        });
+        let Err(Failure::Other(why, _)) = wrapped_bytes(&given(Some(used)), &asked) else {
+            panic!("it is taken")
+        };
+        assert!(
+            why.contains("SHA-1") && why.contains("Nothing is written"),
+            "{why}"
+        );
     }
 
     #[test]

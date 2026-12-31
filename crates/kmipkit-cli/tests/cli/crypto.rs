@@ -760,3 +760,109 @@ fn what_is_encrypted_without_its_tag_is_not_kept() {
     assert!(ran.err.contains("a tag of 1 bytes, not 16"), "{}", ran.err);
     assert!(!std::path::Path::new(&out).exists());
 }
+
+/// KMIP asks for the IV Length in GCM and CTR (2.1 4.16), and this server too.
+#[test]
+fn the_length_of_the_iv_is_said() {
+    let lab = Lab::new("crypto-iv-length");
+    lab.server.state.lock().unwrap().needs_iv_length = true;
+    let id = key(&lab);
+    let clear = lab.secret("card.txt", TEXT);
+    let long = "0f".repeat(16);
+    for (mode, own, length) in [
+        ("gcm", None, 96),
+        ("gcm", Some(&*long), 128),
+        ("ctr", None, 128),
+    ] {
+        let sealed = lab.path(&format!("{mode}-{length}"));
+        let encrypt = ["crypto", "encrypt", &id, &clear, "--mode", mode, "--json"];
+        let more = own.map_or(vec!["--out", &sealed], |iv| {
+            vec!["--out", &sealed, "--iv", iv]
+        });
+        let made = lab.ok(&[&encrypt[..], &more].concat());
+        let sent = |operation| {
+            let sent = last(&lab, operation);
+            let at = sent.find("IVLength").unwrap_or_else(|| panic!("{sent}"));
+            assert!(
+                sent[at..].starts_with(&format!("IVLength: Integer({length})")),
+                "{sent}"
+            );
+        };
+        sent(Operation::Encrypt);
+        // The fake may make an IV of another length: it is the one of the data.
+        let iv = text(&made, "iv");
+        let mut decrypt = vec![
+            "crypto", "decrypt", &id, &sealed, "--mode", mode, "--iv", iv,
+        ];
+        if let Some(tag) = made["tag"].as_str() {
+            decrypt.extend(["--tag", tag]);
+        }
+        let ran = lab.run(&[&decrypt[..], &["--show"]].concat());
+        assert_eq!((ran.code, &*ran.out), (0, TEXT), "{}", ran.err);
+        if iv.len() * 4 == length {
+            sent(Operation::Decrypt);
+        }
+    }
+}
+
+/// What 1.6.1 encrypted, which said no IV Length: it is opened, and it is moved to
+/// the key in use once, whatever way the new parameters are given.
+#[test]
+fn data_without_a_length_of_the_iv_are_opened_and_not_moved_twice() {
+    let lab = Lab::new("crypto-of-before");
+    let policy = lab.path("policy.yaml");
+    std::fs::write(&policy, POLICY).unwrap();
+    let create = ["key", "create", "--policy", &policy, "--recipe", "dek"];
+    let made = lab.ok(&[&create[..], &["--name", "payments", "--activate", "--json"]].concat());
+    let id = text(&made, "id").to_string();
+    let clear = lab.secret("card.txt", TEXT);
+    // Without --mode the parameters go as they are in the file: as 1.6.1 sent them.
+    let before = lab.path("before.json");
+    std::fs::write(
+        &before,
+        r#"{"tag": "CryptographicParameters", "value": [
+            {"tag": "BlockCipherMode", "type": "Enumeration", "value": "GCM"},
+            {"tag": "RandomIV", "type": "Boolean", "value": true},
+            {"tag": "TagLength", "type": "Integer", "value": 16}]}"#,
+    )
+    .unwrap();
+    let long = "0f".repeat(16);
+    for own in [None, Some(&*long)] {
+        let sealed = lab.path(own.map_or("sealed", |_| "sealed-long"));
+        let encrypt = ["crypto", "encrypt", &id, &clear, "--out", &sealed, "--json"];
+        let more = own.map_or(vec![], |iv| vec!["--iv", iv]);
+        let made = lab.ok(&[&encrypt[..], &["--parameters", &before], &more].concat());
+        assert!(!last(&lab, Operation::Encrypt).contains("IVLength"));
+        let its = ["--iv", text(&made, "iv"), "--tag", text(&made, "tag")];
+        let decrypt = ["crypto", "decrypt", &id, &sealed, "--show", "--mode", "gcm"];
+        let ran = lab.run(&[&decrypt[..], &its].concat());
+        assert_eq!((ran.code, &*ran.out), (0, TEXT), "{}", ran.err);
+
+        let never = lab.path("never");
+        let again = [
+            "crypto",
+            "reencrypt",
+            &id,
+            &sealed,
+            "--policy",
+            &policy,
+            "--recipe",
+            "dek",
+            "--name",
+            "payments",
+            "--out",
+            &never,
+            "--json",
+        ];
+        for how in [
+            &["--mode", "gcm"][..],
+            &["--mode", "gcm", "--new-mode", "gcm"],
+            &["--mode", "gcm", "--new-parameters", &before],
+            &["--parameters", &before, "--new-mode", "gcm"],
+        ] {
+            let ran = lab.run(&[&again[..], &its, how].concat());
+            assert_eq!(ran.code, 0, "{how:?}: {}", ran.err);
+            assert_eq!(ran.json()["reencrypted"], false, "{how:?}");
+        }
+    }
+}

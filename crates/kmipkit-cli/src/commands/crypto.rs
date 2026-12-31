@@ -355,12 +355,35 @@ fn has_iv(mode: BlockCipherMode) -> bool {
     )
 }
 
-/// Says what KMIP asks of the mode, if the mode is said: the length of the tag,
-/// and that the server makes the IV, if it does.
-fn complete(all: &mut CryptographicParameters, tag: Option<&Vec<u8>>, makes_iv: bool) {
+/// The *IV Length* that KMIP asks for where a mode takes several (2.1 4.16): that
+/// of `iv`, or, if the server `makes_iv`, that of the parameters ready to use.
+fn iv_length(mode: BlockCipherMode, iv: Option<&Vec<u8>>, makes_iv: bool) -> Option<i32> {
+    use BlockCipherMode as M;
+    let own = iv.map(|iv| iv.len() as i32 * 8);
+    match mode {
+        M::Gcm if makes_iv => own.or(CryptographicParameters::aes_gcm(true).iv_length),
+        M::Ctr if makes_iv => own.or_else(|| {
+            let ready = CryptographicParameters::aes_ctr(128, None, true);
+            ready.ok()?.iv_length
+        }),
+        // How long a nonce of CCM may be depends on the data: the server knows.
+        M::Gcm | M::Ctr | M::Ccm => own,
+        _ => None,
+    }
+}
+
+/// Says what KMIP asks of the mode, if the mode is said: the length of the IV and
+/// of the tag, and that the server makes the IV, if it does.
+fn complete(
+    all: &mut CryptographicParameters,
+    iv: Option<&Vec<u8>>,
+    tag: Option<&Vec<u8>>,
+    makes_iv: bool,
+) {
     let Some(mode) = all.block_cipher_mode.and_then(|mode| mode.known()) else {
         return;
     };
+    all.iv_length = all.iv_length.or(iv_length(mode, iv, makes_iv));
     if matches!(mode, BlockCipherMode::Gcm | BlockCipherMode::Ccm) {
         let length = tag.map_or(16, |tag| tag.len() as i32);
         all.tag_length.get_or_insert(length);
@@ -520,7 +543,7 @@ fn encrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let given = hexadecimal(args, "iv")?;
     let mut parameters = parameters(args, settings)?;
     if args.value("mode").is_some() {
-        complete(&mut parameters, None, given.is_none());
+        complete(&mut parameters, given.as_ref(), None, given.is_none());
     }
     let mode = parameters.block_cipher_mode.and_then(|mode| mode.known());
     let tag_length = parameters.tag_length;
@@ -586,7 +609,7 @@ fn decrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (iv, tag) = (hexadecimal(args, "iv")?, hexadecimal(args, "tag")?);
     let mut parameters = parameters(args, settings)?;
     if args.value("mode").is_some() {
-        complete(&mut parameters, tag.as_ref(), false);
+        complete(&mut parameters, iv.as_ref(), tag.as_ref(), false);
     }
     let (parameters, additional) = (said(parameters), file(args, "additional-data")?);
     let (mut client, _) = settings.connect(args)?;
@@ -951,7 +974,7 @@ fn reencrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     // that need nothing.
     let mut old = parameters(args, settings)?;
     if args.value("mode").is_some() {
-        complete(&mut old, tag.as_ref(), true);
+        complete(&mut old, iv.as_ref(), tag.as_ref(), true);
     }
     let mut new = match parameters_of(args, settings, "new-parameters")? {
         Some(new) => new,
@@ -960,7 +983,15 @@ fn reencrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     };
     if let Some(mode) = args.value("new-mode") {
         new.block_cipher_mode = Some(named::<BlockCipherMode>("new-mode", mode)?.into());
-        complete(&mut new, None, true);
+    }
+    let own = new.iv_length;
+    if args.value("new-mode").is_some() {
+        complete(&mut new, None, None, true);
+    }
+    // In the mode that the data have, what is said of the length of their IV is no
+    // reason to encrypt them again.
+    if new.block_cipher_mode == old.block_cipher_mode {
+        new.iv_length = own.or(old.iv_length);
     }
     let mut data = Encrypted::new(id, items::bytes(path)?.to_vec());
     data.iv_counter_nonce = iv;
@@ -1049,16 +1080,27 @@ mod tests {
     fn what_a_mode_needs_is_said_and_what_was_said_stays() {
         let of = |mode| CryptographicParameters::new().block_cipher_mode(mode);
         let mut gcm = of(BlockCipherMode::Gcm);
-        complete(&mut gcm, None, true);
+        complete(&mut gcm, None, None, true);
         assert_eq!((gcm.tag_length, gcm.random_iv), (Some(16), Some(true)));
+        assert_eq!(gcm.iv_length, Some(96));
         let mut short = of(BlockCipherMode::Gcm);
-        complete(&mut short, Some(&vec![0; 12]), false);
+        complete(&mut short, Some(&vec![0; 16]), Some(&vec![0; 12]), false);
         assert_eq!((short.tag_length, short.random_iv), (Some(12), None));
+        assert_eq!(short.iv_length, Some(128));
+        // Nobody said how long the IV is, that may be inside the data.
+        let mut inside = of(BlockCipherMode::Gcm);
+        complete(&mut inside, None, None, false);
+        assert_eq!(inside.iv_length, None);
         let mut own = of(BlockCipherMode::Ccm).tag_length(8).random_iv(false);
-        complete(&mut own, None, true);
+        own.iv_length = Some(104);
+        complete(&mut own, None, None, true);
         assert_eq!((own.tag_length, own.random_iv), (Some(8), Some(false)));
+        assert_eq!(own.iv_length, Some(104));
+        let mut ctr = of(BlockCipherMode::Ctr);
+        complete(&mut ctr, None, None, true);
+        assert_eq!((ctr.iv_length, ctr.tag_length), (Some(128), None));
         let mut ecb = of(BlockCipherMode::Ecb);
-        complete(&mut ecb, None, true);
+        complete(&mut ecb, None, None, true);
         assert_eq!(ecb, of(BlockCipherMode::Ecb));
     }
 }

@@ -9,7 +9,7 @@ use kmipkit::protocol::operations::{CreateKeyPairRequest, DerivationParameters, 
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration,
-    HashingAlgorithm, KeyFormatType, ObjectType, RecommendedCurve, Tag,
+    HashingAlgorithm, KeyFormatType, ObjectType, RecommendedCurve, State, Tag,
 };
 use kmipkit::{Client, Secret};
 use kmipkit_agility::{Guard, PUBLIC_SUFFIX};
@@ -327,29 +327,71 @@ fn add_usage(
     Ok(())
 }
 
-/// With `--activate`, makes what was just made *Active*; whether it did.
-pub fn activated(args: &Args, client: &mut Client, ids: &[Identifier]) -> Result<bool, Failure> {
-    if !args.on("activate") {
-        return Ok(false);
+/// The state of each of the objects that a command made; `None` if the server does
+/// not say it.
+pub struct States(Vec<Option<Enumerated<State>>>);
+
+impl States {
+    /// Whether all are *Active*, if it is known.
+    fn active(&self) -> Option<bool> {
+        let active = |state: &Option<Enumerated<State>>| state.map(|state| state == State::Active);
+        let each: Vec<Option<bool>> = self.0.iter().map(active).collect();
+        if each.contains(&Some(false)) {
+            return Some(false);
+        }
+        (!each.contains(&None)).then_some(true)
     }
+
+    /// ` (Active)`, or nothing if it is not known.
+    fn said(&self, index: usize) -> String {
+        self.0[index].map_or_else(String::new, |state| format!(" ({state})"))
+    }
+}
+
+fn state(client: &mut Client, id: &Identifier) -> Option<Enumerated<State>> {
+    let call = client.get_attributes(id).attribute(Tag::State);
+    let its = call.send().ok()?.attributes;
+    its.into_iter().find_map(|attribute| match attribute {
+        Attribute::State(state) => Some(state),
+        _ => None,
+    })
+}
+
+/// With `--activate`, makes what was just made *Active*. The state they have then:
+/// one with an *Activation Date* that has passed is *Active* already, and so is any
+/// in some servers.
+pub fn activated(args: &Args, client: &mut Client, ids: &[Identifier]) -> Result<States, Failure> {
+    let mut states = Vec::new();
     for id in ids {
-        client.activate(id).send().map_err(|error| {
+        if !args.on("activate") {
+            states.push(state(client, id));
+            continue;
+        }
+        if let Err(error) = client.activate(id).send()
+            && state(client, id).is_none_or(|state| state != State::Active)
+        {
             let id = id.to_string();
             let word = shell_word(&id).unwrap_or("ID");
-            Failure::Other(
+            return Err(Failure::Other(
                 one_line(&format!("{id} was created and is not active: {error}")),
                 Some(format!(
                     "kmipkit key activate {word}, or kmipkit key destroy {word}"
                 )),
-            )
-        })?;
+            ));
+        }
+        states.push(Some(State::Active.into()));
     }
-    Ok(true)
+    Ok(States(states))
 }
 
 /// What a command that made one object says: `more` is of its `--json`.
-pub fn made(id: &Identifier, activated: bool, more: Value) -> Done {
-    let state = if activated { "  (Active)" } else { "" };
+pub fn made(id: &Identifier, activated: States, more: Value) -> Done {
+    let activated = activated.active();
+    let state = if activated == Some(true) {
+        "  (Active)"
+    } else {
+        ""
+    };
     let mut json = json!({"id": id.to_string(), "activated": activated});
     if let (Value::Object(json), Value::Object(more)) = (&mut json, more) {
         json.extend(more);
@@ -458,20 +500,28 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
             (vec![made.unique_identifier], false)
         }
     };
-    let activated = activated(args, client, &ids)?;
-    let state = if activated { "Active" } else { "Pre-Active" };
+    let states = activated(args, client, &ids)?;
+    let activated = states.active();
     Ok(if pair {
+        // Once for both, unless they are not the same.
+        let first = match states.said(0) {
+            state if state == states.said(1) => String::new(),
+            state if state.is_empty() => " (state not known)".into(),
+            state => state,
+        };
         Done::ok(
             json!({"private_key": ids[0].to_string(), "public_key": ids[1].to_string(), "activated": activated}),
             one_line(&format!(
-                "private key {} and public key {} ({state})",
-                ids[0], ids[1]
+                "private key {}{first} and public key {}{}",
+                ids[0],
+                ids[1],
+                states.said(1)
             )) + "\n",
         )
     } else {
         Done::ok(
             json!({"id": ids[0].to_string(), "activated": activated}),
-            one_line(&format!("{} ({state})", ids[0])) + "\n",
+            one_line(&format!("{}{}", ids[0], states.said(0))) + "\n",
         )
     })
 }
@@ -661,7 +711,7 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     let activated = activated(args, client, std::slice::from_ref(&id))?;
     Ok(Done::ok(
         json!({"id": id.to_string(), "type": kind, "algorithm": its.map(|its| its.to_string()),
-            "length": length, "activated": activated}),
+            "length": length, "activated": activated.active()}),
         one_line(&format!("{id}: registered from {path}")) + "\n",
     ))
 }
