@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -63,6 +64,15 @@ func (s *testServer) purgings(t *testing.T, script string) []purging {
 		all = append(all, one)
 	}
 	return all
+}
+
+func saidOf(steps []kmipkit.Done) string {
+	var done []string
+	for _, one := range steps {
+		sure := map[bool]string{true: "yes", false: "no"}[one.Sure]
+		done = append(done, fmt.Sprintf("%d:%s", one.Operation, sure))
+	}
+	return strings.Join(done, ",")
 }
 
 func numbersOf(steps []kmipkit.Operation) string {
@@ -142,18 +152,44 @@ func TestCommonPurgeSaysWhatWasDone(t *testing.T) {
 			values := failed.Values
 			expect(t, values.Interrupted && !values.MayRepeat && len(values.Left) == 0, fmt.Sprintf("%+v", values))
 			expect(t, strconv.Itoa(int(values.During)) == row[1], fmt.Sprint(values.During))
-			var done []string
-			for _, one := range values.Done {
-				sure := map[bool]string{true: "yes", false: "no"}[one.Sure]
-				done = append(done, fmt.Sprintf("%d:%s", one.Operation, sure))
-			}
-			said := strings.Join(done, ",")
+			said := saidOf(values.Done)
 			if said == "" {
 				said = "-"
 			}
 			expect(t, said == row[2], fmt.Sprint(row, said))
 			begins := strings.HasPrefix(values.Step, "the object is destroyed; its record stays")
 			expect(t, begins == strings.Contains(row[0], "Obliterate:Refuses"), values.Step)
+		}
+	}
+}
+
+func TestCommonPurgeCancelledSaysWhatWasDone(t *testing.T) {
+	s := needServer(t)
+	for _, row := range commonRows(t, "purge_cancelled_says_what_was_done") {
+		for _, of := range s.purgings(t, row[0]) {
+			if _, asynchronous := of.purger.(*kmipkit.AsyncPool); !asynchronous {
+				continue
+			}
+			plan := of.plan(t)
+			ctx, cancel := context.WithCancel(t.Context())
+			ended := make(chan error, 1)
+			go func() {
+				_, err := of.Purge(ctx, plan, nil)
+				ended <- err
+			}()
+			for left := 1000; of.state(t) != kmipkit.StateDestroyed && left > 0; left-- {
+				time.Sleep(5 * time.Millisecond)
+			}
+			cancel()
+			err := <-ended
+			var failed *kmipkit.Error
+			if !errors.Is(err, context.Canceled) || !errors.As(err, &failed) || failed.Values == nil {
+				t.Fatal(err)
+			}
+			expect(t, saidOf(failed.Values.Done) == row[1], fmt.Sprintf("%+v", failed.Values))
+			expect(t, !strings.Contains(err.Error(), "before it was sent"), err.Error())
+			left := of.plan(t)
+			expect(t, left.State == kmipkit.StateDestroyed && numbersOf(left.Steps) == row[2], left.String())
 		}
 	}
 }

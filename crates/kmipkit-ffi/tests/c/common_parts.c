@@ -642,7 +642,7 @@ static void cancelled(const row *row)
 /* Cancelled with its request in the server: it does not say that nothing was sent. */
 static void cancelled_on_its_way(void)
 {
-    const kmip_options options = to("Streams,Hash:Holds", "cancelled");
+    const kmip_options options = to("Streams,Hash:Silent", "cancelled");
     kmip_async_pool *pool = NULL;
     OK(kmip_async_pool_new(&options, 1, &pool, NULL));
     struct told taken = {0}, told = {0}, lost = {0};
@@ -651,9 +651,9 @@ static void cancelled_on_its_way(void)
     kmip_async_parts *parts = hashing_later(taken.client);
     OK(kmip_async_parts_add(parts, (const uint8_t *)"one", 3, piece, &told, NULL));
     OK(wait_for_it(&told));
-    /* This sends the one before, whose answer takes half a second. */
+    /* This sends the one before, which has no answer. */
     OK(kmip_async_parts_add(parts, (const uint8_t *)"two", 3, piece, &lost, NULL));
-    nanosleep(&(struct timespec){.tv_nsec = 200000000}, NULL);
+    nanosleep(&(struct timespec){.tv_sec = 1}, NULL);
     kmip_async_pool_cancel(pool, &lost);
     CHECK(wait_for_it(&lost) == KMIP_STATUS_CANCELLED);
     CHECK(lost.may_be_done);

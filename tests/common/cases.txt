@@ -1887,6 +1887,13 @@ data 3.0,Destroy:LateAfter:9 20 64:yes,20:no
 data 3.0,Obliterate:Refuses:PermissionDenied 61 64:yes,20:yes
 data 3.0,Obliterate:LostAfter 61 64:yes,20:yes,61:no
 
+case purge_cancelled_says_what_was_done
+row Destroying an object and all trace of it
+server test
+do With an asynchronous pool (in Rust, the asynchronous client), plans the purge of the key, and purges with the plan on the server of the line, which destroys the key and never answers. Once a plan made with another connection says that the key is *Destroyed*, cancels the purge, as the language cancels a request.
+then The purge ends as what is cancelled does in the language. In Rust, C, C++, Go and Node.js, whose error is of the library, it has what was done, each with its number and whether it is sure, as the line, and its text does not say that nothing was sent. A new plan has the state *Destroyed* and the steps of the line: *Obliterate* was not sent.
+data 3.0,Destroy:Silent 64:yes,20:no 61
+
 case purge_refused_by_an_older_version
 row Destroying an object and all trace of it
 server test

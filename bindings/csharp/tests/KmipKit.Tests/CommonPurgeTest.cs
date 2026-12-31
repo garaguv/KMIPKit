@@ -176,20 +176,28 @@ public sealed class CommonPurgeTest
     });
 
     [Fact]
-    public Task APurgeThatIsCancelledSendsNoOtherStep() => Ways("3.0,Destroy:Holds", async way =>
+    public async Task CommonPurgeCancelledSaysWhatWasDone()
     {
-        PurgePlan plan = await way.Plan();
-        if (way.Pool is null)
+        foreach (string[] row in Rows("purge_cancelled_says_what_was_done"))
         {
-            return;
+            await Ways(row[0], async way =>
+            {
+                if (way.Pool is null)
+                {
+                    return;
+                }
+                PurgePlan plan = await way.Plan();
+                using var stop = new CancellationTokenSource();
+                Task<Purged> ended = way.Pool.PurgeAsync(plan, cancellationToken: stop.Token);
+                for (int left = 1000; way.State() != State.Destroyed && left > 0; left--)
+                {
+                    await Task.Delay(5);
+                }
+                stop.Cancel();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ended);
+                PurgePlan after = await way.Plan();
+                Assert.Equal((State.Destroyed, row[2]), (after.State, Numbers(after.Steps)));
+            });
         }
-        using var soon = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => way.Pool.PurgeAsync(plan, cancellationToken: soon.Token));
-        // Destroy was on its way, and Obliterate is not sent: another plan says it.
-        await Task.Delay(500);
-        PurgePlan left = await way.Plan();
-        Assert.Equal(State.Destroyed, left.State);
-        Assert.Equal([Operation.Obliterate], left.Steps);
-    });
+    }
 }

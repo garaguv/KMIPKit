@@ -1167,7 +1167,7 @@ fn the_common_tests_of_a_purge_pass_from_c() {
     let scripts: Vec<String> = (text.lines())
         .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
         .filter(|script| *script == "3.0" || script.starts_with("3.0,"))
-        .chain(["3.0,Destroy:Holds", "3.0"])
+        .chain(["3.0"])
         .flat_map(|script| [script; 2])
         .map(|script| {
             let line = fake::line::Line::script(script);
@@ -1199,7 +1199,7 @@ fn the_common_tests_of_waiting_pass_from_c() {
     let lines: Vec<(&str, fake::line::Line, u16)> = (text.lines())
         .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
         .filter(|script| script.contains(':') && script.starts_with(char::is_uppercase))
-        .chain(["Create:Defers:0,Poll:Holds"])
+        .chain(["Create:Defers:0,Poll:Silent"])
         .flat_map(|script| [script; 3])
         .map(|script| {
             let line = fake::line::Line::script(script);
@@ -1223,8 +1223,9 @@ fn the_common_tests_of_waiting_pass_from_c() {
     );
     // The ports of those that waited in the first cases, whose Polls the list says.
     let polls = |name: &str, field: usize| -> Vec<usize> {
-        let of = text.split(&format!("case {name}\n")).nth(1).unwrap();
-        (of.lines().take_while(|line| !line.starts_with("case ")))
+        let mut lines = text.lines();
+        assert!(lines.any(|line| line.strip_prefix("case ") == Some(name)));
+        (lines.take_while(|line| !line.starts_with("case ")))
             .filter_map(|line| line.strip_prefix("data ")?.split(' ').nth(field))
             .flat_map(|polls| [polls.parse().unwrap(); 3])
             .collect()
@@ -1265,7 +1266,7 @@ fn the_common_tests_of_parts_pass_from_c() {
         .filter(|script| script.starts_with("Streams"))
         .flat_map(|script| [script; 2])
         // Not a common case: only here is the text of a part that had gone read.
-        .chain(["Streams,Hash:Holds"])
+        .chain(["Streams,Hash:Silent"])
         .map(|script| {
             let line = fake::line::Line::script(script);
             let port = servers::serve_line(&ground.certificates, &line);

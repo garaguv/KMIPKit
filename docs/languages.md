@@ -411,7 +411,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Waiting for the answer of a request that the server performs asynchronously: `wait_gives_the_answer`, `wait_ends_with_the_value`, `wait_says_a_lost_answer`, `wait_of_zero`, `wait_stopped_keeps_the_value`.
 - What a call of several requests that stopped had done, and what it left: `interrupted_says_what_is_left`, `purge_says_what_was_done`.
 - Data in several requests, one part after another: `parts_give_what_one_request_gives`, `parts_of_nothing`, `parts_closed_by_an_error`, `parts_decrypted_are_unverified`, `parts_say_a_missing_result`, `parts_refuse_the_client_meanwhile`, `parts_closed_by_a_cancellation`, `parts_closed_by_what_was_not_added`.
-- Destroying an object and all trace of it: `purge_does_what_the_plan_says`, `purge_refuses_a_changed_object`, `purge_of_a_key_with_a_new_name_refused`, `purge_says_what_was_done`, `purge_refused_by_an_older_version`.
+- Destroying an object and all trace of it: `purge_does_what_the_plan_says`, `purge_refuses_a_changed_object`, `purge_of_a_key_with_a_new_name_refused`, `purge_says_what_was_done`, `purge_cancelled_says_what_was_done`, `purge_refused_by_an_older_version`.
 - A Message Extension of a request, and those of its answer: `message_extensions`.
 - An operation of a vendor: `header_fields_over_others`.
 - An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.

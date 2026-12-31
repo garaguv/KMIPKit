@@ -77,9 +77,19 @@ impl Any {
 
 /// Of a client that would send every step again after an answer that is lost.
 fn builder(certificates: &Certificates, line: &Line, version: Version) -> ClientBuilder {
+    let port = servers::serve_line(certificates, line);
+    builder_to(port, certificates, line, version)
+}
+
+fn builder_to(
+    port: u16,
+    certificates: &Certificates,
+    line: &Line,
+    version: Version,
+) -> ClientBuilder {
     use Operation::{Deactivate, Destroy, Obliterate, Revoke};
     Client::builder("localhost")
-        .port(servers::serve_line(certificates, line))
+        .port(port)
         .tls(certificates.config())
         .version(version)
         .request_hook(line.once_closed())
@@ -293,9 +303,15 @@ fn whatever_fails_the_error_says_what_was_done() {
         How::LateAfter(1),
         How::LateAfter(2),
     ];
+    // One server for all: each has threads that end with the process, and these are
+    // thousands.
+    let current = std::sync::Arc::new(std::sync::Mutex::new(line(State::Active)));
+    let port = servers::serve_lines(&certificates, &current);
     let run = |who: Who, state: State, cuts: &[(usize, How)]| {
         let line = line(state);
-        let mut client = client(who, &certificates, &line, Version::V3_0);
+        *current.lock().unwrap() = line.clone();
+        let builder = builder_to(port, &certificates, &line, Version::V3_0);
+        let mut client = made(who, builder);
         let plan = client.plan("k", None).unwrap();
         sent(&line);
         for (at, how) in cuts {
@@ -1061,36 +1077,6 @@ fn over_https() {
     }
 }
 
-/// A purge that is cancelled with a step on its way says that it may have been done, and
-/// not that it was refused before it was sent.
-#[cfg(feature = "tokio")]
-#[test]
-fn what_is_cancelled_says_what_may_have_been_done() {
-    let certificates = Certificates::new();
-    let line = line(State::Active);
-    let Any::Async(runtime, mut client) = client(Who::Async, &certificates, &line, Version::V3_0)
-    else {
-        panic!("the asynchronous one");
-    };
-    runtime.block_on(async {
-        let plan = client.plan_purge("k", None).await.unwrap();
-        line.cut(Operation::Destroy, 0, How::Holds);
-        let (options, purging) = (CallOptions::new(), Purging::default());
-        assert!(purging.cancelled(&plan).is_none());
-        let purge = client.purge_told(&plan, &options, &purging);
-        let ended = tokio::time::timeout(Duration::from_millis(250), purge).await;
-        assert!(ended.is_err());
-        let error = purging.cancelled(&plan).unwrap();
-        let text = error.to_string();
-        assert!(!text.contains("before it was sent"), "{text}");
-        assert!(
-            text.contains("done: Deactivate, Destroy (not sure)"),
-            "{text}"
-        );
-        assert!(!error.nothing_was_sent());
-    });
-}
-
 /// Of a pair, the other key stays, with its link.
 #[test]
 fn what_it_is_linked_to_stays() {
@@ -1114,9 +1100,10 @@ fn what_it_is_linked_to_stays() {
 
 /// The fields of each `data` line of the case `name` (`tests/common/cases.txt`).
 fn rows(name: &str) -> Vec<Vec<&'static str>> {
-    let list = include_str!("../../../tests/common/cases.txt");
-    let after = list.split(&format!("case {name}\n")).nth(1).unwrap();
-    let of = after.lines().take_while(|line| !line.starts_with("case "));
+    // By lines: on Windows they may end in another way.
+    let mut lines = include_str!("../../../tests/common/cases.txt").lines();
+    assert!(lines.any(|line| line.strip_prefix("case ") == Some(name)));
+    let of = lines.take_while(|line| !line.starts_with("case "));
     of.filter_map(|line| line.strip_prefix("data "))
         .map(|line| line.split(' ').collect())
         .collect()
@@ -1142,6 +1129,14 @@ fn numbers(steps: &[Operation]) -> String {
     let steps = steps.iter();
     let steps = steps.map(|step| kmipkit::spec::Enumeration::value(*step).to_string());
     steps.collect::<Vec<_>>().join(",")
+}
+
+fn said(done: &[Done]) -> String {
+    let done = done.iter().map(|done| {
+        let sure = if done.sure { "yes" } else { "no" };
+        format!("{}:{sure}", numbers(&[done.operation]))
+    });
+    done.collect::<Vec<_>>().join(",")
 }
 
 #[test]
@@ -1210,16 +1205,50 @@ fn common_purge_says_what_was_done() {
             };
             assert!(!of.may_repeat && of.left.is_empty(), "{of:?}");
             assert_eq!(numbers(&[of.during]), row[1]);
-            let done = of.done.iter().map(|done| {
-                let sure = if done.sure { "yes" } else { "no" };
-                format!("{}:{sure}", numbers(&[done.operation]))
-            });
-            let done = done.collect::<Vec<_>>().join(",");
+            let done = said(&of.done);
             assert_eq!(if done.is_empty() { "-" } else { &done }, row[2]);
             let begins = of
                 .message
                 .starts_with("the object is destroyed; its record stays");
             assert_eq!(begins, row[0].contains("Obliterate:Refuses"), "{of:?}");
+        });
+    }
+}
+
+/// In Rust the future is dropped, and nobody is told: what it had done is what the C
+/// library tells.
+#[cfg(feature = "tokio")]
+#[test]
+fn common_purge_cancelled_says_what_was_done() {
+    for row in rows("purge_cancelled_says_what_was_done") {
+        each_scripted(row[0], |line, client, key| {
+            let Any::Async(runtime, client) = client else {
+                return;
+            };
+            let plan = runtime.block_on(client.plan_purge(key, None)).unwrap();
+            let (options, purging) = (CallOptions::new(), Purging::default());
+            assert!(purging.cancelled(&plan).is_none());
+            runtime.block_on(async {
+                let arrives = async {
+                    while state_of(line, key) != Some(State::Destroyed) {
+                        tokio::time::sleep(Duration::from_millis(5)).await;
+                    }
+                };
+                tokio::select! {
+                    ended = client.purge_told(&plan, &options, &purging) => panic!("{ended:?}"),
+                    () = arrives => {}
+                }
+            });
+            let error = purging.cancelled(&plan).unwrap();
+            assert!(!error.nothing_was_sent());
+            assert!(!error.to_string().contains("before it was sent"), "{error}");
+            let Error::Interrupted(of) = error else {
+                panic!("{error}");
+            };
+            assert_eq!(said(&of.done), row[1]);
+            let left = runtime.block_on(client.plan_purge(key, None)).unwrap();
+            assert_eq!(left.state, State::Destroyed);
+            assert_eq!(numbers(&left.steps), row[2]);
         });
     }
 }

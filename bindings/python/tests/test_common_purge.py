@@ -135,6 +135,28 @@ def test_common_purge_says_what_was_done(servers: Servers) -> None:
             assert begins == ("Obliterate:Refuses" in script)
 
 
+def test_common_purge_cancelled_says_what_was_done(servers: Servers) -> None:
+    for script, _, steps in rows("purge_cancelled_says_what_was_done"):
+        for way in ways(servers, script):
+            if way.pool is None:
+                continue
+            plan, pool = way.plan(), way.pool
+
+            async def cancelled(way: Way, pool: AsyncPool, plan: PurgePlan) -> None:
+                purged = asyncio.ensure_future(pool.purge(plan))
+                for _ in range(1000):
+                    await asyncio.sleep(0.005)
+                    if way.state() == State.DESTROYED:
+                        break
+                purged.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await purged
+
+            way.run(cancelled(way, pool, plan))
+            left = way.plan()
+            assert (left.state, numbers(left.steps)) == (State.DESTROYED, steps)
+
+
 def test_common_purge_refused_by_an_older_version(servers: Servers) -> None:
     given = options(servers)
     given.version = Version.V2_1

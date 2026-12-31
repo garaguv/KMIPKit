@@ -10,8 +10,10 @@ import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.State;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -130,6 +132,26 @@ class CommonPurgeTest {
                 assertEquals(row[2], done.isEmpty() ? "-" : done);
                 assertEquals(row[0].contains("Obliterate:Refuses"),
                     values.step().startsWith("the object is destroyed; its record stays"), values.step());
+            });
+        }
+    }
+
+    @Test
+    void commonPurgeCancelledSaysWhatWasDone() {
+        for (String[] row : rows("purge_cancelled_says_what_was_done")) {
+            ways(row[0], way -> {
+                if (way.pool == null) {
+                    return;
+                }
+                CompletableFuture<Purged> purged = way.pool.purge(way.plan());
+                for (int left = 1000; way.state() != State.DESTROYED && left > 0; left--) {
+                    LockSupport.parkNanos(5_000_000);
+                }
+                assertTrue(purged.cancel(true));
+                assertThrows(CancellationException.class, purged::join);
+                PurgePlan left = way.plan();
+                assertEquals(State.DESTROYED, left.state());
+                assertEquals(row[2], numbers(left.steps()));
             });
         }
     }

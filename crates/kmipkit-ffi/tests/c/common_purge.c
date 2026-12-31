@@ -371,10 +371,9 @@ static void common_purge_refused_by_an_older_version(void)
     kmip_client_free(client);
 }
 
-/* With a step under way: what was done is told, and that one is not sure. */
-static void a_cancelled_purge_says_what_was_done(void)
+static void cancelled(const row *row)
 {
-    struct way way = open_way("3.0,Destroy:Holds", true);
+    struct way way = open_way(row->field[0], true);
     kmip_item *reason =
         kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE, NULL);
     kmip_purge_plan first = KMIP_PURGE_PLAN_INIT;
@@ -382,18 +381,31 @@ static void a_cancelled_purge_says_what_was_done(void)
           KMIP_STATUS_OK);
     CHECK(first.reason_code == KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE);
     CHECK(first.steps.count == 3 && first.steps.items[0] == KMIP_OPERATION_REVOKE);
+    kmip_response_free(&first);
+    kmip_item_free(reason);
+    CHECK(kmip_plan_purge(way.client, &way.key.unique_identifier, NULL, NULL, &first, NULL) ==
+          KMIP_STATUS_OK);
     struct ended ended = {0};
     CHECK(kmip_async_purge(way.pool, &first, NULL, purged, &ended, NULL) == KMIP_STATUS_OK);
-    nanosleep(&(struct timespec){.tv_nsec = 250000000}, NULL);
+    for (int left = 1000; state_of(&way) != KMIP_STATE_DESTROYED && left > 0; left--) {
+        nanosleep(&(struct timespec){.tv_nsec = 5000000}, NULL);
+    }
     CHECK(kmip_async_pool_cancel(way.pool, &ended) == 1);
     wait_for_it(&ended);
     CHECK(ended.status == KMIP_STATUS_CANCELLED && ended.interrupted);
-    CHECK(strcmp(ended.steps, "19:yes,20:no") == 0);
+    CHECK(strcmp(ended.steps, row->field[1]) == 0);
     CHECK(strstr(ended.text, "before it was sent") == NULL);
+    const struct ended left = plan_of(&way);
+    CHECK(left.state == KMIP_STATE_DESTROYED);
+    CHECK(strcmp(left.steps, row->field[2]) == 0);
     kmip_response_free(&first);
-    kmip_item_free(reason);
     close_way(&way);
     kmip_response_free(&way.key); /* freed twice: accepted */
+}
+
+static void common_purge_cancelled_says_what_was_done(void)
+{
+    rows("purge_cancelled_says_what_was_done", cancelled);
 }
 
 static void what_is_wrong_is_refused(void)
@@ -429,7 +441,7 @@ int main(void)
     common_purge_of_a_key_with_a_new_name_refused();
     common_purge_says_what_was_done();
     common_purge_refused_by_an_older_version();
-    a_cancelled_purge_says_what_was_done();
+    common_purge_cancelled_says_what_was_done();
     what_is_wrong_is_refused();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);

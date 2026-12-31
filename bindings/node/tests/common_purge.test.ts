@@ -3,11 +3,13 @@
 
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import {
   AsyncPool,
   CancelledError,
   Client,
+  type ErrorValues,
   InvalidRequest,
   KmipError,
   Operation,
@@ -47,6 +49,8 @@ async function ways(script: string) {
 }
 
 const numbers = (steps: readonly number[]) => steps.map(String).join(',');
+const said = (done: ErrorValues['done']) =>
+  done.map((one) => `${String(one.operation)}:${one.sure ? 'yes' : 'no'}`).join(',');
 
 test('common_purge_does_what_the_plan_says', async () => {
   for (const [script, steps] of rows('purge_does_what_the_plan_says')) {
@@ -106,8 +110,7 @@ test('common_purge_says_what_was_done', async () => {
       const { values } = error;
       assert.deepEqual([values.interrupted, values.mayRepeat, values.left], [true, false, []]);
       assert.equal(values.during, Number(during));
-      const said = values.done.map((one) => `${String(one.operation)}:${one.sure ? 'yes' : 'no'}`);
-      assert.equal(said.join(',') || '-', done, script);
+      assert.equal(said(values.done) || '-', done, script);
       const begins = values.step?.startsWith('the object is destroyed; its record stays');
       assert.equal(begins, script!.includes('Obliterate:Refuses'));
     }
@@ -126,21 +129,31 @@ test('common_purge_refused_by_an_older_version', async () => {
   }
 });
 
-test('a purge that is cancelled says what was done', async () => {
-  const [, asynchronous] = await ways('3.0,Destroy:Holds');
-  const { key, by } = asynchronous!;
-  const plan = await by.planPurge(key, revocationReason(RevocationReasonCode.KEY_COMPROMISE));
-  assert.equal(plan.steps[0], Operation.REVOKE);
-  const signal = AbortSignal.timeout(250);
-  const error: unknown = await (by as AsyncPool)
-    .purge(plan, { signal })
-    .catch((thrown: unknown) => thrown);
-  assert.ok(error instanceof CancelledError && error.values);
-  assert.doesNotMatch(error.message, /before it was sent/);
-  const done = error.values.done.map((one) => [one.operation, one.sure]);
-  assert.deepEqual(done, [
-    [Operation.REVOKE, true],
-    [Operation.DESTROY, false],
-  ]);
-  await assert.rejects(by.purge('a plan' as unknown as PurgePlan), TypeError);
+test('common_purge_cancelled_says_what_was_done', async () => {
+  for (const [script, done, steps] of rows('purge_cancelled_says_what_was_done')) {
+    const [, asynchronous] = await ways(script!);
+    const { key, by, state } = asynchronous!;
+    const plan = await by.planPurge(key);
+    const stop = new AbortController();
+    const ended = (by as AsyncPool)
+      .purge(plan, { signal: stop.signal })
+      .catch((thrown: unknown) => thrown);
+    for (let left = 1000; (await state()) !== State.DESTROYED && left > 0; left--) await sleep(5);
+    stop.abort();
+    const error: unknown = await ended;
+    assert.ok(error instanceof CancelledError && error.values);
+    assert.doesNotMatch(error.message, /before it was sent/);
+    assert.equal(said(error.values.done), done);
+    const left = await by.planPurge(key);
+    assert.deepEqual([left.state, numbers(left.steps)], [State.DESTROYED, steps]);
+  }
+});
+
+test('a reason that is a compromise is revoked, and what is no plan is refused', async () => {
+  for (const { key, by } of await ways('3.0')) {
+    const plan = await by.planPurge(key, revocationReason(RevocationReasonCode.KEY_COMPROMISE));
+    assert.equal(plan.steps[0], Operation.REVOKE);
+    await assert.rejects(by.purge('a plan' as unknown as PurgePlan), TypeError);
+    assert.ok((await by.purge(plan)).confirmed);
+  }
 });

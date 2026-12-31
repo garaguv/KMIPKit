@@ -86,6 +86,9 @@ pub enum How {
     Closes,
     /// The server does it, and its answer takes half a second.
     Holds,
+    /// The server does it and never answers, for what is cancelled meanwhile: longer
+    /// than any client waits.
+    Silent,
     /// The server does it, and its answer is a success without a payload.
     Empty,
     /// What comes is not a message.
@@ -204,6 +207,7 @@ impl Line {
             let how = match (words.next(), words.next()) {
                 (Some("LostAfter"), None) => How::LostAfter,
                 (Some("Holds"), None) => How::Holds,
+                (Some("Silent"), None) => How::Silent,
                 (Some("Empty"), None) => How::Empty,
                 (Some("Defers"), Some(more)) => How::Defers(more.parse().unwrap()),
                 (Some("LateAfter"), Some(more)) => How::LateAfter(more.parse().unwrap()),
@@ -337,6 +341,7 @@ impl Transport for Line {
                 return answered(pending(operation, Some(VALUE.into())));
             }
             Some(How::Holds) => std::thread::sleep(Duration::from_millis(500)),
+            Some(How::Silent) => std::thread::sleep(Duration::from_secs(600)),
             Some(How::Empty) => return answered(ResponseBatchItem::success(operation, vec![])),
             Some(How::Changes(change)) => {
                 let mut answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();

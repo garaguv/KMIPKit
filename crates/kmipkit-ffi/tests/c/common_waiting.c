@@ -476,7 +476,7 @@ static void stopped(const row *row)
 /* Cancelled with a Poll under way: its answer may be lost with it. */
 static void a_cancelled_poll_may_be_lost(void)
 {
-    struct later later = asked("Create:Defers:0,Poll:Holds");
+    struct later later = asked("Create:Defers:0,Poll:Silent");
     int times = 0;
     kmip_wait wait = KMIP_WAIT_INIT;
     wait.up_to_ms = KMIP_NO_LIMIT;

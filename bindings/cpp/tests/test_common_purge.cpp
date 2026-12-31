@@ -61,6 +61,14 @@ std::string numbers(const std::vector<spec::Operation>& steps) {
     return all;
 }
 
+std::string said(const std::vector<Done>& steps) {
+    std::string done;
+    for (const Done& one : steps) {
+        done += (done.empty() ? "" : ",") + numbers({one.operation}) + (one.sure ? ":yes" : ":no");
+    }
+    return done;
+}
+
 void changed(const Way& way, const PurgePlan& plan, const std::string& said) {
     const auto error = error_of<PlanChangedError>([&] { (void)way.purge(plan); }, ErrorKind::PlanChanged);
     KMIP_CHECK(std::string(error.what()).find(said) != std::string::npos);
@@ -129,10 +137,7 @@ int main() {
                     }
                     KMIP_CHECK(values && values->interrupted && !values->may_repeat && values->left.empty());
                     KMIP_CHECK(values->during == static_cast<spec::Operation>(std::stoul(row[1])));
-                    std::string done;
-                    for (const Done& one : values->done) {
-                        done += (done.empty() ? "" : ",") + numbers({one.operation}) + (one.sure ? ":yes" : ":no");
-                    }
+                    const std::string done = said(values->done);
                     KMIP_CHECK_EQ(done.empty() ? "-" : done, row[2]);
                     KMIP_CHECK_EQ(values->step.starts_with("the object is destroyed; its record stays"),
                         row[0].find("Obliterate:Refuses") != std::string::npos);
@@ -153,25 +158,36 @@ int main() {
             refused([&] { (void)client.plan_purge("none"); });
             refused([&] { (void)pool.plan_purge("none").get(); });
         }},
-        {"a_purge_that_is_stopped_says_what_was_done", [] {
-            ways("3.0,Destroy:Holds", [](const Way& way) {
+        {"common_purge_cancelled_says_what_was_done", [] {
+            for (const auto& row : rows("purge_cancelled_says_what_was_done")) {
+                ways(row[0], [&](const Way& way) {
+                    if (!way.pool) {
+                        return;
+                    }
+                    const PurgePlan plan = way.plan();
+                    std::stop_source stop;
+                    auto purged = way.pool->purge(plan, {}, stop.get_token());
+                    for (int left = 1000; way.state() != spec::State::Destroyed && left > 0; left--) {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                    }
+                    stop.request_stop();
+                    const auto error = error_of<Error>([&] { (void)purged.get(); }, ErrorKind::Cancelled);
+                    KMIP_CHECK(std::string(error.what()).find("before it was sent") == std::string::npos);
+                    KMIP_CHECK(error.values().has_value());
+                    KMIP_CHECK_EQ(said(error.values()->done), row[1]);
+                    const PurgePlan left = way.plan();
+                    KMIP_CHECK(left.state == spec::State::Destroyed);
+                    KMIP_CHECK_EQ(numbers(left.steps), row[2]);
+                });
+            }
+        }},
+        {"a_reason_that_is_a_compromise_is_revoked", [] {
+            ways("3.0", [](const Way& way) {
                 const Item reason = Structures::revocation_reason(spec::RevocationReasonCode::KeyCompromise);
                 const PurgePlan plan = way.client.plan_purge(way.key, reason);
                 KMIP_CHECK(plan.steps.at(0) == spec::Operation::Revoke);
                 KMIP_CHECK(plan.reason_code == spec::RevocationReasonCode::KeyCompromise);
-                if (!way.pool) {
-                    KMIP_CHECK(way.purge(plan).confirmed);
-                    return;
-                }
-                std::stop_source stop;
-                auto purged = way.pool->purge(plan, {}, stop.get_token());
-                std::this_thread::sleep_for(std::chrono::milliseconds(250));
-                stop.request_stop();
-                const auto error = error_of<Error>([&] { (void)purged.get(); }, ErrorKind::Cancelled);
-                KMIP_CHECK(std::string(error.what()).find("before it was sent") == std::string::npos);
-                const auto& values = error.values();
-                KMIP_CHECK(values && values->done.size() == 2);
-                KMIP_CHECK(values->done.at(0).sure && !values->done.at(1).sure);
+                KMIP_CHECK(way.purge(plan).confirmed);
             });
         }},
     });

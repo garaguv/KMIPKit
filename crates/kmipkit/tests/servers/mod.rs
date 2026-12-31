@@ -128,12 +128,18 @@ pub fn serve_tls(
 /// A server over TLS that is at the end of `line`, and closes the connection where
 /// it is cut: the port.
 pub fn serve_line(certificates: &Certificates, line: &Line) -> u16 {
-    let line = line.clone();
+    serve_lines(certificates, &Arc::new(Mutex::new(line.clone())))
+}
+
+/// [`serve_line`] for a test that puts one line after another: each connection is of the
+/// one there is when it is opened.
+pub fn serve_lines(certificates: &Certificates, current: &Arc<Mutex<Line>>) -> u16 {
+    let current = Arc::clone(current);
     serve_tls(
         certificates,
         std::time::Duration::ZERO,
         move |mut stream| {
-            let mut line = line.clone();
+            let mut line = current.lock().unwrap().clone();
             while let Some(request) = read_message(&mut stream) {
                 let Ok(answer) = line.exchange(&request) else {
                     break;
