@@ -39,6 +39,7 @@ functions `inventory_async`, `certificates_async` and `renew_certificate_async`.
 | `guard.hook()` | The function to give to `ClientBuilder::request_hook`, or `Client::set_request_hook`: every request of the client goes through the policy. |
 | `guard.create_key(&mut client, recipe, name)` | Makes the key `recipe` says, named `name`: a *Create* or a *Create Key Pair*. For a key pair, the private key is named `name` and the public key `name` with `PUBLIC_SUFFIX` (`-public`) after it: names are unique on a server. Returns `Created`, with `unique_identifier` and, for a key pair, `public_key`. `create_key_async` does the same with `kmipkit::aio::Client`. |
 | `guard.key(&mut client, name)` | The identifier of the one *Active* key with that *Name*. None, or several, is a `KeyError`. |
+| `guard.key_or_create(&mut client, recipe, name)` | The *Active* key named `name`, compared with the recipe (its type, algorithm, length, usage mask, *Sensitive*, *Extractable*, *Protection Storage Mask*, *NIST Key Type* and the mark; nothing else, as its *Object Group*), or a new one if nobody has the name: *Active* too, unlike that of `create_key`. A `KeyInUse`: `key`, `created` (whether this call made it) and `left`, what else it may have made. Symmetric keys. On a server that repeats names (Eviden KMS does), two programs at once may make two: make its keys from one place. From 2.0.0 on. |
 | `guard.rotate(&mut client, recipe, name, options)` | Gives the key in use new material, and returns `Rotated` ([below](#keys-by-name-rotation-and-the-inventory)). `RotateOptions::default()`, or `.offset(seconds)` for an overlap. |
 | `guard.rotate_if_due(&mut client, recipe, name, options)` | The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due. |
 | `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0; and, from 1.6.0 on, `.time_limit(limit)`: how long it may take in all ([how long it may take](../agility.md#the-inventory)), an hour by default, and with zero; `Duration::MAX`, for as long as it takes. |
@@ -864,10 +865,11 @@ They fail with a `KeyError`, which has four more:
 
 | `KeyError` | What it is |
 |---|---|
-| `Unfinished` | Of `migrate`: there are keys of an earlier migration it does not go on with. It has an `Unfinished`: `named` (the key with the name, if any), `replaced` (the old keys: **the data is under them**), `waiting` (the new ones) and a `message` that says what to do. |
+| `Unfinished` | Of `migrate`: there are keys of an earlier migration it does not go on with. It has an `Unfinished`: `named` (the key with the name, if any), `replaced` (the old keys: **the data is under them**), `waiting` (the new ones) and a `message` that says what to do. Of `key_or_create` (from 2.0.0 on): a key waits for the name; the same migration, called again, ends that. |
 | `PlaintextNeeded` | Of `reencrypt`: the server cannot do it without giving the plaintext, and the program did not allow it. |
 | `WrongData` | Of `reencrypt`: what the server encrypted does not decrypt to the same, or has no tag. Keep the old data. |
 | `NotVerified { message, checks, nothing_was_sent }` | Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. `nothing_was_sent` (from 1.6.0 on) is true if it was refused before any request. |
+| `Interrupted(interrupted)` | `key_or_create` stopped after its *Create*, which was done or may have been. A `kmipkit::client::Interrupted`: `left` is what is in the server, `during` what did not go well, `may_repeat` whether to call again, and `error` why. From 2.0.0 on. |
 
 With the feature `tokio`, each has its `_async`.
 
@@ -1311,7 +1313,7 @@ fn main() -> ExitCode {
 
 fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(folder)?;
-    replace(folder, PAYMENTS)?;
+    common::replace(folder, "payments.yaml", PAYMENTS)?;
 
     // 1. A store that checks the folder every 100 milliseconds, on a
     //    thread of its own, and a guard that applies every policy in it.
@@ -1330,8 +1332,9 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
 
     // 2. A new version, which also refuses ChaCha20: in force within 100
     //    milliseconds, and the program has not changed.
-    replace(
+    common::replace(
         folder,
+        "payments.yaml",
         &PAYMENTS.replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]"),
     )?;
     wait(&changes)?;
@@ -1349,22 +1352,14 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // 3. A version with a mistake: reported, and the previous one stays.
-    replace(
+    common::replace(
         folder,
+        "payments.yaml",
         &PAYMENTS.replace("[DES, 3DES, RC4]", "[DES, 3DES, Rc4]"),
     )?;
     wait(&changes)?;
     make(&guard, &mut client)?;
     Ok(())
-}
-
-/// Puts a new version of the policy in the folder as a whole: written to
-/// a file of its own, then renamed over the old one, so that the store never
-/// reads a version half written.
-fn replace(folder: &Path, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(".payments.yaml.new");
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join("payments.yaml"))
 }
 
 /// Makes a key as the recipe "payments-dek" of the version in force says,
@@ -1644,7 +1639,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let trusted = TrustedKey::from_pem(&pair.public_key_to_pem()?)?;
 
     // 2. The policy, signed: its last line is the signature.
-    replace(folder, &signing.sign(PAYMENTS)?)?;
+    common::replace(folder, "payments.yaml", &signing.sign(PAYMENTS)?)?;
     let store = Store::builder(Source::folder(folder))
         .signed_by(trusted)
         .build();
@@ -1658,7 +1653,11 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     // 3. Someone changes the file without the private key, to let 128-bit
     //    AES keys in: refused, and the signed version stays.
     let signed = std::fs::read_to_string(folder.join("payments.yaml"))?;
-    replace(folder, &signed.replace("at_least: 256", "at_least: 128"))?;
+    common::replace(
+        folder,
+        "payments.yaml",
+        &signed.replace("at_least: 256", "at_least: 128"),
+    )?;
     let changes = store.refresh();
     let [change] = &changes[..] else {
         return Err(format!("the store said {changes:?} of the change").into());
@@ -1685,7 +1684,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let next = PAYMENTS
         .replace("serial: 1", "serial: 2")
         .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-    replace(folder, &signing.sign(&next)?)?;
+    common::replace(folder, "payments.yaml", &signing.sign(&next)?)?;
     for change in store.refresh() {
         println!(
             "the store says of the new signed version: {:?}",
@@ -1695,7 +1694,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
 
     // 5. The first version again, as whoever took the folder over would put
     //    it back: its signature is good, its serial is not higher. Refused.
-    replace(folder, &signing.sign(PAYMENTS)?)?;
+    common::replace(folder, "payments.yaml", &signing.sign(PAYMENTS)?)?;
     for change in store.refresh() {
         println!(
             "the store says of the older signed version: {}",
@@ -1703,14 +1702,6 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     Ok(())
-}
-
-/// Puts a new version of the policy in the folder as a whole: written to
-/// a file of its own, then renamed over the old one.
-fn replace(folder: &Path, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(".payments.yaml.new");
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join("payments.yaml"))
 }
 ```
 
@@ -1910,7 +1901,7 @@ fn main() -> ExitCode {
 
 fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(folder)?;
-    replace(folder, PAYMENTS)?;
+    common::replace(folder, "payments.yaml", PAYMENTS)?;
     // Which policies each program is given, by the Common Name of its
     // certificate: here, every program is given payments.
     std::fs::write(
@@ -1945,7 +1936,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let next = PAYMENTS
         .replace("serial: 1", "serial: 2")
         .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-    replace(folder, &next)?;
+    common::replace(folder, "payments.yaml", &next)?;
     wait(&changes)?;
     match client
         .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256)
@@ -1988,14 +1979,6 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
         std::thread::sleep(Duration::from_millis(100));
     }
     Err("the server has no answer of the program".into())
-}
-
-/// Puts a new version of the policy in the folder as a whole: written to
-/// a file of its own, then renamed over the old one.
-fn replace(folder: &Path, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(".payments.yaml.new");
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join("payments.yaml"))
 }
 
 /// Waits for the store to tell what it did with the version pushed.
@@ -2070,19 +2053,11 @@ fn main() -> ExitCode {
     central::in_folder("targeting", run)
 }
 
-/// Writes `text` to `file` in the folder as a whole: to a file of its own,
-/// then renamed.
-fn write(folder: &Path, file: &str, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(format!(".{file}.new"));
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join(file))
-}
-
 /// The assignments: the programs whose Common Name starts with `pay-`
 /// are given `pay`; every other program, `others`. The first line that
 /// matches decides.
 fn assign(folder: &Path, pay: &str, others: &str) -> std::io::Result<()> {
-    write(
+    common::replace(
         folder,
         "clients.yaml",
         &format!(
@@ -2093,8 +2068,8 @@ fn assign(folder: &Path, pay: &str, others: &str) -> std::io::Result<()> {
 
 fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(folder)?;
-    write(folder, "payments.yaml", PAYMENTS)?;
-    write(folder, "orders.yaml", ORDERS)?;
+    common::replace(folder, "payments.yaml", PAYMENTS)?;
+    common::replace(folder, "orders.yaml", ORDERS)?;
     assign(folder, "payments, orders", "payments")?;
 
     let server = CentralServer::builder(folder, central::listener()?)

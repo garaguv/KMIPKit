@@ -91,7 +91,8 @@ const (
 	// StatusNotFound: no Active key has the name; if a Pre-Active one has,
 	// the message has its identifier.
 	StatusNotFound Status = 125
-	// StatusSeveral: more than one Active key has the name.
+	// StatusSeveral: more than one Active key has the name; or, in KeyOrCreate,
+	// more than one object and none is Active. Error.Several has them.
 	StatusSeveral Status = 126
 	// StatusNotAsRecipe: the key is not what the recipe says (from 1.6.0 on,
 	// Sensitive and not Extractable too), or its mark names another recipe.
@@ -118,6 +119,12 @@ const (
 	// StatusNotVerified: the two signatures are not what was asked for:
 	// Error.Checks says what each is.
 	StatusNotVerified Status = 134
+	// StatusInterrupted: KeyOrCreate stopped after its Create, which was done
+	// or may have been: Error.Left says what is in the server, Error.During
+	// what did not go well, and Error.MayRepeat whether to make the call again;
+	// the error of the request that failed, if it is one, is what it wraps. From
+	// 2.0.0 on.
+	StatusInterrupted Status = 135
 )
 
 // Error is what went wrong: its Kind and, for a policy that cannot be read,
@@ -136,9 +143,31 @@ type Error struct {
 	// were not looked at: one key, or one signature, twice, or two keys of
 	// the same algorithm and length.
 	Checks *[2]SignatureCheck
+	// Several are the objects that have the name, with StatusSeveral. From 2.0.0
+	// on.
+	Several []kmipkit.ID
+	// During is the operation that did not go well, with StatusInterrupted; 0
+	// with any other. From 2.0.0 on.
+	During kmipkit.Operation
+	// MayRepeat is, with StatusInterrupted, whether to make the same call again
+	// can make nothing twice. From 2.0.0 on.
+	MayRepeat bool
+	// Left is what the call made and is in the server, or may be: with
+	// StatusInterrupted, and with StatusSeveral if KeyOrCreate made one of the
+	// keys. From 2.0.0 on.
+	Left []kmipkit.Left
+
+	// cause is the error of the request that failed; back, which of those told
+	// to the task it is, 1 being the last.
+	cause error
+	back  int
 }
 
 func (e *Error) Error() string { return e.Message }
+
+// Unwrap gives the error of the request that failed, with StatusInterrupted; nil
+// if it is not one, and with any other status. From 2.0.0 on.
+func (e *Error) Unwrap() error { return e.cause }
 
 // ErrClosed is the error of an object used after Close.
 var ErrClosed = errors.New("kmipkit-agility: used after Close")

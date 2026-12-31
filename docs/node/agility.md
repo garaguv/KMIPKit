@@ -138,6 +138,7 @@ it keeps the identifier of the key with the data it encrypts.
 | Item | What it is |
 |---|---|
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
+| `guard.keyOrCreate(client, recipe, name)` | The *Active* key named `name`, compared with the recipe (its type, algorithm, length, usage mask, *Sensitive*, *Extractable*, *Protection Storage Mask*, *NIST Key Type* and the mark; nothing else, as its *Object Group*), or a new one if nobody has the name: *Active* too, unlike that of `createKey`. A `KeyInUse`: `key`, `created` (whether this call made it) and `left`, what else it may have made. Symmetric keys. On a server that repeats names (Eviden KMS does), two programs at once may make two: make its keys from one place. From 2.0.0 on. |
 | `guard.rotate(client, recipe, name, offset?)` | Gives it new material. `offset` is the seconds until the new key is *Active*. Gives a `Rotated`. |
 | `guard.rotateIfDue(client, recipe, name, offset?)` | The same if the key is older than the `rotate_every` of its recipe; if not, `null`. |
 | `guard.inventory(client, pageSize?, options?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). `InventoryOptions` has the `timeLimitMs`, from 1.6.0 on: how long it may take in all ([how long it may take](../agility.md#the-inventory)), an hour without it, and with 0; negative, for as long as it takes; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
@@ -432,10 +433,11 @@ They fail as a rotation does, and with four statuses more:
 
 | `status` | What it is |
 |---|---|
-| `UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. `error.unfinished` is an `Unfinished`: the key `named`, or `null`; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do. |
+| `UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. `error.unfinished` is an `Unfinished`: the key `named`, or `null`; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do. Of `keyOrCreate` (from 2.0.0 on): a key waits for the name; the same migration, called again, ends that. |
 | `PLAINTEXT_NEEDED` | The server cannot re-encrypt without giving the plaintext, and the program did not allow it. |
 | `WRONG_DATA` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `NOT_VERIFIED` | The signatures are not what was asked for. `error.checks` is what each is; `null` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
+| `INTERRUPTED` | `keyOrCreate` stopped after its *Create*, which was done or may have been. `error.left` is what is in the server, `error.during` what did not go well, `error.mayRepeat` whether to call again, and `error.cause` the error of the request. From 2.0.0 on. |
 
 A migration may have two more kinds of problem, `'not linked'` and
 `'other names'`

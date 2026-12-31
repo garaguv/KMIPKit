@@ -142,19 +142,37 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         fs::write(&path, contents).unwrap();
         path
     };
-    let once: Vec<_> = fs::read_to_string(COMMON_CASES)
-        .unwrap()
-        .lines()
-        .skip_while(|line| *line != "case agility_new_key_is_asked_for_once")
-        .take_while(|line| !line.is_empty())
-        .filter_map(|line| line.strip_prefix("data ")?.split_once(' '))
-        .map(|(script, operation)| {
+    // A server for each line of these cases, and the operation it has to be sent
+    // once: that of the line, or Create. The last is done over the pool and with
+    // the client.
+    let once: Vec<_> = [
+        "agility_new_key_is_asked_for_once",
+        "agility_key_or_create_after_a_lost_answer",
+        "agility_key_or_create_after_a_lost_answer",
+    ]
+    .iter()
+    .map(|case| {
+        let list = fs::read_to_string(COMMON_CASES).unwrap();
+        let rows = list
+            .lines()
+            .skip_while(|line| *line != format!("case {case}"))
+            .take_while(|line| !line.is_empty())
+            .filter_map(|line| line.strip_prefix("data ")?.split_once(' '));
+        rows.map(|(script, operation)| {
             let line = fake::line::Line::script(script);
             let port = servers::serve_line(&certificates, &line);
-            (Operation::from_wire_name(operation).unwrap(), line, port)
+            let operation = Operation::from_wire_name(operation).unwrap_or(Operation::Create);
+            (operation, line, port)
         })
-        .collect();
-    let once_ports: Vec<String> = once.iter().map(|(.., port)| port.to_string()).collect();
+        .collect::<Vec<_>>()
+    })
+    .collect();
+    let [once_ports, key_ports, again] = [0, 1, 2].map(|case: usize| {
+        let ports = once[case].iter().map(|(.., port)| port.to_string());
+        ports.collect::<Vec<_>>().join(" ")
+    });
+    let repeats = servers::serve(&certificates, 0);
+    repeats.state.lock().unwrap().repeats_names = true;
     let (signing, trusted) = policy_keys();
     let (other_signing, other_trusted) = policy_keys();
     let policies = directory.join("policies");
@@ -192,7 +210,9 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         .env("KMIP_TEST_REFERENCES_PORT", references.port.to_string())
         .env("KMIP_TEST_ENDLESS_PORT", endless.port.to_string())
         .env("KMIP_TEST_LINKS_PORT", links.port.to_string())
-        .env("KMIP_TEST_ONCE_PORTS", once_ports.join(" "))
+        .env("KMIP_TEST_ONCE_PORTS", once_ports)
+        .env("KMIP_TEST_KEY_PORTS", format!("{key_ports} {again}"))
+        .env("KMIP_TEST_REPEATS_PORT", repeats.port.to_string())
         .env("KMIP_TEST_CASES", COMMON_CASES)
         .env(
             "ASAN_OPTIONS",
@@ -212,7 +232,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         String::from_utf8_lossy(&output.stderr)
     );
     if name == "common" {
-        for (operation, line, _) in once {
+        for (operation, line, _) in once.into_iter().flatten() {
             assert_eq!(line.sent(operation), 1, "{operation:?}");
         }
     }

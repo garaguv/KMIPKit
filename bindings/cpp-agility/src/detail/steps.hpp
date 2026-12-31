@@ -75,6 +75,9 @@ struct Done {
     std::optional<Encrypted> encrypted{};
     std::array<KeySignature, 2> signatures{};
     std::array<SignatureCheck, 2> checks{};
+    /// Whether the task made the key, and what else it may have made.
+    bool created{false};
+    std::vector<Left> left{};
 };
 
 /// Does `task`. Whatever a request throws is told to the library, which knows whether a new key

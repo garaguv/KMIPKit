@@ -18,7 +18,19 @@ pub fn folder(test: &str) -> PathBuf {
 pub fn write(folder: &Path, name: &str, text: &str) {
     let temporary = folder.join(format!(".{name}.yaml.new"));
     std::fs::write(&temporary, text).unwrap();
-    std::fs::rename(temporary, folder.join(format!("{name}.yaml"))).unwrap();
+    replace(&temporary, &folder.join(format!("{name}.yaml")));
+}
+
+/// Puts `new` in the place of `old`. Windows refuses it while a store reads the
+/// file: it is tried again, for a second at most.
+pub fn replace(new: &Path, old: &Path) {
+    for _ in 0..100 {
+        if std::fs::rename(new, old).is_ok() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    std::fs::rename(new, old).unwrap();
 }
 
 /// A policy `name` with the recipe `<name>-dek` (`algorithm`, 256 bits)

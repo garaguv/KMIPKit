@@ -380,6 +380,16 @@ auto key_by(
 }
 
 template <typename By>
+auto key_or_create_by(
+    const std::shared_ptr<detail::GuardState>& state, const By& by, std::string_view recipe,
+    std::string_view name) {
+    const detail::Task task(KMIP_AGILITY_TASK_KEY_OR_CREATE, recipe, name);
+    return detail::run_task(state, by, task, [](detail::Done done) {
+        return KeyInUse{std::move(done.key), done.created, std::move(done.left)};
+    });
+}
+
+template <typename By>
 auto rotate_by(
     const std::shared_ptr<detail::GuardState>& state, const By& by, std::string_view recipe,
     std::string_view name, std::optional<std::chrono::seconds> offset) {
@@ -498,6 +508,23 @@ std::future<Id> Guard::key_async(
     return detail::later([&] {
         return key_by(state_, detail::Later{pool, std::move(stop)}, name);
     });
+}
+
+KeyInUse Guard::key_or_create(
+    Client& client, std::string_view recipe, std::string_view name) const {
+    return key_or_create_by(state_, detail::Now{client}, recipe, name);
+}
+
+std::future<KeyInUse> Guard::key_or_create_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name, std::stop_token stop) const {
+    return detail::later([&] {
+        return key_or_create_by(state_, detail::Later{pool, std::move(stop)}, recipe, name);
+    });
+}
+
+Steps<KeyInUse> Guard::key_or_create_steps(
+    Version version, std::string_view recipe, std::string_view name) const {
+    return key_or_create_by(state_, detail::Stepwise{version}, recipe, name);
 }
 
 Rotated Guard::rotate(

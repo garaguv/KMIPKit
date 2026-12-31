@@ -3,7 +3,7 @@
 
 import { execFile, execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
@@ -275,4 +275,21 @@ export function alone(code: string, environment: Record<string, string> = {}): s
       cwd: join(import.meta.dirname, '..'),
     },
   ).trim();
+}
+
+/** Puts a new version in the folder as a whole. */
+export async function write(where: string, text: string, name = 'payments.yaml'): Promise<void> {
+  const temporary = join(where, `.${name}.new`);
+  writeFileSync(temporary, text);
+  // Windows refuses to replace a file while the store reads it.
+  await until(() => {
+    try {
+      renameSync(temporary, join(where, name));
+      return true;
+    } catch (error) {
+      const { code } = error as NodeJS.ErrnoException;
+      if (code !== 'EPERM' && code !== 'EBUSY') throw error;
+      return false;
+    }
+  });
 }

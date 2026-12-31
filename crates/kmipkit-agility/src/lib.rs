@@ -85,6 +85,7 @@ mod engine;
 mod folder;
 mod generated;
 mod inventory;
+mod key_or_create;
 mod migration;
 mod names;
 mod policy;
@@ -135,6 +136,7 @@ pub use dual::{KeySignature, SignWith, SignatureCheck, VerifyOptions};
 #[cfg(feature = "tokio")]
 pub use inventory::inventory_async;
 pub use inventory::{Inventory, InventoryKey, InventoryOptions, MadeUnder, RulesToday, inventory};
+pub use key_or_create::KeyInUse;
 pub use migration::{MIGRATING_SUFFIX, Unfinished};
 pub use policy::{FORMAT, Makes, Policy, PolicyError, Recipe};
 pub use reencryption::{Encrypted, OldKey, ReencryptOptions};

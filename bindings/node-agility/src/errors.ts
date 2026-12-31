@@ -1,11 +1,14 @@
 // What goes wrong in a call of kmipkit-agility.
 
-import type { Identifier } from 'kmipkit';
+import type { ErrorValues, Identifier } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
 import { constantName, ffi, readStruct, readText } from 'kmipkit/internal';
 
 import { lib } from './library.ts';
 import { namedFromC } from './migration.ts';
+
+/** What is left in the server, as an error of the core has it. */
+export type Left = ErrorValues['left'][number];
 
 /** What kind of failure an `AgilityError` is: the same numbers in every language. */
 export const AgilityStatus = {
@@ -34,7 +37,8 @@ export const AgilityStatus = {
   FAILED: 124,
   /** No *Active* key has the name; if a *Pre-Active* one has, the message has its identifier. */
   NOT_FOUND: 125,
-  /** More than one *Active* key has the name. */
+  /** More than one *Active* key has the name; or, in `Guard.keyOrCreate`, more than one object and none
+   * is *Active*. `AgilityError.several` has them. */
   SEVERAL: 126,
   /** The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable* too), or
    * its mark names another recipe. */
@@ -52,6 +56,11 @@ export const AgilityStatus = {
   WRONG_DATA: 133,
   /** The two signatures are not what was asked for: `AgilityError.checks` says what each is. */
   NOT_VERIFIED: 134,
+  /** `Guard.keyOrCreate` stopped after its *Create*, which was done or may have been:
+   * `AgilityError.left` says what is in the server, `during` what did not go well, and `mayRepeat`
+   * whether to make the call again; `cause` is the error of the request that failed, if it is one. From
+   * 2.0.0 on. */
+  INTERRUPTED: 135,
 } as const;
 export type AgilityStatus = (typeof AgilityStatus)[keyof typeof AgilityStatus] | (number & {});
 
@@ -95,6 +104,10 @@ export interface AgilityErrorFields {
   key?: string;
   unfinished?: Unfinished | null;
   checks?: readonly [SignatureCheck, SignatureCheck] | null;
+  several?: readonly Identifier[];
+  during?: number | null;
+  mayRepeat?: boolean;
+  left?: readonly Left[];
 }
 
 /**
@@ -117,6 +130,16 @@ export class AgilityError extends Error {
   /** With `NOT_VERIFIED`, what each signature is; null if they were not looked at (one key or one
    * signature twice, or two keys of the same algorithm and length). */
   readonly checks: readonly [SignatureCheck, SignatureCheck] | null;
+  /** With `SEVERAL`, the objects that have the name. From 2.0.0 on. */
+  readonly several: readonly Identifier[];
+  /** With `INTERRUPTED`, the operation that did not go well (`Operation`); null otherwise. From 2.0.0
+   * on. */
+  readonly during: number | null;
+  /** With `INTERRUPTED`, whether to make the same call again can make nothing twice. From 2.0.0 on. */
+  readonly mayRepeat: boolean;
+  /** What the call made and is in the server, or may be: with `INTERRUPTED`, and with `SEVERAL` if
+   * `Guard.keyOrCreate` made one of the keys. From 2.0.0 on. */
+  readonly left: readonly Left[];
 
   constructor(status: AgilityStatus, message: string, fields: AgilityErrorFields = {}) {
     super(message);
@@ -127,6 +150,10 @@ export class AgilityError extends Error {
     this.key = fields.key ?? '';
     this.unfinished = fields.unfinished ?? null;
     this.checks = fields.checks ?? null;
+    this.several = fields.several ?? [];
+    this.during = fields.during ?? null;
+    this.mayRepeat = fields.mayRepeat ?? false;
+    this.left = fields.left ?? [];
   }
 
   static {
@@ -158,6 +185,22 @@ export function checksOf(
   return [one(0), one(1)];
 }
 
+/** A copy of the `kmip_left` at `at`. */
+export function leftAt(at: Pointer): Left {
+  const left = readStruct(ffi.kmip_left, at);
+  return {
+    object: left.get('has_object') ? namedFromC(left.get('object')) : null,
+    name: readText(left.get('name')),
+    objectType: left.get('object_type'),
+    sure: left.get('sure'),
+    why: readText(left.get('why')) ?? '',
+  };
+}
+
+/** Which of the failures told to a task is the reason of its error, 1 being the last. */
+const causes = new WeakMap<AgilityError, number>();
+export const causeOf = (error: AgilityError): number => causes.get(error) ?? 0;
+
 function errorOf(status: number, error: Pointer | null): AgilityError {
   if (error === null) return new AgilityError(status, `kmipkit-agility: status ${status}`);
   const c = lib();
@@ -172,7 +215,11 @@ function errorOf(status: number, error: Pointer | null): AgilityError {
     number,
     number,
   ];
-  return new AgilityError(status, readText(c.kmip_agility_error_message(error)) ?? '', {
+  const left: Left[] = [];
+  for (let its; (its = c.kmip_agility_error_left(error, left.length)) !== null;) {
+    left.push(leftAt(its));
+  }
+  const made = new AgilityError(status, readText(c.kmip_agility_error_message(error)) ?? '', {
     line: c.kmip_agility_error_line(error),
     column: c.kmip_agility_error_column(error),
     key: readText(c.kmip_agility_error_key(error)) ?? '',
@@ -190,7 +237,13 @@ function errorOf(status: number, error: Pointer | null): AgilityError {
           readText(c.kmip_agility_error_check_why(error, 1)),
         ])
       : null,
+    several: keys(c.kmip_agility_error_several),
+    during: c.kmip_agility_error_during(error) || null,
+    mayRepeat: c.kmip_agility_error_may_repeat(error),
+    left,
   });
+  causes.set(made, c.kmip_agility_error_cause(error));
+  return made;
 }
 
 function check(status: number, error: Pointer | null): void {

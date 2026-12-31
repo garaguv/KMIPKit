@@ -271,7 +271,7 @@ fn two_renewals_at_once_are_not_chosen_between() {
         let options = RenewOptions::default().public_key(public);
         let before = shared.0.lock().unwrap().stored();
         let why = renew(&mut client, &old, options).unwrap_err();
-        assert!(matches!(why, KeyError::Several(_)), "{why:?}");
+        assert!(matches!(why, KeyError::Several { .. }), "{why:?}");
         assert!(why.to_string().contains("is not known"), "{why}");
         assert_eq!(shared.0.lock().unwrap().stored(), before);
     }

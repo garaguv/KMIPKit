@@ -47,7 +47,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let trusted = TrustedKey::from_pem(&pair.public_key_to_pem()?)?;
 
     // 2. The policy, signed: its last line is the signature.
-    replace(folder, &signing.sign(PAYMENTS)?)?;
+    common::replace(folder, "payments.yaml", &signing.sign(PAYMENTS)?)?;
     let store = Store::builder(Source::folder(folder))
         .signed_by(trusted)
         .build();
@@ -61,7 +61,11 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     // 3. Someone changes the file without the private key, to let 128-bit
     //    AES keys in: refused, and the signed version stays.
     let signed = std::fs::read_to_string(folder.join("payments.yaml"))?;
-    replace(folder, &signed.replace("at_least: 256", "at_least: 128"))?;
+    common::replace(
+        folder,
+        "payments.yaml",
+        &signed.replace("at_least: 256", "at_least: 128"),
+    )?;
     let changes = store.refresh();
     let [change] = &changes[..] else {
         return Err(format!("the store said {changes:?} of the change").into());
@@ -88,7 +92,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let next = PAYMENTS
         .replace("serial: 1", "serial: 2")
         .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-    replace(folder, &signing.sign(&next)?)?;
+    common::replace(folder, "payments.yaml", &signing.sign(&next)?)?;
     for change in store.refresh() {
         println!(
             "the store says of the new signed version: {:?}",
@@ -98,7 +102,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
 
     // 5. The first version again, as whoever took the folder over would put
     //    it back: its signature is good, its serial is not higher. Refused.
-    replace(folder, &signing.sign(PAYMENTS)?)?;
+    common::replace(folder, "payments.yaml", &signing.sign(PAYMENTS)?)?;
     for change in store.refresh() {
         println!(
             "the store says of the older signed version: {}",
@@ -106,12 +110,4 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     Ok(())
-}
-
-/// Puts a new version of the policy in the folder as a whole: written to
-/// a file of its own, then renamed over the old one.
-fn replace(folder: &Path, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(".payments.yaml.new");
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join("payments.yaml"))
 }

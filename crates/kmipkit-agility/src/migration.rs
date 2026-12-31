@@ -108,8 +108,9 @@ pub(crate) struct Ready {
 /// Why something stops, for [`Rotated::problems`].
 type Stopped = (RotationProblemKind, String);
 
-/// The keys of a migration that did not end, and that
-/// [`Guard::migrate`] does not go on with: of a pair, the private keys.
+/// The keys of a migration that did not end, and that [`Guard::migrate`] does not
+/// go on with or, of [`Guard::key_or_create`], has to end first: of a pair, the
+/// private keys.
 /// Its text, the one of [`KeyError::Unfinished`], says what can be done.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
@@ -128,7 +129,7 @@ pub struct Unfinished {
 }
 
 impl Unfinished {
-    fn new(
+    pub(crate) fn new(
         why: &str,
         name: &str,
         named: Option<Identifier>,
@@ -764,29 +765,40 @@ impl Guard {
                 recipe.name()
             ))));
         }
+        Ok(waiting(self.judged(request, version)?, name))
+    }
+
+    /// `request` as the policies let it be sent, or why they do not. Nothing is
+    /// sent.
+    pub(crate) fn judged(
+        &self,
+        request: KeyRequest,
+        version: Version,
+    ) -> Result<KeyRequest, KeyError> {
         let (operation, payload) = match &request {
             KeyRequest::Object(request) => (Operation::Create, request.encode(version)),
             KeyRequest::Pair(request) => (Operation::CreateKeyPair, request.encode(version)),
         };
         let payload = payload.map_err(Error::InvalidRequest)?;
         let item = RequestBatchItem::new(operation, payload);
-        let request = match self.decide(&RequestMessage::new(version, vec![item])) {
-            Verdict::Refuse(why) => return Err(Error::Refused(why).into()),
-            Verdict::Fill(filled) => {
-                let payload = &filled.batch_items[0].payload;
-                match request {
-                    KeyRequest::Object(_) => {
-                        CreateRequest::decode(payload, version).map(KeyRequest::Object)
+        Ok(
+            match self.decide(&RequestMessage::new(version, vec![item])) {
+                Verdict::Refuse(why) => return Err(Error::Refused(why).into()),
+                Verdict::Fill(filled) => {
+                    let payload = &filled.batch_items[0].payload;
+                    match request {
+                        KeyRequest::Object(_) => {
+                            CreateRequest::decode(payload, version).map(KeyRequest::Object)
+                        }
+                        KeyRequest::Pair(_) => {
+                            CreateKeyPairRequest::decode(payload, version).map(KeyRequest::Pair)
+                        }
                     }
-                    KeyRequest::Pair(_) => {
-                        CreateKeyPairRequest::decode(payload, version).map(KeyRequest::Pair)
-                    }
+                    .map_err(Error::InvalidRequest)?
                 }
-                .map_err(Error::InvalidRequest)?
-            }
-            _ => request,
-        };
-        Ok(waiting(request, name))
+                _ => request,
+            },
+        )
     }
 
     /// The key named `name`, if it is not what `recipe` says, and the one an

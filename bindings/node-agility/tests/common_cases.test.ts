@@ -3,7 +3,7 @@
 // other files.
 
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
@@ -12,6 +12,7 @@ import {
   AsyncPool,
   BlockCipherMode,
   Client,
+  CreateRequest,
   cryptographicParameters,
   disableLogging,
   enableLogging,
@@ -20,6 +21,7 @@ import {
   KmipError,
   loadVendor,
   LocateRequest,
+  ObjectType,
   Profile,
   Refused,
   ReKeyRequest,
@@ -67,6 +69,7 @@ import {
   Server,
   until,
   byHand,
+  write,
 } from './helpers.ts';
 
 const policy = (days = '90') => `\
@@ -366,6 +369,94 @@ test('common_agility_task_a_request_at_a_time', async () => {
   assert.equal(await byHand(begun, client), newer);
 });
 
+test('common_agility_key_or_create_finds', async () => {
+  const name = 'node-common-finds';
+  const { guard, client } = await connected(server, policy());
+  const found = { key: await make(guard, client, 'dek', name), created: false, left: [] };
+  const pool = closing(await AsyncPool.connect(options(server), 1));
+  assert.deepEqual(await guard.keyOrCreate(client, 'dek', name), found);
+  assert.deepEqual(await guard.keyOrCreate(pool, 'dek', name), found);
+  const steps = guard.keyOrCreateSteps(client.version, 'dek', name);
+  assert.deepEqual(await byHand(steps, client), found);
+});
+
+test('common_agility_key_or_create_makes', async () => {
+  const name = 'node-common-makes';
+  const { guard, client } = await connected(server, policy());
+  const made = await guard.keyOrCreate(client, 'dek', name);
+  assert.deepEqual([made.created, made.left], [true, []]);
+  // By its name an Active one is found.
+  assert.equal(await guard.key(client, name), made.key);
+  assert.deepEqual(await guard.keyOrCreate(client, 'dek', name), { ...made, created: false });
+});
+
+test('common_agility_key_or_create_several', async () => {
+  const name = 'node-common-several';
+  const { guard, client } = await connected(server, policy(), server.forgetsOutput);
+  const both = [await make(guard, client, 'dek', name), await make(guard, client, 'dek', name)];
+  const why = await failed(() => guard.keyOrCreate(client, 'dek', name), AgilityStatus.SEVERAL);
+  assert.deepEqual(why.several.map(String).sort(), both.map(String).sort());
+  assert.deepEqual(why.left, []);
+});
+
+test('common_agility_key_or_create_during_a_migration', async () => {
+  const name = 'node-common-half';
+  const { guard, client } = await connected(server, policy());
+  const waits = await make(guard, client, 'dek', name + agility.MIGRATING_SUFFIX);
+  const why = await failed(() => guard.keyOrCreate(client, 'dek', name), AgilityStatus.UNFINISHED);
+  assert.deepEqual([why.unfinished?.named, why.unfinished?.waiting], [null, [waits]]);
+  await failed(() => guard.key(client, name), AgilityStatus.NOT_FOUND);
+});
+
+test('common_agility_key_or_create_stopped', async () => {
+  const name = 'node-common-stopped';
+  const { guard, client } = await connected(server, policy());
+  const steps = guard.keyOrCreateSteps(client.version, 'dek', name);
+  for (let made = false; !made;) {
+    const [asked] = await steps.next();
+    made = asked!.request instanceof CreateRequest;
+    assert.equal(asked!.sendOnce, made);
+    steps.answer(await client.sendRaw(asked!.request));
+  }
+  assert.equal((await steps.next()).length, 1);
+  await steps.close();
+  const why = await failed(() => steps.result(), AgilityStatus.INTERRUPTED);
+  assert.deepEqual([why.mayRepeat, why.left.length], [true, 1]);
+  const [left] = why.left as [(typeof why.left)[0]];
+  assert.deepEqual([left.sure, left.name], [true, name]);
+  const found = { key: left.object, created: false, left: [] };
+  assert.deepEqual(await guard.keyOrCreate(client, 'dek', name), found);
+});
+
+test('common_agility_key_or_create_after_a_lost_answer', async () => {
+  const name = 'node-common-lost';
+  for (const row of rows('agility_key_or_create_after_a_lost_answer')) {
+    const [script, said, during, sure, again] = row;
+    const [port] = await server.tell(`script ${script!}`, 'script');
+    const { guard } = await connected(server, policy(), port);
+    const retry = { attempts: 2, also: [Operation.CREATE] };
+    const pool = closing(await AsyncPool.connect(options(server, { port: port!, retry }), 1));
+    const task = guard.keyOrCreate(pool, 'dek', name);
+    if (said === 'found') {
+      const { created, left } = await task;
+      assert.equal(left.length, 1);
+      const [{ object, name: its, sure: isSure }] = left as [(typeof left)[0]];
+      assert.deepEqual([created, object, its, isSure], [false, null, name, false]);
+    } else if (said === 'refused') {
+      await assert.rejects(task, { kind: Status.SERVER });
+    } else {
+      const why = await failed(() => task, AgilityStatus.INTERRUPTED);
+      assert.deepEqual([why.during, why.mayRepeat], [Number(during), again === 'yes']);
+      assert.equal(why.left.length, 1);
+      const [left] = why.left as [(typeof why.left)[0]];
+      assert.deepEqual([left.sure, left.object !== null], [sure === 'yes', sure === 'yes']);
+      assert.deepEqual([left.name, left.objectType], [name, ObjectType.SYMMETRIC_KEY]);
+      assert.ok(why.cause instanceof KmipError && why.cause.isConnectionFailure);
+    }
+    assert.deepEqual(await server.tell(`sent ${String(port)} Create`, 'sent'), [1]);
+  }
+});
+
 test('common_agility_new_key_is_asked_for_once', async () => {
   const name = 'node-common-once';
   const ctr = cryptographicParameters({ blockCipherMode: BlockCipherMode.CTR, randomIv: true });
@@ -456,7 +547,7 @@ test('common_agility_old_keys_of_a_reencryption', async () => {
 
 /** A central server that gives the policy payments, of `where`, to the program "client". */
 async function central(where: string, more: Partial<CentralOptions> = {}): Promise<CentralServer> {
-  put(where, 1);
+  await put(where, 1);
   writeFileSync(
     join(where, 'clients.yaml'),
     'format: 1\nclients:\n  - cn: client\n    policies: [payments]\n',
@@ -473,11 +564,8 @@ async function central(where: string, more: Partial<CentralOptions> = {}): Promi
   );
 }
 
-function put(where: string, serial: number): void {
-  const text = `format: 1\nname: payments\nserial: ${String(serial)}\n`;
-  writeFileSync(join(where, '.new'), text);
-  renameSync(join(where, '.new'), join(where, 'payments.yaml'));
-}
+const put = (where: string, serial: number): Promise<void> =>
+  write(where, `format: 1\nname: payments\nserial: ${String(serial)}\n`);
 
 const serialOf = (guard: Guard): bigint => {
   const policies = guard.policies();
@@ -584,7 +672,7 @@ test('common_agility_store_with_a_client_of_the_program', async () => {
     assert.ok(asked > 1);
     await until(async () => (await started.clients()).some(({ listening }) => listening));
     serial += 1;
-    put(where, serial);
+    await put(where, serial);
     await until(() => serialOf(guard) === BigInt(serial));
     await store.close();
   }

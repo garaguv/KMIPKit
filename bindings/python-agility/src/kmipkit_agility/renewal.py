@@ -261,7 +261,7 @@ async def _renew_certificate(  # noqa: PLR0917 - those of the two above
         done = await run_steps(
             client,
             lambda _, version: made(lib().kmip_agility_renewal_start, byref(renewal), version),
-            ("renewed", _renewed),
+            ("renewed", lambda done: done.answer and _renewed(done.answer)),
         )
     return _renewed(done.answer)
 

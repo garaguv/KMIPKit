@@ -16,7 +16,9 @@
 #![allow(dead_code)]
 
 use std::env;
+use std::path::Path;
 use std::process::ExitCode;
+use std::time::Duration;
 
 use kmipkit::client::{ClientBuilder, Connection};
 use kmipkit::profiles::Profile;
@@ -115,4 +117,19 @@ pub fn retire(client: &mut Client, id: &Identifier) {
 /// A name no other run of the examples uses.
 pub fn unique_name(what: &str) -> String {
     format!("kmipkit-example-{what}-{}", std::process::id())
+}
+
+/// Puts `text` in `file` of the folder as a whole: written apart, then
+/// renamed over the old one, so that nobody reads half of it. Windows refuses
+/// that while someone reads the old one: it is tried again for a second.
+pub fn replace(folder: &Path, file: &str, text: &str) -> std::io::Result<()> {
+    let temporary = folder.join(format!(".{file}.new"));
+    std::fs::write(&temporary, text)?;
+    for _ in 0..100 {
+        if std::fs::rename(&temporary, folder.join(file)).is_ok() {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    std::fs::rename(&temporary, folder.join(file))
 }

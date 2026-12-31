@@ -47,7 +47,7 @@ import {
   signWithToC,
 } from './migration.ts';
 import { keyRequestOf, Policy } from './policy.ts';
-import type { Created, Inventory, InventoryOptions, Rotated } from './rotation.ts';
+import type { Created, Inventory, InventoryOptions, KeyInUse, Rotated } from './rotation.ts';
 import { readInventory, rotatedOf, run } from './rotation.ts';
 import { Steps } from './steps.ts';
 
@@ -455,6 +455,47 @@ export class Guard extends Held {
    * 1.6.0 on. */
   keySteps(version: Version, name: string): Steps<Identifier> {
     return new Steps(version, (by, signal) => this.key(by, name, { signal }));
+  }
+
+  /** The key in use named `name`, or a new one that the recipe `recipe` says if nobody has the
+   * name: for a program that starts and wants its key. The key was read, and it is *Active* and
+   * compared with the recipe. Unlike `createKey`, which leaves a key *Pre-Active*, this one gives
+   * it *Active*. Symmetric keys only. From 2.0.0 on.
+   *
+   * What is compared with the recipe: the type, the algorithm, the length and the usage mask;
+   * *Sensitive* and *Extractable*, if it says them; a *Protection Storage Mask* or a *NIST Key
+   * Type* that the server gives; and the recipe that the mark of the key names. Nothing else that
+   * the recipe sets is, as an *Object Group*: the server or somebody may have changed it since.
+   *
+   * It never destroys, renames nor activates what another made, and what it made stays. Nothing is made
+   * if an archived object has the name, or if a key waits for it (`UNFINISHED`): `migrate`,
+   * called again, ends that. More than 16 objects with the name are `NOT_KNOWN`.
+   *
+   * KMIP has no request that makes a key only if there is none. Where names are unique, as KMIP says, two
+   * programs at once end with one key. On a server that repeats names (Eviden KMS does) they may make
+   * two, and one of them at least gets `SEVERAL`: make the keys of such a server from one place, or before
+   * the programs start.
+   *
+   * It fails as `rotate`, and with `INTERRUPTED` after a *Create* whose answer did not come, or if
+   * something failed after it, `signal` included. */
+  async keyOrCreate(
+    client: Client | AsyncPool,
+    recipe: string,
+    name: string,
+    { signal }: Pick<Call, 'signal'> = {},
+  ): Promise<KeyInUse> {
+    const kind = ffi.KMIP_AGILITY_TASK_KEY_OR_CREATE;
+    const { key, created, left } = await run(this.life, client, kind, signal, (task, arena) => {
+      task.set('recipe', arena.text(text(recipe, 'the recipe')));
+      task.set('name', arena.text(text(name, 'the name')));
+    });
+    return { key: key ?? '', created, left };
+  }
+
+  /** `keyOrCreate` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 2.0.0 on. */
+  keyOrCreateSteps(version: Version, recipe: string, name: string): Steps<KeyInUse> {
+    return new Steps(version, (by, signal) => this.keyOrCreate(by, recipe, name, { signal }));
   }
 
   /** Gives the key named `name`, made as the recipe `recipe` says, new material with *Re-key*

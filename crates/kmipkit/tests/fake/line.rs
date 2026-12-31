@@ -26,6 +26,22 @@ pub struct Line {
     pub sent: Arc<Mutex<Vec<RequestMessage>>>,
     cuts: Arc<Mutex<Vec<Cut>>>,
     deferred: Arc<Mutex<Option<Deferred>>>,
+    turns: Arc<Mutex<Vec<(usize, Turn)>>>,
+    late: Arc<Mutex<Vec<Late>>>,
+}
+
+/// A request that [`How::LateAfter`] keeps, done before the request number `at`.
+struct Late {
+    at: usize,
+    request: Vec<u8>,
+}
+
+/// What happens at a request by its number, whatever it asks for.
+#[derive(Clone)]
+enum Turn {
+    Fails(How),
+    /// What another program does before it.
+    Does(Arc<dyn Fn(&Shared) + Send + Sync>),
 }
 
 /// The value of the request that [`How::Defers`].
@@ -71,6 +87,29 @@ pub enum How {
     /// The server does it, says that it is not done yet, with [`VALUE`], and tells
     /// so many *Poll*s the same before the one that gets its answer.
     Defers(usize),
+    /// The connection is lost, and the server does it once this many requests more
+    /// came ([`Line::settle`]: or at the end).
+    LateAfter(usize),
+    /// The server does it, and its answer comes changed.
+    Changes(Change),
+}
+
+/// What [`How::Changes`] does to an answer.
+#[derive(Clone, Copy)]
+pub struct Change(pub fn(&mut ResponseBatchItem));
+
+impl PartialEq for Change {
+    fn eq(&self, _: &Change) -> bool {
+        false
+    }
+}
+
+impl Eq for Change {}
+
+impl std::fmt::Debug for Change {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Change")
+    }
 }
 
 impl Line {
@@ -81,6 +120,42 @@ impl Line {
             sent: Arc::default(),
             cuts: Arc::default(),
             deferred: Arc::default(),
+            turns: Arc::default(),
+            late: Arc::default(),
+        }
+    }
+
+    /// What happens to the request `number` from now, the first being 0.
+    pub fn fail(&self, number: usize, how: How) {
+        self.turn(number, Turn::Fails(how));
+    }
+
+    /// What another program does before the request `number` from now is sent, the
+    /// first being 0.
+    pub fn between(&self, number: usize, action: impl Fn(&Shared) + Send + Sync + 'static) {
+        self.turn(number, Turn::Does(Arc::new(action)));
+    }
+
+    fn turn(&self, number: usize, turn: Turn) {
+        let at = self.sent.lock().unwrap().len() + number;
+        self.turns.lock().unwrap().push((at, turn));
+    }
+
+    /// Nothing else that a test said by its number happens.
+    pub fn heal(&self) {
+        self.turns.lock().unwrap().clear();
+    }
+
+    /// The server does what [`How::LateAfter`] still keeps.
+    pub fn settle(&self) {
+        self.do_late(usize::MAX);
+    }
+
+    fn do_late(&self, at: usize) {
+        let due = |kept: &mut Late| kept.at <= at;
+        let late: Vec<_> = self.late.lock().unwrap().extract_if(.., due).collect();
+        for Late { request, .. } in late {
+            self.server.clone().exchange(&request).unwrap();
         }
     }
 
@@ -100,6 +175,7 @@ impl Line {
                 (Some("LostAfter"), None) => How::LostAfter,
                 (Some("Holds"), None) => How::Holds,
                 (Some("Defers"), Some(more)) => How::Defers(more.parse().unwrap()),
+                (Some("LateAfter"), Some(more)) => How::LateAfter(more.parse().unwrap()),
                 (Some("Refuses"), Some(reason)) => {
                     How::Refuses(ResultReason::from_wire_name(reason).unwrap(), operation)
                 }
@@ -173,8 +249,20 @@ impl Transport for Line {
     fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
         let message = RequestMessage::decode(&ttlv::decode(request).unwrap()).unwrap();
         let operation = message.batch_items[0].operation.known().unwrap();
+        let at = self.sent.lock().unwrap().len();
+        let turns: Vec<Turn> = (self.turns.lock().unwrap())
+            .extract_if(.., |(turn, _)| *turn == at)
+            .map(|(_, turn)| turn)
+            .collect();
         self.sent.lock().unwrap().push(message.clone());
-        let how = self.next(operation);
+        self.do_late(at);
+        let mut how = self.next(operation);
+        for turn in turns {
+            match turn {
+                Turn::Fails(fails) => how = Some(fails),
+                Turn::Does(action) => action(&self.server),
+            }
+        }
         let answered = |item| {
             let header = ResponseHeader::new(message.header.version, NOW);
             let batch_items = vec![item];
@@ -188,6 +276,13 @@ impl Transport for Line {
         let refusal = refused(Some(operation), ResultReason::ServerLimitExceeded);
         match how {
             Some(How::LostBefore) => {
+                return Err(transport::Error::Io(ErrorKind::ConnectionReset.into()));
+            }
+            Some(How::LateAfter(more)) => {
+                self.late.lock().unwrap().push(Late {
+                    at: at + more,
+                    request: request.to_vec(),
+                });
                 return Err(transport::Error::Io(ErrorKind::ConnectionReset.into()));
             }
             Some(How::Unavailable) => return Err(transport::Error::Http("status 503".into())),
@@ -212,6 +307,11 @@ impl Transport for Line {
             }
             Some(How::Holds) => std::thread::sleep(Duration::from_millis(500)),
             Some(How::Empty) => return answered(ResponseBatchItem::success(operation, vec![])),
+            Some(How::Changes(change)) => {
+                let mut answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
+                change.0(&mut answer.batch_items[0]);
+                return Ok(ttlv::encode(&answer.encode().unwrap()).unwrap());
+            }
             Some(How::Garbled) => return Ok(b"not a message of KMIP".to_vec()),
             Some(_) => return Err(transport::Error::Io(ErrorKind::ConnectionReset.into())),
             None => {}

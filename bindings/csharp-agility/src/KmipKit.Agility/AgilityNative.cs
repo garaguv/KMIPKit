@@ -238,6 +238,22 @@ internal static unsafe partial class AgilityNative
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_agility_error_waiting(nint error, nuint index);
 
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_agility_error_several(nint error, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_agility_error_left(nint error, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_error_during(nint error);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_agility_error_may_repeat(nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_agility_error_cause(nint error);
+
     /// <summary>
     /// The identifier <paramref name="text"/>, of the kind of number <paramref name="kind"/> (KMIP_ID_*); null for null.
     /// </summary>
@@ -662,6 +678,9 @@ internal struct KmipAgilityStep
     public nint CheckWhys1;
     public nint Owner;
     public byte SendOnce;
+    public byte Created;
+    public nint Left;
+    public nuint LeftCount;
 }
 
 [StructLayout(LayoutKind.Sequential)]

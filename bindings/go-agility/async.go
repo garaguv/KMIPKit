@@ -25,6 +25,12 @@ func (g *Guard) KeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, name stri
 	return g.keyWith(ctx, byPool(pool), name)
 }
 
+// KeyOrCreateAsync is KeyOrCreate over the connections of pool: the goroutine
+// waits, and no thread does. ctx may be nil. From 2.0.0 on.
+func (g *Guard) KeyOrCreateAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string) (*KeyInUse, error) {
+	return g.keyOrCreateWith(ctx, byPool(pool), recipe, name)
+}
+
 // RotateAsync is Rotate over the connections of pool: the goroutine waits,
 // and no thread does. ctx may be nil.
 func (g *Guard) RotateAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string, options *RotateOptions) (*Rotated, error) {

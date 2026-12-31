@@ -92,6 +92,7 @@ export type {
   InventoryKey,
   InventoryOptions,
   MadeUnder,
+  KeyInUse,
   MarkedPolicy,
   Rotated,
   RotationProblem,

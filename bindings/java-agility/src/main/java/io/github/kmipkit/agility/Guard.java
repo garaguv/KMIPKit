@@ -474,6 +474,70 @@ public final class Guard extends Owned {
         return Steps.of(version, sender -> key(sender, name));
     }
 
+    /**
+     * The key in use named {@code name}, or a new one that the recipe {@code recipe} says if nobody has the
+     * name: for a program that starts and wants its key. The key was read, and it is <em>Active</em> and
+     * compared with the recipe. Unlike {@link #createKey}, which leaves a key <em>Pre-Active</em>, this one
+     * gives it <em>Active</em>. Symmetric keys only. From 2.0.0 on.
+     *
+     * <p>What is compared with the recipe: the type, the algorithm, the length and the usage mask;
+     * <em>Sensitive</em> and <em>Extractable</em>, if it says them; a <em>Protection Storage Mask</em> or a
+     * <em>NIST Key Type</em> that the server gives; and the recipe that the mark of the key names. Nothing else
+     * that the recipe sets is, as an <em>Object Group</em>: the server or somebody may have changed it since.
+     *
+     * <p>It never destroys, renames nor activates what another made, and what it made stays. Nothing is made
+     * if an archived object has the name, or if a key waits for it ({@link AgilityException#UNFINISHED}):
+     * {@link #migrate}, called again, ends that. More than 16 objects with the name are a
+     * {@link AgilityException#NOT_KNOWN}.
+     *
+     * <p>KMIP has no request that makes a key only if there is none. Where names are unique, as KMIP says, two
+     * programs at once end with one key. On a server that repeats names (Eviden KMS does) they may make two,
+     * and one of them at least gets {@link AgilityException#SEVERAL}: make the keys of such a server from one
+     * place, or before the programs start.
+     *
+     * @param client the client
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @return the key, and whether this call made it
+     * @throws AgilityException as {@link #rotate(Client, String, String)}, and
+     *     {@link AgilityException#INTERRUPTED} after a <em>Create</em> whose answer did not come, or if something
+     *     failed after it
+     */
+    public KeyInUse keyOrCreate(Client client, String recipe, String name) {
+        return Steps.now(keyOrCreate(Sender.of(client), recipe, name));
+    }
+
+    /**
+     * {@link #keyOrCreate} over the connections of {@code pool}: no thread waits. To cancel what it returns
+     * sends no more: if the server had made the key by then it fails with
+     * {@link AgilityException#INTERRUPTED}. From 2.0.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @return the key, or the failures of {@link #keyOrCreate}
+     */
+    public CompletableFuture<KeyInUse> keyOrCreateAsync(AsyncPool pool, String recipe, String name) {
+        return keyOrCreate(Sender.of(pool), recipe, name);
+    }
+
+    /**
+     * {@link #keyOrCreate} a request at a time, that the program sends. From 2.0.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @return the task, with nothing sent yet
+     */
+    public Steps<KeyInUse> keyOrCreateSteps(KmipVersion version, String recipe, String name) {
+        return Steps.of(version, sender -> keyOrCreate(sender, recipe, name));
+    }
+
+    private CompletableFuture<KeyInUse> keyOrCreate(Sender sender, String recipe, String name) {
+        return Steps.start(this, sender, Steps.KEY_OR_CREATE, recipe, name, null)
+            .then(done -> new KeyInUse(done.key(), done.created(), done.left()));
+    }
+
     private CompletableFuture<Id> key(Sender sender, String name) {
         return Steps.start(this, sender, Steps.KEY, null, name, null).then(Steps.Done::key);
     }

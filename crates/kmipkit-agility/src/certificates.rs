@@ -979,10 +979,13 @@ async fn made_before(
         }
         if let Some(one) = made.pop() {
             if !made.is_empty() {
-                return Err(KeyError::Several(format!(
+                let message = format!(
                     "the public key {public} has several certificates already ({}, {one}): which one renews {id} is not known",
                     made.join(", ")
-                )));
+                );
+                made.push(one);
+                let ids = made.into_iter().map(|one| linked(one, public)).collect();
+                return Err(KeyError::several(message, ids));
             }
             return Ok(Some(linked(one, public)));
         }
@@ -1008,10 +1011,13 @@ async fn made_before(
     match &found[..] {
         [] => Ok(None),
         [(one, _)] => Ok(Some(one.clone())),
-        several => Err(KeyError::Several(format!(
-            "several objects are named {waiting:?} ({}, {}): which one renews {id} is not known",
-            several[0].0, several[1].0
-        ))),
+        several => Err(KeyError::several(
+            format!(
+                "several objects are named {waiting:?} ({}, {}): which one renews {id} is not known",
+                several[0].0, several[1].0
+            ),
+            several.iter().map(|(id, _)| id.clone()).collect(),
+        )),
     }
 }
 

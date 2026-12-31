@@ -36,9 +36,10 @@ static inline char *agility_read(const char *path)
 
 /*
  * Puts `text` in `file` of the folder as a whole: written apart, then
- * renamed over the old one, so that a store never reads half a policy. If
- * it cannot, says so and gives false. A null text, which agility_read or
- * agility_replaced could not give, is false too.
+ * renamed over the old one, so that a store never reads half a policy.
+ * Windows refuses that while someone reads the old one: it is tried again
+ * for a second. If it cannot, says so and gives false. A null text, which
+ * agility_read or agility_replaced could not give, is false too.
  */
 static inline bool agility_write(const char *folder, const char *file, const char *text)
 {
@@ -52,7 +53,12 @@ static inline bool agility_write(const char *folder, const char *file, const cha
     FILE *opened = length > 0 && (size_t)length < sizeof temporary ? fopen(temporary, "wb") : NULL;
     bool written = opened != NULL && fputs(text, opened) >= 0;
     written = opened != NULL && fclose(opened) == 0 && written;
-    if (!written || portable_replace(temporary, path) != 0) {
+    bool renamed = written && portable_replace(temporary, path) == 0;
+    for (int tries = 0; written && !renamed && tries < 100; tries++) {
+        portable_sleep(10);
+        renamed = portable_replace(temporary, path) == 0;
+    }
+    if (!renamed) {
         fprintf(stderr, "error: %s/%s cannot be written\n", folder, file);
         if (opened != NULL) {
             remove(temporary);

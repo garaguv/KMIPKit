@@ -304,6 +304,7 @@ that is not in these pages, is an error.
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`, `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
 | Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | `kmipkit crypto reencrypt`, with `--old-key` |
 | A new key is asked for once, whatever is said of what is sent again: the mark of a request, and of a batch | `kmipkit policy rotate`, `kmipkit policy migrate`, `kmipkit crypto reencrypt`: `--retry` repeats only what reads |
+| The key in use, or a new one if there is none: also when two programs, a migration or a lost answer are in the way | Not for a command line: it is for a program that starts and wants its key. `kmipkit key create` with `--recipe` makes one, and `kmipkit policy rotate` uses the one there is |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | `kmipkit inventory`, `kmipkit policy inventory` |
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |
 | The certificates that end soon, and renewing them | `kmipkit certificate expiring`, `kmipkit certificate renew` |

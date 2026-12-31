@@ -3,12 +3,14 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include <kmipkit/errors.hpp>
 #include <kmipkit/types.hpp>
 
 namespace kmipkit::agility {
@@ -42,7 +44,8 @@ enum class Status : std::uint32_t {
     Failed = 124u,
     /// No *Active* key has the name; if a *Pre-Active* one has, the message has its identifier.
     NotFound = 125u,
-    /// More than one *Active* key has the name.
+    /// More than one *Active* key has the name; or, in `Guard::key_or_create`, more than one
+    /// object and none is *Active*. `AgilityError::several` has them.
     Several = 126u,
     /// The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable*
     /// too), or its mark names another recipe.
@@ -60,6 +63,11 @@ enum class Status : std::uint32_t {
     WrongData = 133u,
     /// The two signatures are not what was asked for: `AgilityError::checks` says what each is.
     NotVerified = 134u,
+    /// `Guard::key_or_create` stopped after its *Create*, which was done or may have been:
+    /// `AgilityError::left` says what is in the server, `during` what did not go well,
+    /// `may_repeat` whether to make the call again, and `cause` is what the request that failed
+    /// threw, if it is one. From 2.0.0 on.
+    Interrupted = 135u,
 };
 
 /// The keys of a migration `Guard::migrate` does not go on with (`Status::Unfinished`).
@@ -113,6 +121,11 @@ public:
         std::string key{};
         std::optional<Unfinished> unfinished{};
         std::optional<std::array<SignatureCheck, 2>> checks{};
+        std::vector<Id> several{};
+        std::optional<spec::Operation> during{};
+        bool may_repeat{false};
+        std::vector<Left> left{};
+        std::exception_ptr cause{};
     };
 
     explicit AgilityError(Fields fields)
@@ -135,6 +148,19 @@ public:
     [[nodiscard]] const std::optional<std::array<SignatureCheck, 2>>& checks() const noexcept {
         return fields_.checks;
     }
+    /// With `Status::Several`, the objects that have the name. From 2.0.0 on.
+    [[nodiscard]] const std::vector<Id>& several() const noexcept { return fields_.several; }
+    /// With `Status::Interrupted`, the operation that did not go well. From 2.0.0 on.
+    [[nodiscard]] std::optional<spec::Operation> during() const noexcept { return fields_.during; }
+    /// With `Status::Interrupted`, whether to make the same call again can make nothing twice.
+    /// From 2.0.0 on.
+    [[nodiscard]] bool may_repeat() const noexcept { return fields_.may_repeat; }
+    /// What the call made and is in the server, or may be: with `Status::Interrupted`, and with
+    /// `Status::Several` if `Guard::key_or_create` made one of the keys. From 2.0.0 on.
+    [[nodiscard]] const std::vector<Left>& left() const noexcept { return fields_.left; }
+    /// With `Status::Interrupted`, what the request that failed threw (`std::rethrow_exception`);
+    /// null if it is not one. From 2.0.0 on.
+    [[nodiscard]] const std::exception_ptr& cause() const noexcept { return fields_.cause; }
 
 private:
     Fields fields_;

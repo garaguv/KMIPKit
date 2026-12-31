@@ -111,6 +111,18 @@ public sealed record Finding(string Policy, string Rule, FindingKind Kind, uint 
 /// <param name="PublicKey">Of a pair, the public key's; null otherwise.</param>
 public sealed record Created(Id UniqueIdentifier, Id? PublicKey);
 
+/// <summary>What <see cref="Guard.KeyOrCreate"/> gives. From 2.0.0 on.</summary>
+/// <param name="Key">
+/// The <i>Unique Identifier</i> of the key, <i>Active</i> and compared with the recipe; as the server wrote it
+/// (<see cref="Id.Reference"/> if as a <i>Reference</i> of KMIP 3.0).
+/// </param>
+/// <param name="Created">Whether this call made it.</param>
+/// <param name="Left">
+/// What this call may have made besides, when its <i>Create</i> had no answer and the key of another was found; empty if
+/// nothing.
+/// </param>
+public sealed record KeyInUse(Id Key, bool Created, IReadOnlyList<Left> Left);
+
 /// <summary>
 /// The request that makes a key by recipe (<see cref="Guard.KeyRequest"/>), with the mark of the policies: to send
 /// another way than <see cref="Guard.CreateKey"/>, in a batch or through a pool. It is a <see cref="Key"/> or a
@@ -438,6 +450,57 @@ public sealed unsafe class Guard : NativeObject
     /// 1.6.0 on.
     /// </summary>
     public Steps<Id> KeySteps(KmipVersion version, string name) => new(version, sender => KeyWith(sender, name));
+
+    /// <summary>
+    /// The key in use named <paramref name="name"/>, or a new one that the recipe <paramref name="recipe"/> says if
+    /// nobody has the name: for a program that starts and wants its key. The key was read, and it is <i>Active</i>
+    /// and compared with the recipe. Unlike <see cref="CreateKey"/>, which leaves a key <i>Pre-Active</i>, this one
+    /// gives it <i>Active</i>. Symmetric keys only. From 2.0.0 on.
+    /// <para>
+    /// What is compared with the recipe: the type, the algorithm, the length and the usage mask; <i>Sensitive</i> and
+    /// <i>Extractable</i>, if it says them; a <i>Protection Storage Mask</i> or a <i>NIST Key Type</i> that the
+    /// server gives; and the recipe that the mark of the key names. Nothing else that the recipe sets is, as an
+    /// <i>Object Group</i>: the server or somebody may have changed it since.
+    /// </para>
+    /// <para>
+    /// It never destroys, renames nor activates what another made, and what it made stays. Nothing is made if an archived
+    /// object has the name, or if a key waits for it (<see cref="AgilityStatus.Unfinished"/>):
+    /// <see cref="Migrate"/>, called again, ends that. More than 16 objects with the name are
+    /// <see cref="AgilityStatus.NotKnown"/>.
+    /// </para>
+    /// <para>
+    /// KMIP has no request that makes a key only if there is none. Where names are unique, as KMIP says, two programs at
+    /// once end with one key. On a server that repeats names (Eviden KMS does) they may make two, and one of them at least
+    /// gets <see cref="AgilityStatus.Several"/>: make the keys of such a server from one place, or before the programs
+    /// start.
+    /// </para>
+    /// </summary>
+    /// <exception cref="AgilityException">
+    /// As <see cref="Rotate"/>, and <see cref="AgilityStatus.Interrupted"/> after a <i>Create</i> whose answer did not
+    /// come, or if something failed after it.
+    /// </exception>
+    public KeyInUse KeyOrCreate(Client client, string recipe, string name) =>
+        Steps.Now(KeyOrCreateWith(Steps.Sender.Of(client), recipe, name));
+
+    /// <summary>
+    /// <see cref="KeyOrCreate"/> over the connections of <paramref name="pool"/>, without blocking a thread. A cancelled
+    /// one sends no more: if the server had made the key by then, it is <see cref="AgilityStatus.Interrupted"/>. From 2.0.0
+    /// on.
+    /// </summary>
+    public Task<KeyInUse> KeyOrCreateAsync(
+        AsyncPool pool, string recipe, string name, CancellationToken cancellationToken = default) =>
+        KeyOrCreateWith(Steps.Sender.Of(pool, cancellationToken), recipe, name);
+
+    /// <summary>
+    /// <see cref="KeyOrCreate"/> a request at a time, which the program sends with a client of KMIP
+    /// <paramref name="version"/>. From 2.0.0 on.
+    /// </summary>
+    public Steps<KeyInUse> KeyOrCreateSteps(KmipVersion version, string recipe, string name) =>
+        new(version, sender => KeyOrCreateWith(sender, recipe, name));
+
+    private Task<KeyInUse> KeyOrCreateWith(Steps.Sender sender, string recipe, string name) =>
+        Steps.Start(this, sender, Steps.KeyOrCreate, recipe, name)
+            .Then(done => new KeyInUse(done.Key!, done.Created, done.Left));
 
     private Task<Id> KeyWith(Steps.Sender sender, string name) =>
         Steps.Start(this, sender, Steps.Key, null, name).Then(done => done.Key!);

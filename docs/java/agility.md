@@ -172,6 +172,7 @@ it keeps the identifier of the key with the data it encrypts.
 | Item | What it is |
 |---|---|
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
+| `guard.keyOrCreate(client, recipe, name)` | The *Active* key named `name`, compared with the recipe (its type, algorithm, length, usage mask, *Sensitive*, *Extractable*, *Protection Storage Mask*, *NIST Key Type* and the mark; nothing else, as its *Object Group*), or a new one if nobody has the name: *Active* too, unlike that of `createKey`. A `KeyInUse`: `key`, `created` (whether this call made it) and `left`, what else it may have made. Symmetric keys. On a server that repeats names (Eviden KMS does), two programs at once may make two: make its keys from one place. From 2.0.0 on. |
 | `guard.rotate(client, recipe, name)`, `rotate(client, recipe, name, offset)` | Gives it new material. `offset` is a `Duration`, in whole seconds, until the new key is *Active*. Returns a `Rotated`. |
 | `guard.rotateIfDue(client, recipe, name)`, with an `offset` too | The same if the key is older than the `rotate_every` of its recipe; if not, null. |
 | `guard.inventory(client)`, `inventory(client, pageSize)`, `inventory(client, pageSize, timeLimit)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it, and with 0. `timeLimit`, from 1.6.0 on, is how long it may take in all, a `Duration` ([how long it may take](../agility.md#the-inventory)): an hour without it, and with null or zero; negative, for as long as it takes. |
@@ -493,10 +494,11 @@ They fail as a rotation does, and with four statuses more of
 
 | `status()` | What it is |
 |---|---|
-| `UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. `unfinished()` is an `Unfinished`: the key `named()`, or null; those `replaced()`, **which have the data: do not destroy them**; and the new ones, `waiting()`. The message says what to do. |
+| `UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. `unfinished()` is an `Unfinished`: the key `named()`, or null; those `replaced()`, **which have the data: do not destroy them**; and the new ones, `waiting()`. The message says what to do. Of `keyOrCreate` (from 2.0.0 on): a key waits for the name; the same migration, called again, ends that. |
 | `PLAINTEXT_NEEDED` | The server cannot re-encrypt without giving the plaintext, and the program did not allow it. |
 | `WRONG_DATA` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `NOT_VERIFIED` | The signatures are not what was asked for. `checks()` is what each is; null if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
+| `INTERRUPTED` | `keyOrCreate` stopped after its *Create*, which was done or may have been. `left()` is what is in the server, `during()` what did not go well, `mayRepeat()` whether to call again, and the cause is the exception of the request. From 2.0.0 on. |
 
 A migration has two kinds of problem more than a rotation, `NOT_LINKED` and
 `OTHER_NAMES`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](../agility.md#replacing-a-key)).
@@ -1061,7 +1063,7 @@ back with its good signature, refused for its serial
 ```java
 // 1. The policy, signed: its last line is the signature.
 String signed = signing.sign(first);
-write(folder, signed);
+Common.write(folder, "payments.yaml", signed);
 
 // 2. A store that takes only what the trusted key signed.
 try (Store store = Store.builder(Source.folder(folder)).signedBy(List.of(trusted)).build();
@@ -1073,7 +1075,7 @@ try (Store store = Store.builder(Source.folder(folder)).signedBy(List.of(trusted
 
     // 3. Someone changes the file without the private key, to let
     //    128-bit AES keys in: refused, and the signed version stays.
-    write(folder, signed.replace("at_least: 256", "at_least: 128"));
+    Common.write(folder, "payments.yaml", signed.replace("at_least: 256", "at_least: 128"));
     List<Change> changes = store.refresh();
     if (changes.size() != 1 || changes.get(0).kind() != Change.Kind.INVALID) {
         System.err.println("an unsigned change was put in force");
@@ -1096,7 +1098,7 @@ try (Store store = Store.builder(Source.folder(folder)).signedBy(List.of(trusted
     // 4. A new version, with a higher serial, signed with the
     //    private key: put in force. A signed version is replaced
     //    only by a later one.
-    write(folder, signing.sign(first.replace("serial: 1", "serial: 2")
+    Common.write(folder, "payments.yaml", signing.sign(first.replace("serial: 1", "serial: 2")
         .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]")));
     for (Change change : store.refresh()) {
         System.out.println("the store says of the new signed version: " + change.kind());
@@ -1105,7 +1107,7 @@ try (Store store = Store.builder(Source.folder(folder)).signedBy(List.of(trusted
     // 5. The first version again, as whoever took the folder over
     //    would put it back: its signature is good, its serial is
     //    not higher. Refused.
-    write(folder, signed);
+    Common.write(folder, "payments.yaml", signed);
     for (Change change : store.refresh()) {
         System.out.println("the store says of the older signed version: " + change.message());
     }

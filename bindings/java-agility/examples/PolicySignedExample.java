@@ -14,7 +14,6 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 /**
@@ -39,18 +38,12 @@ import java.util.List;
 public final class PolicySignedExample {
     private PolicySignedExample() {}
 
-    /** Puts a new version in the folder as a whole: written apart, then renamed over the old one. */
-    static void write(Path folder, String text) throws IOException {
-        Path temporary = folder.resolve(".payments.yaml.new");
-        Files.writeString(temporary, text);
-        Files.move(temporary, folder.resolve("payments.yaml"), StandardCopyOption.REPLACE_EXISTING);
-    }
-
-    static int run(Path folder, String first, SigningKey signing, TrustedKey trusted) throws IOException {
+    static int run(Path folder, String first, SigningKey signing, TrustedKey trusted)
+            throws IOException, InterruptedException {
         // [signed]
         // 1. The policy, signed: its last line is the signature.
         String signed = signing.sign(first);
-        write(folder, signed);
+        Common.write(folder, "payments.yaml", signed);
 
         // 2. A store that takes only what the trusted key signed.
         try (Store store = Store.builder(Source.folder(folder)).signedBy(List.of(trusted)).build();
@@ -62,7 +55,7 @@ public final class PolicySignedExample {
 
             // 3. Someone changes the file without the private key, to let
             //    128-bit AES keys in: refused, and the signed version stays.
-            write(folder, signed.replace("at_least: 256", "at_least: 128"));
+            Common.write(folder, "payments.yaml", signed.replace("at_least: 256", "at_least: 128"));
             List<Change> changes = store.refresh();
             if (changes.size() != 1 || changes.get(0).kind() != Change.Kind.INVALID) {
                 System.err.println("an unsigned change was put in force");
@@ -85,7 +78,7 @@ public final class PolicySignedExample {
             // 4. A new version, with a higher serial, signed with the
             //    private key: put in force. A signed version is replaced
             //    only by a later one.
-            write(folder, signing.sign(first.replace("serial: 1", "serial: 2")
+            Common.write(folder, "payments.yaml", signing.sign(first.replace("serial: 1", "serial: 2")
                 .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]")));
             for (Change change : store.refresh()) {
                 System.out.println("the store says of the new signed version: " + change.kind());
@@ -94,7 +87,7 @@ public final class PolicySignedExample {
             // 5. The first version again, as whoever took the folder over
             //    would put it back: its signature is good, its serial is
             //    not higher. Refused.
-            write(folder, signed);
+            Common.write(folder, "payments.yaml", signed);
             for (Change change : store.refresh()) {
                 System.out.println("the store says of the older signed version: " + change.message());
             }
@@ -103,7 +96,7 @@ public final class PolicySignedExample {
         // [/signed]
     }
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, InterruptedException {
         if (args.length != 2) {
             System.err.println("usage: PolicySignedExample <signing.pem> <trusted.pem>");
             System.exit(2);

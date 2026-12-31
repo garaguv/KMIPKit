@@ -1,6 +1,7 @@
 package io.github.kmipkit.agility;
 
 import io.github.kmipkit.Id;
+import io.github.kmipkit.Left;
 import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.util.ArrayList;
@@ -49,7 +50,10 @@ public final class AgilityException extends RuntimeException {
      * the message has its identifier.
      */
     public static final int NOT_FOUND = 125;
-    /** More than one <em>Active</em> key has the name. */
+    /**
+     * More than one <em>Active</em> key has the name; or, in {@link Guard#keyOrCreate}, more than one object
+     * and none is <em>Active</em>. {@link #several()} has them.
+     */
     public static final int SEVERAL = 126;
     /**
      * The key is not what the recipe says (from 1.6.0 on, <em>Sensitive</em> and
@@ -77,6 +81,13 @@ public final class AgilityException extends RuntimeException {
     public static final int WRONG_DATA = 133;
     /** The two signatures are not what was asked for: {@link #checks()} says what each is. */
     public static final int NOT_VERIFIED = 134;
+    /**
+     * {@link Guard#keyOrCreate} stopped after its <em>Create</em>, which was done or may have been:
+     * {@link #left()} says what is in the server, {@link #during()} what did not go well, and
+     * {@link #mayRepeat()} whether to make the call again; the cause is the exception of the request that
+     * failed, if it is one. From 2.0.0 on.
+     */
+    public static final int INTERRUPTED = 135;
 
     /** The status. */
     private final int status;
@@ -90,6 +101,16 @@ public final class AgilityException extends RuntimeException {
     private Unfinished unfinished;
     /** What each signature is, if they were looked at; or null. */
     private SignatureCheck[] checks;
+    /** The objects with the name, with SEVERAL. */
+    private Id[] several = {};
+    /** The operation that did not go well, with INTERRUPTED; 0 if none. */
+    private int during;
+    /** Whether the same call can be made again. */
+    private boolean mayRepeat;
+    /** What the call made and is in the server, or may be. */
+    private Left[] left = {};
+    /** Which of the failures told to a task is its reason, 1 being the last; 0: none. */
+    private long reason;
 
     AgilityException(int status, String message, long line, long column, String key) {
         super(message);
@@ -116,6 +137,11 @@ public final class AgilityException extends RuntimeException {
                     Native.id((MemorySegment) Native.get(Native.ERROR_NAMED, error)),
                     keys(Native.ERROR_REPLACED, error), keys(Native.ERROR_WAITING, error));
             }
+            told.several = keys(Native.ERROR_SEVERAL, error).toArray(new Id[0]);
+            told.during = (int) Native.get(Native.ERROR_DURING, error);
+            told.mayRepeat = (boolean) Native.get(Native.ERROR_MAY_REPEAT, error);
+            told.reason = (long) Native.get(Native.ERROR_CAUSE, error);
+            told.left = left(error).toArray(new Left[0]);
             int one = (int) Native.get(Native.ERROR_CHECK, error, 0L);
             int other = (int) Native.get(Native.ERROR_CHECK, error, 1L);
             if (one != 0 || other != 0) {
@@ -138,6 +164,22 @@ public final class AgilityException extends RuntimeException {
             }
             keys.add(key);
         }
+    }
+
+    private static List<Left> left(MemorySegment error) {
+        List<Left> left = new ArrayList<>();
+        for (long index = 0;; index++) {
+            MemorySegment its = (MemorySegment) Native.get(Native.ERROR_LEFT, error, index);
+            if (its.equals(MemorySegment.NULL)) {
+                return left;
+            }
+            left.add(Native.left(its));
+        }
+    }
+
+    /** Which of the failures told to a task is its reason, 1 being the last; 0: none. */
+    long reason() {
+        return reason;
     }
 
     private static String why(MemorySegment error, long index) {
@@ -199,5 +241,42 @@ public final class AgilityException extends RuntimeException {
      */
     public List<SignatureCheck> checks() {
         return checks == null ? null : List.of(checks);
+    }
+
+    /**
+     * The objects that have the name, with {@link #SEVERAL}. From 2.0.0 on.
+     *
+     * @return their identifiers; empty with any other status
+     */
+    public List<Id> several() {
+        return List.of(several);
+    }
+
+    /**
+     * The operation that did not go well, with {@link #INTERRUPTED}. From 2.0.0 on.
+     *
+     * @return the operation ({@link io.github.kmipkit.spec.Operation}), or null
+     */
+    public Integer during() {
+        return during == 0 ? null : during;
+    }
+
+    /**
+     * Whether to make the same call again can make nothing twice, with {@link #INTERRUPTED}. From 2.0.0 on.
+     *
+     * @return whether it can be made again
+     */
+    public boolean mayRepeat() {
+        return mayRepeat;
+    }
+
+    /**
+     * What the call made and is in the server, or may be: with {@link #INTERRUPTED}, and with {@link #SEVERAL}
+     * if {@link Guard#keyOrCreate} made one of the keys. From 2.0.0 on.
+     *
+     * @return what is left; empty if nothing
+     */
+    public List<Left> left() {
+        return List.of(left);
     }
 }

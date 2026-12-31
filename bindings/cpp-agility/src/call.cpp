@@ -25,7 +25,14 @@ std::vector<Id> identifiers(
 
 } // namespace
 
-void throw_error(kmip_status status, kmip_agility_error* error) {
+Left left_of(const kmip_left& left) {
+    return Left{
+        left.has_object ? id_of(left.object) : std::nullopt,
+        left.name != nullptr ? std::optional(text(left.name)) : std::nullopt,
+        static_cast<spec::ObjectType>(left.object_type), left.sure, text(left.why)};
+}
+
+void throw_error(kmip_status status, kmip_agility_error* error, std::exception_ptr cause) {
     const Owned<kmip_agility_error, kmip_agility_error_free> owned(error);
     AgilityError::Fields fields{};
     fields.status = static_cast<Status>(status);
@@ -44,6 +51,15 @@ void throw_error(kmip_status status, kmip_agility_error* error) {
             identifiers(kmip_agility_error_replaced, error),
             identifiers(kmip_agility_error_waiting, error)};
     }
+    fields.several = identifiers(kmip_agility_error_several, error);
+    if (const std::uint32_t during = kmip_agility_error_during(error); during != 0) {
+        fields.during = static_cast<spec::Operation>(during);
+    }
+    fields.may_repeat = kmip_agility_error_may_repeat(error);
+    while (const kmip_left* left = kmip_agility_error_left(error, fields.left.size())) {
+        fields.left.push_back(left_of(*left));
+    }
+    fields.cause = std::move(cause);
     const std::uint32_t one = kmip_agility_error_check(error, 0);
     const std::uint32_t other = kmip_agility_error_check(error, 1);
     if (one != 0 || other != 0) {

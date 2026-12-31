@@ -184,22 +184,16 @@ func (e *Error) dataOf(failure *C.kmip_agility_error) {
 		e.Unfinished = &Unfinished{
 			Named: idAt(C.kmip_agility_error_named(failure)),
 		}
-		for index := C.size_t(0); ; index++ {
-			key := C.kmip_agility_error_replaced(failure, index)
-			if key == nil {
-				break
-			}
-			e.Unfinished.Replaced = append(e.Unfinished.Replaced,
-				idFromC(*key))
-		}
-		for index := C.size_t(0); ; index++ {
-			key := C.kmip_agility_error_waiting(failure, index)
-			if key == nil {
-				break
-			}
-			e.Unfinished.Waiting = append(e.Unfinished.Waiting,
-				idFromC(*key))
-		}
+		e.Unfinished.Replaced = idsOf(func(index C.size_t) *C.kmip_id { return C.kmip_agility_error_replaced(failure, index) })
+		e.Unfinished.Waiting = idsOf(func(index C.size_t) *C.kmip_id { return C.kmip_agility_error_waiting(failure, index) })
+	}
+	e.Several = idsOf(func(index C.size_t) *C.kmip_id { return C.kmip_agility_error_several(failure, index) })
+	e.During = kmipkit.Operation(C.kmip_agility_error_during(failure))
+	e.MayRepeat = bool(C.kmip_agility_error_may_repeat(failure))
+	e.back = int(C.kmip_agility_error_cause(failure))
+	for left := C.kmip_agility_error_left(failure, 0); left != nil; {
+		e.Left = append(e.Left, leftOf(left))
+		left = C.kmip_agility_error_left(failure, C.size_t(len(e.Left)))
 	}
 	var checks [2]SignatureCheck
 	for index := range checks {
@@ -209,6 +203,26 @@ func (e *Error) dataOf(failure *C.kmip_agility_error) {
 		}
 		checks[index] = checkOf(number, C.GoString(C.kmip_agility_error_check_why(failure, C.size_t(index))))
 	}
+}
+
+// idsOf are the identifiers that at gives, from index 0 to the first nil.
+func idsOf(at func(C.size_t) *C.kmip_id) []kmipkit.ID {
+	var all []kmipkit.ID
+	for id := at(0); id != nil; id = at(C.size_t(len(all))) {
+		all = append(all, idFromC(*id))
+	}
+	return all
+}
+
+// leftOf is a copy of what the library says that is left.
+func leftOf(left *C.kmip_left) kmipkit.Left {
+	copied := kmipkit.Left{Name: C.GoString(left.name), ObjectType: kmipkit.ObjectType(left.object_type),
+		Sure: bool(left.sure), Why: C.GoString(left.why)}
+	if left.has_object {
+		id := idFromC(left.object)
+		copied.Object = &id
+	}
+	return copied
 }
 
 // OldKey is an old key, and how the data under it was encrypted: what the
@@ -498,11 +512,16 @@ type result struct {
 	encrypted  *Encrypted
 	signatures [2]KeySignature
 	checks     [2]SignatureCheck
+	created    bool
+	left       []kmipkit.Left
 }
 
 // resultOf copies it: the step is freed.
 func resultOf(step *C.kmip_agility_step) (result, error) {
-	done := result{key: idFromC(step.unique_identifier), json: C.GoString(step.json)}
+	done := result{key: idFromC(step.unique_identifier), json: C.GoString(step.json), created: bool(step.created)}
+	for index := range unsafe.Slice(step.left, int(step.left_count)) {
+		done.left = append(done.left, leftOf(&unsafe.Slice(step.left, int(step.left_count))[index]))
+	}
 	var failed error
 	if data := step.encrypted; data != nil {
 		parameters, err := itemOf(data.cryptographic_parameters)

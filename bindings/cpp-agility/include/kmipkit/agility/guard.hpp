@@ -201,6 +201,42 @@ public:
     /// functions with `_steps` that follow. From 1.6.0 on.
     [[nodiscard]] Steps<Id> key_steps(Version version, std::string_view name) const;
 
+    /// The key in use named `name`, or a new one that the recipe `recipe` says if nobody has the
+    /// name: for a program that starts and wants its key. The key was read, and it is *Active*
+    /// and compared with the recipe. Unlike `create_key`, which leaves a key *Pre-Active*, this
+    /// one gives it *Active*. Symmetric keys only. From 2.0.0 on.
+    ///
+    /// What is compared with the recipe: the type, the algorithm, the length and the usage mask;
+    /// *Sensitive* and *Extractable*, if it says them; a *Protection Storage Mask* or a *NIST Key
+    /// Type* that the server gives; and the recipe that the mark of the key names. Nothing else
+    /// that the recipe sets is, as an *Object Group*: the server or somebody may have changed it
+    /// since.
+    ///
+    /// It never destroys, renames nor activates what another made, and what it made stays. Nothing
+    /// is made if an archived object has the name, or if a key waits for it
+    /// (`Status::Unfinished`): `migrate`, called again, ends that. More than 16 objects with the
+    /// name are `Status::NotKnown`.
+    ///
+    /// KMIP has no request that makes a key only if there is none. Where names are unique, as KMIP
+    /// says, two programs at once end with one key. On a server that repeats names (Eviden KMS
+    /// does) they may make two, and one of them at least gets `Status::Several`: make the keys of
+    /// such a server from one place, or before the programs start.
+    ///
+    /// Throws as `rotate`, and `Status::Interrupted` after a *Create* whose answer did not come, or
+    /// if something failed after it.
+    KeyInUse key_or_create(
+        Client& client, std::string_view recipe, std::string_view name) const;
+
+    /// `key_or_create` over `pool`. One that `stop` stops sends no more: if the server had made the
+    /// key by then, it is `Status::Interrupted`. From 2.0.0 on.
+    [[nodiscard]] std::future<KeyInUse> key_or_create_async(
+        AsyncPool& pool, std::string_view recipe, std::string_view name,
+        std::stop_token stop = {}) const;
+
+    /// `key_or_create` a request at a time. From 2.0.0 on.
+    [[nodiscard]] Steps<KeyInUse> key_or_create_steps(
+        Version version, std::string_view recipe, std::string_view name) const;
+
     /// Gives the key named `name`, made as the recipe `recipe` says, new material with *Re-key*
     /// (*Re-key Key Pair* for a pair): a new key that has its name, *Active* after `offset`, or at
     /// once. The old one is left as the server leaves it.

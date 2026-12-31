@@ -161,6 +161,7 @@ it keeps the identifier of the key with the data it encrypts.
 | Item | What it is |
 |---|---|
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
+| `guard.key_or_create(client, recipe, name)` | The *Active* key named `name`, compared with the recipe (its type, algorithm, length, usage mask, *Sensitive*, *Extractable*, *Protection Storage Mask*, *NIST Key Type* and the mark; nothing else, as its *Object Group*), or a new one if nobody has the name: *Active* too, unlike that of `create_key`. A `KeyInUse`: `key`, `created` (whether this call made it) and `left`, what else it may have made. Symmetric keys. On a server that repeats names (Eviden KMS does), two programs at once may make two: make its keys from one place. From 2.0.0 on. |
 | `guard.rotate(client, recipe, name, offset=None)` | Gives it new material. `offset` is the seconds until the new key is *Active*. Returns a `Rotated`. |
 | `guard.rotate_if_due(client, recipe, name, offset=None)` | The same if the key is older than the `rotate_every` of its recipe; if not, None. |
 | `guard.inventory(client, page_size=500, *, time_limit=None)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*. `time_limit`, from 1.6.0 on, is how long it may take in all, a `timedelta` ([how long it may take](../agility.md#the-inventory)): an hour with None, and with zero; negative, for as long as it takes. |
@@ -480,10 +481,11 @@ They fail as a rotation does, and with four statuses more of `AgilityError`:
 
 | `status` | What it is |
 |---|---|
-| `UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. The attribute `unfinished` is an `Unfinished`: the key `named`, or None; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do. |
+| `UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. The attribute `unfinished` is an `Unfinished`: the key `named`, or None; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do. Of `key_or_create` (from 2.0.0 on): a key waits for the name; the same migration, called again, ends that. |
 | `PLAINTEXT_NEEDED` | The server cannot re-encrypt without giving the plaintext, and the program did not allow it. |
 | `WRONG_DATA` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `NOT_VERIFIED` | The signatures are not what was asked for. The attribute `checks` is what each is; None if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
+| `INTERRUPTED` | `key_or_create` stopped after its *Create*, which was done or may have been. The attribute `left` is what is in the server, `during` what did not go well, `may_repeat` whether to call again, and `__cause__` the exception of the request. From 2.0.0 on. |
 
 A migration has two kinds of problem more than a rotation, `NOT_LINKED` and
 `OTHER_NAMES`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](../agility.md#replacing-a-key)).
