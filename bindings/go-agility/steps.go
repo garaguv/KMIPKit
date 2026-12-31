@@ -279,7 +279,21 @@ func (g *Guard) InventorySteps(version kmipkit.Version, options *InventoryOption
 // MigrateSteps is Migrate a request at a time, as KeySteps. From 1.6.0 on.
 func (g *Guard) MigrateSteps(version kmipkit.Version, recipe, name string) *Steps[*Rotated] {
 	return stepsOf(version, func(ctx context.Context, by sender) (*Rotated, error) {
-		return g.migrateWith(ctx, by, recipe, name)
+		return g.migrateWith(ctx, by, recipe, name, nil)
+	})
+}
+
+// MigrateWithSteps is MigrateWith a request at a time, as KeySteps. From 2.0.0 on.
+func (g *Guard) MigrateWithSteps(version kmipkit.Version, recipe, name string, options *MigrateOptions) *Steps[*Rotated] {
+	return stepsOf(version, func(ctx context.Context, by sender) (*Rotated, error) {
+		return g.migrateWith(ctx, by, recipe, name, options)
+	})
+}
+
+// PlanMigrationSteps is PlanMigration a request at a time, as KeySteps. From 2.0.0 on.
+func (g *Guard) PlanMigrationSteps(version kmipkit.Version, recipe, name string) *Steps[*MigrationPlan] {
+	return stepsOf(version, func(ctx context.Context, by sender) (*MigrationPlan, error) {
+		return g.planWith(ctx, by, recipe, name)
 	})
 }
 

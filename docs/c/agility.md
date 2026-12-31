@@ -539,6 +539,8 @@ What each does, and what to be careful with, in every language:
 | Function | What it does |
 |---|---|
 | `kmip_agility_migrate(client, guard, recipe, name, &migrated, &agility_error, &error)` | Replaces the key `name` if it is not what the recipe says now. `migrated` is as `rotated` above; `unique_identifier.text` is null if there was nothing to do. The new key is named with `KMIP_AGILITY_MIGRATING_SUFFIX` until it gets the name. |
+| `kmip_agility_migrate_with(client, guard, recipe, name, options, &migrated, &agility_error, &error)` | The same with `options`: with `KMIP_AGILITY_OPTION_WITHOUT_TRIAL`, without the [trial of a new pair](../agility.md#the-trial-of-a-new-pair), for a program that may not sign. From 2.0.0 on. |
+| `kmip_agility_plan_migration(client, guard, recipe, name, &plan, &agility_error, &error)` | [what it would do](../agility.md#what-it-would-do), without doing it: the `json` of `plan`, whose `text` says it all; null if there is nothing to do. From 2.0.0 on. |
 | `kmip_agility_reencrypt(client, guard, recipe, name, &encrypted, parameters, options, &reencrypted, &agility_error, &error)` | Encrypts under the key in use what an old key encrypted. `parameters` is a `kmip_item` with the *Cryptographic Parameters* for the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*), or null for the key's own. `reencrypted.encrypted` is the new data, null if that key had encrypted it already. The key of `encrypted` has to be the one in use or one it replaced, by the server's links, and the data has to have a tag: other data is `KMIP_STATUS_REFUSED`, and is not decrypted (from 1.6.0 on). |
 | `kmip_agility_reencrypt_with_old_keys(client, guard, recipe, name, &encrypted, parameters, options, old_keys, old_keys_count, &reencrypted, &agility_error, &error)` | The same, with the old keys whose data is encrypted again: an array of pointers to `kmip_agility_old_key`. The key and the parameters of `encrypted` have to be those of one of them ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). From 1.6.0 on; `kmip_agility_task` has them too. |
 | `kmip_agility_sign_dual(client, guard, &one, &other, data, &signed_, &agility_error, &error)` | Two signatures of `data`, with the keys of two `kmip_agility_sign_with` (a recipe, a name, and parameters if needed): `signed_.signatures`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). `data` may be empty, and not null. |
@@ -577,8 +579,9 @@ the data of the error, which belongs to it:
 | `KMIP_AGILITY_STATUS_NOT_VERIFIED` | The signatures are not what was asked for. `kmip_agility_error_check(error, index)` is what each is (`KMIP_AGILITY_CHECK_VALID`, `_INVALID`, `_DENIED`, `_UNKNOWN`; 0 if it was not looked at, being one key or one signature twice, or two keys of the same algorithm and length), and `kmip_agility_error_check_why` why. Take any other number as not known. |
 | `KMIP_AGILITY_STATUS_INTERRUPTED` | `kmip_agility_key_or_create` stopped after its *Create*, which was done or may have been. `kmip_agility_error_left(error, index)` is what is in the server, `kmip_agility_error_during` what did not go well and `kmip_agility_error_may_repeat` whether to call again. From 2.0.0 on. |
 
-A migration has two kinds of problem more than a rotation,
-`KMIP_AGILITY_PROBLEM_NOT_LINKED` and `_OTHER_NAMES`; both have
+A migration has four kinds of problem more than a rotation,
+`KMIP_AGILITY_PROBLEM_NOT_LINKED`, `_OTHER_NAMES` and, from 2.0.0 on, `_NOT_TRIED` and
+`_WRONG_ANSWER`; both have
 `KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE`, a new key that is not what was asked for
 ([what to do with each](../agility.md#replacing-a-key)). With
 `KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED` it stopped before its end: call it
@@ -1966,7 +1969,7 @@ status = wait_for(answer, status, &newer, error);
 
 | Function | What it does |
 |---|---|
-| `kmip_agility_run_async(pool, guard, &task, &async, &agility_error)` | Any task of a `kmip_agility_task`, by its `kind`: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_REENCRYPT`, `_SIGN_DUAL` and `_VERIFY_DUAL` |
+| `kmip_agility_run_async(pool, guard, &task, &async, &agility_error)` | Any task of a `kmip_agility_task`, by its `kind`: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_PLAN_MIGRATION`, `_REENCRYPT`, `_SIGN_DUAL` and `_VERIFY_DUAL` |
 | `kmip_agility_inventory_async(pool, guard, &options, &async, &agility_error)` | `kmip_agility_inventory_with`; with a null `guard`, without policies |
 | `kmip_agility_certificates_async(pool, within_seconds, &options, &async, &agility_error)` | `kmip_agility_certificates_with` |
 | `kmip_agility_renew_certificate_async(pool, &renewal, &async, &agility_error)` | `kmip_agility_renew_certificate` |

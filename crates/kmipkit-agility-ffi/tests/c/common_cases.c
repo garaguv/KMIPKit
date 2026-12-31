@@ -697,6 +697,177 @@ static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected
     kmip_agility_created_free(&old);
 }
 
+/* The recipe of a pair that signs, of `algorithm`. */
+#define SIGNS_WITH(algorithm)                                                 \
+    "format: 1\nname: orders\nrecipes:\n  signing:\n    object_type: Key Pair\n" \
+    "    attributes: {Cryptographic Algorithm: " algorithm ", Cryptographic Length: 256}\n" \
+    "    private_key_attributes: {Cryptographic Usage Mask: [Sign]}\n"           \
+    "    public_key_attributes: {Cryptographic Usage Mask: [Verify]}\n"
+
+/* A pair of ECDSA, whose recipe says Ed25519 since. */
+static kmip_agility_created of_before(struct connected on, const char *name)
+{
+    put_in_force(on.guard, SIGNS_WITH("ECDSA"));
+    const kmip_agility_created old = make(on, "signing", name);
+    put_in_force(on.guard, SIGNS_WITH("Ed25519"));
+    return old;
+}
+
+static bool leads_to(struct connected on, const char *name, kmip_id id)
+{
+    kmip_agility_step key = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key(on.client, on.guard, name, &key, NULL, NULL) == KMIP_STATUS_OK);
+    const bool same = key.unique_identifier.text != NULL && strcmp(key.unique_identifier.text, id.text) == 0;
+    kmip_agility_step_free(&key);
+    return same;
+}
+
+static void common_agility_migration_plan_changes_nothing(struct connected on)
+{
+    const char *const name = "c-common-plan";
+    kmip_agility_created old = of_before(on, name);
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_PLAN_MIGRATION;
+    task.recipe = "signing";
+    task.name = name;
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    int requests = 0;
+    kmip_status status = kmip_agility_steps_next(steps, &step, NULL);
+    while (status == KMIP_STATUS_OK && step.operation != 0) {
+        requests++;
+        CHECK(step.operation == KMIP_OPERATION_LOCATE ||
+              step.operation == KMIP_OPERATION_GET_ATTRIBUTES);
+        kmip_error *error = NULL;
+        CHECK(kmip_agility_exchange_(on.client, steps, &step, &error) == KMIP_STATUS_OK);
+        kmip_error_free(error);
+        kmip_agility_step_free(&step);
+        status = kmip_agility_steps_next(steps, &step, NULL);
+    }
+    CHECK(status == KMIP_STATUS_OK && step.json != NULL && step.unique_identifier.text == NULL);
+    char replaced[256];
+    snprintf(replaced, sizeof replaced,
+             "\"replaced\":{\"algorithm\":6,\"length\":256,\"state\":2,"
+             "\"unique_identifier\":\"%s\",\"unique_identifier_kind\":0,\"usage\":1}",
+             old.unique_identifier.text);
+    const char *const says[] = {
+        replaced,
+        "\"replacement\":{\"algorithm\":55,\"length\":256,\"state\":null,"
+        "\"unique_identifier\":null,\"unique_identifier_kind\":null,\"usage\":1}",
+        "\"replaced_public\":{",
+        "\"goes_on\":false",
+        "\"certificates\":[]",
+        "\"other_operation\":0",
+        "\"trial\":true",
+        "the key named \\\"c-common-plan\\\" would be replaced",
+    };
+    for (size_t index = 0; step.json != NULL && index < sizeof says / sizeof says[0]; index++) {
+        if (strstr(step.json, says[index]) == NULL) {
+            fprintf(stderr, "%s is not in %s\n", says[index], step.json);
+            failures++;
+        }
+    }
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+    /* Again, and the last request fails. */
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    status = kmip_agility_steps_next(steps, &step, NULL);
+    while (status == KMIP_STATUS_OK && step.operation != 0) {
+        kmip_error *error = NULL;
+        if (--requests == 0) {
+            kmip_agility_failure why = KMIP_AGILITY_FAILURE_INIT;
+            why.message = "no object";
+            kmip_agility_steps_answer(steps, NULL, 0, &why);
+        } else {
+            CHECK(kmip_agility_exchange_(on.client, steps, &step, &error) == KMIP_STATUS_OK);
+        }
+        kmip_error_free(error);
+        kmip_agility_step_free(&step);
+        status = kmip_agility_steps_next(steps, &step, NULL);
+    }
+    CHECK(status == KMIP_STATUS_OK && step.json != NULL);
+    CHECK(strstr(step.json, "\"certificates\":null") != NULL && strstr(step.json, replaced) != NULL);
+    CHECK(strstr(step.json, "\"trial\":true") != NULL);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+    CHECK(leads_to(on, name, old.unique_identifier));
+    CHECK(kmip_agility_migrate(on.client, on.guard, "signing", name, &step, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(step.unique_identifier.text != NULL && step.problems == 0);
+    kmip_agility_step_free(&step);
+    CHECK(kmip_agility_plan_migration(on.client, on.guard, "signing", name, &step, NULL, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(step.json == NULL);
+    kmip_agility_step_free(&step);
+    kmip_agility_created_free(&old);
+    put_in_force(on.guard, DEK);
+}
+
+static struct connected trial_on;
+
+static void trial_of_the_new_pair(const row *row)
+{
+    const struct connected on = trial_on;
+    const char *const how = row->field[0];
+    char name[FIELD + 32];
+    snprintf(name, sizeof name, "c-common-trial-%s", how);
+    kmip_agility_created old = of_before(on, name);
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_MIGRATE;
+    task.recipe = "signing";
+    task.name = name;
+    task.options = strcmp(how, "off") == 0 ? KMIP_AGILITY_OPTION_WITHOUT_TRIAL : 0;
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    kmip_agility_step first = KMIP_AGILITY_STEP_INIT;
+    int tried = 0;
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    kmip_status status = kmip_agility_steps_next(steps, &step, NULL);
+    while (status == KMIP_STATUS_OK && step.operation != 0) {
+        const bool verifies = step.operation == KMIP_OPERATION_SIGNATURE_VERIFY;
+        tried += verifies || step.operation == KMIP_OPERATION_SIGN;
+        if (step.operation == KMIP_OPERATION_SIGN && strcmp(how, "fails") == 0) {
+            kmip_agility_failure why = KMIP_AGILITY_FAILURE_INIT;
+            why.message = "not today";
+            kmip_agility_steps_answer(steps, NULL, 0, &why);
+        } else {
+            /* The same request has the same answer. */
+            const bool again = verifies && first.operation != 0 && strcmp(how, "same") == 0;
+            kmip_error *error = NULL;
+            CHECK(kmip_agility_exchange_(on.client, steps, again ? &first : &step, &error)
+                  == KMIP_STATUS_OK);
+            kmip_error_free(error);
+        }
+        if (verifies && first.operation == 0) {
+            first = step;
+        } else {
+            kmip_agility_step_free(&step);
+        }
+        status = kmip_agility_steps_next(steps, &step, NULL);
+    }
+    CHECK(status == KMIP_STATUS_OK && tried == atoi(row->field[2]));
+    const bool well = strcmp(row->field[1], "none") == 0;
+    const uint32_t trial = strcmp(row->field[1], "not-tried") == 0 ? KMIP_AGILITY_PROBLEM_NOT_TRIED
+                                                                  : KMIP_AGILITY_PROBLEM_WRONG_ANSWER;
+    CHECK(step.problems == (well ? 0 : trial | KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED));
+    CHECK(leads_to(on, name, old.unique_identifier) == !well);
+    kmip_agility_step_free(&first);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+    kmip_agility_created_free(&old);
+}
+
+static void common_agility_migration_tries_the_new_pair(struct connected on)
+{
+    trial_on = on;
+    rows("agility_migration_tries_the_new_pair", trial_of_the_new_pair);
+    kmip_agility_step migrated = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_migrate_with(on.client, on.guard, "signing", "nobody", 1, &migrated, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_agility_step_free(&migrated);
+    put_in_force(on.guard, DEK);
+}
+
 static void common_agility_step_that_is_sent_once(struct connected on)
 {
     kmip_agility_created old = make(on, "dek", "c-common-sent-once");
@@ -1477,6 +1648,8 @@ int main(void)
     common_agility_later_request_refused(on);
     common_agility_cancelled_rotation_keeps_the_new_key(on);
     common_agility_step_that_is_sent_once(on);
+    common_agility_migration_plan_changes_nothing(on);
+    common_agility_migration_tries_the_new_pair(on);
     common_agility_old_keys_of_a_reencryption(on);
     common_agility_task_a_request_at_a_time(on);
     common_agility_key_or_create_finds(on);

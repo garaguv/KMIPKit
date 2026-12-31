@@ -136,6 +136,22 @@ with two keys. Measured on Eviden KMS 5.30.0:
     guide. *Cryptographic Parameters* are kept in C as TTLV, since an item of
     the core's library means nothing to this one.
 
+16. **A plan that only reads** (from 2.0.0 on). `plan_migration` runs what `migrate` runs until it would
+    make the key, and gives what it read: both keys, a migration that would be gone on with, the certificate
+    of the old public key, and the usages of the old key that the new one does not have. A reading that only the plan
+    makes, and that the server refuses, is told as not known. It is advice and not an order:
+    `migrate` does not take it, and looks at everything again, since another program may have changed the keys
+    since.
+17. **A new pair is tried before it gets the name** (from 2.0.0 on), if its algorithm has no parameters to
+    choose (Ed25519, Ed448, ML-DSA, SLH-DSA): *Sign* of a text of the library's own with random bytes, and
+    *Signature Verify*, which has to say *Valid*, and *Invalid* once the text changes. It is after both keys are
+    ready and before any name moves. Not if a name of the pair has moved already: to stop there would leave each
+    name on a different pair. Nor if the key has *Usage Limits*. It is on by default, and who may not sign
+    turns it off: a pair that does not sign is found out when it is too late otherwise.
+18. **An algorithm that the version cannot write is refused first** (from 2.0.0 on), before the server is asked
+    for anything: no key could be what the recipe says. Another attribute that it cannot write is refused before
+    the key is made, since a key made in a later version may be as the recipe says already.
+
 ## What was considered and left out
 
 - *Making the new key with `create_key` and its name.* The name is taken.

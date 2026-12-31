@@ -25,7 +25,7 @@ kmipkit-agility = { path = "KMIPKit/crates/kmipkit-agility" }
 
 Its feature `tokio` adds, for the asynchronous client,
 `Guard::create_key_async`, `key_async`, `rotate_async`,
-`rotate_if_due_async`, `inventory_async`, `migrate_async`,
+`rotate_if_due_async`, `inventory_async`, `migrate_async`, `plan_migration_async`,
 `reencrypt_async`, `sign_dual_async` and `verify_dual_async`, and the
 functions `inventory_async`, `certificates_async` and `renew_certificate_async`.
 `Policy::check_async` is [`check`](#whether-a-kms-can-make-the-keys).
@@ -648,7 +648,7 @@ fn example(
 ### A task a request at a time
 
 A program that sends the requests [its own way](../agility.md#a-task-a-request-at-a-time) begins the
-task with `guard.steps(asked, version)`: `asked` is an `Asked` (`Key`, `Rotate`, `Inventory`, `Migrate`,
+task with `guard.steps(asked, version)`: `asked` is an `Asked` (`Key`, `Rotate`, `Inventory`, `Migrate`, `PlanMigration`,
 `Reencrypt`, `SignDual` or `VerifyDual`). `Steps::inventory`, `Steps::certificates` and
 `Steps::renew_certificate` need no guard. `next(None)` gives the first `Next`, and
 `next(Some(answer))` the one after it:
@@ -824,11 +824,16 @@ What each does, and what to be careful with:
 `migrate(client, recipe, name)` returns `None` if the key is what the recipe
 says already, and otherwise a `Rotated`, the one of
 [a rotation](#keys-by-name-rotation-and-the-inventory): `created` is the new
-key, `replaced` the old one. Its `problems` have two more kinds,
-`NotLinked` and `OtherNames`; both have `NotAsRecipe`, a new key that is not
+key, `replaced` the old one. Its `problems` have four more kinds,
+`NotLinked`, `OtherNames` and, from 2.0.0 on, `NotTried` and `WrongAnswer`; both have `NotAsRecipe`, a new key that is not
 what was asked for. `NameNotMoved` is there whenever
 it stopped before its end: call it again. The new key is named with
 `MIGRATING_SUFFIX` until then.
+
+From 2.0.0 on, `plan_migration(client, recipe, name)` gives a `MigrationPlan`, with a `PlannedKey` for each key, of
+[what it would do](../agility.md#what-it-would-do), or `None`, and changes nothing: print it, or read its fields.
+And `migrate_with(client, recipe, name, MigrateOptions::default().trial(false))` migrates without the
+[trial of a new pair](../agility.md#the-trial-of-a-new-pair), for a program that may not sign.
 
 `reencrypt(client, recipe, name, &data, &options)` takes and gives an
 `Encrypted`, or gives `None` if the key in use encrypted the data already.

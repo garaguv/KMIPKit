@@ -273,7 +273,7 @@ func TestTheHookWipesItsMessage(t *testing.T) {
 func TestEveryWordOfTheLibraryIsKnown(t *testing.T) {
 	for _, word := range []string{
 		"name not moved", "not active", "dates", "replaced not active", "not marked", "unread", "not as recipe",
-		"not linked", "other names", "not as replaced",
+		"not linked", "other names", "not as replaced", "not tried", "wrong answer",
 	} {
 		rotated, err := readCheck[*Rotated](`{"created": {}, "replaced": {}, "problems": [{"kind": "` + word + `", "message": "m"}]}`)
 		if err != nil || string(rotated.Problems[0].Kind) != word {

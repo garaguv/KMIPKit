@@ -304,6 +304,7 @@ raises the same. The hook of the pool sees each request.
 | `guard.create_key`, `guard.key` | `guard.create_key_async`, `guard.key_async` |
 | `guard.rotate`, `guard.rotate_if_due` | `guard.rotate_async`, `guard.rotate_if_due_async` |
 | `guard.migrate`, `guard.reencrypt` | `guard.migrate_async`, `guard.reencrypt_async` |
+| `guard.plan_migration` | `guard.plan_migration_async` |
 | `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
 | `guard.inventory`, [`inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `inventory_async` |
 | [`certificates`, `renew_certificate`](#certificates-that-expire-and-their-renewal) | `certificates_async`, `renew_certificate_async` |
@@ -342,6 +343,7 @@ It takes what it is given at that moment, and raises what is wrong in it: the gu
 |---|---|
 | `guard.key`, `guard.rotate`, `guard.rotate_if_due` | `guard.key_steps`, `guard.rotate_steps`, `guard.rotate_if_due_steps` |
 | `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventory_steps`, `guard.migrate_steps`, `guard.reencrypt_steps` |
+| `guard.plan_migration` | `guard.plan_migration_steps` |
 | `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_steps`, `guard.verify_dual_steps` |
 | `inventory`, `certificates`, `renew_certificate` | `inventory_steps`, `certificates_steps`, `renew_certificate_steps` |
 
@@ -460,6 +462,8 @@ What each does, and what to be careful with, in every language:
 | Item | What it is |
 |---|---|
 | `guard.migrate(client, recipe, name)` | Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or None if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name. |
+| `guard.migrate(client, recipe, name, trial=False)` | The same, without the [trial of a new pair](../agility.md#the-trial-of-a-new-pair), for a program that may not sign. From 2.0.0 on. |
+| `guard.plan_migration(client, recipe, name)` | [what it would do](../agility.md#what-it-would-do), without doing it: a `MigrationPlan`, with a `PlannedKey` for each key, whose text (`str`) says it all, or None if there is nothing to do. From 2.0.0 on. |
 | `guard.reencrypt(client, recipe, name, data, *, cryptographic_parameters=None, through_the_client=False, old_keys=())` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or None if that key had encrypted it already. The parameters are for the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); None for the key's own. `old_keys` as below. |
 | `guard.sign_dual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). |
 | `guard.verify_dual(client, data, signatures, *, one_is_enough=False, accept_denied=False, without_private_key=False)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
@@ -487,8 +491,8 @@ They fail as a rotation does, and with four statuses more of `AgilityError`:
 | `NOT_VERIFIED` | The signatures are not what was asked for. The attribute `checks` is what each is; None if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
 | `INTERRUPTED` | `key_or_create` stopped after its *Create*, which was done or may have been. The attribute `left` is what is in the server, `during` what did not go well, `may_repeat` whether to call again, and `__cause__` the exception of the request. From 2.0.0 on. |
 
-A migration has two kinds of problem more than a rotation, `NOT_LINKED` and
-`OTHER_NAMES`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](../agility.md#replacing-a-key)).
+A migration has four kinds of problem more than a rotation, `NOT_LINKED`,
+`OTHER_NAMES` and, from 2.0.0 on, `NOT_TRIED` and `WRONG_ANSWER`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](../agility.md#replacing-a-key)).
 With `NAME_NOT_MOVED` it stopped before its end: call it again. If the request
 that makes the key fails without an answer, the server may have made it: the
 next call finds it and says so. What a signal raises waits as in a rotation,

@@ -1567,6 +1567,7 @@ async fn settle(
             names: its,
             old_state: None,
             new_state: None,
+            new: Vec::new(),
         };
         let moved = half.move_name(client, &ready).await;
         moved.map_err(|why| (NameNotMoved, why))?;

@@ -22,6 +22,7 @@ std::optional<Id> id_in(const Json& json, const std::string& name);
 SignatureCheck signature_check_of(std::uint32_t number, const char* why);
 std::vector<RotationProblem> problems_of(const Json& json);
 Rotated rotated_of(const Json& json);
+MigrationPlan plan_of(const Json& json);
 Inventory inventory_of(const Json& json);
 KmsReport report_of(const Json& json);
 std::vector<CheckAnswer> answers_of(const Json& json);

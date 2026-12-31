@@ -341,6 +341,7 @@ The hook of the pool sees each request.
 | `guard.create_key`, `guard.key` | `guard.create_key_async`, `guard.key_async` |
 | `guard.rotate`, `guard.rotate_if_due` | `guard.rotate_async`, `guard.rotate_if_due_async` |
 | `guard.migrate`, `guard.reencrypt` | `guard.migrate_async`, `guard.reencrypt_async` |
+| `guard.plan_migration` | `guard.plan_migration_async` |
 | `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
 | `guard.inventory`, [`agility::inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `agility::inventory_async` |
 | [`agility::certificates`, `agility::renew_certificate`](#certificates-that-expire-and-their-renewal) | `agility::certificates_async`, `agility::renew_certificate_async` |
@@ -369,6 +370,7 @@ client and gives a `Steps`. It sends nothing: the program does, [its own way](..
 |---|---|
 | `guard.key`, `guard.rotate`, `guard.rotate_if_due` | `guard.key_steps`, `guard.rotate_steps`, `guard.rotate_if_due_steps` |
 | `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventory_steps`, `guard.migrate_steps`, `guard.reencrypt_steps` |
+| `guard.plan_migration` | `guard.plan_migration_steps` |
 | `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_steps`, `guard.verify_dual_steps` |
 | `agility::inventory`, `agility::certificates`, `agility::renew_certificate` | `agility::inventory_steps`, `agility::certificates_steps`, `agility::renew_certificate_steps` |
 
@@ -502,6 +504,8 @@ What each does, and what to be careful with, in every language:
 | Item | What it is |
 |---|---|
 | `guard.migrate(client, recipe, name)` | Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or `std::nullopt` if there was nothing to do. The new key is named with `Guard::kMigratingSuffix` until it gets the name. |
+| `guard.migrate(client, recipe, name, {.trial = false})` | The same, without the [trial of a new pair](../agility.md#the-trial-of-a-new-pair), for a program that may not sign. From 2.0.0 on. |
+| `guard.plan_migration(client, recipe, name)` | [what it would do](../agility.md#what-it-would-do), without doing it: a `MigrationPlan`, with a `PlannedKey` for each key, whose `text` says it all, or `std::nullopt` if there is nothing to do. From 2.0.0 on. |
 | `guard.reencrypt(client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `std::nullopt` if that key had encrypted it already. |
 | `guard.sign_dual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). |
 | `guard.verify_dual(client, data, signatures, options)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
@@ -531,8 +535,8 @@ They fail as a rotation does, and with four statuses more of `AgilityError`:
 | `NotVerified` | The signatures are not what was asked for. `checks()` is what each is; none if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
 | `Interrupted` | `key_or_create` stopped after its *Create*, which was done or may have been. `left()` is what is in the server, `during()` what did not go well, `may_repeat()` whether to call again, and `cause()` what the request threw. From 2.0.0 on. |
 
-A migration has two kinds of problem more than a rotation, `NotLinked` and
-`OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for ([what to do with each](../agility.md#replacing-a-key)). With
+A migration has four kinds of problem more than a rotation, `NotLinked`,
+`OtherNames` and, from 2.0.0 on, `NotTried` and `WrongAnswer`; both have `NotAsRecipe`, a new key that is not what was asked for ([what to do with each](../agility.md#replacing-a-key)). With
 `NameNotMoved` it stopped before its end: call it again. If the request that
 makes the key fails without an answer, the server may have made it: the next
 call finds it and says so. After it made the key, a migration does not throw

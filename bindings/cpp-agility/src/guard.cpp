@@ -108,6 +108,25 @@ auto replace(
     return run_task(state, by, task, read);
 }
 
+template <typename By>
+auto migrate_by(
+    const std::shared_ptr<GuardState>& state, const By& by, std::string_view recipe,
+    std::string_view name, const MigrateOptions& options) {
+    Task task(KMIP_AGILITY_TASK_MIGRATE, recipe, name);
+    task.c.options = options.trial ? 0 : KMIP_AGILITY_OPTION_WITHOUT_TRIAL;
+    return run_task(state, by, task, replaced);
+}
+
+template <typename By>
+auto plan_by(
+    const std::shared_ptr<GuardState>& state, const By& by, std::string_view recipe,
+    std::string_view name) {
+    return run_task(
+        state, by, Task(KMIP_AGILITY_TASK_PLAN_MIGRATION, recipe, name), [](const Done& done) {
+            return done.json.empty() ? std::nullopt : std::optional(plan_of(Json::read(done.json)));
+        });
+}
+
 } // namespace
 
 GuardState::GuardState(
@@ -592,18 +611,34 @@ std::string Inventory::cbom() const {
 }
 
 std::optional<Rotated> Guard::migrate(
-    Client& client, std::string_view recipe, std::string_view name) const {
-    return detail::replace(
-        state_, detail::Now{client}, KMIP_AGILITY_TASK_MIGRATE, recipe, name, std::nullopt,
-        detail::replaced);
+    Client& client, std::string_view recipe, std::string_view name,
+    const MigrateOptions& options) const {
+    return detail::migrate_by(state_, detail::Now{client}, recipe, name, options);
 }
 
 std::future<std::optional<Rotated>> Guard::migrate_async(
     AsyncPool& pool, std::string_view recipe, std::string_view name, std::stop_token stop) const {
+    return migrate_async(pool, recipe, name, MigrateOptions{}, std::move(stop));
+}
+
+std::future<std::optional<Rotated>> Guard::migrate_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name, const MigrateOptions& options,
+    std::stop_token stop) const {
     return detail::later([&] {
-        return detail::replace(
-            state_, detail::Later{pool, std::move(stop)}, KMIP_AGILITY_TASK_MIGRATE, recipe, name,
-            std::nullopt, detail::replaced);
+        return detail::migrate_by(
+            state_, detail::Later{pool, std::move(stop)}, recipe, name, options);
+    });
+}
+
+std::optional<MigrationPlan> Guard::plan_migration(
+    Client& client, std::string_view recipe, std::string_view name) const {
+    return detail::plan_by(state_, detail::Now{client}, recipe, name);
+}
+
+std::future<std::optional<MigrationPlan>> Guard::plan_migration_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name, std::stop_token stop) const {
+    return detail::later([&] {
+        return detail::plan_by(state_, detail::Later{pool, std::move(stop)}, recipe, name);
     });
 }
 
@@ -674,10 +709,14 @@ Steps<Inventory> Guard::inventory_steps(
 }
 
 Steps<std::optional<Rotated>> Guard::migrate_steps(
+    Version version, std::string_view recipe, std::string_view name,
+    const MigrateOptions& options) const {
+    return detail::migrate_by(state_, detail::Stepwise{version}, recipe, name, options);
+}
+
+Steps<std::optional<MigrationPlan>> Guard::plan_migration_steps(
     Version version, std::string_view recipe, std::string_view name) const {
-    return detail::replace(
-        state_, detail::Stepwise{version}, KMIP_AGILITY_TASK_MIGRATE, recipe, name, std::nullopt,
-        detail::replaced);
+    return detail::plan_by(state_, detail::Stepwise{version}, recipe, name);
 }
 
 Steps<std::optional<Encrypted>> Guard::reencrypt_steps(

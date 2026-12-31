@@ -13,7 +13,7 @@ use std::time::Duration;
 use kmipkit::client::Left;
 use kmipkit::protocol::operations::{Operation, Payload, Response};
 use kmipkit::protocol::{Enumerated, Identifier, attributes::Attribute};
-use kmipkit::spec::{self, Enumeration, ResultReason, ResultStatus, State, Tag};
+use kmipkit::spec::{self, Enumeration, Mask, ResultReason, ResultStatus, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Error, Secret, Version};
 use serde_json::{Value as Json, json};
@@ -23,9 +23,9 @@ use crate::inventory::keys_of;
 use crate::rotation::{AnyClient, Failed, key};
 use crate::{
     CertificateInventory, Created, Encrypted, Guard, Inventory, InventoryCertificate, InventoryKey,
-    InventoryOptions, KeyError, KeySignature, MadeUnder, ReencryptOptions, RenewOptions, Renewed,
-    RotateOptions, Rotated, RotationProblem, RotationProblemKind, RulesToday, SignWith,
-    SignatureCheck, VerifyOptions,
+    InventoryOptions, KeyError, KeySignature, MadeUnder, MigrateOptions, MigrationPlan, PlannedKey,
+    ReencryptOptions, RenewOptions, Renewed, RotateOptions, Rotated, RotationProblem,
+    RotationProblemKind, RulesToday, SignWith, SignatureCheck, VerifyOptions,
 };
 
 /// Which procedure [`Guard::steps`] runs.
@@ -57,8 +57,17 @@ pub enum Asked {
     },
     /// [`Guard::inventory`].
     Inventory(InventoryOptions),
-    /// [`Guard::migrate`].
+    /// [`Guard::migrate_with`].
     Migrate {
+        /// The recipe of the key.
+        recipe: String,
+        /// The name of the key.
+        name: String,
+        /// How it is done (from 2.0.0 on).
+        options: MigrateOptions,
+    },
+    /// [`Guard::plan_migration`]. From 2.0.0 on.
+    PlanMigration {
         /// The recipe of the key.
         recipe: String,
         /// The name of the key.
@@ -332,7 +341,8 @@ pub struct Done {
     /// The key in use, the new key of a rotation or a migration, or the new
     /// certificate of a renewal with its public key; `None` if there was nothing to do, and for the other procedures.
     pub key: Option<Created>,
-    /// The [`Rotated`] of a rotation or a migration, the [`Inventory`], the
+    /// The [`Rotated`] of a rotation or a migration, the
+    /// [`MigrationPlan`], the [`Inventory`], the
     /// [`CertificateInventory`] or the [`Renewed`] of a renewal, as JSON: its format is in `kmipkit_agility.h`, where a key may be added,
     /// not changed.
     pub json: Option<String>,
@@ -704,7 +714,8 @@ impl Guard {
     /// [`rotate_if_due`](Guard::rotate_if_due),
     /// [`key_or_create`](Guard::key_or_create),
     /// [`inventory`](Guard::inventory),
-    /// [`migrate`](Guard::migrate), [`reencrypt`](Guard::reencrypt),
+    /// [`migrate`](Guard::migrate), [`plan_migration`](Guard::plan_migration),
+    /// [`reencrypt`](Guard::reencrypt),
     /// [`sign_dual`](Guard::sign_dual) and
     /// [`verify_dual`](Guard::verify_dual). A program in Rust calls those, unless it
     /// sends each request its own way.
@@ -749,9 +760,20 @@ impl Guard {
                     }?;
                     Ok(Done::rotated(rotated))
                 }
-                Asked::Migrate { recipe, name } => {
-                    let migrated = guard.migrated(client, &recipe, &name).await?;
+                Asked::Migrate {
+                    recipe,
+                    name,
+                    options,
+                } => {
+                    let migrated = guard.migrated(client, &recipe, &name, options).await?;
                     Ok(Done::rotated(migrated))
+                }
+                Asked::PlanMigration { recipe, name } => {
+                    let plan = guard.planned(client, &recipe, &name).await?;
+                    Ok(Done {
+                        json: plan.map(|plan| plan_json(&plan).to_string()),
+                        ..Done::default()
+                    })
                 }
                 Asked::Reencrypt {
                     recipe,
@@ -831,6 +853,41 @@ fn rotated_json(rotated: &Rotated) -> Json {
     })
 }
 
+fn plan_json(plan: &MigrationPlan) -> Json {
+    let key = |key: &PlannedKey| {
+        let id = key.unique_identifier.as_ref();
+        json!({
+            "unique_identifier": id.map(Identifier::to_string),
+            "unique_identifier_kind": id.map(identifier_kind),
+            "algorithm": key.algorithm.map(|algorithm| algorithm.value()),
+            "length": key.length,
+            "usage": key.usage.map(Mask::bits),
+            "state": number(key.state),
+        })
+    };
+    let certificate = |id: &Identifier| {
+        json!({
+            "unique_identifier": id.to_string(),
+            "unique_identifier_kind": identifier_kind(id),
+        })
+    };
+    json!({
+        "recipe": plan.recipe,
+        "name": plan.name,
+        "replaced": key(&plan.replaced),
+        "replaced_public": plan.replaced_public.as_ref().map(key),
+        "replacement": key(&plan.replacement),
+        "replacement_public": plan.replacement_public.as_ref().map(key),
+        "goes_on": plan.goes_on,
+        "certificates": plan.certificates.as_ref().map(|all| {
+            all.iter().map(certificate).collect::<Vec<_>>()
+        }),
+        "other_operation": plan.other_operation.map(Mask::bits),
+        "trial": plan.trial,
+        "text": plan.to_string(),
+    })
+}
+
 fn problems_json(problems: &[RotationProblem]) -> Vec<Json> {
     problems
         .iter()
@@ -887,6 +944,8 @@ fn kind_word(kind: RotationProblemKind) -> &'static str {
         RotationProblemKind::NotLinked => "not linked",
         RotationProblemKind::OtherNames => "other names",
         RotationProblemKind::NotAsReplaced => "not as replaced",
+        RotationProblemKind::NotTried => "not tried",
+        RotationProblemKind::WrongAnswer => "wrong answer",
     }
 }
 

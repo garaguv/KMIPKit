@@ -30,7 +30,15 @@ from kmipkit import (
 )
 from kmipkit.aio import AsyncPool
 from kmipkit.batch import BatchResults
-from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag, Version
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    CryptographicUsageMask,
+    ObjectType,
+    Operation,
+    State,
+    Tag,
+    Version,
+)
 from kmipkit.errors import Left
 from kmipkit.operations import (
     ActivateRequest,
@@ -178,6 +186,12 @@ class RotationProblemKind(Enum):
     #: the key it had to be, or the server answered with the one to replace.
     #: Do not install it. From 1.3.0 on.
     NOT_AS_REPLACED = "not as replaced"
+    #: Of a migration: the trial of the new pair could not be made, as when the
+    #: program may not sign (`trial=False`). The name was not moved. From 2.0.0 on.
+    NOT_TRIED = "not tried"
+    #: Of a migration: in the trial, the server did not say *Valid* of what the new
+    #: pair signed, or said it of another text. The name was not moved. From 2.0.0 on.
+    WRONG_ANSWER = "wrong answer"
     #: A kind of a newer library that this package does not know.
     OTHER = "other"
 
@@ -210,6 +224,50 @@ class Rotated:
     replaced_state: State | int | None
     replaced_public_state: State | int | None
     problems: list[RotationProblem]
+
+
+@dataclass(frozen=True)
+class PlannedKey:
+    """A key of a `MigrationPlan`. What is None, the server or the recipe did not
+    say; `unique_identifier` and `state` are None too if it is still to be made.
+    From 2.0.0 on."""
+
+    unique_identifier: str | Id | None
+    algorithm: CryptographicAlgorithm | int | None
+    length: int | None
+    usage: CryptographicUsageMask | None
+    state: State | int | None
+
+
+@dataclass(frozen=True)
+class MigrationPlan:
+    """What `Guard.migrate` would do to the key `name`, by the `recipe`, as the
+    server was when it was asked. It is advice: `migrate` looks at everything
+    again. Its text (`str`) says it all, for a person. From 2.0.0 on.
+
+    `replaced` loses the name and stays in the server, and `replacement` gets it (of
+    a pair, the private keys); `goes_on` says that an earlier migration made the
+    `replacement` and did not end, and that this one makes no other. The
+    `certificates` are of the replaced public key, as its *Certificate Link* says:
+    the new one needs its own. `other_operation` is the usages of the replaced keys that
+    the new ones do not have: 0 if none. `trial`: whether the new pair is tried before it
+    gets the name, unless that is turned off. Each of the three is None if the server did
+    not let it be known."""
+
+    recipe: str
+    name: str
+    replaced: PlannedKey
+    replaced_public: PlannedKey | None
+    replacement: PlannedKey
+    replacement_public: PlannedKey | None
+    goes_on: bool
+    certificates: list[str | Id] | None
+    other_operation: CryptographicUsageMask | None
+    trial: bool | None
+    text: str
+
+    def __str__(self) -> str:
+        return self.text
 
 
 class MadeUnder(Enum):
@@ -410,6 +468,8 @@ async def read_inventory(
 
 KEY, ROTATE, ROTATE_IF_DUE = 1, 2, 3
 MIGRATE, REENCRYPT, SIGN_DUAL, VERIFY_DUAL, KEY_OR_CREATE = 5, 6, 7, 8, 9
+PLAN_MIGRATION = 10
+WITHOUT_TRIAL = 16
 #: The tasks that make a key, whose identifier no failure may lose.
 _MAKE = (ROTATE, ROTATE_IF_DUE, MIGRATE, KEY_OR_CREATE)
 
@@ -936,6 +996,44 @@ def rotated_of(value: dict[str, Any]) -> Rotated:
         state_of(replaced["public_state"]),
         problems_of(value["problems"]),
     )
+
+
+def plan_of(value: dict[str, Any]) -> MigrationPlan:
+    """The plan the library's JSON says."""
+    replaced, replacement = _planned(value["replaced"]), _planned(value["replacement"])
+    return MigrationPlan(
+        value["recipe"],
+        value["name"],
+        replaced,
+        value["replaced_public"] and _planned(value["replaced_public"]),
+        replacement,
+        value["replacement_public"] and _planned(value["replacement_public"]),
+        value["goes_on"],
+        None
+        if value["certificates"] is None
+        else [
+            identifier(one["unique_identifier"], one["unique_identifier_kind"])
+            for one in value["certificates"]
+        ],
+        _usage(value["other_operation"]),
+        value["trial"],
+        value["text"],
+    )
+
+
+def _planned(value: dict[str, Any]) -> PlannedKey:
+    algorithm = value["algorithm"]
+    return PlannedKey(
+        identifier_in(value, "unique_identifier"),
+        None if algorithm is None else known(CryptographicAlgorithm, algorithm),
+        value["length"],
+        _usage(value["usage"]),
+        state_of(value["state"]),
+    )
+
+
+def _usage(bits: int | None) -> CryptographicUsageMask | None:
+    return None if bits is None else CryptographicUsageMask(bits)
 
 
 def problems_of(value: list[dict[str, Any]]) -> list[RotationProblem]:

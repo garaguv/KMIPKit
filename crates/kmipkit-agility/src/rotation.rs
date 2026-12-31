@@ -143,6 +143,13 @@ pub enum RotationProblemKind {
     /// subject, the names or the key it had to be, or the server answered
     /// with the one to replace. Do not install it.
     NotAsReplaced,
+    /// Of a migration (from 2.0.0 on): the [trial](crate::MigrateOptions::trial) of
+    /// the new pair could not be made, as when the program may not sign. The name
+    /// was not moved.
+    NotTried,
+    /// Of a migration (from 2.0.0 on): in the trial, the server did not say *Valid* of
+    /// what the new pair signed, or said it of another text. The name was not moved.
+    WrongAnswer,
 }
 
 /// Why a function of the [`Guard`] that takes the name of a key gave
@@ -779,16 +786,8 @@ pub(crate) fn as_recipe(
         ObjectType::PublicKey => recipe.public_key_attributes(),
         _ => recipe.private_key_attributes(),
     };
-    let of_recipe = recipe.attributes().iter().chain(own).filter(|item| {
-        [
-            Tag::CryptographicAlgorithm,
-            Tag::CryptographicLength,
-            Tag::CryptographicUsageMask,
-        ]
-        .iter()
-        .any(|tag| item.tag == *tag)
-            || keeps(item)
-    });
+    let of_recipe = recipe.attributes().iter().chain(own);
+    let of_recipe = of_recipe.filter(|item| is_compared(item));
     for item in std::iter::once(&object_type).chain(of_recipe) {
         let tag = item.tag.known().expect("a tag of the specification");
         let found = read
@@ -823,6 +822,18 @@ pub(crate) fn as_recipe(
         ))),
         _ => Ok(()),
     }
+}
+
+/// Whether a key has to have `item`, of a recipe, to be what it says ([`as_recipe`]).
+pub(crate) fn is_compared(item: &Ttlv) -> bool {
+    [
+        Tag::CryptographicAlgorithm,
+        Tag::CryptographicLength,
+        Tag::CryptographicUsageMask,
+    ]
+    .iter()
+    .any(|tag| item.tag == *tag)
+        || keeps(item)
 }
 
 /// Whether `item`, of a recipe, says that a key does not leave the server.

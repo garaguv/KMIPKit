@@ -560,6 +560,18 @@ public enum RotationProblemKind
     /// with the one to replace. Do not install it. From 1.3.0 on.
     /// </summary>
     NotAsReplaced,
+
+    /// <summary>
+    /// Of a migration: the trial of the new pair could not be made, as when the program may not sign
+    /// (<see cref="MigrateOptions.Trial"/>). The name was not moved. From 2.0.0 on.
+    /// </summary>
+    NotTried,
+
+    /// <summary>
+    /// Of a migration: in the trial, the server did not say <i>Valid</i> of what the new pair signed, or said it of another
+    /// text. The name was not moved. From 2.0.0 on.
+    /// </summary>
+    WrongAnswer,
 }
 
 /// <summary>
@@ -586,6 +598,8 @@ public sealed record RotationProblem(RotationProblemKind Kind, string Message)
             "not linked" => RotationProblemKind.NotLinked,
             "other names" => RotationProblemKind.OtherNames,
             "not as replaced" => RotationProblemKind.NotAsReplaced,
+            "not tried" => RotationProblemKind.NotTried,
+            "wrong answer" => RotationProblemKind.WrongAnswer,
             _ => RotationProblemKind.Other,
         },
         json.Word("message"));
@@ -627,6 +641,93 @@ public sealed record Rotated(
     }
 
     private static Created Key(JsonElement json) => new(json.Id("unique_identifier")!, json.Id("public_key"));
+}
+
+/// <summary>The options of <see cref="Guard.Migrate"/>. From 2.0.0 on.</summary>
+public sealed record MigrateOptions
+{
+    /// <summary>
+    /// Whether the new pair signs something of the library's own, and has it verified, before the name moves to it; true by
+    /// default. Turn it off if this program may not sign. Only pairs of Ed25519, Ed448, ML-DSA and SLH-DSA are tried.
+    /// </summary>
+    public bool Trial { get; init; } = true;
+}
+
+/// <summary>
+/// A key of a <see cref="MigrationPlan"/>. What is null, the server or the recipe did not say. From 2.0.0 on.
+/// </summary>
+/// <param name="UniqueIdentifier">The key; null if it is still to be made.</param>
+/// <param name="Algorithm">A number of <see cref="Spec.CryptographicAlgorithm"/>.</param>
+/// <param name="Length">Its <i>Cryptographic Length</i>, in bits.</param>
+/// <param name="Usage">The numbers of <see cref="Spec.CryptographicUsageMask"/>, together.</param>
+/// <param name="State">A number of <see cref="Spec.State"/>; null too if it is still to be made.</param>
+public sealed record PlannedKey(Id? UniqueIdentifier, uint? Algorithm, int? Length, uint? Usage, uint? State)
+{
+    internal static PlannedKey Of(JsonElement json) => new(
+        json.Id("unique_identifier"),
+        json.Number("algorithm"),
+        json.Value("length")?.GetInt32(),
+        json.Number("usage"),
+        json.Number("state"));
+}
+
+/// <summary>
+/// What <see cref="Guard.Migrate"/> would do, as the server was when it was asked. It is advice: <c>Migrate</c> looks at
+/// everything again. <see cref="ToString"/> says it all, for a person. From 2.0.0 on.
+/// </summary>
+/// <param name="Recipe">The recipe of the new key.</param>
+/// <param name="Name">The name that moves.</param>
+/// <param name="Replaced">The key that loses the name, which stays in the server (of a pair, the private one).</param>
+/// <param name="ReplacedPublic">Of a pair, its public key; null otherwise.</param>
+/// <param name="Replacement">The key that gets the name.</param>
+/// <param name="ReplacementPublic">Of a pair, its public key; null otherwise.</param>
+/// <param name="GoesOn">
+/// Whether an earlier migration made the new key and did not end: <c>Migrate</c> goes on with it, and makes no other.
+/// </param>
+/// <param name="Certificates">
+/// The certificates of the replaced public key, as its <i>Certificate Link</i> says: they are not of the new one, which needs
+/// its own. Null if the server did not let it be read.
+/// </param>
+/// <param name="OtherOperation">
+/// The usages of the replaced key, or of its public key, that neither new one has, as numbers of
+/// <see cref="Spec.CryptographicUsageMask"/> together: 0 if none, null if a usage is not known.
+/// </param>
+/// <param name="Trial">
+/// Whether the new pair is tried before it gets the name, unless <see cref="MigrateOptions.Trial"/> turns it off; null if the
+/// server did not say whether its uses are counted.
+/// </param>
+/// <param name="Text">All of it in words, a line for each thing.</param>
+public sealed record MigrationPlan(
+    string Recipe,
+    string Name,
+    PlannedKey Replaced,
+    PlannedKey? ReplacedPublic,
+    PlannedKey Replacement,
+    PlannedKey? ReplacementPublic,
+    bool GoesOn,
+    IReadOnlyList<Id>? Certificates,
+    uint? OtherOperation,
+    bool? Trial,
+    string Text)
+{
+    /// <summary><see cref="Text"/>.</summary>
+    public override string ToString() => Text;
+
+    internal static MigrationPlan Of(JsonElement json) => new(
+        json.Word("recipe"),
+        json.Word("name"),
+        PlannedKey.Of(json.GetProperty("replaced")),
+        Public(json, "replaced_public"),
+        PlannedKey.Of(json.GetProperty("replacement")),
+        Public(json, "replacement_public"),
+        json.GetProperty("goes_on").GetBoolean(),
+        json.Value("certificates")?.All(one => one.Id("unique_identifier")!),
+        json.Number("other_operation"),
+        json.Value("trial")?.GetBoolean(),
+        json.Word("text"));
+
+    private static PlannedKey? Public(JsonElement json, string name) =>
+        json.Value(name) is { } key ? PlannedKey.Of(key) : null;
 }
 
 // ---- the inventory

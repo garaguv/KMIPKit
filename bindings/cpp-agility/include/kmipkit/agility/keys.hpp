@@ -81,6 +81,12 @@ struct RotationProblem {
         /// to be, or the server answered with the one to replace. Do not install it. From 1.3.0
         /// on.
         NotAsReplaced,
+        /// Of a migration: the trial of the new pair could not be made, as when the program may not
+        /// sign (`MigrateOptions::trial`). The name was not moved. From 2.0.0 on.
+        NotTried,
+        /// Of a migration: in the trial, the server did not say *Valid* of what the new pair signed,
+        /// or said it of another text. The name was not moved. From 2.0.0 on.
+        WrongAnswer,
         /// A kind of a newer library that this package does not know.
         Other,
     };
@@ -112,6 +118,59 @@ struct Rotated {
     std::vector<RotationProblem> problems{};
 
     bool operator==(const Rotated&) const = default;
+};
+
+/// The options of `Guard::migrate`. From 2.0.0 on.
+struct MigrateOptions {
+    /// Whether the new pair signs something of the library's own, and has it verified, before the
+    /// name moves to it: turn it off if this program may not sign. Only pairs of Ed25519, Ed448,
+    /// ML-DSA and SLH-DSA are tried.
+    bool trial{true};
+};
+
+/// A key of a `MigrationPlan`. What is none, the server or the recipe did not say. From 2.0.0 on.
+struct PlannedKey {
+    /// The key; none if it is still to be made.
+    std::optional<Id> unique_identifier{};
+    std::optional<spec::CryptographicAlgorithm> algorithm{};
+    /// In bits.
+    std::optional<std::int32_t> length{};
+    std::optional<spec::CryptographicUsageMask> usage{};
+    /// None too if it is still to be made.
+    std::optional<spec::State> state{};
+
+    bool operator==(const PlannedKey&) const = default;
+};
+
+/// What `Guard::migrate` would do, as the server was when it was asked. It is advice: `migrate`
+/// looks at everything again. From 2.0.0 on.
+struct MigrationPlan {
+    /// The recipe of the new key, and the name that moves.
+    std::string recipe{};
+    std::string name{};
+    /// The key that loses the name, which stays in the server (of a pair, the private one), and its
+    /// public key.
+    PlannedKey replaced{};
+    std::optional<PlannedKey> replaced_public{};
+    /// The key that gets the name, and its public key.
+    PlannedKey replacement{};
+    std::optional<PlannedKey> replacement_public{};
+    /// Whether an earlier migration made the new key and did not end: `migrate` goes on with it, and
+    /// makes no other.
+    bool goes_on{false};
+    /// The certificates of the replaced public key, as its *Certificate Link* says: they are not of
+    /// the new one, which needs its own. None if the server did not let it be read.
+    std::optional<std::vector<Id>> certificates{};
+    /// The usages of the replaced key, or of its public key, that neither new one has: 0 if none,
+    /// none if a usage is not known.
+    std::optional<spec::CryptographicUsageMask> other_operation{};
+    /// Whether the new pair is tried before it gets the name, unless `MigrateOptions::trial` turns it
+    /// off; none if the server did not say whether its uses are counted.
+    std::optional<bool> trial{};
+    /// All of it in words, a line for each thing.
+    std::string text{};
+
+    bool operator==(const MigrationPlan&) const = default;
 };
 
 /// A policy that the mark of a key names.

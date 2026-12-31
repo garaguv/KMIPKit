@@ -70,7 +70,7 @@ export type {
 } from './checks.ts';
 export type { AgilityErrorFields, SignatureCheck, Unfinished } from './errors.ts';
 export { AgilityError, AgilityStatus, SignatureState } from './errors.ts';
-export type { Finding, ReencryptOptions, VerifyDualOptions } from './guard.ts';
+export type { Finding, MigrateOptions, ReencryptOptions, VerifyDualOptions } from './guard.ts';
 export {
   FindingKind,
   Guard,
@@ -94,6 +94,8 @@ export type {
   MadeUnder,
   KeyInUse,
   MarkedPolicy,
+  MigrationPlan,
+  PlannedKey,
   Rotated,
   RotationProblem,
   RotationProblemKind,

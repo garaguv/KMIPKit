@@ -359,6 +359,7 @@ request.
 | `guard.CreateKey`, `guard.Key` | `guard.CreateKeyAsync`, `guard.KeyAsync` |
 | `guard.Rotate`, `guard.RotateIfDue` | `guard.RotateAsync`, `guard.RotateIfDueAsync` |
 | `guard.Migrate`, `guard.Reencrypt` | `guard.MigrateAsync`, `guard.ReencryptAsync` |
+| `guard.MigrateWith`, `guard.PlanMigration` | `guard.MigrateWithAsync`, `guard.PlanMigrationAsync` |
 | `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualAsync`, `guard.VerifyDualAsync` |
 | `guard.Inventory`, [`agility.ReadInventory`](#what-is-in-the-kms-without-policies) | `guard.InventoryAsync`, `agility.ReadInventoryAsync` |
 | [`agility.Certificates`, `agility.RenewCertificate`](#certificates-that-expire-and-their-renewal) | `agility.CertificatesAsync`, `agility.RenewCertificateAsync` |
@@ -396,6 +397,7 @@ It takes what it is given at that moment: the guard may be closed after it. If s
 |---|---|
 | `guard.Key`, `guard.Rotate`, `guard.RotateIfDue` | `guard.KeySteps`, `guard.RotateSteps`, `guard.RotateIfDueSteps` |
 | `guard.Inventory`, `guard.Migrate`, `guard.Reencrypt` | `guard.InventorySteps`, `guard.MigrateSteps`, `guard.ReencryptSteps` |
+| `guard.MigrateWith`, `guard.PlanMigration` | `guard.MigrateWithSteps`, `guard.PlanMigrationSteps` |
 | `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualSteps`, `guard.VerifyDualSteps` |
 | `agility.ReadInventory`, `agility.Certificates`, `agility.RenewCertificate` | `agility.ReadInventorySteps`, `agility.CertificatesSteps`, `agility.RenewCertificateSteps` |
 
@@ -541,6 +543,8 @@ What each does, and what to be careful with, in every language:
 | Item | What it is |
 |---|---|
 | `guard.Migrate(ctx, client, recipe, name)` | Replaces the key `name` if it is not what the recipe says now: a `*Rotated`, as a rotation, or nil without an error if there was nothing to do. The new key is named with `MigratingSuffix` until it gets the name. |
+| `guard.MigrateWith(ctx, client, recipe, name, &agility.MigrateOptions{WithoutTrial: true})` | The same, without the [trial of a new pair](../agility.md#the-trial-of-a-new-pair), for a program that may not sign. From 2.0.0 on. |
+| `guard.PlanMigration(ctx, client, recipe, name)` | [what it would do](../agility.md#what-it-would-do), without doing it: a `*MigrationPlan`, with a `PlannedKey` for each key, whose `String` says it all, or nil without an error if there is nothing to do. From 2.0.0 on. |
 | `guard.Reencrypt(ctx, client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `*Encrypted`, or nil without an error if that key had encrypted it already. |
 | `guard.SignDual(ctx, client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). A nil `data` is signed as no bytes, so look first at the error of what gave it; nil `Data` in an `Encrypted` is an error. |
 | `guard.VerifyDual(ctx, client, data, signatures, options)` | No error if the two are what was asked for, and only then, with what each is: two `SignatureCheck`. With an error, both it returns are `SignatureUnknown`. |
@@ -570,8 +574,9 @@ They fail as a rotation does, and with four more kinds of `*agility.Error`:
 | `StatusNotVerified` | The signatures are not what was asked for. The field `Checks` is what each is; nil if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
 | `StatusInterrupted` | `KeyOrCreate` stopped after its *Create*, which was done or may have been. `Left` is what is in the server, `During` what did not go well and `MayRepeat` whether to call again; it wraps the error of the request. From 2.0.0 on. |
 
-A migration has two kinds of problem more than a rotation,
-`ProblemNotLinked` and `ProblemOtherNames`; both have `ProblemNotAsRecipe`, a
+A migration has four kinds of problem more than a rotation,
+`ProblemNotLinked`, `ProblemOtherNames` and, from 2.0.0 on, `ProblemNotTried` and
+`ProblemWrongAnswer`; both have `ProblemNotAsRecipe`, a
 new key that is not what was asked for
 ([what to do with each](../agility.md#replacing-a-key)). With
 `ProblemNameNotMoved` it stopped before its end, as when `ctx` is done: call

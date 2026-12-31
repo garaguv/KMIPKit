@@ -47,8 +47,15 @@ import {
   signWithToC,
 } from './migration.ts';
 import { keyRequestOf, Policy } from './policy.ts';
-import type { Created, Inventory, InventoryOptions, KeyInUse, Rotated } from './rotation.ts';
-import { readInventory, rotatedOf, run } from './rotation.ts';
+import type {
+  Created,
+  Inventory,
+  InventoryOptions,
+  KeyInUse,
+  MigrationPlan,
+  Rotated,
+} from './rotation.ts';
+import { planOf, readInventory, rotatedOf, run } from './rotation.ts';
 import { Steps } from './steps.ts';
 
 /** The namespace of the mark in an *Application Specific Information*. */
@@ -117,6 +124,14 @@ export interface Finding {
   readonly message: string;
   /** Whether it was applied: false in `Mode.WARN` for a refusal or a field filled in. */
   readonly enforced: boolean;
+}
+
+/** What `Guard.migrate` does besides. From 2.0.0 on. */
+export interface MigrateOptions extends Pick<Call, 'signal'> {
+  /** Whether the new pair signs something of the library's own, and has it verified, before the name
+   * moves to it; true by default. Turn it off if this program may not sign. Only pairs of Ed25519,
+   * Ed448, ML-DSA and SLH-DSA are tried. */
+  trial?: boolean | undefined;
 }
 
 /** What `Guard.reencrypt` does besides. */
@@ -568,22 +583,53 @@ export class Guard extends Held {
    *
    * Before the new key, it fails as `rotate` does, and with `UNFINISHED` if there are keys of an
    * earlier migration it cannot go on with (`AgilityError.unfinished`). If the request that makes the
-   * key fails without an answer, the server may have made it: the next call finds it and says so. */
+   * key fails without an answer, the server may have made it: the next call finds it and says so.
+   *
+   * A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is tried before it gets the name (from 2.0.0 on): it
+   * signs a text of the library's own, and the server has to say that the signature is valid, and that
+   * it is not of another text. So this program needs to be allowed to *Sign* and *Signature Verify*, or
+   * to say `{ trial: false }`. `planMigration` says what this would do. */
   async migrate(
     client: Client | AsyncPool,
     recipe: string,
     name: string,
-    { signal }: Pick<Call, 'signal'> = {},
+    { signal, trial = true }: MigrateOptions = {},
   ): Promise<Rotated | null> {
     const task = ffi.KMIP_AGILITY_TASK_MIGRATE;
-    const { json } = await this.#ofKey(client, task, signal, recipe, name);
+    const without = flag(trial, 'trial') ? 0 : ffi.KMIP_AGILITY_OPTION_WITHOUT_TRIAL;
+    const { json } = await this.#ofKey(client, task, signal, recipe, name, null, without);
     return json === null ? null : rotatedOf(json);
   }
 
   /** `migrate` a request at a time, which the program sends with a client of KMIP `version`. From
    * 1.6.0 on. */
-  migrateSteps(version: Version, recipe: string, name: string): Steps<Rotated | null> {
-    return new Steps(version, (by, signal) => this.migrate(by, recipe, name, { signal }));
+  migrateSteps(
+    version: Version,
+    recipe: string,
+    name: string,
+    { trial }: Pick<MigrateOptions, 'trial'> = {},
+  ): Steps<Rotated | null> {
+    return new Steps(version, (by, signal) => this.migrate(by, recipe, name, { signal, trial }));
+  }
+
+  /** What `migrate` would do to the key named `name`; null if there is nothing to do. It changes nothing:
+   * it only looks for the keys and reads their attributes, and it fails where `migrate` would before it
+   * makes a key. It is advice: `migrate` looks at everything again. From 2.0.0 on. */
+  async planMigration(
+    client: Client | AsyncPool,
+    recipe: string,
+    name: string,
+    { signal }: Pick<Call, 'signal'> = {},
+  ): Promise<MigrationPlan | null> {
+    const task = ffi.KMIP_AGILITY_TASK_PLAN_MIGRATION;
+    const { json } = await this.#ofKey(client, task, signal, recipe, name);
+    return json === null ? null : planOf(json);
+  }
+
+  /** `planMigration` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 2.0.0 on. */
+  planMigrationSteps(version: Version, recipe: string, name: string): Steps<MigrationPlan | null> {
+    return new Steps(version, (by, signal) => this.planMigration(by, recipe, name, { signal }));
   }
 
   #ofKey(
@@ -593,10 +639,12 @@ export class Guard extends Held {
     recipe: string,
     name: string,
     offset?: number | null,
+    options = 0,
   ) {
     return run(this.life, client, kind, signal, (task, arena) => {
       task.set('recipe', arena.text(text(recipe, 'the recipe')));
       task.set('name', arena.text(text(name, 'the name')));
+      task.set('options', options);
       if (offset !== undefined && offset !== null) {
         task.set('offset', arena.array('u', [number(offset, 'uint32_t', 'offset')]));
       }

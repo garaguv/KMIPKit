@@ -1509,6 +1509,22 @@ data Create:Refuses:PermissionDenied refused
 data Create:LateAfter:99 interrupted 1 no no
 data GetAttributes:LostAfter,GetAttributes:LostAfter,GetAttributes:LostAfter interrupted 11 yes yes
 
+case agility_migration_plan_changes_nothing
+row What a migration would do, and the trial of the new pair
+server test
+do Makes an active pair of ECDSA by a recipe, on the server that makes pairs, and changes the recipe to Ed25519. Asks for the plan of its migration, sending each request with the client, twice. Then migrates the key with the client, and asks it for the plan again.
+then Each request of the plan is a Locate or a Get Attributes. The plan says that the key replaced is that one, *Active*, of ECDSA and 256 bits, and has a public key too; that the replacement, which has no identifier, is of Ed25519 and 256 bits, and signs; that no earlier migration is gone on with, that no certificate and no operation is lost, and that the new pair is tried; and its text names the key. The key with the name is still the same. Asked again, with the answer to the last request of the plan being that it failed as a request about an object that is not there, what it has of the certificates is that they are not known, and the rest is the same. After the migration there is no plan.
+
+case agility_migration_tries_the_new_pair
+row What a migration would do, and the trial of the new pair
+server test
+do For each line, makes an active pair of ECDSA by a recipe, on the server that makes pairs, changes the recipe to Ed25519 and migrates it, sending each request with the client. If the line says `off`, it is asked for without the trial. If it says `same`, the second Signature Verify is answered with the answer to the first; if it says `fails`, the Sign is not sent, and it is said that it failed.
+then There are as many Sign and Signature Verify, together, as the line says third. If it says second `none`, there is no problem and another key has the name; otherwise the first problem is of the kind that it says, without the hyphens, the last one is that the name did not move, and the same key has the name.
+data well none 3
+data same wrong-answer 3
+data fails not-tried 1
+data off none 0
+
 case agility_new_key_is_asked_for_once
 row A new key is asked for once, whatever is said of what is sent again
 server test

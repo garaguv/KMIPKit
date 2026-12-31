@@ -642,13 +642,19 @@ public sealed unsafe class Guard : NativeObject
     /// same key. While the name moves, for a moment no key has it. If the request that makes the key fails without an
     /// answer, the server may have made it: the next call finds it and says so.
     /// </para>
+    /// <para>
+    /// A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is tried before it gets the name (from 2.0.0 on): it signs a text of
+    /// the library's own, and the server has to say that the signature is valid, and that it is not of another text. So this
+    /// program needs to be allowed to <i>Sign</i> and <i>Signature Verify</i>, or to turn it off
+    /// (<see cref="MigrateOptions.Trial"/>). <see cref="PlanMigration"/> says what this would do.
+    /// </para>
     /// </summary>
     /// <exception cref="AgilityException">
     /// As <see cref="Rotate"/>, and <see cref="AgilityStatus.Unfinished"/> if there are keys of an earlier migration it
     /// cannot go on with (<see cref="AgilityException.Unfinished"/>).
     /// </exception>
-    public Rotated? Migrate(Client client, string recipe, string name) =>
-        Steps.Now(RotatedWith(Steps.Sender.Of(client), Steps.Migrate, recipe, name));
+    public Rotated? Migrate(Client client, string recipe, string name, MigrateOptions? options = null) =>
+        Steps.Now(MigratedWith(Steps.Sender.Of(client), recipe, name, options));
 
     /// <summary>
     /// <see cref="Migrate"/> over the connections of <paramref name="pool"/>, without blocking a thread.
@@ -659,14 +665,53 @@ public sealed unsafe class Guard : NativeObject
     /// </summary>
     public Task<Rotated?> MigrateAsync(
         AsyncPool pool, string recipe, string name, CancellationToken cancellationToken = default) =>
-        RotatedWith(Steps.Sender.Of(pool, cancellationToken), Steps.Migrate, recipe, name);
+        MigrateAsync(pool, recipe, name, null, cancellationToken);
+
+    /// <summary>
+    /// <see cref="MigrateAsync(AsyncPool, string, string, CancellationToken)"/> with its options. From 2.0.0 on.
+    /// </summary>
+    public Task<Rotated?> MigrateAsync(
+        AsyncPool pool, string recipe, string name, MigrateOptions? options,
+        CancellationToken cancellationToken = default) =>
+        MigratedWith(Steps.Sender.Of(pool, cancellationToken), recipe, name, options);
 
     /// <summary>
     /// <see cref="Migrate"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
     /// 1.6.0 on.
     /// </summary>
-    public Steps<Rotated?> MigrateSteps(KmipVersion version, string recipe, string name) =>
-        new(version, sender => RotatedWith(sender, Steps.Migrate, recipe, name));
+    public Steps<Rotated?> MigrateSteps(
+        KmipVersion version, string recipe, string name, MigrateOptions? options = null) =>
+        new(version, sender => MigratedWith(sender, recipe, name, options));
+
+    private Task<Rotated?> MigratedWith(Steps.Sender sender, string recipe, string name, MigrateOptions? options) =>
+        Steps.Start(this, sender, Steps.Migrate, recipe, name, (_, task) => task->Options = options?.Trial == false ? 16u : 0)
+            .Then(done => done.Rotated);
+
+    /// <summary>
+    /// What <see cref="Migrate"/> would do to the key named <paramref name="name"/>, or null if there is nothing to do. It
+    /// changes nothing: it only looks for the keys and reads their attributes, and it fails where <c>Migrate</c> would before
+    /// it makes a key. It is advice: <c>Migrate</c> looks at everything again. From 2.0.0 on.
+    /// </summary>
+    /// <exception cref="AgilityException">As <see cref="Migrate"/>.</exception>
+    public MigrationPlan? PlanMigration(Client client, string recipe, string name) =>
+        Steps.Now(PlannedWith(Steps.Sender.Of(client), recipe, name));
+
+    /// <summary>
+    /// <see cref="PlanMigration"/> over the connections of <paramref name="pool"/>, without blocking a thread. From 2.0.0 on.
+    /// </summary>
+    public Task<MigrationPlan?> PlanMigrationAsync(
+        AsyncPool pool, string recipe, string name, CancellationToken cancellationToken = default) =>
+        PlannedWith(Steps.Sender.Of(pool, cancellationToken), recipe, name);
+
+    /// <summary>
+    /// <see cref="PlanMigration"/> a request at a time, which the program sends with a client of KMIP
+    /// <paramref name="version"/>. From 2.0.0 on.
+    /// </summary>
+    public Steps<MigrationPlan?> PlanMigrationSteps(KmipVersion version, string recipe, string name) =>
+        new(version, sender => PlannedWith(sender, recipe, name));
+
+    private Task<MigrationPlan?> PlannedWith(Steps.Sender sender, string recipe, string name) =>
+        Steps.Start(this, sender, Steps.PlanMigration, recipe, name, null).Then(done => done.Plan);
 
     /// <summary>
     /// Encrypts <paramref name="data"/>, which an old key did, under the key in use named <paramref name="name"/>, which

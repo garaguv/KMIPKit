@@ -50,6 +50,8 @@ constexpr std::array kProblems{
     Word<Problem>{Problem::NotLinked, "not linked", "NOT_LINKED"},
     Word<Problem>{Problem::OtherNames, "other names", "OTHER_NAMES"},
     Word<Problem>{Problem::NotAsReplaced, "not as replaced", "NOT_AS_REPLACED"},
+    Word<Problem>{Problem::NotTried, "not tried", "NOT_TRIED"},
+    Word<Problem>{Problem::WrongAnswer, "wrong answer", "WRONG_ANSWER"},
 };
 
 using MadeUnder = InventoryKey::MadeUnder;
@@ -232,6 +234,41 @@ Rotated rotated_of(const Json& json) {
     rotated.replaced_public_state = replaced["public_state"].optional_number<spec::State>();
     rotated.problems = problems_of(json["problems"]);
     return rotated;
+}
+
+MigrationPlan plan_of(const Json& json) {
+    const auto key = [](const Json& half) {
+        PlannedKey planned{};
+        planned.unique_identifier = id_in(half, "unique_identifier");
+        planned.algorithm = half["algorithm"].optional_number<spec::CryptographicAlgorithm>();
+        planned.length = half["length"].optional_number<std::int32_t>();
+        planned.usage = half["usage"].optional_number<spec::CryptographicUsageMask>();
+        planned.state = half["state"].optional_number<spec::State>();
+        return planned;
+    };
+    const auto public_key = [&](const Json& half) {
+        return half.is_null() ? std::nullopt : std::optional(key(half));
+    };
+    MigrationPlan plan{};
+    plan.recipe = json["recipe"].text();
+    plan.name = json["name"].text();
+    plan.replaced = key(json["replaced"]);
+    plan.replaced_public = public_key(json["replaced_public"]);
+    plan.replacement = key(json["replacement"]);
+    plan.replacement_public = public_key(json["replacement_public"]);
+    plan.goes_on = json["goes_on"].boolean();
+    if (const Json& certificates = json["certificates"]; !certificates.is_null()) {
+        plan.certificates.emplace();
+        for (const Json& certificate : certificates.array()) {
+            plan.certificates->push_back(id_in(certificate, "unique_identifier").value_or(Id{}));
+        }
+    }
+    plan.other_operation = json["other_operation"].optional_number<spec::CryptographicUsageMask>();
+    if (const Json& trial = json["trial"]; !trial.is_null()) {
+        plan.trial = trial.boolean();
+    }
+    plan.text = json["text"].text();
+    return plan;
 }
 
 Inventory inventory_of(const Json& json) {

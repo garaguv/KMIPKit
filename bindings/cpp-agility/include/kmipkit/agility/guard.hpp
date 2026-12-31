@@ -324,16 +324,42 @@ public:
     ///
     /// Throws as `rotate`, and `Status::Unfinished` if there are keys of an earlier migration it
     /// cannot go on with (`AgilityError::unfinished`).
+    ///
+    /// A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is tried before it gets the name (from 2.0.0
+    /// on): it signs a text of the library's own, and the server has to say that the signature is
+    /// valid, and that it is not of another text. So this program needs to be allowed to *Sign* and
+    /// *Signature Verify*, or to turn it off with `options`. `plan_migration` says what this would do.
     std::optional<Rotated> migrate(
-        Client& client, std::string_view recipe, std::string_view name) const;
+        Client& client, std::string_view recipe, std::string_view name,
+        const MigrateOptions& options = {}) const;
 
     /// `migrate` over `pool`; it stops as `rotate_async`.
     [[nodiscard]] std::future<std::optional<Rotated>> migrate_async(
         AsyncPool& pool, std::string_view recipe, std::string_view name,
         std::stop_token stop = {}) const;
+    /// With its options. From 2.0.0 on.
+    [[nodiscard]] std::future<std::optional<Rotated>> migrate_async(
+        AsyncPool& pool, std::string_view recipe, std::string_view name,
+        const MigrateOptions& options, std::stop_token stop = {}) const;
 
     /// `migrate` a request at a time. From 1.6.0 on.
     [[nodiscard]] Steps<std::optional<Rotated>> migrate_steps(
+        Version version, std::string_view recipe, std::string_view name,
+        const MigrateOptions& options = {}) const;
+
+    /// What `migrate` would do to the key named `name`; none if there is nothing to do. It changes
+    /// nothing: it only looks for the keys and reads their attributes, and it throws where `migrate`
+    /// would before it makes a key. It is advice: `migrate` looks at everything again. From 2.0.0 on.
+    [[nodiscard]] std::optional<MigrationPlan> plan_migration(
+        Client& client, std::string_view recipe, std::string_view name) const;
+
+    /// `plan_migration` over `pool`. From 2.0.0 on.
+    [[nodiscard]] std::future<std::optional<MigrationPlan>> plan_migration_async(
+        AsyncPool& pool, std::string_view recipe, std::string_view name,
+        std::stop_token stop = {}) const;
+
+    /// `plan_migration` a request at a time. From 2.0.0 on.
+    [[nodiscard]] Steps<std::optional<MigrationPlan>> plan_migration_steps(
         Version version, std::string_view recipe, std::string_view name) const;
 
     /// Encrypts `data`, which an old key did, under the key in use named `name`, which has to be

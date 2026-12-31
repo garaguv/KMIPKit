@@ -532,6 +532,100 @@ func TestCommonAgilityNewKeyIsAskedForOnce(t *testing.T) {
 	}
 }
 
+func TestCommonAgilityMigrationPlanChangesNothing(t *testing.T) {
+	const name = "go-common-plan"
+	on := connect(t, needServer(t).pairs)
+	old := on.old("signing", name)
+	requests := 0
+	byHand := func(fails int) *agility.MigrationPlan {
+		steps := on.guard.PlanMigrationSteps(on.client.Version(), "signing", name)
+		requests = 0
+		for asked := must(steps.Next()); len(asked) > 0; asked = must(steps.Next()) {
+			request := asked[0].Request
+			switch request.(type) {
+			case *kmipkit.LocateRequest, *kmipkit.GetAttributesRequest:
+			default:
+				t.Errorf("%T", request)
+			}
+			if requests++; requests == fails {
+				request = &kmipkit.GetAttributesRequest{UniqueIdentifier: kmipkit.TextID("nobody")}
+			}
+			if answer, err := on.client.SendRaw(on.ctx, request, nil); err != nil {
+				check(t, steps.Fail(err))
+			} else {
+				check(t, steps.Answer(answer))
+			}
+		}
+		return must(steps.Result())
+	}
+	plan := byHand(0)
+	without := byHand(requests)
+	if without.Certificates != nil || !*without.Trial || !reflect.DeepEqual(without.Replaced, plan.Replaced) {
+		t.Errorf("%+v", *without)
+	}
+	length, none := int32(256), kmipkit.CryptographicUsageMask(0)
+	ecdsa, ed25519 := kmipkit.CryptographicAlgorithmECDSA, kmipkit.CryptographicAlgorithmEd25519
+	active, sign := kmipkit.StateActive, kmipkit.CryptographicUsageMaskSign
+	if want := (agility.PlannedKey{UniqueIdentifier: old, Algorithm: &ecdsa, Length: &length, Usage: &sign, State: &active}); !reflect.DeepEqual(plan.Replaced, want) {
+		t.Errorf("%+v", plan.Replaced)
+	}
+	if want := (agility.PlannedKey{Algorithm: &ed25519, Length: &length, Usage: &sign}); !reflect.DeepEqual(plan.Replacement, want) {
+		t.Errorf("%+v", plan.Replacement)
+	}
+	if plan.ReplacedPublic == nil || plan.ReplacementPublic == nil || plan.Recipe != "signing" || plan.Name != name ||
+		plan.GoesOn || plan.Certificates == nil || len(plan.Certificates) != 0 || *plan.OtherOperation != none || !*plan.Trial ||
+		!strings.Contains(plan.String(), name) {
+		t.Errorf("%+v", *plan)
+	}
+	if on.key(name) != old {
+		t.Error("the plan changed the key with the name")
+	}
+	if must(on.migrate("signing", name)) == nil || must(on.guard.PlanMigration(on.ctx, on.client, "signing", name)) != nil {
+		t.Error("there is a plan after the migration")
+	}
+}
+
+func TestCommonAgilityMigrationTriesTheNewPair(t *testing.T) {
+	on := connect(t, needServer(t).pairs)
+	for _, row := range commonRows(t, "agility_migration_tries_the_new_pair") {
+		name := "go-common-trial-" + row[0]
+		old := on.old("signing", name)
+		steps := on.guard.MigrateWithSteps(on.client.Version(), "signing", name, &agility.MigrateOptions{WithoutTrial: row[0] == "off"})
+		tried := 0
+		var first *kmipkit.Item
+		for asked := must(steps.Next()); len(asked) > 0; asked = must(steps.Next()) {
+			_, signs := asked[0].Request.(*kmipkit.SignRequest)
+			_, verifies := asked[0].Request.(*kmipkit.SignatureVerifyRequest)
+			if signs || verifies {
+				tried++
+			}
+			if signs && row[0] == "fails" {
+				check(t, steps.Fail(errors.New("not today")))
+				continue
+			}
+			answer := first
+			if !verifies || first == nil || row[0] != "same" {
+				answer = must(on.client.SendRaw(on.ctx, asked[0].Request, nil))
+			}
+			if verifies {
+				first = answer
+			}
+			check(t, steps.Answer(answer))
+		}
+		var kinds, want []agility.RotationProblemKind
+		for _, problem := range must(steps.Result()).Problems {
+			kinds = append(kinds, problem.Kind)
+		}
+		well := row[1] == "none"
+		if !well {
+			want = []agility.RotationProblemKind{agility.RotationProblemKind(strings.ReplaceAll(row[1], "-", " ")), agility.ProblemNameNotMoved}
+		}
+		if !slices.Equal(kinds, want) || strconv.Itoa(tried) != row[2] || (on.key(name) == old) == well {
+			t.Errorf("%v: %v, %d", row, kinds, tried)
+		}
+	}
+}
+
 func TestCommonAgilityStepThatIsSentOnce(t *testing.T) {
 	const name = "go-common-sent-once"
 	on := connect(t, needServer(t).port)

@@ -39,9 +39,11 @@ from kmipkit import (
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
+    CryptographicUsageMask,
     ObjectType,
     Operation,
     ResultReason,
+    State,
     Status,
     Tag,
     Version,
@@ -51,6 +53,8 @@ from kmipkit.operations import (
     GetAttributesRequest,
     LocateRequest,
     ReKeyRequest,
+    SignatureVerifyRequest,
+    SignRequest,
 )
 
 import kmipkit_agility as agility
@@ -62,6 +66,7 @@ from kmipkit_agility import (
     Guard,
     Inventory,
     KeyInUse,
+    MigrationPlan,
     Mode,
     OldKey,
     Policy,
@@ -430,6 +435,74 @@ def test_common_agility_key_or_create_after_a_lost_answer(server: Server) -> Non
 
     for row in rows("agility_key_or_create_after_a_lost_answer"):
         asyncio.run(asked(*row))
+
+
+def test_common_agility_migration_plan_changes_nothing(server: Server) -> None:
+    name = "python-common-plan"
+    with connected(server, server.pairs) as (guard, client):
+        old = old_key(guard, client, "signing", name)
+        requests = 0
+
+        def by_hand(fails: int) -> MigrationPlan:
+            nonlocal requests
+            requests = 0
+            steps = guard.plan_migration_steps(client.version, "signing", name)
+            while asked := steps.next():
+                assert isinstance(asked[0].request, (LocateRequest, GetAttributesRequest))
+                requests += 1
+                try:
+                    if requests == fails:
+                        client.get_attributes("nobody")
+                    steps.answer(client.send_raw(asked[0].request))
+                except KmipError as why:
+                    steps.fail(why)
+            plan = steps.result()
+            assert plan is not None
+            return plan
+
+        plan = by_hand(0)
+        without = by_hand(requests)
+        assert without == replace(plan, certificates=None, text=without.text)
+        ecdsa, ed25519 = CryptographicAlgorithm.ECDSA, CryptographicAlgorithm.ED25519
+        replaced, replacement = plan.replaced, plan.replacement
+        assert (replaced.unique_identifier, replaced.state) == (old, State.ACTIVE)
+        assert (replaced.algorithm, replaced.length) == (ecdsa, 256)
+        assert plan.replaced_public is not None and plan.replacement_public is not None
+        assert (replacement.unique_identifier, replacement.state) == (None, None)
+        assert (replacement.algorithm, replacement.length) == (ed25519, 256)
+        assert replacement.usage == CryptographicUsageMask.SIGN
+        assert (plan.goes_on, plan.certificates, plan.other_operation) == (False, [], 0)
+        assert (plan.recipe, plan.name, plan.trial) == ("signing", name, True)
+        assert name in str(plan)
+        assert guard.key(client, name) == old
+        assert guard.migrate(client, "signing", name) is not None
+        assert guard.plan_migration(client, "signing", name) is None
+
+
+def test_common_agility_migration_tries_the_new_pair(server: Server) -> None:
+    with connected(server, server.pairs) as (guard, client):
+        for how, kind, count in rows("agility_migration_tries_the_new_pair"):
+            name = f"python-common-trial-{how}"
+            old = old_key(guard, client, "signing", name)
+            steps = guard.migrate_steps(client.version, "signing", name, trial=how != "off")
+            tried, first = 0, None
+            while asked := steps.next():
+                request = asked[0].request
+                verifies = isinstance(request, SignatureVerifyRequest)
+                tried += verifies or isinstance(request, SignRequest)
+                if how == "fails" and isinstance(request, SignRequest):
+                    steps.fail(Refused("not today"))
+                    continue
+                if verifies and first is not None and how == "same":
+                    request = first
+                first = request if verifies else first
+                steps.answer(client.send_raw(request))
+            migrated = steps.result()
+            assert migrated is not None
+            kinds = [problem.kind.value for problem in migrated.problems]
+            assert kinds == ([] if kind == "none" else [kind.replace("-", " "), "name not moved"])
+            assert tried == int(count)
+            assert (guard.key(client, name) == old) == (kind != "none")
 
 
 def test_common_agility_new_key_is_asked_for_once(server: Server) -> None:

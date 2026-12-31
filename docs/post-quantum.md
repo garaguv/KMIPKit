@@ -112,6 +112,39 @@ encapsulate. If it matters, sign the bytes, with ML-DSA for instance.
 The examples derive with HMAC (SHA-256), which the first three servers of
 [the reports](interop/README.md) take; HKDF, only Eviden KMS 5.30.0.
 
+## Moving a key that signs to ML-DSA
+
+For a key made by the recipe of a policy ([crypto-agility](agility.md)). It needs KMIP 3.0, and the names in this section
+are those of Rust. Which way it is depends on where the verifiers get the public key that they trust.
+
+**They keep it**, as a file, a certificate or a setting. Then the new public key has to reach them all before
+anything is signed with it alone:
+
+1. Make a pair by a new recipe, with ML-DSA and a name of its own (`create_key`), and activate both keys.
+2. Give its public key to every verifier: *Get* gives it, or ask for a certificate of it.
+3. Meanwhile sign with both pairs (`sign_dual`). A verifier that has only the old key looks at one signature, and
+   the others at both ([two signatures](agility.md#two-signatures)).
+4. When every verifier has the new key, sign with the new pair alone, by its name.
+
+**Do not call `migrate` here.** It would make another pair, which no verifier has, and programs would sign with
+it at once.
+
+**They ask the server for it** each time, by the name of the pair and `-public` or by the identifier that comes
+with the signature. Then `migrate` does it:
+
+1. Change the recipe of the key to ML-DSA in the policy.
+2. Look at the plan: `plan_migration` says what would change, and changes nothing
+   ([what it has](agility.md#what-it-would-do)). If the old public key has a certificate, the new one needs its own.
+3. `migrate` makes the new pair, tries it, and gives it the name ([replacing a key](agility.md#replacing-a-key)).
+   Programs that ask for the key by its name sign with it from that moment: every verifier has to know ML-DSA
+   before. Look at the problems of its answer.
+
+In both, **keep the old pair** while somebody verifies what it signed. Nothing here destroys it.
+
+**An RSA key that encrypts does not move to ML-KEM.** ML-KEM does not encrypt: it agrees on a secret. The plan
+says it, as an operation that the new key cannot do. Write a new recipe for the ML-KEM pair, change the program
+to [agree on a key](#agreeing-on-a-key) and encrypt with that, and keep the RSA key while there is data under it.
+
 ## Running the example
 
 ```sh

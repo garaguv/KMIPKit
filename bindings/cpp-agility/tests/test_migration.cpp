@@ -3,6 +3,9 @@
 
 #include <array>
 #include <new>
+#include <stdexcept>
+
+#include <cases.hpp>
 
 #include "agility_harness.hpp"
 #include "detail/access.hpp"
@@ -94,6 +97,103 @@ struct Payments : Connected {
         KMIP_CHECK_EQ(client.send(decrypt).data.value().to_utf8(), kOrder);
     }
 };
+
+Item answer_of(Payments& on, const AnyRequest& request) {
+    return std::visit([&](const auto& one) { return on.client.send_raw(one); }, request);
+}
+
+void common_agility_migration_plan_changes_nothing() {
+    const std::string name = "cpp-common-plan";
+    Payments on;
+    const Id old = on.old("signing", name);
+    int requests = 0;
+    const auto by_hand = [&](int fails) {
+        auto steps = on.guard.plan_migration_steps(on.client.version(), "signing", name);
+        requests = 0;
+        for (std::vector<Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
+            const AnyRequest& request = asked.front().request;
+            KMIP_CHECK(std::holds_alternative<LocateRequest>(request) ||
+                       std::holds_alternative<GetAttributesRequest>(request));
+            try {
+                if (++requests == fails) {
+                    GetAttributesRequest nobody{};
+                    nobody.unique_identifier = Id("nobody");
+                    (void)on.client.send(nobody);
+                }
+                steps.answer(answer_of(on, request));
+            } catch (const kmipkit::Error&) {
+                steps.fail();
+            }
+        }
+        return steps.result().value();
+    };
+    const MigrationPlan plan = by_hand(0);
+    const MigrationPlan without = by_hand(requests);
+    KMIP_CHECK(!without.certificates && without.replaced == plan.replaced);
+    KMIP_CHECK(without.trial == true);
+    PlannedKey expected{};
+    expected.unique_identifier = old;
+    expected.algorithm = spec::CryptographicAlgorithm::ECDSA;
+    expected.length = 256;
+    expected.usage = spec::CryptographicUsageMask::Sign;
+    expected.state = spec::State::Active;
+    KMIP_CHECK(plan.replaced == expected);
+    expected.unique_identifier.reset();
+    expected.state.reset();
+    expected.algorithm = spec::CryptographicAlgorithm::Ed25519;
+    KMIP_CHECK(plan.replacement == expected);
+    KMIP_CHECK(plan.replaced_public.has_value() && plan.replacement_public.has_value());
+    KMIP_CHECK_EQ(plan.recipe, "signing");
+    KMIP_CHECK_EQ(plan.name, name);
+    KMIP_CHECK(!plan.goes_on && plan.certificates.value().empty() && plan.trial == true);
+    KMIP_CHECK(plan.other_operation == spec::CryptographicUsageMask{});
+    KMIP_CHECK(contains(plan.text, name));
+    KMIP_CHECK_EQ(on.guard.key(on.client, name), old);
+    KMIP_CHECK(on.guard.migrate(on.client, "signing", name).has_value());
+    KMIP_CHECK(!on.guard.plan_migration(on.client, "signing", name));
+    AsyncPool pool = pool_of(on.guard, pairs());
+    KMIP_CHECK(!on.guard.plan_migration_async(pool, "signing", name).get());
+}
+
+void common_agility_migration_tries_the_new_pair() {
+    for (const auto& row : kmipkit::test::rows("agility_migration_tries_the_new_pair")) {
+        const std::string name = "cpp-common-trial-" + row[0];
+        Payments on;
+        const Id old = on.old("signing", name);
+        auto steps = on.guard.migrate_steps(
+            on.client.version(), "signing", name, {.trial = row[0] != "off"});
+        int tried = 0;
+        std::optional<AnyRequest> first;
+        for (std::vector<Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
+            const AnyRequest& request = asked.front().request;
+            const bool signs = std::holds_alternative<SignRequest>(request);
+            const bool verifies = std::holds_alternative<SignatureVerifyRequest>(request);
+            tried += signs || verifies ? 1 : 0;
+            if (signs && row[0] == "fails") {
+                steps.fail(std::make_exception_ptr(std::runtime_error("not today")));
+                continue;
+            }
+            const bool again = verifies && first && row[0] == "same";
+            steps.answer(answer_of(on, again ? *first : request));
+            if (verifies && !first) {
+                first = request;
+            }
+        }
+        using Kind = RotationProblem::Kind;
+        std::vector<Kind> kinds;
+        const Rotated migrated = steps.result().value();
+        for (const RotationProblem& problem : migrated.problems) {
+            kinds.push_back(problem.kind);
+        }
+        std::vector<Kind> expected;
+        if (row[1] != "none") {
+            expected = {row[1] == "not-tried" ? Kind::NotTried : Kind::WrongAnswer, Kind::NameNotMoved};
+        }
+        KMIP_CHECK(kinds == expected);
+        KMIP_CHECK_EQ(std::to_string(tried), row[2]);
+        KMIP_CHECK_EQ(on.guard.key(on.client, name) == old, row[1] != "none");
+    }
+}
 
 void a_key_is_replaced_and_found_by_its_name() {
     for (const std::string recipe : {"dek", "signing"}) {
@@ -480,6 +580,10 @@ int main() {
     return kmipkit::test::run_suite(
         "migration",
         {{"a_key_is_replaced_and_found_by_its_name", a_key_is_replaced_and_found_by_its_name},
+         {"common_agility_migration_plan_changes_nothing",
+          common_agility_migration_plan_changes_nothing},
+         {"common_agility_migration_tries_the_new_pair",
+          common_agility_migration_tries_the_new_pair},
          {"a_migration_stopped_at_each_request_goes_on",
           a_migration_stopped_at_each_request_goes_on},
          {"data_is_encrypted_again_inside_the_server", data_is_encrypted_again_inside_the_server},

@@ -26,6 +26,7 @@ internal static unsafe partial class Steps
     internal const uint SignDual = 7;
     internal const uint VerifyDual = 8;
     internal const uint KeyOrCreate = 9;
+    internal const uint PlanMigration = 10;
 
     /// <summary>Writes the other fields of a task.</summary>
     internal delegate void Fill(MarshalArena arena, KmipAgilityTask* task);
@@ -41,6 +42,8 @@ internal static unsafe partial class Steps
         IReadOnlyList<Left> Left)
     {
         internal Rotated? Rotated => Json is null ? null : Agility.Json.Read(Json, Agility.Rotated.Of);
+
+        internal MigrationPlan? Plan => Json is null ? null : Agility.Json.Read(Json, MigrationPlan.Of);
 
         internal Inventory? Inventory => Json is null ? null : Agility.Json.Read(Json, Agility.Inventory.Of);
     }

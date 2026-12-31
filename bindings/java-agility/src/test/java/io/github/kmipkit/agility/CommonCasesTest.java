@@ -34,12 +34,17 @@ import io.github.kmipkit.ReKeyRequest;
 import io.github.kmipkit.Receipt;
 import io.github.kmipkit.Request;
 import io.github.kmipkit.Retry;
+import io.github.kmipkit.SignRequest;
+import io.github.kmipkit.SignatureVerifyRequest;
 import io.github.kmipkit.Transport;
 import io.github.kmipkit.Vendor;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.BlockCipherMode;
+import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
+import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -402,6 +407,82 @@ class CommonCasesTest {
     private static void lost(CompletableFuture<?> task) {
         Throwable why = assertThrows(ExecutionException.class, () -> task.get(30, TimeUnit.SECONDS)).getCause();
         assertInstanceOf(KmipException.class, why);
+    }
+
+    @Test
+    void commonAgilityMigrationPlanChangesNothing() {
+        String name = "java-common-plan";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().pairs)) {
+            Id old = on.old("signing", name);
+            AtomicInteger requests = new AtomicInteger();
+            MigrationPlan plan = planned(on, name, requests, 0);
+            MigrationPlan without = planned(on, name, new AtomicInteger(), requests.get());
+            assertNull(without.certificates());
+            assertEquals(List.of(plan.replaced(), plan.replacement(), true),
+                List.of(without.replaced(), without.replacement(), without.trial()));
+            assertEquals(new PlannedKey(old, CryptographicAlgorithm.ECDSA, 256, CryptographicUsageMask.SIGN,
+                State.ACTIVE), plan.replaced());
+            assertEquals(new PlannedKey(null, CryptographicAlgorithm.ED25519, 256, CryptographicUsageMask.SIGN, null),
+                plan.replacement());
+            assertEquals(State.ACTIVE, plan.replacedPublic().state());
+            assertEquals(CryptographicUsageMask.VERIFY, plan.replacementPublic().usage());
+            assertEquals(List.of("signing", name, false, List.of(), 0, true), List.of(plan.recipe(), plan.name(),
+                plan.goesOn(), plan.certificates(), plan.otherOperation(), plan.trial()));
+            assertTrue(plan.toString().contains(name));
+            assertEquals(old, on.guard.key(on.client, name));
+            assertNotNull(on.migrate("signing", name));
+            assertNull(on.guard.planMigration(on.client, "signing", name));
+        }
+    }
+
+    /** The plan, whose request number {@code fails}, from 1, has an error of the server for an answer. */
+    private static MigrationPlan planned(MigrationTest.Connected on, String name, AtomicInteger requests, int fails) {
+        Steps<MigrationPlan> steps = on.guard.planMigrationSteps(on.client.version(), "signing", name);
+        for (List<Steps.Step> asked = steps.next(); !asked.isEmpty(); asked = steps.next()) {
+            Request<?> request = asked.get(0).request();
+            assertTrue(request instanceof LocateRequest || request instanceof GetAttributesRequest);
+            boolean last = requests.incrementAndGet() == fails;
+            try {
+                steps.answer(on.client.sendRaw(
+                    last ? new GetAttributesRequest().uniqueIdentifier("nobody") : request));
+            } catch (KmipException why) {
+                steps.fail(why);
+            }
+        }
+        return steps.result();
+    }
+
+    @Test
+    void commonAgilityMigrationTriesTheNewPair() throws IOException {
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().pairs)) {
+            for (String[] row : rows("agility_migration_tries_the_new_pair")) {
+                String name = "java-common-trial-" + row[0];
+                Id old = on.old("signing", name);
+                Steps<Rotated> steps = on.guard.migrateSteps(on.client.version(), "signing", name,
+                    new MigrateOptions(!row[0].equals("off")));
+                int tried = 0;
+                Item first = null;
+                for (List<Steps.Step> asked = steps.next(); !asked.isEmpty(); asked = steps.next()) {
+                    Request<?> request = asked.get(0).request();
+                    boolean verifies = request instanceof SignatureVerifyRequest;
+                    tried += verifies || request instanceof SignRequest ? 1 : 0;
+                    if (row[0].equals("fails") && request instanceof SignRequest) {
+                        steps.fail(new IllegalStateException("not today"));
+                        continue;
+                    }
+                    boolean again = verifies && first != null && row[0].equals("same");
+                    Item answer = again ? first : on.client.sendRaw(request);
+                    first = verifies ? answer : first;
+                    steps.answer(answer);
+                }
+                boolean well = row[1].equals("none");
+                List<RotationProblem.Kind> kinds = well ? List.of()
+                    : List.of(RotationProblem.Kind.of(row[1].replace('-', ' ')), RotationProblem.Kind.NAME_NOT_MOVED);
+                assertEquals(kinds, steps.result().problems().stream().map(RotationProblem::kind).toList(), row[0]);
+                assertEquals(Integer.parseInt(row[2]), tried, row[0]);
+                assertEquals(!well, old.equals(on.guard.key(on.client, name)), row[0]);
+            }
+        }
     }
 
     @Test

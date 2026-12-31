@@ -204,13 +204,18 @@ says which first, with the reason, and asks.
 | Option | |
 |---|---|
 | `--name NAME`, `--recipe NAME` | Only the key with this name, with this recipe: also one that was made without policies |
-| `--dry-run` | Only says which |
+| `--dry-run` | Only says which, and what it would do with each ([the plan](../agility.md#what-it-would-do)) |
+| `--no-trial` | Does not try a new pair before it gets the name, for who may not sign ([the trial](../agility.md#the-trial-of-a-new-pair)). From 2.0.0 on |
 | `--yes` | Does not ask |
 | `--time-limit SECONDS` | For finding them, as [`inventory`](#kmipkit-inventory), and not for replacing them |
 
 ```text
 $ kmipkit policy migrate payments.yaml --dry-run
 to migrate: payments (3f6c...), recipe payments-dek: its Cryptographic Length is 128, and the recipe says 256
+  the key named "payments" would be replaced, by the recipe "payments-dek"
+  replaced: 3f6c...: algorithm AES, 128 bits, usage [Encrypt, Decrypt], state Active
+  replacement: to be made: algorithm AES, 256 bits, usage [Encrypt, Decrypt]
+  the replaced key stays as it is, without the name: what it protected needs it
 $ kmipkit policy migrate payments.yaml --yes
 to migrate: payments (3f6c...), recipe payments-dek: its Cryptographic Length is 128, and the recipe says 256
 migrated payments: 3f6c... -> 8b02...
@@ -284,6 +289,6 @@ of `policy sign-dual` and for the key of a `crypto reencrypt`, whose `message` s
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
 | `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "complete" (from 1.6.0 on; false: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
-| `policy migrate` | `{"to_migrate": [{"id", "name", "recipe", "why"}], "complete", "migrated": [{"name", "replaced", "id", "problems", "error"}]}`; `replaced` and `id` are the old key and the new one, null with an `error` |
+| `policy migrate` | `{"to_migrate": [{"id", "name", "recipe", "why", "plan", "error" (with `--dry-run` alone, from 2.0.0 on: what it would do, in words, or why it would fail, and then exit status 1)}], "complete", "migrated": [{"name", "replaced", "id", "problems", "error"}]}`; `replaced` and `id` are the old key and the new one, null with an `error` |
 | `policy sign-dual` | `{"signatures": [{"recipe", "name", "public_key", "signature"}], "file"}`; `signature` in hexadecimal. The file has the same without `file` |
 | `policy verify-dual` | `{"verified", "message", "signatures": [{"public_key", "check": "valid"/"invalid"/"denied"/"unknown", "why"}]}`; `message` is null if they are verified, and `check` if they were not looked at, being of one kind of key |

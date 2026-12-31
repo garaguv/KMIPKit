@@ -494,6 +494,89 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityMigrationPlanChangesNothing()
+    {
+        const string Name = "csharp-common-plan";
+        using Connected on = MigrationTest.On();
+        Id old = MigrationTest.Old(on, "signing", Name);
+        int requests = 0;
+        MigrationPlan ByHand(int fails)
+        {
+            using Steps<MigrationPlan?> steps = on.Guard.PlanMigrationSteps(on.Client.Version, "signing", Name);
+            requests = 0;
+            for (IReadOnlyList<Step> asked = steps.Next(); asked.Count > 0; asked = steps.Next())
+            {
+                Assert.True(asked[0].Request is LocateRequest or GetAttributesRequest);
+                try
+                {
+                    steps.Answer(on.Client.SendRaw(
+                        ++requests == fails ? new GetAttributesRequest { UniqueIdentifier = "nobody" } : asked[0].Request));
+                }
+                catch (KmipException why)
+                {
+                    steps.Fail(why);
+                }
+            }
+
+            return steps.Result()!;
+        }
+
+        MigrationPlan plan = ByHand(0);
+        MigrationPlan without = ByHand(requests);
+        Assert.Null(without.Certificates);
+        Assert.Equal((plan.Replaced, plan.Replacement, plan.Trial), (without.Replaced, without.Replacement, without.Trial));
+        Assert.Equal(
+            new PlannedKey(old, CryptographicAlgorithm.Ecdsa, 256, CryptographicUsageMask.Sign, State.Active), plan.Replaced);
+        Assert.Equal(
+            new PlannedKey(null, CryptographicAlgorithm.Ed25519, 256, CryptographicUsageMask.Sign, null), plan.Replacement);
+        Assert.Equal(State.Active, plan.ReplacedPublic!.State);
+        Assert.Equal(CryptographicUsageMask.Verify, plan.ReplacementPublic!.Usage);
+        Assert.Equal(("signing", Name, false, 0u, true), (plan.Recipe, plan.Name, plan.GoesOn, plan.OtherOperation, plan.Trial));
+        Assert.Empty(plan.Certificates!);
+        Assert.Contains(Name, plan.ToString(), StringComparison.Ordinal);
+        Assert.Equal(old, on.Guard.Key(on.Client, Name));
+        Assert.NotNull(on.Guard.Migrate(on.Client, "signing", Name));
+        Assert.Null(on.Guard.PlanMigration(on.Client, "signing", Name));
+    }
+
+    [Fact]
+    public void CommonAgilityMigrationTriesTheNewPair()
+    {
+        using Connected on = MigrationTest.On();
+        foreach (string[] row in Rows("agility_migration_tries_the_new_pair"))
+        {
+            string name = "csharp-common-trial-" + row[0];
+            Id old = MigrationTest.Old(on, "signing", name);
+            using Steps<Rotated?> steps = on.Guard.MigrateSteps(
+                on.Client.Version, "signing", name, new MigrateOptions { Trial = row[0] != "off" });
+            int tried = 0;
+            Item? first = null;
+            for (IReadOnlyList<Step> asked = steps.Next(); asked.Count > 0; asked = steps.Next())
+            {
+                Request request = asked[0].Request;
+                bool verifies = request is SignatureVerifyRequest;
+                tried += verifies || request is SignRequest ? 1 : 0;
+                if (row[0] == "fails" && request is SignRequest)
+                {
+                    steps.Fail(new InvalidOperationException("not today"));
+                    continue;
+                }
+
+                Item answer = verifies && first is not null && row[0] == "same" ? first : on.Client.SendRaw(request);
+                first = verifies ? answer : first;
+                steps.Answer(answer);
+            }
+
+            bool well = row[1] == "none";
+            RotationProblemKind trial = row[1] == "not-tried" ? RotationProblemKind.NotTried : RotationProblemKind.WrongAnswer;
+            Assert.Equal(
+                well ? [] : [trial, RotationProblemKind.NameNotMoved], steps.Result()!.Problems.Select(problem => problem.Kind));
+            Assert.Equal(row[2], tried.ToString(CultureInfo.InvariantCulture));
+            Assert.Equal(!well, old == on.Guard.Key(on.Client, name));
+        }
+    }
+
+    [Fact]
     public void CommonAgilityStepThatIsSentOnce()
     {
         const string Name = "csharp-common-sent-once";

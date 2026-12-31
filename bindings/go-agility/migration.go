@@ -8,6 +8,7 @@ import "C"
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"math"
 	"time"
@@ -284,12 +285,130 @@ type VerifyOptions struct {
 // there are keys of an earlier migration it cannot go on with
 // (Error.Unfinished). If the request that makes the key fails without an
 // answer, the server may have made it: the next call finds it and says so.
+//
+// A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is tried before it gets the
+// name (from 2.0.0 on): it signs a text of the library's own, and the server has
+// to say that the signature is valid, and that it is not of another text. So this
+// program needs to be allowed to Sign and Signature Verify, or to call MigrateWith.
+// PlanMigration says what this would do.
 func (g *Guard) Migrate(ctx context.Context, client *kmipkit.Client, recipe, name string) (*Rotated, error) {
-	return g.migrateWith(ctx, byClient(client), recipe, name)
+	return g.migrateWith(ctx, byClient(client), recipe, name, nil)
 }
 
-func (g *Guard) migrateWith(ctx context.Context, client sender, recipe, name string) (*Rotated, error) {
-	return g.rotated(ctx, client, C.KMIP_AGILITY_TASK_MIGRATE, recipe, name, nil)
+// MigrateOptions are the options of MigrateWith. From 2.0.0 on.
+type MigrateOptions struct {
+	// WithoutTrial: the new pair is not tried before it gets the name, for a
+	// program that may not sign.
+	WithoutTrial bool
+}
+
+// MigrateWith is Migrate with its options, which may be nil. From 2.0.0 on.
+func (g *Guard) MigrateWith(ctx context.Context, client *kmipkit.Client, recipe, name string, options *MigrateOptions) (*Rotated, error) {
+	return g.migrateWith(ctx, byClient(client), recipe, name, options)
+}
+
+func (g *Guard) migrateWith(ctx context.Context, client sender, recipe, name string, options *MigrateOptions) (*Rotated, error) {
+	return g.rotated(ctx, client, C.KMIP_AGILITY_TASK_MIGRATE, recipe, name, func(task *C.kmip_agility_task, _ *cstrings) {
+		if options != nil && options.WithoutTrial {
+			task.options = C.KMIP_AGILITY_OPTION_WITHOUT_TRIAL
+		}
+	})
+}
+
+// PlannedKey is a key of a MigrationPlan. What is nil, the server or the recipe
+// did not say. From 2.0.0 on.
+type PlannedKey struct {
+	// UniqueIdentifier is the key; without a Text if it is still to be made.
+	UniqueIdentifier kmipkit.ID                      `json:"unique_identifier"`
+	Algorithm        *kmipkit.CryptographicAlgorithm `json:"algorithm"`
+	// Length is in bits.
+	Length *int32                          `json:"length"`
+	Usage  *kmipkit.CryptographicUsageMask `json:"usage"`
+	// State is nil too if it is still to be made.
+	State *kmipkit.State `json:"state"`
+}
+
+// UnmarshalJSON reads what the library says.
+func (k *PlannedKey) UnmarshalJSON(text []byte) error {
+	type plain PlannedKey
+	var named identifiers
+	if err := named.read(text, (*plain)(k)); err != nil {
+		return err
+	}
+	k.UniqueIdentifier, _, _ = named.ids()
+	return nil
+}
+
+// MigrationPlan is what Migrate would do, as the server was when it was asked.
+// It is advice: Migrate looks at everything again. String says it all, for a
+// person. From 2.0.0 on.
+type MigrationPlan struct {
+	// Recipe is that of the new key, and Name the one that moves.
+	Recipe string `json:"recipe"`
+	Name   string `json:"name"`
+	// Replaced is the key that loses the name, which stays in the server (of a
+	// pair, the private one), and ReplacedPublic its public key.
+	Replaced       PlannedKey  `json:"replaced"`
+	ReplacedPublic *PlannedKey `json:"replaced_public"`
+	// Replacement is the key that gets the name, and ReplacementPublic its public
+	// key.
+	Replacement       PlannedKey  `json:"replacement"`
+	ReplacementPublic *PlannedKey `json:"replacement_public"`
+	// GoesOn: an earlier migration made the new key and did not end. Migrate goes
+	// on with it, and makes no other.
+	GoesOn bool `json:"goes_on"`
+	// Certificates are those of the replaced public key, as its Certificate Link
+	// says: they are not of the new one, which needs its own. nil, and not empty, if
+	// the server did not let it be read.
+	Certificates []kmipkit.ID `json:"certificates"`
+	// OtherOperation is the usages of the replaced key, or of its public key, that
+	// neither new one has: 0 if none, nil if a usage is not known.
+	OtherOperation *kmipkit.CryptographicUsageMask `json:"other_operation"`
+	// Trial: the new pair is tried before it gets the name, unless
+	// MigrateOptions.WithoutTrial says so. nil if the server did not say whether its
+	// uses are counted.
+	Trial *bool `json:"trial"`
+	// Text is all of it in words, a line for each thing.
+	Text string `json:"text"`
+}
+
+// String is Text.
+func (p *MigrationPlan) String() string { return p.Text }
+
+// UnmarshalJSON reads what the library says.
+func (p *MigrationPlan) UnmarshalJSON(text []byte) error {
+	type plain MigrationPlan
+	said := struct {
+		*plain
+		Certificates []PlannedKey `json:"certificates"`
+	}{plain: (*plain)(p)}
+	if err := json.Unmarshal(text, &said); err != nil {
+		return err
+	}
+	p.Certificates = nil
+	if said.Certificates != nil {
+		p.Certificates = []kmipkit.ID{}
+	}
+	for _, one := range said.Certificates {
+		p.Certificates = append(p.Certificates, one.UniqueIdentifier)
+	}
+	return nil
+}
+
+// PlanMigration is what Migrate would do to the key named name; nil, without an
+// error, if there is nothing to do. It changes nothing: it only looks for the keys
+// and reads their attributes, and it fails where Migrate would before it makes a
+// key. It is advice: Migrate looks at everything again. From 2.0.0 on.
+func (g *Guard) PlanMigration(ctx context.Context, client *kmipkit.Client, recipe, name string) (*MigrationPlan, error) {
+	return g.planWith(ctx, byClient(client), recipe, name)
+}
+
+func (g *Guard) planWith(ctx context.Context, client sender, recipe, name string) (*MigrationPlan, error) {
+	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_PLAN_MIGRATION, recipe, name, nil)
+	if err != nil || done.json == "" {
+		return nil, err
+	}
+	return readCheck[*MigrationPlan](done.json)
 }
 
 // Reencrypt encrypts data, which an old key did, under the key in use named
