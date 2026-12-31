@@ -22,13 +22,18 @@ Gives the server's generator some bytes to mix in, and prints how many it
 used.
 
 ```c
-static const uint8_t seed[32] = {0}; /* from a good source of the program */
+uint8_t seed[32]; /* from a good source of the program: here, the generator of the machine */
+FILE *source = fopen("/dev/urandom", "rb");
+bool read = source != NULL && fread(seed, 1, sizeof seed, source) == sizeof seed;
+if (source != NULL) {
+    fclose(source);
+}
 
 kmip_rng_seed_request request = KMIP_RNG_SEED_REQUEST_INIT;
 request.data.data = seed;
 request.data.len = sizeof seed;
 kmip_rng_seed_response seeded = KMIP_RNG_SEED_RESPONSE_INIT;
-if (kmip_rng_seed(client, &request, &seeded, &error) == KMIP_STATUS_OK) {
+if (read && kmip_rng_seed(client, &request, &seeded, &error) == KMIP_STATUS_OK) {
     printf("%d of %zu bytes used\n", (int)seeded.data_length, sizeof seed);
 }
 kmip_response_free(&seeded);

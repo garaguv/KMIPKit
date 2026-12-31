@@ -3,6 +3,7 @@
 // `docs.test.ts` runs all of it against a test server, and compares both.
 
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -149,7 +150,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
     console.log(revocationReason(RevocationReasonCode.KEY_COMPROMISE, 'laptop lost'));
     const key = symmetricKey({
       keyFormatType: KeyFormatType.RAW,
-      keyMaterial: Buffer.alloc(32),
+      keyMaterial: randomBytes(32),
       cryptographicAlgorithm: CryptographicAlgorithm.AES,
       cryptographicLength: 256,
     });
@@ -331,7 +332,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
     );
     const object = symmetricKey({
       keyFormatType: KeyFormatType.RAW,
-      keyMaterial: Buffer.alloc(32),
+      keyMaterial: randomBytes(32),
     });
     await server.put({ uniqueIdentifier: 'key-1', putFunction: PutFunction.NEW, object });
     try {

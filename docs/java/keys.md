@@ -134,7 +134,7 @@ new java.security.SecureRandom().nextBytes(salt);
 Item derivation = Item.structure(Tag.DERIVATION_PARAMETERS,
     new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item(),
     Item.bytes(Tag.SALT, salt),
-    Item.integer(Tag.ITERATION_COUNT, 100_000));
+    Item.integer(Tag.ITERATION_COUNT, 600_000));
 Id derived = client.deriveKey(new DeriveKeyRequest()
     .objectType(ObjectType.SYMMETRIC_KEY)
     .uniqueIdentifiers(List.of(Id.of(key)))
@@ -379,7 +379,7 @@ the objects most programs register around a *Key Block* in the clear, and
 `register` reads the *Object Type* from the object:
 
 ```java
-byte[] material = new byte[32];    // the key the program has
+byte[] material = Files.readAllBytes(Path.of("aes.key")); // the key the program has: 32 bytes
 Item object = Structures.symmetricKey(Structures.keyBlock(
     KeyFormatType.RAW, material, CryptographicAlgorithm.AES, 256));
 Id registered = client.register(object)

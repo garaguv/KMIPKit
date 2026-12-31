@@ -185,8 +185,8 @@ client.create_hmac_key(HashingAlgorithm::Sha256, 256)?;             // Create, w
 client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
 client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage
 client.create_key_pair_of(CryptographicAlgorithm::MlDsa65)?;        // Create Key Pair, with its usage
+client.register_symmetric_key(CryptographicAlgorithm::Aes, std::fs::read("aes.key")?, CryptographicUsageMask::ENCRYPT)?; // Register, of the bytes of a key
 let (pem, mask) = (std::fs::read("key.pem")?, CryptographicUsageMask::SIGN);
-client.register_symmetric_key(CryptographicAlgorithm::Aes, [0; 32], mask)?; // Register, of the bytes of a key
 client.register_private_key(&pem, mask, None)?;  // Register, of what a file has
 client.register_public_key(&pem, mask)?;         // Register, of what a file has
 client.register_certificate(&pem, mask)?;        // Register, of what a file has

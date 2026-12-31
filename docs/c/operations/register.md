@@ -27,7 +27,12 @@ Stores a 32-byte AES key that the program already has, with its name and
 its usage.
 
 ```c
-static const uint8_t material[32] = {0}; /* the key, from wherever the program has it */
+uint8_t material[32]; /* the key the program has, here in a file */
+FILE *file = fopen("aes.key", "rb");
+bool read = file != NULL && fread(material, 1, sizeof material, file) == sizeof material;
+if (file != NULL) {
+    fclose(file);
+}
 
 kmip_item *object = kmip_item_symmetric_key(
     kmip_item_key_block(KMIP_KEY_FORMAT_TYPE_RAW, material, sizeof material,
@@ -38,9 +43,10 @@ kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
                                           KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
 
 kmip_register_request request = KMIP_REGISTER_REQUEST_INIT;
-kmip_status status = kmip_register_request_set_object(&request, attributes, object, &error);
+bool built = read && kmip_register_request_set_object(&request, attributes, object, &error) ==
+                         KMIP_STATUS_OK;
 kmip_register_response registered = KMIP_REGISTER_RESPONSE_INIT;
-if (status == KMIP_STATUS_OK &&
+if (built &&
     kmip_register(client, &request, &registered, &error) == KMIP_STATUS_OK) {
     printf("registered %s\n", registered.unique_identifier.text);
 }

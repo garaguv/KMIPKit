@@ -558,12 +558,17 @@ the object around the block
 and `kmip_item_certificate` make the other objects):
 
 ```c
-static const uint8_t material[32] = {0}; /* the key, from wherever the program has it */
+uint8_t material[32]; /* the key the program has, here in a file */
+FILE *file = fopen("aes.key", "rb");
+bool built = file != NULL && fread(material, 1, sizeof material, file) == sizeof material;
+if (file != NULL) {
+    fclose(file);
+}
 
 kmip_item *block = kmip_item_key_block(KMIP_KEY_FORMAT_TYPE_RAW, material, sizeof material,
                                        KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 256);
 kmip_item *object = kmip_item_symmetric_key(block);   /* takes the block */
-bool built = object != NULL;
+built = built && object != NULL;
 
 kmip_attributes *attributes = kmip_attributes_new();
 

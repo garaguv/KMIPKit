@@ -244,7 +244,7 @@ console.log(parameters.describe());
 console.log(revocationReason(RevocationReasonCode.KEY_COMPROMISE, 'laptop lost'));
 const key = symmetricKey({
   keyFormatType: KeyFormatType.RAW,
-  keyMaterial: Buffer.alloc(32),
+  keyMaterial: randomBytes(32),
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
   cryptographicLength: 256,
 });

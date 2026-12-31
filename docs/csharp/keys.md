@@ -126,7 +126,7 @@ byte[] salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
 Item derivation = Item.Structure(Tag.DerivationParameters,
     new CryptographicParameters().WithHashingAlgorithm(HashingAlgorithm.Sha256).ToItem(),
     Item.Bytes(Tag.Salt, salt),
-    Item.Integer(Tag.IterationCount, 100_000));
+    Item.Integer(Tag.IterationCount, 600_000));
 
 Id derived = client.DeriveKey(new DeriveKeyRequest()
     .WithObjectType(ObjectType.SymmetricKey)
@@ -365,7 +365,7 @@ says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it wi
 the standard managed objects and `Register` infers *Object Type*:
 
 ```csharp
-byte[] material = new byte[32]; // key material to import
+byte[] material = File.ReadAllBytes("aes.key"); // the key the program has: 32 bytes
 Item obj = Structures.SymmetricKey(Structures.KeyBlock(
     KeyFormatType.Raw, material, CryptographicAlgorithm.Aes, 256));
 Id registered = client.Register(obj)

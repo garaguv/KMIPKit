@@ -306,7 +306,7 @@ parameters = CryptographicParameters(
 print(parameters.to_item().describe())
 reason = RevocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost")
 print(reason.to_item().describe())
-block = KeyBlock(KeyFormatType.RAW, bytes(32), CryptographicAlgorithm.AES, 256)
+block = KeyBlock(KeyFormatType.RAW, os.urandom(32), CryptographicAlgorithm.AES, 256)
 print(block)  # the key material is left out
 print(SymmetricKey(block).to_item().describe())  # and a Byte String shows its size
 ```

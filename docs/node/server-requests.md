@@ -402,7 +402,7 @@ const server = await Client.over(
 );
 const object = symmetricKey({
   keyFormatType: KeyFormatType.RAW,
-  keyMaterial: Buffer.alloc(32),
+  keyMaterial: randomBytes(32),
 });
 await server.put({ uniqueIdentifier: 'key-1', putFunction: PutFunction.NEW, object });
 try {

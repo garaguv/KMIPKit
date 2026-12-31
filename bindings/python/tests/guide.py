@@ -222,7 +222,7 @@ def _structures() -> None:
     print(parameters.to_item().describe())
     reason = RevocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost")
     print(reason.to_item().describe())
-    block = KeyBlock(KeyFormatType.RAW, bytes(32), CryptographicAlgorithm.AES, 256)
+    block = KeyBlock(KeyFormatType.RAW, os.urandom(32), CryptographicAlgorithm.AES, 256)
     print(block)  # the key material is left out
     print(SymmetricKey(block).to_item().describe())  # and a Byte String shows its size
     # [/structures]
@@ -889,7 +889,7 @@ def _handler() -> None:
     # The server's side of it, in this process: a client whose messages
     # `respond` answers with the handler.
     handler = Keys()
-    block = KeyBlock(KeyFormatType.RAW, bytes(32), CryptographicAlgorithm.AES, 256)
+    block = KeyBlock(KeyFormatType.RAW, os.urandom(32), CryptographicAlgorithm.AES, 256)
     key = SymmetricKey(block).to_item()
     with Client.over(LoopBack(handler), Version.V2_1) as server:
         server.put(unique_identifier="key-1", put_function=PutFunction.NEW, object=key)

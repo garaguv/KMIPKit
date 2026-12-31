@@ -148,7 +148,7 @@ derivation = Item.structure(
     Tag.DERIVATION_PARAMETERS,
     CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256).to_item(),
     Item.bytes(Tag.SALT, salt),
-    Item.integer(Tag.ITERATION_COUNT, 100_000),
+    Item.integer(Tag.ITERATION_COUNT, 600_000),
 )
 derived = client.derive_key(
     object_type=ObjectType.SYMMETRIC_KEY,

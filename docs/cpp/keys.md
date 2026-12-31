@@ -124,7 +124,8 @@ Build managed objects using `Structures::key_block` +
 material from a *Get* response with `client.key_bytes(object)`:
 
 ```cpp
-kmipkit::Secret raw_key(std::vector<std::uint8_t>(32, 0x42));
+std::ifstream file("aes.key", std::ios::binary); // the key the program has: 32 bytes
+kmipkit::Secret raw_key(std::vector<std::uint8_t>(std::istreambuf_iterator<char>(file), {}));
 auto obj = kmipkit::Structures::symmetric_key(
     kmipkit::Structures::key_block(
         kmipkit::spec::KeyFormatType::Raw,

@@ -434,15 +434,20 @@ gcm.iv_length = &iv_length;
 gcm.tag_length = &tag_length;
 kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 
-/* A key the program has, to register: 32 bytes, AES-256. */
-uint8_t material[32] = {0};
+/* A key the program has, here in a file, to register: 32 bytes, AES-256. */
+uint8_t material[32];
+FILE *file = fopen("aes.key", "rb");
+bool read = file != NULL && fread(material, 1, sizeof material, file) == sizeof material;
+if (file != NULL) {
+    fclose(file);
+}
 kmip_item *object = kmip_item_symmetric_key(kmip_item_key_block(
     KMIP_KEY_FORMAT_TYPE_RAW, material, sizeof material, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 256));
 
 /* A second name, for Add Attribute. */
 kmip_item *alias = kmip_item_name("backups-alias");
 
-if (parameters != NULL && object != NULL && alias != NULL) {
+if (read && parameters != NULL && object != NULL && alias != NULL) {
     /* ... the requests point to them ... */
 }
 kmip_item_free(parameters);
