@@ -1868,7 +1868,7 @@ impl Socket {
             }
             let step = left.map_or(READ_STEP, |left| left.min(READ_STEP));
             let _ = self.tcp.set_read_timeout(Some(step));
-            match self.tcp.peek(&mut [0]) {
+            match self.uninterrupted(TcpStream::read_timeout, |tcp| tcp.peek(&mut [0])) {
                 Err(error) if gave_up(&error) => {}
                 ended => break ended.map(drop),
             }
@@ -1911,7 +1911,7 @@ impl Socket {
                         return Err(io::ErrorKind::TimedOut.into());
                     }
                 }
-                result => return result,
+                result => return result.map_err(as_timeout),
             }
         }
     }
@@ -1923,6 +1923,16 @@ const READ_STEP: Duration = Duration::from_millis(100);
 
 /// How often [`Socket::write_in_steps`] looks for room.
 const WRITE_STEP: Duration = Duration::from_millis(10);
+
+/// `error`, as a timeout if it is what Windows gives a read whose bytes arrive
+/// just as its time ends: `WSA_IO_PENDING`, "Overlapped I/O operation is in
+/// progress". A read that takes the bytes loses them; one that peeks does not.
+fn as_timeout(error: io::Error) -> io::Error {
+    match error.raw_os_error() {
+        Some(997) if cfg!(windows) => io::ErrorKind::TimedOut.into(),
+        _ => error,
+    }
+}
 
 /// Whether a step ended with nothing done.
 fn gave_up(error: &io::Error) -> bool {
@@ -2185,6 +2195,18 @@ impl fmt::Debug for TlsTransport {
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+
+    /// Bytes that arrive as a wait of Windows ends are not a failure of the
+    /// connection: the wait goes on, and finds them.
+    #[test]
+    fn what_windows_says_of_bytes_that_arrive_late_is_a_timeout() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let socket = Socket::new(TcpStream::connect(listener.local_addr().unwrap()).unwrap());
+        let ended = socket.uninterrupted(TcpStream::read_timeout, |_| {
+            Err::<(), _>(io::Error::from_raw_os_error(997))
+        });
+        assert_eq!(gave_up(&ended.unwrap_err()), cfg!(windows));
+    }
 
     /// A word that is the option of no language tells a program nothing.
     #[test]
