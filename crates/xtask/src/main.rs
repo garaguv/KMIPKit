@@ -130,6 +130,7 @@ mod ident;
 mod java;
 mod measured;
 mod node;
+mod oldest;
 mod one_release;
 mod operation_pages;
 mod profiles;
@@ -447,6 +448,7 @@ fn check() -> ExitCode {
     );
     rule("the common tests", common_tests::problems(&root));
     rule("the links to releases", one_release::problems(&root));
+    rule("the oldest versions tested", oldest::problems(&root));
     rule("the supply chain page", supply_chain::problems(&root));
     rule(
         "the page of the client profiles",

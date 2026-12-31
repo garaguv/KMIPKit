@@ -307,7 +307,7 @@ def test_fragments_type_check(tmp_path: Path) -> None:
         )
     assert not unknown, "\n".join(unknown)
     result = subprocess.run(
-        [mypy, "--no-error-summary", "--check-untyped-defs", "--python-version", "3.10", "."],
+        [mypy, "--no-error-summary", "--check-untyped-defs", "--python-version", "3.11", "."],
         cwd=tmp_path,
         capture_output=True,
         text=True,

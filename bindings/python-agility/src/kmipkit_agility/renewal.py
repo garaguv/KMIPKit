@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from ctypes import byref, c_uint32, pointer, sizeof
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from kmipkit import Client, Id, Item
@@ -34,7 +34,7 @@ from .steps import Steps
 #: *Certify* make the new one.
 RENEWING_SUFFIX = "-renewing"
 
-EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 @dataclass(frozen=True)
@@ -320,4 +320,4 @@ def _date(seconds: int | None) -> datetime | None:
     except OverflowError:
         # X.509 has a year 0, which Python does not: one such date is not an
         # error of the others.
-        return datetime.min.replace(tzinfo=timezone.utc)
+        return datetime.min.replace(tzinfo=UTC)

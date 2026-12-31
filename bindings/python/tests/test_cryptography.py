@@ -171,7 +171,7 @@ def test_what_would_not_verify_is_refused(pool: Pool) -> None:
 
 
 def test_requests_certificates_and_pkcs7_are_signed_by_the_kms(pool: Pool) -> None:
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     pss = padding.PSS(padding.MGF1(hashes.SHA256()), padding.PSS.DIGEST_LENGTH)
     for key, algorithm, padded in (
         (rsa_key(pool), hashes.SHA256(), None),

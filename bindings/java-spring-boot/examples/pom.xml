@@ -16,7 +16,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>22</maven.compiler.release>
+    <maven.compiler.release>25</maven.compiler.release>
     <spring-boot.version>4.2.1</spring-boot.version>
     <!-- The C library of a build of this repository; a released jar carries its own. -->
     <kmipkit.library>${project.basedir}/../../../target/debug/libkmipkit_c.so</kmipkit.library>

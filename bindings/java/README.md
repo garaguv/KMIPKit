@@ -1,7 +1,7 @@
 # KMIPKit for Java
 
 A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and
-3.0) for Java 22 and later: every operation, over TLS or HTTPS, in TTLV, JSON
+3.0) for Java 25 and later: every operation, over TLS or HTTPS, in TTLV, JSON
 or XML, with batches, a pool of connections for threads and an asynchronous
 pool of `CompletableFuture`s, and the profiles of the servers that need
 more than the standard, built in or loaded from a file, with a way to ask
@@ -73,7 +73,7 @@ data again ([envelope encryption](../../docs/java/envelope.md)).
 ## Building
 
 From a clone of the repository, with Rust, OpenSSL 3 and its headers, a
-JDK 22 or later and Maven 3.9 or later:
+JDK 25 or later and Maven 3.9 or later:
 
 ```bash
 cargo build -p kmipkit-ffi -p kmipkit-test-server

@@ -670,7 +670,7 @@ def _signing_hash(key: PrivateKey) -> hashes.SHA256 | None:
 def _self_signed(key: PrivateKey, common_name: str) -> x509.Certificate:
     """A self-signed certificate for `key`, valid for 30 days from now."""
     name = _subject(common_name)
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     return (
         x509.CertificateBuilder()
         .subject_name(name)
@@ -740,7 +740,7 @@ def certificate_for(public: Any, host: str) -> bytes:
 
 
 def _for_a_day(public: Any, issuer: x509.Name) -> x509.CertificateBuilder:
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     return (
         x509.CertificateBuilder()
         .issuer_name(issuer)

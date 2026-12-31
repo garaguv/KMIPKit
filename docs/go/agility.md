@@ -48,7 +48,7 @@ export CGO_LDFLAGS="-Wl,-rpath,<the agility archive>/lib -Wl,-rpath,<the core's>
 
 ## Building and running
 
-From `bindings/go-agility` (Rust, Go 1.24 or later, a C compiler,
+From `bindings/go-agility` (Rust, Go 1.26 or later, a C compiler,
 pkg-config):
 
 ```sh

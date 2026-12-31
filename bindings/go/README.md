@@ -1,7 +1,7 @@
 # KMIPKit for Go
 
 A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and
-3.0) for Go 1.24 and later: every operation, over TLS or HTTPS, in TTLV,
+3.0) for Go 1.26 and later: every operation, over TLS or HTTPS, in TTLV,
 JSON or XML, with batches, a pool of connections for goroutines, an
 asynchronous pool, and what a server sends to the client. It is the C
 library of KMIPKit called through cgo, with nothing outside Go's standard
@@ -106,7 +106,7 @@ The archive can also be taken by hand
 ([installing](../../docs/go/install.md#installing)).
 
 `go get` fetches the tag `bindings/go/v1.6.1`, through the default module
-proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It
+proxy or from Git itself (`GOPROXY=direct`), with Go 1.26 and later. It
 brings only the Go package: `go build` needs the native library above,
 found with pkg-config. The library built from source, and a clone with a
 `replace` for changes not released yet, work as well. All

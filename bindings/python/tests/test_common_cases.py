@@ -13,7 +13,7 @@ import threading
 import time
 import traceback
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import partial
 from typing import Any
 
@@ -382,7 +382,7 @@ def test_common_vendor_attribute_by_its_name() -> None:
         "text": lambda value: unhex(value).decode(),
         "integer": int,
         "boolean": lambda value: value == "true",
-        "date": lambda value: datetime.fromtimestamp(int(value), timezone.utc),
+        "date": lambda value: datetime.fromtimestamp(int(value), UTC),
         "bytes": unhex,
         "long": lambda value: Item.long_integer(Tag.ATTRIBUTE_VALUE, int(value)),
     }
@@ -1008,7 +1008,7 @@ def failure_of(kind: str) -> KmipError:
         (row[0], error)
         for row in rows("transport_that_says_its_error")
         for error in (
-            [TimeoutError(GONE), asyncio.TimeoutError(GONE)]
+            [TimeoutError(GONE), TimeoutError(GONE)]
             if row[1:] == ["platform"]
             else [failure_of(row[0])]
         )

@@ -151,10 +151,11 @@ place to change
 
 ## Python versions
 
-Python 3.10 and later, as `requires-python` says; CI tests the oldest and
-the newest, 3.10 and 3.15 ([install](install.md#where-it-is-tested)). There
-is no policy yet for when a version stops being supported. The
-free-threaded build is not tested.
+Python 3.11 and later, as `requires-python` says; CI tests the oldest and
+the newest, 3.11 and 3.15 ([install](install.md#where-it-is-tested)). A version
+is left in a MINOR, once it has no more security fixes from who makes it, and
+never before ([decision 0094](../decisions/0094-the-oldest-version-of-each-language.md)):
+the changelog says it. The free-threaded build is not tested.
 
 ## Known gaps
 

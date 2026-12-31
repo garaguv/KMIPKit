@@ -11,7 +11,7 @@ bindings over a C ABI at all is
 
 ```text
 bindings/go/
-  go.mod                        module github.com/garaguv/KMIPKit/bindings/go, go 1.24, no require
+  go.mod                        module github.com/garaguv/KMIPKit/bindings/go, go 1.26.0, no require
   Makefile                      builds the library with cargo, writes .pkgconfig/kmipkit.pc, runs go
   constants_gen.go              generated: every tag, enumeration and mask
   operations_gen.go             generated: a request and a response per operation, and its method
@@ -163,7 +163,7 @@ cannot be built or does not start (`server_test.go`).
 | `docs_test.go` | The documentation ([below](#how-the-documentation-is-checked)). |
 
 [`go.yml`](../../.github/workflows/go.yml) runs the whole suite on Linux,
-macOS and Windows, with Go 1.24 and the newest Go, and with `-race` on
+macOS and Windows, with Go 1.26 and the newest Go, and with `-race` on
 Linux; builds and vets the package with `kmipkit_no_async` and
 `kmipkit_no_probe`; and builds, tests and
 starts the [battery](../../verifications/go/README.md) on Linux and macOS

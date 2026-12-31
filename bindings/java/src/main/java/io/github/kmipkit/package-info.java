@@ -80,7 +80,7 @@
  *
  * <h2>What it needs</h2>
  *
- * <p>Java 22 or later, the native library {@code kmipkit_c} of the jar's ABI
+ * <p>Java 25 or later, the native library {@code kmipkit_c} of the jar's ABI
  * ({@link Abi#ABI_VERSION}: built from the same commit as this jar, or a
  * release of the C library of that ABI, the one the jar was generated
  * against or newer), and a JVM started with

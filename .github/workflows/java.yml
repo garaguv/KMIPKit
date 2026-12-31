@@ -53,7 +53,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         # The oldest Java with the Foreign Function & Memory API, and the
         # current long-term one.
-        java: ['22', '25']
+        java: ['25']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -123,7 +123,7 @@ battery's README is checked by `tests/test_docs.py`:
 
 | What | How |
 |---|---|
-| A fragment (a ```` ```python ```` block without a marker) | Compiled, then type-checked by mypy (`--check-untyped-defs`, Python 3.10), with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared with their types first. |
+| A fragment (a ```` ```python ```` block without a marker) | Compiled, then type-checked by mypy (`--check-untyped-defs`, Python 3.11), with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared with their types first. |
 | A block marked `<!-- python-example: path#part -->` | Must be the text of that file, or of the part of it between `# [part]` and `# [/part]`, dedented. The file is a program the tests run, so the code shown has run. |
 | A block marked `<!-- python-output: program#part -->` | Must be what that program printed in the tests (the examples `quickstart`, `batch`, `reencrypt`, `listener` and `profiles`, and `tests/guide.py`, which has the parts of this guide), against the test server. The tests of `signing_key`, `jwt_tokens` and `post_quantum` compare them with the block marked `<!-- output: name -->` of their page. Compared on Linux, with OpenSSL's file names and line numbers, durations and long numbers left out. |
 | A command in a `bash` block | Every path it names exists. |

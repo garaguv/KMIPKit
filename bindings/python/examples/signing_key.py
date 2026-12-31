@@ -40,7 +40,7 @@ def certify(web: EllipticCurvePrivateKey, authority: EllipticCurvePrivateKey) ->
     # The authority: its key is in the KMS too.
     if not request.is_signature_valid:
         raise ValueError("whoever sent the request does not have the key")
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     certificate = (
         x509.CertificateBuilder()
         .subject_name(request.subject)

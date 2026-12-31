@@ -93,7 +93,7 @@ make -C c KMIPKIT_INC=$PWD/kmipkit/include AGILITY_INC=$PWD/kmipkit/include KMIP
 c/kmipkit-verify-c OPTIONS
 ```
 
-**Java**, with JDK 22 or later and Maven. The version is in its `pom.xml`:
+**Java**, with JDK 25 or later and Maven. The version is in its `pom.xml`:
 
 ```bash
 mvn -f java/pom.xml package
@@ -120,7 +120,7 @@ cmake --build build --parallel 4
 build/kmipkit-verify-cpp OPTIONS
 ```
 
-**Python**, 3.10 or later:
+**Python**, 3.11 or later:
 
 ```bash
 python3 -m venv venv
@@ -129,7 +129,7 @@ venv/bin/pip install kmipkit==$V kmipkit-agility==$V
 PYTHONPATH=python/src venv/bin/python -m kmipkit_verify OPTIONS
 ```
 
-**Go**, 1.24 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the
+**Go**, 1.26 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the
 module downloads the C libraries, which a Go module cannot carry:
 
 ```bash
@@ -289,7 +289,7 @@ time, because some checks change what the whole server does for a moment.
 |---|---|---|
 | Rust, and the C libraries | `cargo`, OpenSSL with its headers | `CARGO` |
 | C | `make`, a C compiler, OpenSSL with its headers | `CC` |
-| Java | JDK 22 or later and Maven | `JAVA_HOME`, `MVN` |
+| Java | JDK 25 or later and Maven | `JAVA_HOME`, `MVN` |
 | C# | .NET 8 SDK | `DOTNET` |
 | C++ | `cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers | `CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once: without it, all that the machine can |
 | Python | `verifications/python/.venv`, [installed once](python/README.md#installing) | |

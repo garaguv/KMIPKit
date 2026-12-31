@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import signal
-import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -156,8 +155,7 @@ def test_common_wait_stopped_keeps_the_value(servers: Servers) -> None:
                     of.wait_for(told, seconds=None, every=0.01)
                 stop.join()
                 assert time.monotonic() - began < 5
-                if sys.version_info >= (3, 11):
-                    assert repr(told) in stopped.value.__notes__[0]
+                assert repr(told) in stopped.value.__notes__[0]
                 with pytest.raises(Pending):
                     of.wait_for(told, seconds=0)
 

@@ -372,9 +372,7 @@ async def create(pool: AsyncPool) -> None:
 ```
 
 `asyncio.timeout` and `asyncio.wait_for` raise their `TimeoutError` from that
-`CancelledError`: it is the `__cause__` of theirs. With Python 3.10, who awaits a
-task that was cancelled gets another `CancelledError`, whose `__context__` is
-this one.
+`CancelledError`: it is the `__cause__` of theirs.
 
 ```python
 import asyncio
@@ -385,14 +383,13 @@ from kmipkit import AsyncPool, Id
 async def create_within(pool: AsyncPool, seconds: float) -> str | Id | None:
     try:
         created = await asyncio.wait_for(pool.create_aes_key(256, name="k"), seconds)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         # The key may exist all the same: look for it by name before trying again.
         return None
     return created.unique_identifier
 ```
 
-(`asyncio.TimeoutError` is the built-in `TimeoutError` from Python 3.11;
-on 3.10 it is its own class, so it is the one to catch.) If the event loop is closed while requests are in
+If the event loop is closed while requests are in
 flight, their answers are dropped and nothing is left registered. If an
 answer cannot be converted into Python, the coroutine that awaits it gets
 the exception.

@@ -19,7 +19,6 @@ import dataclasses
 import itertools
 import logging
 import os
-import sys
 import threading
 import weakref
 from collections.abc import Callable, Generator, Sequence
@@ -1635,9 +1634,8 @@ def _waited(
         status = send(data.data, data.len, byref(wait), call, byref(polled), byref(error))
         if raised:
             _lib().kmip_error_free(error)
-            if sys.version_info >= (3, 11):
-                value = string_at(data.data, data.len)
-                raised[0].add_note(f"the wait was stopped: wait again for the value {value!r}")
+            value = string_at(data.data, data.len)
+            raised[0].add_note(f"the wait was stopped: wait again for the value {value!r}")
             raise raised[0]
         check(status, error)
         response: PollResponse = _convert.payload_from_c(PollResponse, polled)

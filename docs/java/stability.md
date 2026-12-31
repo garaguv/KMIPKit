@@ -115,9 +115,9 @@ static String advice(KmipException error) {
 | | |
 |---|---|
 | The Foreign Function & Memory API | Final since Java 22 (JEP 454): nothing of the binding uses a preview or incubator API. |
-| `--enable-native-access` | Without it, Java 22 to 25 warn. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](install.md#native-access)). |
+| `--enable-native-access` | Without it, Java 25 warns. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](install.md#native-access)). |
 | Virtual threads | A native call pins its virtual thread in every Java so far ([virtual threads](concurrency.md#virtual-threads)). If a later Java changes that, the binding needs no change to benefit. |
-| Raising the minimum | Not decided: there is no policy, such as "the last two long-term-support releases". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so. |
+| The oldest | Java 25. A version is left in a MINOR, once it has no more security fixes from who makes it, and never before ([decision 0094](../decisions/0094-the-oldest-version-of-each-language.md)). The changelog says it. |
 
 ## Upgrading from one release to another
 

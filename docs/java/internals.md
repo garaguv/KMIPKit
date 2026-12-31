@@ -153,7 +153,7 @@ every warning of the compiler and of the documentation checker is an
 error. No formatter or linter is added as a dependency.
 
 [`java.yml`](../../.github/workflows/java.yml) runs the whole suite on
-Linux, macOS and Windows, with Java 22 and 25
+Linux, macOS and Windows, with Java 25
 ([where it is tested](install.md#where-it-is-tested)), and builds and
 starts the [battery](../../verifications/java/README.md) on Linux. The
 battery, written with the binding, is the same as the Rust and C ones and

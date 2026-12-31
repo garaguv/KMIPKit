@@ -23,7 +23,7 @@ clone of the repository is the way to a commit that is not released.
 
 | | Needed | For |
 |---|---|---|
-| Python | 3.10 or later | The package. It has no dependency outside the standard library. |
+| Python | 3.11 or later | The package. It has no dependency outside the standard library. |
 | Rust | 1.94 or later | Building the native library, once, when it does not come in a wheel. Not at run time. |
 | OpenSSL | 3.0 or later, with its headers (and `pkg-config` on Linux and macOS) | Building the library, which links to the system's OpenSSL; at run time, its shared libraries (`libssl`, `libcrypto`). A wheel needs neither: its library has OpenSSL built in ([wheels](#installing-a-wheel-file-you-have)). |
 | A C compiler | `cc`, `clang` or MSVC | The build of the `openssl-sys` crate. |
@@ -58,7 +58,7 @@ one:
 | macOS 11 or newer, Intel | `macosx_11_0_x86_64` |
 | Windows 10 or newer, x86-64 | `win_amd64` |
 
-Each wheel is `py3-none-<tag>`: one for every Python from 3.10 on. It
+Each wheel is `py3-none-<tag>`: one for every Python from 3.11 on. It
 carries `kmipkit_c` in `kmipkit/_lib/`, with OpenSSL built in: nothing else
 is installed, no cargo, no OpenSSL, no `KMIPKIT_LIBRARY`
 ([wheels](#wheels)). The library inside is `kmipkit_c` built from the
@@ -300,9 +300,9 @@ every week:
 
 | Job | Systems | Python | What |
 |---|---|---|---|
-| `checks` | Linux | 3.10 | `cargo xtask python --check` (the generated modules are up to date); `ruff check`, `ruff format --check` and `mypy --strict` over the package, its tests and examples, and over the battery. |
-| `test` | Linux, macOS, Windows | 3.10 and 3.15 | The library built with cargo (on Windows, against the runner's OpenSSL, with its DLLs copied next to it); the package installed editable with `uv`; `pytest`: every test of the package, against the test servers. |
-| `verifier` | Linux | 3.10 | The battery of [`verifications/python`](../../verifications/python/README.md) installed, its own tests, its command line read, and its failure without a server checked. |
+| `checks` | Linux | 3.11 | `cargo xtask python --check` (the generated modules are up to date); `ruff check`, `ruff format --check` and `mypy --strict` over the package, its tests and examples, and over the battery. |
+| `test` | Linux, macOS, Windows | 3.11 and 3.15 | The library built with cargo (on Windows, against the runner's OpenSSL, with its DLLs copied next to it); the package installed editable with `uv`; `pytest`: every test of the package, against the test servers. |
+| `verifier` | Linux | 3.11 | The battery of [`verifications/python`](../../verifications/python/README.md) installed, its own tests, its command line read, and its failure without a server checked. |
 
 Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so
 that no setup script runs) at the version of a requirements file, checked

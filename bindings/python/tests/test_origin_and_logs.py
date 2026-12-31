@@ -413,8 +413,7 @@ def work():
         while True:
             client.locate()
     except Exception:
-        # Closed at the exit. A thread that prints its error then is what
-        # Python 3.10 aborts for, whatever the library does.
+        # Closed at the exit.
         pass
 threading.Thread(target=work, daemon=True).start()
 time.sleep(0.3)

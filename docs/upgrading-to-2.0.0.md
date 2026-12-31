@@ -21,6 +21,11 @@ If there is no name there, ask for another certificate. Until there is one, `all
 and program ([its names](tls-recipes.md#the-name-of-the-server)). `require_subject_alt_name` is gone: it is what is always
 done. A listener that is told the names of its servers follows the same rule.
 
+## The version of the language
+
+The oldest are Java 25, Python 3.11 and Go 1.26: those before have no security fixes from who makes them. Node.js, Rust and
+C++ are as they were. 1.6 goes on working with the older ones.
+
 ## What no compiler says
 
 The program compiles, and does another thing. Look at these first.

@@ -1218,4 +1218,5 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0091. The documentation in several languages](../decisions/0091-the-documentation-in-several-languages.md)
   - [0092. Calls of several requests](../decisions/0092-calls-of-several-requests.md)
   - [0093. A plan before destroying](../decisions/0093-a-plan-before-destroying.md)
+  - [0094. The oldest version of each language](../decisions/0094-the-oldest-version-of-each-language.md)
   - [0095. The name of the server, only where RFC 9525 says](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)

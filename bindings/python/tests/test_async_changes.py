@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import gc
-import sys
 import threading
 import time
 import weakref
@@ -576,10 +575,7 @@ async def _why_cancelled(task: asyncio.Future[Any]) -> tuple[Status, bool]:
     """What the `CancelledError` of a task says of its request."""
     with pytest.raises(asyncio.CancelledError) as raised:
         await task
-    # Python 3.10 raises another, whose context is that of the task.
-    cancelled = raised.value if sys.version_info >= (3, 11) else raised.value.__context__
-    assert cancelled is not None
-    cause = cancelled.__cause__
+    cause = raised.value.__cause__
     assert isinstance(cause, kmipkit.KmipError)
     return Status(cause.kind), cause.nothing_was_sent
 

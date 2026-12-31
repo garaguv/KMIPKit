@@ -663,7 +663,7 @@ func TestShortcutsOptionsAreTyped(t *testing.T) {
 	}
 	program += "}\n"
 	files := map[string]string{
-		"go.mod": "module wrong\n\ngo 1.24\n\nrequire github.com/garaguv/KMIPKit/bindings/go v0.0.0\n\n" +
+		"go.mod": "module wrong\n\ngo 1.26.0\n\nrequire github.com/garaguv/KMIPKit/bindings/go v0.0.0\n\n" +
 			"replace github.com/garaguv/KMIPKit/bindings/go => " + filepath.ToSlash(binding) + "\n",
 		"main.go": program,
 	}
@@ -683,7 +683,7 @@ func TestShortcutsOptionsAreTyped(t *testing.T) {
 		}
 	}
 	// What docs/go/troubleshooting.md and docs/go/shortcuts.md show, in
-	// the words every Go since 1.24 uses.
+	// the words every Go uses.
 	if !strings.Contains(string(out), "kmipkit.CipherOption does not implement kmipkit.GetOption (missing method applyGet)") {
 		t.Errorf("the compiler says something else than the guide shows:\n%s", out)
 	}

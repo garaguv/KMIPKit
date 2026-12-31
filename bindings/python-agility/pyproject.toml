@@ -7,7 +7,7 @@ name = "kmipkit-agility"
 version = "1.6.1"
 description = "Crypto-agility for KMIPKit: policies kept outside the program, applied to every KMIP request, and keys made by recipe (the KMIPKit crypto-agility C library through ctypes)."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "The KMIPKit contributors" }]
@@ -47,14 +47,14 @@ exclude = ["src/kmipkit_agility/_lib"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "BLE"]
 ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004", "PLC0415"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 files = ["src/kmipkit_agility", "tests", "examples"]
 

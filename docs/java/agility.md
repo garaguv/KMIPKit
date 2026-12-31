@@ -45,7 +45,7 @@ libraries of its own).
 
 ## Building and running
 
-From the root of the repository (Rust, Java 22 or later, Maven 3.9 or
+From the root of the repository (Rust, Java 25 or later, Maven 3.9 or
 later):
 
 ```sh

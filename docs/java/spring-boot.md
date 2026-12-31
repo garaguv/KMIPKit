@@ -23,7 +23,7 @@ type, and a `KmipKitOptionsCustomizer` bean changes the options in code. The
 starter is thin: it uses the public API of the jar `kmipkit` and nothing else.
 
 It is written for **Spring Boot 4.0 and later**, built and tested with 4.2,
-and needs Java 22 or later, as the binding does. Spring Boot 3 is not
+and needs Java 25 or later, as the binding does. Spring Boot 3 is not
 supported: its health classes are elsewhere.
 
 ## Install

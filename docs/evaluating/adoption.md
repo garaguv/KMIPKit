@@ -58,7 +58,7 @@ that is evidence, not a certificate: OASIS certifies no product.
 - **Your platform is not among the tested ones** and you cannot test it
   yourself ([platforms](../platforms.md#what-is-not-tested)).
 - **Your Java is older than 22**, your .NET older than 8, your C++ compiler
-  without C++20, your Python older than 3.10, your Go older than 1.24 or your Node.js
+  without C++20, your Python older than 3.11, your Go older than 1.26 or your Node.js
   older than 22.13.
 - **You only need to read one key once.** A dependency with a native
   library is a lot for that; your server's command-line tool may do.

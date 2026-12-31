@@ -1,7 +1,7 @@
 # KMIPKit for Python
 
 A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and
-3.0) for Python 3.10 and later: every operation of the specification, over
+3.0) for Python 3.11 and later: every operation of the specification, over
 TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for
 threads, an asynchronous pool for `asyncio`, and answers to what a server
 sends to the client. It writes what KMIP says by default; a server that

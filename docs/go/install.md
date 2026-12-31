@@ -9,7 +9,7 @@ race detector.
 
 | | Needed | Why |
 |---|---|---|
-| Go | 1.24 or later (`go.mod` says `go 1.24`) | `runtime.AddCleanup`, which frees what a forgotten client holds, appeared in 1.24. CI tests 1.24 and the newest Go. |
+| Go | 1.26 or later (`go.mod` says `go 1.26.0`) | The oldest with security fixes ([the rule](stability.md)). An older one fetches it by itself, unless `GOTOOLCHAIN=local`. CI tests 1.26 and the newest Go. |
 | cgo and a C compiler | `gcc` or `clang`; on Windows, MinGW-w64's GCC | The package calls the native library through cgo. Without a C compiler Go turns cgo off by itself, and the package does not build ([what is seen](troubleshooting.md#kmipkit-needs-cgo-cgo-is-off)). |
 | The native library | `kmipkit_c` and its headers, of the ABI the package is built for (`kmipkit.ABI`): the archive of a release of the C library, which the command `kmipkit-library` fetches from 1.1.0 on ([how](#with-the-command-kmipkit-library)), or built from this repository ([how](#from-source)) | It is the client: the Go package is its interface. Building it from source needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](../platforms.md#what-every-language-needs)). |
 | pkg-config | on Linux and macOS, unless the tag `kmipkit_manual` is used | How the package finds the library and its headers ([below](#how-the-native-library-is-found)). |
@@ -202,7 +202,7 @@ built.
 ```text
 module example.com/app
 
-go 1.24
+go 1.26.0
 
 require github.com/garaguv/KMIPKit/bindings/go v0.0.0
 
@@ -214,7 +214,7 @@ then `go work use ../KMIPKit/bindings/go`), whose `go.work` is:
 
 <!-- go-work: workspace -->
 ```text
-go 1.24
+go 1.26.0
 
 use (
 	.
@@ -467,7 +467,7 @@ variables it knows, `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, turn its logs on
 | Job | Systems | Go | What |
 |---|---|---|---|
 | generated code, gofmt, vet | Linux | newest | `cargo xtask go --check`; `gofmt -l`; `go vet` of the package, the examples and the battery; the package built and vetted with `kmipkit_no_async` and `kmipkit_no_probe` against a library without the pool and the probe; crypto-agility built so too. |
-| test | Linux, macOS, Windows | 1.24 and newest | `go test ./...` against the test server; on Linux also `go test -race ./...` and the examples built; on Windows with `kmipkit_manual` and MinGW-w64. |
+| test | Linux, macOS, Windows | 1.26 and newest | `go test ./...` against the test server; on Linux also `go test -race ./...` and the examples built; on Windows with `kmipkit_manual` and MinGW-w64. |
 | battery | Linux, macOS | newest | [`verifications/go`](../../verifications/go/README.md) built, its own tests, and started. |
 
 The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and

@@ -71,7 +71,7 @@ jobs:
       - name: Install the Python battery
         working-directory: verifications/python
         run: |
-          uv venv --python 3.10
+          uv venv --python 3.11
           uv pip install --require-hashes --only-binary :all: -r requirements.txt
           uv pip install --only-binary :all: --build-constraints ../../bindings/python/requirements-build.txt --no-deps -e . -e ../../bindings/python -e ../../bindings/python-agility # NOSONAR
       # By its IPv4 address: the container listens on no other, and a name
@@ -229,7 +229,7 @@ jobs:
           cmake -S bindings/cpp-agility -B bindings/cpp-agility/build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_AGILITY_CPP_BUILD_TESTS=OFF
           cmake --build bindings/cpp-agility/build --parallel 4
           cd bindings/python-agility
-          uv venv --python 3.10
+          uv venv --python 3.11
           # The example `signing_key` needs `cryptography`: the one of the verification, with its hashes.
           uv pip install --require-hashes --only-binary :all: -r ../../verifications/python/requirements.txt
           uv pip install --only-binary :all: --build-constraints ../python/requirements-build.txt --no-deps -e . -e ../python # NOSONAR

@@ -8,7 +8,7 @@ import os
 from collections.abc import Sequence
 from ctypes import addressof, byref, c_bool, c_char_p, c_size_t, c_void_p, sizeof
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -190,7 +190,7 @@ class CentralStatus:
 
 
 def _since(value: dict[str, Any], key: str = "since") -> datetime:
-    return datetime.fromtimestamp(value[key], timezone.utc)
+    return datetime.fromtimestamp(value[key], UTC)
 
 
 @dataclass(frozen=True)

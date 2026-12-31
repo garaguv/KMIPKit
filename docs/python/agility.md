@@ -36,7 +36,7 @@ below.
 
 ## Building and running
 
-From the root of the repository (Rust, Python 3.10 or later):
+From the root of the repository (Rust, Python 3.11 or later):
 
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi
@@ -319,8 +319,6 @@ new key, or the new certificate, the `asyncio.CancelledError` has it in its
 attribute `rotated`, or `renewed`; of `create_key_async`, in `created`. With `asyncio.timeout` that error is the
 `__cause__` of the `TimeoutError`. Do not use `asyncio.wait_for` before Python
 3.12: if the program cancels it, it raises an error of its own, without them.
-With Python 3.10, who awaits a task that was cancelled gets another
-`asyncio.CancelledError`, whose `__context__` is the one with the attribute.
 
 ```python
 async def rotate_whole(pool: AsyncPool, guard: Guard) -> Rotated:
