@@ -112,7 +112,7 @@ fn a_refused_request_fails_with_its_reason_and_is_not_sent() {
         assert_eq!(error.kind(), ErrorKind::Refused);
         assert_eq!(error.kind().code(), 14);
         assert_eq!(error.kind().name(), "REFUSED");
-        assert!(error.kind().nothing_was_sent());
+        assert!(error.nothing_was_sent());
         let text = error.to_string();
         assert!(text.starts_with("KMIPKit: "), "{text}");
         assert!(text.contains("never destroys keys"), "{text}");

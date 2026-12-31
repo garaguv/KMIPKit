@@ -1796,11 +1796,15 @@ fn what_no_object_can_go_without_is_an_error() {
     let both = (Version::V2_1, Version::V2_1);
     let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
     let refused = |pair: &Pair, options: TransferOptions, why: &str| {
+        for line in [&pair.from, &pair.to] {
+            line.travelled.lock().unwrap().clear();
+        }
         let error = pair.try_run(&options).unwrap_err();
+        let silent = [&pair.from, &pair.to].map(|line| line.travelled.lock().unwrap().is_empty());
         assert!(matches!(error, Error::Transfer(_)), "{error:?}");
         assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
         assert!(error.to_string().contains(why), "{error}");
-        assert!(!error.nothing_was_sent(), "{error}");
+        assert_eq!(error.nothing_was_sent(), silent == [true; 2], "{error}");
         assert_eq!(pair.target(|target| target.stored()), 1);
     };
     // The name.

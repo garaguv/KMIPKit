@@ -145,7 +145,7 @@ fn a_request_the_policy_refuses_is_not_sent() {
         reason,
         "policy \"payments\", rule \"no-des\": Cryptographic Algorithm DES is denied"
     );
-    assert!(error.kind().nothing_was_sent());
+    assert!(error.nothing_was_sent());
     assert!(shared.0.lock().unwrap().received.is_empty());
 }
 

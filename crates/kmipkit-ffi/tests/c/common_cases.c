@@ -2979,11 +2979,11 @@ static void common_key_error_after_the_server_was_asked(void)
     kmip_error_free(why);
     CHECK(kmip_byok_wrap(client, &made.unique_identifier, KMIP_CLOUD_AWS, (const uint8_t *)"none", 4,
                          NULL, &out, &why) == KMIP_STATUS_CONFIGURATION);
-    CHECK(!kmip_error_nothing_was_sent(why));
+    CHECK(kmip_error_nothing_was_sent(why));
     kmip_error_free(why);
     CHECK(kmip_envelope_seal(none, client, data, 4, NULL, 0, &out, &why) ==
           KMIP_STATUS_CONFIGURATION);
-    CHECK(!kmip_error_nothing_was_sent(why));
+    CHECK(kmip_error_nothing_was_sent(why));
     kmip_error_free(why);
     kmip_buffer_free(&sealed);
     kmip_envelope_free(none);

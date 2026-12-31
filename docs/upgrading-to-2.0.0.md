@@ -29,6 +29,7 @@ The program compiles, and does another thing. Look at these first.
 |---|---|---|
 | A call that waits for a connection of a pool that has them all in use | Fails with `PoolTimeout`, with nothing sent, once 30 seconds pass without any coming back. It waited for ever | Nothing, for most: the calls of a long queue that moves do not fail. If each call may hold a connection for longer, say a longer `pool_wait`, or none (`None` in Rust, a negative time in the others): [configuration](configuration.md#timeouts) |
 | The counts of a pool that is closed (not Rust, nor C) | `size` is the one it had, and the others are 0. All were 0 in C++ and Go, and an error in the rest | Ask `is_closed` whether it is closed |
+| `nothing_was_sent` of an error of a key, an envelope, a cloud or a transfer | True if the call ended before it sent anything. It was always false | Nothing, unless the program repeats by it: it repeats these too, which is safe |
 | A transfer that does not say what it moves (not Rust) | Is an error of the kind `InvalidArgument`, and neither server is asked. It moved all, and in Go nothing | Say `everything`, or `only` a list. In the command line, `--everything`: look at what is scheduled |
 | C: `kmip_error_unread_encoding` and `kmip_sent.encoding` when there is no encoding to say | `KMIP_ENCODING_UNKNOWN`, `0xFFFFFFFF`; it was 0, which is TTLV | Compare with it before using it as the index of an array, or ask `kmip_error_has_unread_answer` first |
 | C#: an extension method of the program with the name and the parameters of a shortcut | The shortcut is called, as it is a method now | Call it by its class, or give it another name |
@@ -53,6 +54,7 @@ The program compiles, and does another thing. Look at these first.
 | Python: `client.send_batch(batch)`, `await pool.send_batch(batch)`; `Batch(pool, ...)` | `batch.send()`, `await batch.send()`; `AsyncBatch(pool, ...)` |
 | Go: `client.SendBatch(ctx, batch)` | `batch.Send(ctx)` |
 | Node.js: `client.sendBatch(batch)`, `pool.sendBatch(batch, { signal })` | `batch.send()`, `batch.send({ signal })` |
+| Rust: `error.kind().nothing_was_sent()` | `error.nothing_was_sent()`, which knows what the call had sent |
 | C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |
 | C#: `OperationShortcuts.Check(client, id)`, `KeyShortcuts.CreateHmacKey(client, ...)` | `client.Check(id)`, `client.CreateHmacKey(...)` |
 | Java: `Abi.ABI_VERSION`; `NativeLibraries`, which was for the jars of KMIPKit | `Kmip.abiVersion()`; nothing |
@@ -65,6 +67,7 @@ In Python and Node.js the error of an old name says the new one.
 | What | In 2.0.0 | What to write |
 |---|---|---|
 | The encoding of a refused request: `Sent.encoding`, and `SentRequest.encoding` in Node.js | May be none, when it is not known: `Option`, `Optional`, `Encoding?`, `std::optional`, `None`, a pointer in Go, `null` | Look at whether there is one |
+| Rust: the value in `Error::Key`, `Error::Envelope` and `Error::Transfer` | A `client::Failed`, not a `String` | `why.message`, or `{why}` as before |
 | Rust: `AdjustmentValue` | It is not `Copy`, as it can be a Big Integer | `.clone()`, to use it twice |
 | Rust: `Version::ALL`, `ErrorKind::ALL`, `profiles::ALL` and the other lists of every value | Slices | `for &version in Version::ALL` |
 | TypeScript: a structure in `EncryptFields`, `GetOptions` and the like | An `Item` or its own fields | A function that reads one looks at which it is |

@@ -25,10 +25,6 @@ use crate::transport;
 /// assert_eq!(error.kind(), ErrorKind::NotPerformed);
 /// assert_eq!(error.kind().code(), 9);
 /// assert_eq!(ErrorKind::from_code(9), Some(ErrorKind::NotPerformed));
-///
-/// // Such a request never left. Of a whole call, ask `Error::nothing_was_sent`.
-/// assert!(ErrorKind::Tls.nothing_was_sent());
-/// assert!(!ErrorKind::Timeout.nothing_was_sent());
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -185,23 +181,6 @@ impl ErrorKind {
             | ErrorKind::Integrity
             | ErrorKind::PlanChanged => Origin::Library,
         }
-    }
-
-    /// Whether a request that failed with an error of this kind never left. It
-    /// knows the kind and not the call, which may have sent other requests
-    /// before that one ([`Client::retire`](super::Client::retire)): to
-    /// decide whether to make a call again, ask the error
-    /// ([`Error::nothing_was_sent`]).
-    pub const fn nothing_was_sent(self) -> bool {
-        matches!(
-            self,
-            ErrorKind::Configuration
-                | ErrorKind::Tls
-                | ErrorKind::InvalidRequest
-                | ErrorKind::PoolTimeout
-                | ErrorKind::ListenerClosed
-                | ErrorKind::Refused
-        )
     }
 }
 
@@ -430,9 +409,8 @@ mod tests {
         assert!(refused.is_connection_failure());
         let handshake = Error::Transport(transport::Error::Handshake("no".into()));
         assert_eq!(handshake.kind(), ErrorKind::Tls);
-        assert!(handshake.kind().nothing_was_sent());
+        assert!(handshake.nothing_was_sent());
         assert_eq!(Error::NotPerformed.kind().to_string(), "NOT_PERFORMED");
-        assert!(!ErrorKind::InvalidResponse.nothing_was_sent());
 
         // A request XML cannot hold never left; a response that is not
         // KMIP in its encoding is one that cannot be read, however it is

@@ -78,24 +78,26 @@ impl SigningKey {
         private_key: impl Into<Identifier>,
         public_key: impl Into<Identifier>,
     ) -> Result<SigningKey, Error> {
-        let private_key = private_key.into();
-        (private_key.outside_a_batch()).map_err(Error::InvalidRequest)?;
-        let public = PublicKey::read(client, &public_key.into())?;
-        let known = match &public.plain {
-            Some(plain) => plain.kmip == CryptographicAlgorithm::Ed25519,
-            None => public.key.id() == Id::RSA || public.curve().is_some(),
-        };
-        if !known {
-            return Err(Error::Key(
+        client.whole_call(|client| {
+            let private_key = private_key.into();
+            (private_key.outside_a_batch()).map_err(Error::InvalidRequest)?;
+            let public = PublicKey::read(client, &public_key.into())?;
+            let known = match &public.plain {
+                Some(plain) => plain.kmip == CryptographicAlgorithm::Ed25519,
+                None => public.key.id() == Id::RSA || public.curve().is_some(),
+            };
+            if !known {
+                return Err(Error::Key(
                 "the key does not sign for other libraries: it is not RSA, P-256, P-384, P-521 or \
                  Ed25519"
                     .into(),
             ));
-        }
-        public.long_enough()?;
-        Ok(SigningKey {
-            private_key,
-            public,
+            }
+            public.long_enough()?;
+            Ok(SigningKey {
+                private_key,
+                public,
+            })
         })
     }
 
@@ -148,15 +150,17 @@ impl SigningKey {
         padding: Option<PaddingMethod>,
         message: &[u8],
     ) -> Result<Vec<u8>, Error> {
-        let scheme = self.scheme(hash, padding)?;
-        match scheme.hash() {
-            Some(hash) if message.len() > WHOLE => {
-                let digest = openssl::hash::hash(hash.digest(), message);
-                let digest = digest.map_err(|error| crypto(&error))?;
-                self.signed(client, scheme, Input::Digest(&digest))
+        client.whole_call(|client| {
+            let scheme = self.scheme(hash, padding)?;
+            match scheme.hash() {
+                Some(hash) if message.len() > WHOLE => {
+                    let digest = openssl::hash::hash(hash.digest(), message);
+                    let digest = digest.map_err(|error| crypto(&error))?;
+                    self.signed(client, scheme, Input::Digest(&digest))
+                }
+                _ => self.signed(client, scheme, Input::Message(message)),
             }
-            _ => self.signed(client, scheme, Input::Message(message)),
-        }
+        })
     }
 
     /// The signature of a message whose digest with `hash` is `digest`, sent
@@ -173,15 +177,16 @@ impl SigningKey {
         padding: Option<PaddingMethod>,
         digest: &[u8],
     ) -> Result<Vec<u8>, Error> {
-        let scheme = self.scheme(Some(hash), padding)?;
-        let size = scheme.hash().map(|hash| hash.digest().size());
-        if size != Some(digest.len()) {
-            return Err(Error::Key(format!(
-                "{} bytes are not a digest of {hash:?}",
-                digest.len()
-            )));
-        }
-        self.signed(client, scheme, Input::Digest(digest))
+        client.whole_call(|client| {
+            let scheme = self.scheme(Some(hash), padding)?;
+            let size = scheme.hash().map(|hash| hash.digest().size());
+            if size != Some(digest.len()) {
+                return Err(Error::Key(
+                    format!("{} bytes are not a digest of {hash:?}", digest.len()).into(),
+                ));
+            }
+            self.signed(client, scheme, Input::Digest(digest))
+        })
     }
 
     /// What `ciphertext` has, with one *Decrypt*: RSA-OAEP, for whoever
@@ -201,28 +206,31 @@ impl SigningKey {
         mask: Option<HashingAlgorithm>,
         ciphertext: &[u8],
     ) -> Result<Secret<Vec<u8>>, Error> {
-        use HashingAlgorithm::{Sha1, Sha256, Sha384, Sha512};
-        if self.public.key.id() != Id::RSA {
-            return Err(Error::Key("only an RSA key decrypts".into()));
-        }
-        let mask = mask.unwrap_or(hash);
-        for hash in [hash, mask] {
-            if !matches!(hash, Sha1 | Sha256 | Sha384 | Sha512) {
-                return Err(Error::Key(format!(
-                    "RSA-OAEP takes SHA-1, SHA-256, SHA-384 or SHA-512, not {hash:?}"
-                )));
+        client.whole_call(|client| {
+            use HashingAlgorithm::{Sha1, Sha256, Sha384, Sha512};
+            if self.public.key.id() != Id::RSA {
+                return Err(Error::Key("only an RSA key decrypts".into()));
             }
-        }
-        let oaep = CryptographicParameters::rsa_oaep(hash, mask, []);
-        let answer = client.send(&DecryptRequest {
-            unique_identifier: Some(self.private_key.clone()),
-            cryptographic_parameters: Some(oaep.map_err(Error::InvalidRequest)?),
-            data: Some(Data::from(ciphertext)),
-            ..Default::default()
-        })?;
-        answer
-            .data
-            .ok_or_else(|| Error::UnexpectedResponse("the KMS's Decrypt has no Data".into()))
+            let mask = mask.unwrap_or(hash);
+            for hash in [hash, mask] {
+                if !matches!(hash, Sha1 | Sha256 | Sha384 | Sha512) {
+                    return Err(Error::Key(
+                        format!("RSA-OAEP takes SHA-1, SHA-256, SHA-384 or SHA-512, not {hash:?}")
+                            .into(),
+                    ));
+                }
+            }
+            let oaep = CryptographicParameters::rsa_oaep(hash, mask, []);
+            let answer = client.send(&DecryptRequest {
+                unique_identifier: Some(self.private_key.clone()),
+                cryptographic_parameters: Some(oaep.map_err(Error::InvalidRequest)?),
+                data: Some(Data::from(ciphertext)),
+                ..Default::default()
+            })?;
+            answer
+                .data
+                .ok_or_else(|| Error::UnexpectedResponse("the KMS's Decrypt has no Data".into()))
+        })
     }
 
     fn signed(
@@ -269,7 +277,7 @@ impl SigningKey {
                             "an EC key takes SHA-256, SHA-384 or SHA-512, and no padding",
                         _ => "an Ed25519 key takes neither, and signs messages, not digests",
                     }
-                )));
+                ).into()));
             }
         })
     }
@@ -383,10 +391,13 @@ impl PublicKey {
         // is given by every server when asked for it (docs/jwt.md).
         let got = client.get(id).send()?;
         let ManagedObject::PublicKey(block) = &got.object else {
-            return Err(Error::Key(format!(
-                "the object `{id}` is a {}, not a Public Key",
-                got.object_type
-            )));
+            return Err(Error::Key(
+                format!(
+                    "the object `{id}` is a {}, not a Public Key",
+                    got.object_type
+                )
+                .into(),
+            ));
         };
         Self::of_block(block)
     }
@@ -464,11 +475,14 @@ impl PublicKey {
         });
         let key = PKey::public_key_from_der(der).map_err(|_| match plain {
             Some(plain) if plain.name.contains("-DSA-") || plain.name.starts_with("ML-") => {
-                Error::Key(format!(
-                    "{} does not read a key of {}: OpenSSL 3.5 or later is needed",
-                    openssl::version::version(),
-                    plain.name
-                ))
+                Error::Key(
+                    format!(
+                        "{} does not read a key of {}: OpenSSL 3.5 or later is needed",
+                        openssl::version::version(),
+                        plain.name
+                    )
+                    .into(),
+                )
             }
             _ => unreadable("SubjectPublicKeyInfo"),
         })?;
@@ -511,7 +525,7 @@ impl PublicKey {
                 "the key is an RSA key of {} bits, and it takes one of {MIN_RSA_BITS} or more to \
                  sign",
                 self.key.bits()
-            )));
+            ).into()));
         }
         Ok(())
     }
@@ -573,10 +587,13 @@ impl PublicKey {
             }
         }
         Err(match unchecked {
-            Some(why) => Error::Key(format!(
-                "the signature the KMS made with the key `{private_key}` could not be checked \
+            Some(why) => Error::Key(
+                format!(
+                    "the signature the KMS made with the key `{private_key}` could not be checked \
                  here, and is not given: OpenSSL failed: {why}"
-            )),
+                )
+                .into(),
+            ),
             None => Error::UnexpectedResponse(format!(
                 "the signature the KMS made with the key `{private_key}` is not one of \
                  {algorithm} of the public key: either they are not of the same pair, or the \
@@ -659,7 +676,7 @@ pub fn not_one(why: ErrorStack) -> Result<bool, ErrorStack> {
 }
 
 pub(crate) fn crypto(error: &ErrorStack) -> Error {
-    Error::Key(format!("OpenSSL failed: {error}"))
+    Error::Key(format!("OpenSSL failed: {error}").into())
 }
 
 /// R and S, each of `size` bytes, in DER.
@@ -895,9 +912,10 @@ fn transparent_rsa(modulus: &[u8], exponent: &[u8]) -> Result<PKey<Public>, Erro
 }
 
 fn unreadable(format: &str) -> Error {
-    Error::Key(format!(
-        "the public key came in the format {format}, and no public key can be read in it"
-    ))
+    Error::Key(
+        format!("the public key came in the format {format}, and no public key can be read in it")
+            .into(),
+    )
 }
 
 #[cfg(test)]
@@ -981,7 +999,9 @@ mod tests {
                 Scheme::Ecdsa(Hash::Sha256, 32),
                 64,
             );
-            assert!(matches!(&why, Error::Key(text) if text.contains("could not be checked here")));
+            assert!(
+                matches!(&why, Error::Key(why) if why.message.contains("could not be checked here"))
+            );
         }
 
         let group = openssl::ec::EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();

@@ -248,9 +248,14 @@ fn common_key_error_after_the_server_was_asked() {
     let sealed = Envelope::new(long.as_str())
         .seal(&mut client, b"data", b"")
         .unwrap_err();
-    for error in [read, rewrapped, wrapped, sealed] {
+    for (error, nothing_was_sent) in [
+        (read, false),
+        (rewrapped, false),
+        (wrapped, true),
+        (sealed, true),
+    ] {
         assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
-        assert!(!error.nothing_was_sent(), "{error}");
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
     }
 }
 

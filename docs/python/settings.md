@@ -44,7 +44,7 @@ made, before anything is sent ([values](safety.md#values)).
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` when connecting | The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal. Not in the `repr`. |
 | `server_name` | `None`: `host`, an IPv6 address without its zone | The name the server's certificate must have. |
 | `insecure_skip_verification` | `False` | Do not verify the server's certificate. For tests only. |
-| `allow_common_name` | `False` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0093](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
+| `allow_common_name` | `False` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0095](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 | `minimum_tls_version` | `0`: TLS 1.2 | `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. |
 | `maximum_tls_version` | `0`: the newest | The newest TLS offered: `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. |
 | `cipher_list` | `None`: OpenSSL's | The TLS 1.2 ciphers, in OpenSSL's syntax. |

@@ -186,14 +186,17 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
         _ => &[2048, 3072, 4096],
     };
     if key.id() != Id::RSA || !lengths.contains(&key.bits()) {
-        return Err(Error::Key(format!(
-            "the wrapping key is not one of {}: those are RSA keys of {} bits",
-            cloud.name(),
-            match cloud {
-                Cloud::Google => "3072 or 4096",
-                _ => "2048, 3072 or 4096",
-            }
-        )));
+        return Err(Error::Key(
+            format!(
+                "the wrapping key is not one of {}: those are RSA keys of {} bits",
+                cloud.name(),
+                match cloud {
+                    Cloud::Google => "3072 or 4096",
+                    _ => "2048, 3072 or 4096",
+                }
+            )
+            .into(),
+        ));
     }
     Ok(key)
 }
@@ -303,7 +306,7 @@ impl<'a> Target<'a> {
                 said(algorithm.map(|algorithm| algorithm.to_string())),
                 curve.map_or(String::new(), |curve| format!(" and its curve {curve}")),
                 cloud.takes()
-            )));
+            ).into()));
         }
         // The length a server says of a curve may be another, or none.
         let size = match (known, curve.and_then(|curve| curve.known())) {

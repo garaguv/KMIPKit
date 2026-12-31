@@ -54,7 +54,7 @@ called.
 | `KeyPassphrase` / `WithKeyPassphrase(string?)` | `null` | Passphrase for an encrypted PEM private key; without it, an encrypted key fails with `ErrorKind.Configuration`. |
 | `ServerName` / `WithServerName(string?)` | `Host` (IPv6 without zone) | TLS SNI and certificate hostname when different from `Host`. |
 | `InsecureSkipVerification` / `WithInsecureSkipVerification(bool)` | `false` | Disables server certificate verification. For tests only. |
-| `AllowCommonName` / `WithAllowCommonName(bool)` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0093](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
+| `AllowCommonName` / `WithAllowCommonName(bool)` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0095](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 | `Username`, `Password` / `WithCredential(string?, string?)` | `null` | KMIP *Username and Password* credential sent with every request. |
 | `Credentials` / `WithCredential(Item)` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 

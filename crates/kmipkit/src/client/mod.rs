@@ -303,7 +303,7 @@ pub enum Error {
     /// out of its bounds, a key it does not accept, a file or a stream it
     /// cannot read or write. Its kind is [`ErrorKind::Configuration`]. From
     /// 1.1.0 on.
-    Envelope(String),
+    Envelope(Failed),
     /// A key of the KMS is not one that signs tokens ([`crate::jws`]) or for
     /// other libraries ([`crate::signing`]), and why: it is not a public key,
     /// it is too short, it does not sign in the way asked for, or what it
@@ -311,7 +311,7 @@ pub enum Error {
     /// what a call was given does not go with the key, and nothing was sent
     /// ([`Error::nothing_was_sent`] tells them apart). Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
-    Key(String),
+    Key(Failed),
     /// A call of several requests ([`crate::byok::wrap`], [`Client::wait_for`],
     /// [`Client::purge`])
     /// stopped after one of them did something, or may have: what was done, what
@@ -331,13 +331,52 @@ pub enum Error {
     /// begin: a name, a journal or a wrapping key that cannot be used, or a
     /// target that makes no objects. Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
-    Transfer(String),
+    Transfer(Failed),
     /// A request that never left, of a call that had sent others before it:
     /// [`Client::retire`], [`Envelope::rewrap`](crate::envelope::Envelope::rewrap)
     /// or [`transfer`](crate::transfer::transfer). The server may have done
     /// those, so [`Error::nothing_was_sent`] is false. All else that this error
     /// answers is of the one inside, which [`Error::cause`] gives. From 1.6.0 on.
     LaterRequest(Box<Error>),
+}
+
+/// What a key, an envelope or a transfer cannot do, and whether anything had been
+/// sent ([`Error::Key`], [`Error::Envelope`], [`Error::Transfer`]). A text is made one
+/// with `into()`, and does not say that nothing was sent. From 2.0.0 on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Failed {
+    /// What cannot be done, and why.
+    pub message: String,
+    /// Said by [`Error::having_sent`] alone, from what the client counted.
+    nothing_sent: bool,
+}
+
+impl From<String> for Failed {
+    fn from(message: String) -> Failed {
+        Failed {
+            message,
+            nothing_sent: false,
+        }
+    }
+}
+
+impl From<&str> for Failed {
+    fn from(message: &str) -> Failed {
+        message.to_string().into()
+    }
+}
+
+impl fmt::Display for Failed {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+/// Runs `call`, which asks no server, and gives its error what that says of it
+/// ([`Error::nothing_was_sent`]).
+pub(crate) fn unsent<T>(call: impl FnOnce() -> Result<T, Error>) -> Result<T, Error> {
+    call().map_err(|error| error.having_sent(false))
 }
 
 /// A clear sentence for whoever writes the program, that says at its start
@@ -483,11 +522,8 @@ impl fmt::Display for Message<'_> {
             Error::Refused(reason) => {
                 write!(f, "the request was refused before it was sent: {reason}")
             }
-            Error::Integrity(what)
-            | Error::Envelope(what)
-            | Error::Key(what)
-            | Error::Transfer(what)
-            | Error::Stopped(_, what) => f.write_str(what),
+            Error::Integrity(what) | Error::Stopped(_, what) => f.write_str(what),
+            Error::Envelope(why) | Error::Key(why) | Error::Transfer(why) => why.fmt(f),
             Error::PoolTimeout { waited } => {
                 write!(
                     f,
@@ -717,13 +753,10 @@ impl Error {
     /// cannot have done anything, and asking again is safe whatever the
     /// operation.
     ///
-    /// It is what a program decides by, and not [`ErrorKind::nothing_was_sent`],
-    /// which knows the kind and not the call. The two differ in some. It is
-    /// false for an [`Error::Interrupted`] and for an [`Error::LaterRequest`], of
-    /// a call that had sent others, and for an [`Error::Key`], an
-    /// [`Error::Envelope`] or an [`Error::Transfer`], which may come after a
-    /// request (from 1.6.0 on; before, it was true). It is
-    /// also true of a connection that this library could not open: nothing
+    /// Of a call that sends several requests it is of them all: false for an
+    /// [`Error::Interrupted`] and for an [`Error::LaterRequest`], and true for an
+    /// [`Error::Key`], an [`Error::Envelope`] or an [`Error::Transfer`] only if
+    /// the call ended before the first. It is also true of a connection that this library could not open: nothing
     /// listened at the address (*connection refused*), the name of the
     /// host has no address, or connecting or the TLS handshake took longer
     /// than it may; and of a client made by [`Client::over`] whose
@@ -740,22 +773,24 @@ impl Error {
     /// // Nothing listens at port 1.
     /// let refused = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
     /// assert_eq!(refused.kind(), ErrorKind::Connection);
-    /// assert!(!refused.kind().nothing_was_sent()); // a lost connection is a Connection too
     /// assert!(refused.nothing_was_sent());
     /// ```
     pub fn nothing_was_sent(&self) -> bool {
         match self {
-            // Those of a text do not say when they came.
-            Error::Interrupted(_)
-            | Error::LaterRequest(_)
-            | Error::Key(_)
-            | Error::Envelope(_)
-            | Error::Transfer(_)
-            | Error::Stopped(..) => false,
+            Error::Interrupted(_) | Error::LaterRequest(_) | Error::Stopped(..) => false,
+            Error::Key(why) | Error::Envelope(why) | Error::Transfer(why) => why.nothing_sent,
             Error::Transport(transport::Error::Io(error)) => {
                 transport::is_opening(error) || core::is_connection_lost(error)
             }
-            error => error.kind().nothing_was_sent(),
+            error => matches!(
+                error.kind(),
+                ErrorKind::Configuration
+                    | ErrorKind::Tls
+                    | ErrorKind::InvalidRequest
+                    | ErrorKind::PoolTimeout
+                    | ErrorKind::ListenerClosed
+                    | ErrorKind::Refused
+            ),
         }
     }
 
@@ -763,7 +798,14 @@ impl Error {
     /// left: the one place that says it of a call. [`Client::whole_call`]
     /// knows it.
     pub(crate) fn having_sent(self, sent: bool) -> Error {
+        let known = |mut why: Failed| {
+            why.nothing_sent = !sent;
+            why
+        };
         match self {
+            Error::Key(why) => Error::Key(known(why)),
+            Error::Envelope(why) => Error::Envelope(known(why)),
+            Error::Transfer(why) => Error::Transfer(known(why)),
             error if sent && error.nothing_was_sent() => Error::LaterRequest(Box::new(error)),
             error => error,
         }
@@ -3558,9 +3600,9 @@ mod tests {
             Error::Integrity("changed".to_string()),
             Error::PlanChanged("a name".to_string()),
             Error::Stopped(ErrorKind::Refused, "half way".to_string()),
-            Error::Envelope("a file".to_string()),
-            Error::Key("too short".to_string()),
-            Error::Transfer("a journal".to_string()),
+            Error::Envelope("a file".into()),
+            Error::Key("too short".into()),
+            Error::Transfer("a journal".into()),
             Interrupted::new(
                 spec::Operation::Get,
                 "while wrapping the key",
@@ -3569,6 +3611,21 @@ mod tests {
             .into(),
             Error::LaterRequest(Box::new(Error::Refused("a reason".to_string()))),
         ]
+    }
+
+    /// Neither the text nor the kind says it, but what the client counted; and the
+    /// count of the whole call wins over that of a part.
+    #[test]
+    fn a_failure_knows_whether_its_call_had_sent() {
+        for made in [Error::Key, Error::Envelope, Error::Transfer] {
+            let error = made("a reason".into());
+            assert!(!error.nothing_was_sent());
+            let error = error.having_sent(false);
+            assert!(error.nothing_was_sent());
+            let error = error.having_sent(true);
+            assert!(!error.nothing_was_sent());
+            assert_eq!(error.to_string(), "KMIPKit: a reason");
+        }
     }
 
     #[test]

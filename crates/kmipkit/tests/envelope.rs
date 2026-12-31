@@ -544,7 +544,8 @@ fn a_file_that_grows_is_sealed_whole_and_counts() {
 }
 
 /// The same, when the second *Encrypt* is refused: the first was sent.
-/// What the program says in an error of its own is only a text.
+/// What the program says in an error of its own is only a text: the data key was
+/// wrapped before.
 #[test]
 fn a_writer_does_not_say_whether_something_was_sent() {
     struct Full;
@@ -1213,7 +1214,7 @@ fn a_kms_key_named_by_a_reference_seals_and_opens() {
     let name = Envelope::new(Identifier::Name("k".into()));
     let error = name.seal(&mut client, b"data", CONTEXT).unwrap_err();
     assert!(matches!(error, Error::Envelope(_)), "{error}");
-    assert!(!error.nothing_was_sent(), "{error}");
+    assert!(error.nothing_was_sent(), "{error}");
     let place = Envelope::new(Identifier::placeholder());
     let error = place.seal(&mut client, b"data", CONTEXT).unwrap_err();
     assert!(matches!(error, Error::InvalidRequest(_)), "{error}");

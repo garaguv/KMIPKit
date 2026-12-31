@@ -177,7 +177,7 @@ The [programs around the library](#without-code) have it too: `allow-common-name
 
 A TLS session is of one set of settings, so a client without this never [reuses one](#reusing-sessions) of a client that has it.
 A listener that is told the names of its servers looks for them in the same places, and has the same setting. The reasons are in
-[decision 0093](decisions/0095-the-name-of-the-server-as-rfc-9525-says.md).
+[decision 0095](decisions/0095-the-name-of-the-server-as-rfc-9525-says.md).
 
 ## Reusing sessions
 

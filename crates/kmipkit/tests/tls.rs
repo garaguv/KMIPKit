@@ -1017,7 +1017,7 @@ fn an_encrypted_private_key_needs_its_passphrase() {
             "{error:?}"
         );
         assert!(error.hint().unwrap().contains("key_passphrase"));
-        assert!(error.kind().nothing_was_sent());
+        assert!(error.nothing_was_sent());
 
         let wrong = connect(encrypted.key_passphrase("wrong")).unwrap_err();
         assert!(

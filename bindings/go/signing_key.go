@@ -283,7 +283,8 @@ func kmipHash(hash crypto.Hash) (HashingAlgorithm, bool) {
 
 func signingRefused(what string) *Error {
 	return &Error{
-		Kind:    StatusConfiguration,
-		Message: libraryPrefix + what,
+		Kind:           StatusConfiguration,
+		Message:        libraryPrefix + what,
+		NothingWasSent: true,
 	}
 }

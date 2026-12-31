@@ -41,7 +41,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `keyPassphrase` | none: an encrypted key is a `ConfigurationError` | The passphrase of the PEM private key |
 | `serverName` | `host` | The name the server's certificate must have |
 | `insecureSkipVerification` | `false` | Do not verify the server's certificate. For tests only. |
-| `allowCommonName` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0093](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
+| `allowCommonName` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0095](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 | `minimumTlsVersion` | TLS 1.2 | `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3` |
 | `maximumTlsVersion` | the newest | The newest TLS offered |
 | `cipherList`, `cipherSuites` | OpenSSL's | The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax |

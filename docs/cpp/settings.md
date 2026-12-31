@@ -29,7 +29,7 @@ In the others, the table says what 0 does.
 | `pkcs12` and `pkcs12_password` | `std::optional<Secret>` | | The certificate and key as a PKCS#12 archive, and its password. |
 | `server_name` | `std::optional<std::string>` | `host` | The name the server's certificate must have, when it is not the host. |
 | `insecure_skip_verification` | `bool` | `false` | Do not verify the server's certificate. For a test with throwaway certificates only. |
-| `allow_common_name` | `bool` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0093](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
+| `allow_common_name` | `bool` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0095](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 | `minimum_tls_version` / `maximum_tls_version` | `std::optional<TlsVersion>` | TLS 1.2 / the newest OpenSSL has | `TlsVersion::Tls1_2` or `Tls1_3`. |
 | `cipher_list` / `cipher_suites` | `std::optional<std::string>` | OpenSSL's | The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax. |
 | `groups` | `std::optional<std::string>` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |

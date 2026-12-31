@@ -157,7 +157,7 @@ def test_what_would_not_verify_is_refused(pool: Pool) -> None:
     for call in refused:
         with pytest.raises(ConfigurationError) as error:
             call()
-        assert not error.value.nothing_was_sent
+        assert error.value.nothing_was_sent
     assert copy.copy(ec_) is ec_
     assert copy.deepcopy(ec_) is ec_
 

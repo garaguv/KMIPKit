@@ -1394,7 +1394,7 @@ fn common_objects_as_files() {
         let (der, pem) = (object.to_der(), object.to_pem());
         if row[1] == "unreadable" {
             for error in [der.err(), pem.err()] {
-                let said = matches!(&error, Some(Error::Key(why)) if why.contains(row[2]));
+                let said = matches!(&error, Some(Error::Key(why)) if why.message.contains(row[2]));
                 assert!(said, "{row:?}: {error:?}");
             }
         } else {
