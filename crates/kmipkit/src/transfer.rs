@@ -800,6 +800,16 @@ impl Journal {
     }
 }
 
+impl Drop for Journal {
+    fn drop(&mut self) {
+        // Closing it is not enough: a program that this one starts has it open too,
+        // for an instant, and would keep the lock.
+        if let Some(file) = &self.file {
+            let _ = file.unlock();
+        }
+    }
+}
+
 /// An object as its server says it is.
 struct Described {
     attributes: Vec<Attribute>,
@@ -2765,6 +2775,21 @@ mod tests {
         };
         let why = every_page(endless).unwrap_err().to_string();
         assert!(why.contains("does not end"), "{why}");
+    }
+
+    #[test]
+    fn a_journal_that_ended_is_not_locked() {
+        let name = format!("kmipkit-journal-{}", uuid().ok().unwrap());
+        let path = std::env::temp_dir().join(name);
+        let journal = Journal::open(&path, "old", false).unwrap();
+        // What a program started now has, until its exec.
+        let inherited = journal.file.as_ref().unwrap().try_clone().unwrap();
+        let again = File::open(&path).unwrap();
+        assert!(again.try_lock().is_err());
+        drop(journal);
+        again.try_lock().unwrap();
+        drop(inherited);
+        std::fs::remove_file(path).unwrap();
     }
 
     #[test]
