@@ -69,7 +69,7 @@ from .constants import (
     Version,
     VersionFrom,
 )
-from .daily import EncryptedData, Found, PostQuantumReadiness
+from .daily import EncryptedData, Found, PostQuantumReadiness, Protection
 from .errors import (
     LIBRARY_PREFIX,
     ClosedError,
@@ -2098,6 +2098,27 @@ class Client(_Changeable, Operations, InParts):
         Rust: `client.get_wrapped_key(key, wrapping_key, how)`. From 2.0.0 on."""
         request = daily._wrapped(key, wrapping_key, how)
         return daily._wrapped_key(wrapping_key, how, self.send(request, call))
+
+    def get_private_key_seed(self, key: str | Id, *, call: Call | None = None) -> bytes | None:
+        """Takes the seed of a private key of ML-DSA or ML-KEM out of the server. None is
+        that the server gave the key without it. KMIP 3.0.
+
+        WARNING: the seed is the private key: once it is out, the server protects it no
+        more.
+
+        Rust: `client.get_private_key_seed(key)`. From 2.0.0 on."""
+        return daily._seed(self.send(daily._seed_of(key), call))
+
+    def get_protection(
+        self, unique_identifier: str | Id, *, call: Call | None = None
+    ) -> Protection:
+        """What the server keeps of `Attributes.add_protection`, which may be nothing: a
+        server may make the key and drop what it was told.
+
+        Rust: `client.get_protection(id)`. From 2.0.0 on."""
+        return daily._protection(
+            self.send(daily._protection_of(unique_identifier), daily._keeping(call))
+        )
 
     def post_quantum_readiness(self) -> PostQuantumReadiness:
         """Whether the server is ready for post-quantum cryptography: what it says in

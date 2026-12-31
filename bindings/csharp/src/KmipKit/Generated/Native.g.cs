@@ -1227,6 +1227,21 @@ internal static unsafe partial class Native
     internal static partial void kmip_readiness_free(nint readiness);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_register_request_set_private_key_seed(nint request, nint attributes, nint @object, uint algorithm, nint seed, nuint seedLen, uint usage, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_import_request_set_private_key_seed(nint request, nint attributes, nint @object, nint id, uint algorithm, nint seed, nuint seedLen, uint usage, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_get_request_set_private_key_seed(nint request, nint key, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_object_private_key_seed(nint @object, nint seed, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_attributes_add_protection(nint attributes, int years, uint level, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_wait_for(nint client, nint value, nuint valueLen, nint wait, nint call, nint polled, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1954,6 +1969,11 @@ internal static unsafe partial class Native
         "kmip_readiness_answer",
         "kmip_readiness_explanation",
         "kmip_readiness_free",
+        "kmip_register_request_set_private_key_seed",
+        "kmip_import_request_set_private_key_seed",
+        "kmip_get_request_set_private_key_seed",
+        "kmip_object_private_key_seed",
+        "kmip_attributes_add_protection",
         "kmip_wait_for",
         "kmip_pool_wait_for",
         "kmip_profile_detect",

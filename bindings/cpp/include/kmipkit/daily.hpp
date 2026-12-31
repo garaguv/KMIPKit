@@ -57,4 +57,20 @@ struct PostQuantumReadiness {
     std::string explanation{};
 };
 
+/// What a server keeps of how long and how well an object has to protect (`get_protection`).
+/// `std::nullopt` is that it does not say it, unless it is in `unread`. That it says it is not that it
+/// does something with it.
+/// From 2.0.0 on.
+struct Protection {
+    /// *Protection Period*, in seconds. A year of `protected_for` has 31,557,600.
+    std::optional<std::uint32_t> period{};
+    /// *Protection Level*.
+    std::optional<spec::ProtectionLevel> level{};
+    /// *Quantum Safe*.
+    std::optional<bool> quantum_safe{};
+    /// The tags of those of the three that the server gave and could not be read, since they are not of
+    /// the type that KMIP says. `get_attributes` has them as they came.
+    std::vector<Tag> unread{};
+};
+
 } // namespace kmipkit

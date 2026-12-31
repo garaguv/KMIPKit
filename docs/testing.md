@@ -239,7 +239,12 @@ language opens them.
 
 To the line `shortcuts <words>` it answers `shortcuts <port>`: the port of a new server with
 what the [calls that programs use most](shortcuts.md#what-programs-use-most) need, done well
-(`plain`) or as the words say, separated by commas (`fake::daily::server`).
+(`plain`) or as the words say, separated by commas (`fake::daily::server`). With `post-quantum` its keys are post-quantum too, and
+the port is 0 if this machine has no `openssl` 3.5 or later. OpenSSL makes no keys of X25519MLKEM768
+and SECP256R1MLKEM768 outside TLS, so the server makes them of an ML-KEM-768 key and one of the
+curve, in the order of the draft of TLS; and it signs no hash for ML-DSA, so the server gives it the
+message of HashML-DSA ready (FIPS 204, algorithm 4). HashSLH-DSA is not tried, nor does OpenSSL give
+the seed of an SLH-DSA key back.
 
 To the line `wraps <how>` it answers `wraps <port>`: the port of a new server whose Gets
 wrap for real, and it writes `wrapping-key.pem`, the public key of a cloud, beside the

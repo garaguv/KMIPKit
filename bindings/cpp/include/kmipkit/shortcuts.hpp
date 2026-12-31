@@ -10,6 +10,7 @@
 #include <stop_token>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include "kmipkit/attributes.hpp"
@@ -88,6 +89,20 @@ public:
           send_fn_(std::move(send_fn)),
           validate_fn_(std::move(validate_fn)),
           preview_fn_(std::move(preview_fn)) {}
+
+    /// Of what makes an object, says for how many years, 1 to 136, what it protects has to be safe,
+    /// and how well, also against a quantum computer (`Attributes::protection`). Of a pair, of both
+    /// keys. KMIP does not say what the server does with it: it may refuse the key, which is its error
+    /// as it came, keep what it was told, or drop it. `get_protection` says what it kept.
+    /// From 2.0.0 on.
+    Derived& protected_for(std::int32_t years, spec::ProtectionLevel level) {
+        if constexpr (std::is_same_v<Request, CreateKeyPairRequest>) {
+            present(request_.common_attributes).protection(years, level);
+        } else {
+            present(request_.attributes).protection(years, level);
+        }
+        return self();
+    }
 
     /// Sets per-call options (settings, timeout, extensions).
     Derived& call(CallOptions options) {
@@ -230,6 +245,7 @@ protected:
     static Attributes& present(std::optional<Attributes>& list) {
         return list ? *list : list.emplace();
     }
+    static Attributes& present(Attributes& list) noexcept { return list; }
 
     Request request_;
     CallOptions call_{};
@@ -308,6 +324,17 @@ class CreateKeyPairCall
 public:
     using Base = ShortcutCall<CreateKeyPairCall<Result>, CreateKeyPairRequest, Result>;
     using Base::Base;
+
+    /// The pair comes from `seed`, and the same seed makes the same pair: of 32 bytes for ML-DSA; of
+    /// 64 for ML-KEM, *d* and then *z*; and of 48, 72 or 96 for SLH-DSA. One of another size is
+    /// refused before it is sent. KMIP 3.0.
+    ///
+    /// Warning: the seed is the private key. Who has it has the key, wherever the server keeps it.
+    /// From 2.0.0 on.
+    CreateKeyPairCall& seed(std::span<const std::uint8_t> value) {
+        this->request_.seed = Secret(std::vector<std::uint8_t>(value.begin(), value.end()));
+        return *this;
+    }
 
     /// A name for each key: in KMIP a name is of one object only.
     CreateKeyPairCall& name(std::string_view private_name, std::string_view public_name) {

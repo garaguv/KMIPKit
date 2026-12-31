@@ -21,18 +21,18 @@ public sealed class CommonShortcutsTest
 
     private const uint Uses = CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt;
 
-    private static int Number(string text) => int.Parse(text, CultureInfo.InvariantCulture);
+    internal static int Number(string text) => int.Parse(text, CultureInfo.InvariantCulture);
 
-    private static byte[] Text(string text) => System.Text.Encoding.UTF8.GetBytes(text);
+    internal static byte[] Text(string text) => System.Text.Encoding.UTF8.GetBytes(text);
 
     /// <summary>A client and an asynchronous pool of a new server, which does what the words say.</summary>
-    private sealed class On : IDisposable
+    internal sealed class On : IDisposable
     {
         internal On(string words, string? groups = null)
         {
             int port = Number(TestServer.Get().Ask("shortcuts " + words)["shortcuts ".Length..]);
             ClientOptions options = TestServer.Get().Options().WithPort(port).WithVersion(
-                words.Contains("3.0", StringComparison.Ordinal) ? KmipVersion.V3_0 : KmipVersion.V2_1);
+                words == "post-quantum" || words.Contains("3.0", StringComparison.Ordinal) ? KmipVersion.V3_0 : KmipVersion.V2_1);
             if (groups is not null)
             {
                 options = options.WithGroups(groups);
@@ -40,6 +40,10 @@ public sealed class CommonShortcutsTest
             Client = Client.Connect(options);
             Pool = AsyncPool.Open(options, 1);
         }
+
+        /// <summary>That of the post-quantum keys: null without an OpenSSL that has them.</summary>
+        internal static On? PostQuantum() =>
+            TestServer.Get().Ask("shortcuts post-quantum") == "shortcuts 0" ? null : new On("post-quantum");
 
         internal Client Client { get; }
 
@@ -52,7 +56,7 @@ public sealed class CommonShortcutsTest
         }
     }
 
-    private static async Task<KmipException> Refused(ErrorKind kind, string words, Func<Task> call)
+    internal static async Task<KmipException> Refused(ErrorKind kind, string words, Func<Task> call)
     {
         KmipException error = await Assert.ThrowsAnyAsync<KmipException>(call);
         Assert.Equal(kind, error.Kind);
@@ -89,7 +93,7 @@ public sealed class CommonShortcutsTest
         return (with is null ? now : now.WithAdditionalData(Text(with))).Send();
     }
 
-    private static byte[] Changed(byte[] bytes)
+    internal static byte[] Changed(byte[] bytes)
     {
         byte[] other = (byte[])bytes.Clone();
         other[0] ^= 1;
@@ -391,7 +395,7 @@ public sealed class CommonShortcutsTest
         static string Known(bool? said) => said switch { null => "-", true => "yes", false => "no" };
         foreach (string[] row in Rows("shortcut_ready_for_post_quantum"))
         {
-            using var on = new On(row[0], "x25519");
+            using var on = new On(row[0], "secp256r1");
             foreach (PostQuantumReadiness ready in new[]
                 { on.Client.PostQuantumReadiness(), await on.Pool.PostQuantumReadinessAsync() })
             {

@@ -44,7 +44,8 @@
 //!   destroys an object and all trace of it;
 //! - `wait`: [`Client::wait_for`], another over *Poll*;
 //! - `parts`: [`Call::in_parts`], data that goes in several requests;
-//! - `daily`: what programs ask for most, with the answer read for them.
+//! - `daily`: what programs ask for most, with the answer read for them;
+//! - `post_quantum`: keys by their seed, and for how long one has to protect.
 
 mod attributes;
 mod cryptography;
@@ -52,6 +53,7 @@ mod daily;
 mod kem;
 mod objects;
 mod parts;
+mod post_quantum;
 mod purge;
 mod retire;
 mod server;
@@ -62,6 +64,7 @@ pub use kem::{AesKeyFromKem, SharedKey};
 #[doc(hidden)]
 pub use parts::Machine;
 pub use parts::{InParts, Parts, Unverified};
+pub use post_quantum::Protection;
 #[doc(hidden)]
 pub use purge::Purging;
 pub use purge::{PurgePlan, Purged};

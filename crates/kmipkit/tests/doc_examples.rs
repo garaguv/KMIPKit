@@ -336,6 +336,50 @@ mod docs_interop_3 {
     }
 }
 
+/// `docs/post-quantum.md`, example 1.
+#[rustfmt::skip]
+mod docs_post_quantum_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::client::WithAttributes;
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::ProtectionLevel;
+
+        let key = client
+            .create_aes_key_for(256, KeyPurpose::Encrypt)?
+            .protected_for(20, ProtectionLevel::High)?
+            .active()
+            .send()?
+            .unique_identifier;
+        let kept = client.get_protection(key).send()?;
+        if kept.quantum_safe != Some(true) {
+            println!("the server did not keep it: {kept:?}");
+        }
+        Ok(())
+    }
+}
+
+/// `docs/post-quantum.md`, example 2.
+#[rustfmt::skip]
+mod docs_post_quantum_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::spec::{CryptographicAlgorithm, ProtectionLevel};
+
+        let pair = client
+            .create_key_pair_of(CryptographicAlgorithm::MlDsa87)?
+            .protected_for(20, ProtectionLevel::High)?
+            .active()
+            .send()?;
+        Ok(())
+    }
+}
+
 /// `docs/profiles.md`, example 1.
 #[rustfmt::skip]
 mod docs_profiles_1 {
@@ -6561,6 +6605,26 @@ mod docs_rust_operations_5 {
 /// `docs/rust/operations.md`, example 6.
 #[rustfmt::skip]
 mod docs_rust_operations_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let (algorithm, mask) = (CryptographicAlgorithm::MlDsa65, CryptographicUsageMask::SIGN);
+        client.register_private_key_seed(algorithm, [7; 32], mask)?;         // Register (3.0)
+        client.import_private_key_seed("new", algorithm, [7; 32], mask)?;    // Import (3.0)
+        client.get_private_key_seed(&private_key);                           // Get (3.0)
+        client.get_protection(&key);                                         // Get Attributes
+        Ok(())
+    }
+}
+
+/// `docs/rust/operations.md`, example 7.
+#[rustfmt::skip]
+mod docs_rust_operations_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

@@ -2,6 +2,7 @@ package io.github.kmipkit;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -9,9 +10,11 @@ import java.util.function.Function;
 
 import io.github.kmipkit.spec.CertificateRequestType;
 import io.github.kmipkit.spec.DerivationMethod;
+import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.KeyWrapType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.StorageStatusMask;
+import io.github.kmipkit.spec.Tag;
 
 /**
  * What the shortcuts that programs use most send, and how the answer is read: the
@@ -215,6 +218,74 @@ final class Daily {
         // The server unwraps it before it stores it, so that it can be used there.
         return new ImportRequest().uniqueIdentifier(id).objectType(made.objectType())
             .keyWrapType(KeyWrapType.NOT_WRAPPED).attributes(made.attributes()).object(made.object());
+    }
+
+    static RegisterRequest registerSeed(int algorithm, byte[] seed, int usage) {
+        Objects.requireNonNull(seed, "seed");
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment list = marshal.cAttributes(new Attributes());
+            MemorySegment object = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_register_request_set_private_key_seed(MemorySegment.NULL, list,
+                object, algorithm, marshal.cBytes(seed), seed.length, usage, error), error);
+            return Starts.register(Item.owned(object.get(ValueLayout.ADDRESS, 0), "the private key"))
+                .attributes(Attributes.copied(list));
+        }
+    }
+
+    static ImportRequest importSeed(Id id, int algorithm, byte[] seed, int usage) {
+        Objects.requireNonNull(id, "id");
+        RegisterRequest made = registerSeed(algorithm, seed, usage);
+        return new ImportRequest().uniqueIdentifier(id).objectType(made.objectType())
+            .attributes(made.attributes()).object(made.object());
+    }
+
+    static GetRequest seedOf(Id key) {
+        return new GetRequest().uniqueIdentifier(Objects.requireNonNull(key, "key"))
+            .keyFormatType(KeyFormatType.SEED_PRIVATE_KEY);
+    }
+
+    static byte[] seed(GetResponse answer) {
+        // A seed has 32 bytes or more: an empty one is that there is none.
+        try {
+            byte[] seed = Kmip.written(answer.object(), Native::kmip_object_private_key_seed);
+            return seed.length == 0 ? null : seed;
+        } finally {
+            // It may have the whole private key too, and the program never sees it.
+            if (answer.object() != null) {
+                answer.object().erase();
+            }
+            for (byte[] raw : new byte[][] {answer.rawTtlv(), answer.rawJson(), answer.rawXml()}) {
+                if (raw != null) {
+                    Arrays.fill(raw, (byte) 0);
+                }
+            }
+        }
+    }
+
+    private static final List<Integer> PROTECTION =
+        List.of(Tag.PROTECTION_PERIOD, Tag.PROTECTION_LEVEL, Tag.QUANTUM_SAFE);
+
+    static GetAttributesRequest protectionOf(Id id) {
+        return new GetAttributesRequest().uniqueIdentifier(Objects.requireNonNull(id, "id"))
+            .attributeReferences(PROTECTION.stream().map(Starts::attributeReference).toList());
+    }
+
+    /** {@code via}, for which an attribute that cannot be read is no error, if the call does not say. */
+    static <Q, R> Shortcut.Via<Q, R> keeping(Shortcut.Via<Q, R> via) {
+        return new Shortcut.Via<>(
+            (request, call) -> via.send().apply(request, (call == null ? new Call() : call).keeping()),
+            via.validate(), via.preview());
+    }
+
+    static Protection protection(GetAttributesResponse answer) {
+        Attributes kept = answer.attributes() == null ? new Attributes() : answer.attributes();
+        Item period = kept.first(Tag.PROTECTION_PERIOD);
+        Item level = kept.first(Tag.PROTECTION_LEVEL);
+        Item safe = kept.first(Tag.QUANTUM_SAFE);
+        return new Protection(period == null ? null : Integer.toUnsignedLong(period.intervalValue()),
+            level == null ? null : level.enumerationValue(), safe == null ? null : safe.booleanValue(),
+            answer.unreadAttributes().stream().map(Item::tag).filter(PROTECTION::contains).toList());
     }
 
     static CertifyRequest csr(byte[] csr) {

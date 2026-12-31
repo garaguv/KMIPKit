@@ -25,14 +25,28 @@ pub enum LeavesOut {
     Decrypted,
 }
 
+/// What a server that does not keep how long a key has to protect does with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoProtection {
+    Dropped,
+    Refused,
+}
+
 /// A server that does all of it, and then what each of `words` says, which are
 /// separated by commas: `plain` (nothing), `3.0` (it speaks KMIP 3.0, and 2.1 if
 /// it is not said), `no-iv`, `no-tag`, `half-tag`, `no-data`, `in-clear`,
 /// `another-key` and `another-way` (it wraps a key so), `one-alone` (a *Locate* gives one object at
 /// most, and says how many there are), `none-given` (it gives none), `safe` and
-/// `not-safe` (what it says of itself), `profile` (it says it with the profile).
+/// `not-safe` (what it says of itself), `profile` (it says it with the profile),
+/// `drops-protection` and `refuses-protection` (how long a key has to protect),
+/// `another-type` (it says the *Protection Period* as a *Long Integer*),
+/// `post-quantum` (its keys are post-quantum too, `post_quantum.rs`, and it speaks KMIP
+/// 3.0).
 pub fn server(words: &str) -> FakeServer {
-    let version = match words.split(',').any(|word| word == "3.0") {
+    let version = match words
+        .split(',')
+        .any(|word| matches!(word, "3.0" | "post-quantum"))
+    {
         true => Version::V3_0,
         false => Version::V2_1,
     };
@@ -45,6 +59,7 @@ pub fn server(words: &str) -> FakeServer {
     for word in words.split(',') {
         match word {
             "plain" | "3.0" => {}
+            "post-quantum" => server.post_quantum = true,
             "no-iv" => server.leaves_out = Some(LeavesOut::Iv),
             "no-tag" => server.leaves_out = Some(LeavesOut::Tag),
             "half-tag" => server.leaves_out = Some(LeavesOut::HalfTheTag),
@@ -56,6 +71,9 @@ pub fn server(words: &str) -> FakeServer {
             "none-given" => server.longest_page = 0,
             "safe" => server.quantum_safe = Some(true),
             "not-safe" => server.quantum_safe = Some(false),
+            "drops-protection" => server.protection = Some(NoProtection::Dropped),
+            "refuses-protection" => server.protection = Some(NoProtection::Refused),
+            "another-type" => server.garbles = vec![Tag::ProtectionPeriod],
             "profile" => server.quantum_safe_profile = true,
             _ => panic!("no server of the shortcuts is {word}"),
         }
@@ -80,6 +98,28 @@ impl FakeServer {
                 server_uri: None,
                 server_port: None,
             }];
+        }
+    }
+
+    /// How long the new key has to protect, dropped or refused.
+    pub(super) fn protects(&self, attributes: &mut Vec<Attribute>) -> Result<(), Failure> {
+        let says = |attribute: &Attribute| {
+            matches!(
+                attribute,
+                Attribute::ProtectionPeriod(_)
+                    | Attribute::ProtectionLevel(_)
+                    | Attribute::QuantumSafe(_)
+            )
+        };
+        match self.protection {
+            Some(NoProtection::Refused) if attributes.iter().any(says) => {
+                Err((ResultReason::GeneralFailure, "not so safe".into()))
+            }
+            Some(NoProtection::Dropped) => {
+                attributes.retain(|attribute| !says(attribute));
+                Ok(())
+            }
+            _ => Ok(()),
         }
     }
 

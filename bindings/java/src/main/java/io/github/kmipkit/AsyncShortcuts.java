@@ -1356,4 +1356,82 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     private <R extends Response, Q extends Request<R>> Shortcut.Via<Q, CompletableFuture<R>> via() {
         return new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest);
     }
+
+    /**
+     * <em>Register</em> of a private key of ML-DSA or ML-KEM by its seed, of 32 bytes for
+     * ML-DSA and of 64 for ML-KEM, <em>d</em> and then <em>z</em>. KMIP 3.0.
+     *
+     * <p><strong>Warning</strong>: the seed is the private key. The program erases its
+     * array.
+     *
+     * <p>The server decides whether the key may be taken out of it:
+     * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
+     * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
+     * Rust: {@code client.register_private_key_seed(algorithm, seed, usage)}. From 2.0.0 on.
+     *
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param seed the seed
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if the seed is not one of the
+     *     algorithm; nothing is sent
+     */
+    default RegisterCall<CompletableFuture<RegisterResponse>> registerPrivateKeySeed(int algorithm, byte[] seed, int usage) {
+        return new RegisterCall<>(Daily.registerSeed(algorithm, seed, usage), via());
+    }
+
+    /**
+     * <em>Import</em> of the key of {@link #registerPrivateKeySeed(int, byte[], int)}, with the
+     * identifier that it has to have. More servers take the <em>Register</em>.
+     * Rust: {@code client.import_private_key_seed(id, algorithm, seed, usage)}. From 2.0.0 on.
+     *
+     * @param id the identifier that it has to have
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param seed the seed
+     * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if the seed is not one of the
+     *     algorithm; nothing is sent
+     */
+    default ImportCall<CompletableFuture<ImportResponse>> importPrivateKeySeed(Id id, int algorithm, byte[] seed, int usage) {
+        return new ImportCall<>(Daily.importSeed(id, algorithm, seed, usage), via());
+    }
+
+    /**
+     * Takes the seed of a private key of ML-DSA or ML-KEM out of the server. Null is that the
+     * server gave the key without it. KMIP 3.0.
+     *
+     * <p><strong>Warning</strong>: the seed is the private key: once it is out, the server
+     * protects it no more. The program erases the array.
+     * Rust: {@code client.get_private_key_seed(key)}. From 2.0.0 on.
+     *
+     * @param key the identifier of the private key
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default GetCall<CompletableFuture<byte[]>> getPrivateKeySeed(Id key) {
+        return new GetCall<>(Daily.seedOf(key), Daily.readsLater(via(), Daily::seed));
+    }
+
+    /**
+     * What the server keeps of
+     * {@link AttributesCall#protectedFor(int, int) protectedFor}, which may be nothing: a
+     * server may make the key and drop what it was told.
+     * Rust: {@code client.get_protection(id)}. From 2.0.0 on.
+     *
+     * @param id the identifier of the object
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default GetAttributesCall<CompletableFuture<Protection>> getProtection(String id) {
+        return getProtection(Id.of(id));
+    }
+
+    /**
+     * {@link #getProtection(String)} with an {@link Id}. From 2.0.0 on.
+     *
+     * @param id the identifier of the object
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default GetAttributesCall<CompletableFuture<Protection>> getProtection(Id id) {
+        return new GetAttributesCall<>(Daily.protectionOf(id), Daily.readsLater(Daily.keeping(via()), Daily::protection));
+    }
 }

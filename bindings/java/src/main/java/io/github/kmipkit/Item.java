@@ -57,6 +57,15 @@ public final class Item implements ItemSource {
         return this;
     }
 
+    /** Erases its bytes, for one that the program never sees. */
+    void erase() {
+        if (value instanceof byte[] bytes) {
+            java.util.Arrays.fill(bytes, (byte) 0);
+        } else if (value instanceof List<?> inside) {
+            inside.forEach(item -> ((Item) item).erase());
+        }
+    }
+
     private Item(int tag, int type, Object value) {
         this.tag = tag;
         this.type = type;

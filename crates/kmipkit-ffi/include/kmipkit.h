@@ -8258,6 +8258,96 @@ const char *kmip_readiness_explanation(const kmip_readiness *readiness);
  */
 void kmip_readiness_free(kmip_readiness *readiness);
 
+/* ---- seeds ---- */
+
+/**
+ * Fills `request` as Rust's `client.register_private_key_seed(algorithm, seed, usage)`: a
+ * *Register* of the private key of ML-DSA or ML-KEM that the `seed_len` bytes of `seed`
+ * make, in the format *Seed Private Key*. The seed is of 32
+ * bytes for ML-DSA, and of 64 for ML-KEM, *d* and then *z*, and is copied into `object`, which
+ * `kmip_item_free` erases. The rest is as in `kmip_register_request_set_symmetric_key`.
+ * KMIP 3.0.
+ *
+ * WARNING: the seed is the private key.
+ *
+ * The server decides whether the key may be taken out of it;
+ * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
+ * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
+ *
+ * Another algorithm, a seed of another size, and no usage fail with
+ * `KMIP_STATUS_INVALID_REQUEST`. From 2.0.0 on.
+ */
+kmip_status kmip_register_request_set_private_key_seed(
+    kmip_register_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    uint32_t algorithm,
+    const uint8_t *seed,
+    size_t seed_len,
+    uint32_t usage,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.import_private_key_seed(id, algorithm, seed, usage)`: an
+ * *Import* of the key of `kmip_register_request_set_private_key_seed`, with the identifier
+ * `id`, which the request takes as it is. `request` comes from `KMIP_IMPORT_REQUEST_INIT`,
+ * and is not null. The rest is as there. From 2.0.0 on.
+ */
+kmip_status kmip_import_request_set_private_key_seed(
+    kmip_import_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    const kmip_id *id,
+    uint32_t algorithm,
+    const uint8_t *seed,
+    size_t seed_len,
+    uint32_t usage,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.get_private_key_seed(key)`: a *Get* of the private key
+ * `key` in the format that has its seed, *Seed Private Key*. `request` comes from
+ * `KMIP_GET_REQUEST_INIT`. `kmip_object_private_key_seed` reads the answer. KMIP 3.0.
+ *
+ * WARNING: the seed is the private key: once it is out, the server protects it no more.
+ * From 2.0.0 on.
+ */
+kmip_status kmip_get_request_set_private_key_seed(
+    kmip_get_request *request,
+    const kmip_id *key,
+    kmip_error **error);
+
+/**
+ * The seed of a private key, from the `object` of the answer to a request of
+ * `kmip_get_request_set_private_key_seed`: `seed` receives it, to free with
+ * `kmip_buffer_free`, which erases it. If the server gave the key without its seed, which
+ * KMIP lets it do, it goes well and `seed` stays empty (`data` null). An object in another
+ * format fails with `KMIP_STATUS_INVALID_RESPONSE`. From 2.0.0 on.
+ */
+kmip_status kmip_object_private_key_seed(
+    const kmip_item *object,
+    kmip_buffer *seed,
+    kmip_error **error);
+
+/**
+ * Adds what says that a key has to protect for `years`, 1 to 136, and how well (`level`,
+ * `KMIP_PROTECTION_LEVEL_*`), also against a quantum computer: the attributes *Protection
+ * Period*, *Protection Level* and *Quantum Safe*, as Rust's `.protected_for(years, level)`.
+ * Each takes the place of the one that is in the list. A year is of 365.25 days.
+ *
+ * KMIP does not say what the server does with them: it may refuse an algorithm that does
+ * not reach, or only keep them. The *NIST Security Category* of KMIP 3.0 is not among them:
+ * it is a fact of the algorithm, which the server may set. A program that has to say it
+ * writes `kmip_attributes_add_integer(attributes, KMIP_TAG_NIST_SECURITY_CATEGORY, 5)`.
+ *
+ * Another number of years fails with `KMIP_STATUS_INVALID_REQUEST`. From 2.0.0 on.
+ */
+kmip_status kmip_attributes_add_protection(
+    kmip_attributes *attributes,
+    int32_t years,
+    uint32_t level,
+    kmip_error **error);
+
 /* ---- wait ---- */
 
 /**

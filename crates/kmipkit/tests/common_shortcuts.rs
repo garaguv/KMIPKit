@@ -478,7 +478,7 @@ fn common_shortcut_ready_for_post_quantum() {
         word => Some(word == "yes"),
     };
     for row in rows("shortcut_ready_for_post_quantum") {
-        let mut client = over(row[0], "TLSv1.3", Some("x25519"));
+        let mut client = over(row[0], "TLSv1.3", Some("secp256r1"));
         let ready = client.post_quantum_readiness().unwrap();
         assert_eq!((ready.ready, ready.connection), (Some(false), Some(false)));
         assert_eq!(ready.server, known(row[1]), "{row:?}");
@@ -539,7 +539,7 @@ async fn the_asynchronous_client_reads_the_same_answers() {
     *server.state.lock().unwrap() = fake::daily::server("plain");
     let mut client = Client::builder("localhost")
         .port(server.port)
-        .tls(certificates.config().groups("x25519"))
+        .tls(certificates.config().groups("secp256r1"))
         .connect_async()
         .await
         .unwrap();

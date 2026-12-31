@@ -411,6 +411,7 @@ function kmip_attributes_add_item(kmip_attributes *, kmip_item *) -> bool
 function kmip_attributes_add_long_integer(kmip_attributes *, uint32_t, int64_t) -> bool
 function kmip_attributes_add_mask(kmip_attributes *, uint32_t, uint32_t) -> bool
 function kmip_attributes_add_name(kmip_attributes *, const char *, uint32_t) -> bool
+function kmip_attributes_add_protection(kmip_attributes *, int32_t, uint32_t, kmip_error **) -> kmip_status
 function kmip_attributes_add_raw(kmip_attributes *, kmip_item *) -> bool
 function kmip_attributes_add_text(kmip_attributes *, uint32_t, const char *) -> bool
 function kmip_attributes_add_usage(kmip_attributes *, uint32_t) -> bool
@@ -1234,6 +1235,7 @@ struct-sized kmip_get_request
     uint32_t key_wrap_type
     uint32_t key_compression_type
     const kmip_item * key_wrapping_specification
+function kmip_get_request_set_private_key_seed(kmip_get_request *, const kmip_id *, kmip_error **) -> kmip_status
 function kmip_get_request_set_wrapped(kmip_get_request *, kmip_item **, const kmip_id *, const kmip_id *, uint32_t, kmip_error **) -> kmip_status
 struct-sized kmip_get_response
     size_t size
@@ -1320,6 +1322,7 @@ struct-sized kmip_import_request
     uint32_t key_wrap_type
     const kmip_attributes * attributes
     const kmip_item * object
+function kmip_import_request_set_private_key_seed(kmip_import_request *, kmip_attributes *, kmip_item **, const kmip_id *, uint32_t, const uint8_t *, size_t, uint32_t, kmip_error **) -> kmip_status
 function kmip_import_request_set_wrapped_key(kmip_import_request *, kmip_attributes *, kmip_item **, const kmip_id *, uint32_t, int32_t, const uint8_t *, size_t, const kmip_id *, uint32_t, uint32_t, kmip_error **) -> kmip_status
 struct-sized kmip_import_response
     size_t size
@@ -1736,6 +1739,7 @@ struct-sized kmip_object_groups
     kmip_owner * owner
     kmip_id_list groups
 function kmip_object_key_bytes(const kmip_item *, uint32_t, kmip_buffer *, kmip_error **) -> kmip_status
+function kmip_object_private_key_seed(const kmip_item *, kmip_buffer *, kmip_error **) -> kmip_status
 struct-sized kmip_object_types
     size_t size
     kmip_owner * owner
@@ -2309,6 +2313,7 @@ struct-sized kmip_register_request
 function kmip_register_request_set_certificate(kmip_register_request *, kmip_attributes *, kmip_item **, const uint8_t *, size_t, uint32_t, kmip_error **) -> kmip_status
 function kmip_register_request_set_object(kmip_register_request *, kmip_attributes *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_register_request_set_private_key(kmip_register_request *, kmip_attributes *, kmip_item **, const uint8_t *, size_t, uint32_t, const char *, kmip_error **) -> kmip_status
+function kmip_register_request_set_private_key_seed(kmip_register_request *, kmip_attributes *, kmip_item **, uint32_t, const uint8_t *, size_t, uint32_t, kmip_error **) -> kmip_status
 function kmip_register_request_set_public_key(kmip_register_request *, kmip_attributes *, kmip_item **, const uint8_t *, size_t, uint32_t, kmip_error **) -> kmip_status
 function kmip_register_request_set_symmetric_key(kmip_register_request *, kmip_attributes *, kmip_item **, uint32_t, const uint8_t *, size_t, uint32_t, kmip_error **) -> kmip_status
 function kmip_register_request_set_wrapped_key(kmip_register_request *, kmip_attributes *, kmip_item **, uint32_t, int32_t, const uint8_t *, size_t, const kmip_id *, uint32_t, uint32_t, kmip_error **) -> kmip_status

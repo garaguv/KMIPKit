@@ -285,6 +285,20 @@ client.post_quantum_readiness()?;                                        // Quer
 
 Guide: [Shortcuts](../shortcuts.md#what-programs-use-most).
 
+### Post-quantum keys
+
+```rust
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+let (algorithm, mask) = (CryptographicAlgorithm::MlDsa65, CryptographicUsageMask::SIGN);
+client.register_private_key_seed(algorithm, [7; 32], mask)?;         // Register (3.0)
+client.import_private_key_seed("new", algorithm, [7; 32], mask)?;    // Import (3.0)
+client.get_private_key_seed(&private_key);                           // Get (3.0)
+client.get_protection(&key);                                         // Get Attributes
+```
+
+Guide: [Post-quantum keys](../post-quantum.md).
+
 ### The server, sessions and asynchronous requests
 
 ```rust

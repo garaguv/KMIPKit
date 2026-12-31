@@ -87,6 +87,9 @@ in the parameters: each language makes them ready to use, for ML-DSA, for its fo
 signs the hash of the message and for SLH-DSA, and gives the algorithm of a security
 category ([shortcuts](shortcuts.md#what-the-shortcuts-fill) has the links).
 
+No server that we have tried takes the forms that sign the hash of the message
+(HashML-DSA and HashSLH-DSA).
+
 ## Agreeing on a key
 
 1. The sender calls *Encapsulate* with the public key. The server keeps the
@@ -109,13 +112,102 @@ notices: AES-GCM, as the example does, or a MAC.
 **ML-KEM does not say who sent it.** Anyone with the public key can
 encapsulate. If it matters, sign the bytes, with ML-DSA for instance.
 
-The examples derive with HMAC (SHA-256), which the first three servers of
-[the reports](interop/README.md) take; of those three, HKDF only Eviden KMS 5.30.0.
+The examples derive with HKDF (RFC 5869) and SHA-256, which KMIP defines whole and
+is what goes with ML-KEM. The method is one constant at the top of each. Servers do not
+have the same ones: keytend 0.10.0-rc.1 derives from this secret with HKDF, and
+PQCToday KMIP 0.17.0 with HMAC and NIST800-108-C. Both sides use the same.
 
 From 2.0.0 on one call does the three steps and destroys the secret: `encapsulate_aes_key` on one
 side and `decapsulate_aes_key` on the other, in the page of each language (*An AES key in one
 call*). It derives with HKDF (SHA-256), with no *Salt* and the information as *Derivation Data*,
-which is not what the examples derive: use the call on both sides, or the same steps on both.
+as the examples do: one side may use the call and the other the steps, with the same information.
+
+## The seed of a private key
+
+ML-DSA, ML-KEM and SLH-DSA make the whole pair from a few bytes, the *seed*.
+
+> [!WARNING]
+> **The seed is the private key.** Who has it has the key, wherever the server keeps it. Take
+> it out only to keep it somewhere as safe, and erase it.
+
+| What | How |
+|---|---|
+| A pair from a seed: the same seed, the same pair | `create_key_pair_of(algorithm)` with its *Seed*: `.seed(seed)` in Rust, Java and C++, `WithSeed` in C# and Go, `seed` in Python, Node.js and C |
+| A private key given as its seed, ML-DSA and ML-KEM | `register_private_key_seed(algorithm, seed, usage)` |
+| The same, with an identifier of the program | `import_private_key_seed(id, algorithm, seed, usage)`. More servers take the *Register* |
+| The seed of a key that the server has | `get_private_key_seed(key)`, which gives none if the server sends the key without it |
+
+| | Bytes |
+|---|---|
+| ML-DSA | 32 |
+| ML-KEM | 64: *d*, and then *z* |
+| SLH-DSA | 48, 72 or 96, by its set: *SK.seed*, *SK.prf* and *PK.seed* |
+
+A key that is registered or imported so does nothing until it is activated: `.active()` does it in the
+same request. A seed of another size is refused before it is sent. It is all of KMIP 3.0: with 2.0 or 2.1
+nothing is sent. KMIP advises to register the seed and the whole key together, for the servers
+that need both; `register_private_key_seed` sends the seed.
+
+## A key that has to protect for years
+
+A key that protects a secret for twenty years has to resist what there will be in twenty years.
+KMIP has three attributes to say it, in 2.0, 2.1 and 3.0:
+
+| Attribute | What `protected_for(years, level)` sends |
+|---|---|
+| *Protection Period* | The years, 1 to 136, in seconds |
+| *Protection Level* | *High* or *Low* |
+| *Quantum Safe* | True: safe in that time also against a quantum computer |
+
+```rust
+use kmipkit::client::WithAttributes;
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::ProtectionLevel;
+
+let key = client
+    .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    .protected_for(20, ProtectionLevel::High)?
+    .active()
+    .send()?
+    .unique_identifier;
+let kept = client.get_protection(key).send()?;
+if kept.quantum_safe != Some(true) {
+    println!("the server did not keep it: {kept:?}");
+}
+```
+
+**KMIP does not say what the server does with them, and servers do not do the same.** One may
+refuse the key, which is its error as it came; another may keep what it was told, or make the key
+and drop it. `get_protection` says what it kept, and that is not an error. An attribute that the server
+gives in another type than that of KMIP is not one that it dropped: it is in `unread`, by its tag.
+
+The program chooses the algorithm. keytend 0.10.0-rc.1 takes 20 years for AES-256 and ML-DSA-87, of the
+category 5 of NIST, and refuses them for ML-DSA-65, which is that of the examples of this page:
+
+```rust
+use kmipkit::spec::{CryptographicAlgorithm, ProtectionLevel};
+
+let pair = client
+    .create_key_pair_of(CryptographicAlgorithm::MlDsa87)?
+    .protected_for(20, ProtectionLevel::High)?
+    .active()
+    .send()?;
+```
+
+| Language | To say it | To read it |
+|---|---|---|
+| Rust | `.protected_for(years, level)?` | `client.get_protection(id)` |
+| C | `kmip_attributes_add_protection` | `kmip_get_attributes`, and `kmip_attributes_get` of each; what is not of its type is in `unread_attributes`, if the client keeps it (`KMIP_UNREADABLE_ATTRIBUTES_KEEP`) |
+| Java | `.protectedFor(years, level)` | `client.getProtection(id)` |
+| C# | `.WithProtection(years, level)` | `client.GetProtection(id)` |
+| C++ | `.protected_for(years, level)` | `client.get_protection(id)` |
+| Python | `attributes=Attributes().add_protection(years, level)` | `client.get_protection(id)` |
+| Go | `WithProtection(years, level)` | `client.GetProtection(ctx, id)` |
+| Node.js | `attributes: new Attributes().addProtection(years, level)` | `client.getProtection(id)` |
+
+The *NIST Security Category* of KMIP 3.0, 1 to 5, is not sent: it is a fact of the algorithm, which
+the server may set. A program that has to say it adds it as any attribute,
+`.nist_security_category(5)` in Rust and an *Integer* with that tag in the others.
 
 ## Moving a key that signs to ML-DSA
 
@@ -160,13 +252,13 @@ cargo run --example post_quantum
 `KMIP_CONNECTION=per-request` opens a connection for each request, for a
 server that closes it after each answer.
 
-Without a KMIP 3.0 server, the one of the tests does ML-DSA-65 and
-ML-KEM-768 with the program `openssl`, 3.5 or later: start it with
+Without a KMIP 3.0 server, the one of the tests does ML-DSA, SLH-DSA and
+ML-KEM with the program `openssl`, 3.5 or later: start it with
 `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs`, type
 `post-quantum`, and it answers with the port ([testing](testing.md)). It is
 for tests only.
 
 On 2026-12-22 the examples, but that of Node.js, which came later, printed the
 lines above against PQCToday
-KMIP 0.17.0 over KMIP 3.0, with `KMIP_CONNECTION=per-request`. That server
+KMIP 0.17.0 over KMIP 3.0, deriving with HMAC, with `KMIP_CONNECTION=per-request`. That server
 is a laboratory one.

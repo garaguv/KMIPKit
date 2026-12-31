@@ -55,7 +55,7 @@ from .client import (
     say_tls,
 )
 from .constants import Version
-from .daily import EncryptedData, Found, PostQuantumReadiness
+from .daily import EncryptedData, Found, PostQuantumReadiness, Protection
 from .errors import ClosedError, KmipError, check, error_from
 from .item import Item, _take_string
 from .kem import SharedKey
@@ -1254,6 +1254,20 @@ class AsyncPool(_Changeable, AsyncOperations):
         """`Client.get_wrapped_key` without blocking."""
         request = daily._wrapped(key, wrapping_key, how)
         return daily._wrapped_key(wrapping_key, how, await self.send(request, call))
+
+    async def get_private_key_seed(
+        self, key: str | Id, *, call: Call | None = None
+    ) -> bytes | None:
+        """`Client.get_private_key_seed` without blocking."""
+        return daily._seed(await self.send(daily._seed_of(key), call))
+
+    async def get_protection(
+        self, unique_identifier: str | Id, *, call: Call | None = None
+    ) -> Protection:
+        """`Client.get_protection` without blocking."""
+        return daily._protection(
+            await self.send(daily._protection_of(unique_identifier), daily._keeping(call))
+        )
 
     async def post_quantum_readiness(self) -> PostQuantumReadiness:
         """`Client.post_quantum_readiness` without blocking, for the connection of the pool

@@ -48,7 +48,7 @@ where
 }
 
 impl<'c, O: Operation, T, C> CallFor<'c, O, T, C> {
-    fn new(
+    pub(super) fn new(
         client: &'c mut C,
         request: O,
         read: impl FnOnce(O::Response) -> Result<T, Error> + Send + 'static,
@@ -874,7 +874,7 @@ mod tests {
             cipher_suite: None,
             group: Some(group.into()),
         };
-        let (hybrid, classic) = (tls("X25519MLKEM768"), tls("x25519"));
+        let (hybrid, classic) = (tls("X25519MLKEM768"), tls("secp256r1"));
         let both = [Encapsulate, Decapsulate];
         let (new, old) = (Version::V3_0, Version::V2_1);
         for (group, safe, operations, version, ready) in [

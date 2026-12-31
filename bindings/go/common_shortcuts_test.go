@@ -36,7 +36,7 @@ func (s *testServer) shortcutsOf(t *testing.T, words, groups string) (*kmipkit.C
 	options := s.options()
 	options.Port = uint16(must(strconv.ParseUint(port, 10, 16)))
 	options.Version = kmipkit.Version21
-	if strings.Contains(words, "3.0") {
+	if words == "post-quantum" || strings.Contains(words, "3.0") {
 		options.Version = kmipkit.Version30
 	}
 	options.Groups = groups
@@ -388,7 +388,7 @@ func TestCommonShortcutReadyForPostQuantum(t *testing.T) {
 		return map[bool]string{true: "yes", false: "no"}[*said]
 	}
 	for _, row := range commonRows(t, "shortcut_ready_for_post_quantum") {
-		client, _, pool := s.shortcutsOf(t, row[0], "x25519")
+		client, _, pool := s.shortcutsOf(t, row[0], "secp256r1")
 		for _, ready := range []kmipkit.PostQuantumReadiness{must(client.PostQuantumReadiness()), must(pool.PostQuantumReadiness(t.Context()))} {
 			said := known(ready.Ready) + known(ready.Connection) + known(ready.Server) + known(ready.Encapsulation)
 			expect(t, said == "nono"+row[1]+row[2], said)

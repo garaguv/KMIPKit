@@ -463,14 +463,19 @@ func NewWrappedKeyImportRequest(id ID, algorithm CryptographicAlgorithm, length 
 		return nil, err
 	}
 	// The server unwraps it before it stores it, so that it can be used there.
-	r := &ImportRequest{UniqueIdentifier: given(id), ObjectType: made.ObjectType, KeyWrapType: KeyWrapTypeNotWrapped,
+	return importRequest(id, made, KeyWrapTypeNotWrapped, options), nil
+}
+
+// importRequest is the Import of what made registers.
+func importRequest(id ID, made *RegisterRequest, wrapType KeyWrapType, options []ImportOption) *ImportRequest {
+	r := &ImportRequest{UniqueIdentifier: given(id), ObjectType: made.ObjectType, KeyWrapType: wrapType,
 		Attributes: made.Attributes, Object: made.Object}
 	for _, o := range options {
 		if o != nil {
 			o.applyImport(r)
 		}
 	}
-	return r, nil
+	return r
 }
 
 // ImportWrappedKey sends NewWrappedKeyImportRequest(id, algorithm, length, wrapped, wrappingKey, usage, how, options...) and waits for

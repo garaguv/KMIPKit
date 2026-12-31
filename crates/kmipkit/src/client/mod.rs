@@ -77,7 +77,7 @@ pub use calls::Machine;
 pub use calls::Purging;
 pub use calls::{
     AesKeyFromKem, Call, CallFor, EncryptedData, Found, InParts, Parts, PoolWaitFor,
-    PostQuantumReadiness, PurgePlan, Purged, Retire, SharedKey, Unverified, WaitFor,
+    PostQuantumReadiness, Protection, PurgePlan, Purged, Retire, SharedKey, Unverified, WaitFor,
 };
 // For the C library, whose batches are filled before there is a `Batch`.
 pub(crate) use core::connection_lost;

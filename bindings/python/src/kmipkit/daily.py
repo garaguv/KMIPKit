@@ -7,13 +7,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from ctypes import byref, c_bool, c_int32, c_void_p
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from typing import Any
 
 from . import _convert, _library, _shortcuts, parameters
-from ._core import Bytes, Id
+from ._core import Bytes, Call, Id
 from ._values import buffer
 from .attributes import Attributes
-from .constants import StorageStatusMask
+from .constants import KeyFormatType, StorageStatusMask, Tag, UnreadableAttributes
 from .errors import check
 from .item import Item, _new_buffer, _take_buffer
 from .operations import (
@@ -21,6 +22,8 @@ from .operations import (
     DecryptResponse,
     EncryptRequest,
     EncryptResponse,
+    GetAttributesRequest,
+    GetAttributesResponse,
     GetRequest,
     GetResponse,
     LocateRequest,
@@ -28,7 +31,7 @@ from .operations import (
 )
 from .structures import CryptographicParameters
 
-__all__ = ["EncryptedData", "Found", "PostQuantumReadiness"]
+__all__ = ["EncryptedData", "Found", "PostQuantumReadiness", "Protection"]
 
 
 @dataclass(frozen=True)
@@ -97,6 +100,28 @@ class PostQuantumReadiness:
 
     def __str__(self) -> str:
         return self.explanation
+
+
+@dataclass(frozen=True)
+class Protection:
+    """What a server keeps of how long and how well an object has to protect
+    (`Client.get_protection`). None is that it does not say it, unless it is in
+    `unread`. That it says it is not that it does something with it.
+
+    Attributes:
+        period: *Protection Period*, in seconds. A year of `Attributes.add_protection` has
+            31,557,600.
+        level: *Protection Level* (`ProtectionLevel`).
+        quantum_safe: *Quantum Safe*.
+        unread: The tags of those of the three that the server gave and could not be read,
+            since they are not of the type that KMIP says. `get_attributes` has them as they
+            came.
+    """
+
+    period: int | None
+    level: int | None
+    quantum_safe: bool | None
+    unread: tuple[int, ...] = ()
 
 
 def _read_readiness(handle: int) -> PostQuantumReadiness:
@@ -183,7 +208,7 @@ def _found(answer: LocateResponse) -> Found:
         _library.lib().kmip_located_one(len(every), located, byref(one), byref(error)),
         error,
     )
-    return Found(every[0] if one.value else None, every)
+    return Found(next(iter(every), None) if one.value else None, every)
 
 
 def _wrapped(key: str | Id, wrapping_key: str | Id, how: int | None) -> GetRequest:
@@ -204,6 +229,49 @@ def _wrapped_key(wrapping_key: str | Id, how: int | None, answer: GetResponse) -
     of = _shortcuts.mode_of(how)
     check(call(answer.object._handle, with_key, of, byref(out), byref(error)), error)
     return _take_buffer(out)
+
+
+def _seed_of(key: str | Id) -> GetRequest:
+    if key is None:
+        raise TypeError("the key is a str or an Id, not None")
+    return GetRequest(unique_identifier=key, key_format_type=KeyFormatType.SEED_PRIVATE_KEY)
+
+
+def _seed(answer: GetResponse) -> bytes | None:
+    out, error = _new_buffer(), c_void_p()
+    call = _library.lib().kmip_object_private_key_seed
+    check(call(answer.object._handle, byref(out), byref(error)), error)
+    # A seed has 32 bytes or more: an empty one is that there is none.
+    return _take_buffer(out) or None
+
+
+_PROTECTION = (Tag.PROTECTION_PERIOD, Tag.PROTECTION_LEVEL, Tag.QUANTUM_SAFE)
+
+
+def _protection_of(identifier: str | Id) -> GetAttributesRequest:
+    if identifier is None:
+        raise TypeError("the object is a str or an Id, not None")
+    return GetAttributesRequest(
+        unique_identifier=identifier, attribute_references=_shortcuts.references(_PROTECTION)
+    )
+
+
+def _keeping(call: Call | None) -> Call:
+    """`call`, for which an attribute that cannot be read is no error, if it does not say."""
+    call = call or Call()
+    if call.unreadable_attributes:
+        return call
+    return replace(call, unreadable_attributes=UnreadableAttributes.KEEP)
+
+
+def _protection(answer: GetAttributesResponse) -> Protection:
+    kept: dict[int, Any] = {item.tag: item.value for item in answer.attributes or ()}
+    return Protection(
+        period=kept.get(Tag.PROTECTION_PERIOD),
+        level=kept.get(Tag.PROTECTION_LEVEL),
+        quantum_safe=kept.get(Tag.QUANTUM_SAFE),
+        unread=tuple(item.tag for item in answer.unread_attributes if item.tag in _PROTECTION),
+    )
 
 
 #: By the name of the call.

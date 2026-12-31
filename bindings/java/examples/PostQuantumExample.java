@@ -132,15 +132,22 @@ public final class PostQuantumExample {
     }
 
     /**
-     * An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the
-     * <em>Derivation Data</em> with the secret as its key. The same secret
-     * and the same data give the same key on both sides.
+     * How the AES key comes from the secret: HKDF (RFC 5869), as is usual with
+     * ML-KEM. For a server without it, another that derives from a <em>Secret
+     * Data</em>, such as HMAC: both sides use the same one.
+     */
+    static final int DERIVATION = DerivationMethod.HKDF;
+
+    /**
+     * An AES-256 key derived from a shared secret with {@link #DERIVATION} and
+     * SHA-256. The same secret and the same <em>Derivation Data</em> give the
+     * same key on both sides.
      */
     static Id aesKey(Client client, Id secret) {
         return made(client.deriveKey(new DeriveKeyRequest()
             .objectType(ObjectType.SYMMETRIC_KEY)
             .uniqueIdentifiers(List.of(secret))
-            .derivationMethod(DerivationMethod.HMAC)
+            .derivationMethod(DERIVATION)
             .derivationParameters(Item.structure(Tag.DERIVATION_PARAMETERS,
                 new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item(),
                 Item.bytes(Tag.DERIVATION_DATA, utf8("kmipkit example, messages"))))

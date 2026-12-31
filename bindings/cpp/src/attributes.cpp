@@ -25,6 +25,21 @@ Attributes& Attributes::active() {
     return say(detail::get_attributes(list.get()).at(0));
 }
 
+Attributes& Attributes::protection(std::int32_t years, spec::ProtectionLevel level) {
+    const detail::Owned<kmip_attributes, kmip_attributes_free> list(kmip_attributes_new());
+    kmip_error* error = nullptr;
+    const kmip_status status = kmip_attributes_add_protection(
+        list.get(), years, spec::to_raw(level), &error);
+    if (status != KMIP_STATUS_OK) {
+        detail::throw_error(status, error);
+    }
+    Attributes made = detail::get_attributes(list.get());
+    for (Item& item : made.items_) {
+        say(std::move(item));
+    }
+    return *this;
+}
+
 Attributes& Attributes::object_type(spec::ObjectType type) {
     return add_enumeration(Tag::ObjectType, spec::to_raw(type));
 }
@@ -173,7 +188,8 @@ Attributes& Attributes::add_raw(Item raw_attribute) {
 
 Attributes& Attributes::say(Item item) {
     const Tag tag = item.tag();
-    if (tag == Tag::CryptographicUsageMask || tag == Tag::ActivationDate) {
+    if (tag == Tag::CryptographicUsageMask || tag == Tag::ActivationDate ||
+        tag == Tag::ProtectionPeriod || tag == Tag::ProtectionLevel || tag == Tag::QuantumSafe) {
         for (std::size_t i = 0; i < items_.size(); ++i) {
             if (items_[i].tag() == tag) {
                 items_[i] = std::move(item);

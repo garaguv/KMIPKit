@@ -1079,6 +1079,50 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             &[],
         )
     },
+    registered!(
+        "register_private_key_seed",
+        "algorithm, seed, usage",
+        [first("algorithm"), file("seed"), first("usage")],
+        [],
+        "",
+        "",
+        [
+            "A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for",
+            "ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an",
+            "`InvalidRequest`. KMIP 3.0.",
+            "",
+            "WARNING: the seed is the private key. Who has it has the key.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ]
+    ),
+    Shortcut {
+        method: "import_private_key_seed",
+        doc: &[
+            "The key of `client.register_private_key_seed`, with the identifier that it has to have.",
+            "More servers take the *Register*.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+            "",
+            "WARNING: the seed is the private key. Who has it has the key.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ],
+        leading: &[NEW_ID, first("algorithm"), file("seed"), first("usage")],
+        trailing: &[NAME, ACTIVE],
+        hidden: &["unique_identifier", "object_type", "object"],
+        together: Some(
+            "_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active)",
+        ),
+        ..plain(
+            "import",
+            "client.import_private_key_seed(id, algorithm, seed, usage)",
+            &[],
+        )
+    },
     Shortcut {
         method: "import_wrapped_key",
         doc: &[

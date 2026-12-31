@@ -67,6 +67,14 @@ impl kmip_attributes {
         }
     }
 
+    /// Adds what an object has only one of, in the place of the one there is.
+    pub(crate) fn say(&mut self, item: Ttlv) {
+        match self.items.iter_mut().find(|own| own.tag == item.tag) {
+            Some(own) => *own = item,
+            None => self.items.push(item),
+        }
+    }
+
     /// The list of what the Rust API returned, in `version`.
     pub(crate) fn of(attributes: &[Attribute], version: Version) -> Result<Self, Failure> {
         let attributes = attributes.iter();

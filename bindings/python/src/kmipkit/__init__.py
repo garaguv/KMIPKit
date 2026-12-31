@@ -110,7 +110,7 @@ from .client import (
     Verdict,
 )
 from .constants import Origin
-from .daily import EncryptedData, Found, PostQuantumReadiness
+from .daily import EncryptedData, Found, PostQuantumReadiness, Protection
 from .envelope import Envelope, RewrapReport, SealedInfo
 from .errors import (
     ClosedError,
@@ -289,6 +289,7 @@ __all__ = [
     "ProfileEntry",
     "ProfileIdentity",
     "ProfileNote",
+    "Protection",
     "PublicKey",
     "PurgeLink",
     "PurgePlan",

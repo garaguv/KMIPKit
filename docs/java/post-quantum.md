@@ -97,6 +97,20 @@ System.out.println(made.key() + " and " + same.key() + " are the same key");
 - The key is not *Extractable*, and has a random name that starts with `kmipkit-kem-`. An
   asynchronous pool has both too, and gives futures.
 
+## A seed, and how long a key protects
+
+From 2.0.0 on. What they are, and the warning that goes with a seed, is in
+[post-quantum keys](../post-quantum.md#the-seed-of-a-private-key).
+
+| What | How |
+|---|---|
+| A pair from its seed | `createKeyPairOf(algorithm).seed(seed)` |
+| A private key given as its seed | `registerPrivateKeySeed(algorithm, seed, usage)` |
+| The same, with its identifier | `importPrivateKeySeed(id, algorithm, seed, usage)` |
+| The seed of a key of the server | `getPrivateKeySeed(key)`, null if the server gives none |
+| For how many years a new key has to protect | `.protectedFor(years, ProtectionLevel.HIGH)`, or `addProtection` of `Attributes` |
+| What the server kept of it | `getProtection(id)`: a `Protection` (`period`, `level`, `quantumSafe`, `unread`) |
+
 ## The whole of it
 
 [`PostQuantumExample.java`](../../bindings/java/examples/PostQuantumExample.java) does all this, up to

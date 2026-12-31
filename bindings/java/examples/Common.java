@@ -195,8 +195,10 @@ final class Common {
     /**
      * Removes an object from the server whatever state it is in, so that an
      * example leaves nothing behind: {@code client.retire} revokes it if it
-     * is Active, then destroys it. KeyLifecycle.java shows it too. Null is
-     * accepted: an object that was never created.
+     * is Active, then destroys it. KeyLifecycle.java shows it too. If the
+     * server refuses that, it is asked again without a reason, which KMIP 3.0
+     * lets a <em>Deactivate</em> leave out. Null is accepted: an object that
+     * was never created.
      */
     static void retire(Client client, Id identifier) {
         if (identifier == null) {
@@ -205,7 +207,16 @@ final class Common {
         try {
             client.retire(identifier, revocationReason(null)).send();
         } catch (KmipException error) {
-            System.err.println("could not destroy " + identifier + ": " + error.getMessage());
+            try {
+                client.deactivate(identifier).send();
+            } catch (KmipException refused) {
+                // It may be out of use already: Destroy says it.
+            }
+            try {
+                client.destroy(identifier).send();
+            } catch (KmipException refused) {
+                System.err.println("could not destroy " + identifier + ": " + error.getMessage());
+            }
         }
     }
 }

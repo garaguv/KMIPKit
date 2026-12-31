@@ -1,11 +1,12 @@
-//! What [`FakeServer::post_quantum`] turns on: Create Key Pair of ML-DSA and
-//! ML-KEM, Sign, Signature Verify, Encapsulate, Decapsulate, Derive Key (the
+//! What [`FakeServer::post_quantum`] turns on: Create Key Pair of ML-DSA, SLH-DSA,
+//! ML-KEM and its hybrids X25519MLKEM768 and SECP256R1MLKEM768, by a seed too, Sign,
+//! with HashML-DSA and contexts, Signature Verify, Encapsulate, Decapsulate, Derive Key (the
 //! method *HMAC*, with SHA-256), and Encrypt and Decrypt with AES-GCM.
 //!
 //! Every result is a real one, unlike the rest of the fake server's: ML-DSA
 //! and ML-KEM are those of the program `openssl` (3.5 or later: the crate
 //! `openssl` has no safe call for ML-KEM, and the workspace has no unsafe
-//! code), HMAC and AES-GCM those of the crate. [`available`] says whether
+//! code), the hybrids and HashML-DSA are made here of what it has, HMAC and AES-GCM those of the crate. [`available`] says whether
 //! this machine has that program; without it there is no such server, and
 //! the tests that need one say so and are skipped.
 
@@ -21,9 +22,14 @@ use kmipkit::protocol::operations::{
     EncapsulateRequest, EncapsulateResponse,
 };
 use kmipkit::spec::{
-    CryptographicUsageMask, DerivationMethod, KeyFormatType, Mask, SecretDataType,
+    CryptographicUsageMask, DerivationMethod, Enumeration, KeyFormatType, Mask, SecretDataType,
 };
-use openssl::pkey::PKey;
+use openssl::bn::BigNumContext;
+use openssl::derive::Deriver;
+use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
+use openssl::error::ErrorStack;
+use openssl::nid::Nid;
+use openssl::pkey::{Id, PKey, Private};
 use openssl::symm::Cipher;
 
 use super::*;
@@ -86,11 +92,89 @@ fn bytes(data: Option<Data>) -> Result<Vec<u8>, Failure> {
     }
 }
 
-/// How PKCS#8 starts with the seed alone (RFC 9881 and RFC 9935), up to it.
-const SEED_OF_ML_DSA_65: &[u8] =
-    b"\x30\x34\x02\x01\x00\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x12\x04\x22\x80\x20";
-const SEED_OF_ML_KEM_768: &[u8] =
-    b"\x30\x54\x02\x01\x00\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x02\x04\x42\x80\x40";
+/// The name in `openssl` of an algorithm that has one key, and not two: those of
+/// ML-DSA, SLH-DSA and ML-KEM are the names of KMIP.
+fn name_of(algorithm: CryptographicAlgorithm) -> Option<&'static str> {
+    let name = algorithm.name();
+    let has = ["ML-DSA-", "SLH-DSA-", "ML-KEM-"];
+    has.iter()
+        .any(|family| name.starts_with(family))
+        .then_some(name)
+}
+
+/// The end of the object identifier of an algorithm with a seed (RFC 9881 and RFC
+/// 9935), and how long its seed is.
+fn with_seed(algorithm: CryptographicAlgorithm) -> Option<([u8; 2], u8)> {
+    use CryptographicAlgorithm as A;
+    Some(match algorithm {
+        A::MlDsa44 => ([3, 17], 32),
+        A::MlDsa65 => ([3, 18], 32),
+        A::MlDsa87 => ([3, 19], 32),
+        A::MlKem512 => ([4, 1], 64),
+        A::MlKem768 => ([4, 2], 64),
+        A::MlKem1024 => ([4, 3], 64),
+        _ => return None,
+    })
+}
+
+/// PKCS#8 with the seed alone.
+fn of_seed(([family, set], length): ([u8; 2], u8), seed: &[u8]) -> Vec<u8> {
+    let start = [
+        0x30,
+        length + 20,
+        2,
+        1,
+        0,
+        0x30,
+        11,
+        6,
+        9,
+        0x60,
+        0x86,
+        0x48,
+        1,
+        0x65,
+        3,
+        4,
+        family,
+        set,
+        4,
+        length + 2,
+        0x80,
+        length,
+    ];
+    [&start, seed].concat()
+}
+
+/// What is in a value of DER, and what comes after it.
+fn inside(der: &[u8]) -> Option<(&[u8], &[u8])> {
+    let (&[_, first], rest) = der.split_first_chunk::<2>()?;
+    let (size, rest) = match first {
+        0..=0x7f => (usize::from(first), rest),
+        _ => {
+            let (size, rest) = rest.split_at_checked(usize::from(first & 0x7f))?;
+            (
+                size.iter()
+                    .fold(0, |all, byte| all << 8 | usize::from(*byte)),
+                rest,
+            )
+        }
+    };
+    rest.split_at_checked(size)
+}
+
+/// The seed, if it has one, and the key of a PKCS#8 as `openssl` writes it.
+fn parts(der: &[u8]) -> Option<(Option<Vec<u8>>, Vec<u8>)> {
+    let (all, _) = inside(der)?;
+    let (_, rest) = inside(all)?; // the version
+    let (_, rest) = inside(rest)?; // the algorithm
+    let (key, _) = inside(rest)?;
+    if key.first() != Some(&0x30) || inside(key).is_none_or(|(_, after)| !after.is_empty()) {
+        return Some((None, key.to_vec()));
+    }
+    let (seed, rest) = inside(inside(key)?.0)?;
+    Some((Some(seed.to_vec()), inside(rest)?.0.to_vec()))
+}
 
 /// A post-quantum private key in the format asked for: PKCS#8 or, since KMIP
 /// 3.0, *Seed Private Key*. Any other object or format, as it is.
@@ -99,40 +183,50 @@ pub(super) fn in_format(
     attributes: &[Attribute],
     format: Option<Enumerated<KeyFormatType>>,
 ) -> Result<ManagedObject, Failure> {
-    let algorithm = attributes.iter().find_map(|attribute| match attribute {
-        Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
-        _ => None,
-    });
-    let (Some(algorithm), ManagedObject::PrivateKey(block)) = (algorithm, &object) else {
+    // The bytes of a public key, which are at the end of its SubjectPublicKeyInfo.
+    let raw = format.is_some_and(|format| format == KeyFormatType::Raw);
+    if let ManagedObject::PublicKey(block) = &object
+        && raw
+        && block.key_format_type == KeyFormatType::X509
+        && let Some(algorithm) = algorithm_of(attributes).filter(|own| name_of(*own).is_some())
+        && let Some(KeyMaterial::Bytes(der)) = block.key_material()
+    {
+        let bits = inside(der).and_then(|(all, _)| inside(inside(all)?.1));
+        let key = bits.expect("an SPKI").0[1..].to_vec();
+        let length = i32::try_from(key.len() * 8).expect("a small one");
+        return Ok(ManagedObject::PublicKey(KeyBlock::raw(
+            key, algorithm, length,
+        )));
+    }
+    let ManagedObject::PrivateKey(block) = &object else {
         return Ok(object);
     };
-    let start = match algorithm {
-        CryptographicAlgorithm::MlDsa65 => SEED_OF_ML_DSA_65,
-        CryptographicAlgorithm::MlKem768 => SEED_OF_ML_KEM_768,
-        _ => return Ok(object),
+    let of_block = || block.cryptographic_algorithm?.known();
+    let Some(algorithm) = algorithm_of(attributes).or_else(of_block) else {
+        return Ok(object);
     };
-    let length = usize::from(start[start.len() - 1]);
+    if name_of(algorithm).is_none() {
+        return Ok(object);
+    }
     let unreadable = || refused("the private key has no seed where it is expected");
     let block = match (
         format.and_then(|format| format.known()),
         block.key_material(),
     ) {
         (Some(KeyFormatType::Pkcs8), Some(KeyMaterial::SeedPrivateKey { seed, .. })) => {
-            let seed = seed.as_ref().filter(|seed| seed.len() == length);
+            let of = with_seed(algorithm).ok_or_else(unreadable)?;
+            let seed = seed.as_ref().filter(|seed| seed.len() == usize::from(of.1));
             let seed = seed.ok_or_else(unreadable)?;
-            KeyBlock::new(KeyFormatType::Pkcs8, [start, &seed[..]].concat())
+            KeyBlock::new(KeyFormatType::Pkcs8, of_seed(of, seed))
         }
-        // The seed and the key, as the program writes them.
         (Some(KeyFormatType::SeedPrivateKey), Some(KeyMaterial::Bytes(der))) => {
-            let seed = der.get(30..30 + length).ok_or_else(unreadable)?;
-            let key = der.get(30 + length + 4..).ok_or_else(unreadable)?;
-            let material = KeyMaterial::SeedPrivateKey {
-                seed: Some(seed.to_vec().into()),
-                key: Some(key.to_vec().into()),
-            };
+            let (seed, key) = parts(der).ok_or_else(unreadable)?;
             let mut block = KeyBlock::new(KeyFormatType::SeedPrivateKey, Vec::new());
             block.key_value = Some(KeyValue::Plain {
-                key_material: material,
+                key_material: KeyMaterial::SeedPrivateKey {
+                    seed: seed.map(Into::into),
+                    key: Some(key.into()),
+                },
                 attributes: Vec::new(),
             });
             block
@@ -142,6 +236,177 @@ pub(super) fn in_format(
     Ok(ManagedObject::PrivateKey(
         block.cryptographic_algorithm(algorithm),
     ))
+}
+
+/// The hybrids of TLS (draft-ietf-tls-ecdhe-mlkem): ML-KEM-768 and an exchange of a
+/// curve, whose keys, messages and secrets are one after the other. `openssl` has them
+/// for TLS alone, and writes no key of them, so they are made here of their two parts.
+struct Hybrid {
+    /// P-256, whose part goes first; or X25519, whose part goes last.
+    p256: bool,
+}
+
+/// The size of a public key of ML-KEM-768, and of what it encapsulates.
+const ML_KEM_KEY: usize = 1184;
+const ML_KEM_DATA: usize = 1088;
+
+fn wrong(error: ErrorStack) -> Failure {
+    refused(&error.to_string())
+}
+
+impl Hybrid {
+    fn of(algorithm: Option<CryptographicAlgorithm>) -> Option<Hybrid> {
+        match algorithm? {
+            CryptographicAlgorithm::X25519mlkem768 => Some(Hybrid { p256: false }),
+            CryptographicAlgorithm::Secp256r1mlkem768 => Some(Hybrid { p256: true }),
+            _ => None,
+        }
+    }
+
+    /// The part of ML-KEM and that of the curve, in the order of this hybrid.
+    fn joined(&self, kem: &[u8], curve: &[u8]) -> Vec<u8> {
+        match self.p256 {
+            true => [curve, kem].concat(),
+            false => [kem, curve].concat(),
+        }
+    }
+
+    /// The two parts of what `joined` made, that of ML-KEM of `size` bytes.
+    fn split<'a>(&self, all: &'a [u8], size: usize) -> Result<(&'a [u8], &'a [u8]), Failure> {
+        let at = if self.p256 {
+            all.len().checked_sub(size)
+        } else {
+            Some(size)
+        };
+        let (first, last) = (at.and_then(|at| all.split_at_checked(at)))
+            .ok_or_else(|| refused("not of this hybrid"))?;
+        Ok(if self.p256 {
+            (last, first)
+        } else {
+            (first, last)
+        })
+    }
+
+    fn curve_key(&self) -> Result<PKey<Private>, ErrorStack> {
+        match self.p256 {
+            true => {
+                let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1)?;
+                PKey::from_ec_key(EcKey::generate(&group)?)
+            }
+            false => PKey::generate_x25519(),
+        }
+    }
+
+    /// The public key of the curve, as the message of TLS has it.
+    fn curve_public(&self, key: &PKey<Private>) -> Result<Vec<u8>, ErrorStack> {
+        if !self.p256 {
+            return key.raw_public_key();
+        }
+        let (key, mut context) = (key.ec_key()?, BigNumContext::new()?);
+        let form = PointConversionForm::UNCOMPRESSED;
+        key.public_key().to_bytes(key.group(), form, &mut context)
+    }
+
+    fn agreed(&self, own: &PKey<Private>, public: &[u8]) -> Result<Vec<u8>, ErrorStack> {
+        let public = match self.p256 {
+            true => {
+                let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1)?;
+                let point = EcPoint::from_bytes(&group, public, &mut *BigNumContext::new()?)?;
+                PKey::from_ec_key(EcKey::from_public_key(&group, &point)?)?
+            }
+            false => PKey::public_key_from_raw_bytes(public, Id::X25519)?,
+        };
+        let mut deriver = Deriver::new(own)?;
+        deriver.set_peer(&public)?;
+        deriver.derive_to_vec()
+    }
+
+    /// A pair: the private key as this server keeps it, the PKCS#8 of both parts, that of
+    /// ML-KEM first and after its size; and the public one.
+    fn pair(&self, folder: &Folder) -> Result<(Vec<u8>, Vec<u8>), Failure> {
+        if !folder.openssl("genpkey -algorithm ML-KEM-768 -outform DER -out private")
+            || !folder.openssl("pkey -inform DER -in private -pubout -outform DER -out public")
+        {
+            return Err(refused("openssl made no key pair"));
+        }
+        let (kem, spki) = (folder.read("private"), folder.read("public"));
+        let curve = self.curve_key().map_err(wrong)?;
+        let public = self.curve_public(&curve).map_err(wrong)?;
+        let curve = curve.private_key_to_pkcs8().map_err(wrong)?;
+        let size = u32::try_from(kem.len()).expect("a small one").to_be_bytes();
+        let kem_public = &spki[spki.len() - ML_KEM_KEY..];
+        Ok((
+            [&size, &kem[..], &curve].concat(),
+            self.joined(kem_public, &public),
+        ))
+    }
+
+    /// The data and the secret.
+    fn encapsulate(&self, folder: &Folder, public: &[u8]) -> Result<(Vec<u8>, Vec<u8>), Failure> {
+        let (kem, curve) = self.split(public, ML_KEM_KEY)?;
+        folder.write("key", &[ML_KEM_768_PUBLIC, kem].concat());
+        if !folder.openssl(ENCAPSULATES) {
+            return Err(refused("openssl does not encapsulate with this key"));
+        }
+        let own = self.curve_key().map_err(wrong)?;
+        let sent = self.curve_public(&own).map_err(wrong)?;
+        let agreed = self.agreed(&own, curve).map_err(wrong)?;
+        Ok((
+            self.joined(&folder.read("data"), &sent),
+            self.joined(&folder.read("secret"), &agreed),
+        ))
+    }
+
+    fn decapsulate(&self, folder: &Folder, key: &[u8], data: &[u8]) -> Result<Vec<u8>, Failure> {
+        let (size, rest) = key.split_first_chunk::<4>().expect("made by `pair`");
+        let (kem, curve) = rest.split_at(u32::from_be_bytes(*size) as usize);
+        let (kem_data, sent) = self.split(data, ML_KEM_DATA)?;
+        folder.write("key", kem);
+        folder.write("data", kem_data);
+        if !folder.openssl(DECAPSULATES) {
+            return Err(refused("openssl does not decapsulate this"));
+        }
+        let curve = PKey::private_key_from_der(curve).map_err(wrong)?;
+        let agreed = self.agreed(&curve, sent).map_err(wrong)?;
+        Ok(self.joined(&folder.read("secret"), &agreed))
+    }
+}
+
+const ENCAPSULATES: &str = "pkeyutl -encap -pubin -keyform DER -inkey key -out data -secret secret";
+const DECAPSULATES: &str = "pkeyutl -decap -keyform DER -inkey key -in data -secret secret";
+/// How the SubjectPublicKeyInfo of ML-KEM-768 starts, up to the key (RFC 9935).
+const ML_KEM_768_PUBLIC: &[u8] =
+    b"\x30\x82\x04\xb2\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x02\x03\x82\x04\xa1\x00";
+
+/// What ML-DSA signs of the hash of a message (HashML-DSA, FIPS 204, algorithm 4, with
+/// SHA-512), which `openssl` does not make: it is given to it ready.
+fn hashed(message: &[u8], context: &[u8]) -> Vec<u8> {
+    let start = [1, u8::try_from(context.len()).expect("255 at most")];
+    // The object identifier of SHA-512.
+    let hash = b"\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x03";
+    [&start, context, hash, &openssl::sha::sha512(message)].concat()
+}
+
+/// The data to sign or to verify, as `openssl` takes it, and what it is told of it.
+fn to_sign(
+    data: Option<Data>,
+    parameters: Option<&CryptographicParameters>,
+) -> Result<(Vec<u8>, String), Failure> {
+    let data = bytes(data)?;
+    let asked = parameters.and_then(|own| own.cryptographic_algorithm?.known());
+    if asked.is_some_and(|own| own.name().starts_with("Hash-ML-DSA-")) {
+        let context = parameters
+            .and_then(|own| own.context_string.clone())
+            .unwrap_or_default();
+        return Ok((
+            hashed(&data, &context),
+            " -pkeyopt message-encoding:0".into(),
+        ));
+    }
+    if asked.is_some_and(|own| own.name().starts_with("Hash-")) {
+        return Err(refused("this server signs no other hash"));
+    }
+    Ok((data, context_of(parameters)))
 }
 
 impl FakeServer {
@@ -200,38 +465,61 @@ impl FakeServer {
             Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
             _ => None,
         });
-        let name = match algorithm {
-            Some(CryptographicAlgorithm::MlDsa65) => "ML-DSA-65",
-            Some(CryptographicAlgorithm::MlKem768) => "ML-KEM-768",
-            _ => {
-                let reason = ResultReason::InvalidField;
-                return Err((reason, "only ML-DSA-65 and ML-KEM-768".into()));
-            }
-        };
         let folder = Folder::new();
         if self.pretends_kem && algorithm == Some(CryptographicAlgorithm::MlKem768) {
             folder.write("private", &real::random_key(256));
             folder.write("public", &real::random_key(256));
-        } else if !folder.openssl(&format!(
-            "genpkey -algorithm {name} -outform DER -out private"
-        )) || !folder
-            .openssl("pkey -inform DER -in private -pubout -outform DER -out public")
-        {
-            return Err(refused("openssl made no key pair"));
+        } else if let Some(hybrid) = Hybrid::of(algorithm) {
+            let (private, public) = hybrid.pair(&folder)?;
+            folder.write("private", &private);
+            folder.write("public", &public);
+        } else {
+            let name = algorithm.and_then(name_of).ok_or_else(|| {
+                let what = "only ML-DSA, SLH-DSA, ML-KEM and the two hybrids of ML-KEM";
+                (ResultReason::InvalidField, what.to_string())
+            })?;
+            let seed = request.seed.as_ref().map(|seed| {
+                let size = match name {
+                    name if name.starts_with("ML-DSA") => 32,
+                    name if name.starts_with("ML-KEM") => 64,
+                    name if name.contains("-128") => 48,
+                    name if name.contains("-192") => 72,
+                    _ => 96,
+                };
+                if seed.len() != size {
+                    let what = format!("the seed of {name} has {size} bytes");
+                    return Err((ResultReason::InvalidField, what));
+                }
+                let digits: String = seed.iter().map(|byte| format!("{byte:02x}")).collect();
+                Ok(format!(" -pkeyopt hexseed:{digits}"))
+            });
+            let seed = seed.transpose()?.unwrap_or_default();
+            if !folder.openssl(&format!(
+                "genpkey -algorithm {name} -outform DER -out private{seed}"
+            )) || !folder
+                .openssl("pkey -inform DER -in private -pubout -outform DER -out public")
+            {
+                return Err(refused("openssl made no key pair"));
+            }
         }
-        let block = |file: &str, format| {
+        // The two keys of a hybrid have no format of their own but their bytes.
+        let formats = match Hybrid::of(algorithm) {
+            Some(_) => (KeyFormatType::Raw, KeyFormatType::Raw),
+            None => (KeyFormatType::Pkcs8, KeyFormatType::X509),
+        };
+        let block = |file: &str, format: KeyFormatType| {
             let mut block = KeyBlock::opaque(folder.read(file));
-            block.key_format_type = KeyFormatType::into(format);
+            block.key_format_type = format.into();
             block.cryptographic_algorithm = algorithm.map(Into::into);
             block
         };
         let with = |own: Option<Vec<Attribute>>| [common.clone(), own.unwrap_or_default()].concat();
         let private = self.store(
-            ManagedObject::PrivateKey(block("private", KeyFormatType::Pkcs8)),
+            ManagedObject::PrivateKey(block("private", formats.0)),
             with(request.private_key_attributes),
         );
         let public = self.store(
-            ManagedObject::PublicKey(block("public", KeyFormatType::X509)),
+            ManagedObject::PublicKey(block("public", formats.1)),
             with(request.public_key_attributes),
         );
         self.link(&private, LinkType::PublicKeyLink, &public, version);
@@ -268,10 +556,10 @@ impl FakeServer {
         }
         let folder = Folder::new();
         folder.write("key", &key);
-        folder.write("data", &bytes(request.data)?);
-        let context = context_of(request.cryptographic_parameters.as_ref());
+        let (data, told) = to_sign(request.data, request.cryptographic_parameters.as_ref())?;
+        folder.write("data", &data);
         if !folder.openssl(&format!(
-            "pkeyutl -sign -rawin -keyform DER -inkey key -in data -out signature{context}"
+            "pkeyutl -sign -rawin -keyform DER -inkey key -in data -out signature{told}"
         )) {
             return Err(refused("openssl does not sign with this key"));
         }
@@ -296,12 +584,12 @@ impl FakeServer {
         } else {
             let folder = Folder::new();
             folder.write("key", &key);
-            folder.write("data", &bytes(request.data)?);
+            let (data, told) = to_sign(request.data, request.cryptographic_parameters.as_ref())?;
+            folder.write("data", &data);
             folder.write("signature", &request.signature_data.unwrap_or_default());
-            let context = context_of(request.cryptographic_parameters.as_ref());
             folder.openssl(&format!(
                 "pkeyutl -verify -rawin -pubin -keyform DER -inkey key -in data \
-                 -sigfile signature{context}"
+                 -sigfile signature{told}"
             ))
         };
         let validity = match valid {
@@ -340,20 +628,25 @@ impl FakeServer {
                 CryptographicUsageMask::WRAP_KEY,
             ],
         )?;
-        folder.write("key", &key);
-        if self.pretends_kem {
-            let data = real::random_key(1088 * 8);
-            folder.write("data", &data);
-            folder.write("secret", &openssl::sha::sha256(&data));
-        } else if !folder
-            .openssl("pkeyutl -encap -pubin -keyform DER -inkey key -out data -secret secret")
-        {
-            return Err(refused("openssl does not encapsulate with this key"));
-        }
-        let secret = self.keep_secret(folder.read("secret"), request.attributes);
+        let (data, secret) = match Hybrid::of(self.algorithm(&id, &None)) {
+            Some(hybrid) => hybrid.encapsulate(&folder, &key)?,
+            None if self.pretends_kem => {
+                let data = real::random_key(1088 * 8);
+                let secret = openssl::sha::sha256(&data).to_vec();
+                (data, secret)
+            }
+            None => {
+                folder.write("key", &key);
+                if !folder.openssl(ENCAPSULATES) {
+                    return Err(refused("openssl does not encapsulate with this key"));
+                }
+                (folder.read("data"), folder.read("secret"))
+            }
+        };
+        let secret = self.keep_secret(secret, request.attributes);
         EncapsulateResponse {
             unique_identifier: secret.into(),
-            data: folder.read("data").into(),
+            data: data.into(),
             raw_ttlv: Default::default(),
             raw_json: Default::default(),
             raw_xml: Default::default(),
@@ -380,15 +673,19 @@ impl FakeServer {
                 CryptographicUsageMask::UNWRAP_KEY,
             ],
         )?;
-        folder.write("key", &key);
-        folder.write("data", &request.data);
-        if self.pretends_kem {
-            folder.write("secret", &openssl::sha::sha256(&request.data));
-        } else if !folder.openssl("pkeyutl -decap -keyform DER -inkey key -in data -secret secret")
-        {
-            return Err(refused("openssl does not decapsulate this"));
-        }
-        let secret = self.keep_secret(folder.read("secret"), request.attributes);
+        let secret = match Hybrid::of(self.algorithm(&id, &None)) {
+            Some(hybrid) => hybrid.decapsulate(&folder, &key, &request.data)?,
+            None if self.pretends_kem => openssl::sha::sha256(&request.data).to_vec(),
+            None => {
+                folder.write("key", &key);
+                folder.write("data", &request.data);
+                if !folder.openssl(DECAPSULATES) {
+                    return Err(refused("openssl does not decapsulate this"));
+                }
+                folder.read("secret")
+            }
+        };
+        let secret = self.keep_secret(secret, request.attributes);
         DecapsulateResponse {
             unique_identifier: secret.into(),
             raw_ttlv: Default::default(),
@@ -410,27 +707,26 @@ impl FakeServer {
         version: Version,
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = DeriveKeyRequest::decode(fields, version).map_err(invalid)?;
+        if request.derivation_method == DerivationMethod::Hkdf
+            || self.derives && request.derivation_method != DerivationMethod::Hmac
+        {
+            return self.derive_key(fields, version);
+        }
         let [secret] = &request.unique_identifiers[..] else {
             return Err((ResultReason::InvalidField, "one secret".into()));
         };
         let id = self.target(Some(secret.clone()))?;
         let secret = self.usable(&id, CryptographicUsageMask::DERIVE_KEY)?;
-        let bits = length_of(&request.attributes).unwrap_or_default();
-        let hkdf = request.derivation_method == DerivationMethod::Hkdf;
-        if !(hkdf && matches!(bits, 128 | 192 | 256)
-            || request.derivation_method == DerivationMethod::Hmac && bits == 256)
+        if request.derivation_method != DerivationMethod::Hmac
+            || length_of(&request.attributes) != Some(256)
         {
-            let message = "only the Derivation Methods HKDF, and HMAC for 256 bits";
+            let message = "only the Derivation Method HMAC, for 256 bits";
             return Err((ResultReason::InvalidField, message.into()));
         }
         let data = &request.derivation_parameters.derivation_data;
         let data: Vec<u8> = data.iter().flat_map(|part| part.to_vec()).collect();
-        let mut key = match hkdf {
-            true => self::hkdf(&secret, &data),
-            false => hmac(&secret, &data),
-        };
-        key.truncate(bits as usize / 8);
-        let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, bits);
+        let key = hmac(&secret, &data);
+        let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, 256);
         let id = self.store(ManagedObject::SymmetricKey(key), request.attributes);
         DeriveKeyResponse {
             unique_identifier: id.into(),

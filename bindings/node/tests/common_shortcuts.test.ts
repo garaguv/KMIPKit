@@ -2,41 +2,15 @@
 // `shortcut_...`.
 
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 
 import * as k from '../src/index.ts';
 import { rows, unhex } from './cases.ts';
-import { closing, Server } from './server.ts';
+import { on, refused } from './shortcuts_server.ts';
 
-const { CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose, Tag, Version, WrapMode } = k;
+const { CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose, Tag, WrapMode } = k;
 const ENCRYPT = CryptographicUsageMask.ENCRYPT;
 const USES = ENCRYPT | CryptographicUsageMask.DECRYPT;
-
-let server: Server;
-before(async () => {
-  server = await Server.start();
-});
-after(() => server.stop());
-
-/** A client and an asynchronous pool of a new server, which does what `words` say. */
-async function on(words: string, more: Partial<k.Options> = {}) {
-  const [port] = await server.tell(`shortcuts ${words}`, 'shortcuts');
-  const version = words.includes('3.0') ? Version.V3_0 : Version.V2_1;
-  const options = server.options({ port: port!, version, ...more });
-  const client = closing(await k.Client.connect(options));
-  const pool = closing(await k.AsyncPool.connect(options, 1));
-  return { client, both: [client, pool] as const };
-}
-
-type Kind = abstract new (...given: never[]) => Error;
-
-async function refused(call: () => Promise<unknown>, kind: Kind, words: string) {
-  await assert.rejects(call, (error: unknown) => {
-    assert.ok(error instanceof kind, String(error));
-    assert.ok(error.message.includes(words.replaceAll('_', ' ')), error.message);
-    return true;
-  });
-}
 
 /** ChaCha20-Poly1305 is not of FIPS. */
 const notHere = (algorithm: string) => algorithm !== 'AES' && k.fipsState().inUse;
@@ -309,7 +283,7 @@ test('common_shortcut_ready_for_post_quantum', async () => {
   const known = (word: string) => (word === '-' ? null : word === 'yes');
   for (const row of rows('shortcut_ready_for_post_quantum')) {
     const [words, says, encapsulation, why] = row;
-    const { both } = await on(words!, { groups: 'x25519' });
+    const { both } = await on(words!, { groups: 'secp256r1' });
     for (const sender of both) {
       const ready = await sender.postQuantumReadiness();
       assert.deepEqual([ready.ready, ready.connection], [false, false]);

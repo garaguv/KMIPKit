@@ -666,6 +666,17 @@ public sealed class Call
         return this;
     }
 
+    /// <summary>This call, for which an attribute that cannot be read is no error, if it does not say.</summary>
+    internal static Call Keeping(Call? call)
+    {
+        if (call?.UnreadableAttributes is not null)
+        {
+            return call;
+        }
+        var own = (Call)(call ?? new Call()).MemberwiseClone();
+        return own.WithUnreadableAttributes(KmipKit.UnreadableAttributes.Keep);
+    }
+
     /// <summary>Applies all fields from <paramref name="settings"/>.</summary>
     public Call WithSettings(Settings settings)
     {

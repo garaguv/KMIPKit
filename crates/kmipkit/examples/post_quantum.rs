@@ -24,6 +24,11 @@ use kmipkit::spec::{
 };
 use kmipkit::{Client, Error, Secret};
 
+/// How the AES key comes from the secret: HKDF (RFC 5869), as is usual with ML-KEM. For a
+/// server without it, another that derives from a *Secret Data*, such as *HMAC*: both sides
+/// use the same one.
+const DERIVATION: DerivationMethod = DerivationMethod::Hkdf;
+
 fn main() -> ExitCode {
     common::run(|client| {
         // What was made, to remove it at the end whatever happens.
@@ -163,9 +168,8 @@ fn active_pair(
     Ok((private, public))
 }
 
-/// An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the
-/// *Derivation Data* with the secret as its key. The same secret and the same
-/// data give the same key on both sides.
+/// An AES-256 key derived from a shared secret with [`DERIVATION`] and SHA-256. The
+/// same secret and the same *Derivation Data* give the same key on both sides.
 fn aes_key(
     client: &mut Client,
     secret: &Identifier,
@@ -179,12 +183,7 @@ fn aes_key(
         ..DerivationParameters::default()
     };
     let derived = client
-        .derive_key(
-            ObjectType::SymmetricKey,
-            secret,
-            DerivationMethod::Hmac,
-            parameters,
-        )
+        .derive_key(ObjectType::SymmetricKey, secret, DERIVATION, parameters)
         .cryptographic_algorithm(CryptographicAlgorithm::Aes)
         .cryptographic_length(256)
         .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)

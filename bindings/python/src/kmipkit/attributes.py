@@ -25,7 +25,7 @@ from __future__ import annotations
 import threading
 import weakref
 from collections.abc import Callable, Iterator
-from ctypes import c_int32, c_int64, c_uint32
+from ctypes import byref, c_int32, c_int64, c_uint32, c_void_p
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, NoReturn
 
@@ -33,6 +33,7 @@ from . import _library
 from ._attributes import StandardAttributes
 from ._values import flag, number
 from .constants import Tag
+from .errors import check
 from .item import (
     Item,
     _call_with_bytes,
@@ -141,6 +142,29 @@ class Attributes(StandardAttributes):
         Field): nothing is made then, and the program asks again without it and
         sends an Activate."""
         return self._add(Tag.ACTIVATION_DATE, lambda a: _lib().kmip_attributes_add_active(a))
+
+    def add_protection(self, years: int, level: int) -> Attributes:
+        """Says for how many years, 1 to 136, what the object protects has to be safe, and
+        how well (`ProtectionLevel`), also against a quantum computer: the attributes
+        *Protection Period*, *Protection Level* and *Quantum Safe*, in the place of those
+        that are in the list. Of a pair, in the common attributes. Another number of years
+        is an `InvalidRequest`. A year is of 365.25 days.
+
+        KMIP does not say what the server does with them: it may refuse the key, which is
+        its error as it came, keep what it was told, or drop it. `Client.get_protection`
+        says what it kept.
+
+        The *NIST Security Category* of KMIP 3.0 is not among them: it is a fact of the
+        algorithm, which the server may set. A program that has to say it writes
+        `add_integer(Tag.NIST_SECURITY_CATEGORY, 5)`.
+
+        Rust: `.protected_for(years, level)`. From 2.0.0 on."""
+        for_years = number(years, c_int32, "the years")
+        of, error = number(level, c_uint32, "the level"), c_void_p()
+        with self._lock:
+            call = _lib().kmip_attributes_add_protection
+            check(call(self._handle, for_years, of, byref(error)), error)
+        return self
 
     def add_long_integer(self, tag: int, value: int) -> Attributes:
         """An attribute whose value is a Long Integer."""

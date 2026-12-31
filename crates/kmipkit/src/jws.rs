@@ -89,6 +89,10 @@ impl JwsKey {
         };
         let bytes = base64url(&key.der[plain.prefix.len()..]);
         let name = plain.name;
+        // ML-KEM does not sign, and JOSE has no algorithm for SLH-DSA.
+        if !name.starts_with("ML-DSA") && !name.starts_with("Ed") {
+            return Err(no_algorithm());
+        }
         let (default, members) = if name.starts_with("ML-DSA") {
             (
                 name,

@@ -3556,6 +3556,26 @@ static void call_kmip_readiness_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_readiness *))f)(a[0].p);
 }
+static void call_kmip_register_request_set_private_key_seed(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, kmip_item **, uint32_t, const uint8_t *, size_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, a[4].p, (size_t)a[5].u, (uint32_t)a[6].u, a[7].p);
+}
+static void call_kmip_import_request_set_private_key_seed(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_import_request *, kmip_attributes *, kmip_item **, const kmip_id *, uint32_t, const uint8_t *, size_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (uint32_t)a[4].u, a[5].p, (size_t)a[6].u, (uint32_t)a[7].u, a[8].p);
+}
+static void call_kmip_get_request_set_private_key_seed(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_get_request *, const kmip_id *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_object_private_key_seed(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_item *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_attributes_add_protection(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_attributes *, int32_t, uint32_t, kmip_error **))f)(a[0].p, (int32_t)a[1].i, (uint32_t)a[2].u, a[3].p);
+}
 static void call_kmip_wait_for(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_poll_response *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p, a[4].p, a[5].p, a[6].p);
@@ -5117,6 +5137,11 @@ static const struct function FUNCTIONS[] = {
     {"kmip_readiness_answer", call_kmip_readiness_answer, "pu", 'u'},
     {"kmip_readiness_explanation", call_kmip_readiness_explanation, "p", 'p'},
     {"kmip_readiness_free", call_kmip_readiness_free, "p", 'v'},
+    {"kmip_register_request_set_private_key_seed", call_kmip_register_request_set_private_key_seed, "pppupzup", 'u'},
+    {"kmip_import_request_set_private_key_seed", call_kmip_import_request_set_private_key_seed, "ppppupzup", 'u'},
+    {"kmip_get_request_set_private_key_seed", call_kmip_get_request_set_private_key_seed, "ppp", 'u'},
+    {"kmip_object_private_key_seed", call_kmip_object_private_key_seed, "ppp", 'u'},
+    {"kmip_attributes_add_protection", call_kmip_attributes_add_protection, "piup", 'u'},
     {"kmip_wait_for", call_kmip_wait_for, "ppzpppp", 'u'},
     {"kmip_pool_wait_for", call_kmip_pool_wait_for, "ppzpppp", 'u'},
     {"kmip_profile_detect", call_kmip_profile_detect, "ppp", 'u'},

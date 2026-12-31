@@ -504,7 +504,9 @@ class CommonRestTest {
             for (Method method : AsyncShortcuts.class.getMethods()) {
                 // Those of the interface that it extends are in OperationsTest.
                 if (method.isSynthetic() || !method.isDefault()
-                    || method.getDeclaringClass() != AsyncShortcuts.class) {
+                    || method.getDeclaringClass() != AsyncShortcuts.class
+                    // Of KMIP 3.0: nothing is sent in 2.1.
+                    || method.getName().endsWith("PrivateKeySeed")) {
                     continue;
                 }
                 Class<?>[] takes = method.getParameterTypes();

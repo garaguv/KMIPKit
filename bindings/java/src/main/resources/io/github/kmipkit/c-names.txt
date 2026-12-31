@@ -1731,6 +1731,7 @@ kmip_attributes_add_item	Attributes.addItem
 kmip_attributes_add_long_integer	Attributes.addLongInteger
 kmip_attributes_add_mask	Attributes.addMask
 kmip_attributes_add_name	Attributes.addName
+kmip_attributes_add_protection	Attributes.addProtection
 kmip_attributes_add_raw	Attributes.addRaw
 kmip_attributes_add_text	Attributes.addText
 kmip_attributes_add_usage	Attributes.addUsage

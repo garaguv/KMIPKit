@@ -395,6 +395,10 @@ impl PublicKey {
     pub(crate) fn of_block(block: &KeyBlock) -> Result<PublicKey, Error> {
         let format = block.key_format_type;
         let kmip = block.cryptographic_algorithm.and_then(|kind| kind.known());
+        let told = match block.cryptographic_algorithm {
+            Some(of) => format!("{format}, of {of}"),
+            None => format.to_string(),
+        };
         let of_plain = |bytes: &[u8]| {
             let mut all = PLAIN.iter();
             let plain = all.find(|plain| Some(plain.kmip) == kmip && plain.size == bytes.len())?;
@@ -443,13 +447,13 @@ impl PublicKey {
                     Rsa::public_key_from_der_pkcs1(bytes).and_then(PKey::from_rsa)
                 }
                 Some(KeyFormatType::Raw) => {
-                    return of_plain(bytes).unwrap_or_else(|| Err(unreadable(&format.to_string())));
+                    return of_plain(bytes).unwrap_or_else(|| Err(unreadable(&told)));
                 }
-                _ => return Err(unreadable(&format.to_string())),
+                _ => return Err(unreadable(&told)),
             },
-            _ => return Err(unreadable(&format.to_string())),
+            _ => return Err(unreadable(&told)),
         };
-        let key = read.map_err(|_| unreadable(&format.to_string()))?;
+        let key = read.map_err(|_| unreadable(&told))?;
         Self::of_key(key)
     }
 
@@ -459,11 +463,13 @@ impl PublicKey {
             der.starts_with(plain.prefix) && der.len() == plain.prefix.len() + plain.size
         });
         let key = PKey::public_key_from_der(der).map_err(|_| match plain {
-            Some(plain) if plain.name.starts_with("ML-DSA") => Error::Key(format!(
-                "{} cannot check a signature of {}: OpenSSL 3.5 or later is needed",
-                openssl::version::version(),
-                plain.name
-            )),
+            Some(plain) if plain.name.contains("-DSA-") || plain.name.starts_with("ML-") => {
+                Error::Key(format!(
+                    "{} does not read a key of {}: OpenSSL 3.5 or later is needed",
+                    openssl::version::version(),
+                    plain.name
+                ))
+            }
             _ => unreadable("SubjectPublicKeyInfo"),
         })?;
         match plain {
@@ -665,15 +671,15 @@ fn der(both: &[u8], size: i32) -> Result<Vec<u8>, ErrorStack> {
 /// A key whose public half is a string of bytes, which JOSE writes as it is.
 pub(crate) struct Plain {
     kmip: CryptographicAlgorithm,
-    /// Its name in JOSE: the curve of an Ed25519 key, the algorithm of an
-    /// ML-DSA one.
+    /// Its name in JOSE, if it is there: the curve of an Ed25519 key, the algorithm of
+    /// an ML-DSA one.
     pub(crate) name: &'static str,
     /// What its SubjectPublicKeyInfo has before those bytes.
     pub(crate) prefix: &'static [u8],
     pub(crate) size: usize,
 }
 
-const PLAIN: [Plain; 5] = [
+const PLAIN: [Plain; 22] = [
     Plain {
         kmip: CryptographicAlgorithm::Ed25519,
         name: "Ed25519",
@@ -685,6 +691,18 @@ const PLAIN: [Plain; 5] = [
         name: "Ed448",
         prefix: &[48, 67, 48, 5, 6, 3, 43, 101, 113, 3, 58, 0],
         size: 57,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::X25519,
+        name: "X25519",
+        prefix: &[48, 42, 48, 5, 6, 3, 43, 101, 110, 3, 33, 0],
+        size: 32,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::X448,
+        name: "X448",
+        prefix: &[48, 66, 48, 5, 6, 3, 43, 101, 111, 3, 57, 0],
+        size: 56,
     },
     Plain {
         kmip: CryptographicAlgorithm::MlDsa44,
@@ -703,6 +721,98 @@ const PLAIN: [Plain; 5] = [
         name: "ML-DSA-87",
         prefix: b"\x30\x82\x0a\x32\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x13\x03\x82\x0a\x21\x00",
         size: 2592,
+    },
+    // RFC 9935.
+    Plain {
+        kmip: CryptographicAlgorithm::MlKem512,
+        name: "ML-KEM-512",
+        prefix: b"\x30\x82\x03\x32\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x01\x03\x82\x03\x21\x00",
+        size: 800,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::MlKem768,
+        name: "ML-KEM-768",
+        prefix: b"\x30\x82\x04\xb2\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x02\x03\x82\x04\xa1\x00",
+        size: 1184,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::MlKem1024,
+        name: "ML-KEM-1024",
+        prefix: b"\x30\x82\x06\x32\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x03\x03\x82\x06\x21\x00",
+        size: 1568,
+    },
+    // RFC 9909.
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaSha2_128s,
+        name: "SLH-DSA-SHA2-128s",
+        prefix: b"\x30\x30\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x14\x03\x21\x00",
+        size: 32,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaSha2_128f,
+        name: "SLH-DSA-SHA2-128f",
+        prefix: b"\x30\x30\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x15\x03\x21\x00",
+        size: 32,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaSha2_192s,
+        name: "SLH-DSA-SHA2-192s",
+        prefix: b"\x30\x40\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x16\x03\x31\x00",
+        size: 48,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaSha2_192f,
+        name: "SLH-DSA-SHA2-192f",
+        prefix: b"\x30\x40\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x17\x03\x31\x00",
+        size: 48,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaSha2_256s,
+        name: "SLH-DSA-SHA2-256s",
+        prefix: b"\x30\x50\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x18\x03\x41\x00",
+        size: 64,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaSha2_256f,
+        name: "SLH-DSA-SHA2-256f",
+        prefix: b"\x30\x50\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x19\x03\x41\x00",
+        size: 64,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaShake128s,
+        name: "SLH-DSA-SHAKE-128s",
+        prefix: b"\x30\x30\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x1a\x03\x21\x00",
+        size: 32,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaShake128f,
+        name: "SLH-DSA-SHAKE-128f",
+        prefix: b"\x30\x30\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x1b\x03\x21\x00",
+        size: 32,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaShake192s,
+        name: "SLH-DSA-SHAKE-192s",
+        prefix: b"\x30\x40\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x1c\x03\x31\x00",
+        size: 48,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaShake192f,
+        name: "SLH-DSA-SHAKE-192f",
+        prefix: b"\x30\x40\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x1d\x03\x31\x00",
+        size: 48,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaShake256s,
+        name: "SLH-DSA-SHAKE-256s",
+        prefix: b"\x30\x50\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x1e\x03\x41\x00",
+        size: 64,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::SlhDsaShake256f,
+        name: "SLH-DSA-SHAKE-256f",
+        prefix: b"\x30\x50\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x1f\x03\x41\x00",
+        size: 64,
     },
 ];
 

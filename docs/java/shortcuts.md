@@ -373,6 +373,10 @@ From 2.0.0 on. What each sends, and what it does not say, is in
 | `import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` | `client.importWrappedKey(id, algorithm, length, wrapped, wrappingKey, usage)` |
 | `certify_csr(csr)` | `client.certifyCsr(csr)` |
 | `post_quantum_readiness()` | `client.postQuantumReadiness()` |
+| `register_private_key_seed(algorithm, seed, usage)` | `client.registerPrivateKeySeed(algorithm, seed, usage)` |
+| `import_private_key_seed(id, algorithm, seed, usage)` | `client.importPrivateKeySeed(id, algorithm, seed, usage)` |
+| `get_private_key_seed(key)` | `client.getPrivateKeySeed(key)` |
+| `get_protection(id)` | `client.getProtection(id)` |
 
 `encryptAesGcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
 `findByName` a `Found` (`one`, `all`); and `postQuantumReadiness` a `PostQuantumReadiness`
@@ -380,6 +384,10 @@ From 2.0.0 on. What each sends, and what it does not say, is in
 for the last one, `.send()` sends them. The derived key is a `DeriveKeyCall` and the imported one an
 `ImportCall`, with `.name(text)`, `.attribute(item)` and `.active()`; the additional data is
 `.additionalData(bytes)`. An `AsyncPool` has them too.
+
+Of a pair, `.seed(seed)` gives the seed it comes from; and of any new object,
+`.protectedFor(years, level)` says how long it has to protect ([post-quantum
+keys](post-quantum.md#a-seed-and-how-long-a-key-protects)).
 
 How a key is wrapped is a `WrapMode`, the last argument of the three with an `Id`: `PADDED` without it,
 `UNPADDED` or `OF_THE_KEY`.

@@ -149,6 +149,19 @@ kmip_response_free(&made);
   `kmip_async_encapsulate_aes_key` and `kmip_async_decapsulate_aes_key` do it without blocking.
   `made.kem_key` is the key of the KEM that was used, by its identifier.
 
+## A seed, and how long a key protects
+
+From 2.0.0 on. What they are, and the warning that goes with a seed, is in
+[post-quantum keys](../post-quantum.md#the-seed-of-a-private-key).
+
+| What | In C |
+|---|---|
+| A pair from its seed | `seed` of the `kmip_create_key_pair_request`, after `kmip_create_key_pair_request_set_algorithm_of` |
+| A private key given as its seed | `kmip_register_request_set_private_key_seed`, `kmip_import_request_set_private_key_seed` |
+| The seed of a key of the server | `kmip_get_request_set_private_key_seed`, and `kmip_object_private_key_seed` with the object of the answer |
+| For how many years a key has to protect | `kmip_attributes_add_protection(attributes, years, KMIP_PROTECTION_LEVEL_HIGH, &error)` |
+| What the server kept of it | `kmip_get_attributes`, and `kmip_attributes_get` with `KMIP_TAG_PROTECTION_PERIOD`, `KMIP_TAG_PROTECTION_LEVEL` and `KMIP_TAG_QUANTUM_SAFE`: null is that it did not |
+
 ## The whole of it
 
 [`post_quantum.c`](../../crates/kmipkit-ffi/examples/post_quantum.c) does all this, up to

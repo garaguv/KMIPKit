@@ -7377,6 +7377,112 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_REGISTER_REQUEST_SET_PRIVATE_KEY_SEED =
+        Library.function("kmip_register_request_set_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.register_private_key_seed(algorithm, seed, usage)}: a
+     * <em>Register</em> of the private key of ML-DSA or ML-KEM that the {@code seed_len} bytes of {@code seed}
+     * make, in the format <em>Seed Private Key</em>. The seed is of 32
+     * bytes for ML-DSA, and of 64 for ML-KEM, <em>d</em> and then <em>z</em>, and is copied into {@code object}, which
+     * {@code kmip_item_free} erases. The rest is as in {@code kmip_register_request_set_symmetric_key}.
+     * KMIP 3.0.
+     *
+     * WARNING: the seed is the private key.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
+     *
+     * Another algorithm, a seed of another size, and no usage fail with
+     * {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0 on.
+     */
+    static int kmip_register_request_set_private_key_seed(MemorySegment request, MemorySegment attributes, MemorySegment object, int algorithm, MemorySegment seed, long seedLen, int usage, MemorySegment error) {
+        try {
+            return (int) KMIP_REGISTER_REQUEST_SET_PRIVATE_KEY_SEED.invokeExact(request, attributes, object, algorithm, seed, seedLen, usage, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_IMPORT_REQUEST_SET_PRIVATE_KEY_SEED =
+        Library.function("kmip_import_request_set_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.import_private_key_seed(id, algorithm, seed, usage)}: an
+     * <em>Import</em> of the key of {@code kmip_register_request_set_private_key_seed}, with the identifier
+     * {@code id}, which the request takes as it is. {@code request} comes from {@code KMIP_IMPORT_REQUEST_INIT},
+     * and is not null. The rest is as there. From 2.0.0 on.
+     */
+    static int kmip_import_request_set_private_key_seed(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment id, int algorithm, MemorySegment seed, long seedLen, int usage, MemorySegment error) {
+        try {
+            return (int) KMIP_IMPORT_REQUEST_SET_PRIVATE_KEY_SEED.invokeExact(request, attributes, object, id, algorithm, seed, seedLen, usage, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_GET_REQUEST_SET_PRIVATE_KEY_SEED =
+        Library.function("kmip_get_request_set_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.get_private_key_seed(key)}: a <em>Get</em> of the private key
+     * {@code key} in the format that has its seed, <em>Seed Private Key</em>. {@code request} comes from
+     * {@code KMIP_GET_REQUEST_INIT}. {@code kmip_object_private_key_seed} reads the answer. KMIP 3.0.
+     *
+     * WARNING: the seed is the private key: once it is out, the server protects it no more.
+     * From 2.0.0 on.
+     */
+    static int kmip_get_request_set_private_key_seed(MemorySegment request, MemorySegment key, MemorySegment error) {
+        try {
+            return (int) KMIP_GET_REQUEST_SET_PRIVATE_KEY_SEED.invokeExact(request, key, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_OBJECT_PRIVATE_KEY_SEED =
+        Library.function("kmip_object_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The seed of a private key, from the {@code object} of the answer to a request of
+     * {@code kmip_get_request_set_private_key_seed}: {@code seed} receives it, to free with
+     * {@code kmip_buffer_free}, which erases it. If the server gave the key without its seed, which
+     * KMIP lets it do, it goes well and {@code seed} stays empty ({@code data} null). An object in another
+     * format fails with {@code KMIP_STATUS_INVALID_RESPONSE}. From 2.0.0 on.
+     */
+    static int kmip_object_private_key_seed(MemorySegment object, MemorySegment seed, MemorySegment error) {
+        try {
+            return (int) KMIP_OBJECT_PRIVATE_KEY_SEED.invokeExact(object, seed, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ATTRIBUTES_ADD_PROTECTION =
+        Library.function("kmip_attributes_add_protection", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Adds what says that a key has to protect for {@code years}, 1 to 136, and how well ({@code level},
+     * {@code KMIP_PROTECTION_LEVEL_*}), also against a quantum computer: the attributes <em>Protection</em>
+     * Period*, <em>Protection Level</em> and <em>Quantum Safe</em>, as Rust's {@code .protected_for(years, level)}.
+     * Each takes the place of the one that is in the list. A year is of 365.25 days.
+     *
+     * KMIP does not say what the server does with them: it may refuse an algorithm that does
+     * not reach, or only keep them. The <em>NIST Security Category</em> of KMIP 3.0 is not among them:
+     * it is a fact of the algorithm, which the server may set. A program that has to say it
+     * writes {@code kmip_attributes_add_integer(attributes, KMIP_TAG_NIST_SECURITY_CATEGORY, 5)}.
+     *
+     * Another number of years fails with {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0 on.
+     */
+    static int kmip_attributes_add_protection(MemorySegment attributes, int years, int level, MemorySegment error) {
+        try {
+            return (int) KMIP_ATTRIBUTES_ADD_PROTECTION.invokeExact(attributes, years, level, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_WAIT_FOR =
         Library.function("kmip_wait_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -10080,6 +10186,11 @@ final class Native {
         "kmip_readiness_answer",
         "kmip_readiness_explanation",
         "kmip_readiness_free",
+        "kmip_register_request_set_private_key_seed",
+        "kmip_import_request_set_private_key_seed",
+        "kmip_get_request_set_private_key_seed",
+        "kmip_object_private_key_seed",
+        "kmip_attributes_add_protection",
         "kmip_wait_for",
         "kmip_pool_wait_for",
         "kmip_profile_detect",
