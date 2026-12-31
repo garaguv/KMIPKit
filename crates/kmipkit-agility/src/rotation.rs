@@ -8,7 +8,7 @@ use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use kmipkit::client::{CallOptions, UnreadableAttributes};
+use kmipkit::client::{CallOptions, Interrupted, Left, UnreadableAttributes, may_have_been_done};
 use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::attributes::{Attribute, Name};
 use kmipkit::protocol::operations::{
@@ -18,7 +18,7 @@ use kmipkit::protocol::operations::{
 };
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
-    self, CryptographicUsageMask, Enumeration, LinkType, Mask, ObjectType, State, Tag,
+    self, CryptographicUsageMask, Enumeration, LinkType, Mask, ObjectType, ResultStatus, State, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
@@ -148,7 +148,8 @@ pub enum RotationProblemKind {
 /// Why a function of the [`Guard`] that takes the name of a key gave
 /// nothing. Each text names the key and says what was found.
 ///
-/// With `?` it becomes an [`Error`]: [`KeyError::Client`], the one it has; any
+/// With `?` it becomes an [`Error`]: [`KeyError::Client`], the one it has; a
+/// [`KeyError::Interrupted`], an [`Error::Interrupted`]; any
 /// other, an [`Error::LaterRequest`] that has inside an [`Error::Refused`] with
 /// its text, since the server was asked before (from 1.6.0 on). Only a
 /// [`KeyError::NotVerified`] whose `nothing_was_sent` is true is the
@@ -159,8 +160,18 @@ pub enum KeyError {
     /// No *Active* key has the name. If a *Pre-Active* one has, the text
     /// has its identifier.
     NotFound(String),
-    /// More than one *Active* key has the name.
-    Several(String),
+    /// More than one *Active* key has the name; or, in
+    /// [`Guard::key_or_create`], more than one object and none is *Active*.
+    #[non_exhaustive]
+    Several {
+        /// What was found, in words.
+        message: String,
+        /// The objects found, which may not be all (from 2.0.0 on).
+        ids: Vec<Identifier>,
+        /// The one that [`Guard::key_or_create`] made, or may have made (from
+        /// 2.0.0 on).
+        made: Option<Box<Left>>,
+    },
     /// The key in use is not what the recipe says (its type, algorithm,
     /// length or usage mask, or that it is *Sensitive* or not *Extractable*),
     /// or its mark names another recipe. If it is
@@ -175,9 +186,11 @@ pub enum KeyError {
     /// have passed. Or, for [`Guard::reencrypt`], that of the key in use has.
     Expired(String),
     /// There are keys of a migration that did not end, or that another
-    /// program is doing, and they are not proved to be one the replacement
-    /// of the other: [`Guard::migrate`] does not go on from them. It has
-    /// their identifiers.
+    /// program is doing. It has their identifiers. Of
+    /// [`Guard::key_or_create`]: a key waits for the name, and
+    /// [`Guard::migrate`], called again, ends the migration if no program is at
+    /// it. Of [`Guard::migrate`]: they are not proved to be one the replacement of
+    /// the other, and it does not go on from them.
     Unfinished(Box<crate::Unfinished>),
     /// The server does not re-encrypt without giving the plaintext to the
     /// program, which did not allow it
@@ -199,6 +212,10 @@ pub enum KeyError {
         /// Whether it was refused before any request was sent (from 1.6.0 on).
         nothing_was_sent: bool,
     },
+    /// [`Guard::key_or_create`] stopped after its *Create*, which was done or may
+    /// have been: what is left in the server, and whether to make the call again.
+    /// From 2.0.0 on.
+    Interrupted(Box<Interrupted>),
     /// A request failed, the policies refused it, or no policy in force has
     /// the recipe. What is refused after other requests of the call were sent
     /// is an [`Error::LaterRequest`] (from 1.6.0 on).
@@ -209,7 +226,7 @@ impl fmt::Display for KeyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             KeyError::NotFound(text)
-            | KeyError::Several(text)
+            | KeyError::Several { message: text, .. }
             | KeyError::NotAsRecipe(text)
             | KeyError::NotKnown(text)
             | KeyError::Expired(text)
@@ -217,6 +234,9 @@ impl fmt::Display for KeyError {
             | KeyError::WrongData(text)
             | KeyError::NotVerified { message: text, .. } => f.write_str(&one_line(text)),
             KeyError::Unfinished(unfinished) => unfinished.fmt(f),
+            KeyError::Interrupted(it) => {
+                f.write_str(&one_line(&format!("{}: {}", it.message, it.error)))
+            }
             KeyError::Client(error) => error.fmt(f),
         }
     }
@@ -227,12 +247,21 @@ impl std::error::Error for KeyError {
         match self {
             // Its text is the error's own already.
             KeyError::Client(error) => error.source(),
+            KeyError::Interrupted(it) => Some(&*it.error),
             _ => None,
         }
     }
 }
 
 impl KeyError {
+    pub(crate) fn several(message: String, ids: Vec<Identifier>) -> KeyError {
+        KeyError::Several {
+            message,
+            ids,
+            made: None,
+        }
+    }
+
     /// The same, of a procedure that had sent a request or not: one that had
     /// does not say that nothing was sent.
     pub(crate) fn after(self, sent: bool) -> KeyError {
@@ -262,6 +291,7 @@ impl From<KeyError> for Error {
     fn from(error: KeyError) -> Error {
         match error {
             KeyError::Client(error) => error,
+            KeyError::Interrupted(it) => Error::Interrupted(it),
             other @ KeyError::NotVerified {
                 nothing_was_sent: true,
                 ..
@@ -275,8 +305,9 @@ impl From<KeyError> for Error {
 pub(crate) enum Failed {
     Here(Error),
     /// A failure of another language's client, which keeps its own error
-    /// ([`Steps`](crate::Steps)).
-    There(Box<SendFailure>),
+    /// ([`Steps`](crate::Steps)): which of those it told, from 1, and what it
+    /// says.
+    There(usize, Box<SendFailure>),
     /// The [time](Within) of the procedure is over, and why: it was not sent.
     Over(String),
 }
@@ -287,8 +318,40 @@ impl Failed {
     pub(crate) fn lost(&self) -> bool {
         match self {
             Failed::Here(error) => error.is_connection_failure(),
-            Failed::There(why) => why.connection_lost,
+            Failed::There(_, why) => why.connection_lost,
             Failed::Over(_) => true,
+        }
+    }
+
+    /// Whether the server says that it did not do it.
+    pub(crate) fn is_refusal(&self) -> bool {
+        let status = match self {
+            Failed::Here(Error::Server { status, .. }) => Some(*status),
+            Failed::There(_, why) => why.result_status,
+            _ => None,
+        };
+        use ResultStatus::{OperationFailed, OperationUndone};
+        matches!(
+            status.and_then(|status| status.known()),
+            Some(OperationFailed | OperationUndone)
+        )
+    }
+
+    /// Whether the server may have done it all the same.
+    pub(crate) fn may_have_been_done(&self) -> bool {
+        match self {
+            Failed::Here(error) => may_have_been_done(error),
+            Failed::There(_, why) => !self.is_refusal() && !why.nothing_was_sent,
+            Failed::Over(_) => false,
+        }
+    }
+
+    /// The value of a request that the server has not answered yet.
+    pub(crate) fn correlation_value(&self) -> Option<Vec<u8>> {
+        match self {
+            Failed::Here(Error::Pending(value)) => Some(value.clone()),
+            Failed::There(_, why) => why.correlation_value.clone(),
+            _ => None,
         }
     }
 }
@@ -297,7 +360,7 @@ impl fmt::Display for Failed {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Failed::Here(error) => error.fmt(f),
-            Failed::There(why) => f.write_str(&why.message),
+            Failed::There(_, why) => f.write_str(&why.message),
             Failed::Over(message) => f.write_str(message),
         }
     }
@@ -313,7 +376,7 @@ impl From<Failed> for Error {
     fn from(failed: Failed) -> Error {
         match failed {
             Failed::Here(error) => error,
-            Failed::There(why) => Error::Refused(why.message),
+            Failed::There(_, why) => Error::Refused(why.message),
             // Only a list fails for it: of each object it is told apart.
             Failed::Over(why) => {
                 let reason = format!("the server does not end its list: {why}");
@@ -387,6 +450,15 @@ impl<'a> AnyClient<'a> {
             true => Error::LaterRequest(Box::new(why)),
             false => why,
         }
+    }
+
+    /// `why` as the error the procedure ends with, although other requests came
+    /// after: who sent it is told which it was.
+    pub(crate) fn cause(&self, why: Failed) -> Error {
+        if let (Over::Steps(_, mail), Failed::There(number, _)) = (&self.over, &why) {
+            mail.ends_by(*number);
+        }
+        why.into()
     }
 
     /// The same of what a procedure gave.
@@ -707,13 +779,6 @@ pub(crate) fn as_recipe(
         ObjectType::PublicKey => recipe.public_key_attributes(),
         _ => recipe.private_key_attributes(),
     };
-    let keeps = |item: &Ttlv| {
-        matches!(
-            (item.tag.known(), &item.value),
-            (Some(Tag::Sensitive), Value::Boolean(true))
-                | (Some(Tag::Extractable), Value::Boolean(false))
-        )
-    };
     let of_recipe = recipe.attributes().iter().chain(own).filter(|item| {
         [
             Tag::CryptographicAlgorithm,
@@ -758,6 +823,15 @@ pub(crate) fn as_recipe(
         ))),
         _ => Ok(()),
     }
+}
+
+/// Whether `item`, of a recipe, says that a key does not leave the server.
+pub(crate) fn keeps(item: &Ttlv) -> bool {
+    matches!(
+        (item.tag.known(), &item.value),
+        (Some(Tag::Sensitive), Value::Boolean(true))
+            | (Some(Tag::Extractable), Value::Boolean(false))
+    )
 }
 
 /// The recipe the mark in `read` names.
@@ -948,11 +1022,14 @@ pub(crate) async fn search_all(
     also: &[AttributeReference],
 ) -> Result<Vec<(Identifier, GetAttributesResponse)>, KeyError> {
     match search(client, name, wanted, kind, also).await? {
-        (keys, true) if keys.len() < 2 => Err(KeyError::Several(format!(
-            "the server says that more than one {} key is named {name:?}, and gives only {}",
-            wanted.name(),
-            keys[0].0
-        ))),
+        (keys, true) if keys.len() < 2 => Err(KeyError::several(
+            format!(
+                "the server says that more than one {} key is named {name:?}, and gives only {}",
+                wanted.name(),
+                keys[0].0
+            ),
+            vec![keys[0].0.clone()],
+        )),
         (keys, _) => Ok(keys),
     }
 }
@@ -966,10 +1043,13 @@ pub(crate) async fn find(
     let (mut keys, more) = search(client, name, State::Active, None, also).await?;
     if keys.len() > 1 || more {
         let ids: Vec<String> = keys.iter().map(|(id, _)| id.to_string()).collect();
-        return Err(KeyError::Several(format!(
-            "more than one Active key is named {name:?} ({}...): the library does not choose one",
-            ids.join(", ")
-        )));
+        return Err(KeyError::several(
+            format!(
+                "more than one Active key is named {name:?} ({}...): the library does not choose one",
+                ids.join(", ")
+            ),
+            keys.into_iter().map(|(id, _)| id).collect(),
+        ));
     }
     if let Some(key) = keys.pop() {
         return Ok(key);

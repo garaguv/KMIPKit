@@ -111,9 +111,24 @@ server, and *Re-key* moves it to the new key. What we measured:
    would not be the program's, nor have its hook. Neither was a callback: it
    would cross each language's boundary twice, with an exception of the
    program in between.
+11. **`key_or_create(client, recipe, name)` gives the key in use, or makes it if
+   nobody has the name** (from 2.0.0 on). KMIP has no such request, so it looks
+   first: at every object with the name, at the archived ones, and at the keys
+   that wait for the name of a migration. A key of another is given only if it
+   is *Active* and is what the recipe says, of what a rotation looks at and of
+   what KMIP lets nobody change later, and is never activated, renamed nor
+   destroyed. The new one is made *Active* in the same *Create* (an *Activation
+   Date* of one hour ago), read by the identifier that was answered, and looked
+   for by its name again. The *Create* is sent once. After an answer that did
+   not come nothing is sent again: the error, `Interrupted`, says what is in
+   the server and whether the call can be made again. Symmetric keys only,
+   since a pair has two names.
 
 ## Consequences
 
+- Where a server repeats names, two programs that call `key_or_create` at once
+  may make two keys: the later ones, or both, are told `Several`, with the
+  identifiers. Nothing encrypted is lost, and a person chooses.
 - A program that rotates must keep the identifier of the key with each
   piece of data it encrypts, as *Encrypt* returns it: after a rotation, the
   name leads to the new key. The documentation shows it.

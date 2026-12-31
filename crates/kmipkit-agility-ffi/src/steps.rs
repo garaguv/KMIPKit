@@ -11,6 +11,7 @@ use std::mem::ManuallyDrop;
 use std::ptr;
 use std::time::Duration;
 
+use kmipkit::client::Left;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{Enumeration, Tag};
@@ -39,6 +40,7 @@ const UNFINISHED: kmip_status = 131;
 const PLAINTEXT_NEEDED: kmip_status = 132;
 const WRONG_DATA: kmip_status = 133;
 const NOT_VERIFIED: kmip_status = 134;
+const INTERRUPTED: kmip_status = 135;
 
 const THROUGH_THE_CLIENT: u32 = 1;
 const ONE_IS_ENOUGH: u32 = 2;
@@ -65,6 +67,25 @@ pub struct kmip_id {
     pub kind: u32,
     /// Of the kinds that are not a text: none here.
     pub number: i32,
+}
+
+/// The core's `kmip_left`: an object that a call left in the server.
+#[repr(C)]
+pub struct kmip_left {
+    /// `sizeof(kmip_left)` of the library that made it.
+    pub size: usize,
+    /// Whether its identifier is known.
+    pub has_object: bool,
+    /// Its identifier.
+    pub object: kmip_id,
+    /// Its *Name*; null if it has none.
+    pub name: *const c_char,
+    /// What it is (`KMIP_OBJECT_TYPE_*`).
+    pub object_type: u32,
+    /// False: it may exist, now or in a while.
+    pub sure: bool,
+    /// Why it was not taken away.
+    pub why: *const c_char,
 }
 
 const NO_ID: kmip_id = kmip_id {
@@ -271,6 +292,12 @@ pub struct kmip_agility_step {
     pub owner: *mut kmip_agility_owner,
     /// Asked for: the request is sent only once.
     pub send_once: bool,
+    /// At the end, whether this task made the key.
+    pub created: bool,
+    /// At the end, what it may have made besides.
+    pub left: *const kmip_left,
+    /// How many.
+    pub left_count: usize,
 }
 
 /// What a step points to (`kmip_agility_owner`).
@@ -280,9 +307,25 @@ pub struct kmip_agility_owner {
     signatures: Vec<kmip_agility_signature>,
     texts: Vec<CString>,
     bytes: Vec<Vec<u8>>,
+    left: Vec<kmip_left>,
 }
 
 impl kmip_agility_owner {
+    fn left(&mut self, left: Left) -> Result<(), Failure> {
+        let object = left.object.as_ref().map(|id| self.id(id)).transpose()?;
+        let left = kmip_left {
+            size: size_of::<kmip_left>(),
+            has_object: object.is_some(),
+            object: object.unwrap_or(NO_ID),
+            name: left.name.map_or(ptr::null(), |name| self.text(text(name))),
+            object_type: left.object_type.value(),
+            sure: left.sure,
+            why: self.text(text(left.why)),
+        };
+        self.left.push(left);
+        Ok(())
+    }
+
     /// The pointer is taken once the text is in its place: to move a
     /// `CString` invalidates those taken before.
     fn text(&mut self, value: CString) -> *const c_char {
@@ -353,6 +396,9 @@ impl kmip_agility_step {
             check_whys: [ptr::null(); 2],
             owner: ptr::null_mut(),
             send_once: false,
+            created: false,
+            left: ptr::null(),
+            left_count: 0,
         }
     }
 
@@ -475,6 +521,13 @@ pub(crate) struct Found {
     replaced: Vec<Told>,
     waiting: Vec<Told>,
     checks: Option<[(u32, CString); 2]>,
+    several: Vec<Told>,
+    /// Its `left`, and their texts.
+    owner: kmip_agility_owner,
+    during: u32,
+    may_repeat: bool,
+    /// Which of the failures told it is of, 1 being the last; 0: of none.
+    cause: usize,
 }
 
 impl Found {
@@ -485,8 +538,27 @@ impl Found {
                 named: unfinished.named.as_ref().map(told).transpose()?,
                 replaced: texts(unfinished.replaced)?,
                 waiting: texts(unfinished.waiting)?,
-                checks: None,
+                ..Found::default()
             },
+            KeyError::Several { ids, made, .. } => {
+                let mut found = Found {
+                    several: texts(ids)?,
+                    ..Found::default()
+                };
+                made.map_or(Ok(()), |made| found.owner.left(*made))?;
+                found
+            }
+            KeyError::Interrupted(it) => {
+                let mut found = Found {
+                    during: it.during.value(),
+                    may_repeat: it.may_repeat,
+                    ..Found::default()
+                };
+                for left in it.left {
+                    found.owner.left(left)?;
+                }
+                found
+            }
             KeyError::NotVerified { checks, .. } => Found {
                 checks: match checks {
                     Some(checks) => Some(checks.map(check)),
@@ -519,7 +591,8 @@ impl From<StepsError> for Failure {
             StepsError::Misused(why) => return Failure::argument(why),
             StepsError::Sending => SENDING,
             StepsError::Key(KeyError::NotFound(_)) => NOT_FOUND,
-            StepsError::Key(KeyError::Several(_)) => SEVERAL,
+            StepsError::Key(KeyError::Several { .. }) => SEVERAL,
+            StepsError::Key(KeyError::Interrupted(_)) => INTERRUPTED,
             StepsError::Key(KeyError::NotAsRecipe(_)) => NOT_AS_RECIPE,
             StepsError::Key(KeyError::Expired(_)) => EXPIRED,
             StepsError::Key(KeyError::Unfinished(_)) => UNFINISHED,
@@ -598,6 +671,55 @@ pub unsafe extern "C" fn kmip_agility_error_waiting(
             Some(&raw const it.waiting.get(index)?.0)
         })
     }
+}
+
+/// Of several objects with the name, each.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_several(
+    error: *const kmip_agility_error,
+    index: usize,
+) -> *const kmip_id {
+    // SAFETY: the caller's contract, passed on.
+    unsafe {
+        found(error, ptr::null(), |it| {
+            Some(&raw const it.several.get(index)?.0)
+        })
+    }
+}
+
+/// What the task made and is in the server, or may be.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_left(
+    error: *const kmip_agility_error,
+    index: usize,
+) -> *const kmip_left {
+    // SAFETY: the caller's contract, passed on.
+    unsafe {
+        found(error, ptr::null(), |it| {
+            it.owner.left.get(index).map(ptr::from_ref)
+        })
+    }
+}
+
+/// Of an interrupted task, the operation that did not go well.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_during(error: *const kmip_agility_error) -> u32 {
+    // SAFETY: the caller's contract, passed on.
+    unsafe { found(error, 0, |it| Some(it.during)) }
+}
+
+/// The same, whether to do the task again can make nothing twice.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_may_repeat(error: *const kmip_agility_error) -> bool {
+    // SAFETY: the caller's contract, passed on.
+    unsafe { found(error, false, |it| Some(it.may_repeat)) }
+}
+
+/// Which of the failures told to the task it is of, 1 being the last.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_cause(error: *const kmip_agility_error) -> usize {
+    // SAFETY: the caller's contract, passed on.
+    unsafe { found(error, 0, |it| Some(it.cause)) }
 }
 
 /// Of two signatures that were not verified, what each is.
@@ -852,6 +974,10 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
                     options,
                 }
             }
+            9 => Asked::KeyOrCreate {
+                recipe: recipe()?,
+                name: name()?,
+            },
             other => {
                 return Err(Failure::argument(format!(
                     "{other} is not a KMIP_AGILITY_TASK_*"
@@ -1113,7 +1239,14 @@ pub unsafe extern "C" fn kmip_agility_steps_next(
             [one] => Some(*one),
             several => Some(SendAnswer::Together(several)),
         };
-        match steps.steps.next(answer)? {
+        let next = steps.steps.next(answer).map_err(|why| {
+            let mut failure = Failure::from(why);
+            if steps.steps.cause() != 0 {
+                failure.found.get_or_insert_default().cause = steps.steps.cause();
+            }
+            failure
+        });
+        match next? {
             Next::Send(request) => step.ask(request)?,
             Next::SendTogether(requests) => {
                 // From the last to the first, each pointing to the one after.
@@ -1165,12 +1298,14 @@ pub unsafe extern "C" fn kmip_agility_steps_next(
                     step.checks[index] = kind;
                     step.check_whys[index] = owner.text(why);
                 }
+                done.left.into_iter().try_for_each(|it| owner.left(it))?;
                 if let Some(key) = done.key {
                     let public_key = key.public_key.as_ref().map(told).transpose()?;
                     step.unique_identifier = told(&key.unique_identifier)?.into_raw();
                     step.public_key = public_key.map_or(NO_ID, Told::into_raw);
                 }
                 // Nothing fails from here on: what is written is the caller's.
+                step.created = done.created;
                 step.json = owned(done.json);
                 step.problems = done.problems.iter().fold(0, |all, kind| all | bit(*kind));
                 if owner.texts.is_empty() {
@@ -1181,6 +1316,10 @@ pub unsafe extern "C" fn kmip_agility_steps_next(
                 // SAFETY: just made, and not changed until it is freed.
                 let owner = unsafe { &*owner };
                 step.encrypted = owner.encrypted.as_ref().map_or(ptr::null(), ptr::from_ref);
+                step.left_count = owner.left.len();
+                if !owner.left.is_empty() {
+                    step.left = owner.left.as_ptr();
+                }
                 for (index, signature) in owner.signatures.iter().enumerate() {
                     step.signatures[index] = signature;
                 }
@@ -1315,7 +1454,6 @@ mod tests {
         let why = String::new;
         for (error, name, status) in [
             (KeyError::NotFound(why()), "NOT_FOUND", 125),
-            (KeyError::Several(why()), "SEVERAL", 126),
             (KeyError::NotAsRecipe(why()), "NOT_AS_RECIPE", 127),
             (KeyError::NotKnown(why()), "NOT_KNOWN", 128),
             (KeyError::Expired(why()), "EXPIRED", 129),
@@ -1330,6 +1468,8 @@ mod tests {
         // Those with data are made by the library alone: tests/c/migration.c.
         defines("STATUS_UNFINISHED", UNFINISHED);
         defines("STATUS_NOT_VERIFIED", NOT_VERIFIED);
+        defines("STATUS_SEVERAL", SEVERAL);
+        defines("STATUS_INTERRUPTED", INTERRUPTED);
         for (name, option) in [
             ("THROUGH_THE_CLIENT", THROUGH_THE_CLIENT),
             ("ONE_IS_ENOUGH", ONE_IS_ENOUGH),

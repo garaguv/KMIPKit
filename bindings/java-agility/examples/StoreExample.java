@@ -12,7 +12,6 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 /**
  * Policies kept in a folder, changed while the program runs: a store reads
@@ -42,14 +41,7 @@ public final class StoreExample {
         Common.retire(client, key.uniqueIdentifier());
     }
 
-    /** Puts a new version in the folder as a whole: written apart, then renamed over the old one. */
-    static void write(Path folder, String text) throws IOException {
-        Path temporary = folder.resolve(".payments.yaml.new");
-        Files.writeString(temporary, text);
-        Files.move(temporary, folder.resolve("payments.yaml"), StandardCopyOption.REPLACE_EXISTING);
-    }
-
-    static int run(Path folder, String first) throws IOException {
+    static int run(Path folder, String first) throws IOException, InterruptedException {
         // [store]
         // 1. A store of the folder, and a guard that applies every policy in
         //    it. Without .every(...), no thread of its own: the program calls
@@ -64,7 +56,7 @@ public final class StoreExample {
 
                 // 2. A new version, which also refuses ChaCha20: in force at
                 //    the next refresh, and the program has not changed.
-                write(folder, first.replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]"));
+                Common.write(folder, "payments.yaml", first.replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]"));
                 store.refresh();
                 try {
                     Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
@@ -80,7 +72,7 @@ public final class StoreExample {
                 }
 
                 // 3. A version with a mistake: reported, and the previous one stays.
-                write(folder, first.replace("[DES, 3DES, RC4]", "[DES, 3DES, Rc4]"));
+                Common.write(folder, "payments.yaml", first.replace("[DES, 3DES, RC4]", "[DES, 3DES, Rc4]"));
                 store.refresh();
                 make(client, guard);
                 return 0;
@@ -88,11 +80,11 @@ public final class StoreExample {
         }
     }
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, InterruptedException {
         String first = Files.readString(Path.of(args.length > 0 ? args[0] : "docs/agility/samples/payments.yaml"));
         // The folder the policies are kept in; a real program is given one.
         Path folder = Files.createTempDirectory("kmipkit-example-policies");
-        write(folder, first);
+        Common.write(folder, "payments.yaml", first);
         int outcome;
         try {
             outcome = run(folder, first);

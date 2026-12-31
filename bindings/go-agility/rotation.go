@@ -474,6 +474,57 @@ func (g *Guard) keyWith(ctx context.Context, client sender, name string) (kmipki
 	return done.key, err
 }
 
+// KeyInUse is what KeyOrCreate gives. From 2.0.0 on.
+type KeyInUse struct {
+	// Key is the Unique Identifier of the key, Active and compared with the
+	// recipe; as
+	// the server wrote it: a kmipkit.ReferenceID if as a Reference of KMIP 3.0.
+	Key kmipkit.ID
+	// Created is whether this call made it.
+	Created bool
+	// Left is what this call may have made besides, when its Create had no answer
+	// and the key of another was found; nil if nothing.
+	Left []kmipkit.Left
+}
+
+// KeyOrCreate is the key in use named name, or a new one that recipe says if
+// nobody has the name: for a program that starts and wants its key. The key was
+// read, and it is Active and compared with the recipe. Unlike CreateKey, which
+// leaves a key Pre-Active, this one gives it Active. Symmetric keys only. From
+// 2.0.0 on.
+//
+// What is compared with the recipe: the type, the algorithm, the length and the
+// usage mask; Sensitive and Extractable, if it says them; a Protection Storage
+// Mask or a NIST Key Type that the server gives; and the recipe that the mark
+// of the key names. Nothing else that the recipe sets is, as an Object Group:
+// the server or somebody may have changed it since.
+//
+// It never destroys, renames nor activates what another made, and what it made
+// stays. Nothing is made if an archived object has the name, or if a key waits for
+// it (StatusUnfinished): Migrate, called again, ends that. More than 16 objects
+// with the name are StatusNotKnown.
+//
+// KMIP has no request that makes a key only if there is none. Where names are
+// unique, as KMIP says, two programs at once end with one key. On a server that
+// repeats names (Eviden KMS does) they may make two, and one of them at least gets
+// StatusSeveral: make the keys of such a server from one place, or before the
+// programs start.
+//
+// The error is as in Rotate, and StatusInterrupted after a Create whose answer did
+// not come, or if something failed after it: also if ctx ended, whose error is then
+// joined to that one.
+func (g *Guard) KeyOrCreate(ctx context.Context, client *kmipkit.Client, recipe, name string) (*KeyInUse, error) {
+	return g.keyOrCreateWith(ctx, byClient(client), recipe, name)
+}
+
+func (g *Guard) keyOrCreateWith(ctx context.Context, client sender, recipe, name string) (*KeyInUse, error) {
+	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_KEY_OR_CREATE, recipe, name, nil)
+	if err != nil {
+		return nil, err
+	}
+	return &KeyInUse{Key: done.key, Created: done.created, Left: done.left}, nil
+}
+
 // Rotate gives the key named name, made as recipe says, new material with
 // Re-key (Re-key Key Pair for a pair): a new key that has its name. The old
 // one is left as the server leaves it. options may be nil.
@@ -631,7 +682,7 @@ func (g *Guard) steps(ctx context.Context, client sender, kind C.uint32_t, recip
 	// listener is told every finding.
 	defer runtime.KeepAlive(g)
 	makes := kind == C.KMIP_AGILITY_TASK_ROTATE || kind == C.KMIP_AGILITY_TASK_ROTATE_IF_DUE ||
-		kind == C.KMIP_AGILITY_TASK_MIGRATE
+		kind == C.KMIP_AGILITY_TASK_MIGRATE || kind == C.KMIP_AGILITY_TASK_KEY_OR_CREATE
 	return runSteps(ctx, client, makes, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
 		// Not until the task ends: a function of the client may close the guard.
 		defer g.done()
@@ -662,7 +713,8 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 		}
 	}
 
-	var failure, stopped error
+	var stopped error
+	var failures []error
 	sent := false // whether the server may have a request of the task
 	for {
 		step := C.kmip_agility_step{size: C.sizeof_kmip_agility_step}
@@ -671,8 +723,15 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 		})
 		if err != nil {
 			var ended *Error
-			if failure != nil && errors.As(err, &ended) && ended.Kind == statusSending {
-				return result{}, failure
+			if errors.As(err, &ended) && ended.back > 0 && ended.back <= len(failures) {
+				ended.cause = failures[len(failures)-ended.back]
+				if ended.Kind == statusSending {
+					return result{}, ended.cause
+				}
+			}
+			if stopped != nil && ended != nil && len(ended.Left) > 0 {
+				// What is left in the server is told too.
+				return result{}, errors.Join(stopped, err)
 			}
 			if stopped != nil {
 				return result{}, stopped
@@ -683,7 +742,7 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 			defer C.kmip_agility_step_free(&step)
 			return resultOf(&step)
 		}
-		failure = exchange(ctx, client, steps, &step)
+		failure := exchange(ctx, client, steps, &step, &failures)
 		var core *kmipkit.Error
 		if errors.As(failure, &core) && core.NothingWasSent {
 			core.NothingWasSent = !sent
@@ -718,15 +777,21 @@ func ofContext(failure error) bool {
 
 // exchange sends the request of step, which it frees, or all in one message
 // if there are several, and tells the library their answers, or what was
-// wrong instead: the first failure is returned.
-func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, step *C.kmip_agility_step) error {
+// wrong instead: the first failure is returned, and each is added to failures.
+func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, step *C.kmip_agility_step, failures *[]error) error {
+	tell := func(payload []byte, failure error) {
+		tell(steps, payload, failure)
+		if failure != nil {
+			*failures = append(*failures, failure)
+		}
+	}
 	defer C.kmip_agility_step_free(step)
 	if hand, is := client.(*byHand); is {
-		return hand.exchange(ctx, steps, step)
+		return hand.exchange(ctx, step, tell)
 	}
 	if step.next == nil && !bool(step.ephemeral) {
 		payload, err := send(ctx, client, step)
-		tell(steps, payload, err)
+		tell(payload, err)
 		return err
 	}
 	batch := client.NewBatch()
@@ -756,13 +821,13 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 			receipts, responses = append(receipts, receipt), append(responses, response)
 		}
 		if err != nil {
-			tell(steps, nil, err)
+			tell(nil, err)
 			return err
 		}
 	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
-		tell(steps, nil, err)
+		tell(nil, err)
 		return err
 	}
 	defer results.Wipe()
@@ -772,7 +837,7 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 		if first == nil {
 			first = err
 		}
-		tell(steps, payload, err)
+		tell(payload, err)
 	}
 	return first
 }
@@ -944,6 +1009,11 @@ func (a asked) request(held []*kmipkit.Item) (kmipkit.Request, error) {
 	switch a.operation {
 	case kmipkit.OperationLocate:
 		locate := &kmipkit.LocateRequest{Attributes: kmipkit.NewAttributes().Add(items...)}
+		if value, ok := fields[kmipkit.TagStorageStatusMask].AsInteger(); ok {
+			take(kmipkit.TagStorageStatusMask)
+			mask := kmipkit.StorageStatusMask(value)
+			locate.StorageStatusMask = &mask
+		}
 		if a.most != 0 {
 			locate.MaximumItems = &a.most
 		}
@@ -953,6 +1023,11 @@ func (a asked) request(held []*kmipkit.Item) (kmipkit.Request, error) {
 		request = locate
 	case kmipkit.OperationGetAttributes:
 		request = &kmipkit.GetAttributesRequest{UniqueIdentifier: id, AttributeReferences: items}
+	case kmipkit.OperationQuery:
+		if function, ok := fields[kmipkit.TagQueryFunction].AsEnumeration(); ok {
+			take(kmipkit.TagQueryFunction)
+			request = &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunction(function)}}
+		}
 	case kmipkit.OperationActivate:
 		request = &kmipkit.ActivateRequest{UniqueIdentifier: id}
 	case kmipkit.OperationReKey:

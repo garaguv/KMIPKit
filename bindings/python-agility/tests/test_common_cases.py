@@ -39,12 +39,19 @@ from kmipkit import (
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
+    ObjectType,
     Operation,
+    ResultReason,
     Status,
     Tag,
     Version,
 )
-from kmipkit.operations import GetAttributesRequest, LocateRequest, ReKeyRequest
+from kmipkit.operations import (
+    CreateRequest,
+    GetAttributesRequest,
+    LocateRequest,
+    ReKeyRequest,
+)
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -54,6 +61,7 @@ from kmipkit_agility import (
     Encrypted,
     Guard,
     Inventory,
+    KeyInUse,
     Mode,
     OldKey,
     Policy,
@@ -65,7 +73,7 @@ from kmipkit_agility import (
 
 from .conftest import Server
 from .test_agility import connection, keys, options, serial, version, write
-from .test_migration import encrypted, gcm, old_key
+from .test_migration import encrypted, failed, gcm, old_key
 from .test_rotation import by_hand, connected, make
 
 CASES = runpy.run_path(str(Path(__file__).parents[2] / "python" / "tests" / "cases.py"))
@@ -319,6 +327,109 @@ def test_common_agility_task_a_request_at_a_time(server: Server) -> None:
         assert by_hand(begun, client) == newer
         with pytest.raises(ValueError, match="closed"):
             other.key_steps(client.version, name)
+
+
+def test_common_agility_key_or_create_finds(server: Server) -> None:
+    name = "python-common-finds"
+    with connected(server) as (guard, client):
+        key = make(guard, client, "dek", name)
+
+        async def over_a_pool() -> KeyInUse:
+            async with AsyncPool(options(server), 1) as pool:
+                return await guard.key_or_create_async(pool, "dek", name)
+
+        found = [
+            guard.key_or_create(client, "dek", name),
+            asyncio.run(over_a_pool()),
+            by_hand(guard.key_or_create_steps(client.version, "dek", name), client),
+        ]
+        assert found == [KeyInUse(key, False, ())] * 3
+
+
+def test_common_agility_key_or_create_makes(server: Server) -> None:
+    name = "python-common-makes"
+    with connected(server) as (guard, client):
+        made = guard.key_or_create(client, "dek", name)
+        assert (made.created, made.left) == (True, ())
+        # By its name an Active one is found.
+        assert guard.key(client, name) == made.key
+        assert guard.key_or_create(client, "dek", name) == replace(made, created=False)
+
+
+def test_common_agility_key_or_create_several(server: Server) -> None:
+    name = "python-common-several"
+    with connected(server, server.forgets) as (guard, client):
+        both = {make(guard, client, "dek", name) for _ in range(2)}
+        why = failed(lambda: guard.key_or_create(client, "dek", name), agility.SEVERAL)
+        assert (set(why.several), len(why.several), why.left) == (both, 2, ())
+
+
+def test_common_agility_key_or_create_during_a_migration(server: Server) -> None:
+    name = "python-common-half"
+    with connected(server) as (guard, client):
+        waits = make(guard, client, "dek", name + agility.MIGRATING_SUFFIX)
+        why = failed(lambda: guard.key_or_create(client, "dek", name), agility.UNFINISHED)
+        assert why.unfinished is not None
+        assert (why.unfinished.named, why.unfinished.waiting) == (None, [waits])
+        failed(lambda: guard.key(client, name), agility.NOT_FOUND)
+
+
+def test_common_agility_key_or_create_stopped(server: Server) -> None:
+    name = "python-common-stopped"
+    with connected(server) as (guard, client):
+        steps = guard.key_or_create_steps(client.version, "dek", name)
+        made = False
+        while not made:
+            (asked,) = steps.next()
+            made = isinstance(asked.request, CreateRequest)
+            assert asked.send_once == made
+            steps.answer(client.send_raw(asked.request))
+        assert len(steps.next()) == 1
+        steps.close()
+        with pytest.raises(asyncio.CancelledError) as stopped:
+            steps.result()
+        why = stopped.value.__cause__
+        assert isinstance(why, AgilityError)
+        assert (why.status, why.may_repeat) == (agility.INTERRUPTED, True)
+        assert why.__cause__ is None  # not the CancelledError, whose cause it is
+        (left,) = why.left
+        assert (left.sure, left.name) == (True, name)
+        assert guard.key_or_create(client, "dek", name) == KeyInUse(left.object or "", False)
+
+
+def test_common_agility_key_or_create_after_a_lost_answer(server: Server) -> None:
+    name = "python-common-lost"
+
+    async def asked(script: str, said: str, *more: str) -> None:
+        port = int(server.ask(f"script {script}", "script"))
+        given = options(server, port=port, retry=Retry(attempts=2, also=(Operation.CREATE,)))
+        with connected(server, port) as (guard, _):
+            async with AsyncPool(given, 1) as pool:
+                if said == "found":
+                    found = await guard.key_or_create_async(pool, "dek", name)
+                    assert not found.created
+                    (left,) = found.left
+                    assert (left.object, left.name, left.sure) == (None, name, False)
+                elif said == "refused":
+                    with pytest.raises(KmipError) as refused:
+                        await guard.key_or_create_async(pool, "dek", name)
+                    assert refused.value.result_reason == ResultReason.PERMISSION_DENIED
+                else:
+                    with pytest.raises(AgilityError) as raised:
+                        await guard.key_or_create_async(pool, "dek", name)
+                    why = raised.value
+                    during, sure, again = more
+                    assert (why.status, why.during) == (agility.INTERRUPTED, int(during))
+                    assert why.may_repeat == (again == "yes")
+                    (left,) = why.left
+                    assert (left.sure, left.object is not None) == (sure == "yes", sure == "yes")
+                    assert (left.name, left.object_type) == (name, ObjectType.SYMMETRIC_KEY)
+                    assert isinstance(why.__cause__, KmipError)
+                    assert why.__cause__.is_connection_failure
+        assert server.ask(f"sent {port} Create", "sent") == "1"
+
+    for row in rows("agility_key_or_create_after_a_lost_answer"):
+        asyncio.run(asked(*row))
 
 
 def test_common_agility_new_key_is_asked_for_once(server: Server) -> None:

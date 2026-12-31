@@ -14,7 +14,7 @@ use kmipkit::spec::{Operation, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
-use kmipkit_agility::{Created, Guard, KeyError, Mode, Policy};
+use kmipkit_agility::{Created, Guard, KeyError, Mode, Policy, Step};
 
 /// Before: `dek` is AES-128 and `signing` ECDSA.
 pub fn before() -> Policy {
@@ -209,4 +209,62 @@ impl Transport for Lost {
             }
         }
     }
+}
+
+/// The *Request Payload* of `step`, as another language puts it together.
+pub fn payload(step: &Step, version: Version) -> Vec<Ttlv> {
+    let id = |tag| {
+        let id = step.unique_identifier.clone().unwrap();
+        let value = match version {
+            Version::V3_0 if step.reference => Value::Reference(id),
+            Version::V3_0 => Value::Identifier(id),
+            _ => Value::TextString(id),
+        };
+        Ttlv::new(tag, value)
+    };
+    let mut fields = match step.operation {
+        Operation::Locate | Operation::Create | Operation::CreateKeyPair | Operation::Query => {
+            Vec::new()
+        }
+        Operation::Certify if step.unique_identifier.is_none() => Vec::new(),
+        Operation::ReKeyKeyPair if version < Version::V3_0 => {
+            vec![id(Tag::PrivateKeyUniqueIdentifier)]
+        }
+        _ => vec![id(Tag::UniqueIdentifier)],
+    };
+    if let Some(offset) = step.offset {
+        assert_ne!(step.operation, Operation::Certify);
+        fields.push(Ttlv::new(Tag::Offset, Value::Interval(offset)));
+    }
+    let one = |tag, index: usize| Ttlv::structure(tag, vec![step.items[index].clone()]);
+    match step.operation {
+        Operation::Locate => {
+            let numbers = [
+                (Tag::MaximumItems, step.maximum_items),
+                (Tag::OffsetItems, step.offset_items),
+            ];
+            // The Storage Status Mask.
+            fields.extend(step.fields.clone());
+            for (tag, number) in numbers {
+                fields.extend(number.map(|number| Ttlv::new(tag, Value::Integer(number))));
+            }
+            fields.push(Ttlv::structure(Tag::Attributes, step.items.clone()));
+        }
+        Operation::GetAttributes => fields.extend(step.items.clone()),
+        Operation::AddAttribute => fields.push(one(Tag::NewAttribute, 0)),
+        Operation::ModifyAttribute => {
+            fields.push(one(Tag::CurrentAttribute, 1));
+            fields.push(one(Tag::NewAttribute, 0));
+        }
+        Operation::DeleteAttribute => fields.push(one(Tag::CurrentAttribute, 0)),
+        Operation::Create => {
+            fields.extend(step.fields.clone()); // the Object Type goes first
+            fields.push(Ttlv::structure(Tag::Attributes, step.items.clone()));
+        }
+        _ => {
+            assert_eq!(step.items, []);
+            fields.extend(step.fields.clone());
+        }
+    }
+    fields
 }

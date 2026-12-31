@@ -8,6 +8,7 @@ import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 
 import io.github.kmipkit.Id;
 import io.github.kmipkit.IdKind;
+import io.github.kmipkit.Left;
 import io.github.kmipkit.NativeLibraries;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -162,6 +163,14 @@ final class Native {
         return id(text(structure.get(ADDRESS, at)), structure.get(JAVA_INT, at + offset(ID, "kind")));
     }
 
+    /** A copy of the {@code kmip_left} at {@code pointer}. */
+    static Left left(MemorySegment pointer) {
+        MemorySegment left = at(pointer, LEFT.byteSize());
+        return new Left(left.get(JAVA_BOOLEAN, offset(LEFT, "has_object")) ? id(left, LEFT, "object") : null,
+            text(left.get(ADDRESS, offset(LEFT, "name"))), left.get(JAVA_INT, offset(LEFT, "object_type")),
+            left.get(JAVA_BOOLEAN, offset(LEFT, "sure")), text(left.get(ADDRESS, offset(LEFT, "why"))));
+    }
+
     /** Writes in the field {@code name} of {@code structure} the identifier {@code text}, or none. */
     static void id(Arena arena, MemorySegment structure, StructLayout layout, String name, String text,
         boolean reference) {
@@ -268,6 +277,11 @@ final class Native {
         JAVA_LONG.withName("size"), ID.withName("certificate"), ADDRESS.withName("offset"),
         ID.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"));
 
+    static final StructLayout LEFT = MemoryLayout.structLayout(
+        JAVA_LONG.withName("size"), JAVA_BOOLEAN.withName("has_object"), MemoryLayout.paddingLayout(7),
+        ID.withName("object"), ADDRESS.withName("name"), JAVA_INT.withName("object_type"),
+        JAVA_BOOLEAN.withName("sure"), MemoryLayout.paddingLayout(3), ADDRESS.withName("why"));
+
     static final StructLayout STEP = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("operation"), JAVA_INT.withName("maximum_items"),
         JAVA_INT.withName("offset_items"), JAVA_INT.withName("offset"), JAVA_BOOLEAN.withName("has_offset"),
@@ -278,7 +292,8 @@ final class Native {
         ADDRESS.withName("encrypted"), MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"),
         MemoryLayout.sequenceLayout(2, JAVA_INT).withName("checks"),
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("check_whys"), ADDRESS.withName("owner"),
-        JAVA_BOOLEAN.withName("send_once"), MemoryLayout.paddingLayout(7));
+        JAVA_BOOLEAN.withName("send_once"), JAVA_BOOLEAN.withName("created"), MemoryLayout.paddingLayout(6),
+        ADDRESS.withName("left"), JAVA_LONG.withName("left_count"));
 
     static final StructLayout WHY = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("message"), BYTES.withName("correlation_value"),
@@ -563,6 +578,13 @@ final class Native {
         function("kmip_agility_error_replaced", of(ADDRESS, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_WAITING =
         function("kmip_agility_error_waiting", of(ADDRESS, ADDRESS, JAVA_LONG));
+    static final MethodHandle ERROR_SEVERAL =
+        function("kmip_agility_error_several", of(ADDRESS, ADDRESS, JAVA_LONG));
+    static final MethodHandle ERROR_LEFT = function("kmip_agility_error_left", of(ADDRESS, ADDRESS, JAVA_LONG));
+    static final MethodHandle ERROR_DURING = function("kmip_agility_error_during", of(JAVA_INT, ADDRESS));
+    static final MethodHandle ERROR_MAY_REPEAT =
+        function("kmip_agility_error_may_repeat", of(JAVA_BOOLEAN, ADDRESS));
+    static final MethodHandle ERROR_CAUSE = function("kmip_agility_error_cause", of(JAVA_LONG, ADDRESS));
     static final MethodHandle ERROR_CHECK = function("kmip_agility_error_check", of(JAVA_INT, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_CHECK_WHY =
         function("kmip_agility_error_check_why", of(ADDRESS, ADDRESS, JAVA_LONG));

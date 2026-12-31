@@ -32,6 +32,7 @@ import {
   LocateRequest,
   ModifyAttributeRequest,
   Operation,
+  QueryRequest,
   ReCertifyRequest,
   ReKeyKeyPairRequest,
   ReKeyRequest,
@@ -44,6 +45,7 @@ import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
 import {
   CancelledError,
   checkSignal,
+  ffi as core,
   milliseconds,
   number,
   readSized,
@@ -57,8 +59,8 @@ import {
 import type { CertificateInventory } from './certificates.ts';
 import { certificatesJson } from './certificates.ts';
 import { serials, word, written } from './checks.ts';
-import type { SignatureCheck } from './errors.ts';
-import { AgilityError, attempt, checksOf, unknown } from './errors.ts';
+import type { Left, SignatureCheck } from './errors.ts';
+import { AgilityError, attempt, causeOf, checksOf, leftAt, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { made, ownedText, readItem } from './held.ts';
 import { lib } from './library.ts';
@@ -82,6 +84,18 @@ export interface Created {
   readonly uniqueIdentifier: Identifier;
   /** Of a pair, the public key's; null otherwise. */
   readonly publicKey: Identifier | null;
+}
+
+/** What `Guard.keyOrCreate` gives. From 2.0.0 on. */
+export interface KeyInUse {
+  /** The *Unique Identifier* of the key, *Active* and compared with the recipe; as the server wrote it:
+   * an `Id.reference` if as a *Reference* of KMIP 3.0. */
+  readonly key: Identifier;
+  /** Whether this call made it. */
+  readonly created: boolean;
+  /** What this call may have made besides, when its *Create* had no answer and the key of another was
+   * found; empty if nothing. */
+  readonly left: readonly Left[];
 }
 
 /**
@@ -266,6 +280,8 @@ export interface Done {
   readonly encrypted: Encrypted | null;
   readonly signatures: readonly [KeySignature, KeySignature] | null;
   readonly checks: readonly [SignatureCheck, SignatureCheck];
+  readonly created: boolean;
+  readonly left: readonly Left[];
 }
 
 type Task = Struct<typeof ffi.kmip_agility_task>;
@@ -276,6 +292,7 @@ const MAKE: readonly number[] = [
   ffi.KMIP_AGILITY_TASK_ROTATE,
   ffi.KMIP_AGILITY_TASK_ROTATE_IF_DUE,
   ffi.KMIP_AGILITY_TASK_MIGRATE,
+  ffi.KMIP_AGILITY_TASK_KEY_OR_CREATE,
 ];
 
 /** Does a task of a guard with `client`; `fill` sets the fields of the task. */
@@ -320,7 +337,7 @@ export async function runSteps(
     });
   };
   try {
-    let failure: unknown;
+    const failures: unknown[] = [];
     let done: Done | undefined;
     while (done === undefined) {
       if (!makes && signal?.aborted) throw stopped();
@@ -331,20 +348,26 @@ export async function runSteps(
           attempt(arena, (error) => lib().kmip_agility_steps_next(steps, step.address, error));
         } catch (error) {
           const sending = ffi.KMIP_AGILITY_STATUS_SENDING;
-          // The library may take a task that was stopped for a key it could not read.
+          const cause = error instanceof AgilityError ? causeOf(error) : 0;
+          const failure = cause > 0 ? failures.at(-cause) : undefined;
           if (error instanceof AgilityError && error.status === sending) {
             throw failure instanceof CancelledError ? stopped() : failure;
           }
-          if (signal?.aborted && failure !== undefined) throw stopped();
+          if (error instanceof AgilityError && failure !== undefined) error.cause = failure;
+          // The library may take a task that was stopped for a key it could not read; but what is
+          // left in the server is told.
+          const isLeft = error instanceof AgilityError && error.left.length > 0;
+          if (signal?.aborted && failures.length > 0 && !isLeft) throw stopped();
           throw error;
         }
         try {
           if (step.get('operation') === 0) done = doneOf(step);
           else if (signal?.aborted) {
-            failure = stopped();
+            failures.push(stopped());
             tellSteps(steps, null, signal.reason, true);
           } else {
-            failure = await exchange(client, steps, step, makes ? null : signal);
+            const failure = await exchange(client, steps, step, makes ? null : signal);
+            if (failure !== undefined) failures.push(failure);
             if (!(failure instanceof KmipError && failure.nothingWasSent)) sent = true;
             else if (sent) Object.assign(failure, { nothingWasSent: false });
           }
@@ -376,7 +399,18 @@ function doneOf(step: Step): Done {
       [step.get('checks_0'), step.get('checks_1')],
       [readText(step.get('check_whys_0')), readText(step.get('check_whys_1'))],
     ),
+    created: step.get('created'),
+    left: leftOf(step),
   };
+}
+
+function leftOf(step: Step): Left[] {
+  const at: Pointer | null = step.get('left');
+  if (at === null) return [];
+  const { size } = core.kmip_left;
+  return Array.from({ length: step.get('left_count') }, (_, index) =>
+    leftAt(at + BigInt(index * size)),
+  );
 }
 
 /** Sends the request of `step`, or all in one message if there are several, and tells the library
@@ -555,12 +589,19 @@ export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
       attributes: listed(Tag.ATTRIBUTES),
     };
   };
+  const maskOf = () => {
+    const mask = taken(Tag.STORAGE_STATUS_MASK);
+    const value = mask?.getInteger() ?? null;
+    if (mask !== null && value === null) throw notKnown(operation);
+    return value;
+  };
   const offset = step.get('has_offset') ? step.get('offset') : null;
 
   const build = (): Request<Response> => {
     switch (operation) {
       case Operation.LOCATE:
         return new LocateRequest({
+          storageStatusMask: maskOf(),
           maximumItems: step.get('maximum_items') || null,
           offsetItems: step.get('offset_items') || null,
           attributes: new Attributes(...items),
@@ -573,6 +614,11 @@ export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
         return new CertifyRequest(certificateRequest());
       case Operation.RE_CERTIFY:
         return new ReCertifyRequest({ ...certificateRequest(), offset });
+      case Operation.QUERY: {
+        const queried = taken(Tag.QUERY_FUNCTION)?.getEnumeration() ?? null;
+        if (queried === null) throw notKnown(operation);
+        return new QueryRequest({ queryFunctions: [queried] });
+      }
       case Operation.ACTIVATE:
         return new ActivateRequest({ uniqueIdentifier: key });
       case Operation.RE_KEY:

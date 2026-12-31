@@ -348,6 +348,119 @@ public class CommonCasesTest
         Assert.Equal(newer, ByHand(begun, on.Client));
     }
 
+    private static void IsKey(KeyInUse found, Id key, bool created) =>
+        Assert.Equal((key, created, 0), (found.Key, found.Created, found.Left.Count));
+
+    [Fact]
+    public async Task CommonAgilityKeyOrCreateFinds()
+    {
+        const string Name = "csharp-common-finds";
+        int port = TestServer.Get().Port;
+        using Connected on = MigrationTest.On(port);
+        Id key = on.Make("dek", Name);
+        IsKey(on.Guard.KeyOrCreate(on.Client, "dek", Name), key, false);
+        await using AsyncPool pool = await AsyncPool.OpenAsync(TestServer.Get().Options(port), 1);
+        IsKey(await on.Guard.KeyOrCreateAsync(pool, "dek", Name), key, false);
+        IsKey(ByHand(on.Guard.KeyOrCreateSteps(on.Client.Version, "dek", Name), on.Client), key, false);
+    }
+
+    [Fact]
+    public void CommonAgilityKeyOrCreateMakes()
+    {
+        const string Name = "csharp-common-makes";
+        using Connected on = MigrationTest.On(TestServer.Get().Port);
+        KeyInUse made = on.Guard.KeyOrCreate(on.Client, "dek", Name);
+        IsKey(made, made.Key, true);
+        // By its name an Active one is found.
+        Assert.Equal(made.Key, on.Guard.Key(on.Client, Name));
+        IsKey(on.Guard.KeyOrCreate(on.Client, "dek", Name), made.Key, false);
+    }
+
+    [Fact]
+    public void CommonAgilityKeyOrCreateSeveral()
+    {
+        const string Name = "csharp-common-several";
+        using Connected on = MigrationTest.On(TestServer.Get().Forgets);
+        Id[] both = [on.Make("dek", Name), on.Make("dek", Name)];
+        var why = Assert.Throws<AgilityException>(() => on.Guard.KeyOrCreate(on.Client, "dek", Name));
+        Assert.Equal(AgilityStatus.Several, why.Status);
+        Assert.Equal(both.Select(key => key.Text).Order(), why.Several.Select(key => key.Text).Order());
+        Assert.Empty(why.Left);
+    }
+
+    [Fact]
+    public void CommonAgilityKeyOrCreateDuringAMigration()
+    {
+        const string Name = "csharp-common-half";
+        using Connected on = MigrationTest.On(TestServer.Get().Port);
+        Id waits = on.Make("dek", Name + Guard.MigratingSuffix);
+        var why = Assert.Throws<AgilityException>(() => on.Guard.KeyOrCreate(on.Client, "dek", Name));
+        Assert.Equal(AgilityStatus.Unfinished, why.Status);
+        Assert.Null(why.Unfinished!.Named);
+        Assert.Equal([waits], why.Unfinished.Waiting);
+        Assert.Equal(
+            AgilityStatus.NotFound, Assert.Throws<AgilityException>(() => on.Guard.Key(on.Client, Name)).Status);
+    }
+
+    [Fact]
+    public void CommonAgilityKeyOrCreateStopped()
+    {
+        const string Name = "csharp-common-stopped";
+        using Connected on = MigrationTest.On(TestServer.Get().Port);
+        using Steps<KeyInUse> steps = on.Guard.KeyOrCreateSteps(on.Client.Version, "dek", Name);
+        for (bool made = false; !made;)
+        {
+            Step asked = Assert.Single(steps.Next());
+            made = asked.Request is CreateRequest;
+            Assert.Equal(made, asked.SendOnce);
+            steps.Answer(on.Client.SendRaw(asked.Request));
+        }
+        Assert.Single(steps.Next());
+        steps.Dispose();
+        var why = Assert.Throws<AgilityException>(() => steps.Result());
+        Assert.Equal((AgilityStatus.Interrupted, true), (why.Status, why.MayRepeat));
+        Left left = Assert.Single(why.Left);
+        Assert.Equal((true, Name), (left.Sure, left.Name));
+        IsKey(on.Guard.KeyOrCreate(on.Client, "dek", Name), left.Object!, false);
+    }
+
+    [Fact]
+    public async Task CommonAgilityKeyOrCreateAfterALostAnswer()
+    {
+        const string Name = "csharp-common-lost";
+        foreach (string[] row in Rows("agility_key_or_create_after_a_lost_answer"))
+        {
+            int port = int.Parse(TestServer.Get().Say("script " + row[0], "script"), CultureInfo.InvariantCulture);
+            using Connected on = MigrationTest.On(port);
+            await using AsyncPool pool = await AsyncPool.OpenAsync(
+                TestServer.Get().Options(port).WithRetry(Retry.Times(2).WithAlso(Operation.Create)), 1);
+            Task<KeyInUse> task = on.Guard.KeyOrCreateAsync(pool, "dek", Name);
+            if (row[1] == "found")
+            {
+                KeyInUse found = await task;
+                Left left = Assert.Single(found.Left);
+                Assert.Equal((false, false, null, Name), (found.Created, left.Sure, left.Object, left.Name));
+            }
+            else if (row[1] == "refused")
+            {
+                Assert.Equal(ErrorKind.Server, (await Assert.ThrowsAnyAsync<KmipException>(() => task)).Kind);
+            }
+            else
+            {
+                AgilityException why = await Assert.ThrowsAsync<AgilityException>(() => task);
+                Assert.Equal(AgilityStatus.Interrupted, why.Status);
+                Assert.Equal(row[2], $"{why.During}");
+                Assert.Equal(row[4] == "yes", why.MayRepeat);
+                Left left = Assert.Single(why.Left);
+                Assert.Equal((row[3] == "yes", row[3] == "yes"), (left.Sure, left.Object is not null));
+                Assert.Equal((Name, ObjectType.SymmetricKey), (left.Name, left.ObjectType));
+                Assert.True(Assert.IsAssignableFrom<KmipException>(why.InnerException).IsConnectionFailure);
+            }
+
+            Assert.Equal("1", TestServer.Get().Say($"sent {port} Create", "sent"));
+        }
+    }
+
     [Fact]
     public async Task CommonAgilityNewKeyIsAskedForOnce()
     {
@@ -485,14 +598,10 @@ public class CommonCasesTest
     }
 
     /// <summary>Whole, then in its place: the server may be reading it.</summary>
-    private static void Put(Folder folder, int serial)
-    {
-        File.WriteAllText(
-            folder.At(".new"),
-            $"format: 1\nname: payments\nserial: {serial}\nrules:\n"
-                + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
-        File.Move(folder.At(".new"), folder.At("payments.yaml"), overwrite: true);
-    }
+    private static void Put(Folder folder, int serial) => AgilityTest.Write(
+        folder.Path,
+        $"format: 1\nname: payments\nserial: {serial}\nrules:\n"
+            + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
 
     private static ulong Serial(Guard guard)
     {

@@ -37,19 +37,11 @@ fn main() -> ExitCode {
     central::in_folder("targeting", run)
 }
 
-/// Writes `text` to `file` in the folder as a whole: to a file of its own,
-/// then renamed.
-fn write(folder: &Path, file: &str, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(format!(".{file}.new"));
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join(file))
-}
-
 /// The assignments: the programs whose Common Name starts with `pay-`
 /// are given `pay`; every other program, `others`. The first line that
 /// matches decides.
 fn assign(folder: &Path, pay: &str, others: &str) -> std::io::Result<()> {
-    write(
+    common::replace(
         folder,
         "clients.yaml",
         &format!(
@@ -60,8 +52,8 @@ fn assign(folder: &Path, pay: &str, others: &str) -> std::io::Result<()> {
 
 fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(folder)?;
-    write(folder, "payments.yaml", PAYMENTS)?;
-    write(folder, "orders.yaml", ORDERS)?;
+    common::replace(folder, "payments.yaml", PAYMENTS)?;
+    common::replace(folder, "orders.yaml", ORDERS)?;
     assign(folder, "payments, orders", "payments")?;
 
     let server = CentralServer::builder(folder, central::listener()?)

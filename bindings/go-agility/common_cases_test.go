@@ -379,6 +379,128 @@ func TestCommonAgilityTaskARequestAtATime(t *testing.T) {
 	}
 }
 
+func isKey(t *testing.T, found *agility.KeyInUse, key kmipkit.ID, created bool) {
+	t.Helper()
+	if found.Key != key || found.Created != created || found.Left != nil {
+		t.Errorf("%+v, and the key is %v", found, key)
+	}
+}
+
+func TestCommonAgilityKeyOrCreateFinds(t *testing.T) {
+	const name = "go-common-finds"
+	port := needServer(t).port
+	on := connect(t, port)
+	key := on.make("dek", name)
+	isKey(t, must(on.guard.KeyOrCreate(on.ctx, on.client, "dek", name)), key, false)
+	isKey(t, must(on.guard.KeyOrCreateAsync(on.ctx, on.pool(port, nil), "dek", name)), key, false)
+	isKey(t, must(byHand(t, on.guard.KeyOrCreateSteps(on.client.Version(), "dek", name), on.client)), key, false)
+}
+
+func TestCommonAgilityKeyOrCreateMakes(t *testing.T) {
+	const name = "go-common-makes"
+	on := connect(t, needServer(t).port)
+	made := must(on.guard.KeyOrCreate(on.ctx, on.client, "dek", name))
+	isKey(t, made, made.Key, true)
+	// By its name an Active one is found.
+	if key := must(on.guard.Key(on.ctx, on.client, name)); key != made.Key {
+		t.Errorf("the key is %v, and not %v", key, made.Key)
+	}
+	isKey(t, must(on.guard.KeyOrCreate(on.ctx, on.client, "dek", name)), made.Key, false)
+}
+
+func TestCommonAgilityKeyOrCreateSeveral(t *testing.T) {
+	const name = "go-common-several"
+	on := connect(t, needServer(t).forgets)
+	one, two := on.make("dek", name), on.make("dek", name)
+	_, err := on.guard.KeyOrCreate(on.ctx, on.client, "dek", name)
+	var why *agility.Error
+	if !errors.As(err, &why) || why.Kind != agility.StatusSeveral || why.Left != nil ||
+		len(why.Several) != 2 || !slices.Contains(why.Several, one) || !slices.Contains(why.Several, two) {
+		t.Errorf("%+v, and they are %v and %v", err, one, two)
+	}
+}
+
+func TestCommonAgilityKeyOrCreateDuringAMigration(t *testing.T) {
+	const name = "go-common-half"
+	on := connect(t, needServer(t).port)
+	waits := on.make("dek", name+agility.MigratingSuffix)
+	_, err := on.guard.KeyOrCreate(on.ctx, on.client, "dek", name)
+	var why *agility.Error
+	if !errors.As(err, &why) || why.Kind != agility.StatusUnfinished || !why.Unfinished.Named.IsZero() ||
+		!slices.Equal(why.Unfinished.Waiting, []kmipkit.ID{waits}) {
+		t.Errorf("%+v, and %v waits", err, waits)
+	}
+	if _, err := on.guard.Key(on.ctx, on.client, name); kindOf(err) != agility.StatusNotFound {
+		t.Errorf("it is found by its name: %v", err)
+	}
+}
+
+func TestCommonAgilityKeyOrCreateStopped(t *testing.T) {
+	const name = "go-common-stopped"
+	on := connect(t, needServer(t).port)
+	steps := on.guard.KeyOrCreateSteps(on.client.Version(), "dek", name)
+	for made := false; !made; {
+		asked := must(steps.Next())[0]
+		if _, made = asked.Request.(*kmipkit.CreateRequest); asked.SendOnce != made {
+			t.Errorf("%T: %v", asked.Request, asked.SendOnce)
+		}
+		check(t, steps.Answer(must(on.client.SendRaw(on.ctx, asked.Request, nil))))
+	}
+	if asked := must(steps.Next()); len(asked) != 1 {
+		t.Fatalf("%d requests", len(asked))
+	}
+	check(t, steps.Close())
+	_, err := steps.Result()
+	var why *agility.Error
+	if !errors.Is(err, context.Canceled) || !errors.As(err, &why) || why.Kind != agility.StatusInterrupted ||
+		!why.MayRepeat || len(why.Left) != 1 || !why.Left[0].Sure || why.Left[0].Name != name || why.Left[0].Object == nil {
+		t.Fatalf("%+v", err)
+	}
+	isKey(t, must(on.guard.KeyOrCreate(on.ctx, on.client, "dek", name)), *why.Left[0].Object, false)
+}
+
+func TestCommonAgilityKeyOrCreateAfterALostAnswer(t *testing.T) {
+	const name = "go-common-lost"
+	for _, row := range commonRows(t, "agility_key_or_create_after_a_lost_answer") {
+		port := uint16(must(strconv.Atoi(needServer(t).say(t, "script "+row[0], "script"))))
+		on := connect(t, port)
+		options := needServer(t).options(nil)
+		options.Port = port
+		options.Retry = &kmipkit.Retry{Attempts: 2, Also: []kmipkit.Operation{kmipkit.OperationCreate}}
+		pool := must(kmipkit.NewAsyncPool(options, 1))
+		found, err := on.guard.KeyOrCreateAsync(on.ctx, pool, "dek", name)
+		pool.Close()
+		var why *agility.Error
+		var core *kmipkit.Error
+		switch row[1] {
+		case "found":
+			check(t, err)
+			if found.Created || len(found.Left) != 1 || found.Left[0].Sure || found.Left[0].Object != nil || found.Left[0].Name != name {
+				t.Errorf("%+v", found)
+			}
+		case "refused":
+			if errors.As(err, &why) || !errors.As(err, &core) || core.ResultReason != kmipkit.ResultReasonPermissionDenied {
+				t.Errorf("%v", err)
+			}
+		default:
+			if !errors.As(err, &why) || why.Kind != agility.StatusInterrupted || len(why.Left) != 1 {
+				t.Fatalf("%v: %+v", row, err)
+			}
+			left, sure := why.Left[0], row[3] == "yes"
+			if strconv.Itoa(int(why.During)) != row[2] || why.MayRepeat != (row[4] == "yes") || left.Sure != sure ||
+				(left.Object != nil) != sure || left.Name != name || left.ObjectType != kmipkit.ObjectTypeSymmetricKey {
+				t.Errorf("%v: %+v", row, why)
+			}
+			if !errors.As(err, &core) || !core.ConnectionFailure {
+				t.Errorf("its cause is %v", why.Unwrap())
+			}
+		}
+		if sent := needServer(t).say(t, fmt.Sprintf("sent %d Create", port), "sent"); sent != "1" {
+			t.Errorf("%v: %s Creates were sent", row, sent)
+		}
+	}
+}
+
 func TestCommonAgilityNewKeyIsAskedForOnce(t *testing.T) {
 	const name = "go-common-once"
 	random := true

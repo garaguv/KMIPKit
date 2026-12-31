@@ -216,14 +216,21 @@ public:
         kmip_agility_error* error = nullptr;
         const kmip_status status = kmip_agility_steps_next(steps_.get(), &step.value, &error);
         if (status != KMIP_STATUS_OK) {
-            // The library may take a serious failure for less than it is.
-            const std::exception_ptr own =
-                status == KMIP_AGILITY_STATUS_SENDING ? failure_.thrown : stopped_;
+            // Counted from the last one.
+            const std::size_t back = kmip_agility_error_cause(error);
+            const std::exception_ptr cause =
+                back != 0 && back <= thrown_.size() ? thrown_[thrown_.size() - back] : nullptr;
+            // The library may take a serious failure for less than it is; but what is left in the
+            // server is told, unless it is worse than a stop.
+            const bool is_left = cancelled_ && kmip_agility_error_left(error, 0) != nullptr;
+            const std::exception_ptr own = status == KMIP_AGILITY_STATUS_SENDING ? cause
+                : is_left                                                        ? nullptr
+                                                                                 : stopped_;
             if (own != nullptr) {
                 kmip_agility_error_free(error);
                 std::rethrow_exception(own);
             }
-            throw_error(status, error);
+            throw_error(status, error, cause);
         }
         return step.value.operation == 0;
     }
@@ -235,14 +242,22 @@ public:
         for (const Answer& answer : answers) {
             detail::tell(steps_.get(), answer);
             if (const Failure* failure = std::get_if<Failure>(&answer);
-                failure != nullptr && failure_.thrown == nullptr) {
-                failure_ = *failure;
+                failure != nullptr) {
+                thrown_.push_back(failure->thrown);
+                if (failure_.thrown == nullptr) {
+                    failure_ = *failure;
+                }
             }
         }
+        const std::size_t first = thrown_.size() -
+            static_cast<std::size_t>(std::count_if(answers.begin(), answers.end(), [](const Answer& one) {
+                return std::holds_alternative<Failure>(one);
+            }));
         if (!failure_.nothing_was_sent) {
             sent_ = true;
         } else if (sent_) {
             failure_.thrown = later(failure_.thrown);
+            thrown_.at(first) = failure_.thrown;
             if (failure_.serious != nullptr) {
                 failure_.serious = failure_.thrown;
             }
@@ -252,12 +267,14 @@ public:
             why.kind = static_cast<ErrorKind>(KMIP_STATUS_CANCELLED);
             why.message = "the task was cancelled: " + failure_.message;
             failure_.serious = std::make_exception_ptr(CancelledError(std::move(why)));
+            failure_.status = KMIP_STATUS_CANCELLED;
         }
         if (failure_.serious != nullptr) {
             if (!makes_) {
                 std::rethrow_exception(failure_.serious);
             }
             stopped_ = failure_.serious;
+            cancelled_ = failure_.status == KMIP_STATUS_CANCELLED;
         }
     }
 
@@ -268,6 +285,10 @@ private:
     bool sent_{false};
     Failure failure_{};
     std::exception_ptr stopped_{};
+    /// Whether `stopped_` is an order to stop, and not something worse.
+    bool cancelled_{false};
+    /// What each failure told to the library was, in order.
+    std::vector<std::exception_ptr> thrown_{};
 };
 
 Done done_of(const kmip_agility_step& step);
@@ -415,7 +436,8 @@ private:
             }
             if (alone(step)) {
                 sender_.send(
-                    request_of(step), call_of(step), [self](Item payload) { self->read([&] { return answered(payload); }); },
+                    request_of(step), call_of(step),
+                    [self](Item payload) { self->read([&] { return answered(payload); }); },
                     on_error);
                 return;
             }
@@ -506,6 +528,10 @@ Done done_of(const kmip_agility_step& step) {
         }
         done.checks[index] = signature_check_of(step.checks[index], step.check_whys[index]);
     }
+    done.created = step.created;
+    for (std::size_t index = 0; index < step.left_count; ++index) {
+        done.left.push_back(left_of(step.left[index]));
+    }
     return done;
 }
 
@@ -535,6 +561,15 @@ public:
         }
         fields_.erase(at);
         return static_cast<Value>(*value);
+    }
+
+    std::optional<std::int32_t> integer(Tag tag) {
+        const auto at = fields_.find(tag);
+        const auto value = at != fields_.end() ? at->second.as_integer() : std::nullopt;
+        if (value) {
+            fields_.erase(at);
+        }
+        return value;
     }
 
     std::optional<Attributes> attributes(Tag tag) {
@@ -617,11 +652,23 @@ AnyRequest request_of(const kmip_agility_step& step) {
             if (step.offset_items != 0) {
                 locate.offset_items = step.offset_items;
             }
+            if (const auto mask = fields.integer(Tag::StorageStatusMask)) {
+                locate.storage_status_mask = static_cast<spec::StorageStatusMask>(*mask);
+            }
             locate.attributes = Attributes(std::move(items));
             return locate;
         }
         case spec::Operation::GetAttributes:
             return GetAttributesRequest{.unique_identifier = key, .attribute_references = items};
+        case spec::Operation::Query: {
+            const auto function = fields.enumeration<spec::QueryFunction>(Tag::QueryFunction);
+            if (!function) {
+                unknown(step.operation);
+            }
+            QueryRequest query{};
+            query.query_functions = {*function};
+            return query;
+        }
         case spec::Operation::Activate: return ActivateRequest{.unique_identifier = key};
         case spec::Operation::ReKey: {
             ReKeyRequest again{};
@@ -753,7 +800,7 @@ Inventory inventory_in(Done done) {
 
 bool makes_a_key(const kmip_agility_task& task) noexcept {
     return task.kind == KMIP_AGILITY_TASK_ROTATE || task.kind == KMIP_AGILITY_TASK_ROTATE_IF_DUE ||
-        task.kind == KMIP_AGILITY_TASK_MIGRATE;
+        task.kind == KMIP_AGILITY_TASK_MIGRATE || task.kind == KMIP_AGILITY_TASK_KEY_OR_CREATE;
 }
 
 Done run(const kmip_agility_guard* guard, const Sender& sender, const kmip_agility_task& task) {

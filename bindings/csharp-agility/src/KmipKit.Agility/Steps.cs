@@ -25,6 +25,7 @@ internal static unsafe partial class Steps
     internal const uint Reencrypt = 6;
     internal const uint SignDual = 7;
     internal const uint VerifyDual = 8;
+    internal const uint KeyOrCreate = 9;
 
     /// <summary>Writes the other fields of a task.</summary>
     internal delegate void Fill(MarshalArena arena, KmipAgilityTask* task);
@@ -35,7 +36,9 @@ internal static unsafe partial class Steps
         string? Json,
         Encrypted? Encrypted,
         IReadOnlyList<KeySignature>? Signatures,
-        IReadOnlyList<SignatureCheck> Checks)
+        IReadOnlyList<SignatureCheck> Checks,
+        bool Created,
+        IReadOnlyList<Left> Left)
     {
         internal Rotated? Rotated => Json is null ? null : Agility.Json.Read(Json, Agility.Rotated.Of);
 
@@ -54,7 +57,8 @@ internal static unsafe partial class Steps
         uint kind,
         string? recipe,
         string? name,
-        Fill? fill = null) => Now(Start(guard, Sender.Now(version, (request, _) => send(request), batch), kind, recipe, name, fill));
+        Fill? fill = null) =>
+        Now(Start(guard, Sender.Now(version, (request, _) => send(request), batch), kind, recipe, name, fill));
 
     /// <summary>
     /// Does a task. Whatever a request throws is told to the library, which knows whether a new key was made: only then does
@@ -66,7 +70,7 @@ internal static unsafe partial class Steps
         // Until the end, for its listener to be told every finding.
         var holds = new Holds();
         holds.Pointer(guard);
-        return Start(sender, makes: kind is Rotate or RotateIfDue or Migrate, holds, arena =>
+        return Start(sender, makes: kind is Rotate or RotateIfDue or Migrate or KeyOrCreate, holds, arena =>
         {
             KmipAgilityTask task = default;
             task.Size = (nuint)sizeof(KmipAgilityTask);
@@ -112,28 +116,35 @@ internal static unsafe partial class Steps
     }
 
     /// <summary>
-    /// The next request, sent, or what the task gave if it ended. What the last one threw is thrown if the task ends with it.
+    /// The next request, sent, or what the task gave if it ended. What one of <paramref name="failures"/> threw is thrown if
+    /// the task ends with it.
     /// </summary>
     private static (Done? Done, Task<List<Answer>> Answers) Next(
-        nint steps, Sender sender, bool makes, ExceptionDispatchInfo? failure, ExceptionDispatchInfo? stopped)
+        nint steps, Sender sender, bool makes, List<ExceptionDispatchInfo> failures, ExceptionDispatchInfo? stopped)
     {
         KmipAgilityStep step = default;
         step.Size = (nuint)sizeof(KmipAgilityStep);
         uint status = AgilityNative.kmip_agility_steps_next(steps, (nint)(&step), out nint error);
         try
         {
+            // Counted from the last one.
+            int cause = (int)AgilityNative.kmip_agility_error_cause(error);
+            ExceptionDispatchInfo? failure = cause > 0 && cause <= failures.Count ? failures[^cause] : null;
             if (status == (uint)AgilityException.Sending && failure is not null)
             {
                 AgilityNative.kmip_agility_error_free(error);
                 failure.Throw();
             }
-            if (status != 0 && stopped is not null)
+            // What is left in the server is told, but it does not hide what is worse than an order to stop.
+            bool isLeft = AgilityNative.kmip_agility_error_left(error, 0) != 0
+                && stopped?.SourceException is OperationCanceledException;
+            if (status != 0 && stopped is not null && !isLeft)
             {
                 // The library may take the failure for less than it is.
                 AgilityNative.kmip_agility_error_free(error);
                 stopped.Throw();
             }
-            AgilityException.Check(status, error);
+            AgilityException.Check(status, error, failure?.SourceException);
             return step.Operation == 0 ? (Read(step), Task.FromResult(new List<Answer>())) : (null, Send(&step, sender, makes));
         }
         finally
@@ -168,7 +179,9 @@ internal static unsafe partial class Steps
                 return ask(asked);
             }
             return step->Next == 0 && step->Ephemeral == 0
-                ? Then(sender.Send(Request(*step), step->SendOnce != 0 ? new Call { SendOnce = true } : null, during), answer => new List<Answer> { new(answer.Encode(Encoding.Ttlv), null) })
+                ? Then(
+                    sender.Send(Request(*step), step->SendOnce != 0 ? new Call { SendOnce = true } : null, during),
+                    answer => new List<Answer> { new(answer.Encode(Encoding.Ttlv), null) })
                 : Together(step, sender, during);
         }
         catch (Exception why)
@@ -303,7 +316,9 @@ internal static unsafe partial class Steps
                 KeySignature.Read(*(KmipAgilitySignature*)step.Signatures0),
                 KeySignature.Read(*(KmipAgilitySignature*)step.Signatures1),
             ],
-        [SignatureCheck.Of(step.Checks0, step.CheckWhys0), SignatureCheck.Of(step.Checks1, step.CheckWhys1)]);
+        [SignatureCheck.Of(step.Checks0, step.CheckWhys0), SignatureCheck.Of(step.Checks1, step.CheckWhys1)],
+        step.Created != 0,
+        Left.List(new KmipLeftList { Items = step.Left, Count = step.LeftCount }));
 
     /// <summary>
     /// The request of <paramref name="step"/>, typed. A field this package does not know is an error: without it the
@@ -354,11 +369,13 @@ internal static unsafe partial class Steps
         {
             Operation.Locate => new LocateRequest
             {
+                StorageStatusMask = (uint?)Take(Tag.StorageStatusMask)?.IntegerValue,
                 MaximumItems = step.MaximumItems == 0 ? null : step.MaximumItems,
                 OffsetItems = step.OffsetItems == 0 ? null : step.OffsetItems,
                 Attributes = new Attributes(items),
             },
             Operation.GetAttributes => new GetAttributesRequest { UniqueIdentifier = key, AttributeReferences = items },
+            Operation.Query => new QueryRequest { QueryFunctions = [Enumeration(Tag.QueryFunction)] },
             Operation.Activate => new ActivateRequest { UniqueIdentifier = key },
             Operation.ReKey => new ReKeyRequest { UniqueIdentifier = key, Offset = offset },
             Operation.ReKeyKeyPair => new ReKeyKeyPairRequest { PrivateKeyUniqueIdentifier = key, Offset = offset },
@@ -501,13 +518,13 @@ internal static partial class Steps
         }
         try
         {
-            ExceptionDispatchInfo? failure = null;
+            var failures = new List<ExceptionDispatchInfo>();
             ExceptionDispatchInfo? stopped = null;
             // Whether the server may have a request of the task.
             bool reached = false;
             while (true)
             {
-                (Done? done, Task<List<Answer>> sent) = Next(steps, sender, makes, failure, stopped);
+                (Done? done, Task<List<Answer>> sent) = Next(steps, sender, makes, failures, stopped);
                 if (done is not null)
                 {
                     return done;
@@ -521,13 +538,14 @@ internal static partial class Steps
                 {
                     answers = [new(null, why)];
                 }
-                failure = null;
+                ExceptionDispatchInfo? failure = null;
                 foreach (Answer answer in answers)
                 {
                     Tell(steps, answer.Payload, answer.Failure);
-                    if (failure is null && answer.Failure is not null)
+                    if (answer.Failure is not null)
                     {
-                        failure = ExceptionDispatchInfo.Capture(answer.Failure);
+                        failures.Add(ExceptionDispatchInfo.Capture(answer.Failure));
+                        failure ??= failures[^1];
                     }
                 }
                 if (failure?.SourceException is KmipException { NothingWasSent: true } unsent)

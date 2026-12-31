@@ -10,6 +10,7 @@ from itertools import count, takewhile
 from typing import Any
 
 from kmipkit import Id
+from kmipkit.errors import Left
 
 from ._ffi import identifier_of, lib
 
@@ -40,7 +41,8 @@ FAILED = 124
 #: No *Active* key has the name; if a *Pre-Active* one has, the message has
 #: its identifier.
 NOT_FOUND = 125
-#: More than one *Active* key has the name.
+#: More than one *Active* key has the name; or, in `Guard.key_or_create`, more
+#: than one object and none is *Active*. `AgilityError.several` has them.
 SEVERAL = 126
 #: The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not
 #: *Extractable* too), or its mark names another recipe.
@@ -63,6 +65,10 @@ WRONG_DATA = 133
 #: The two signatures are not what was asked for: `AgilityError.checks` says
 #: what each is.
 NOT_VERIFIED = 134
+#: `Guard.key_or_create` stopped after its *Create*, which was done or may have
+#: been: `AgilityError.left` says what is in the server, and `may_repeat` whether
+#: to make the call again. From 2.0.0 on.
+INTERRUPTED = 135
 
 
 @dataclass(frozen=True)
@@ -114,8 +120,22 @@ class AgilityError(Exception):
     (`rules[2].allow`, or ""). With `UNFINISHED`, the keys are in
     `unfinished`; with `NOT_VERIFIED`, what each signature is in `checks`,
     None if they were not looked at (one key or one signature twice, or two
-    keys of the same algorithm and length)."""
+    keys of the same algorithm and length).
 
+    From 2.0.0 on. With `SEVERAL`, `several` has the identifiers of the objects
+    with the name. With `INTERRUPTED`, the operation that did not go well is
+    `during`, `may_repeat` says whether to make the same call again can make
+    nothing twice, `left` has what the call made and is in the server, or may be,
+    and `__cause__` is the error of the request that failed, if it is one. A
+    `SEVERAL` of `Guard.key_or_create` has in `left` the key that it made, if it
+    made one."""
+
+    several: tuple[str | Id, ...] = ()
+    during: int | None = None
+    may_repeat: bool = False
+    left: tuple[Left, ...] = ()
+    #: Which of the failures told to a task is its reason, 1 being the last.
+    _cause = 0
     unfinished: Unfinished | None = None
     checks: tuple[SignatureCheck, SignatureCheck] | None = None
 
@@ -150,6 +170,11 @@ def check(call: Callable[[c_void_p], int]) -> None:
         )
         if status == UNFINISHED:
             failure.unfinished = _unfinished(error)
+        failure.several = tuple(_identifiers(error, lib().kmip_agility_error_several))
+        failure.during = lib().kmip_agility_error_during(error) or None
+        failure.may_repeat = lib().kmip_agility_error_may_repeat(error)
+        failure.left = tuple(map(left_of, _each(error, lib().kmip_agility_error_left)))
+        failure._cause = lib().kmip_agility_error_cause(error)
         numbers = [lib().kmip_agility_error_check(error, index) for index in range(2)]
         if any(numbers):
             whys = [lib().kmip_agility_error_check_why(error, index) for index in range(2)]
@@ -159,16 +184,32 @@ def check(call: Callable[[c_void_p], int]) -> None:
         lib().kmip_agility_error_free(error)
 
 
-def _unfinished(error: c_void_p) -> Unfinished:
-    def keys(at: Callable[[c_void_p, int], Any]) -> list[str | Id]:
-        found = takewhile(bool, (at(error, index) for index in count()))
-        return [identifier_of(key.contents) or "" for key in found]
+def _each(error: c_void_p, at: Callable[[c_void_p, int], Any]) -> list[Any]:
+    """What `at` gives of `error`, from index 0 to the first null."""
+    return [found.contents for found in takewhile(bool, (at(error, index) for index in count()))]
 
+
+def _identifiers(error: c_void_p, at: Callable[[c_void_p, int], Any]) -> list[str | Id]:
+    return [identifier_of(key) or "" for key in _each(error, at)]
+
+
+def left_of(left: Any) -> Left:
+    """What a `kmip_left` says, copied."""
+    return Left(
+        object=identifier_of(left.object) if left.has_object else None,
+        name=None if left.name is None else _text(left.name),
+        object_type=left.object_type,
+        sure=left.sure,
+        why=_text(left.why),
+    )
+
+
+def _unfinished(error: c_void_p) -> Unfinished:
     named = lib().kmip_agility_error_named(error)
     return Unfinished(
         identifier_of(named.contents) if named else None,
-        keys(lib().kmip_agility_error_replaced),
-        keys(lib().kmip_agility_error_waiting),
+        _identifiers(error, lib().kmip_agility_error_replaced),
+        _identifiers(error, lib().kmip_agility_error_waiting),
     )
 
 

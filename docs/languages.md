@@ -315,6 +315,7 @@ language have a type as objects.
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A new key is asked for once, whatever is said of what is sent again: the mark of a request, and of a batch | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The key in use, or a new one if there is none: also when two programs, a migration or a lost answer are in the way | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The CSV and the CBOM of an inventory that the program filtered or changed [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -496,6 +497,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
 - Encrypting again only what the program, or the links of the server, say: `agility_old_keys_of_a_reencryption`.
 - A new key is asked for once, whatever is said of what is sent again: `agility_new_key_is_asked_for_once`, `agility_step_that_is_sent_once`.
+- The key in use, or a new one if there is none: `agility_key_or_create_finds`, `agility_key_or_create_makes`, `agility_key_or_create_several`, `agility_key_or_create_during_a_migration`, `agility_key_or_create_stopped`, `agility_key_or_create_after_a_lost_answer`.
 - The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`.
 - The same tasks a request at a time: `agility_task_a_request_at_a_time`.
 - A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`.

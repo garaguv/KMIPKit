@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -76,6 +76,7 @@ import {
   ROOT,
   Server,
   until,
+  write,
 } from './helpers.ts';
 
 const POLICY = `\
@@ -113,22 +114,6 @@ before(async () => {
   server = await Server.start();
 });
 after(() => server.stop());
-
-/** Puts a new version in the folder as a whole. */
-async function write(where: string, text: string, name = 'payments.yaml'): Promise<void> {
-  const temporary = join(where, `.${name}.new`);
-  writeFileSync(temporary, text);
-  // Windows refuses to replace a file while the store reads it.
-  await until(() => {
-    try {
-      renameSync(temporary, join(where, name));
-      return true;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
-      return false;
-    }
-  });
-}
 
 const serial = (guard: Guard): number => Number(guard.policies()[0]?.serial ?? 0n);
 

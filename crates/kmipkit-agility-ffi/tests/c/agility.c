@@ -15,9 +15,14 @@
 
 /* The malloc of the header's inline functions, which can be made to fail. */
 static int out_of_memory = 0;
+/* How many more it gives before it fails; below 0: all. */
+static int mallocs = -1;
 static void *test_malloc(size_t size)
 {
-    return out_of_memory ? NULL : malloc(size);
+    if (mallocs > 0) {
+        mallocs--;
+    }
+    return out_of_memory || mallocs == 0 ? NULL : malloc(size);
 }
 #define malloc(size) test_malloc(size)
 
@@ -379,6 +384,35 @@ static void guard(void)
                                   &error) == KMIP_STATUS_INTERNAL);
     out_of_memory = 0;
     CHECK(created.unique_identifier.text == NULL && refused == NULL && error == NULL);
+
+    /* No memory for the Create, the sixth request, nor for the one after it: a
+     * failure without an error is a failure. */
+    kmip_agility_step none = KMIP_AGILITY_STEP_INIT;
+    mallocs = 6;
+    CHECK(kmip_agility_key_or_create(client, guard, "payments-dek", "nobody", &none, &refused,
+                                     &error) == KMIP_STATUS_INTERNAL);
+    CHECK(mallocs == 0);
+    mallocs = -1;
+    CHECK(none.unique_identifier.text == NULL && refused == NULL && error == NULL);
+    kmip_agility_step_free(&none);
+
+    /* The failure of what is sent once is kept, whatever fails after it. */
+    kmip_options nowhere = KMIP_OPTIONS_INIT;
+    kmip_client *nobody = NULL;
+    CHECK(kmip_connect(&nowhere, &nobody, &error) != KMIP_STATUS_OK && error != NULL);
+    kmip_agility_failures_ kept = {NULL, NULL, KMIP_STATUS_OK, KMIP_STATUS_OK, 0};
+    kmip_status why = KMIP_STATUS_OK;
+    kmip_agility_failed_(&kept, false, KMIP_STATUS_SERVER, kmip_error_clone(error));
+    kmip_agility_failed_(&kept, true, KMIP_STATUS_CONNECTION, error);
+    CHECK(kmip_agility_cause_(&kept, 1, &why) == error && why == KMIP_STATUS_CONNECTION);
+    kmip_agility_failed_(&kept, false, KMIP_STATUS_SERVER, kmip_error_clone(error));
+    kmip_agility_failed_(&kept, false, KMIP_STATUS_TIMEOUT, NULL);
+    CHECK(kmip_agility_cause_(&kept, 3, &why) == error && why == KMIP_STATUS_CONNECTION);
+    CHECK(kmip_agility_cause_(&kept, 2, &why) == NULL && why == KMIP_STATUS_INTERNAL);
+    CHECK(kmip_agility_cause_(&kept, 1, &why) == NULL && why == KMIP_STATUS_TIMEOUT);
+    CHECK(kmip_agility_cause_(&kept, 0, &why) == NULL && why != KMIP_STATUS_OK);
+    kmip_agility_forget_(&kept);
+    error = NULL;
 
     /* A recipe no policy has: refused before anything is sent. */
     CHECK(kmip_agility_create_key(client, guard, "nothing", "x", &created, &refused, &error)

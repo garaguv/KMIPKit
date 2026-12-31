@@ -78,10 +78,10 @@ func (h *byHand) begun(ctx context.Context) error {
 }
 
 // exchange is that of a task: it gives the requests of step to the program, and
-// waits for the answers.
-func (h *byHand) exchange(ctx context.Context, steps *C.kmip_agility_steps, step *C.kmip_agility_step) error {
+// waits for the answers, which tell gives the library.
+func (h *byHand) exchange(ctx context.Context, step *C.kmip_agility_step, tell func([]byte, error)) error {
 	failed := func(err error) error {
-		tell(steps, nil, err)
+		tell(nil, err)
 		return err
 	}
 	var asked []Step
@@ -105,7 +105,7 @@ func (h *byHand) exchange(ctx context.Context, steps *C.kmip_agility_steps, step
 	case given := <-h.tells:
 		var first error
 		for _, each := range given {
-			tell(steps, each.payload, each.failure)
+			tell(each.payload, each.failure)
 			if first == nil {
 				first = each.failure
 			}
@@ -245,6 +245,13 @@ func (s *Steps[T]) Close() error {
 func (g *Guard) KeySteps(version kmipkit.Version, name string) *Steps[kmipkit.ID] {
 	return stepsOf(version, func(ctx context.Context, by sender) (kmipkit.ID, error) {
 		return g.keyWith(ctx, by, name)
+	})
+}
+
+// KeyOrCreateSteps is KeyOrCreate a request at a time, as KeySteps. From 2.0.0 on.
+func (g *Guard) KeyOrCreateSteps(version kmipkit.Version, recipe, name string) *Steps[*KeyInUse] {
+	return stepsOf(version, func(ctx context.Context, by sender) (*KeyInUse, error) {
+		return g.keyOrCreateWith(ctx, by, recipe, name)
 	})
 }
 

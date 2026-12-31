@@ -36,7 +36,7 @@ fn main() -> ExitCode {
 
 fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(folder)?;
-    replace(folder, PAYMENTS)?;
+    common::replace(folder, "payments.yaml", PAYMENTS)?;
     // Which policies each program is given, by the Common Name of its
     // certificate: here, every program is given payments.
     std::fs::write(
@@ -71,7 +71,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let next = PAYMENTS
         .replace("serial: 1", "serial: 2")
         .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-    replace(folder, &next)?;
+    common::replace(folder, "payments.yaml", &next)?;
     wait(&changes)?;
     match client
         .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256)
@@ -114,14 +114,6 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
         std::thread::sleep(Duration::from_millis(100));
     }
     Err("the server has no answer of the program".into())
-}
-
-/// Puts a new version of the policy in the folder as a whole: written to
-/// a file of its own, then renamed over the old one.
-fn replace(folder: &Path, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(".payments.yaml.new");
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join("payments.yaml"))
 }
 
 /// Waits for the store to tell what it did with the version pushed.

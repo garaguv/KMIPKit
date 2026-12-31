@@ -17,7 +17,7 @@ use certificates::Certificates;
 use kmipkit::aio::{self, AsyncTransport, Exchange};
 use kmipkit::client::Retry;
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Enumeration, Operation};
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Enumeration, ObjectType, Operation};
 use kmipkit::{Client, ErrorKind, Version};
 use kmipkit_agility::{
     Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy,
@@ -412,5 +412,56 @@ async fn common_agility_new_key_is_asked_for_once() {
             assert!(lost, "{why}");
         }
         assert_eq!(line.sent(operation), 1, "{row:?}");
+    }
+}
+
+/// What is left when it stops half way, and one *Create* whatever is said of what
+/// is sent again.
+#[tokio::test(flavor = "multi_thread")]
+async fn common_agility_key_or_create_after_a_lost_answer() {
+    let certificates = Certificates::new();
+    let guard = Guard::new(Policy::from_yaml(POLICY).unwrap(), Mode::Enforce);
+    for row in rows("agility_key_or_create_after_a_lost_answer") {
+        let line = fake::line::Line::script(row[0]);
+        let mut client = Client::builder("localhost")
+            .port(servers::serve_line(&certificates, &line))
+            .tls(certificates.config())
+            .version(Version::V2_1)
+            .retry(Retry::times(2).also([Operation::Create]))
+            .connect_async()
+            .await
+            .unwrap();
+        let ended = guard
+            .key_or_create_async(&mut client, "payments-dek", "k")
+            .await;
+        match (&row[1..], ended) {
+            (["found"], Ok(given)) => {
+                assert!(!given.created);
+                let [left] = &given.left[..] else {
+                    panic!("{given:?}")
+                };
+                assert_eq!((&left.object, left.name.as_deref()), (&None, Some("k")));
+                assert!(!left.sure);
+            }
+            (["refused"], Err(KeyError::Client(why))) => {
+                assert_eq!(why.kind(), ErrorKind::Server, "{why}");
+            }
+            (["interrupted", during, sure, again], Err(KeyError::Interrupted(why))) => {
+                assert_eq!(why.during.value().to_string(), *during);
+                assert_eq!(why.may_repeat, *again == "yes");
+                let [left] = &why.left[..] else {
+                    panic!("{why:?}")
+                };
+                assert_eq!(
+                    (left.sure, left.object.is_some()),
+                    (*sure == "yes", left.sure)
+                );
+                assert_eq!(left.name.as_deref(), Some("k"));
+                assert_eq!(left.object_type, ObjectType::SymmetricKey);
+                assert!(why.error.is_connection_failure(), "{why:?}");
+            }
+            (_, ended) => panic!("{row:?}: {ended:?}"),
+        }
+        assert_eq!(line.sent(Operation::Create), 1, "{row:?}");
     }
 }

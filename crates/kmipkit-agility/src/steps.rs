@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
+use kmipkit::client::Left;
 use kmipkit::protocol::operations::{Operation, Payload, Response};
 use kmipkit::protocol::{Enumerated, Identifier, attributes::Attribute};
 use kmipkit::spec::{self, Enumeration, ResultReason, ResultStatus, State, Tag};
@@ -46,6 +47,13 @@ pub enum Asked {
         options: RotateOptions,
         /// Whether only a key that is due is rotated.
         if_due: bool,
+    },
+    /// [`Guard::key_or_create`]. From 2.0.0 on.
+    KeyOrCreate {
+        /// The recipe of the key.
+        recipe: String,
+        /// The name of the key.
+        name: String,
     },
     /// [`Guard::inventory`].
     Inventory(InventoryOptions),
@@ -338,6 +346,11 @@ pub struct Done {
     /// What [`Guard::verify_dual`] gave: the signatures are what was asked
     /// for.
     pub checks: Option<[SignatureCheck; 2]>,
+    /// Whether [`Guard::key_or_create`] made `key`. From 2.0.0 on.
+    pub created: bool,
+    /// What it may have made besides ([`KeyInUse::left`](crate::KeyInUse::left)).
+    /// From 2.0.0 on.
+    pub left: Vec<Left>,
 }
 
 impl Done {
@@ -357,8 +370,9 @@ impl Done {
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum StepsError {
-    /// The failure the caller has just told, and no key was made, unless it
-    /// is the answer of the request that makes it that was lost.
+    /// A failure the caller told, the last one unless [`Steps::cause`] says
+    /// another, and no key was made, unless it is the answer of the request that
+    /// makes it that was lost.
     Sending,
     /// Any other, as the functions of [`Guard`] fail.
     Key(KeyError),
@@ -387,6 +401,10 @@ pub(crate) struct Mail(Mutex<Letters>);
 struct Letters {
     requests: Vec<Step>,
     answer: Option<Answers>,
+    /// How many failures the caller told.
+    failures: usize,
+    /// Which of them, from 1, the procedure ended by; 0: it did not say.
+    cause: usize,
 }
 
 /// The fields of the answer of each request, or why it has none; or why
@@ -396,6 +414,11 @@ type Answers = Result<Vec<Result<Vec<Ttlv>, Failed>>, Failed>;
 impl Mail {
     fn open(&self) -> MutexGuard<'_, Letters> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The procedure ends by the failure `number`.
+    pub(crate) fn ends_by(&self, number: usize) {
+        self.open().cause = number;
     }
 
     /// Leaves `request`, and waits for its answer.
@@ -552,6 +575,19 @@ impl Steps {
         })
     }
 
+    /// Which of the failures told is why the procedure ended with an error, if it is
+    /// a [`KeyError::Interrupted`] or a [`StepsError::Sending`]: 1 is the last
+    /// one, 2 the one before it. The error of the caller says more of it than
+    /// [`Interrupted::error`](kmipkit::client::Interrupted::error), which has its
+    /// words. 0: none of them. From 2.0.0 on.
+    pub fn cause(&self) -> usize {
+        let letters = self.mail.open();
+        match letters.cause {
+            0 => 0,
+            number => letters.failures - number + 1,
+        }
+    }
+
     /// Goes on to the next request, or to the end: with `None` the first
     /// time, and then with the answer of the request it gave. A failure is
     /// an answer too, and after a *Re-key* it must be given: it ends in
@@ -593,11 +629,15 @@ impl Steps {
             Some(SendAnswer::Failed(why)) => !why.nothing_was_sent,
             answer => answer.is_some(),
         };
-        self.mail.open().answer = answer.map(|answer| match answer {
-            SendAnswer::Together(all) => Ok(all.iter().map(one).collect()),
-            SendAnswer::Payload(_) => Ok(vec![one(&answer)]),
-            SendAnswer::Failed(_) => Err(one(&answer).expect_err("a failure")),
+        let mut letters = self.mail.open();
+        let failures = &mut letters.failures;
+        let answer = answer.map(|answer| match answer {
+            SendAnswer::Together(all) => Ok(all.iter().map(|it| one(it, failures)).collect()),
+            SendAnswer::Payload(_) => Ok(vec![one(&answer, failures)]),
+            SendAnswer::Failed(_) => Err(one(&answer, failures).expect_err("a failure")),
         });
+        letters.answer = answer;
+        drop(letters);
         let result = procedure
             .as_mut()
             .poll(&mut Context::from_waker(Waker::noop()));
@@ -612,10 +652,14 @@ impl Steps {
             }
             Poll::Ready(result) => {
                 self.procedure = None;
+                let earlier = self.mail.open().cause != 0;
                 result
                     .map(|done| Next::Done(Box::new(done)))
                     .map_err(|error| match error {
+                        KeyError::Client(_) if earlier => StepsError::Sending,
                         KeyError::Client(Error::Refused(message)) if told.contains(&message) => {
+                            let last = self.mail.open().failures;
+                            self.mail.ends_by(last);
                             StepsError::Sending
                         }
                         error => StepsError::Key(error.after(self.sent)),
@@ -625,11 +669,14 @@ impl Steps {
     }
 }
 
-/// The answer of one request.
-fn one(answer: &SendAnswer<'_>) -> Result<Vec<Ttlv>, Failed> {
+/// The answer of one request; a failure is one more of `failures`.
+fn one(answer: &SendAnswer<'_>, failures: &mut usize) -> Result<Vec<Ttlv>, Failed> {
     match answer {
         SendAnswer::Payload(bytes) => Ok(fields(bytes)?),
-        SendAnswer::Failed(why) => Err(Failed::There(Box::new((*why).clone()))),
+        SendAnswer::Failed(why) => {
+            *failures += 1;
+            Err(Failed::There(*failures, Box::new((*why).clone())))
+        }
         SendAnswer::Together(_) => unreachable!("Steps::next refused it"),
     }
 }
@@ -655,6 +702,7 @@ impl Guard {
     /// language that speaks KMIP `version`: how the C library runs
     /// [`key`](Guard::key), [`rotate`](Guard::rotate),
     /// [`rotate_if_due`](Guard::rotate_if_due),
+    /// [`key_or_create`](Guard::key_or_create),
     /// [`inventory`](Guard::inventory),
     /// [`migrate`](Guard::migrate), [`reencrypt`](Guard::reencrypt),
     /// [`sign_dual`](Guard::sign_dual) and
@@ -672,6 +720,18 @@ impl Guard {
                             unique_identifier: found,
                             public_key: None,
                         }),
+                        ..Done::default()
+                    })
+                }
+                Asked::KeyOrCreate { recipe, name } => {
+                    let found = guard.found_or_created(client, &recipe, &name).await?;
+                    Ok(Done {
+                        key: Some(Created {
+                            unique_identifier: found.key,
+                            public_key: None,
+                        }),
+                        created: found.created,
+                        left: found.left,
                         ..Done::default()
                     })
                 }

@@ -89,8 +89,9 @@ uint32_t kmip_agility_abi_version(void);
 /** The new key could not protect data, for the dates it takes from the old. */
 #define KMIP_AGILITY_STATUS_EXPIRED 129u
 /**
- * kmip_agility_steps_next: the last request was not answered, and nothing
- * can be given without it. Its error is the one the caller has. If the task
+ * kmip_agility_steps_next: a request was not answered, and nothing can be given
+ * without it: the last that failed, or the one that kmip_agility_error_cause
+ * says. Its error is the one the caller has. If the task
  * had sent others before, kmip_error_set_later_request says so of it.
  */
 #define KMIP_AGILITY_STATUS_SENDING 130u
@@ -115,6 +116,13 @@ uint32_t kmip_agility_abi_version(void);
  * says what each is. They are not good.
  */
 #define KMIP_AGILITY_STATUS_NOT_VERIFIED 134u
+/**
+ * kmip_agility_key_or_create stopped after its Create, which was done or may
+ * have been: kmip_agility_error_left says what is in the server,
+ * kmip_agility_error_during what did not go well, and
+ * kmip_agility_error_may_repeat whether to do it again. From 2.0.0 on.
+ */
+#define KMIP_AGILITY_STATUS_INTERRUPTED 135u
 
 /* ---- the logs ---- */
 
@@ -345,6 +353,32 @@ const kmip_id *kmip_agility_error_named(const kmip_agility_error *error);
 const kmip_id *kmip_agility_error_replaced(const kmip_agility_error *error, size_t index);
 /** The new keys that wait for the name, the same way. */
 const kmip_id *kmip_agility_error_waiting(const kmip_agility_error *error, size_t index);
+/**
+ * With KMIP_AGILITY_STATUS_SEVERAL, the objects that have the name, from index
+ * 0 to the first null, as those above. From 2.0.0 on.
+ */
+const kmip_id *kmip_agility_error_several(const kmip_agility_error *error, size_t index);
+/**
+ * With KMIP_AGILITY_STATUS_INTERRUPTED, and with KMIP_AGILITY_STATUS_SEVERAL of
+ * a kmip_agility_key_or_create that made one, what the task made and is in the
+ * server, or may be: from index 0 to the first null. It belongs to the error.
+ * From 2.0.0 on.
+ */
+const kmip_left *kmip_agility_error_left(const kmip_agility_error *error, size_t index);
+/**
+ * With KMIP_AGILITY_STATUS_INTERRUPTED, the operation that did not go well
+ * (KMIP_OPERATION_*); 0 with any other. From 2.0.0 on.
+ */
+uint32_t kmip_agility_error_during(const kmip_agility_error *error);
+/** The same, whether to do the task again can make nothing twice. From 2.0.0 on. */
+bool kmip_agility_error_may_repeat(const kmip_agility_error *error);
+/**
+ * For who sends the requests itself: with KMIP_AGILITY_STATUS_INTERRUPTED and
+ * KMIP_AGILITY_STATUS_SENDING, which of the failures given to
+ * kmip_agility_steps_answer is the reason: 1 is the last, 2 the one before it. 0:
+ * none of them. From 2.0.0 on.
+ */
+size_t kmip_agility_error_cause(const kmip_agility_error *error);
 /**
  * With KMIP_AGILITY_STATUS_NOT_VERIFIED, what the signature `index` (0 or 1)
  * is, KMIP_AGILITY_CHECK_*; 0 if it was not looked at: the same key or
@@ -1012,6 +1046,8 @@ static inline kmip_status kmip_agility_create_key(
 #define KMIP_AGILITY_TASK_SIGN_DUAL 7u
 /** Verify the two signatures. */
 #define KMIP_AGILITY_TASK_VERIFY_DUAL 8u
+/** kmip_agility_key_or_create. From 2.0.0 on. */
+#define KMIP_AGILITY_TASK_KEY_OR_CREATE 9u
 
 /**
  * Data a key encrypted, and all that Decrypt needs: what a program keeps,
@@ -1228,7 +1264,7 @@ typedef struct kmip_agility_step {
      * 0: the task is done. Otherwise the operation to send
      * (KMIP_OPERATION_*): Locate, Get Attributes, Activate, Re-key, Re-key
      * Key Pair, Add Attribute or Modify Attribute; and, of the tasks of
-     * decision 0040, Create, Create Key Pair, Delete Attribute, Encrypt,
+     * decision 0040 and of kmip_agility_key_or_create, Query, Create, Create Key Pair, Delete Attribute, Encrypt,
      * Decrypt, Sign or Signature Verify; and, of the certificates and their
      * renewal, Get, Certify or Re-certify.
      */
@@ -1246,8 +1282,8 @@ typedef struct kmip_agility_step {
      * Done: the key with the name, or the new one (of a pair, the private
      * key; of a renewal, the certificate); its `text` is null if there was
      * nothing to do, and for the other tasks. Otherwise the object of the
-     * request; with no `text` for a Locate, a Create, a Create Key Pair and a
-     * Certify of a request. Its `kind` is KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a
+     * request; with no `text` for a Locate, a Query, a Create, a Create Key Pair
+     * and a Certify of a request. Its `kind` is KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a
      * server of KMIP 3.0 names its objects so.
      */
     kmip_id unique_identifier;
@@ -1267,7 +1303,8 @@ typedef struct kmip_agility_step {
     char *json;
     /**
      * A Request Payload structure in TTLV with the other fields of the
-     * request, as KMIP writes them: the Object Type of a Create, the three
+     * request, as KMIP writes them: the Storage Status Mask of a Locate, the
+     * Query Function of a Query, the Object Type of a Create, the three
      * lists of attributes of a Create Key Pair, the certificate request and
      * the Attributes of a Certify and a Re-certify, the data, the parameters
      * and the rest of those that encrypt or sign. It may have a plaintext: never log it.
@@ -1291,7 +1328,7 @@ typedef struct kmip_agility_step {
     uint32_t checks[2];
     /** Why, if it is denied or not known. */
     const char *check_whys[2];
-    /** The library's: what the five before it point to. */
+    /** The library's: what the five before it, and `left`, point to. */
     void *owner;
     /**
      * The request is not to be sent again once it may have reached the server,
@@ -1300,6 +1337,14 @@ typedef struct kmip_agility_step {
      * that nobody else knows. From 2.0.0 on.
      */
     bool send_once;
+    /** Done, of kmip_agility_key_or_create: whether it made the key. From 2.0.0 on. */
+    bool created;
+    /**
+     * What it may have made besides, `left_count` of them, when its Create had no
+     * answer and the key of another was found; null: nothing. From 2.0.0 on.
+     */
+    const kmip_left *left;
+    size_t left_count;
 } kmip_agility_step;
 
 /** A kmip_agility_step ready to be filled. */
@@ -1575,13 +1620,18 @@ static inline kmip_status kmip_agility_send_(
     }
     switch (step->operation) {
     case KMIP_OPERATION_LOCATE: {
-        if (kmip_item_count(fields) != 0) {
+        int32_t mask = 0;
+        const bool has_mask =
+            kmip_item_get_integer(kmip_item_child(fields, KMIP_TAG_STORAGE_STATUS_MASK), &mask);
+        const uint32_t storage = (uint32_t)mask;
+        if (kmip_item_count(fields) != (size_t)has_mask) {
             break;
         }
         kmip_attributes *attributes = kmip_agility_listed_(items);
         kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
         request.maximum_items = step->maximum_items != 0 ? &step->maximum_items : NULL;
         request.offset_items = step->offset_items != 0 ? &step->offset_items : NULL;
+        request.storage_status_mask = has_mask ? &storage : NULL;
         request.attributes = attributes;
         kmip_status status = kmip_agility_go_(way, step, &request, error);
         kmip_attributes_free(attributes);
@@ -1607,6 +1657,18 @@ static inline kmip_status kmip_agility_send_(
         kmip_status status = kmip_agility_go_(way, step, &request, error);
         free((void *)references);
         return status;
+    }
+    case KMIP_OPERATION_QUERY: {
+        uint32_t function = 0;
+        if (kmip_item_count(fields) != 1 ||
+            !kmip_item_get_enumeration(kmip_item_child(fields, KMIP_TAG_QUERY_FUNCTION),
+                                       &function)) {
+            break;
+        }
+        kmip_query_request request = KMIP_QUERY_REQUEST_INIT;
+        request.query_functions.items = &function;
+        request.query_functions.count = 1;
+        return kmip_agility_go_(way, step, &request, error);
     }
     case KMIP_OPERATION_ACTIVATE: {
         if (kmip_item_count(fields) != 0) {
@@ -1968,6 +2030,65 @@ static inline void kmip_agility_empty_(kmip_agility_step *step)
 }
 
 /**
+ * The failures of a task that it may end by: the last one, and the last of a
+ * request that is sent once, which it may end by after others.
+ */
+typedef struct kmip_agility_failures_ {
+    kmip_error *last;
+    kmip_error *once;
+    kmip_status last_status;
+    kmip_status once_status;
+    /** How many came after `once`. */
+    size_t after;
+} kmip_agility_failures_;
+
+/** Keeps `error`, null if there is none, of a request that failed with `status`. */
+static inline void kmip_agility_failed_(
+    kmip_agility_failures_ *all, bool once, kmip_status status, kmip_error *error)
+{
+    if (once) {
+        kmip_error_free(all->once);
+        all->once = error;
+        all->once_status = status;
+        all->after = 0;
+    } else {
+        kmip_error_free(all->last);
+        all->last = error;
+        all->last_status = status;
+        all->after++;
+    }
+}
+
+/**
+ * The error of the failure `cause`, 1 being the last, and its status, which is
+ * never KMIP_STATUS_OK; null if it had none, or is not kept.
+ */
+static inline kmip_error *kmip_agility_cause_(
+    const kmip_agility_failures_ *all, size_t cause, kmip_status *status)
+{
+    kmip_error *error = NULL;
+    *status = KMIP_STATUS_OK;
+    if (cause == all->after + 1) {
+        error = all->once;
+        *status = all->once_status;
+    } else if (cause == 1) {
+        error = all->last;
+        *status = all->last_status;
+    }
+    if (*status == KMIP_STATUS_OK) {
+        *status = KMIP_STATUS_INTERNAL;
+    }
+    return error;
+}
+
+/** Frees them. */
+static inline void kmip_agility_forget_(kmip_agility_failures_ *all)
+{
+    kmip_error_free(all->last);
+    kmip_error_free(all->once);
+}
+
+/**
  * Goes on with `steps`, which a _start function began with `status`, to its
  * end, and frees it: the rest of kmip_agility_run.
  */
@@ -1983,35 +2104,43 @@ static inline kmip_status kmip_agility_finish_(
         kmip_agility_empty_(done);
         return status;
     }
-    kmip_status sending = KMIP_STATUS_OK;
-    kmip_error *why = NULL;
+    kmip_agility_failures_ failures = {NULL, NULL, KMIP_STATUS_OK, KMIP_STATUS_OK, 0};
+    kmip_agility_error *ended = NULL;
     bool sent = false; /* whether the server may have a request of the task */
-    status = kmip_agility_steps_next(steps, done, agility_error);
+    status = kmip_agility_steps_next(steps, done, &ended);
     while (status == KMIP_STATUS_OK && done->operation != 0) {
-        kmip_error_free(why);
-        why = NULL;
-        sending = kmip_agility_exchange_(client, steps, done, &why);
+        const bool once = done->send_once;
+        kmip_error *why = NULL;
+        const kmip_status its = kmip_agility_exchange_(client, steps, done, &why);
         if (!kmip_error_nothing_was_sent(why)) {
             sent = true;
         } else if (sent) {
             kmip_error_set_later_request(why);
         }
+        if (its != KMIP_STATUS_OK) {
+            kmip_agility_failed_(&failures, once, its, why);
+        }
         kmip_agility_step_free(done);
-        status = kmip_agility_steps_next(steps, done, agility_error);
+        status = kmip_agility_steps_next(steps, done, &ended);
     }
     kmip_agility_steps_free(steps);
+    kmip_status sending = KMIP_STATUS_INTERNAL;
+    const kmip_error *const its =
+        kmip_agility_cause_(&failures, kmip_agility_error_cause(ended), &sending);
     if (status == KMIP_AGILITY_STATUS_SENDING) {
-        if (agility_error != NULL) {
-            kmip_agility_error_free(*agility_error);
-            *agility_error = NULL;
-        }
         status = sending;
-        if (error != NULL) {
-            *error = why;
-            why = NULL;
-        }
+        kmip_agility_error_free(ended);
+        ended = NULL;
     }
-    kmip_error_free(why);
+    if (error != NULL && its != NULL) {
+        *error = kmip_error_clone(its);
+    }
+    if (agility_error != NULL) {
+        *agility_error = ended;
+    } else {
+        kmip_agility_error_free(ended);
+    }
+    kmip_agility_forget_(&failures);
     return status;
 }
 
@@ -2021,7 +2150,8 @@ static inline kmip_status kmip_agility_finish_(
  * passes the hook of the client once, as any other. On failure one of the two
  * errors is set: `error` if sending failed, with its status, and otherwise
  * `agility_error` (KMIP_AGILITY_STATUS_NOT_FOUND and those after it;
- * KMIP_STATUS_REFUSED if no policy in force has the recipe). Either may be
+ * KMIP_STATUS_REFUSED if no policy in force has the recipe); both, with
+ * KMIP_AGILITY_STATUS_INTERRUPTED, if it is a request that failed. Either may be
  * null. KMIP_STATUS_INTERNAL with neither set: out of memory, or a request of
  * a library later than this header, which does not know it. If a rotation or a
  * migration fails, no key was made, unless it was the request that makes it
@@ -2063,6 +2193,46 @@ static inline kmip_status kmip_agility_key(
 {
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
     task.kind = KMIP_AGILITY_TASK_KEY;
+    task.name = name;
+    return kmip_agility_run(client, guard, &task, found, agility_error, error);
+}
+
+/**
+ * The Active key named `name`, or a new one that the recipe `recipe` says if
+ * nobody has the name. `found` starts as KMIP_AGILITY_STEP_INIT and receives it
+ * in its `unique_identifier`, whether this call made it in `created`, and in
+ * `left` what else it may have made; freed with kmip_agility_step_free. The key
+ * was read, and it is Active, unlike the one of kmip_agility_create_key, and
+ * compared with the recipe. Symmetric keys only. Nothing of others is ever
+ * activated, renamed nor destroyed, and what this call made stays.
+ *
+ * What is compared with the recipe: the type, the algorithm, the length and the
+ * usage mask; Sensitive and Extractable, if it says them; a Protection Storage
+ * Mask or a NIST Key Type that the server gives; and the recipe that the mark
+ * of the key names. Nothing else that the recipe sets is, as an Object Group:
+ * the server or somebody may have changed it since.
+ *
+ * KMIP_AGILITY_STATUS_UNFINISHED: a key waits for the name;
+ * kmip_agility_migrate, called again, ends that. More than 16 objects with the
+ * name are KMIP_AGILITY_STATUS_NOT_KNOWN.
+ *
+ * KMIP has no request that makes a key only if there is none: on a server that
+ * repeats names (Eviden KMS does) two programs at once may make two, and one of
+ * them at least gets KMIP_AGILITY_STATUS_SEVERAL. Fails as kmip_agility_run, and
+ * with KMIP_AGILITY_STATUS_INTERRUPTED. From 2.0.0 on.
+ */
+static inline kmip_status kmip_agility_key_or_create(
+    kmip_client *client,
+    const kmip_agility_guard *guard,
+    const char *recipe,
+    const char *name,
+    kmip_agility_step *found,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_KEY_OR_CREATE;
+    task.recipe = recipe;
     task.name = name;
     return kmip_agility_run(client, guard, &task, found, agility_error, error);
 }
@@ -2326,7 +2496,8 @@ typedef struct kmip_agility_async {
      * Whether the program wants the task to stop; null: never. It is asked before
      * each request, on the thread that sends it. A task that makes nothing ends
      * there. One that makes a key or a certificate sends no more, and ends well if
-     * the server made it, with what was left to do in its `problems`.
+     * the server made it, with what was left to do in its `problems`; or, a
+     * kmip_agility_key_or_create, with KMIP_AGILITY_STATUS_INTERRUPTED.
      */
     bool (*stopped)(void *user);
 
@@ -2335,13 +2506,16 @@ typedef struct kmip_agility_async {
     kmip_agility_steps *steps;
     kmip_agility_step step;
     size_t *receipts;
-    kmip_status sending;
-    kmip_error *why;
+    kmip_agility_failures_ failures;
+    /** The error of the last request; null if it was answered. It is one of `failures`. */
+    const kmip_error *why;
     /** Whether it makes an object. */
     bool makes;
     /** Whether the server may have a request of the task. */
     bool sent;
     bool cancelled;
+    /** How many failures were told after it stopped, for requests it did not send. */
+    size_t stops;
 } kmip_agility_async;
 
 /** Gives the program what the task gave, which is over. */
@@ -2351,28 +2525,35 @@ static inline void kmip_agility_ended_(
     kmip_agility_error *agility_error)
 {
     kmip_agility_steps_free(task->steps);
-    kmip_error *why = task->why;
+    kmip_agility_failures_ failures = task->failures;
     kmip_agility_step done = task->step;
-    if (status == KMIP_AGILITY_STATUS_SENDING || (status != KMIP_STATUS_OK && task->cancelled)) {
-        status = task->cancelled ? KMIP_STATUS_CANCELLED : task->sending;
+    size_t cause = kmip_agility_error_cause(agility_error);
+    cause = cause > task->stops ? cause - task->stops : 0;
+    kmip_status sending = KMIP_STATUS_INTERNAL;
+    const kmip_error *its = kmip_agility_cause_(&failures, cause, &sending);
+    /* What is left in the server is told, also of a task that was stopped. */
+    const bool is_left = kmip_agility_error_left(agility_error, 0) != NULL;
+    if (!is_left && (status == KMIP_AGILITY_STATUS_SENDING ||
+                     (status != KMIP_STATUS_OK && task->cancelled))) {
+        status = sending;
+        if (task->cancelled) {
+            status = KMIP_STATUS_CANCELLED;
+            its = task->why;
+        }
         kmip_agility_error_free(agility_error);
         agility_error = NULL;
-    } else {
-        kmip_error_free(why);
-        why = NULL;
     }
     /* It may free `task`. */
-    task->completion(task->user, status, &done, agility_error, why);
+    task->completion(task->user, status, &done, agility_error, its);
     kmip_agility_step_free(&done);
     kmip_agility_error_free(agility_error);
-    kmip_error_free(why);
+    kmip_agility_forget_(&failures);
 }
 
 /** Tells the library why there is no answer: `lost` if it is to ask for no more than it has to. */
 static inline void kmip_agility_refused_(
     kmip_agility_async *task, kmip_status status, kmip_error *why, bool lost)
 {
-    task->sending = status;
     task->why = why;
     if (!kmip_error_nothing_was_sent(why)) {
         task->sent = true;
@@ -2386,6 +2567,7 @@ static inline void kmip_agility_refused_(
     }
     failure.connection_lost = failure.connection_lost || lost;
     kmip_agility_steps_answer(task->steps, NULL, 0, &failure);
+    kmip_agility_failed_(&task->failures, task->step.send_once, status, why);
 }
 
 static inline void kmip_agility_go_on_(kmip_agility_async *task);
@@ -2409,8 +2591,8 @@ static inline void kmip_agility_answered_(
                 kmip_batch_get_payload(results, task->receipts[index++], &payload, &its);
             got = kmip_agility_answer_(task->steps, got, payload, &its);
             if (got != KMIP_STATUS_OK && task->why == NULL) {
-                task->sending = got;
                 task->why = its;
+                kmip_agility_failed_(&task->failures, at->send_once, got, its);
             } else {
                 kmip_error_free(its);
             }
@@ -2457,7 +2639,6 @@ static inline void kmip_agility_go_on_(kmip_agility_async *task)
         if (!task->cancelled && task->stopped != NULL && task->stopped(task->user)) {
             task->cancelled = true;
             if (!task->makes) {
-                kmip_error_free(task->why);
                 task->why = NULL;
                 continue;
             }
@@ -2469,10 +2650,10 @@ static inline void kmip_agility_go_on_(kmip_agility_async *task)
             failure.status = KMIP_STATUS_CANCELLED;
             failure.connection_lost = true;
             failure.nothing_was_sent = true;
+            task->stops++;
             kmip_agility_steps_answer(task->steps, NULL, 0, &failure);
             continue;
         }
-        kmip_error_free(task->why);
         task->why = NULL;
         kmip_error *why = NULL;
         const kmip_status posted = kmip_agility_post_(task, &why);
@@ -2501,8 +2682,10 @@ static inline kmip_status kmip_agility_begun_(
     async->steps = steps;
     async->step = none;
     async->receipts = NULL;
-    async->sending = KMIP_STATUS_OK;
+    const kmip_agility_failures_ no_failures = {NULL, NULL, KMIP_STATUS_OK, KMIP_STATUS_OK, 0};
+    async->failures = no_failures;
     async->why = NULL;
+    async->stops = 0;
     async->makes = makes;
     async->sent = false;
     async->cancelled = false;
@@ -2547,7 +2730,8 @@ static inline kmip_status kmip_agility_run_async(
         guard, task, kmip_async_pool_version(pool), &steps, agility_error);
     const bool makes = task->kind == KMIP_AGILITY_TASK_ROTATE ||
                        task->kind == KMIP_AGILITY_TASK_ROTATE_IF_DUE ||
-                       task->kind == KMIP_AGILITY_TASK_MIGRATE;
+                       task->kind == KMIP_AGILITY_TASK_MIGRATE ||
+                       task->kind == KMIP_AGILITY_TASK_KEY_OR_CREATE;
     return kmip_agility_begun_(pool, status, steps, makes, async);
 }
 

@@ -1124,7 +1124,7 @@ fn a_key_is_not_chosen_among_those_the_server_does_not_give() {
         let mut client = over(&guard, Answers(shared.clone(), fewer), Version::V2_1);
         let error = guard.migrate(&mut client, "dek", "k").unwrap_err();
         assert!(
-            matches!(&error, KeyError::Several(_) | KeyError::NotKnown(_)),
+            matches!(&error, KeyError::Several { .. } | KeyError::NotKnown(_)),
             "{error:?}"
         );
         assert!(!writes(&shared));

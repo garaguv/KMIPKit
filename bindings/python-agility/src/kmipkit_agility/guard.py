@@ -52,6 +52,7 @@ from .migration import (
 from .policy import Policy, read_key_request
 from .rotation import (
     KEY,
+    KEY_OR_CREATE,
     MIGRATE,
     REENCRYPT,
     ROTATE,
@@ -61,6 +62,7 @@ from .rotation import (
     Created,
     Done,
     Inventory,
+    KeyInUse,
     Now,
     Rotated,
     Sender,
@@ -371,6 +373,54 @@ class Guard(Owned):
 
     async def _key(self, client: Sender, name: str) -> str | Id:
         return (await run(self, client, KEY, name=name)).key or ""
+
+    def key_or_create(self, client: Client, recipe: str, name: str) -> KeyInUse:
+        """The key in use named `name`, or a new one that the recipe `recipe` says
+        if nobody has the name: for a program that starts and wants its key. The
+        key was read, and it is *Active* and compared with the recipe. Unlike
+        `create_key`, which leaves a key *Pre-Active*, this one gives it *Active*.
+        Symmetric keys only. From 2.0.0 on.
+
+        What is compared with the recipe: the type, the algorithm, the length and
+        the usage mask; *Sensitive* and *Extractable*, if it says them; a
+        *Protection Storage Mask* or a *NIST Key Type* that the server gives; and
+        the recipe that the mark of the key names. Nothing else that the recipe
+        sets is, as an *Object Group*: the server or somebody may have changed it
+        since.
+
+        It never destroys, renames nor activates what another made, and what it
+        made stays. Nothing is made if an archived object has the name
+        (`NOT_FOUND`), or if a key waits for it (`UNFINISHED`): `migrate`, called
+        again, ends that. More than 16 objects with the name are `NOT_KNOWN`.
+
+        KMIP has no request that makes a key only if there is none. Where names
+        are unique, as KMIP says, two programs at once end with one key. On a
+        server that repeats names (Eviden KMS does) they may make two, and one of
+        them at least gets `SEVERAL`: make the keys of such a server from one
+        place, or before the programs start.
+
+        After a *Create* whose answer did not come, or something that failed after
+        it, `AgilityError` with `INTERRUPTED`: its `left` is what is in the server,
+        and `may_repeat` whether to make the call again. A signal is raised as in
+        `rotate`, with the key in its attribute `found`, or with that error as its
+        `__cause__`."""
+        return now(self._key_or_create(Now(client), recipe, name))
+
+    async def key_or_create_async(self, pool: AsyncPool, recipe: str, name: str) -> KeyInUse:
+        """`key_or_create` over the connections of `pool`, without blocking the
+        event loop. A task cancelled meanwhile ends as in `rotate_async`. From 2.0.0
+        on."""
+        return await self._key_or_create(pool, recipe, name)
+
+    def key_or_create_steps(self, version: Version, recipe: str, name: str) -> Steps[KeyInUse]:
+        """`key_or_create` a request at a time, which the program sends with a
+        client of KMIP `version`. From 2.0.0 on."""
+        return Steps(version, lambda by: self._key_or_create(by, recipe, name))
+
+    async def _key_or_create(self, client: Sender, recipe: str, name: str) -> KeyInUse:
+        found = (await run(self, client, KEY_OR_CREATE, recipe=recipe, name=name)).in_use()
+        assert found is not None
+        return found
 
     def rotate(self, client: Client, recipe: str, name: str, offset: int | None = None) -> Rotated:
         """Gives the key named `name`, made as the recipe `recipe` says, new

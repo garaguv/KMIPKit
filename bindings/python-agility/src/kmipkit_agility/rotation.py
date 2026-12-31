@@ -31,6 +31,7 @@ from kmipkit import (
 from kmipkit.aio import AsyncPool
 from kmipkit.batch import BatchResults
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag, Version
+from kmipkit.errors import Left
 from kmipkit.operations import (
     ActivateRequest,
     AddAttributeRequest,
@@ -44,6 +45,7 @@ from kmipkit.operations import (
     GetRequest,
     LocateRequest,
     ModifyAttributeRequest,
+    QueryRequest,
     ReCertifyRequest,
     ReKeyKeyPairRequest,
     ReKeyRequest,
@@ -54,7 +56,7 @@ from kmipkit.operations import (
 from . import _ffi
 from ._ffi import identifier, identifier_of, lib
 from ._owned import Owned, bare, c_text, known, made, ms, owned_text, read_item, whole
-from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
+from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of, left_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
 from .steps import Asked, ByHand, Step, Steps
 
@@ -124,6 +126,23 @@ class Created:
 
     unique_identifier: str | Id
     public_key: str | Id | None = None
+
+
+@dataclass(frozen=True)
+class KeyInUse:
+    """What `Guard.key_or_create` gives. From 2.0.0 on.
+
+    Attributes:
+        key: The key, *Active* and compared with the recipe; as the server wrote it:
+            an `Id.reference` if as a *Reference* of KMIP 3.0.
+        created: Whether this call made it.
+        left: What this call may have made besides, when its *Create* had no answer
+            and the key of another was found.
+    """
+
+    key: str | Id
+    created: bool
+    left: tuple[Left, ...] = ()
 
 
 class RotationProblemKind(Enum):
@@ -390,9 +409,9 @@ async def read_inventory(
 
 
 KEY, ROTATE, ROTATE_IF_DUE = 1, 2, 3
-MIGRATE, REENCRYPT, SIGN_DUAL, VERIFY_DUAL = 5, 6, 7, 8
+MIGRATE, REENCRYPT, SIGN_DUAL, VERIFY_DUAL, KEY_OR_CREATE = 5, 6, 7, 8, 9
 #: The tasks that make a key, whose identifier no failure may lose.
-_MAKE = (ROTATE, ROTATE_IF_DUE, MIGRATE)
+_MAKE = (ROTATE, ROTATE_IF_DUE, MIGRATE, KEY_OR_CREATE)
 
 
 @dataclass(frozen=True)
@@ -404,6 +423,12 @@ class Done:
     encrypted: Encrypted | None
     signatures: tuple[KeySignature, KeySignature] | None
     checks: tuple[SignatureCheck, SignatureCheck]
+    created: bool = False
+    left: tuple[Left, ...] = ()
+
+    def in_use(self) -> KeyInUse | None:
+        """Of `KEY_OR_CREATE`."""
+        return None if self.key is None else KeyInUse(self.key, self.created, self.left)
 
 
 async def run(
@@ -419,7 +444,8 @@ async def run(
     """Does a task of the library with `client`; `fields` are those of the C
     task that only some have. An order to stop is raised once the request
     under way has its answer, with the rotation or the migration, if the new
-    key was made, in its attribute `rotated`."""
+    key was made, in its attribute `rotated`, or with the key of
+    `KEY_OR_CREATE` in `found`."""
     after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
     task = _ffi.Task(
         size=sizeof(_ffi.Task),
@@ -429,7 +455,11 @@ async def run(
         offset=after,
         **fields,
     )
-    keeps = ("rotated", rotated_of) if kind in _MAKE else None
+    keeps: tuple[str, Callable[[Done], Any]] | None = None
+    if kind == KEY_OR_CREATE:
+        keeps = ("found", Done.in_use)
+    elif kind in _MAKE:
+        keeps = ("rotated", lambda done: done.answer and rotated_of(done.answer))
     return await run_steps(
         client,
         lambda handle, version: made(lib().kmip_agility_guard_start, handle, byref(task), version),
@@ -441,7 +471,7 @@ async def run(
 async def run_steps(
     client: Sender,
     start: Callable[[int, int], int],
-    keeps: tuple[str, Callable[[Any], Any]] | None,
+    keeps: tuple[str, Callable[[Done], Any]] | None,
     guard: Owned | None = None,
 ) -> Done:
     """Does the task `start` begins, given the pointer of `guard` (0 without
@@ -449,9 +479,8 @@ async def run_steps(
     attribute of an order to stop that says what was made, and what reads it."""
 
     def read(done: Done | None) -> tuple[str, Any] | None:
-        if done is None or done.answer is None or keeps is None:
-            return None
-        return keeps[0], keeps[1](done.answer)
+        made = None if done is None or keeps is None else keeps[1](done)
+        return None if made is None or keeps is None else (keeps[0], made)
 
     done = await stopping(
         client, lambda stops: _run(client, start, keeps is not None, guard, stops), read
@@ -485,6 +514,9 @@ async def stopping(
         if kept is not None:
             setattr(stop, *kept)
         if ended is not stop:
+            # The failure told to the library was the stop itself: not a circle.
+            if ended is not None and ended.__cause__ is stop:
+                ended.__cause__ = None
             stop.__cause__ = ended
         raise stop
     if ended is not None:
@@ -541,13 +573,13 @@ async def _run(
     # Not until the task ends: a function of the client may close the guard.
     with nullcontext(0) if guard is None else guard._use() as handle:
         steps = c_void_p(start(handle, version))
-    failure: BaseException | None = None
+    failures: list[BaseException] = []
     sent = False  # whether the server may have a request of the task
     try:
         if isinstance(client, ByHand):
             await client.begun()
         while True:
-            step = _next(steps, failure)
+            step = _next(steps, failures)
             try:
                 if step.operation == 0:
                     return _done(step)
@@ -557,11 +589,13 @@ async def _run(
                         failure.nothing_was_sent = not sent
                     else:
                         sent = True
-                    if failure is not None and not isinstance(failure, Exception):
-                        stops.append(failure)
+                    if failure is not None:
+                        failures.append(failure)
+                        if not isinstance(failure, Exception):
+                            stops.append(failure)
                 elif makes:
-                    failure = stops[0]
-                    _tell(steps, None, failure, stopped=True)
+                    failures.append(stops[0])
+                    _tell(steps, None, stops[0], stopped=True)
                 else:
                     return None
             finally:
@@ -580,6 +614,8 @@ def _done(step: _ffi.Step) -> Done:
         encrypted_of(step.encrypted),
         (signature_of(one), signature_of(other)) if one and other else None,
         checks_of(step.checks, step.check_whys),
+        step.created,
+        tuple(left_of(step.left[index]) for index in range(step.left_count)),
     )
 
 
@@ -726,16 +762,18 @@ def _tell(
     )
 
 
-def _next(steps: c_void_p, failure: BaseException | None) -> _ffi.Step:
-    """The next request, or the end; `failure` itself, that of the last
-    request, if the task ends with it."""
+def _next(steps: c_void_p, failures: list[BaseException]) -> _ffi.Step:
+    """The next request, or the end; that of the `failures` itself, if the task
+    ends with it."""
     step = _ffi.Step(size=sizeof(_ffi.Step))
     try:
         check(lambda error: lib().kmip_agility_steps_next(steps, byref(step), error))
     except AgilityError as error:
-        if error.status == SENDING and failure is not None:
-            raise failure from None
-        raise
+        # Counted from the last one.
+        cause = failures[-error._cause] if 0 < error._cause <= len(failures) else None
+        if error.status == SENDING and cause is not None:
+            raise cause from None
+        raise error from cause
     return step
 
 
@@ -766,13 +804,23 @@ def _request(step: _ffi.Step) -> Request[Any]:
 
     request: Request[Any] | None = None
     if operation == Operation.LOCATE:
+        mask = (
+            fields[Tag.STORAGE_STATUS_MASK].get_integer()
+            if Tag.STORAGE_STATUS_MASK in fields
+            else None
+        )
+        if mask is not None:
+            del fields[Tag.STORAGE_STATUS_MASK]
         request = LocateRequest(
+            storage_status_mask=mask,
             maximum_items=step.maximum_items or None,
             offset_items=step.offset_items or None,
             attributes=Attributes(*items),
         )
     elif operation == Operation.GET_ATTRIBUTES:
         request = GetAttributesRequest(unique_identifier=key, attribute_references=items)
+    elif operation == Operation.QUERY:
+        request = QueryRequest(query_functions=[enumeration(Tag.QUERY_FUNCTION)])
     elif operation == Operation.ACTIVATE:
         request = ActivateRequest(unique_identifier=key)
     elif operation == Operation.RE_KEY:

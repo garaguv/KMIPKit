@@ -30,9 +30,11 @@ import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.Left;
 import io.github.kmipkit.LocateRequest;
 import io.github.kmipkit.ModifyAttributeRequest;
 import io.github.kmipkit.OperationData;
+import io.github.kmipkit.QueryRequest;
 import io.github.kmipkit.ReCertifyRequest;
 import io.github.kmipkit.ReKeyKeyPairRequest;
 import io.github.kmipkit.ReKeyRequest;
@@ -88,6 +90,7 @@ public final class Steps<T> implements AutoCloseable {
     static final int REENCRYPT = 6;
     static final int SIGN_DUAL = 7;
     static final int VERIFY_DUAL = 8;
+    static final int KEY_OR_CREATE = 9;
 
     /** Where the task leaves its requests, and finds the answers. */
     private final Mail mail;
@@ -249,9 +252,11 @@ public final class Steps<T> implements AutoCloseable {
      * @param signatures the two signatures, or null
      * @param checks what each signature is
      * @param jsonText the JSON as the library wrote it, or null
+     * @param created whether the task made the key
+     * @param left what it may have made besides
      */
     record Done(Id key, Map<?, ?> json, Encrypted encrypted, List<KeySignature> signatures,
-            List<SignatureCheck> checks, String jsonText) {}
+            List<SignatureCheck> checks, String jsonText, boolean created, List<Left> left) {}
 
     /**
      * How the requests of a task are sent: each has its answer at once, from
@@ -376,7 +381,7 @@ public final class Steps<T> implements AutoCloseable {
      */
     static Stoppable<Done> start(Guard guard, Sender sender, int kind, String recipe, String name,
             BiConsumer<Arena, MemorySegment> fill) {
-        boolean makes = kind == ROTATE || kind == ROTATE_IF_DUE || kind == MIGRATE;
+        boolean makes = kind == ROTATE || kind == ROTATE_IF_DUE || kind == MIGRATE || kind == KEY_OR_CREATE;
         // Until the end, for its listener to be told every finding.
         guard.hold();
         return start(sender, makes, guard::release, (arena, out) -> {
@@ -447,6 +452,8 @@ public final class Steps<T> implements AutoCloseable {
         private final boolean makes;
         private final Runnable last;
         private Throwable failure;
+        /** Every failure told to the library, in order. */
+        private final List<Throwable> failures = new ArrayList<>();
         /** Whether the server may have a request of the task. */
         private boolean sent;
         /** What it ends with if the library takes the failure for less than it is. */
@@ -551,8 +558,21 @@ public final class Steps<T> implements AutoCloseable {
             try {
                 Native.check(arena, error -> (int) Native.STEPS_NEXT.invokeExact(steps, step, error));
             } catch (AgilityException ended) {
-                Throwable why = ended.status() == AgilityException.SENDING ? failure : stopped;
-                throw why != null ? thrown(why) : ended;
+                int at = failures.size() - (int) ended.reason();
+                Throwable reason = at < failures.size() ? failures.get(at) : null;
+                if (ended.status() == AgilityException.SENDING) {
+                    throw reason != null ? thrown(reason) : ended;
+                }
+                // An Error has it as suppressed: one is not in the other twice.
+                if (reason != null && !(stopped instanceof Error)) {
+                    ended.initCause(reason);
+                }
+                // What is left in the server is told, but nothing hides an Error.
+                boolean isLeft = !ended.left().isEmpty();
+                if (isLeft && stopped instanceof Error) {
+                    stopped.addSuppressed(ended);
+                }
+                throw stopped == null || isLeft && !(stopped instanceof Error) ? ended : thrown(stopped);
             }
             return step;
         }
@@ -566,6 +586,9 @@ public final class Steps<T> implements AutoCloseable {
             failure = null;
             for (Answer answer : answers) {
                 Steps.tell(steps, answer.payload(), answer.failure());
+                if (answer.failure() != null) {
+                    failures.add(answer.failure());
+                }
                 failure = failure == null ? answer.failure() : failure;
             }
             if (!(failure instanceof KmipException why && why.nothingWasSent())) {
@@ -869,7 +892,18 @@ public final class Steps<T> implements AutoCloseable {
         return new Done(Native.id(step, Native.STEP, "unique_identifier"), json == null ? null : (Map<?, ?>) Json.read(json),
             encrypted.equals(MemorySegment.NULL) ? null
                 : encrypted(Native.at(encrypted, Native.ENCRYPTED.byteSize())),
-            signatures.size() == 2 ? List.copyOf(signatures) : null, List.copyOf(checks), json);
+            signatures.size() == 2 ? List.copyOf(signatures) : null, List.copyOf(checks), json,
+            step.get(JAVA_BOOLEAN, Native.offset(Native.STEP, "created")), left(step));
+    }
+
+    private static List<Left> left(MemorySegment step) {
+        long count = step.get(JAVA_LONG, Native.offset(Native.STEP, "left_count"));
+        MemorySegment first = step.get(ADDRESS, Native.offset(Native.STEP, "left"));
+        List<Left> left = new ArrayList<>();
+        for (long index = 0; index < count; index++) {
+            left.add(Native.left(MemorySegment.ofAddress(first.address() + index * Native.LEFT.byteSize())));
+        }
+        return List.copyOf(left);
     }
 
     private static Encrypted encrypted(MemorySegment data) {
@@ -932,13 +966,20 @@ public final class Steps<T> implements AutoCloseable {
             case Operation.LOCATE -> {
                 int most = step.get(JAVA_INT, Native.offset(Native.STEP, "maximum_items"));
                 int past = step.get(JAVA_INT, Native.offset(Native.STEP, "offset_items"));
+                Item mask = fields.remove(Tag.STORAGE_STATUS_MASK);
                 yield new LocateRequest()
+                    .storageStatusMask(mask == null ? null : mask.integerValue())
                     .maximumItems(most == 0 ? null : most)
                     .offsetItems(past == 0 ? null : past)
                     .attributes(Guard.attributes(items));
             }
             case Operation.GET_ATTRIBUTES ->
                 new GetAttributesRequest().uniqueIdentifier(key).attributeReferences(items);
+            case Operation.QUERY -> {
+                Item function = fields.remove(Tag.QUERY_FUNCTION);
+                yield function == null ? null
+                    : new QueryRequest().queryFunctions(List.of(function.enumerationValue()));
+            }
             case Operation.ACTIVATE -> new ActivateRequest().uniqueIdentifier(key);
             case Operation.RE_KEY -> new ReKeyRequest().uniqueIdentifier(key).offset(offset);
             case Operation.RE_KEY_KEY_PAIR ->

@@ -174,6 +174,7 @@ it keeps the identifier of the key with the data it encrypts.
 | Item | What it is |
 |---|---|
 | `guard.Key(client, name)` | The identifier of the *Active* key named `name`. |
+| `guard.KeyOrCreate(client, recipe, name)` | The *Active* key named `name`, compared with the recipe (its type, algorithm, length, usage mask, *Sensitive*, *Extractable*, *Protection Storage Mask*, *NIST Key Type* and the mark; nothing else, as its *Object Group*), or a new one if nobody has the name: *Active* too, unlike that of `CreateKey`. A `KeyInUse`: `Key`, `Created` (whether this call made it) and `Left`, what else it may have made. Symmetric keys. On a server that repeats names (Eviden KMS does), two programs at once may make two: make its keys from one place. From 2.0.0 on. |
 | `guard.Rotate(client, recipe, name, offset)` | Gives it new material. `offset`, which may be left out, is a `TimeSpan`, in whole seconds, until the new key is *Active*. Returns a `Rotated`. |
 | `guard.RotateIfDue(client, recipe, name, offset)` | The same if the key is older than the `rotate_every` of its recipe; if not, null. |
 | `guard.Inventory(client, pageSize)`, `Inventory(client, pageSize, timeLimit)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it, and with 0. `timeLimit`, from 1.6.0 on, is how long it may take in all, a `TimeSpan` ([how long it may take](../agility.md#the-inventory)): an hour without it, and with zero; negative, for as long as it takes. |
@@ -499,10 +500,11 @@ They fail as a rotation does, and with four statuses more of
 
 | `Status` | What it is |
 |---|---|
-| `Unfinished` | Of a migration: there are keys of an earlier one it does not go on with. The property `Unfinished` has the key `Named`, or null; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do. |
+| `Unfinished` | Of a migration: there are keys of an earlier one it does not go on with. The property `Unfinished` has the key `Named`, or null; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do. Of `KeyOrCreate` (from 2.0.0 on): a key waits for the name; the same migration, called again, ends that. |
 | `PlaintextNeeded` | The server cannot re-encrypt without giving the plaintext, and the program did not allow it. |
 | `WrongData` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `NotVerified` | The signatures are not what was asked for. `Checks` is what each is; null if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
+| `Interrupted` | `KeyOrCreate` stopped after its *Create*, which was done or may have been. `Left` is what is in the server, `During` what did not go well, `MayRepeat` whether to call again, and `InnerException` that of the request. From 2.0.0 on. |
 
 A migration has two kinds of problem more than a rotation, `NotLinked` and
 `OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for ([what to do with each](../agility.md#replacing-a-key)).

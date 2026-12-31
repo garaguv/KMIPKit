@@ -5,7 +5,9 @@
  * KMIP_TEST_CASES is the list, KMIP_TEST_PORT a server,
  * KMIP_TEST_REFERENCES_PORT one of KMIP 3.0 that names by reference, and
  * KMIP_TEST_ONCE_PORTS those of the servers of the lines of
- * agility_new_key_is_asked_for_once, and KMIP_TEST_ENDLESS_PORT one whose Locate has always another page.
+ * agility_new_key_is_asked_for_once, KMIP_TEST_KEY_PORTS those of
+ * agility_key_or_create_after_a_lost_answer, KMIP_TEST_REPEATS_PORT one that repeats
+ * names, and KMIP_TEST_ENDLESS_PORT one whose Locate has always another page.
  */
 
 /* setenv */
@@ -944,33 +946,45 @@ static void encrypted_again(const row *row)
     kmip_buffer_free(&stream);
 }
 
-/* The next of the ports of KMIP_TEST_ONCE_PORTS, one for each line. */
+/* The ports of the servers of the lines of a case, and the next of them. */
 static const char *once_ports;
 
-static void asked_for_once(const row *row)
+static void next_port(char port[FIELD])
 {
     char *rest = NULL;
-    CHECK(setenv("KMIP_TEST_ONCE_PORT", once_ports, 1) == 0);
-    const uint16_t port = (uint16_t)strtoul(once_ports, &rest, 10);
+    snprintf(port, FIELD, "%lu", strtoul(once_ports, &rest, 10));
     once_ports = rest;
-    struct connected on = connected("KMIP_TEST_ONCE_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
-    kmip_agility_created old = make(on, "dek", "c-common-once");
+    CHECK(setenv("KMIP_TEST_ONCE_PORT", port, 1) == 0);
+}
+
+static kmip_async_pool *pool_that_retries(const char *port)
+{
     kmip_options options = KMIP_OPTIONS_INIT;
     options.host = "localhost";
-    options.port = port;
+    options.port = (uint16_t)atoi(port);
     options.version = KMIP_VERSION_2_1;
     options.ca_file = getenv("KMIP_TEST_CA");
     options.certificate_file = getenv("KMIP_TEST_CERT");
     options.key_file = getenv("KMIP_TEST_KEY");
-    const uint32_t also[] = {KMIP_OPERATION_RE_KEY, KMIP_OPERATION_DECRYPT, KMIP_OPERATION_ENCRYPT};
+    const uint32_t also[] = {KMIP_OPERATION_RE_KEY, KMIP_OPERATION_DECRYPT, KMIP_OPERATION_ENCRYPT,
+                             KMIP_OPERATION_CREATE};
     kmip_retry retry = KMIP_RETRY_INIT;
     retry.attempts = 2;
     retry.delay_ms = 1;
-    retry.also = (kmip_u32_list){also, 3};
+    retry.also = (kmip_u32_list){also, 4};
     options.retry = &retry;
     kmip_async_pool *pool = NULL;
     CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    return pool;
+}
 
+static void asked_for_once(const row *row)
+{
+    char port[FIELD];
+    next_port(port);
+    struct connected on = connected("KMIP_TEST_ONCE_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    kmip_agility_created old = make(on, "dek", "c-common-once");
+    kmip_async_pool *pool = pool_that_retries(port);
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
     task.kind = KMIP_AGILITY_TASK_ROTATE;
     task.recipe = "dek";
@@ -1013,6 +1027,220 @@ static void common_agility_new_key_is_asked_for_once(void)
 {
     once_ports = getenv("KMIP_TEST_ONCE_PORTS");
     rows("agility_new_key_is_asked_for_once", asked_for_once);
+}
+
+static kmip_status by_hand(kmip_client *client, kmip_agility_steps *steps, kmip_agility_step *step);
+
+/* What a task gave, which is a key with nothing else left. */
+static void is_key(const kmip_agility_step *found, kmip_id key, bool created)
+{
+    CHECK(found->unique_identifier.text != NULL &&
+          (key.text == NULL || strcmp(found->unique_identifier.text, key.text) == 0));
+    CHECK(found->created == created && found->left == NULL && found->left_count == 0);
+}
+
+static void common_agility_key_or_create_finds(struct connected on)
+{
+    kmip_agility_created key = make(on, "dek", "c-common-finds");
+    kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key_or_create(on.client, on.guard, "dek", "c-common-finds", &found, NULL,
+                                     NULL) == KMIP_STATUS_OK);
+    is_key(&found, key.unique_identifier, false);
+    kmip_agility_step_free(&found);
+
+    kmip_async_pool *pool = pool_of_the_server("KMIP_TEST_PORT");
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_KEY_OR_CREATE;
+    task.recipe = "dek";
+    task.name = "c-common-finds";
+    struct ended to = {0};
+    kmip_agility_async async = {.completion = on_end, .user = &to};
+    wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to);
+    CHECK(to.status == KMIP_STATUS_OK);
+    is_key(&to.done, key.unique_identifier, false);
+    kmip_agility_step_free(&to.done);
+    kmip_async_pool_free(pool);
+
+    kmip_agility_steps *steps = NULL;
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_steps_next(steps, &found, NULL) == KMIP_STATUS_OK);
+    CHECK(by_hand(on.client, steps, &found) == KMIP_STATUS_OK);
+    is_key(&found, key.unique_identifier, false);
+    kmip_agility_step_free(&found);
+    kmip_agility_created_free(&key);
+}
+
+static void common_agility_key_or_create_makes(struct connected on)
+{
+    kmip_agility_step made = KMIP_AGILITY_STEP_INIT;
+    kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key_or_create(on.client, on.guard, "dek", "c-common-makes", &made, NULL,
+                                     NULL) == KMIP_STATUS_OK);
+    is_key(&made, (kmip_id){0}, true);
+    /* By its name an Active one is found. */
+    CHECK(kmip_agility_key(on.client, on.guard, "c-common-makes", &found, NULL, NULL)
+          == KMIP_STATUS_OK);
+    is_key(&found, made.unique_identifier, false);
+    kmip_agility_step_free(&found);
+    CHECK(kmip_agility_key_or_create(on.client, on.guard, "dek", "c-common-makes", &found, NULL,
+                                     NULL) == KMIP_STATUS_OK);
+    is_key(&found, made.unique_identifier, false);
+    kmip_agility_step_free(&found);
+    kmip_agility_step_free(&made);
+}
+
+static void common_agility_key_or_create_several(void)
+{
+    struct connected on = connected("KMIP_TEST_REPEATS_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    kmip_agility_created one = make(on, "dek", "c-common-several");
+    kmip_agility_created two = make(on, "dek", "c-common-several");
+    kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
+    kmip_agility_error *why = NULL;
+    kmip_error *error = NULL;
+    CHECK(kmip_agility_key_or_create(on.client, on.guard, "dek", "c-common-several", &found, &why,
+                                     &error) == KMIP_AGILITY_STATUS_SEVERAL);
+    const kmip_id *const first = kmip_agility_error_several(why, 0);
+    const kmip_id *const second = kmip_agility_error_several(why, 1);
+    CHECK(first != NULL && second != NULL && kmip_agility_error_several(why, 2) == NULL);
+    if (first != NULL && second != NULL) {
+        const bool in_order = strcmp(first->text, one.unique_identifier.text) == 0;
+        CHECK(in_order || strcmp(first->text, two.unique_identifier.text) == 0);
+        CHECK(strcmp(second->text, in_order ? two.unique_identifier.text
+                                            : one.unique_identifier.text) == 0);
+    }
+    CHECK(kmip_agility_error_left(why, 0) == NULL && error == NULL);
+    CHECK(kmip_agility_error_during(why) == 0 && kmip_agility_error_cause(why) == 0);
+    kmip_agility_error_free(why);
+    kmip_agility_created_free(&one);
+    kmip_agility_created_free(&two);
+    disconnect(on);
+}
+
+static void common_agility_key_or_create_during_a_migration(struct connected on)
+{
+    kmip_agility_created waits = make(on, "dek", "c-common-half-migrating");
+    kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
+    kmip_agility_error *why = NULL;
+    CHECK(kmip_agility_key_or_create(on.client, on.guard, "dek", "c-common-half", &found, &why, NULL)
+          == KMIP_AGILITY_STATUS_UNFINISHED);
+    const kmip_id *const waiting = kmip_agility_error_waiting(why, 0);
+    CHECK(kmip_agility_error_named(why) == NULL && waiting != NULL &&
+          strcmp(waiting->text, waits.unique_identifier.text) == 0);
+    kmip_agility_error_free(why);
+    CHECK(kmip_agility_key(on.client, on.guard, "c-common-half", &found, NULL, NULL)
+          == KMIP_AGILITY_STATUS_NOT_FOUND);
+    kmip_agility_created_free(&waits);
+}
+
+/* What an error had, which lives only while the task ends. */
+struct stopped {
+    struct ended ended;
+    uint32_t during;
+    bool may_repeat;
+    size_t left;
+    bool sure, has_object, is_named;
+    uint32_t object_type;
+};
+
+static bool is_its_name(const kmip_left *left)
+{
+    return left->name != NULL && strcmp(left->name, "c-common-lost") == 0;
+}
+
+static void on_stop(void *user, kmip_status status, kmip_agility_step *done,
+                    const kmip_agility_error *agility_error, const kmip_error *error)
+{
+    struct stopped *to = user;
+    to->during = kmip_agility_error_during(agility_error);
+    to->may_repeat = kmip_agility_error_may_repeat(agility_error);
+    const kmip_left *const left = kmip_agility_error_left(agility_error, 0);
+    if (left != NULL) {
+        to->left = kmip_agility_error_left(agility_error, 1) == NULL ? 1 : 2;
+        to->sure = left->sure;
+        to->has_object = left->has_object && left->object.text != NULL;
+        to->is_named = is_its_name(left);
+        to->object_type = left->object_type;
+    }
+    on_end(&to->ended, status, done, agility_error, error);
+}
+
+static void common_agility_key_or_create_stopped(struct connected on)
+{
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_KEY_OR_CREATE;
+    task.recipe = "dek";
+    task.name = "c-common-lost";
+    struct stopped to = {0};
+    to.ended.before = 6; /* five that look for the name, and the Create */
+    kmip_async_pool *pool = pool_of_the_server("KMIP_TEST_PORT");
+    kmip_agility_async async = {.completion = on_stop, .user = &to, .stopped = after_the_re_key};
+    wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to.ended);
+    CHECK(to.ended.status == KMIP_AGILITY_STATUS_INTERRUPTED && to.ended.sending == KMIP_STATUS_OK);
+    CHECK(to.may_repeat && to.left == 1 && to.sure && to.has_object && to.is_named);
+    kmip_agility_step_free(&to.ended.done);
+    kmip_async_pool_free(pool);
+    kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key_or_create(on.client, on.guard, "dek", "c-common-lost", &found, NULL, NULL)
+          == KMIP_STATUS_OK);
+    is_key(&found, (kmip_id){0}, false);
+    kmip_agility_step_free(&found);
+}
+
+/* Whether it is done with the client, and not over the pool. */
+static bool with_the_client;
+
+static void after_a_lost_answer(const row *row)
+{
+    char port[FIELD];
+    next_port(port);
+    struct connected on = connected("KMIP_TEST_ONCE_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    kmip_async_pool *pool = pool_that_retries(port);
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_KEY_OR_CREATE;
+    task.recipe = "dek";
+    task.name = "c-common-lost";
+    struct stopped to = {0};
+    kmip_agility_async async = {.completion = on_stop, .user = &to};
+    if (with_the_client) {
+        kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
+        kmip_agility_error *why = NULL;
+        kmip_error *error = NULL;
+        const kmip_status status =
+            kmip_agility_run(on.client, on.guard, &task, &found, &why, &error);
+        on_stop(&to, status, &found, why, error);
+        kmip_agility_error_free(why);
+        kmip_error_free(error);
+    } else {
+        wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to.ended);
+    }
+    const kmip_agility_step *const done = &to.ended.done;
+    if (strcmp(row->field[1], "found") == 0) {
+        CHECK(to.ended.status == KMIP_STATUS_OK && done->unique_identifier.text != NULL);
+        CHECK(!done->created && done->left_count == 1);
+        CHECK(done->left != NULL && is_its_name(done->left) && !done->left->has_object &&
+              !done->left->sure);
+    } else if (strcmp(row->field[1], "refused") == 0) {
+        CHECK(to.ended.status == KMIP_STATUS_SERVER && to.ended.sending == KMIP_STATUS_SERVER);
+        CHECK(to.left == 0 && to.ended.agility_status == KMIP_STATUS_OK);
+    } else {
+        CHECK(to.ended.status == KMIP_AGILITY_STATUS_INTERRUPTED);
+        CHECK(to.ended.sending == KMIP_STATUS_CONNECTION);
+        CHECK(to.during == (uint32_t)atoi(row->field[2]) && to.left == 1);
+        CHECK(to.sure == (strcmp(row->field[3], "yes") == 0) && to.has_object == to.sure);
+        CHECK(to.may_repeat == (strcmp(row->field[4], "yes") == 0));
+        CHECK(to.is_named && to.object_type == KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
+    }
+    kmip_agility_step_free(&to.ended.done);
+    kmip_async_pool_free(pool);
+    disconnect(on);
+}
+
+static void common_agility_key_or_create_after_a_lost_answer(void)
+{
+    once_ports = getenv("KMIP_TEST_KEY_PORTS");
+    rows("agility_key_or_create_after_a_lost_answer", after_a_lost_answer);
+    with_the_client = true;
+    rows("agility_key_or_create_after_a_lost_answer", after_a_lost_answer);
 }
 
 static void common_agility_old_keys_of_a_reencryption(struct connected on)
@@ -1251,10 +1479,16 @@ int main(void)
     common_agility_step_that_is_sent_once(on);
     common_agility_old_keys_of_a_reencryption(on);
     common_agility_task_a_request_at_a_time(on);
+    common_agility_key_or_create_finds(on);
+    common_agility_key_or_create_makes(on);
+    common_agility_key_or_create_during_a_migration(on);
+    common_agility_key_or_create_stopped(on);
     tasks_over_the_asynchronous_pool(on);
     disconnect(on);
     common_agility_cancelled_check_ends_its_request();
     common_agility_new_key_is_asked_for_once();
+    common_agility_key_or_create_several();
+    common_agility_key_or_create_after_a_lost_answer();
     common_agility_inventory_ends_in_time();
     common_agility_status_that_needs_a_person();
     common_agility_reports_as_json();

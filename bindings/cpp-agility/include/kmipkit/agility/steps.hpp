@@ -23,7 +23,7 @@ using AnyRequest = std::variant<
     LocateRequest, GetAttributesRequest, ActivateRequest, ReKeyRequest, ReKeyKeyPairRequest,
     AddAttributeRequest, ModifyAttributeRequest, DeleteAttributeRequest, CreateRequest,
     CreateKeyPairRequest, EncryptRequest, DecryptRequest, SignRequest, SignatureVerifyRequest,
-    GetRequest, CertifyRequest, ReCertifyRequest>;
+    GetRequest, CertifyRequest, ReCertifyRequest, QueryRequest>;
 
 /// A request of a task, for the program to send.
 struct Step {

@@ -54,6 +54,7 @@ number KMIP_AGILITY_PROBLEM_UNREAD 32
 number KMIP_AGILITY_SHORTEST_INTERVAL_MS 10
 number KMIP_AGILITY_STATUS_EXPIRED 129
 number KMIP_AGILITY_STATUS_FAILED 124
+number KMIP_AGILITY_STATUS_INTERRUPTED 135
 number KMIP_AGILITY_STATUS_INVALID_POLICY 120
 number KMIP_AGILITY_STATUS_IO 121
 number KMIP_AGILITY_STATUS_NOT_AS_RECIPE 127
@@ -73,6 +74,7 @@ number KMIP_AGILITY_TAG_OFF 3
 number KMIP_AGILITY_TAG_VENDOR_ATTRIBUTE 1
 number KMIP_AGILITY_TASK_INVENTORY 4
 number KMIP_AGILITY_TASK_KEY 1
+number KMIP_AGILITY_TASK_KEY_OR_CREATE 9
 number KMIP_AGILITY_TASK_MIGRATE 5
 number KMIP_AGILITY_TASK_REENCRYPT 6
 number KMIP_AGILITY_TASK_ROTATE 2
@@ -189,15 +191,20 @@ struct-sized kmip_agility_encrypted
     kmip_bytes authenticated_encryption_additional_data
     kmip_bytes cryptographic_parameters
 opaque kmip_agility_error
+function kmip_agility_error_cause(const kmip_agility_error *) -> size_t
 function kmip_agility_error_check(const kmip_agility_error *, size_t) -> uint32_t
 function kmip_agility_error_check_why(const kmip_agility_error *, size_t) -> const char *
 function kmip_agility_error_column(const kmip_agility_error *) -> size_t
+function kmip_agility_error_during(const kmip_agility_error *) -> uint32_t
 function kmip_agility_error_free(kmip_agility_error *) -> void
 function kmip_agility_error_key(const kmip_agility_error *) -> const char *
+function kmip_agility_error_left(const kmip_agility_error *, size_t) -> const kmip_left *
 function kmip_agility_error_line(const kmip_agility_error *) -> size_t
+function kmip_agility_error_may_repeat(const kmip_agility_error *) -> bool
 function kmip_agility_error_message(const kmip_agility_error *) -> const char *
 function kmip_agility_error_named(const kmip_agility_error *) -> const kmip_id *
 function kmip_agility_error_replaced(const kmip_agility_error *, size_t) -> const kmip_id *
+function kmip_agility_error_several(const kmip_agility_error *, size_t) -> const kmip_id *
 function kmip_agility_error_status(const kmip_agility_error *) -> kmip_status
 function kmip_agility_error_waiting(const kmip_agility_error *, size_t) -> const kmip_id *
 struct-sized kmip_agility_failure
@@ -329,6 +336,9 @@ struct-sized kmip_agility_step
     const char * check_whys[2]
     void * owner
     bool send_once
+    bool created
+    const kmip_left * left
+    size_t left_count
 function kmip_agility_step_free(kmip_agility_step *) -> void
 opaque kmip_agility_steps
 function kmip_agility_steps_answer(kmip_agility_steps *, const uint8_t *, size_t, const kmip_agility_failure *) -> void

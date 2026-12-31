@@ -267,6 +267,8 @@ pub struct FakeServer {
     pub ignores: Vec<Operation>,
     /// The length of the keys Create makes, whatever it is asked.
     pub makes_length: Option<i32>,
+    /// Whether a new object is *Pre-Active* although its *Activation Date* came.
+    pub leaves_pre_active: bool,
     /// Whether two objects may have the same name, against KMIP 2.1 §4.32, as
     /// in Cosmian KMS 5.30.0.
     pub repeats_names: bool,
@@ -582,6 +584,7 @@ impl FakeServer {
             spoils: false,
             ignores: Vec::new(),
             makes_length: None,
+            leaves_pre_active: false,
             repeats_names: false,
             assumes_tag_length: false,
             needs_iv_length: false,
@@ -2085,7 +2088,7 @@ impl FakeServer {
             number: self.created,
             object,
             attributes,
-            state: if self.active_keys || begun {
+            state: if self.active_keys || begun && !self.leaves_pre_active {
                 State::Active
             } else {
                 State::PreActive

@@ -140,7 +140,7 @@ export const kmip_agility_renewal = {
 } as const;
 
 export const kmip_agility_step = {
-  size: 184,
+  size: 200,
   fields: {
     size: [0, 'z'],
     operation: [8, 'u'],
@@ -167,6 +167,9 @@ export const kmip_agility_step = {
     check_whys_1: [160, 'p'],
     owner: [168, 'p'],
     send_once: [176, 'b'],
+    created: [177, 'b'],
+    left: [184, 'p'],
+    left_count: [192, 'z'],
   },
 } as const;
 
@@ -191,6 +194,17 @@ export const kmip_agility_way_ = {
     batch: [8, 'p'],
     receipt: [16, 'z'],
     payload: [24, 'p'],
+  },
+} as const;
+
+export const kmip_agility_failures_ = {
+  size: 32,
+  fields: {
+    last: [0, 'p'],
+    once: [8, 'p'],
+    last_status: [16, 'u'],
+    once_status: [20, 'u'],
+    after: [24, 'z'],
   },
 } as const;
 
@@ -298,6 +312,11 @@ export interface Functions {
   kmip_agility_error_named(error: Memory): Pointer | null;
   kmip_agility_error_replaced(error: Memory, index: number | bigint): Pointer | null;
   kmip_agility_error_waiting(error: Memory, index: number | bigint): Pointer | null;
+  kmip_agility_error_several(error: Memory, index: number | bigint): Pointer | null;
+  kmip_agility_error_left(error: Memory, index: number | bigint): Pointer | null;
+  kmip_agility_error_during(error: Memory): number;
+  kmip_agility_error_may_repeat(error: Memory): boolean;
+  kmip_agility_error_cause(error: Memory): number;
   kmip_agility_error_check(error: Memory, index: number | bigint): number;
   kmip_agility_error_check_why(error: Memory, index: number | bigint): Pointer | null;
   kmip_agility_error_free(error: Memory): undefined;
@@ -410,6 +429,7 @@ export const KMIP_AGILITY_STATUS_UNFINISHED = 131;
 export const KMIP_AGILITY_STATUS_PLAINTEXT_NEEDED = 132;
 export const KMIP_AGILITY_STATUS_WRONG_DATA = 133;
 export const KMIP_AGILITY_STATUS_NOT_VERIFIED = 134;
+export const KMIP_AGILITY_STATUS_INTERRUPTED = 135;
 export const KMIP_AGILITY_DEFAULT_EVERY_MS = 1000;
 export const KMIP_AGILITY_DEFAULT_PING_MS = 10000;
 export const KMIP_AGILITY_DEFAULT_HANDSHAKES = 64;
@@ -464,6 +484,7 @@ export const KMIP_AGILITY_TASK_MIGRATE = 5;
 export const KMIP_AGILITY_TASK_REENCRYPT = 6;
 export const KMIP_AGILITY_TASK_SIGN_DUAL = 7;
 export const KMIP_AGILITY_TASK_VERIFY_DUAL = 8;
+export const KMIP_AGILITY_TASK_KEY_OR_CREATE = 9;
 export const KMIP_AGILITY_EXPORT_CSV = 1;
 export const KMIP_AGILITY_EXPORT_CBOM = 2;
 export const KMIP_AGILITY_UNAVAILABLE_KEEP_LAST = 0;

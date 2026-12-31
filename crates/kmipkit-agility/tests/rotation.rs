@@ -185,9 +185,9 @@ fn a_name_gives_the_one_active_key_or_an_error() {
         );
         shared.0.lock().unwrap().longest_page = 1;
         let error = guard.key(&mut client, "k").unwrap_err();
-        assert!(matches!(error, KeyError::Several(_)), "{error:?}");
+        assert!(matches!(error, KeyError::Several { .. }), "{error:?}");
         let error = rotate(&guard, &mut client, "dek").unwrap_err();
-        assert!(matches!(error, KeyError::Several(_)), "{error:?}");
+        assert!(matches!(error, KeyError::Several { .. }), "{error:?}");
         assert!(!sent(&shared).contains(&Operation::ReKey));
     }
 }
@@ -225,7 +225,7 @@ fn a_key_is_the_only_one_with_its_name_if_that_is_known() {
     active(&mut client, &shared, &guard, "dek", "k");
     shared.0.lock().unwrap().longest_page = 1;
     let error = guard.key(&mut client, "k").unwrap_err();
-    assert!(matches!(error, KeyError::Several(_)), "{error:?}");
+    assert!(matches!(error, KeyError::Several { .. }), "{error:?}");
 }
 
 #[test]

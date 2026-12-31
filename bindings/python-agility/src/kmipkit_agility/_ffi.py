@@ -168,6 +168,18 @@ class Renewal(Structure):
     ]
 
 
+class LeftObject(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("has_object", c_bool),
+        ("object", Identifier),
+        ("name", c_char_p),
+        ("object_type", c_uint32),
+        ("sure", c_bool),
+        ("why", c_char_p),
+    ]
+
+
 class Step(Structure):
     pass
 
@@ -195,6 +207,9 @@ Step._fields_ = [
     ("check_whys", c_char_p * 2),
     ("owner", c_void_p),
     ("send_once", c_bool),
+    ("created", c_bool),
+    ("left", POINTER(LeftObject)),
+    ("left_count", c_size_t),
 ]
 
 
@@ -321,6 +336,11 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_error_named": (POINTER(Identifier), (_P,)),
     "kmip_agility_error_replaced": (POINTER(Identifier), (_P, c_size_t)),
     "kmip_agility_error_waiting": (POINTER(Identifier), (_P, c_size_t)),
+    "kmip_agility_error_several": (POINTER(Identifier), (_P, c_size_t)),
+    "kmip_agility_error_left": (POINTER(LeftObject), (_P, c_size_t)),
+    "kmip_agility_error_during": (c_uint32, (_P,)),
+    "kmip_agility_error_may_repeat": (c_bool, (_P,)),
+    "kmip_agility_error_cause": (c_size_t, (_P,)),
     "kmip_agility_error_check": (c_uint32, (_P, c_size_t)),
     "kmip_agility_error_check_why": (c_char_p, (_P, c_size_t)),
     "kmip_agility_error_free": (None, (_P,)),

@@ -42,7 +42,7 @@ fn everyone(folder: &Path, names: &[&str]) {
 fn assign(folder: &Path, lines: &str) {
     let temporary = folder.join(".clients.yaml.new");
     std::fs::write(&temporary, format!("format: 1\nclients:\n{lines}")).unwrap();
-    std::fs::rename(temporary, folder.join("clients.yaml")).unwrap();
+    common::replace(&temporary, &folder.join("clients.yaml"));
 }
 
 /// A server of `folder` on a port of its own, asking every 200 ms. Without

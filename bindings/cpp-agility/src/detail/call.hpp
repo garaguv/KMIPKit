@@ -1,5 +1,6 @@
 #pragma once
 
+#include <exception>
 #include <functional>
 #include <chrono>
 #include <cstdint>
@@ -17,8 +18,13 @@
 
 namespace kmipkit::agility::detail {
 
-/// Throws the error of `status`, which frees `error`.
-[[noreturn]] void throw_error(kmip_status status, kmip_agility_error* error);
+/// Throws the error of `status`, which frees `error`; `cause` is what a request threw, if it is
+/// for that.
+[[noreturn]] void throw_error(
+    kmip_status status, kmip_agility_error* error, std::exception_ptr cause = {});
+
+/// A copy of what is left in a server.
+Left left_of(const kmip_left& left);
 
 /// An error of this package's own.
 [[noreturn]] void fail(Status status, const std::string& message);

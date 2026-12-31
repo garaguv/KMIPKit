@@ -37,6 +37,18 @@ struct Created {
     bool operator==(const Created&) const = default;
 };
 
+/// What `Guard::key_or_create` gives. From 2.0.0 on.
+struct KeyInUse {
+    /// The *Unique Identifier* of the key, *Active* and compared with the recipe; as the server wrote it
+    /// (`Id::reference` if as a *Reference* of KMIP 3.0).
+    Id key{};
+    /// Whether this call made it.
+    bool created{false};
+    /// What this call may have made besides, when its *Create* had no answer and the key of
+    /// another was found; empty if nothing.
+    std::vector<Left> left{};
+};
+
 /// Something that is not as it should be after a `Guard::rotate`, a `Guard::migrate` or a
 /// `renew_certificate`, although the new key or certificate was made.
 struct RotationProblem {

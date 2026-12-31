@@ -380,6 +380,131 @@ void common_agility_task_a_request_at_a_time() {
     KMIP_CHECK(by_hand(std::move(begun), on.client) == newer);
 }
 
+void is_key(const KeyInUse& found, const Id& key, bool created) {
+    KMIP_CHECK(found.key == key && found.created == created && found.left.empty());
+}
+
+/// What asking for the key fails with.
+AgilityError not_given(const Connected& on, const std::string& name, Client& client) {
+    try {
+        (void)on.guard.key_or_create(client, "dek", name);
+    } catch (const AgilityError& why) {
+        return why;
+    }
+    throw std::runtime_error("it was given");
+}
+
+void common_agility_key_or_create_finds() {
+    const std::string name = "cpp-common-finds";
+    Connected on(server().port, orders("90"));
+    const Id key = on.make("dek", name);
+    is_key(on.guard.key_or_create(on.client, "dek", name), key, false);
+    auto pool = pool_of(on.guard, server().port);
+    is_key(on.guard.key_or_create_async(pool, "dek", name).get(), key, false);
+    is_key(by_hand(on.guard.key_or_create_steps(on.client.version(), "dek", name), on.client), key,
+           false);
+}
+
+void common_agility_key_or_create_makes() {
+    const std::string name = "cpp-common-makes";
+    Connected on(server().port, orders("90"));
+    const KeyInUse made = on.guard.key_or_create(on.client, "dek", name);
+    is_key(made, made.key, true);
+    // By its name an Active one is found.
+    KMIP_CHECK(on.guard.key(on.client, name) == made.key);
+    is_key(on.guard.key_or_create(on.client, "dek", name), made.key, false);
+}
+
+void common_agility_key_or_create_several() {
+    const std::string name = "cpp-common-several";
+    Connected on(server().forgets_output_port, orders("90"));
+    const Id one = on.make("dek", name);
+    const Id two = on.make("dek", name);
+    const AgilityError why = not_given(on, name, on.client);
+    KMIP_CHECK(why.status() == Status::Several && why.left().empty());
+    const std::vector<Id>& both = why.several();
+    KMIP_CHECK(both.size() == 2 && std::count(both.begin(), both.end(), one) == 1 &&
+               std::count(both.begin(), both.end(), two) == 1);
+}
+
+void common_agility_key_or_create_during_a_migration() {
+    const std::string name = "cpp-common-half";
+    Connected on(server().port, orders("90"));
+    const Id waits = on.make("dek", name + std::string(Guard::kMigratingSuffix));
+    const AgilityError why = not_given(on, name, on.client);
+    KMIP_CHECK(why.status() == Status::Unfinished && !why.unfinished()->named);
+    KMIP_CHECK(why.unfinished()->waiting == std::vector<Id>{waits});
+    fails(Status::NotFound, [&] { (void)on.guard.key(on.client, name); });
+}
+
+void common_agility_key_or_create_stopped() {
+    const std::string name = "cpp-common-stopped";
+    Connected on(server().port, orders("90"));
+    Steps<KeyInUse> steps = on.guard.key_or_create_steps(on.client.version(), "dek", name);
+    for (bool made = false; !made;) {
+        const std::vector<Step> asked = steps.next();
+        const AnyRequest& request = asked.at(0).request;
+        made = std::holds_alternative<CreateRequest>(request);
+        KMIP_CHECK_EQ(asked.at(0).send_once, made);
+        steps.answer(
+            std::visit([&](const auto& one) { return on.client.send_raw(one); }, request));
+    }
+    KMIP_CHECK_EQ(steps.next().size(), std::size_t{1});
+    steps.close();
+    try {
+        (void)steps.result();
+        KMIP_CHECK(false);
+    } catch (const AgilityError& why) {
+        KMIP_CHECK(why.status() == Status::Interrupted && why.may_repeat());
+        KMIP_CHECK(why.left().size() == 1 && why.left()[0].sure && why.left()[0].name == name);
+        is_key(on.guard.key_or_create(on.client, "dek", name), why.left()[0].object.value(), false);
+    }
+}
+
+void common_agility_key_or_create_after_a_lost_answer() {
+    const std::string name = "cpp-common-lost";
+    for (const auto& row : rows("agility_key_or_create_after_a_lost_answer")) {
+        const std::uint16_t port = another_port("script " + row[0]);
+        Connected on(port, orders("90"));
+        ClientOptions given = server().tls_options(port);
+        given.retry = RetryPolicy{};
+        given.retry->attempts = 2;
+        given.retry->also = {spec::Operation::Create};
+        auto pool = AsyncPool::open(given, 1);
+        auto task = on.guard.key_or_create_async(pool, "dek", name);
+        std::string said = "found";
+        std::vector<Left> all;
+        try {
+            const KeyInUse found = task.get();
+            KMIP_CHECK(!found.created);
+            all = found.left;
+        } catch (const kmipkit::Error& why) {
+            said = "refused";
+            KMIP_CHECK(why.result_reason() == spec::ResultReason::PermissionDenied);
+        } catch (const AgilityError& why) {
+            said = "interrupted";
+            KMIP_CHECK(why.status() == Status::Interrupted);
+            KMIP_CHECK_EQ(std::to_string(spec::to_raw(why.during().value())), row.at(2));
+            KMIP_CHECK_EQ(why.may_repeat(), row.at(4) == "yes");
+            all = why.left();
+            try {
+                std::rethrow_exception(why.cause());
+            } catch (const kmipkit::Error& lost) {
+                KMIP_CHECK(lost.is_connection_failure());
+            }
+        }
+        KMIP_CHECK_EQ(said, row[1]);
+        if (said != "refused") {
+            const bool sure = said == "interrupted" && row.at(3) == "yes";
+            KMIP_CHECK_EQ(all.size(), std::size_t{1});
+            KMIP_CHECK(all.at(0).sure == sure && all.at(0).object.has_value() == sure);
+            KMIP_CHECK(all.at(0).name == name);
+            KMIP_CHECK(all.at(0).object_type == spec::ObjectType::SymmetricKey);
+        }
+        KMIP_CHECK_EQ(another_port("sent " + std::to_string(port) + " Create"), 1);
+    }
+}
+
 void common_agility_new_key_is_asked_for_once() {
     const std::string name = "cpp-common-once";
     const Item ctr = parameters(spec::BlockCipherMode::CTR);
@@ -534,6 +659,13 @@ int main() {
             }
         }},
         {"common_agility_task_a_request_at_a_time", common_agility_task_a_request_at_a_time},
+        {"common_agility_key_or_create_finds", common_agility_key_or_create_finds},
+        {"common_agility_key_or_create_makes", common_agility_key_or_create_makes},
+        {"common_agility_key_or_create_several", common_agility_key_or_create_several},
+        {"common_agility_key_or_create_during_a_migration", common_agility_key_or_create_during_a_migration},
+        {"common_agility_key_or_create_stopped", common_agility_key_or_create_stopped},
+        {"common_agility_key_or_create_after_a_lost_answer",
+         common_agility_key_or_create_after_a_lost_answer},
         {"common_agility_new_key_is_asked_for_once", common_agility_new_key_is_asked_for_once},
         {"common_agility_step_that_is_sent_once", common_agility_step_that_is_sent_once},
         {"common_agility_old_keys_of_a_reencryption", common_agility_old_keys_of_a_reencryption},

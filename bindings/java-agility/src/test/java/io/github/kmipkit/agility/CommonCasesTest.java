@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,6 +13,7 @@ import io.github.kmipkit.Batch;
 import io.github.kmipkit.BatchResults;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.DecryptResponse;
@@ -25,6 +27,7 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.Left;
 import io.github.kmipkit.LocateRequest;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.ReKeyRequest;
@@ -35,6 +38,7 @@ import io.github.kmipkit.Transport;
 import io.github.kmipkit.Vendor;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.BlockCipherMode;
+import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
@@ -51,6 +55,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -228,6 +233,144 @@ class CommonCasesTest {
         assertTrue(taken(folder, pairs, "both", "one", "9"));
         for (String[] row : rows("agility_serials_of_each_key")) {
             assertEquals(row[3].equals("taken"), taken(folder, pairs, row[0], row[1], row[2]), String.join(" ", row));
+        }
+    }
+
+    @Test
+    void commonAgilityKeyOrCreateFinds() throws Exception {
+        String name = "java-common-finds";
+        TestServer server = TestServer.get();
+        try (MigrationTest.Connected on = new MigrationTest.Connected(server.port);
+                AsyncPool pool = AsyncPool.open(server.options(), 1)) {
+            KeyInUse key = new KeyInUse(on.make("dek", name), false, List.of());
+            assertEquals(key, on.guard.keyOrCreate(on.client, "dek", name));
+            assertEquals(key, on.guard.keyOrCreateAsync(pool, "dek", name).get(30, TimeUnit.SECONDS));
+            assertEquals(key, byHand(on.guard.keyOrCreateSteps(on.client.version(), "dek", name), on.client));
+        }
+    }
+
+    @Test
+    void commonAgilityKeyOrCreateMakes() {
+        String name = "java-common-makes";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().port)) {
+            KeyInUse made = on.guard.keyOrCreate(on.client, "dek", name);
+            assertEquals(new KeyInUse(made.key(), true, List.of()), made);
+            // By its name an Active one is found.
+            assertEquals(made.key(), on.guard.key(on.client, name));
+            assertEquals(new KeyInUse(made.key(), false, List.of()), on.guard.keyOrCreate(on.client, "dek", name));
+        }
+    }
+
+    @Test
+    void commonAgilityKeyOrCreateSeveral() {
+        String name = "java-common-several";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().forgets)) {
+            Set<Id> both = Set.of(on.make("dek", name), on.make("dek", name));
+            AgilityException why =
+                assertThrows(AgilityException.class, () -> on.guard.keyOrCreate(on.client, "dek", name));
+            assertEquals(AgilityException.SEVERAL, why.status());
+            assertEquals(2, why.several().size());
+            assertEquals(both, Set.copyOf(why.several()));
+            assertEquals(List.of(), why.left());
+        }
+    }
+
+    @Test
+    void commonAgilityKeyOrCreateDuringAMigration() {
+        String name = "java-common-half";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().port)) {
+            Id waits = on.make("dek", name + Guard.MIGRATING_SUFFIX);
+            AgilityException why =
+                assertThrows(AgilityException.class, () -> on.guard.keyOrCreate(on.client, "dek", name));
+            assertEquals(AgilityException.UNFINISHED, why.status());
+            assertNull(why.unfinished().named());
+            assertEquals(List.of(waits), why.unfinished().waiting());
+            assertEquals(AgilityException.NOT_FOUND,
+                assertThrows(AgilityException.class, () -> on.guard.key(on.client, name)).status());
+        }
+    }
+
+    @Test
+    void commonAgilityKeyOrCreateStopped() {
+        String name = "java-common-stopped";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().port)) {
+            Steps<KeyInUse> steps = on.guard.keyOrCreateSteps(on.client.version(), "dek", name);
+            for (boolean made = false; !made;) {
+                Steps.Step asked = steps.next().get(0);
+                Request<?> request = asked.request();
+                made = request instanceof CreateRequest;
+                assertEquals(made, asked.sendOnce());
+                steps.answer(on.client.sendRaw(request));
+            }
+            assertEquals(1, steps.next().size());
+            steps.close();
+            AgilityException why = assertThrows(AgilityException.class, steps::result);
+            assertEquals(AgilityException.INTERRUPTED, why.status());
+            assertTrue(why.mayRepeat());
+            assertEquals(1, why.left().size());
+            Left left = why.left().get(0);
+            assertTrue(left.sure() && left.name().equals(name));
+            assertEquals(new KeyInUse(left.object(), false, List.of()), on.guard.keyOrCreate(on.client, "dek", name));
+        }
+    }
+
+    /** Of no case: an Error after the Create is thrown as it is, with what is left, and not in a circle. */
+    @Test
+    void anErrorAfterTheCreateHasWhatIsLeft() {
+        String name = "java-error-after-create";
+        AssertionError error = new AssertionError("not an answer");
+        boolean[] made = {false};
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().port)) {
+            assertSame(error, assertThrows(AssertionError.class, () -> Steps.run(on.guard,
+                on.client.version().number(), request -> {
+                    if (made[0]) {
+                        throw error;
+                    }
+                    made[0] = request instanceof CreateRequest;
+                    return on.client.sendRaw(request);
+                }, on.client::batch, Steps.KEY_OR_CREATE, "dek", name, null)));
+            AgilityException why = assertInstanceOf(AgilityException.class, error.getSuppressed()[0]);
+            assertEquals(1, why.left().size());
+            assertNull(why.getCause());
+        }
+    }
+
+    @Test
+    void commonAgilityKeyOrCreateAfterALostAnswer() throws Exception {
+        String name = "java-common-lost";
+        Retry retry = new Retry(2, Duration.ofMillis(1), 1, Duration.ofMillis(1), List.of(Operation.CREATE));
+        for (String[] row : rows("agility_key_or_create_after_a_lost_answer")) {
+            int port = Integer.parseInt(TestServer.get().say("script " + row[0], "script"));
+            try (MigrationTest.Connected on = new MigrationTest.Connected(port);
+                    AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).retry(retry), 1)) {
+                CompletableFuture<KeyInUse> task = on.guard.keyOrCreateAsync(pool, "dek", name);
+                if (row[1].equals("found")) {
+                    KeyInUse found = task.get(30, TimeUnit.SECONDS);
+                    assertEquals(1, found.left().size());
+                    Left left = found.left().get(0);
+                    assertTrue(!found.created() && !left.sure() && left.object() == null);
+                    assertEquals(name, left.name());
+                } else {
+                    Throwable failure =
+                        assertThrows(ExecutionException.class, () -> task.get(30, TimeUnit.SECONDS)).getCause();
+                    if (row[1].equals("refused")) {
+                        assertEquals(ErrorKind.SERVER, assertInstanceOf(KmipException.class, failure).kind());
+                    } else {
+                        AgilityException why = assertInstanceOf(AgilityException.class, failure);
+                        assertEquals(AgilityException.INTERRUPTED, why.status());
+                        assertEquals(Integer.valueOf(row[2]), why.during());
+                        assertEquals(row[4].equals("yes"), why.mayRepeat());
+                        assertEquals(1, why.left().size());
+                        Left left = why.left().get(0);
+                        assertEquals(row[3].equals("yes"), left.sure());
+                        assertEquals(left.sure(), left.object() != null);
+                        assertEquals(name, left.name());
+                        assertEquals(ObjectType.SYMMETRIC_KEY, left.objectType());
+                        assertTrue(assertInstanceOf(KmipException.class, why.getCause()).isConnectionFailure());
+                    }
+                }
+            }
+            assertEquals("1", TestServer.get().say("sent " + port + " Create", "sent"));
         }
     }
 

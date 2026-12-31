@@ -1469,6 +1469,46 @@ data both one 10 taken
 data two two 2 refused
 data two two 4 taken
 
+case agility_key_or_create_finds
+row The key in use, or a new one if there is none
+server test
+do Makes an active key by a recipe. Asks for the key with its name, or a new one, with the client and then with an asynchronous pool; and once more, sending the requests itself.
+then Each gives that key, says that it did not make it, and has nothing left.
+
+case agility_key_or_create_makes
+row The key in use, or a new one if there is none
+server test
+do Asks for the key with a name that nobody has, or a new one, by a recipe; and again.
+then The first makes a key that is *Active* and has the name, and says so; the second gives the same key and says that it did not make it. Neither has anything left.
+
+case agility_key_or_create_several
+row The key in use, or a new one if there is none
+server test
+do Makes two active keys with the same name on the server that repeats names, and asks for the key with that name, or a new one.
+then The error is of the kind Several, and has the identifiers of the two keys and nothing left.
+
+case agility_key_or_create_during_a_migration
+row The key in use, or a new one if there is none
+server test
+do Makes an active key by a recipe, whose name ends in `-migrating`, and asks for the key with the name before that ending, or a new one.
+then The error is of the kind Unfinished: no key has the name, and that one waits for it. Asked for by its name, the key is not found.
+
+case agility_key_or_create_stopped
+row The key in use, or a new one if there is none
+server test
+do Asks for the key with a name that nobody has, or a new one, sending the requests itself, and closes the task once the Create is answered and the next request is asked for (in C, over an asynchronous pool, whose task is stopped then, and the steps are not read). Then asks for it with the client.
+then Of the steps, only the Create says that it is sent once. The error says that it was interrupted, that it may be asked for again, and that one object is left, which is sure, with its name and its identifier (in Python that error is the cause of the cancellation; in Go it is joined to it). The second call gives that key, and says that it did not make it.
+
+case agility_key_or_create_after_a_lost_answer
+row The key in use, or a new one if there is none
+server test
+do On the server of the line, with an asynchronous pool of 1 connection whose retry has 2 attempts and says that also Create is sent again, asks for the key with a name that nobody has, or a new one.
+then The server was sent one Create. If the line says `found`, a key is given that this call says that it did not make, and one object is left with the name and without an identifier, not sure. If it says `refused`, the error is that of the server. If it says `interrupted`, the error says so, and has the operation that failed (its number); whether it may be asked for again; one object left, a *Symmetric Key* with the name, which is sure and has its identifier if the line says yes, and not if it says no; and, as its cause, the error of the connection.
+data Create:LostAfter,Create:LostAfter,Create:LostAfter found
+data Create:Refuses:PermissionDenied refused
+data Create:LateAfter:99 interrupted 1 no no
+data GetAttributes:LostAfter,GetAttributes:LostAfter,GetAttributes:LostAfter interrupted 11 yes yes
+
 case agility_new_key_is_asked_for_once
 row A new key is asked for once, whatever is said of what is sent again
 server test

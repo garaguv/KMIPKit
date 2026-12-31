@@ -38,7 +38,7 @@ fn main() -> ExitCode {
 
 fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(folder)?;
-    replace(folder, PAYMENTS)?;
+    common::replace(folder, "payments.yaml", PAYMENTS)?;
 
     // 1. A store that checks the folder every 100 milliseconds, on a
     //    thread of its own, and a guard that applies every policy in it.
@@ -57,8 +57,9 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
 
     // 2. A new version, which also refuses ChaCha20: in force within 100
     //    milliseconds, and the program has not changed.
-    replace(
+    common::replace(
         folder,
+        "payments.yaml",
         &PAYMENTS.replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]"),
     )?;
     wait(&changes)?;
@@ -76,22 +77,14 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // 3. A version with a mistake: reported, and the previous one stays.
-    replace(
+    common::replace(
         folder,
+        "payments.yaml",
         &PAYMENTS.replace("[DES, 3DES, RC4]", "[DES, 3DES, Rc4]"),
     )?;
     wait(&changes)?;
     make(&guard, &mut client)?;
     Ok(())
-}
-
-/// Puts a new version of the policy in the folder as a whole: written to
-/// a file of its own, then renamed over the old one, so that the store never
-/// reads a version half written.
-fn replace(folder: &Path, text: &str) -> std::io::Result<()> {
-    let temporary = folder.join(".payments.yaml.new");
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(temporary, folder.join("payments.yaml"))
 }
 
 /// Makes a key as the recipe "payments-dek" of the version in force says,

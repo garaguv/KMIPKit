@@ -82,6 +82,14 @@ public enum AgilityStatus : uint
 
     /// <summary>The two signatures are not what was asked for: <see cref="AgilityException.Checks"/> says what each is.</summary>
     NotVerified = 134,
+
+    /// <summary>
+    /// <see cref="Guard.KeyOrCreate"/> stopped after its <i>Create</i>, which was done or may have been:
+    /// <see cref="AgilityException.Left"/> says what is in the server, <see cref="AgilityException.During"/> what did not
+    /// go well, and <see cref="AgilityException.MayRepeat"/> whether to make the call again; the inner exception is that
+    /// of the request that failed, if it is one. From 2.0.0 on.
+    /// </summary>
+    Interrupted = 135,
 }
 
 /// <summary>
@@ -108,8 +116,10 @@ public sealed class AgilityException : Exception
         Key = string.Empty;
     }
 
-    private AgilityException(AgilityStatus status, nint error)
-        : base(NativeRead.Text(AgilityNative.kmip_agility_error_message(error)) ?? $"kmipkit-agility: status {(uint)status}")
+    private AgilityException(AgilityStatus status, nint error, Exception? inner)
+        : base(
+            NativeRead.Text(AgilityNative.kmip_agility_error_message(error)) ?? $"kmipkit-agility: status {(uint)status}",
+            inner)
     {
         Status = status;
         Line = (long)AgilityNative.kmip_agility_error_line(error);
@@ -122,6 +132,15 @@ public sealed class AgilityException : Exception
                 Keys(AgilityNative.kmip_agility_error_replaced, error),
                 Keys(AgilityNative.kmip_agility_error_waiting, error));
         }
+        Several = Keys(AgilityNative.kmip_agility_error_several, error);
+        During = AgilityNative.kmip_agility_error_during(error) is var during and not 0 ? during : null;
+        MayRepeat = AgilityNative.kmip_agility_error_may_repeat(error);
+        var left = new List<Left>();
+        while (AgilityNative.kmip_agility_error_left(error, (nuint)left.Count) is var its and not 0)
+        {
+            left.AddRange(KmipKit.Left.List(new KmipLeftList { Items = its, Count = 1 }));
+        }
+        Left = left.AsReadOnly();
         uint one = AgilityNative.kmip_agility_error_check(error, 0);
         uint other = AgilityNative.kmip_agility_error_check(error, 1);
         if (one != 0 || other != 0)
@@ -155,8 +174,34 @@ public sealed class AgilityException : Exception
     /// </summary>
     public IReadOnlyList<SignatureCheck>? Checks { get; }
 
-    /// <summary>Throws what <paramref name="error"/> says, which is freed, unless <paramref name="status"/> is 0.</summary>
-    internal static void Check(uint status, nint error)
+    /// <summary>
+    /// With <see cref="AgilityStatus.Several"/>, the objects that have the name; empty with any other. From 2.0.0 on.
+    /// </summary>
+    public IReadOnlyList<Id> Several { get; } = [];
+
+    /// <summary>
+    /// With <see cref="AgilityStatus.Interrupted"/>, the operation that did not go well (<see cref="Spec.Operation"/>);
+    /// null with any other. From 2.0.0 on.
+    /// </summary>
+    public uint? During { get; }
+
+    /// <summary>
+    /// With <see cref="AgilityStatus.Interrupted"/>, whether to make the same call again can make nothing twice. From 2.0.0
+    /// on.
+    /// </summary>
+    public bool MayRepeat { get; }
+
+    /// <summary>
+    /// What the call made and is in the server, or may be: with <see cref="AgilityStatus.Interrupted"/>, and with
+    /// <see cref="AgilityStatus.Several"/> if <see cref="Guard.KeyOrCreate"/> made one of the keys. From 2.0.0 on.
+    /// </summary>
+    public IReadOnlyList<Left> Left { get; } = [];
+
+    /// <summary>
+    /// Throws what <paramref name="error"/> says, which is freed, unless <paramref name="status"/> is 0; its reason is
+    /// <paramref name="inner"/>, if there is one.
+    /// </summary>
+    internal static void Check(uint status, nint error, Exception? inner = null)
     {
         if (status == 0)
         {
@@ -164,7 +209,7 @@ public sealed class AgilityException : Exception
         }
         try
         {
-            throw new AgilityException((AgilityStatus)status, error);
+            throw new AgilityException((AgilityStatus)status, error, inner);
         }
         finally
         {
