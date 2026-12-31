@@ -477,6 +477,23 @@ public final class Abi {
     public static final int KEY_PURPOSE_KEY_AGREEMENT = 4;
 
     /**
+     * AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
+     * {@code kmip_create_request_set_aes_key_for} gives a key to wrap.
+     */
+    public static final int WRAP_MODE_PADDED = 0;
+
+    /**
+     * AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
+     */
+    public static final int WRAP_MODE_UNPADDED = 1;
+
+    /**
+     * It is not said, and the server takes what the wrapping key says: for one that was made
+     * with others, or that is not of AES.
+     */
+    public static final int WRAP_MODE_OF_THE_KEY = 2;
+
+    /**
      * The server does not say it, so it is not known.
      */
     public static final int READINESS_NOT_KNOWN = 0;

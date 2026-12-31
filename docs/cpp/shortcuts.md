@@ -187,6 +187,60 @@ known*. But for the last one, `.send()` sends them. The derived key is a `Derive
 imported one an `ImportCall`, with `.name(text)`, `.attribute(item)` and `.active()`. An `AsyncPool`
 has them too.
 
+How a key is wrapped is a `WrapMode`, the last argument of the three: `Padded` without it, `Unpadded`
+or `OfTheKey`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `.active()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one that the links of
+the new certificate say.
+
+```cpp
+namespace spec = kmipkit::spec;
+using kmipkit::KeyPurpose;
+using Bytes = std::vector<std::uint8_t>;
+
+// The password, stored in the server; and an AES key derived from it. The salt, of 16 bytes at
+// random, is kept to derive the same key again.
+const Bytes password{'c', 'o', 'r', 'r', 'e', 'c', 't', ' ', 'h', 'o', 'r', 's', 'e'};
+const auto secret = kmipkit::Structures::secret_data(
+    spec::SecretDataType::Password,
+    kmipkit::Structures::key_block(spec::KeyFormatType::Opaque, password));
+const auto stored = client.register_object(secret)
+                        .usage(spec::CryptographicUsageMask::DeriveKey).active().send().unique_identifier;
+const Bytes salt = client.rng_retrieve(16).send().data.bytes();
+const auto of_password =
+    client.derive_aes_key_pbkdf2(stored, 256, KeyPurpose::Encrypt, salt).active().send().unique_identifier;
+
+// A key to derive others from, and one of them.
+const auto parent = client.create_aes_key(256)
+                        .usage(spec::CryptographicUsageMask::DeriveKey).active().send().unique_identifier;
+const Bytes info{'i', 'n', 'v', 'o', 'i', 'c', 'e', 's'};
+const auto for_invoices =
+    client.derive_aes_key_hkdf(parent, 256, KeyPurpose::Encrypt, {}, info).active().send().unique_identifier;
+
+// A key to wrap others with; and one of them, read wrapped with it and stored again.
+const auto wrapping_key =
+    client.create_aes_key_for(256, KeyPurpose::Wrap).active().send().unique_identifier;
+const Bytes wrapped = client.get_wrapped_key(for_invoices, wrapping_key).send();
+const auto usage = spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt;
+const auto copied =
+    client.register_wrapped_key(spec::CryptographicAlgorithm::AES, 256, wrapped, wrapping_key, usage)
+        .active().send().unique_identifier;
+
+// A certificate for the request, the bytes of a file, signed by an authority of the server.
+const Bytes csr;
+const auto certificate =
+    client.certify_csr(csr)
+        .attribute(kmipkit::Structures::link(
+            spec::LinkType::CertificateLink, "the authority", client.version()))
+        .attribute(kmipkit::Structures::link(
+            spec::LinkType::PrivateKeyLink, "its private key", client.version()))
+        .send().unique_identifier;
+```
+
 ## Retiring an object
 
 `client.retire(id, reason)` (and `async_pool.retire(id, reason)`) is a compound

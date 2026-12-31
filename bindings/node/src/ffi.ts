@@ -3746,10 +3746,10 @@ export interface Functions {
   kmip_located_one(count: number | bigint, locatedItems: Memory, one: Memory, error: Memory): number;
   kmip_derive_key_request_set_aes_hkdf(request: Memory, attributes: Memory, parameters: Memory, from: Memory, length: number, purpose: number, salt: Memory, saltLen: number | bigint, info: Memory, infoLen: number | bigint, hash: number, error: Memory): number;
   kmip_derive_key_request_set_aes_pbkdf2(request: Memory, attributes: Memory, parameters: Memory, password: Memory, length: number, purpose: number, salt: Memory, saltLen: number | bigint, iterations: number, hash: number, error: Memory): number;
-  kmip_get_request_set_wrapped(request: Memory, specification: Memory, key: Memory, wrappingKey: Memory, error: Memory): number;
-  kmip_object_wrapped_key(object: Memory, wrappingKey: Memory, out: Memory, error: Memory): number;
-  kmip_register_request_set_wrapped_key(request: Memory, attributes: Memory, object: Memory, algorithm: number, length: number, wrapped: Memory, wrappedLen: number | bigint, wrappingKey: Memory, usage: number, error: Memory): number;
-  kmip_import_request_set_wrapped_key(request: Memory, attributes: Memory, object: Memory, id: Memory, algorithm: number, length: number, wrapped: Memory, wrappedLen: number | bigint, wrappingKey: Memory, usage: number, error: Memory): number;
+  kmip_get_request_set_wrapped(request: Memory, specification: Memory, key: Memory, wrappingKey: Memory, how: number, error: Memory): number;
+  kmip_object_wrapped_key(object: Memory, wrappingKey: Memory, how: number, out: Memory, error: Memory): number;
+  kmip_register_request_set_wrapped_key(request: Memory, attributes: Memory, object: Memory, algorithm: number, length: number, wrapped: Memory, wrappedLen: number | bigint, wrappingKey: Memory, usage: number, how: number, error: Memory): number;
+  kmip_import_request_set_wrapped_key(request: Memory, attributes: Memory, object: Memory, id: Memory, algorithm: number, length: number, wrapped: Memory, wrappedLen: number | bigint, wrappingKey: Memory, usage: number, how: number, error: Memory): number;
   kmip_certify_request_set_csr(request: Memory, der: Memory, csr: Memory, csrLen: number | bigint, error: Memory): number;
   kmip_post_quantum_readiness(client: Memory, readiness: Memory, error: Memory): number;
   kmip_readiness_answer(readiness: Memory, of: number): number;

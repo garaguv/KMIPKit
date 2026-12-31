@@ -1331,5 +1331,6 @@ export const CONSTANT_PREFIXES: Readonly<Record<string, string>> = {
   KMIP_VERSION_: 'Version',
   KMIP_VERSION_FROM_: 'VersionFrom',
   KMIP_WRAPPING_METHOD_: 'WrappingMethod',
+  KMIP_WRAP_MODE_: 'WrapMode',
   KMIP_XML_NAMESPACE_: 'XmlNamespace',
 };

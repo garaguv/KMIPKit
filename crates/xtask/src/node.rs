@@ -1269,11 +1269,11 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.derived(\"pbkdf2\", (password, length, purpose, salt, iterations, hash), attributes, name=name, active=active)" => {
             "shortcuts.derived(\n      { from: password, length, purpose, salt, iterations, hash },\n      attributes,\n      { name, active },\n    )"
         }
-        "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active)" => {
-            "shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage }, attributes, {\n      name,\n      active,\n    })"
+        "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
+            "shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage, how }, attributes, {\n      name,\n      active,\n    })"
         }
-        "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active)" => {
-            "shortcuts.imported(\n      newIdentifier,\n      { algorithm, length, wrapped, wrappingKey, usage },\n      attributes,\n      { name, active },\n    )"
+        "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
+            "shortcuts.imported(\n      newIdentifier,\n      { algorithm, length, wrapped, wrappingKey, usage, how },\n      attributes,\n      { name, active },\n    )"
         }
         "_shortcuts.object_type(object_type, object)" => "shortcuts.objectType(objectType, object)",
         "_shortcuts.references(attribute_references)" => {

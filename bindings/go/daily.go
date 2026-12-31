@@ -38,7 +38,8 @@ type Found struct {
 	// One is the object, only if exactly one has the name, and the zero ID if not.
 	// That is not that there is none: that is an empty All.
 	One ID
-	// All is every object that the server gave.
+	// All is every object that the server gave. A server may have more than it gives, and
+	// then One is the zero ID too.
 	All []ID
 }
 
@@ -151,6 +152,7 @@ func (o operations) decryptWith(ctx context.Context, parameters CryptographicPar
 		return C.kmip_decrypted_check(C.size_t(len(answer.Data)), C.size_t(len(encrypted.Data)), failure)
 	})
 	if err != nil {
+		answer.Wipe()
 		return nil, err
 	}
 	return answer.Data, nil
@@ -230,14 +232,14 @@ func (o operations) FindByName(ctx context.Context, name string) (*Found, error)
 }
 
 // GetWrappedKey reads a key wrapped with another of the server: its bytes, wrapped alone.
-// If the server gives the key in clear, or wrapped with another, it is a
+// If the server gives the key in clear, or wrapped with another or another way, it is a
 // StatusInvalidResponse error, and the key is not given.
 //
-// How it is wrapped is what the wrapping key says in its Cryptographic Parameters, which
-// it needs (AESKeyWrapParameters), with Wrap Key in its usage.
+// WrapModePadded is what a key made with CreateAESKeyFor(ctx, 256, KeyPurposeWrap) has. A
+// server refuses a way that the wrapping key does not say in its Cryptographic Parameters.
 //
-// Rust: `client.get_wrapped_key(key, wrapping_key).send()`. From 2.0.0 on.
-func (o operations) GetWrappedKey(ctx context.Context, key, wrappingKey ID) ([]byte, error) {
+// Rust: `client.get_wrapped_key(key, wrapping_key, how).send()`. From 2.0.0 on.
+func (o operations) GetWrappedKey(ctx context.Context, key, wrappingKey ID, how WrapMode) ([]byte, error) {
 	a := newArena()
 	defer a.free()
 	with := a.idPointer(given(wrappingKey))
@@ -246,7 +248,7 @@ func (o operations) GetWrappedKey(ctx context.Context, key, wrappingKey ID) ([]b
 	}
 	var specification *C.kmip_item
 	err := checked(func(failure **C.kmip_error) C.kmip_status {
-		return C.kmip_get_request_set_wrapped(nil, &specification, nil, with, failure)
+		return C.kmip_get_request_set_wrapped(nil, &specification, nil, with, C.uint32_t(how), failure)
 	})
 	if err != nil {
 		return nil, err
@@ -258,19 +260,37 @@ func (o operations) GetWrappedKey(ctx context.Context, key, wrappingKey ID) ([]b
 	if err != nil {
 		return nil, err
 	}
+	// If it came in clear, the program does not see it.
+	defer answer.Wipe()
 	object := a.item(answer.Object)
 	if a.err != nil {
 		return nil, a.err
 	}
 	buffer := newBuffer()
 	err = checked(func(failure **C.kmip_error) C.kmip_status {
-		return C.kmip_object_wrapped_key(object, with, &buffer, failure)
+		return C.kmip_object_wrapped_key(object, with, C.uint32_t(how), &buffer, failure)
 	})
 	if err != nil {
 		return nil, err
 	}
 	return takeBuffer(&buffer), nil
 }
+
+// WrapMode is how a key is wrapped with an AES one (GetWrappedKey). From 2.0.0 on.
+type WrapMode uint32
+
+// The ways.
+const (
+	// WrapModePadded is AES Key Wrap with padding (RFC 5649), which takes a key of any
+	// size, and is what CreateAESKeyFor gives a key to wrap.
+	WrapModePadded WrapMode = C.KMIP_WRAP_MODE_PADDED
+	// WrapModeUnpadded is AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more,
+	// in eights.
+	WrapModeUnpadded WrapMode = C.KMIP_WRAP_MODE_UNPADDED
+	// WrapModeOfTheKey does not say it, and the server takes what the wrapping key says:
+	// for one that was made with others, or that is not of AES.
+	WrapModeOfTheKey WrapMode = C.KMIP_WRAP_MODE_OF_THE_KEY
+)
 
 // DeriveKeyOption refines the request of NewAESKeyHKDFRequest and of
 // NewAESKeyPBKDF2Request: WithName, WithAttribute, WithActive. From 2.0.0 on.
@@ -312,7 +332,9 @@ func deriveRequest(from ID, method DerivationMethod, options []DeriveKeyOption, 
 // NewAESKeyHKDFRequest is a Derive Key of an AES key of 128, 192 or 256 bits with HKDF
 // (RFC 5869) from another key or secret of the server, which has to be for Derive Key.
 // salt and info may be nil; info says what this key is for, so that another gives another
-// key. hash is 0 for SHA-256. Another purpose or length is a StatusInvalidRequest error.
+// key: purpose is not part of what is derived. hash is 0 for SHA-256. Another purpose or length is a StatusInvalidRequest error.
+//
+// The key does nothing until it is activated: WithActive() does it in this request.
 //
 // The server decides whether the key may be taken out of it:
 // WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
@@ -354,6 +376,8 @@ func (o operations) DeriveAESKeyHKDF(ctx context.Context, key ID, length int32, 
 // WARNING: with fewer iterations a password is guessed sooner. Say another number only for
 // a key that was derived with it. Less than 1,000 are refused.
 //
+// The key does nothing until it is activated: WithActive() does it in this request.
+//
 // The server decides whether the key may be taken out of it:
 // WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
 // Boolean(TagExtractable, false) never.
@@ -387,16 +411,18 @@ func (o operations) DeriveAESKeyPBKDF2(ctx context.Context, password ID, length 
 
 // NewWrappedKeyRegisterRequest is a Register of a symmetric key that came wrapped, alone,
 // with another of the server: what GetWrappedKey gives, or another program. The server
-// opens it with the Cryptographic Parameters of the wrapping key. Bytes that are not longer
+// is told how it was wrapped. Bytes that are not longer
 // than the key, which may be in clear, are a StatusConfiguration error.
+//
+// The key does nothing until it is activated: WithActive() does it in this request.
 //
 // The server decides whether the key may be taken out of it:
 // WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
 // Boolean(TagExtractable, false) never.
 //
-// Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)`. From
+// Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`. From
 // 2.0.0 on.
-func NewWrappedKeyRegisterRequest(algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, options ...RegisterOption) (*RegisterRequest, error) {
+func NewWrappedKeyRegisterRequest(algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, how WrapMode, options ...RegisterOption) (*RegisterRequest, error) {
 	a := newArena()
 	defer a.free()
 	with := a.idPointer(given(wrappingKey))
@@ -404,16 +430,16 @@ func NewWrappedKeyRegisterRequest(algorithm CryptographicAlgorithm, length int32
 		return nil, a.err
 	}
 	return fileRequest(wrapped, options, func(list *C.kmip_attributes, object **C.kmip_item, data *C.uint8_t, size C.size_t, failure **C.kmip_error) C.kmip_status {
-		return C.kmip_register_request_set_wrapped_key(nil, list, object, C.uint32_t(algorithm), C.int32_t(length), data, size, with, C.uint32_t(usage), failure)
+		return C.kmip_register_request_set_wrapped_key(nil, list, object, C.uint32_t(algorithm), C.int32_t(length), data, size, with, C.uint32_t(usage), C.uint32_t(how), failure)
 	})
 }
 
-// RegisterWrappedKey sends NewWrappedKeyRegisterRequest(algorithm, length, wrapped, wrappingKey, usage, options...) and waits for
+// RegisterWrappedKey sends NewWrappedKeyRegisterRequest(algorithm, length, wrapped, wrappingKey, usage, how, options...) and waits for
 // the answer.
 //
-// Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)?.send()`.
-func (o operations) RegisterWrappedKey(ctx context.Context, algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, options ...RegisterOption) (*RegisterResponse, error) {
-	request, err := NewWrappedKeyRegisterRequest(algorithm, length, wrapped, wrappingKey, usage, options...)
+// Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)?.send()`.
+func (o operations) RegisterWrappedKey(ctx context.Context, algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, how WrapMode, options ...RegisterOption) (*RegisterResponse, error) {
+	request, err := NewWrappedKeyRegisterRequest(algorithm, length, wrapped, wrappingKey, usage, how, options...)
 	if err != nil {
 		return nil, err
 	}
@@ -423,14 +449,16 @@ func (o operations) RegisterWrappedKey(ctx context.Context, algorithm Cryptograp
 // NewWrappedKeyImportRequest is an Import of the key of NewWrappedKeyRegisterRequest, with
 // the identifier that it has to have. The server unwraps it before it stores it.
 //
+// The key does nothing until it is activated: WithActive() does it in this request.
+//
 // The server decides whether the key may be taken out of it:
 // WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
 // Boolean(TagExtractable, false) never.
 //
-// Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)`.
+// Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
 // From 2.0.0 on.
-func NewWrappedKeyImportRequest(id ID, algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, options ...ImportOption) (*ImportRequest, error) {
-	made, err := NewWrappedKeyRegisterRequest(algorithm, length, wrapped, wrappingKey, usage)
+func NewWrappedKeyImportRequest(id ID, algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, how WrapMode, options ...ImportOption) (*ImportRequest, error) {
+	made, err := NewWrappedKeyRegisterRequest(algorithm, length, wrapped, wrappingKey, usage, how)
 	if err != nil {
 		return nil, err
 	}
@@ -445,12 +473,12 @@ func NewWrappedKeyImportRequest(id ID, algorithm CryptographicAlgorithm, length 
 	return r, nil
 }
 
-// ImportWrappedKey sends NewWrappedKeyImportRequest(id, algorithm, length, wrapped, wrappingKey, usage, options...) and waits for
+// ImportWrappedKey sends NewWrappedKeyImportRequest(id, algorithm, length, wrapped, wrappingKey, usage, how, options...) and waits for
 // the answer.
 //
-// Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)?.send()`.
-func (o operations) ImportWrappedKey(ctx context.Context, id ID, algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, options ...ImportOption) (*ImportResponse, error) {
-	request, err := NewWrappedKeyImportRequest(id, algorithm, length, wrapped, wrappingKey, usage, options...)
+// Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)?.send()`.
+func (o operations) ImportWrappedKey(ctx context.Context, id ID, algorithm CryptographicAlgorithm, length int32, wrapped []byte, wrappingKey ID, usage CryptographicUsageMask, how WrapMode, options ...ImportOption) (*ImportResponse, error) {
+	request, err := NewWrappedKeyImportRequest(id, algorithm, length, wrapped, wrappingKey, usage, how, options...)
 	if err != nil {
 		return nil, err
 	}

@@ -10,7 +10,8 @@
 namespace kmipkit {
 
 /// What `encrypt_aes_gcm` and `encrypt_chacha20_poly1305` give: the encrypted data and all that
-/// decrypting it needs, but the additional data if there was any. None of it is a secret. To keep
+/// decrypting it needs, but the additional data if there was any, and which of the two calls it was.
+/// None of it is a secret. To keep
 /// it, a program stores the four fields as it likes, and makes it again from them.
 ///
 /// For files, for data of any size and for what another program has to open, there is `Envelope`,
@@ -32,7 +33,8 @@ struct Found {
     /// The object, only if exactly one has the name. `std::nullopt` is not that there is none: that
     /// is an empty `all`.
     std::optional<Id> one{};
-    /// Every object that the server gave.
+    /// Every object that the server gave. A server may have more than it gives, and then `one` is
+    /// `std::nullopt` too.
     std::vector<Id> all{};
 };
 

@@ -8,7 +8,7 @@ import * as k from '../src/index.ts';
 import { rows, unhex } from './cases.ts';
 import { closing, Server } from './server.ts';
 
-const { CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose, Tag, Version } = k;
+const { CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose, Tag, Version, WrapMode } = k;
 const ENCRYPT = CryptographicUsageMask.ENCRYPT;
 const USES = ENCRYPT | CryptographicUsageMask.DECRYPT;
 
@@ -214,39 +214,47 @@ test('common_shortcut_key_derived_refused', async () => {
 
 const SIXTEEN = Buffer.from(Array.from({ length: 16 }, (_, n) => n));
 
-/** A key to wrap, and one of the bytes 0 to 15 to encrypt. */
-async function twoKeys(client: k.Client) {
-  const how = k.cryptographicParameters(k.parameters.aesKeyWrap(true));
-  const wrapping = await client.createAesKeyFor(256, KeyPurpose.WRAP, {
-    attributes: new k.Attributes().addItem(how),
-    active: true,
-  });
-  const key = await client.registerSymmetricKey(CryptographicAlgorithm.AES, SIXTEEN, ENCRYPT, {
+/** A key to wrap, without padding too if `how` says it, and one of the bytes 0 to 15 to encrypt and
+ * decrypt. */
+async function twoKeys(client: k.Client, how?: number) {
+  const attributes = new k.Attributes();
+  if (how === WrapMode.UNPADDED) {
+    attributes.addItem(k.cryptographicParameters(k.parameters.aesKeyWrap(false)));
+  }
+  const of = { attributes, active: true };
+  const wrapping = await client.createAesKeyFor(256, KeyPurpose.WRAP, of);
+  const key = await client.registerSymmetricKey(CryptographicAlgorithm.AES, SIXTEEN, USES, {
     active: true,
   });
   return [wrapping.uniqueIdentifier, key.uniqueIdentifier] as const;
 }
 
 test('common_shortcut_key_wrapped_with_another', async () => {
-  const { client, both } = await on('plain');
-  const [wrapping, key] = await twoKeys(client);
-  const [wrapped, again] = [
-    await both[0].getWrappedKey(key, wrapping),
-    await both[1].getWrappedKey(key, wrapping),
-  ];
-  assert.equal(wrapped.length, 24);
-  assert.deepEqual(wrapped, again);
-  assert.equal(wrapped.indexOf(SIXTEEN), -1);
-  const what = [CryptographicAlgorithm.AES, 128, wrapped, wrapping, ENCRYPT] as const;
-  const registered = await client.registerWrappedKey(...what, { active: true });
-  const imported = await client.importWrappedKey('imported', ...what, { active: true });
-  assert.equal(imported.uniqueIdentifier, 'imported');
-  for (const id of [registered.uniqueIdentifier, imported.uniqueIdentifier]) {
-    const { object } = await client.get(id);
-    assert.deepEqual(object.keyBytes(client.version), SIXTEEN);
-    const block = object.child(Tag.KEY_BLOCK)!;
-    assert.equal(block.child(Tag.CRYPTOGRAPHIC_ALGORITHM)?.value, CryptographicAlgorithm.AES);
-    assert.equal(block.child(Tag.CRYPTOGRAPHIC_LENGTH)?.value, 128);
+  for (const [way] of rows('shortcut_key_wrapped_with_another')) {
+    const of = way === '0' ? {} : { how: Number(way) };
+    const { client, both } = await on('plain');
+    const [wrapping, key] = await twoKeys(client, of.how);
+    const [wrapped, again] = [
+      await both[0].getWrappedKey(key, wrapping, of),
+      await both[1].getWrappedKey(key, wrapping, of),
+    ];
+    assert.equal(wrapped.length, 24);
+    assert.deepEqual(wrapped, again);
+    assert.equal(wrapped.indexOf(SIXTEEN), -1);
+    const what = [CryptographicAlgorithm.AES, 128, wrapped, wrapping, USES] as const;
+    const registered = await client.registerWrappedKey(...what, { ...of, active: true });
+    const imported = await client.importWrappedKey('imported', ...what, { ...of, active: true });
+    assert.equal(imported.uniqueIdentifier, 'imported');
+    for (const id of [registered.uniqueIdentifier, imported.uniqueIdentifier]) {
+      const { object } = await client.get(id);
+      assert.deepEqual(object.keyBytes(client.version), SIXTEEN);
+      const block = object.child(Tag.KEY_BLOCK)!;
+      assert.equal(block.child(Tag.CRYPTOGRAPHIC_ALGORITHM)?.value, CryptographicAlgorithm.AES);
+      assert.equal(block.child(Tag.CRYPTOGRAPHIC_LENGTH)?.value, 128);
+    }
+    const text = Buffer.from('a text');
+    const encrypted = await client.encryptAesGcm(registered.uniqueIdentifier, text);
+    assert.deepEqual(await client.decryptAesGcm({ ...encrypted, key }), text);
   }
 });
 
@@ -254,6 +262,7 @@ test('common_shortcut_key_that_is_not_wrapped', async () => {
   for (const [words, why] of [
     ['in-clear', 'without wrapping it'],
     ['another-key', 'and not with'],
+    ['another-way', 'and not with AESKeyWrapPadding'],
   ] as const) {
     const { client, both } = await on(words);
     const [wrapping, key] = await twoKeys(client);

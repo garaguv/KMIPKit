@@ -19,7 +19,7 @@ use kmipkit::protocol::Item as _;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::{
-    CertifyRequest, DeriveKeyRequest, GetRequest, ImportRequest, RegisterRequest,
+    CertifyRequest, DeriveKeyRequest, GetRequest, ImportRequest, RegisterRequest, WrapMode,
 };
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, Mask, StorageStatusMask, Tag,
@@ -324,7 +324,7 @@ pub unsafe extern "C" fn kmip_locate_request_set_name(
 /// null, do not say that there are more. False with a `count` of 0 is that there is
 /// none, and with another that there are several, among which the program chooses. An
 /// answer that says that it found some and gives none fails with
-/// `KMIP_STATUS_INVALID_RESPONSE`. From 2.0.0 on.
+/// `KMIP_STATUS_INVALID_RESPONSE`, and `one` is false. From 2.0.0 on.
 ///
 /// # Safety
 /// `located_items` is null or points to a number; `one` is a place for a `bool`; `error`
@@ -341,6 +341,7 @@ pub unsafe extern "C" fn kmip_located_one(
         let located = unsafe { located_items.as_ref() }.copied();
         // SAFETY: as above.
         let one = unsafe { one.as_mut() }.ok_or_else(|| Failure::argument("one is required"))?;
+        *one = false;
         *one = Found::is_one(count, located)?;
         Ok(())
     })
@@ -511,10 +512,29 @@ pub unsafe extern "C" fn kmip_derive_key_request_set_aes_pbkdf2(
     })
 }
 
-/// Fills `request` as Rust's `client.get_wrapped_key(key, wrapping_key)`: a *Get* of
-/// `key` wrapped with `wrapping_key`, both of the server, alone (*No Encoding*). How it
-/// is wrapped is what the *Cryptographic Parameters* of the wrapping key say, which it
-/// needs (`kmip_parameters_aes_key_wrap`), with *Wrap Key* in its usage.
+/// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
+/// `kmip_create_request_set_aes_key_for` gives a key to wrap.
+pub const KMIP_WRAP_MODE_PADDED: u32 = 0;
+/// AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
+pub const KMIP_WRAP_MODE_UNPADDED: u32 = 1;
+/// It is not said, and the server takes what the wrapping key says: for one that was made
+/// with others, or that is not of AES.
+pub const KMIP_WRAP_MODE_OF_THE_KEY: u32 = 2;
+
+fn mode_of(how: u32) -> Result<WrapMode, Failure> {
+    Ok(match how {
+        KMIP_WRAP_MODE_PADDED => WrapMode::Padded,
+        KMIP_WRAP_MODE_UNPADDED => WrapMode::Unpadded,
+        KMIP_WRAP_MODE_OF_THE_KEY => WrapMode::OfTheKey,
+        _ => return Err(Failure::argument("how is not one of KMIP_WRAP_MODE_*")),
+    })
+}
+
+/// Fills `request` as Rust's `client.get_wrapped_key(key, wrapping_key, how)`: a *Get* of
+/// `key` wrapped with `wrapping_key`, both of the server, alone (*No Encoding*). `how` is
+/// `KMIP_WRAP_MODE_PADDED`, which is what a key made to wrap has, or another of
+/// `KMIP_WRAP_MODE_*`; a server refuses a way that the wrapping key does not say in its
+/// *Cryptographic Parameters*.
 ///
 /// `specification` receives the *Key Wrapping Specification*, which the program frees
 /// with `kmip_item_free` after the request is sent. `request` comes from
@@ -533,15 +553,17 @@ pub unsafe extern "C" fn kmip_get_request_set_wrapped(
     specification: *mut *mut kmip_item,
     key: *const kmip_id,
     wrapping_key: *const kmip_id,
+    how: u32,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
         place_for(specification)?;
+        let how = mode_of(how)?;
         let with = get::given_id(wrapping_key, "wrapping_key")?;
         if !request.is_null() {
             get::given_id(key, "key")?;
         }
-        let made = GetRequest::wrapped("a", with).key_wrapping_specification;
+        let made = GetRequest::wrapped("a", with, how).key_wrapping_specification;
         let made = made.expect("asked for wrapped");
         let made = in_any_version(|version| made.encode(Tag::KeyWrappingSpecification, version))?;
         // SAFETY: the caller's promises.
@@ -561,7 +583,7 @@ pub unsafe extern "C" fn kmip_get_request_set_wrapped(
 }
 
 /// The bytes of a key that came wrapped alone with `wrapping_key`, from the `object` of
-/// the answer to a request of `kmip_get_request_set_wrapped`. `out` is freed with
+/// the answer to a request of `kmip_get_request_set_wrapped`, with the same `how`. `out` is freed with
 /// `kmip_buffer_free`. If the key is in clear, or if the server says that it wrapped it
 /// another way or with another key, it fails with `KMIP_STATUS_INVALID_RESPONSE`. From
 /// 2.0.0 on.
@@ -573,26 +595,28 @@ pub unsafe extern "C" fn kmip_get_request_set_wrapped(
 pub unsafe extern "C" fn kmip_object_wrapped_key(
     object: *const kmip_item,
     wrapping_key: *const kmip_id,
+    how: u32,
     out: *mut kmip_buffer,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
         let item = required(object).map_err(|failure| failure.at("object"))?;
         let with = get::given_id(wrapping_key, "wrapping_key")?;
+        let how = mode_of(how)?;
         if out.is_null() {
             return Err(Failure::argument("out is required"));
         }
         let object = in_any_version(|version| ManagedObject::decode(item, version))?;
         // SAFETY: the caller's promise.
-        unsafe { kmip_buffer::give(out, object.wrapped_key(&with)?) }
+        unsafe { kmip_buffer::give(out, object.wrapped_key(&with, how)?) }
     })
 }
 
 /// Fills `request` as Rust's `client.register_wrapped_key(algorithm, length, wrapped,
-/// wrapping_key, usage)`: a *Register* of a symmetric key of `algorithm`
+/// wrapping_key, usage, how)`: a *Register* of a symmetric key of `algorithm`
 /// (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`) and `length` bits that came wrapped, alone, with
 /// `wrapping_key` of the server: what `kmip_object_wrapped_key` gives, or another
-/// program. The server opens it with the *Cryptographic Parameters* of the wrapping key.
+/// program. `how` it was wrapped is one of `KMIP_WRAP_MODE_*`.
 /// The rest is as in `kmip_register_request_set_symmetric_key`.
 ///
 /// The server decides whether the key may be taken out of it;
@@ -617,6 +641,7 @@ pub unsafe extern "C" fn kmip_register_request_set_wrapped_key(
     wrapped_len: usize,
     wrapping_key: *const kmip_id,
     usage: u32,
+    how: u32,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
@@ -625,14 +650,15 @@ pub unsafe extern "C" fn kmip_register_request_set_wrapped_key(
         let algorithm = known(algorithm, "algorithm")?;
         let with = get::given_id(wrapping_key, "wrapping_key")?;
         let usage = CryptographicUsageMask::from_bits(usage);
-        let made = RegisterRequest::wrapped_key(algorithm, length, wrapped, with, usage)?;
+        let how = mode_of(how)?;
+        let made = RegisterRequest::wrapped_key(algorithm, length, wrapped, with, usage, how)?;
         // SAFETY: the caller's promises.
         unsafe { set(request, attributes, object, &made) }
     })
 }
 
 /// Fills `request` as Rust's `client.import_wrapped_key(id, algorithm, length, wrapped,
-/// wrapping_key, usage)`: an *Import* of the key of
+/// wrapping_key, usage, how)`: an *Import* of the key of
 /// `kmip_register_request_set_wrapped_key`, with the identifier `id`, which the server
 /// has to unwrap before it stores it (*Key Wrap Type* *Not Wrapped*). `request` comes from
 /// `KMIP_IMPORT_REQUEST_INIT`, and is not null. The rest is as there. From 2.0.0 on.
@@ -652,6 +678,7 @@ pub unsafe extern "C" fn kmip_import_request_set_wrapped_key(
     wrapped_len: usize,
     wrapping_key: *const kmip_id,
     usage: u32,
+    how: u32,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
@@ -661,7 +688,8 @@ pub unsafe extern "C" fn kmip_import_request_set_wrapped_key(
         let with = get::given_id(wrapping_key, "wrapping_key")?;
         let name = get::given_id(id, "id")?;
         let usage = CryptographicUsageMask::from_bits(usage);
-        let made = ImportRequest::wrapped_key(name, algorithm, length, wrapped, with, usage)?;
+        let how = mode_of(how)?;
+        let made = ImportRequest::wrapped_key(name, algorithm, length, wrapped, with, usage, how)?;
         // SAFETY: the caller's promises.
         unsafe {
             let last = offset_of!(kmip_import_request, object);

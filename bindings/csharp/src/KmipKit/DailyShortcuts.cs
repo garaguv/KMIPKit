@@ -187,18 +187,20 @@ public partial class Client
 
     /// <summary>
     /// Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server gives the key in clear, or
-    /// wrapped with another, it is an <see cref="ErrorKind.InvalidResponse"/>, and the key is not given. How it is wrapped is
-    /// what the wrapping key says in its Cryptographic Parameters, which it needs (<see cref="Parameters.AesKeyWrap"/>), with
-    /// Wrap Key in its usage. Rust: <c>client.get_wrapped_key</c>. From 2.0.0 on.
+    /// wrapped with another or another way, it is an <see cref="ErrorKind.InvalidResponse"/>, and the key is not given. With
+    /// padding, if <paramref name="how"/> is not said, is what a key made with <c>CreateAesKeyFor(256, KeyPurpose.Wrap)</c> has;
+    /// a server refuses a way that the wrapping key does not say in its Cryptographic Parameters. Rust:
+    /// <c>client.get_wrapped_key</c>. From 2.0.0 on.
     /// </summary>
-    public GetCall<byte[]> GetWrappedKey(Id key, Id wrappingKey) =>
-        new(Daily.Wrapped(key, wrappingKey), new(
-            (request, call, _) => Daily.WrappedKey(wrappingKey)(Send(request, call)), ValidateRequest, PreviewRequest));
+    public GetCall<byte[]> GetWrappedKey(Id key, Id wrappingKey, WrapMode how = WrapMode.Padded) =>
+        new(Daily.Wrapped(key, wrappingKey, how), new(
+            (request, call, _) => Daily.WrappedKey(wrappingKey, how)(Send(request, call)), ValidateRequest, PreviewRequest));
 
     /// <summary>
     /// An AES key of 128, 192 or 256 bits derived with HKDF (RFC 5869) from another key or secret of the server, which has to
-    /// be for Derive Key. <paramref name="info"/> says what this key is for, so that another gives another key. The hash is a
-    /// <see cref="HashingAlgorithm"/>, SHA-256 if it is null. The server decides whether the key may be taken
+    /// be for Derive Key. <paramref name="info"/> says what this key is for, so that another gives another key: the purpose is not part of what is derived. The hash is a
+    /// <see cref="HashingAlgorithm"/>, SHA-256 if it is null. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never. Rust: <c>client.derive_aes_key_hkdf</c>. From
     /// 2.0.0 on.
@@ -211,7 +213,8 @@ public partial class Client
     /// An AES key derived with PBKDF2 (RFC 8018) from a password that the server has as a Secret Data for Derive Key: KMIP
     /// takes an object, and not the text. The salt is of 16 bytes or more, at random, and is kept to derive the same key
     /// again. It is of 600,000 iterations and with SHA-256 if they are null. Warning: with fewer iterations a password is
-    /// guessed sooner; say another number only for a key that was derived with it. Less than 1,000 are refused. The server decides whether the key may be taken
+    /// guessed sooner; say another number only for a key that was derived with it. Less than 1,000 are refused. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// Rust: <c>client.derive_aes_key_pbkdf2</c>. From 2.0.0 on.
@@ -222,26 +225,28 @@ public partial class Client
 
     /// <summary>
     /// Register of a symmetric key that came wrapped, alone, with another of the server: what <see cref="GetWrappedKey"/>
-    /// gives, or another program. The server opens it with the Cryptographic Parameters of the wrapping key. Bytes that are
-    /// not longer than the key, which may be in clear, are an <see cref="ErrorKind.Configuration"/>. The server decides whether the key may be taken
+    /// gives, or another program. With padding, if <paramref name="how"/> it was wrapped is not said. Bytes that are
+    /// not longer than the key, which may be in clear, are an <see cref="ErrorKind.Configuration"/>. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// Rust: <c>client.register_wrapped_key</c>. From 2.0.0 on.
     /// </summary>
     public RegisterCall<RegisterResponse> RegisterWrappedKey(
-        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage) =>
-        new(Daily.RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage), SyncVia<RegisterRequest, RegisterResponse, RegisterCall<RegisterResponse>>());
+        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how = WrapMode.Padded) =>
+        new(Daily.RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage, how), SyncVia<RegisterRequest, RegisterResponse, RegisterCall<RegisterResponse>>());
 
     /// <summary>
     /// Import of the key of <see cref="RegisterWrappedKey"/>, with the identifier that it has to have. The server unwraps it
-    /// before it stores it. The server decides whether the key may be taken
+    /// before it stores it. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never. Rust: <c>client.import_wrapped_key</c>. From
     /// 2.0.0 on.
     /// </summary>
     public ImportCall<ImportResponse> ImportWrappedKey(
-        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage) =>
-        new(Daily.ImportWrapped(id, algorithm, length, wrapped, wrappingKey, usage), SyncVia<ImportRequest, ImportResponse, ImportCall<ImportResponse>>());
+        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how = WrapMode.Padded) =>
+        new(Daily.ImportWrapped(id, algorithm, length, wrapped, wrappingKey, usage, how), SyncVia<ImportRequest, ImportResponse, ImportCall<ImportResponse>>());
 
     /// <summary>
     /// Certify of a certificate request (CSR) that a file has in PEM or DER. Bytes that are not one are an
@@ -315,19 +320,21 @@ public partial class AsyncPool
 
     /// <summary>
     /// Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server gives the key in clear, or
-    /// wrapped with another, it is an <see cref="ErrorKind.InvalidResponse"/>, and the key is not given. How it is wrapped is
-    /// what the wrapping key says in its Cryptographic Parameters, which it needs (<see cref="Parameters.AesKeyWrap"/>), with
-    /// Wrap Key in its usage. Rust: <c>client.get_wrapped_key</c>. From 2.0.0 on.
+    /// wrapped with another or another way, it is an <see cref="ErrorKind.InvalidResponse"/>, and the key is not given. With
+    /// padding, if <paramref name="how"/> is not said, is what a key made with <c>CreateAesKeyFor(256, KeyPurpose.Wrap)</c> has;
+    /// a server refuses a way that the wrapping key does not say in its Cryptographic Parameters. Rust:
+    /// <c>client.get_wrapped_key</c>. From 2.0.0 on.
     /// </summary>
-    public GetCall<Task<byte[]>> GetWrappedKey(Id key, Id wrappingKey) =>
-        new(Daily.Wrapped(key, wrappingKey), new(
-            async (request, call, token) => Daily.WrappedKey(wrappingKey)(await SendAsync(request, call, token).ConfigureAwait(false)),
+    public GetCall<Task<byte[]>> GetWrappedKey(Id key, Id wrappingKey, WrapMode how = WrapMode.Padded) =>
+        new(Daily.Wrapped(key, wrappingKey, how), new(
+            async (request, call, token) => Daily.WrappedKey(wrappingKey, how)(await SendAsync(request, call, token).ConfigureAwait(false)),
             ValidateRequest, PreviewRequest));
 
     /// <summary>
     /// An AES key of 128, 192 or 256 bits derived with HKDF (RFC 5869) from another key or secret of the server, which has to
-    /// be for Derive Key. <paramref name="info"/> says what this key is for, so that another gives another key. The hash is a
-    /// <see cref="HashingAlgorithm"/>, SHA-256 if it is null. The server decides whether the key may be taken
+    /// be for Derive Key. <paramref name="info"/> says what this key is for, so that another gives another key: the purpose is not part of what is derived. The hash is a
+    /// <see cref="HashingAlgorithm"/>, SHA-256 if it is null. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never. Rust: <c>client.derive_aes_key_hkdf</c>. From
     /// 2.0.0 on.
@@ -340,7 +347,8 @@ public partial class AsyncPool
     /// An AES key derived with PBKDF2 (RFC 8018) from a password that the server has as a Secret Data for Derive Key: KMIP
     /// takes an object, and not the text. The salt is of 16 bytes or more, at random, and is kept to derive the same key
     /// again. It is of 600,000 iterations and with SHA-256 if they are null. Warning: with fewer iterations a password is
-    /// guessed sooner; say another number only for a key that was derived with it. Less than 1,000 are refused. The server decides whether the key may be taken
+    /// guessed sooner; say another number only for a key that was derived with it. Less than 1,000 are refused. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// Rust: <c>client.derive_aes_key_pbkdf2</c>. From 2.0.0 on.
@@ -351,26 +359,28 @@ public partial class AsyncPool
 
     /// <summary>
     /// Register of a symmetric key that came wrapped, alone, with another of the server: what <see cref="GetWrappedKey"/>
-    /// gives, or another program. The server opens it with the Cryptographic Parameters of the wrapping key. Bytes that are
-    /// not longer than the key, which may be in clear, are an <see cref="ErrorKind.Configuration"/>. The server decides whether the key may be taken
+    /// gives, or another program. With padding, if <paramref name="how"/> it was wrapped is not said. Bytes that are
+    /// not longer than the key, which may be in clear, are an <see cref="ErrorKind.Configuration"/>. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// Rust: <c>client.register_wrapped_key</c>. From 2.0.0 on.
     /// </summary>
     public RegisterCall<Task<RegisterResponse>> RegisterWrappedKey(
-        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage) =>
-        new(Daily.RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage), AsyncVia<RegisterRequest, RegisterResponse, RegisterCall<Task<RegisterResponse>>>());
+        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how = WrapMode.Padded) =>
+        new(Daily.RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage, how), AsyncVia<RegisterRequest, RegisterResponse, RegisterCall<Task<RegisterResponse>>>());
 
     /// <summary>
     /// Import of the key of <see cref="RegisterWrappedKey"/>, with the identifier that it has to have. The server unwraps it
-    /// before it stores it. The server decides whether the key may be taken
+    /// before it stores it. The key does nothing
+    /// until it is activated: <c>.WithActive()</c> does it in this request. The server decides whether the key may be taken
     /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
     /// <c>Item.Bool(Tag.Extractable, false)</c> never. Rust: <c>client.import_wrapped_key</c>. From
     /// 2.0.0 on.
     /// </summary>
     public ImportCall<Task<ImportResponse>> ImportWrappedKey(
-        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage) =>
-        new(Daily.ImportWrapped(id, algorithm, length, wrapped, wrappingKey, usage), AsyncVia<ImportRequest, ImportResponse, ImportCall<Task<ImportResponse>>>());
+        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how = WrapMode.Padded) =>
+        new(Daily.ImportWrapped(id, algorithm, length, wrapped, wrappingKey, usage, how), AsyncVia<ImportRequest, ImportResponse, ImportCall<Task<ImportResponse>>>());
 
     /// <summary>
     /// Certify of a certificate request (CSR) that a file has in PEM or DER. Bytes that are not one are an
@@ -458,7 +468,7 @@ internal static unsafe class Daily
         return new Found(one != 0 ? all[0] : null, all);
     }
 
-    internal static GetRequest Wrapped(Id key, Id wrappingKey)
+    internal static GetRequest Wrapped(Id key, Id wrappingKey, WrapMode how)
     {
         ShortcutStarts.RequireId(key);
         ShortcutStarts.RequireId(wrappingKey);
@@ -468,7 +478,7 @@ internal static unsafe class Daily
         nint error = arena.AllocPointer();
         KmipException.Check(
             Native.kmip_get_request_set_wrapped(
-                0, specification, 0, arena.IdPointer(wrappingKey, nameof(wrappingKey)), error),
+                0, specification, 0, arena.IdPointer(wrappingKey, nameof(wrappingKey)), (uint)how, error),
             error);
         return new GetRequest
         {
@@ -478,12 +488,12 @@ internal static unsafe class Daily
         };
     }
 
-    internal static Func<GetResponse, byte[]> WrappedKey(Id wrappingKey) => answer =>
+    internal static Func<GetResponse, byte[]> WrappedKey(Id wrappingKey, WrapMode how) => answer =>
     {
         using var arena = new MarshalArena();
         nint with = arena.IdPointer(wrappingKey, nameof(wrappingKey));
         return Kmip.Written(answer.Object!, (item, buffer, error) =>
-            Native.kmip_object_wrapped_key(item, with, buffer, error));
+            Native.kmip_object_wrapped_key(item, with, (uint)how, buffer, error));
     };
 
     private delegate uint Derives(nint list, nint parameters, MarshalArena arena, nint error);
@@ -533,7 +543,7 @@ internal static unsafe class Daily
     }
 
     internal static RegisterRequest RegisterWrapped(
-        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage)
+        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how)
     {
         ArgumentNullException.ThrowIfNull(wrapped);
         ShortcutStarts.RequireId(wrappingKey);
@@ -546,7 +556,7 @@ internal static unsafe class Daily
         KmipException.Check(
             Native.kmip_register_request_set_wrapped_key(
                 0, list, found, algorithm, length, data.Data, data.Len,
-                arena.IdPointer(wrappingKey, nameof(wrappingKey)), usage, error),
+                arena.IdPointer(wrappingKey, nameof(wrappingKey)), usage, (uint)how, error),
             error);
         RegisterRequest request =
             ShortcutStarts.Register(Item.TakeNative(*(nint*)found, "the object is not a valid item"));
@@ -555,10 +565,10 @@ internal static unsafe class Daily
     }
 
     internal static ImportRequest ImportWrapped(
-        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage)
+        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how)
     {
         ShortcutStarts.RequireId(id);
-        RegisterRequest made = RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage);
+        RegisterRequest made = RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage, how);
         // The server unwraps it before it stores it, so that it can be used there.
         return new ImportRequest
         {

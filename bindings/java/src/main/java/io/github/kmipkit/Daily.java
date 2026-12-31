@@ -127,25 +127,26 @@ final class Daily {
         }
     }
 
-    static GetRequest wrapped(Id key, Id wrappingKey) {
+    static GetRequest wrapped(Id key, Id wrappingKey, WrapMode how) {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(wrappingKey, "wrappingKey");
+        Objects.requireNonNull(how, "how");
         try (Marshal marshal = new Marshal()) {
             MemorySegment specification = marshal.pointer();
             MemorySegment error = marshal.pointer();
             KmipException.check(Native.kmip_get_request_set_wrapped(MemorySegment.NULL, specification,
-                MemorySegment.NULL, marshal.cId(wrappingKey, "wrappingKey"), error), error);
+                MemorySegment.NULL, marshal.cId(wrappingKey, "wrappingKey"), how.number(), error), error);
             return new GetRequest().uniqueIdentifier(key).keyWrappingSpecification(
                 Item.owned(specification.get(ValueLayout.ADDRESS, 0), "the Key Wrapping Specification"));
         }
     }
 
-    static Function<GetResponse, byte[]> wrappedKey(Id wrappingKey) {
+    static Function<GetResponse, byte[]> wrappedKey(Id wrappingKey, WrapMode how) {
         return answer -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment with = marshal.cId(wrappingKey, "wrappingKey");
                 return Kmip.written(answer.object(), (object, buffer, error) ->
-                    Native.kmip_object_wrapped_key(object, with, buffer, error));
+                    Native.kmip_object_wrapped_key(object, with, how.number(), buffer, error));
             }
         };
     }
@@ -190,7 +191,9 @@ final class Daily {
                 error));
     }
 
-    static RegisterRequest registerWrapped(int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage) {
+    static RegisterRequest registerWrapped(
+            int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage, WrapMode how) {
+        Objects.requireNonNull(how, "how");
         Objects.requireNonNull(wrapped, "wrapped");
         Objects.requireNonNull(wrappingKey, "wrappingKey");
         try (Marshal marshal = new Marshal()) {
@@ -199,16 +202,16 @@ final class Daily {
             MemorySegment error = marshal.pointer();
             KmipException.check(Native.kmip_register_request_set_wrapped_key(MemorySegment.NULL, list, object,
                 algorithm, length, marshal.cBytes(wrapped), wrapped.length,
-                marshal.cId(wrappingKey, "wrappingKey"), usage, error), error);
+                marshal.cId(wrappingKey, "wrappingKey"), usage, how.number(), error), error);
             return Starts.register(Item.owned(object.get(ValueLayout.ADDRESS, 0), "the wrapped key"))
                 .attributes(Attributes.copied(list));
         }
     }
 
     static ImportRequest importWrapped(
-            Id id, int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage) {
+            Id id, int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage, WrapMode how) {
         Objects.requireNonNull(id, "id");
-        RegisterRequest made = registerWrapped(algorithm, length, wrapped, wrappingKey, usage);
+        RegisterRequest made = registerWrapped(algorithm, length, wrapped, wrappingKey, usage, how);
         // The server unwraps it before it stores it, so that it can be used there.
         return new ImportRequest().uniqueIdentifier(id).objectType(made.objectType())
             .keyWrapType(KeyWrapType.NOT_WRAPPED).attributes(made.attributes()).object(made.object());

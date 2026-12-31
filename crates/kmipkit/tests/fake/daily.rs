@@ -28,7 +28,7 @@ pub enum LeavesOut {
 /// A server that does all of it, and then what each of `words` says, which are
 /// separated by commas: `plain` (nothing), `3.0` (it speaks KMIP 3.0, and 2.1 if
 /// it is not said), `no-iv`, `no-tag`, `half-tag`, `no-data`, `in-clear`,
-/// `another-key` (it wraps a key so), `one-alone` (a *Locate* gives one object at
+/// `another-key` and `another-way` (it wraps a key so), `one-alone` (a *Locate* gives one object at
 /// most, and says how many there are), `none-given` (it gives none), `safe` and
 /// `not-safe` (what it says of itself), `profile` (it says it with the profile).
 pub fn server(words: &str) -> FakeServer {
@@ -51,6 +51,7 @@ pub fn server(words: &str) -> FakeServer {
             "no-data" => server.leaves_out = Some(LeavesOut::Decrypted),
             "in-clear" => server.wraps = wrapping::Wraps::InClear,
             "another-key" => server.wraps = wrapping::Wraps::WithAnotherKey,
+            "another-way" => server.wraps = wrapping::Wraps::AnotherWay,
             "one-alone" => server.longest_page = 1,
             "none-given" => server.longest_page = 0,
             "safe" => server.quantum_safe = Some(true),

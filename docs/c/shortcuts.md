@@ -120,6 +120,59 @@ Whether a server is ready for post-quantum cryptography is one call,
   (`KMIP_READINESS_OF_ENCAPSULATION`);
 - `kmip_readiness_explanation(readiness)` is the same in a sentence, for people.
 
+`how` a key is wrapped is `KMIP_WRAP_MODE_PADDED`, `KMIP_WRAP_MODE_UNPADDED` or
+`KMIP_WRAP_MODE_OF_THE_KEY`, the same in the three and in `kmip_object_wrapped_key`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `kmip_attributes_add_active` does in
+the same request. This stores a password and derives a key from it; a key to derive from is made with
+`kmip_create_request_set_aes_key` and the same usage, and one to wrap with
+`kmip_create_request_set_aes_key_for` and `KMIP_KEY_PURPOSE_WRAP`, which says how it wraps.
+
+```c
+static const uint8_t password[] = "correct horse battery";
+/* At random, and kept to derive the same key again. */
+uint8_t salt[16] = {0};
+
+kmip_item *secret = kmip_item_secret_data(
+    KMIP_SECRET_DATA_TYPE_PASSWORD,
+    kmip_item_key_block(KMIP_KEY_FORMAT_TYPE_OPAQUE, password, sizeof password - 1, 0, 0));
+kmip_attributes *its = kmip_attributes_new(), *attributes = kmip_attributes_new();
+kmip_item *parameters = NULL;
+kmip_register_request store = KMIP_REGISTER_REQUEST_INIT;
+kmip_register_response stored = KMIP_REGISTER_RESPONSE_INIT;
+kmip_derive_key_request derive = KMIP_DERIVE_KEY_REQUEST_INIT;
+kmip_derive_key_response derived = KMIP_DERIVE_KEY_RESPONSE_INIT;
+kmip_status status = kmip_register_request_set_object(&store, its, secret, &error);
+kmip_attributes_add_usage(its, KMIP_CRYPTOGRAPHIC_USAGE_MASK_DERIVE_KEY);
+kmip_attributes_add_active(its);
+if (status == KMIP_STATUS_OK) {
+    status = kmip_register(client, &store, &stored, &error);
+}
+if (status == KMIP_STATUS_OK) {
+    status = kmip_derive_key_request_set_aes_pbkdf2(&derive, attributes, &parameters,
+                                                    &stored.unique_identifier, 256,
+                                                    KMIP_KEY_PURPOSE_ENCRYPT, salt, sizeof salt, 0,
+                                                    0, &error);
+}
+kmip_attributes_add_active(attributes);
+if (status == KMIP_STATUS_OK && kmip_derive_key(client, &derive, &derived, &error) == KMIP_STATUS_OK) {
+    printf("%s\n", derived.unique_identifier.text);
+}
+kmip_response_free(&derived);
+kmip_response_free(&stored);
+kmip_item_free(parameters);
+kmip_item_free(secret);
+kmip_attributes_free(attributes);
+kmip_attributes_free(its);
+```
+
+A server that has several authorities, or none of its own, signs a CSR with the one that the links of
+the new certificate say: `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`, with
+`KMIP_LINK_TYPE_CERTIFICATE_LINK` and `KMIP_LINK_TYPE_PRIVATE_KEY_LINK`.
+
 ## Refinements
 
 | Rust | C |

@@ -1121,9 +1121,9 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      * gives the key in clear, or wrapped with another, it is an error of the kind
      * {@link ErrorKind#INVALID_RESPONSE}, and the key is not given.
      *
-     * <p>How it is wrapped is what the wrapping key says in its <em>Cryptographic
-     * Parameters</em>, which it needs ({@link Parameters#aesKeyWrap(boolean)}), with <em>Wrap
-     * Key</em> in its usage.
+     * <p>It is wrapped with padding, {@link WrapMode#PADDED}, which is what a key made with
+     * {@code createAesKeyFor(256, KeyPurpose.WRAP)} has; {@link #getWrappedKey(Id, Id, WrapMode)}
+     * asks for another way.
      * Rust: {@code client.get_wrapped_key(key, wrapping_key)}. From 2.0.0 on.
      *
      * @param key the identifier of the key, as the server gave it
@@ -1131,24 +1131,30 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default GetCall<byte[]> getWrappedKey(String key, String wrappingKey) {
-        return getWrappedKey(Id.of(key), Id.of(wrappingKey));
+        return getWrappedKey(Id.of(key), Id.of(wrappingKey), WrapMode.PADDED);
     }
 
     /**
-     * {@link #getWrappedKey(String, String)} with an {@link Id}. From 2.0.0 on.
+     * {@link #getWrappedKey(String, String)} with an {@link Id}, and how it is wrapped. A server
+     * refuses a way that the wrapping key does not say in its <em>Cryptographic Parameters</em>;
+     * and if it says that it wrapped the key another way, the key is not given. From 2.0.0 on.
      *
      * @param key the key
      * @param wrappingKey the key that wraps it
+     * @param how the way
      * @return the shortcut, to refine and {@code send()}
      */
-    default GetCall<byte[]> getWrappedKey(Id key, Id wrappingKey) {
-        return new GetCall<>(Daily.wrapped(key, wrappingKey),
-            Daily.reads(via(), Daily.wrappedKey(wrappingKey)));
+    default GetCall<byte[]> getWrappedKey(Id key, Id wrappingKey, WrapMode how) {
+        return new GetCall<>(Daily.wrapped(key, wrappingKey, how),
+            Daily.reads(via(), Daily.wrappedKey(wrappingKey, how)));
     }
 
     /**
      * An AES key derived with HKDF (RFC 5869) from another key or secret of the server, which
-     * has to be for <em>Derive Key</em>, with SHA-256.
+     * has to be for <em>Derive Key</em>, with SHA-256. Each use needs an {@code info} of its own:
+     * {@code purpose} is not part of what is derived.
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
      *
      * <p>The server decides whether the key may be taken out of it:
      * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
@@ -1189,6 +1195,8 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      * An AES key derived with PBKDF2 (RFC 8018) from a password that the server has as a
      * <em>Secret Data</em> for <em>Derive Key</em>: KMIP takes an object, and not the text.
      * It is of 600,000 iterations, with SHA-256.
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
      *
      * <p>The server decides whether the key may be taken out of it:
      * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
@@ -1232,7 +1240,9 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
     /**
      * <em>Register</em> of a symmetric key that came wrapped, alone, with another of the
      * server: what {@link #getWrappedKey(String, String)} gives, or another program. The server
-     * opens it with the <em>Cryptographic Parameters</em> of the wrapping key.
+     * is told that it was wrapped with padding ({@link WrapMode#PADDED}).
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
      *
      * <p>The server decides whether the key may be taken out of it:
      * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
@@ -1251,29 +1261,33 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      */
     default RegisterCall<RegisterResponse> registerWrappedKey(
             int algorithm, int length, byte[] wrapped, String wrappingKey, int usage) {
-        return registerWrappedKey(algorithm, length, wrapped, Id.of(wrappingKey), usage);
+        return registerWrappedKey(algorithm, length, wrapped, Id.of(wrappingKey), usage, WrapMode.PADDED);
     }
 
     /**
-     * {@link #registerWrappedKey(int, int, byte[], String, int)} with an {@link Id}. From 2.0.0 on.
+     * {@link #registerWrappedKey(int, int, byte[], String, int)} with an {@link Id}, and
+     * how it was wrapped. From 2.0.0 on.
      *
      * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
      * @param length the length of the key in bits
      * @param wrapped the wrapped bytes
      * @param wrappingKey the key of the server that it is wrapped with
      * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @param how how it was wrapped
      * @return the shortcut, to refine and {@code send()}
      * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if the bytes are not longer than
      *     the key, which may be in clear, or the algorithm has no such key; nothing is sent
      */
     default RegisterCall<RegisterResponse> registerWrappedKey(
-            int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage) {
-        return new RegisterCall<>(Daily.registerWrapped(algorithm, length, wrapped, wrappingKey, usage), via());
+            int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage, WrapMode how) {
+        return new RegisterCall<>(Daily.registerWrapped(algorithm, length, wrapped, wrappingKey, usage, how), via());
     }
 
     /**
      * <em>Import</em> of the key of {@link #registerWrappedKey(int, int, byte[], String, int)},
      * with the identifier that it has to have. The server unwraps it before it stores it.
+     *
+     * <p>The key does nothing until it is activated: {@code .active()} does it in this request.
      *
      * <p>The server decides whether the key may be taken out of it:
      * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
@@ -1293,7 +1307,8 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      */
     default ImportCall<ImportResponse> importWrappedKey(
             String id, int algorithm, int length, byte[] wrapped, String wrappingKey, int usage) {
-        return importWrappedKey(Id.of(id), algorithm, length, wrapped, Id.of(wrappingKey), usage);
+        return importWrappedKey(
+            Id.of(id), algorithm, length, wrapped, Id.of(wrappingKey), usage, WrapMode.PADDED);
     }
 
     /**
@@ -1305,14 +1320,15 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      * @param wrapped the wrapped bytes
      * @param wrappingKey the key of the server that it is wrapped with
      * @param usage bits of {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @param how how it was wrapped
      * @return the shortcut, to refine and {@code send()}
      * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if the bytes are not longer than
      *     the key, which may be in clear, or the algorithm has no such key; nothing is sent
      */
     default ImportCall<ImportResponse> importWrappedKey(
-            Id id, int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage) {
+            Id id, int algorithm, int length, byte[] wrapped, Id wrappingKey, int usage, WrapMode how) {
         return new ImportCall<>(
-            Daily.importWrapped(id, algorithm, length, wrapped, wrappingKey, usage), via());
+            Daily.importWrapped(id, algorithm, length, wrapped, wrappingKey, usage, how), via());
     }
 
     /**

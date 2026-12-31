@@ -26,7 +26,7 @@ type daily interface {
 	EncryptChaCha20Poly1305(ctx context.Context, key kmipkit.ID, data []byte, options ...kmipkit.EncryptOption) (*kmipkit.EncryptedData, error)
 	DecryptChaCha20Poly1305(ctx context.Context, encrypted *kmipkit.EncryptedData, options ...kmipkit.DecryptOption) (kmipkit.Secret, error)
 	FindByName(ctx context.Context, name string) (*kmipkit.Found, error)
-	GetWrappedKey(ctx context.Context, key, wrappingKey kmipkit.ID) ([]byte, error)
+	GetWrappedKey(ctx context.Context, key, wrappingKey kmipkit.ID, how kmipkit.WrapMode) ([]byte, error)
 }
 
 // shortcutsOf are a client and the pools of a new server, which does what words say.
@@ -280,44 +280,54 @@ func TestCommonShortcutKeyDerivedRefused(t *testing.T) {
 
 var sixteen = []byte{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}
 
-// twoKeys are one to wrap, and one of the bytes 0 to 15 to encrypt.
-func twoKeys(t *testing.T, client *kmipkit.Client) (wrapping, key kmipkit.ID) {
+// twoKeys are one to wrap, without padding too if how says it, and one of the bytes 0 to 15
+// to encrypt and decrypt.
+func twoKeys(t *testing.T, client *kmipkit.Client, how kmipkit.WrapMode) (wrapping, key kmipkit.ID) {
 	t.Helper()
-	how := kmipkit.WithAttribute(kmipkit.AESKeyWrapParameters(true).Item())
-	wrapping = must(client.CreateAESKeyFor(t.Context(), 256, kmipkit.KeyPurposeWrap, how, kmipkit.WithActive())).UniqueIdentifier
-	key = must(client.RegisterSymmetricKey(t.Context(), kmipkit.CryptographicAlgorithmAES, sixteen, encrypts, kmipkit.WithActive())).UniqueIdentifier
+	options := []kmipkit.CreateOption{kmipkit.WithActive()}
+	if how == kmipkit.WrapModeUnpadded {
+		options = append(options, kmipkit.WithAttribute(kmipkit.AESKeyWrapParameters(false).Item()))
+	}
+	wrapping = must(client.CreateAESKeyFor(t.Context(), 256, kmipkit.KeyPurposeWrap, options...)).UniqueIdentifier
+	key = must(client.RegisterSymmetricKey(t.Context(), kmipkit.CryptographicAlgorithmAES, sixteen, encrypts|decrypts, kmipkit.WithActive())).UniqueIdentifier
 	return wrapping, key
 }
 
 func TestCommonShortcutKeyWrappedWithAnother(t *testing.T) {
 	s, ctx := needServer(t), t.Context()
-	client, senders, _ := s.shortcutsOf(t, "plain", "")
-	wrapping, key := twoKeys(t, client)
-	wrapped := must(client.GetWrappedKey(ctx, key, wrapping))
-	expect(t, len(wrapped) == 24 && !bytes.Contains(wrapped, sixteen), fmt.Sprint(len(wrapped)))
-	for _, sender := range senders {
-		expect(t, bytes.Equal(wrapped, must(sender.GetWrappedKey(ctx, key, wrapping))), "another")
-	}
-	aes := kmipkit.CryptographicAlgorithmAES
-	registered := must(client.RegisterWrappedKey(ctx, aes, 128, wrapped, wrapping, encrypts, kmipkit.WithActive()))
-	imported := must(client.ImportWrappedKey(ctx, kmipkit.TextID("imported"), aes, 128, wrapped, wrapping, encrypts, kmipkit.WithActive()))
-	expect(t, imported.UniqueIdentifier.Text == "imported", imported.UniqueIdentifier.Text)
-	for _, id := range []kmipkit.ID{registered.UniqueIdentifier, imported.UniqueIdentifier} {
-		object := must(client.Get(ctx, kmipkit.NewGetRequest(id))).Object
-		expect(t, bytes.Equal(must(kmipkit.ObjectKeyBytes(object, kmipkit.Version21)), sixteen), id.Text)
-		block := object.Child(kmipkit.TagKeyBlock)
-		said := fmt.Sprint(block.Child(kmipkit.TagCryptographicAlgorithm).Number, block.Child(kmipkit.TagCryptographicLength).Number)
-		expect(t, said == fmt.Sprint(uint32(aes), 128), said)
+	for _, row := range commonRows(t, "shortcut_key_wrapped_with_another") {
+		how := kmipkit.WrapMode(number(row[0]))
+		client, senders, _ := s.shortcutsOf(t, "plain", "")
+		wrapping, key := twoKeys(t, client, how)
+		wrapped := must(client.GetWrappedKey(ctx, key, wrapping, how))
+		expect(t, len(wrapped) == 24 && !bytes.Contains(wrapped, sixteen), fmt.Sprint(len(wrapped)))
+		for _, sender := range senders {
+			expect(t, bytes.Equal(wrapped, must(sender.GetWrappedKey(ctx, key, wrapping, how))), "another")
+		}
+		aes, usage := kmipkit.CryptographicAlgorithmAES, encrypts|decrypts
+		registered := must(client.RegisterWrappedKey(ctx, aes, 128, wrapped, wrapping, usage, how, kmipkit.WithActive()))
+		imported := must(client.ImportWrappedKey(ctx, kmipkit.TextID("imported"), aes, 128, wrapped, wrapping, usage, how, kmipkit.WithActive()))
+		expect(t, imported.UniqueIdentifier.Text == "imported", imported.UniqueIdentifier.Text)
+		for _, id := range []kmipkit.ID{registered.UniqueIdentifier, imported.UniqueIdentifier} {
+			object := must(client.Get(ctx, kmipkit.NewGetRequest(id))).Object
+			expect(t, bytes.Equal(must(kmipkit.ObjectKeyBytes(object, kmipkit.Version21)), sixteen), id.Text)
+			block := object.Child(kmipkit.TagKeyBlock)
+			said := fmt.Sprint(block.Child(kmipkit.TagCryptographicAlgorithm).Number, block.Child(kmipkit.TagCryptographicLength).Number)
+			expect(t, said == fmt.Sprint(uint32(aes), 128), said)
+		}
+		encrypted := must(client.EncryptAESGCM(ctx, registered.UniqueIdentifier, []byte("a text")))
+		encrypted.Key = key
+		expect(t, string(must(client.DecryptAESGCM(ctx, encrypted))) == "a text", row[0])
 	}
 }
 
 func TestCommonShortcutKeyThatIsNotWrapped(t *testing.T) {
 	s, ctx := needServer(t), t.Context()
-	for words, why := range map[string]string{"in-clear": "without wrapping it", "another-key": "and not with"} {
+	for words, why := range map[string]string{"in-clear": "without wrapping it", "another-key": "and not with", "another-way": "and not with AESKeyWrapPadding"} {
 		client, senders, _ := s.shortcutsOf(t, words, "")
-		wrapping, key := twoKeys(t, client)
+		wrapping, key := twoKeys(t, client, kmipkit.WrapModePadded)
 		for _, sender := range senders {
-			_, err := sender.GetWrappedKey(ctx, key, wrapping)
+			_, err := sender.GetWrappedKey(ctx, key, wrapping, kmipkit.WrapModePadded)
 			isSaid(t, err, kmipkit.StatusInvalidResponse, why)
 		}
 	}
@@ -329,9 +339,9 @@ func TestCommonShortcutKeyThatIsNotWrapped(t *testing.T) {
 		}
 		aes, length, wrapped := kmipkit.CryptographicAlgorithmAES, int32(number(row[3])), make([]byte, number(row[1]))
 		with, usage := kmipkit.TextID("a"), kmipkit.CryptographicUsageMask(number(row[2]))
-		_, err := client.RegisterWrappedKey(ctx, aes, length, wrapped, with, usage)
+		_, err := client.RegisterWrappedKey(ctx, aes, length, wrapped, with, usage, kmipkit.WrapModePadded)
 		isSaid(t, err, kind, row[5])
-		_, err = client.ImportWrappedKey(ctx, kmipkit.TextID("an"), aes, length, wrapped, with, usage)
+		_, err = client.ImportWrappedKey(ctx, kmipkit.TextID("an"), aes, length, wrapped, with, usage, kmipkit.WrapModePadded)
 		isSaid(t, err, kind, row[5])
 	}
 }

@@ -331,6 +331,7 @@ class OperationsTest {
             case "OperationData" -> OperationData.of(new byte[3 + place]);
             case "VendorAttributeName" -> new VendorAttributeName("x.vendor", "tier");
             case "KeyPurpose" -> KeyPurpose.SIGN;
+            case "WrapMode" -> WrapMode.PADDED;
             case "EncryptedData" -> new EncryptedData(Id.of("key"), new byte[12], new byte[3], new byte[16]);
             case "Item", "ItemSource" -> Item.integer(io.github.kmipkit.spec.Tag.CRYPTOGRAPHIC_LENGTH, place);
             default -> throw new AssertionError("no argument of the type " + type);

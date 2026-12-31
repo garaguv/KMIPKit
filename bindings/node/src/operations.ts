@@ -6270,8 +6270,10 @@ export type DeriveAesKeyHkdfOptions = Omit<DeriveKeyFields, 'objectType' | 'uniq
  * Rust: `client.derive_aes_key_hkdf(key, length, purpose, salt, info, hash)`.
  * An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
  * secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
- * key is for, so that another gives another key. `hash` is a `HashingAlgorithm`, or
- * None for SHA-256. What is not so is an `InvalidRequestError`.
+ * key is for: `purpose` is not part of what is derived, so each use needs its own.
+ * `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+ * `InvalidRequestError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  *
  * The server decides whether the key may be taken out of it. Give as `attributes`
@@ -6304,6 +6306,7 @@ export type DeriveAesKeyPbkdf2Options = Omit<DeriveKeyFields, 'objectType' | 'un
  * text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
  * again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
  * is an `InvalidRequestError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  *
  * **Warning**: with fewer iterations a password is guessed sooner. Say another number
@@ -6408,14 +6411,14 @@ export function getAttributesRequest(
 }
 
 /** What `importWrappedKey` takes besides what goes before it. */
-export type ImportWrappedKeyOptions = Omit<ImportFields, 'uniqueIdentifier' | 'objectType' | 'keyWrapType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+export type ImportWrappedKeyOptions = Omit<ImportFields, 'uniqueIdentifier' | 'objectType' | 'keyWrapType' | 'object'> & { how?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Import* that `importWrappedKey` sends, without sending it.
  *
- * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)`.
+ * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
  * The key of `client.registerWrappedKey`, with the identifier that it has to have. The
- * server unwraps it before it stores it.
+ * server unwraps it before it stores it. More servers take the *Register*.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  *
  * The server decides whether the key may be taken out of it. Give as `attributes`
@@ -6425,12 +6428,12 @@ export type ImportWrappedKeyOptions = Omit<ImportFields, 'uniqueIdentifier' | 'o
 export function importWrappedKeyRequest(
   newIdentifier: Identifier, algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options: ImportWrappedKeyOptions = {},
 ): ImportRequest {
-  const { name, active, attributes, ...fields } = options;
+  const { how, name, active, attributes, ...fields } = options;
   return new ImportRequest({
     ...fields,
     ...shortcuts.imported(
       newIdentifier,
-      { algorithm, length, wrapped, wrappingKey, usage },
+      { algorithm, length, wrapped, wrappingKey, usage, how },
       attributes,
       { name, active },
     ),
@@ -6672,16 +6675,17 @@ export function registerCertificateRequest(
 }
 
 /** What `registerWrappedKey` takes besides what goes before it. */
-export type RegisterWrappedKeyOptions = Omit<RegisterFields, 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+export type RegisterWrappedKeyOptions = Omit<RegisterFields, 'objectType' | 'object'> & { how?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Register* that `registerWrappedKey` sends, without sending it.
  *
- * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)`.
+ * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`.
  * A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
  * `wrappingKey` of the server: what `client.getWrappedKey` gives, or another program.
- * The server opens it with the *Cryptographic Parameters* of the wrapping key. Bytes
- * that are not longer than the key, which may be in clear, are a `ConfigurationError`.
+ * `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+ * not longer than the key, which may be in clear, are a `ConfigurationError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  *
  * The server decides whether the key may be taken out of it. Give as `attributes`
@@ -6691,10 +6695,10 @@ export type RegisterWrappedKeyOptions = Omit<RegisterFields, 'objectType' | 'obj
 export function registerWrappedKeyRequest(
   algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options: RegisterWrappedKeyOptions = {},
 ): RegisterRequest {
-  const { name, active, attributes, ...fields } = options;
+  const { how, name, active, attributes, ...fields } = options;
   return new RegisterRequest({
     ...fields,
-    ...shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage }, attributes, {
+    ...shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage, how }, attributes, {
       name,
       active,
     }),
@@ -7117,8 +7121,10 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.derive_aes_key_hkdf(key, length, purpose, salt, info, hash)`.
    * An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
    * secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
-   * key is for, so that another gives another key. `hash` is a `HashingAlgorithm`, or
-   * None for SHA-256. What is not so is an `InvalidRequestError`.
+   * key is for: `purpose` is not part of what is derived, so each use needs its own.
+   * `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+   * `InvalidRequestError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    *
    * The server decides whether the key may be taken out of it. Give as `attributes`
@@ -7141,6 +7147,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
    * again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
    * is an `InvalidRequestError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    *
    * **Warning**: with fewer iterations a password is guessed sooner. Say another number
@@ -7259,9 +7266,9 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   /**
    * *Import*, as `ImportRequest` has its fields.
    *
-   * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)`.
+   * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
    * The key of `client.registerWrappedKey`, with the identifier that it has to have. The
-   * server unwraps it before it stores it.
+   * server unwraps it before it stores it. More servers take the *Register*.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    *
    * The server decides whether the key may be taken out of it. Give as `attributes`
@@ -7545,11 +7552,12 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   /**
    * *Register*, as `RegisterRequest` has its fields.
    *
-   * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)`.
+   * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`.
    * A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
    * `wrappingKey` of the server: what `client.getWrappedKey` gives, or another program.
-   * The server opens it with the *Cryptographic Parameters* of the wrapping key. Bytes
-   * that are not longer than the key, which may be in clear, are a `ConfigurationError`.
+   * `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+   * not longer than the key, which may be in clear, are a `ConfigurationError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    *
    * The server decides whether the key may be taken out of it. Give as `attributes`

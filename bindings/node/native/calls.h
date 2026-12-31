@@ -3494,19 +3494,19 @@ static void call_kmip_derive_key_request_set_aes_pbkdf2(void *f, const value *a,
 }
 static void call_kmip_get_request_set_wrapped(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_get_request *, kmip_item **, const kmip_id *, const kmip_id *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
+    r->u = ((kmip_status (*)(kmip_get_request *, kmip_item **, const kmip_id *, const kmip_id *, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (uint32_t)a[4].u, a[5].p);
 }
 static void call_kmip_object_wrapped_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(const kmip_item *, const kmip_id *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+    r->u = ((kmip_status (*)(const kmip_item *, const kmip_id *, uint32_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, a[3].p, a[4].p);
 }
 static void call_kmip_register_request_set_wrapped_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, kmip_item **, uint32_t, int32_t, const uint8_t *, size_t, const kmip_id *, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, (int32_t)a[4].i, a[5].p, (size_t)a[6].u, a[7].p, (uint32_t)a[8].u, a[9].p);
+    r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, kmip_item **, uint32_t, int32_t, const uint8_t *, size_t, const kmip_id *, uint32_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, (int32_t)a[4].i, a[5].p, (size_t)a[6].u, a[7].p, (uint32_t)a[8].u, (uint32_t)a[9].u, a[10].p);
 }
 static void call_kmip_import_request_set_wrapped_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_import_request *, kmip_attributes *, kmip_item **, const kmip_id *, uint32_t, int32_t, const uint8_t *, size_t, const kmip_id *, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (uint32_t)a[4].u, (int32_t)a[5].i, a[6].p, (size_t)a[7].u, a[8].p, (uint32_t)a[9].u, a[10].p);
+    r->u = ((kmip_status (*)(kmip_import_request *, kmip_attributes *, kmip_item **, const kmip_id *, uint32_t, int32_t, const uint8_t *, size_t, const kmip_id *, uint32_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (uint32_t)a[4].u, (int32_t)a[5].i, a[6].p, (size_t)a[7].u, a[8].p, (uint32_t)a[9].u, (uint32_t)a[10].u, a[11].p);
 }
 static void call_kmip_certify_request_set_csr(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -5074,10 +5074,10 @@ static const struct function FUNCTIONS[] = {
     {"kmip_located_one", call_kmip_located_one, "zppp", 'u'},
     {"kmip_derive_key_request_set_aes_hkdf", call_kmip_derive_key_request_set_aes_hkdf, "ppppiupzpzup", 'u'},
     {"kmip_derive_key_request_set_aes_pbkdf2", call_kmip_derive_key_request_set_aes_pbkdf2, "ppppiupziup", 'u'},
-    {"kmip_get_request_set_wrapped", call_kmip_get_request_set_wrapped, "ppppp", 'u'},
-    {"kmip_object_wrapped_key", call_kmip_object_wrapped_key, "pppp", 'u'},
-    {"kmip_register_request_set_wrapped_key", call_kmip_register_request_set_wrapped_key, "pppuipzpup", 'u'},
-    {"kmip_import_request_set_wrapped_key", call_kmip_import_request_set_wrapped_key, "ppppuipzpup", 'u'},
+    {"kmip_get_request_set_wrapped", call_kmip_get_request_set_wrapped, "ppppup", 'u'},
+    {"kmip_object_wrapped_key", call_kmip_object_wrapped_key, "ppupp", 'u'},
+    {"kmip_register_request_set_wrapped_key", call_kmip_register_request_set_wrapped_key, "pppuipzpuup", 'u'},
+    {"kmip_import_request_set_wrapped_key", call_kmip_import_request_set_wrapped_key, "ppppuipzpuup", 'u'},
     {"kmip_certify_request_set_csr", call_kmip_certify_request_set_csr, "pppzp", 'u'},
     {"kmip_post_quantum_readiness", call_kmip_post_quantum_readiness, "ppp", 'u'},
     {"kmip_readiness_answer", call_kmip_readiness_answer, "pu", 'u'},

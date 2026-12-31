@@ -483,8 +483,8 @@ static void common_shortcut_key_derived_refused(void)
 
 static const uint8_t SIXTEEN[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 
-/* A key to wrap. */
-static kmip_create_response to_wrap(kmip_client *client)
+/* A key to wrap, without padding too if it is said. */
+static kmip_create_response to_wrap(kmip_client *client, uint32_t mode)
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
@@ -492,8 +492,10 @@ static kmip_create_response to_wrap(kmip_client *client)
     kmip_item *how = NULL;
     GOES(kmip_create_request_set_aes_key_for(&request, attributes, 256, KMIP_KEY_PURPOSE_WRAP,
                                              &error));
-    GOES(kmip_parameters_aes_key_wrap(true, &how, &error));
-    kmip_attributes_add_item(attributes, how); /* the list has it now */
+    if (mode == KMIP_WRAP_MODE_UNPADDED) {
+        GOES(kmip_parameters_aes_key_wrap(false, &how, &error));
+        kmip_attributes_add_item(attributes, how); /* the list has it now */
+    }
     kmip_attributes_add_active(attributes);
     GOES(kmip_create(client, &request, &created, &error));
     kmip_attributes_free(attributes);
@@ -501,32 +503,35 @@ static kmip_create_response to_wrap(kmip_client *client)
 }
 
 static kmip_status read_wrapped(kmip_client *client, const kmip_id *key, const kmip_id *with,
-                                kmip_buffer *wrapped, kmip_error **error)
+                                uint32_t how, kmip_buffer *wrapped, kmip_error **error)
 {
     kmip_get_request request = KMIP_GET_REQUEST_INIT;
     kmip_get_response got = KMIP_GET_RESPONSE_INIT;
     kmip_item *specification = NULL;
-    kmip_status status = kmip_get_request_set_wrapped(&request, &specification, key, with, error);
+    kmip_status status = kmip_get_request_set_wrapped(&request, &specification, key, with, how, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_get(client, &request, &got, error);
     }
     if (status == KMIP_STATUS_OK) {
-        status = kmip_object_wrapped_key(got.object, with, wrapped, error);
+        status = kmip_object_wrapped_key(got.object, with, how, wrapped, error);
     }
     kmip_response_free(&got);
     kmip_item_free(specification);
     return status;
 }
 
-static void common_shortcut_key_wrapped_with_another(void)
+static void wrapped_with_another(const row *row)
 {
+    const uint32_t how = (uint32_t)atoi(row->field[0]);
     const uint32_t aes = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
-    const uint32_t usage = KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT;
+    const uint32_t usage = KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
+                           KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT;
     kmip_client *client = on("plain");
-    kmip_create_response with = to_wrap(client);
+    kmip_create_response with = to_wrap(client, how);
     kmip_register_response key = registered(client, aes, SIXTEEN, sizeof SIXTEEN, usage);
     kmip_buffer wrapped = KMIP_BUFFER_INIT;
-    GOES(read_wrapped(client, &key.unique_identifier, &with.unique_identifier, &wrapped, &error));
+    GOES(read_wrapped(client, &key.unique_identifier, &with.unique_identifier, how, &wrapped,
+                      &error));
     CHECK(wrapped.len == 24 && memcmp(wrapped.data, SIXTEEN, sizeof SIXTEEN) != 0);
 
     kmip_attributes *attributes = kmip_attributes_new();
@@ -535,7 +540,7 @@ static void common_shortcut_key_wrapped_with_another(void)
     kmip_item *object = NULL;
     GOES(kmip_register_request_set_wrapped_key(&request, attributes, &object, aes, 128,
                                                wrapped.data, wrapped.len, &with.unique_identifier,
-                                               usage, &error));
+                                               usage, how, &error));
     kmip_attributes_add_active(attributes);
     GOES(kmip_register(client, &request, &again, &error));
     has_bytes(client, &again.unique_identifier, SIXTEEN, sizeof SIXTEEN);
@@ -549,7 +554,7 @@ static void common_shortcut_key_wrapped_with_another(void)
     object = NULL;
     GOES(kmip_import_request_set_wrapped_key(&imports, attributes, &object, &name, aes, 128,
                                              wrapped.data, wrapped.len, &with.unique_identifier,
-                                             usage, &error));
+                                             usage, how, &error));
     kmip_attributes_add_active(attributes);
     GOES(kmip_import(client, &imports, &imported, &error));
     CHECK(strcmp(imported.unique_identifier.text, "imported") == 0);
@@ -557,12 +562,28 @@ static void common_shortcut_key_wrapped_with_another(void)
     kmip_item_free(object);
     kmip_attributes_free(attributes);
 
+    kmip_encrypt_response made = KMIP_ENCRYPT_RESPONSE_INIT;
+    kmip_decrypt_response opened = KMIP_DECRYPT_RESPONSE_INIT;
+    GOES(encrypt(client, aes, &again.unique_identifier, "a text", &made, &error));
+    uint8_t copy[3][64];
+    kmip_encrypt_response same = kept(&made, copy, -1);
+    same.unique_identifier = key.unique_identifier;
+    GOES(decrypt(client, aes, &same, WITH, sizeof WITH - 1, &opened, &error));
+    CHECK(opened.data.len == 6 && memcmp(opened.data.data, "a text", 6) == 0);
+    kmip_response_free(&opened);
+    kmip_response_free(&made);
+
     kmip_response_free(&imported);
     kmip_response_free(&again);
     kmip_buffer_free(&wrapped);
     kmip_response_free(&key);
     kmip_response_free(&with);
     kmip_client_free(client);
+}
+
+static void common_shortcut_key_wrapped_with_another(void)
+{
+    rows("shortcut_key_wrapped_with_another", wrapped_with_another);
 }
 
 static void before_it_is_sent(const row *row)
@@ -580,10 +601,10 @@ static void before_it_is_sent(const row *row)
     kmip_import_request imports = KMIP_IMPORT_REQUEST_INIT;
     kmip_item *object = NULL;
     REFUSED(kmip_register_request_set_wrapped_key(&request, attributes, &object, aes, length,
-                                                  wrapped, len, &with, usage, &error),
+                                                  wrapped, len, &with, usage, KMIP_WRAP_MODE_PADDED, &error),
             status, row->field[5]);
     REFUSED(kmip_import_request_set_wrapped_key(&imports, attributes, &object, &name, aes, length,
-                                                wrapped, len, &with, usage, &error),
+                                                wrapped, len, &with, usage, KMIP_WRAP_MODE_PADDED, &error),
             status, row->field[5]);
     CHECK(object == NULL);
     kmip_attributes_free(attributes);
@@ -591,17 +612,18 @@ static void before_it_is_sent(const row *row)
 
 static void common_shortcut_key_that_is_not_wrapped(void)
 {
-    const char *servers[2][2] = {{"in-clear", "without wrapping it"},
-                                 {"another-key", "and not with"}};
-    for (int n = 0; n < 2; n++) {
+    const char *servers[3][2] = {{"in-clear", "without wrapping it"},
+                                 {"another-key", "and not with"},
+                                 {"another-way", "and not with AESKeyWrapPadding"}};
+    for (int n = 0; n < 3; n++) {
         kmip_client *client = on(servers[n][0]);
-        kmip_create_response with = to_wrap(client);
+        kmip_create_response with = to_wrap(client, KMIP_WRAP_MODE_PADDED);
         kmip_register_response key =
             registered(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, SIXTEEN, sizeof SIXTEEN,
                        KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT);
         kmip_buffer wrapped = KMIP_BUFFER_INIT;
-        REFUSED(read_wrapped(client, &key.unique_identifier, &with.unique_identifier, &wrapped,
-                             &error),
+        REFUSED(read_wrapped(client, &key.unique_identifier, &with.unique_identifier,
+                             KMIP_WRAP_MODE_PADDED, &wrapped, &error),
                 KMIP_STATUS_INVALID_RESPONSE, servers[n][1]);
         CHECK(wrapped.data == NULL);
         kmip_buffer_free(&wrapped);

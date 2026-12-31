@@ -16,6 +16,7 @@ use crate::protocol::operations::{
     CertifyRequest, DecryptRequest, DecryptResponse, DeriveKeyRequest, EncryptRequest,
     EncryptResponse, GetRequest, ImportRequest, KeyPurpose, KeyWrappingSpecification,
     LocateRequest, LocateResponse, Operation, QueryRequest, QueryResponse, RegisterRequest,
+    WrapMode,
 };
 use crate::protocol::{self, Identifier};
 use crate::spec::{
@@ -117,8 +118,8 @@ fn not_valid(tag: Tag, reason: impl Into<String>) -> protocol::Error {
 
 /// What [`Client::encrypt_aes_gcm`] and [`Client::encrypt_chacha20_poly1305`]
 /// give: the encrypted data and all that decrypting it needs, but the additional
-/// data if there was any. None of it is a secret. To keep it, a program stores the
-/// four fields as it likes, and makes it again from them.
+/// data if there was any, and which of the two calls it was. None of it is a secret. To
+/// keep it, a program stores the four fields as it likes, and makes it again from them.
 ///
 /// For files, for data of any size and for what another program has to open, there
 /// is [`Envelope`](crate::envelope::Envelope), which has a format of its own.
@@ -140,10 +141,11 @@ impl EncryptedData {
     #[doc(hidden)] // for the C library
     pub fn check_answer(iv: usize, tag: usize, data: usize, given: usize) -> Result<(), Error> {
         let wrong = |tag, what, has, wanted| {
-            let why = format!(
-                "the server gave {what} of {has} bytes, and it has {wanted}: the \
-                 encrypted data could not be decrypted"
-            );
+            let rest = match has {
+                0 => "without it the encrypted data cannot be decrypted",
+                _ => "this takes no other size, and the calls encrypt and decrypt do",
+            };
+            let why = format!("the server gave {what} of {has} bytes, and it has {wanted}: {rest}");
             Err(Error::InvalidResponse(not_valid(tag, why)))
         };
         match () {
@@ -223,7 +225,8 @@ pub struct Found {
     /// The object, only if exactly one has the name. `None` is not that there is
     /// none: that is an empty `all`.
     pub one: Option<Identifier>,
-    /// Every object that the server gave.
+    /// Every object that the server gave. A server may have more than it gives, and
+    /// then `one` is `None` too.
     pub all: Vec<Identifier>,
 }
 
@@ -270,10 +273,11 @@ impl LocateRequest {
 
 impl GetRequest {
     /// The key `unique_identifier` wrapped with `wrapping_key`, alone (*No
-    /// Encoding*), with the *Cryptographic Parameters* that the wrapping key has.
+    /// Encoding*), as `how` says.
     pub fn wrapped(
         unique_identifier: impl Into<Identifier>,
         wrapping_key: impl Into<Identifier>,
+        how: WrapMode,
     ) -> GetRequest {
         GetRequest {
             unique_identifier: Some(unique_identifier.into()),
@@ -281,9 +285,7 @@ impl GetRequest {
                 wrapping_method: WrappingMethod::Encrypt.into(),
                 encryption_key_information: Some(KeyInformation {
                     unique_identifier: wrapping_key.into(),
-                    // A server refuses any that the wrapping key does not have
-                    // (KMIP 2.1 7.18), and takes its own if none is said.
-                    cryptographic_parameters: None,
+                    cryptographic_parameters: how.parameters(),
                 }),
                 mac_signature_key_information: None,
                 attribute_names: Vec::new(),
@@ -299,10 +301,10 @@ impl ManagedObject {
     /// [`GetRequest::wrapped`] asks for it. Fails with
     /// [`Error::InvalidResponse`] if it is in clear, or if the server says that it
     /// wrapped it another way or with another key.
-    pub fn wrapped_key(&self, wrapping_key: &Identifier) -> Result<Vec<u8>, Error> {
+    pub fn wrapped_key(&self, wrapping_key: &Identifier, how: WrapMode) -> Result<Vec<u8>, Error> {
         let wrong = |why: String| Error::InvalidResponse(not_valid(Tag::KeyWrappingData, why));
         let block = self.key_block();
-        let (Some(KeyValue::Wrapped(bytes)), Some(how)) = (
+        let (Some(KeyValue::Wrapped(bytes)), Some(done)) = (
             block.and_then(|block| block.key_value.as_ref()),
             block.and_then(|block| block.key_wrapping_data.as_ref()),
         ) else {
@@ -310,8 +312,8 @@ impl ManagedObject {
                 "the server gave the key without wrapping it, and it is not given".into(),
             ));
         };
-        if how.wrapping_method != WrappingMethod::Encrypt
-            || how
+        if done.wrapping_method != WrappingMethod::Encrypt
+            || done
                 .encoding_option
                 .is_none_or(|option| option != EncodingOption::NoEncoding)
         {
@@ -321,7 +323,19 @@ impl ManagedObject {
                     .into(),
             ));
         }
-        let used = (how.encryption_key_information.as_ref()).map(|used| &used.unique_identifier);
+        let used = done.encryption_key_information.as_ref();
+        let mode = |its: &CryptographicParameters| its.block_cipher_mode;
+        let said = (used.and_then(|used| used.cryptographic_parameters.as_ref())).and_then(mode);
+        let asked = how.parameters().as_ref().and_then(mode);
+        // Who opens it as it was asked for would not find the key.
+        if let (Some(said), Some(asked)) = (said, asked)
+            && said != asked
+        {
+            return Err(wrong(format!(
+                "the server says that it wrapped the key with {said}, and not with {asked}"
+            )));
+        }
+        let used = used.map(|used| &used.unique_identifier);
         // A Name is of the program: what it answers with is not compared.
         let named = matches!(wrapping_key, Identifier::Name(_));
         match used {
@@ -351,7 +365,8 @@ pub struct PostQuantumReadiness {
     /// Capability*, or the profile *Quantum Safe Server*.
     pub server: Option<bool>,
     /// Whether it can agree on a secret with ML-KEM and the like: *Encapsulate* and
-    /// *Decapsulate*, of KMIP 3.0.
+    /// *Decapsulate*. It is not known in KMIP 2.0 and 2.1, which do not have them: the
+    /// server may, in 3.0.
     pub encapsulation: Option<bool>,
     /// The same in plain words, for people.
     pub explanation: String,
@@ -427,7 +442,7 @@ impl PostQuantumReadiness {
         let has = |operation: spec::Operation| answer.operations.contains(&operation.into());
         let (encapsulation, of_encapsulation) = if version < Version::V3_0 {
             (
-                Some(false),
+                None,
                 format!(
                     "KMIP {version}, which this connection speaks, has no Encapsulate: it is of KMIP 3.0"
                 ),
@@ -602,22 +617,22 @@ for_both_clients! {
     /// bytes of the key, wrapped alone. The key in clear never leaves the server, and
     /// is not given if it does.
     ///
-    /// How it is wrapped is what the wrapping key says in its *Cryptographic
-    /// Parameters*, which it needs, with *Wrap Key* in its usage:
+    /// `how` is [`WrapMode::Padded`] if it is not said, which is what a key made to wrap
+    /// has. A server refuses a way that the wrapping key does not say in its
+    /// *Cryptographic Parameters*. If it says that it wrapped the key another way, the
+    /// key is not given.
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client, key: &str) -> Result<(), kmipkit::Error> {
     /// use kmipkit::client::WithAttributes;
-    /// use kmipkit::protocol::attributes::CryptographicParameters;
     /// use kmipkit::protocol::operations::KeyPurpose;
     ///
     /// let wrapping_key = client
     ///     .create_aes_key_for(256, KeyPurpose::Wrap)?
-    ///     .cryptographic_parameters(CryptographicParameters::aes_key_wrap(true))
     ///     .active()
     ///     .send()?
     ///     .unique_identifier;
-    /// let wrapped = client.get_wrapped_key(key, wrapping_key).send()?;
+    /// let wrapped = client.get_wrapped_key(key, wrapping_key, None).send()?;
     /// # let _ = wrapped;
     /// # Ok(())
     /// # }
@@ -626,16 +641,20 @@ for_both_clients! {
         &mut self,
         unique_identifier: impl Into<Identifier>,
         wrapping_key: impl Into<Identifier>,
+        how: Option<WrapMode>,
     ) -> CallFor<'_, GetRequest, Vec<u8>, Self> {
-        let with = wrapping_key.into();
-        let request = GetRequest::wrapped(unique_identifier, with.clone());
-        CallFor::new(self, request, move |answer| answer.object.wrapped_key(&with))
+        let (with, how) = (wrapping_key.into(), how.unwrap_or_default());
+        let request = GetRequest::wrapped(unique_identifier, with.clone(), how);
+        CallFor::new(self, request, move |answer| answer.object.wrapped_key(&with, how))
     }
 
     /// *Register*: stores a symmetric key that came wrapped with another, which the
     /// server has as `wrapping_key`: what
     /// [`get_wrapped_key`](Self::get_wrapped_key) gives, or another program
-    /// ([`RegisterRequest::wrapped_key`]).
+    /// ([`RegisterRequest::wrapped_key`]). `how` is the same as there.
+    ///
+    /// The key is *Pre-Active*, and does nothing until it is activated: `.active()` makes
+    /// it ready to use in this one request.
     ///
     /// The server decides whether the key may be taken out of it; `.sensitive(true)`
     /// lets it out only wrapped, and `.extractable(false)` never.
@@ -646,17 +665,21 @@ for_both_clients! {
         wrapped: impl Into<Vec<u8>>,
         wrapping_key: impl Into<Identifier>,
         usage: CryptographicUsageMask,
+        how: Option<WrapMode>,
     ) -> Result<Call<'_, RegisterRequest, Self>, Error> {
-        let made = RegisterRequest::wrapped_key(algorithm, length, wrapped, wrapping_key, usage)?;
+        let how = how.unwrap_or_default();
+        let made =
+            RegisterRequest::wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)?;
         Ok(Call::new(self, made))
     }
 
     /// *Import*: the same as [`register_wrapped_key`](Self::register_wrapped_key),
     /// with the identifier that the key has to have. The server unwraps it before it
-    /// stores it ([`ImportRequest::wrapped_key`]).
+    /// stores it ([`ImportRequest::wrapped_key`]). More servers take the *Register*.
     ///
     /// The server decides whether the key may be taken out of it; `.sensitive(true)`
     /// lets it out only wrapped, and `.extractable(false)` never.
+    #[allow(clippy::too_many_arguments)] // those of the register, and the identifier
     pub fn import_wrapped_key(
         &mut self,
         unique_identifier: impl Into<Identifier>,
@@ -665,16 +688,22 @@ for_both_clients! {
         wrapped: impl Into<Vec<u8>>,
         wrapping_key: impl Into<Identifier>,
         usage: CryptographicUsageMask,
+        how: Option<WrapMode>,
     ) -> Result<Call<'_, ImportRequest, Self>, Error> {
         let made = ImportRequest::wrapped_key(
             unique_identifier, algorithm, length, wrapped, wrapping_key, usage,
+            how.unwrap_or_default(),
         )?;
         Ok(Call::new(self, made))
     }
 
     /// *Derive Key*: an AES key for `purpose`, derived with HKDF from another key or
     /// secret of the server, which has to be for *Derive Key*
-    /// ([`DeriveKeyRequest::aes_hkdf`]). The hash is SHA-256 if it is not said.
+    /// ([`DeriveKeyRequest::aes_hkdf`]). The hash is SHA-256 if it is not said. Each use
+    /// needs an `info` of its own: `purpose` is not part of what is derived.
+    ///
+    /// The key is *Pre-Active*, and does nothing until it is activated: `.active()` makes
+    /// it ready to use in this one request.
     ///
     /// The server decides whether the key may be taken out of it; `.sensitive(true)`
     /// lets it out only wrapped, and `.extractable(false)` never.
@@ -688,6 +717,7 @@ for_both_clients! {
     /// let key = client
     ///     .derive_aes_key_hkdf(secret, 256, KeyPurpose::Encrypt, salt, b"invoices", None)?
     ///     .extractable(false)
+    ///     .active()
     ///     .send()?;
     /// # let _ = key;
     /// # Ok(())
@@ -711,6 +741,9 @@ for_both_clients! {
     /// bytes or more ([`DeriveKeyRequest::aes_pbkdf2`]). It is 600,000 iterations if
     /// they are not said, and SHA-256.
     ///
+    /// The key is *Pre-Active*, and does nothing until it is activated: `.active()` makes
+    /// it ready to use in this one request.
+    ///
     /// > **Warning**: with fewer iterations a password is guessed sooner. Say another
     /// > number only for a key that was derived with it.
     ///
@@ -733,6 +766,31 @@ for_both_clients! {
     /// PEM or DER ([`CertifyRequest::csr`]). The answer has the identifier of the
     /// certificate, which [`get`](Self::get) gives and
     /// [`ManagedObject::to_pem`] writes.
+    ///
+    /// The server signs with the authority that it has. Those that have several, or none
+    /// of their own, take it from links of the new certificate: to the certificate of the
+    /// authority, and to its private key.
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client, csr: &[u8], authority: &str, its_key: &str)
+    /// #     -> Result<(), Box<dyn std::error::Error>> {
+    /// use kmipkit::client::WithAttributes;
+    /// use kmipkit::protocol::attributes::Link;
+    /// use kmipkit::spec::LinkType;
+    ///
+    /// let version = client.version();
+    /// let version = client.version();
+    /// let version = client.version();
+    /// let certificate = client
+    ///     .certify_csr(csr)?
+    ///     .attribute(Link::new(LinkType::CertificateLink, authority).to_attribute(version)?)
+    ///     .attribute(Link::new(LinkType::PrivateKeyLink, its_key).to_attribute(version)?)
+    ///     .send()?
+    ///     .unique_identifier;
+    /// # let _ = certificate;
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn certify_csr(&mut self, csr: &[u8]) -> Result<Call<'_, CertifyRequest, Self>, Error> {
         Ok(Call::new(self, CertifyRequest::csr(csr)?))
     }
@@ -766,4 +824,60 @@ fn decrypt<'c, C>(
     Ok(CallFor::new(client, request, move |answer| {
         decrypted(size, answer)
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::protocol::operations::CapabilityInformation;
+
+    /// The answer of a server that says of itself `safe`, and that it has `operations`.
+    fn answer(safe: Option<bool>, operations: &[spec::Operation]) -> QueryResponse {
+        QueryResponse {
+            operations: operations.iter().map(|each| (*each).into()).collect(),
+            capability_information: vec![CapabilityInformation {
+                quantum_safe_capability: safe,
+                ..CapabilityInformation::default()
+            }],
+            ..QueryResponse::default()
+        }
+    }
+
+    #[test]
+    fn a_server_is_ready_only_if_the_three_are_known_and_yes() {
+        use spec::Operation::{Decapsulate, Encapsulate, Get};
+        let tls = |group: &str| TlsDetails {
+            version: "TLSv1.3".into(),
+            cipher_suite: None,
+            group: Some(group.into()),
+        };
+        let (hybrid, classic) = (tls("X25519MLKEM768"), tls("x25519"));
+        let both = [Encapsulate, Decapsulate];
+        let (new, old) = (Version::V3_0, Version::V2_1);
+        for (group, safe, operations, version, ready) in [
+            (Some(&hybrid), Some(true), &both[..], new, Some(true)),
+            (Some(&hybrid), None, &both, new, None),
+            (Some(&hybrid), Some(true), &[], new, None),
+            (Some(&hybrid), Some(true), &[Get], old, None),
+            (None, Some(true), &both, new, None),
+            (
+                Some(&hybrid),
+                Some(true),
+                &[Get, Encapsulate],
+                new,
+                Some(false),
+            ),
+            (Some(&hybrid), Some(false), &both, new, Some(false)),
+            (Some(&classic), None, &both, new, Some(false)),
+        ] {
+            let said = PostQuantumReadiness::read(&answer(safe, operations), group, version);
+            assert_eq!(said.ready, ready, "{}", said.explanation);
+            let start = match ready {
+                Some(true) => "Ready for",
+                Some(false) => "Not ready for",
+                None => "Not known whether",
+            };
+            assert!(said.explanation.starts_with(start), "{}", said.explanation);
+        }
+    }
 }

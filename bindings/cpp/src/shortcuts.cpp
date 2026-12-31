@@ -246,12 +246,12 @@ Found found(LocateResponse answer) {
     return out;
 }
 
-GetRequest start_wrapped(Id key, const Id& wrapping_key) {
+GetRequest start_wrapped(Id key, const Id& wrapping_key, WrapMode how) {
     detail::Arena arena;
     const kmip_id with = arena.id(wrapping_key);
     kmip_item* specification = nullptr;
     library_check([&](kmip_error** error) {
-        return kmip_get_request_set_wrapped(nullptr, &specification, nullptr, &with, error);
+        return kmip_get_request_set_wrapped(nullptr, &specification, nullptr, &with, static_cast<std::uint32_t>(how), error);
     });
     GetRequest req{};
     req.unique_identifier = std::move(key);
@@ -260,14 +260,15 @@ GetRequest start_wrapped(Id key, const Id& wrapping_key) {
     return req;
 }
 
-auto wrapped_reader(Id wrapping_key) {
-    return [wrapping_key = std::move(wrapping_key)](const GetResponse& answer) {
+auto wrapped_reader(Id wrapping_key, WrapMode how) {
+    return [wrapping_key = std::move(wrapping_key), how](const GetResponse& answer) {
         detail::Arena arena;
         const kmip_id with = arena.id(wrapping_key);
         const detail::ItemPtr object = detail::to_c_item(answer.object);
         detail::Buffer buffer;
         library_check([&](kmip_error** error) {
-            return kmip_object_wrapped_key(object.get(), &with, &buffer.value, error);
+            return kmip_object_wrapped_key(
+                object.get(), &with, static_cast<std::uint32_t>(how), &buffer.value, error);
         });
         return std::vector<std::uint8_t>(buffer.value.data, buffer.value.data + buffer.value.len);
     };
@@ -317,21 +318,21 @@ DeriveKeyRequest start_pbkdf2(
 
 RegisterRequest start_register_wrapped(
     spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
-    const Id& wrapping_key, spec::CryptographicUsageMask usage) {
+    const Id& wrapping_key, spec::CryptographicUsageMask usage, WrapMode how) {
     detail::Arena arena;
     const kmip_id with = arena.id(wrapping_key);
     return start_file([&](auto* list, kmip_item** object, kmip_error** error) {
         return kmip_register_request_set_wrapped_key(
             nullptr, list, object, spec::to_raw(algorithm), length, detail::address(wrapped), wrapped.size(), &with,
-            spec::to_raw(usage), error);
+            spec::to_raw(usage), static_cast<std::uint32_t>(how), error);
     });
 }
 
 ImportRequest start_import_wrapped(
     Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length,
     std::span<const std::uint8_t> wrapped, const Id& wrapping_key,
-    spec::CryptographicUsageMask usage) {
-    RegisterRequest made = start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage);
+    spec::CryptographicUsageMask usage, WrapMode how) {
+    RegisterRequest made = start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage, how);
     ImportRequest req{};
     req.unique_identifier = std::move(id);
     req.object_type = made.object_type;
@@ -528,10 +529,11 @@ LocateCall<Found> Client::find_by_name(std::string_view name) {
     return read_sync<LocateCall<Found>, Found>(*this, start_by_name(name), found);
 }
 
-GetCall<std::vector<std::uint8_t>> Client::get_wrapped_key(Id key, Id wrapping_key) {
-    GetRequest request = start_wrapped(std::move(key), wrapping_key);
+GetCall<std::vector<std::uint8_t>> Client::get_wrapped_key(
+    Id key, Id wrapping_key, WrapMode how) {
+    GetRequest request = start_wrapped(std::move(key), wrapping_key, how);
     return read_sync<GetCall<std::vector<std::uint8_t>>, std::vector<std::uint8_t>>(
-        *this, std::move(request), wrapped_reader(std::move(wrapping_key)));
+        *this, std::move(request), wrapped_reader(std::move(wrapping_key), how));
 }
 
 DeriveKeyCall<DeriveKeyResponse> Client::derive_aes_key_hkdf(
@@ -548,14 +550,14 @@ DeriveKeyCall<DeriveKeyResponse> Client::derive_aes_key_pbkdf2(
 
 RegisterCall<RegisterResponse> Client::register_wrapped_key(
     spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
-    Id wrapping_key, spec::CryptographicUsageMask usage) {
-    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage));
+    Id wrapping_key, spec::CryptographicUsageMask usage, WrapMode how) {
+    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage, how));
 }
 
 ImportCall<ImportResponse> Client::import_wrapped_key(
     Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
-    Id wrapping_key, spec::CryptographicUsageMask usage) {
-    return make_sync_call<ImportCall<ImportResponse>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage));
+    Id wrapping_key, spec::CryptographicUsageMask usage, WrapMode how) {
+    return make_sync_call<ImportCall<ImportResponse>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage, how));
 }
 
 CertifyCall<CertifyResponse> Client::certify_csr(std::span<const std::uint8_t> csr) {
@@ -953,10 +955,11 @@ LocateCall<std::future<Found>> AsyncPool::find_by_name(std::string_view name) {
     return read_async<LocateCall<std::future<Found>>, Found>(*this, start_by_name(name), found);
 }
 
-GetCall<std::future<std::vector<std::uint8_t>>> AsyncPool::get_wrapped_key(Id key, Id wrapping_key) {
-    GetRequest request = start_wrapped(std::move(key), wrapping_key);
+GetCall<std::future<std::vector<std::uint8_t>>> AsyncPool::get_wrapped_key(
+    Id key, Id wrapping_key, WrapMode how) {
+    GetRequest request = start_wrapped(std::move(key), wrapping_key, how);
     return read_async<GetCall<std::future<std::vector<std::uint8_t>>>, std::vector<std::uint8_t>>(
-        *this, std::move(request), wrapped_reader(std::move(wrapping_key)));
+        *this, std::move(request), wrapped_reader(std::move(wrapping_key), how));
 }
 
 DeriveKeyCall<std::future<DeriveKeyResponse>> AsyncPool::derive_aes_key_hkdf(
@@ -973,14 +976,14 @@ DeriveKeyCall<std::future<DeriveKeyResponse>> AsyncPool::derive_aes_key_pbkdf2(
 
 RegisterCall<std::future<RegisterResponse>> AsyncPool::register_wrapped_key(
     spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
-    Id wrapping_key, spec::CryptographicUsageMask usage) {
-    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage));
+    Id wrapping_key, spec::CryptographicUsageMask usage, WrapMode how) {
+    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage, how));
 }
 
 ImportCall<std::future<ImportResponse>> AsyncPool::import_wrapped_key(
     Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
-    Id wrapping_key, spec::CryptographicUsageMask usage) {
-    return make_async_call<ImportCall<std::future<ImportResponse>>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage));
+    Id wrapping_key, spec::CryptographicUsageMask usage, WrapMode how) {
+    return make_async_call<ImportCall<std::future<ImportResponse>>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage, how));
 }
 
 CertifyCall<std::future<CertifyResponse>> AsyncPool::certify_csr(std::span<const std::uint8_t> csr) {

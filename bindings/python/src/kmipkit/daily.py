@@ -9,7 +9,7 @@ from collections.abc import Callable
 from ctypes import byref, c_bool, c_int32, c_void_p
 from dataclasses import dataclass, field
 
-from . import _convert, _library, parameters
+from . import _convert, _library, _shortcuts, parameters
 from ._core import Bytes, Id
 from ._values import buffer
 from .attributes import Attributes
@@ -35,8 +35,8 @@ __all__ = ["EncryptedData", "Found", "PostQuantumReadiness"]
 class EncryptedData:
     """What `Client.encrypt_aes_gcm` and `Client.encrypt_chacha20_poly1305` give: the
     encrypted data and all that decrypting it needs, but the additional data if there
-    was any. None of it is a secret. To keep it, a program stores the four fields as it
-    likes, and makes it again from them.
+    was any, and which of the two calls it was. None of it is a secret. To keep it, a
+    program stores the four fields as it likes, and makes it again from them.
 
     For files, for data of any size and for what another program has to open, there is
     `Envelope`, which has a format of its own.
@@ -62,7 +62,8 @@ class Found:
     Attributes:
         one: The object, only if exactly one has the name. None is not that there is none:
             that is an empty `all`.
-        all: Every object that the server gave.
+        all: Every object that the server gave. A server may have more than it gives, and
+            then `one` is None too.
     """
 
     one: str | Id | None
@@ -83,7 +84,8 @@ class PostQuantumReadiness:
         server: Whether the server says that it is quantum safe: its *Quantum Safe
             Capability*, or the profile *Quantum Safe Server*.
         encapsulation: Whether it can agree on a secret with ML-KEM and the like:
-            *Encapsulate* and *Decapsulate*, of KMIP 3.0.
+            *Encapsulate* and *Decapsulate*. It is not known in KMIP 2.0 and 2.1, which do
+            not have them: the server may, in 3.0.
         explanation: The same in plain words, for people.
     """
 
@@ -184,21 +186,23 @@ def _found(answer: LocateResponse) -> Found:
     return Found(every[0] if one.value else None, every)
 
 
-def _wrapped(key: str | Id, wrapping_key: str | Id) -> GetRequest:
+def _wrapped(key: str | Id, wrapping_key: str | Id, how: int | None) -> GetRequest:
     if key is None:
         raise TypeError("the key is a str or an Id, not None")
     made, error = c_void_p(), c_void_p()
     with_key = _convert.id_pointer(wrapping_key, "the wrapping key")
     call = _library.lib().kmip_get_request_set_wrapped
-    check(call(None, byref(made), None, with_key, byref(error)), error)
+    of = _shortcuts.mode_of(how)
+    check(call(None, byref(made), None, with_key, of, byref(error)), error)
     return GetRequest(unique_identifier=key, key_wrapping_specification=Item._own(made.value))
 
 
-def _wrapped_key(wrapping_key: str | Id, answer: GetResponse) -> bytes:
+def _wrapped_key(wrapping_key: str | Id, how: int | None, answer: GetResponse) -> bytes:
     out, error = _new_buffer(), c_void_p()
     with_key = _convert.id_pointer(wrapping_key, "the wrapping key")
     call = _library.lib().kmip_object_wrapped_key
-    check(call(answer.object._handle, with_key, byref(out), byref(error)), error)
+    of = _shortcuts.mode_of(how)
+    check(call(answer.object._handle, with_key, of, byref(out), byref(error)), error)
     return _take_buffer(out)
 
 

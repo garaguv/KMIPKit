@@ -3600,10 +3600,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_located_one": (c_uint32, (c_size_t, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_derive_key_request_set_aes_hkdf": (c_uint32, (POINTER(kmip_derive_key_request), c_void_p, POINTER(c_void_p), POINTER(kmip_id), c_int32, c_uint32, c_void_p, c_size_t, c_void_p, c_size_t, c_uint32, POINTER(c_void_p))),
     "kmip_derive_key_request_set_aes_pbkdf2": (c_uint32, (POINTER(kmip_derive_key_request), c_void_p, POINTER(c_void_p), POINTER(kmip_id), c_int32, c_uint32, c_void_p, c_size_t, c_int32, c_uint32, POINTER(c_void_p))),
-    "kmip_get_request_set_wrapped": (c_uint32, (POINTER(kmip_get_request), POINTER(c_void_p), POINTER(kmip_id), POINTER(kmip_id), POINTER(c_void_p))),
-    "kmip_object_wrapped_key": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(kmip_buffer), POINTER(c_void_p))),
-    "kmip_register_request_set_wrapped_key": (c_uint32, (POINTER(kmip_register_request), c_void_p, POINTER(c_void_p), c_uint32, c_int32, c_void_p, c_size_t, POINTER(kmip_id), c_uint32, POINTER(c_void_p))),
-    "kmip_import_request_set_wrapped_key": (c_uint32, (POINTER(kmip_import_request), c_void_p, POINTER(c_void_p), POINTER(kmip_id), c_uint32, c_int32, c_void_p, c_size_t, POINTER(kmip_id), c_uint32, POINTER(c_void_p))),
+    "kmip_get_request_set_wrapped": (c_uint32, (POINTER(kmip_get_request), POINTER(c_void_p), POINTER(kmip_id), POINTER(kmip_id), c_uint32, POINTER(c_void_p))),
+    "kmip_object_wrapped_key": (c_uint32, (c_void_p, POINTER(kmip_id), c_uint32, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_register_request_set_wrapped_key": (c_uint32, (POINTER(kmip_register_request), c_void_p, POINTER(c_void_p), c_uint32, c_int32, c_void_p, c_size_t, POINTER(kmip_id), c_uint32, c_uint32, POINTER(c_void_p))),
+    "kmip_import_request_set_wrapped_key": (c_uint32, (POINTER(kmip_import_request), c_void_p, POINTER(c_void_p), POINTER(kmip_id), c_uint32, c_int32, c_void_p, c_size_t, POINTER(kmip_id), c_uint32, c_uint32, POINTER(c_void_p))),
     "kmip_certify_request_set_csr": (c_uint32, (POINTER(kmip_certify_request), POINTER(kmip_buffer), c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_post_quantum_readiness": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_readiness_answer": (c_uint32, (c_void_p, c_uint32)),
@@ -3989,6 +3989,9 @@ KMIP_KEY_PURPOSE_ENCRYPT = 0x1
 KMIP_KEY_PURPOSE_WRAP = 0x2
 KMIP_KEY_PURPOSE_SIGN = 0x3
 KMIP_KEY_PURPOSE_KEY_AGREEMENT = 0x4
+KMIP_WRAP_MODE_PADDED = 0x0
+KMIP_WRAP_MODE_UNPADDED = 0x1
+KMIP_WRAP_MODE_OF_THE_KEY = 0x2
 KMIP_READINESS_NOT_KNOWN = 0x0
 KMIP_READINESS_YES = 0x1
 KMIP_READINESS_NO = 0x2

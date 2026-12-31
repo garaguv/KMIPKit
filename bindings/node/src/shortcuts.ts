@@ -353,13 +353,19 @@ type Wrapped = {
   wrapped: Uint8Array;
   wrappingKey: Identifier;
   usage: number;
+  how?: number | null | undefined;
 };
+
+/** The number of a `WrapMode`: 0, with padding, if it is not said. */
+export const modeOf = (how: number | null | undefined) =>
+  number(how ?? 0, 'uint32_t', 'how it is wrapped');
 
 /** The fields of a *Register* of a key that came wrapped, which the library makes. */
 export function wrapped(key: Wrapped, given: Attributes | null | undefined, rest: Rest) {
   const data = bytes(key.wrapped, 'the wrapped key');
   const usage = number(key.usage, 'uint32_t', 'the usage');
   const [algorithm, length] = [whole(key.algorithm), whole(key.length)];
+  const how = modeOf(key.how);
   const made = new Attributes();
   const object = keepingNow((keep) => {
     const out = keep.cell('p');
@@ -375,6 +381,7 @@ export function wrapped(key: Wrapped, given: Attributes | null | undefined, rest
         data.length,
         wrapping,
         usage,
+        how,
         error,
       ),
     );

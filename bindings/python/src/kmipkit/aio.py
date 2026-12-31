@@ -1236,11 +1236,16 @@ class AsyncPool(_Changeable, AsyncOperations):
         return daily._found(await self.send(daily._by_name(name), call))
 
     async def get_wrapped_key(
-        self, key: str | Id, wrapping_key: str | Id, *, call: Call | None = None
+        self,
+        key: str | Id,
+        wrapping_key: str | Id,
+        *,
+        how: int | None = None,
+        call: Call | None = None,
     ) -> bytes:
         """`Client.get_wrapped_key` without blocking."""
-        request = daily._wrapped(key, wrapping_key)
-        return daily._wrapped_key(wrapping_key, await self.send(request, call))
+        request = daily._wrapped(key, wrapping_key, how)
+        return daily._wrapped_key(wrapping_key, how, await self.send(request, call))
 
     async def post_quantum_readiness(self) -> PostQuantumReadiness:
         """`Client.post_quantum_readiness` without blocking, for the connection of the pool

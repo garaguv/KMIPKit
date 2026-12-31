@@ -2076,19 +2076,25 @@ class Client(_Changeable, Operations, InParts):
         return daily._found(self.send(daily._by_name(name), call))
 
     def get_wrapped_key(
-        self, key: str | Id, wrapping_key: str | Id, *, call: Call | None = None
+        self,
+        key: str | Id,
+        wrapping_key: str | Id,
+        *,
+        how: int | None = None,
+        call: Call | None = None,
     ) -> bytes:
         """Reads a key wrapped with another of the server, `wrapping_key`: its bytes,
         wrapped alone. If the server gives the key in clear, or wrapped with another, it
         is an `InvalidResponse`, and the key is not given.
 
-        How it is wrapped is what the wrapping key says in its *Cryptographic
-        Parameters*, which it needs (`parameters.aes_key_wrap`), with *Wrap Key* in its
-        usage.
+        `how` is a `WrapMode`, or None for `WrapMode.PADDED`, which is what a key made with
+        `create_aes_key_for(256, KeyPurpose.WRAP)` has. A server refuses a way that the
+        wrapping key does not say in its *Cryptographic Parameters*. If it says that it
+        wrapped the key another way, that is an `InvalidResponse` too.
 
-        Rust: `client.get_wrapped_key(key, wrapping_key)`. From 2.0.0 on."""
-        request = daily._wrapped(key, wrapping_key)
-        return daily._wrapped_key(wrapping_key, self.send(request, call))
+        Rust: `client.get_wrapped_key(key, wrapping_key, how)`. From 2.0.0 on."""
+        request = daily._wrapped(key, wrapping_key, how)
+        return daily._wrapped_key(wrapping_key, how, self.send(request, call))
 
     def post_quantum_readiness(self) -> PostQuantumReadiness:
         """Whether the server is ready for post-quantum cryptography: what it says in

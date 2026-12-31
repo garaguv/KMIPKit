@@ -118,13 +118,15 @@ Bytes sixteen() {
     return bytes;
 }
 
-/// A key to wrap, and one of the bytes 0 to 15 to encrypt.
-std::pair<Id, Id> two_keys(Client& client) {
+/// A key to wrap, without padding too if it is said, and one of the bytes 0 to 15 to encrypt and
+/// decrypt.
+std::pair<Id, Id> two_keys(Client& client, WrapMode how = WrapMode::Padded) {
     auto wrapping = client.create_aes_key_for(256, KeyPurpose::Wrap);
-    wrapping.attribute(parameters::aes_key_wrap(true).to_item()).active();
-    auto key = client.register_symmetric_key(
-        spec::CryptographicAlgorithm::AES, sixteen(), spec::CryptographicUsageMask::Encrypt);
-    return {wrapping.send().unique_identifier, key.active().send().unique_identifier};
+    if (how == WrapMode::Unpadded) {
+        wrapping.attribute(parameters::aes_key_wrap(false).to_item());
+    }
+    auto key = client.register_symmetric_key(spec::CryptographicAlgorithm::AES, sixteen(), kUses);
+    return {wrapping.active().send().unique_identifier, key.active().send().unique_identifier};
 }
 
 std::string known(const std::optional<bool>& said) { return !said ? "-" : *said ? "yes" : "no"; }
@@ -274,18 +276,21 @@ int main() {
             }
         }},
         {"common_shortcut_key_wrapped_with_another", [] {
+            for (const auto& row : rows("shortcut_key_wrapped_with_another")) {
             On on("plain");
-            const auto [wrapping, key] = two_keys(on.client);
-            const Bytes wrapped = on.client.get_wrapped_key(key, wrapping).send();
-            KMIP_CHECK(on.pool.get_wrapped_key(key, wrapping).send().get() == wrapped);
+            const auto how = static_cast<WrapMode>(std::stoul(row[0]));
+            const bool said = how != WrapMode::Padded;
+            const auto [wrapping, key] = two_keys(on.client, how);
+            const Bytes wrapped = (said ? on.client.get_wrapped_key(key, wrapping, how)
+                                        : on.client.get_wrapped_key(key, wrapping)).send();
+            KMIP_CHECK(on.pool.get_wrapped_key(key, wrapping, how).send().get() == wrapped);
             KMIP_CHECK_EQ(wrapped.size(), std::size_t{24});
             KMIP_CHECK(Bytes(wrapped.begin(), wrapped.begin() + 16) != sixteen());
             const auto aes = spec::CryptographicAlgorithm::AES;
-            const auto usage = spec::CryptographicUsageMask::Encrypt;
-            const Id registered = on.client.register_wrapped_key(aes, 128, wrapped, wrapping, usage)
+            const Id registered = on.client.register_wrapped_key(aes, 128, wrapped, wrapping, kUses, how)
                                       .active().send().unique_identifier;
             const Id imported =
-                on.client.import_wrapped_key(Id::of("imported"), aes, 128, wrapped, wrapping, usage)
+                on.client.import_wrapped_key(Id::of("imported"), aes, 128, wrapped, wrapping, kUses, how)
                     .active().send().unique_identifier;
             KMIP_CHECK_EQ(imported.text, "imported");
             for (const Id& id : {registered, imported}) {
@@ -299,10 +304,15 @@ int main() {
                 KMIP_CHECK(
                     *block->child(Tag::CryptographicLength) == Item::integer(Tag::CryptographicLength, 128));
             }
+            EncryptedData made = on.client.encrypt_aes_gcm(registered, text("a text")).send();
+            made.key = key;
+            KMIP_CHECK(on.client.decrypt_aes_gcm(made).send().bytes() == text("a text"));
+            }
         }},
         {"common_shortcut_key_that_is_not_wrapped", [] {
             const std::vector<std::pair<std::string, std::string>> servers{
-                {"in-clear", "without wrapping it"}, {"another-key", "and not with"}};
+                {"in-clear", "without wrapping it"}, {"another-key", "and not with"},
+                  {"another-way", "and not with AESKeyWrapPadding"}};
             for (const auto& [words, why] : servers) {
                 On on(words);
                 const auto keys = two_keys(on.client);

@@ -276,9 +276,9 @@ client.decrypt_chacha20_poly1305(&encrypted)?;                           // Decr
 client.find_by_name("cards");                                            // Locate
 client.derive_aes_key_hkdf(&key, 256, KeyPurpose::Encrypt, b"", b"what for", None)?;    // Derive Key
 client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, [7; 16], None, None)?;     // Derive Key
-let wrapped = client.get_wrapped_key(&key, &id).send()?;                 // Get
-client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask)?;      // Register
-client.import_wrapped_key("new", aes, 256, wrapped, &id, mask)?;         // Import
+let wrapped = client.get_wrapped_key(&key, &id, None).send()?;           // Get
+client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask, None)?; // Register
+client.import_wrapped_key("new", aes, 256, wrapped, &id, mask, None)?;   // Import
 client.certify_csr(&std::fs::read("request.pem")?)?;                     // Certify
 client.post_quantum_readiness()?;                                        // Query
 ```

@@ -29,6 +29,34 @@ pub enum KeyPurpose {
     KeyAgreement,
 }
 
+/// How a key is wrapped with an AES one: what its *Cryptographic Parameters* say, the
+/// same in the wrapping key, in the *Get* that asks for a key wrapped and in the
+/// *Register* or the *Import* of it. KMIP lets a server refuse those that the wrapping
+/// key does not have (KMIP 2.1 7.18).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum WrapMode {
+    /// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
+    /// [`CreateRequest::aes_key_for`] gives a key to wrap.
+    #[default]
+    Padded,
+    /// AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
+    Unpadded,
+    /// It is not said, and the server takes what the wrapping key says: for one that
+    /// was made with others, or that is not of AES.
+    OfTheKey,
+}
+
+impl WrapMode {
+    pub(crate) fn parameters(self) -> Option<CryptographicParameters> {
+        match self {
+            WrapMode::Padded => Some(CryptographicParameters::aes_key_wrap(true)),
+            WrapMode::Unpadded => Some(CryptographicParameters::aes_key_wrap(false)),
+            WrapMode::OfTheKey => None,
+        }
+    }
+}
+
 fn invalid(tag: Tag, reason: impl Into<String>) -> Error {
     Error::Invalid {
         tag: tag.into(),
@@ -114,6 +142,10 @@ impl CreateRequest {
     /// An AES key of `length` bits to [`Encrypt`](KeyPurpose::Encrypt) or to
     /// [`Wrap`](KeyPurpose::Wrap). Fails for another purpose, or if `length` is
     /// not 128, 192 or 256.
+    ///
+    /// One to wrap says how: its *Cryptographic Parameters* are those of AES Key Wrap
+    /// with padding ([`WrapMode::Padded`]). To wrap another way, the program adds those
+    /// too.
     pub fn aes_key_for(length: i32, purpose: KeyPurpose) -> Result<CreateRequest, Error> {
         use CryptographicUsageMask as U;
         if !matches!(length, 128 | 192 | 256) {
@@ -127,7 +159,12 @@ impl CreateRequest {
             KeyPurpose::Wrap => U::WRAP_KEY | U::UNWRAP_KEY,
             _ => return Err(not_for("an AES key", "encrypting or wrapping")),
         };
-        Ok(secret(CryptographicAlgorithm::Aes, length, usage))
+        let mut request = secret(CryptographicAlgorithm::Aes, length, usage);
+        if purpose == KeyPurpose::Wrap {
+            let how = WrapMode::default().parameters();
+            (request.attributes).extend(how.map(Attribute::CryptographicParameters));
+        }
+        Ok(request)
     }
 
     /// A key of `length` bits to make and verify HMAC codes with
@@ -301,7 +338,8 @@ fn derived(
 impl DeriveKeyRequest {
     /// An AES key of `length` bits for `purpose`, derived with HKDF (RFC 5869)
     /// from the key or the secret `from` of the server. `salt` and `info` may be
-    /// empty; `info` says what this key is for, so that another gives another key.
+    /// empty. `info` says what this key is for: `purpose` is not part of what is
+    /// derived, so each use needs its own, or the keys have the same bytes.
     /// The hash is SHA-256 if it is not said.
     ///
     /// Fails for a length or a purpose that

@@ -381,12 +381,16 @@ public:
     [[nodiscard]] LocateCall<std::future<Found>> find_by_name(std::string_view name);
     /// Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server gives
     /// the key in clear, or wrapped with another, it is an `InvalidResponseError`, and the key is not
-    /// given. How it is wrapped is what the wrapping key says in its *Cryptographic Parameters*,
-    /// which it needs (`parameters::aes_key_wrap`), with *Wrap Key* in its usage. From 2.0.0 on.
-    [[nodiscard]] GetCall<std::future<std::vector<std::uint8_t>>> get_wrapped_key(Id key, Id wrapping_key);
+    /// given, nor if it was wrapped another way. With padding, if `how` is not said, is what a key made
+    /// with `create_aes_key_for(256, KeyPurpose::Wrap)` has; a server refuses a way that the wrapping
+    /// key does not say in its *Cryptographic Parameters*. From 2.0.0 on.
+    [[nodiscard]] GetCall<std::future<std::vector<std::uint8_t>>> get_wrapped_key(
+        Id key, Id wrapping_key, WrapMode how = WrapMode::Padded);
     /// An AES key of 128, 192 or 256 bits derived with HKDF (RFC 5869) from another key or secret of
     /// the server, which has to be for *Derive Key*. `salt` and `info` may be empty; `info` says what
-    /// this key is for, so that another gives another key. The hash is SHA-256 if it is not said.
+    /// this key is for, so that another gives another key: `purpose` is not part
+    /// of what is derived. The hash is SHA-256 if it is not said.
+    /// The key does nothing until it is activated: `.active()` does it in this request.
     /// The server decides whether the key may be taken out of it:
     /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
     /// `Item::boolean(Tag::Extractable, false)` never.
@@ -406,6 +410,7 @@ public:
     /// @warning With fewer iterations a password is guessed sooner: say another number only for a key
     /// that was derived with it. Less than 1,000 are refused.
     ///
+    /// The key does nothing until it is activated: `.active()` does it in this request.
     /// The server decides whether the key may be taken out of it:
     /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
     /// `Item::boolean(Tag::Extractable, false)` never.
@@ -418,9 +423,10 @@ public:
         std::optional<std::int32_t> iterations = std::nullopt,
         std::optional<spec::HashingAlgorithm> hash = std::nullopt);
     /// A *Register* of a symmetric key that came wrapped, alone, with another of the server: what
-    /// `get_wrapped_key` gives, or another program. The server opens it with the *Cryptographic
-    /// Parameters* of the wrapping key. Bytes that are not longer than the key, which may be in clear,
+    /// `get_wrapped_key` gives, or another program. With padding, if `how` it was
+    /// wrapped is not said. Bytes that are not longer than the key, which may be in clear,
     /// are a `ConfigurationError`.
+    /// The key does nothing until it is activated: `.active()` does it in this request.
     /// The server decides whether the key may be taken out of it:
     /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
     /// `Item::boolean(Tag::Extractable, false)` never.
@@ -430,9 +436,11 @@ public:
         std::int32_t length,
         std::span<const std::uint8_t> wrapped,
         Id wrapping_key,
-        spec::CryptographicUsageMask usage);
+        spec::CryptographicUsageMask usage,
+        WrapMode how = WrapMode::Padded);
     /// An *Import* of the key of `register_wrapped_key`, with the identifier that it has to have. The
     /// server unwraps it before it stores it.
+    /// The key does nothing until it is activated: `.active()` does it in this request.
     /// The server decides whether the key may be taken out of it:
     /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
     /// `Item::boolean(Tag::Extractable, false)` never.
@@ -443,7 +451,8 @@ public:
         std::int32_t length,
         std::span<const std::uint8_t> wrapped,
         Id wrapping_key,
-        spec::CryptographicUsageMask usage);
+        spec::CryptographicUsageMask usage,
+        WrapMode how = WrapMode::Padded);
     /// A *Certify* of a certificate request (CSR) that a file has in PEM or DER. Bytes that are not
     /// one are a `ConfigurationError`. The answer has the identifier of the certificate, which `get`
     /// gives and `Structures::to_pem` writes. From 2.0.0 on.

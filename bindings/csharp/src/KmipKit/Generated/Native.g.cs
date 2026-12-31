@@ -1185,16 +1185,16 @@ internal static unsafe partial class Native
     internal static partial uint kmip_derive_key_request_set_aes_pbkdf2(nint request, nint attributes, nint parameters, nint password, int length, uint purpose, nint salt, nuint saltLen, int iterations, uint hash, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_get_request_set_wrapped(nint request, nint specification, nint key, nint wrappingKey, nint error);
+    internal static partial uint kmip_get_request_set_wrapped(nint request, nint specification, nint key, nint wrappingKey, uint how, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_object_wrapped_key(nint @object, nint wrappingKey, nint @out, nint error);
+    internal static partial uint kmip_object_wrapped_key(nint @object, nint wrappingKey, uint how, nint @out, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_register_request_set_wrapped_key(nint request, nint attributes, nint @object, uint algorithm, int length, nint wrapped, nuint wrappedLen, nint wrappingKey, uint usage, nint error);
+    internal static partial uint kmip_register_request_set_wrapped_key(nint request, nint attributes, nint @object, uint algorithm, int length, nint wrapped, nuint wrappedLen, nint wrappingKey, uint usage, uint how, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_import_request_set_wrapped_key(nint request, nint attributes, nint @object, nint id, uint algorithm, int length, nint wrapped, nuint wrappedLen, nint wrappingKey, uint usage, nint error);
+    internal static partial uint kmip_import_request_set_wrapped_key(nint request, nint attributes, nint @object, nint id, uint algorithm, int length, nint wrapped, nuint wrappedLen, nint wrappingKey, uint usage, uint how, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_certify_request_set_csr(nint request, nint der, nint csr, nuint csrLen, nint error);

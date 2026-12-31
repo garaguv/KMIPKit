@@ -5,6 +5,25 @@ using KmipKit.Spec;
 
 namespace KmipKit;
 
+/// <summary>How a key is wrapped with an AES one (<see cref="Client.GetWrappedKey"/>). From 2.0.0 on.</summary>
+public enum WrapMode : uint
+{
+    /// <summary>
+    /// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what <c>CreateAesKeyFor</c> gives a key to
+    /// wrap.
+    /// </summary>
+    Padded = Abi.WrapModePadded,
+
+    /// <summary>AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.</summary>
+    Unpadded = Abi.WrapModeUnpadded,
+
+    /// <summary>
+    /// It is not said, and the server takes what the wrapping key says: for one that was made with others, or that is not of
+    /// AES.
+    /// </summary>
+    OfTheKey = Abi.WrapModeOfTheKey,
+}
+
 /// <summary>
 /// What a new key is for, which decides its Cryptographic Usage Mask: what that needs, and nothing else.
 /// </summary>

@@ -284,48 +284,68 @@ class CommonShortcutsTest {
 
     private static final byte[] SIXTEEN = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 
-    /** A key to wrap, and one of the bytes 0 to 15 to encrypt. */
-    private static Id[] twoKeys(Client client) {
-        Id wrapping = client.createAesKeyFor(256, KeyPurpose.WRAP).attribute(Parameters.aesKeyWrap(true).item())
-            .active().send().uniqueIdentifier();
-        Id key = client.registerSymmetricKey(CryptographicAlgorithm.AES, SIXTEEN, ENCRYPT).active().send()
+    /** A key to wrap, without padding too if {@code how} says it, and one of the bytes 0 to 15 to encrypt and decrypt. */
+    private static Id[] twoKeys(Client client, WrapMode how) {
+        CreateCall<CreateResponse> call = client.createAesKeyFor(256, KeyPurpose.WRAP);
+        if (how == WrapMode.UNPADDED) {
+            call.attribute(Parameters.aesKeyWrap(false).item());
+        }
+        Id wrapping = call.active().send().uniqueIdentifier();
+        Id key = client.registerSymmetricKey(CryptographicAlgorithm.AES, SIXTEEN, ENCRYPT | DECRYPT).active().send()
             .uniqueIdentifier();
         return new Id[] {wrapping, key};
     }
 
     @Test
     void commonShortcutKeyWrappedWithAnother() {
-        try (On on = On.server("plain")) {
-            Id[] keys = twoKeys(on.client);
-            byte[] wrapped = on.client.getWrappedKey(keys[1], keys[0]).send();
-            assertArrayEquals(wrapped, joined(on.pool.getWrappedKey(keys[1], keys[0]).send()));
-            assertEquals(24, wrapped.length);
-            assertFalse(Arrays.equals(SIXTEEN, Arrays.copyOf(wrapped, 16)));
-            int aes = CryptographicAlgorithm.AES;
-            Id registered = on.client.registerWrappedKey(aes, 128, wrapped, keys[0], ENCRYPT).active().send()
-                .uniqueIdentifier();
-            Id imported = on.client.importWrappedKey(Id.of("imported"), aes, 128, wrapped, keys[0], ENCRYPT)
-                .active().send().uniqueIdentifier();
-            assertEquals(Id.of("imported"), imported);
-            for (Id id : List.of(registered, imported)) {
-                Item object = on.client.get(id).send().object();
-                assertArrayEquals(SIXTEEN, Kmip.objectKeyBytes(object, KmipVersion.V2_1));
-                Item block = object.child(Tag.KEY_BLOCK);
-                assertEquals(Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, aes),
-                    block.child(Tag.CRYPTOGRAPHIC_ALGORITHM));
-                assertEquals(Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 128), block.child(Tag.CRYPTOGRAPHIC_LENGTH));
+        for (String[] row : rows("shortcut_key_wrapped_with_another")) {
+            WrapMode how = WrapMode.values()[Integer.parseInt(row[0])];
+            try (On on = On.server("plain")) {
+                Id[] keys = twoKeys(on.client, how);
+                boolean said = how != WrapMode.PADDED;
+                String[] names = {keys[0].text(), keys[1].text()};
+                byte[] wrapped = (said ? on.client.getWrappedKey(keys[1], keys[0], how)
+                    : on.client.getWrappedKey(names[1], names[0])).send();
+                assertArrayEquals(wrapped, joined((said ? on.pool.getWrappedKey(keys[1], keys[0], how)
+                    : on.pool.getWrappedKey(names[1], names[0])).send()));
+                assertEquals(24, wrapped.length);
+                assertFalse(Arrays.equals(SIXTEEN, Arrays.copyOf(wrapped, 16)));
+                int aes = CryptographicAlgorithm.AES;
+                int usage = ENCRYPT | DECRYPT;
+                Id registered = (said ? on.client.registerWrappedKey(aes, 128, wrapped, keys[0], usage, how)
+                    : on.client.registerWrappedKey(aes, 128, wrapped, names[0], usage)).active().send()
+                    .uniqueIdentifier();
+                Id imported = (said
+                    ? on.client.importWrappedKey(Id.of("imported"), aes, 128, wrapped, keys[0], usage, how)
+                    : on.client.importWrappedKey("imported", aes, 128, wrapped, names[0], usage)).active().send()
+                    .uniqueIdentifier();
+                assertEquals(Id.of("imported"), imported);
+                for (Id id : List.of(registered, imported)) {
+                    Item object = on.client.get(id).send().object();
+                    assertArrayEquals(SIXTEEN, Kmip.objectKeyBytes(object, KmipVersion.V2_1));
+                    Item block = object.child(Tag.KEY_BLOCK);
+                    assertEquals(Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, aes),
+                        block.child(Tag.CRYPTOGRAPHIC_ALGORITHM));
+                    assertEquals(Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 128),
+                        block.child(Tag.CRYPTOGRAPHIC_LENGTH));
+                }
+                EncryptedData made = on.client.encryptAesGcm(registered, text("a text")).send();
+                EncryptedData same = new EncryptedData(keys[1], made.iv(), made.data(), made.tag());
+                assertArrayEquals(text("a text"), on.client.decryptAesGcm(same).send());
             }
         }
     }
 
     @Test
     void commonShortcutKeyThatIsNotWrapped() {
-        for (String[] each : new String[][] {{"in-clear", "without wrapping it"}, {"another-key", "and not with"}}) {
+        for (String[] each : new String[][] {{"in-clear", "without wrapping it"}, {"another-key", "and not with"},
+                {"another-way", "and not with AESKeyWrapPadding"}}) {
             try (On on = On.server(each[0])) {
-                Id[] keys = twoKeys(on.client);
-                refused(ErrorKind.INVALID_RESPONSE, each[1], () -> on.client.getWrappedKey(keys[1], keys[0]).send());
+                Id[] keys = twoKeys(on.client, WrapMode.PADDED);
+                refused(ErrorKind.INVALID_RESPONSE, each[1], 
+                    () -> on.client.getWrappedKey(keys[1], keys[0], WrapMode.PADDED).send());
                 refused(ErrorKind.INVALID_RESPONSE, each[1],
-                    () -> joined(on.pool.getWrappedKey(keys[1], keys[0]).send()));
+                    () -> joined(on.pool.getWrappedKey(keys[1], keys[0], WrapMode.PADDED).send()));
             }
         }
         try (On on = On.server("plain")) {

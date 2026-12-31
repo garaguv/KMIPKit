@@ -38,6 +38,8 @@ pub enum Wraps {
     InStructure,
     /// With another key than the one it was asked for, which it says.
     WithAnotherKey,
+    /// Without padding, whatever it was asked for, which it says.
+    AnotherWay,
     /// Well, and it says with which key as a *Reference* (KMIP 3.0).
     SaysReference,
     /// Only with an AES key: it refuses an RSA one, as ESKM 8.54.9 does.
@@ -108,6 +110,9 @@ impl FakeServer {
                 return Err((ResultReason::CryptographicFailure, "CRYPTO".into()));
             }
             ManagedObject::PublicKey(_) => with_rsa(&key, &parameters, &plain)?,
+            _ if self.wraps == Wraps::AnotherWay => {
+                with_aes(&key, &CryptographicParameters::aes_key_wrap(false), &plain)?
+            }
             _ => with_aes(&key, &parameters, &plain)?,
         };
         let block = match &mut object {
@@ -122,6 +127,10 @@ impl FakeServer {
         if let (Wraps::WithAnotherKey, Some(with)) = (self.wraps, &mut with) {
             // As long as nobody would write it.
             with.unique_identifier = format!("another-{}", "k".repeat(200)).into();
+        }
+        if let (Wraps::AnotherWay, Some(with)) = (self.wraps, &mut with) {
+            let how = CryptographicParameters::aes_key_wrap(false);
+            with.cryptographic_parameters = Some(how);
         }
         if let (Wraps::SaysReference, Some(with)) = (self.wraps, &mut with) {
             with.unique_identifier = Identifier::Reference(wrapping_id);

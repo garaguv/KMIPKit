@@ -275,46 +275,68 @@ public sealed class CommonShortcutsTest
 
     private static readonly byte[] Sixteen = [.. Enumerable.Range(0, 16).Select(n => (byte)n)];
 
-    /// <summary>A key to wrap, and one of the bytes 0 to 15 to encrypt.</summary>
-    private static (Id Wrapping, Id Key) TwoKeys(Client client)
+    /// <summary>
+    /// A key to wrap, without padding too if it is said, and one of the bytes 0 to 15 to encrypt and decrypt.
+    /// </summary>
+    private static (Id Wrapping, Id Key) TwoKeys(Client client, WrapMode how = WrapMode.Padded)
     {
-        Id wrapping = client.CreateAesKeyFor(256, KeyPurpose.Wrap).WithAttribute(Parameters.AesKeyWrap(true))
-            .WithActive().Send().UniqueIdentifier!;
-        Id key = client.RegisterSymmetricKey(CryptographicAlgorithm.Aes, Sixteen, CryptographicUsageMask.Encrypt)
-            .WithActive().Send().UniqueIdentifier!;
+        var call = client.CreateAesKeyFor(256, KeyPurpose.Wrap);
+        if (how == WrapMode.Unpadded)
+        {
+            call.WithAttribute(Parameters.AesKeyWrap(false));
+        }
+        Id wrapping = call.WithActive().Send().UniqueIdentifier!;
+        Id key = client.RegisterSymmetricKey(CryptographicAlgorithm.Aes, Sixteen, Uses).WithActive().Send()
+            .UniqueIdentifier!;
         return (wrapping, key);
     }
 
     [Fact]
     public async Task CommonShortcutKeyWrappedWithAnother()
     {
-        using var on = new On("plain");
-        var (wrapping, key) = TwoKeys(on.Client);
-        byte[] wrapped = on.Client.GetWrappedKey(key, wrapping).Send();
-        Assert.Equal(wrapped, await on.Pool.GetWrappedKey(key, wrapping).Send());
-        Assert.Equal(24, wrapped.Length);
-        Assert.NotEqual(Sixteen, wrapped[..16]);
-        uint aes = CryptographicAlgorithm.Aes, usage = CryptographicUsageMask.Encrypt;
-        Id registered = on.Client.RegisterWrappedKey(aes, 128, wrapped, wrapping, usage).WithActive().Send()
-            .UniqueIdentifier!;
-        Id imported = on.Client.ImportWrappedKey("imported", aes, 128, wrapped, wrapping, usage).WithActive().Send()
-            .UniqueIdentifier!;
-        Assert.Equal(Id.Of("imported"), imported);
-        foreach (Id id in new[] { registered, imported })
+        foreach (string[] row in Rows("shortcut_key_wrapped_with_another"))
         {
-            Item stored = on.Client.Get(id).Send().Object;
-            Assert.Equal(Sixteen, Kmip.ObjectKeyBytes(stored, KmipVersion.V2_1));
-            Item block = stored.Child(Tag.KeyBlock)!;
-            Assert.Equal(
-                Item.Enumeration(Tag.CryptographicAlgorithm, aes), block.Child(Tag.CryptographicAlgorithm));
-            Assert.Equal(Item.Integer(Tag.CryptographicLength, 128), block.Child(Tag.CryptographicLength));
+            using var on = new On("plain");
+            var how = (WrapMode)Number(row[0]);
+            bool said = how != WrapMode.Padded;
+            var (wrapping, key) = TwoKeys(on.Client, how);
+            var get = said ? on.Client.GetWrappedKey(key, wrapping, how) : on.Client.GetWrappedKey(key, wrapping);
+            byte[] wrapped = get.Send();
+            Assert.Equal(wrapped, await on.Pool.GetWrappedKey(key, wrapping, how).Send());
+            Assert.Equal(24, wrapped.Length);
+            Assert.NotEqual(Sixteen, wrapped[..16]);
+            uint aes = CryptographicAlgorithm.Aes;
+            var register = said
+                ? on.Client.RegisterWrappedKey(aes, 128, wrapped, wrapping, Uses, how)
+                : on.Client.RegisterWrappedKey(aes, 128, wrapped, wrapping, Uses);
+            Id registered = register.WithActive().Send().UniqueIdentifier!;
+            Id imported = on.Client.ImportWrappedKey("imported", aes, 128, wrapped, wrapping, Uses, how).WithActive()
+                .Send().UniqueIdentifier!;
+            Assert.Equal(Id.Of("imported"), imported);
+            foreach (Id id in new[] { registered, imported })
+            {
+                Item stored = on.Client.Get(id).Send().Object;
+                Assert.Equal(Sixteen, Kmip.ObjectKeyBytes(stored, KmipVersion.V2_1));
+                Item block = stored.Child(Tag.KeyBlock)!;
+                Assert.Equal(
+                    Item.Enumeration(Tag.CryptographicAlgorithm, aes), block.Child(Tag.CryptographicAlgorithm));
+                Assert.Equal(Item.Integer(Tag.CryptographicLength, 128), block.Child(Tag.CryptographicLength));
+            }
+            EncryptedData made = on.Client.EncryptAesGcm(registered, Text("a text")).Send();
+            var same = new EncryptedData(key, made.Iv, made.Data, made.Tag);
+            Assert.Equal(Text("a text"), on.Client.DecryptAesGcm(same).Send());
         }
     }
 
     [Fact]
     public async Task CommonShortcutKeyThatIsNotWrapped()
     {
-        foreach (var (words, why) in new[] { ("in-clear", "without wrapping it"), ("another-key", "and not with") })
+        foreach (var (words, why) in new[]
+        {
+            ("in-clear", "without wrapping it"),
+            ("another-key", "and not with"),
+            ("another-way", "and not with AESKeyWrapPadding"),
+        })
         {
             using var other = new On(words);
             var (wrapping, key) = TwoKeys(other.Client);

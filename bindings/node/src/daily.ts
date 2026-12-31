@@ -3,6 +3,7 @@
 // `Client` and `AsyncPool` have the methods of `Daily`.
 
 import { Attributes } from './attributes.ts';
+import type { WrapMode } from './constants.ts';
 import { StorageStatusMask } from './constants.ts';
 import { identifier, idPointer, keepingNow } from './convert.ts';
 import type { Call, Identifier, Request, Response } from './core.ts';
@@ -24,6 +25,7 @@ import {
   Operations,
 } from './operations.ts';
 import { aesGcm, chacha20Poly1305 } from './parameters.ts';
+import { modeOf } from './shortcuts.ts';
 import { bytes } from './values.ts';
 
 /** What `encryptAesGcm` and `encryptChaCha20Poly1305` give: the encrypted data and all that
@@ -49,7 +51,8 @@ export interface Found {
   /** The object, only if exactly one has the name. Null is not that there is none: that is an empty
    * `all`. */
   readonly one: Identifier | null;
-  /** Every object that the server gave. */
+  /** Every object that the server gave. A server may have more than it gives, and then `one` is null
+   * too. */
   readonly all: readonly Identifier[];
 }
 
@@ -252,21 +255,25 @@ export abstract class Daily extends Operations<'client'> {
    * server gives the key in clear, or wrapped with another, it is an `InvalidResponse`, and the key
    * is not given.
    *
-   * How it is wrapped is what the wrapping key says in its *Cryptographic Parameters*, which it
-   * needs (`parameters.aesKeyWrap`), with *Wrap Key* in its usage.
+   * `how` is a `WrapMode`, `WrapMode.PADDED` if it is not said, which is what a key made with
+   * `createAesKeyFor(256, KeyPurpose.WRAP)` has. A server refuses a way that the wrapping key does not
+   * say in its *Cryptographic Parameters*. If it says that it wrapped the key another way, that is an
+   * `InvalidResponse` too.
    *
-   * Rust: `client.get_wrapped_key(key, wrapping_key)`. From 2.0.0 on. */
+   * Rust: `client.get_wrapped_key(key, wrapping_key, how)`. From 2.0.0 on. */
   async getWrappedKey(
     key: Identifier,
     wrappingKey: Identifier,
+    { how }: { readonly how?: WrapMode | null } = {},
     call?: Call | null,
   ): Promise<Buffer> {
+    const mode = modeOf(how);
     identifier(key, 'key');
     const keyWrappingSpecification = keepingNow((keep) => {
       const out = keep.cell('p');
       const wrapping = idPointer(wrappingKey, keep, 'wrappingKey');
       attempt(keep, (error) =>
-        lib().kmip_get_request_set_wrapped(null, out.address, null, wrapping, error),
+        lib().kmip_get_request_set_wrapped(null, out.address, null, wrapping, mode, error),
       );
       return Item.own(out.get('value'));
     });
@@ -276,7 +283,7 @@ export abstract class Daily extends Operations<'client'> {
       keepingNow((keep) => {
         const wrapping = idPointer(wrappingKey, keep, 'wrappingKey');
         const object = keep.item(answer.object);
-        attempt(keep, (error) => lib().kmip_object_wrapped_key(object, wrapping, out, error));
+        attempt(keep, (error) => lib().kmip_object_wrapped_key(object, wrapping, mode, out, error));
       });
     });
   }

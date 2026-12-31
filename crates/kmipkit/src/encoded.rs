@@ -15,7 +15,7 @@ use crate::protocol::attributes::Attribute;
 use crate::protocol::objects::{
     Certificate, KeyBlock, KeyInformation, KeyMaterial, KeyValue, KeyWrappingData, ManagedObject,
 };
-use crate::protocol::operations::{CertifyRequest, ImportRequest, RegisterRequest};
+use crate::protocol::operations::{CertifyRequest, ImportRequest, RegisterRequest, WrapMode};
 use crate::signing::{PublicKey, transparent_ec_private};
 use crate::spec::{
     CertificateRequestType, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
@@ -430,6 +430,7 @@ fn wrapped_block(
     length: i32,
     wrapped: Vec<u8>,
     wrapping_key: Identifier,
+    how: WrapMode,
 ) -> Result<KeyBlock, Error> {
     let size = usize::try_from(length).unwrap_or(0);
     if size % 8 != 0 {
@@ -452,8 +453,9 @@ fn wrapped_block(
         wrapping_method: WrappingMethod::Encrypt.into(),
         encryption_key_information: Some(KeyInformation {
             unique_identifier: wrapping_key,
-            // Without them, those of the wrapping key (KMIP 2.1 3.3).
-            cryptographic_parameters: None,
+            // Said, since not every server takes those of the wrapping key without them,
+            // as KMIP 2.1 3.3 has it.
+            cryptographic_parameters: how.parameters(),
         }),
         mac_signature_key_information: None,
         mac_signature: None,
@@ -467,8 +469,7 @@ impl RegisterRequest {
     /// A symmetric key of `algorithm` and `length` bits that came wrapped with
     /// another, which the server has as `wrapping_key`: `wrapped` is what
     /// [`Client::get_wrapped_key`](crate::Client::get_wrapped_key) gives, the bytes
-    /// of the key wrapped alone. The server opens them with the *Cryptographic
-    /// Parameters* of the wrapping key.
+    /// of the key wrapped alone, as `how` says.
     ///
     /// Fails if the algorithm is not one of
     /// [`symmetric_key`](Self::symmetric_key), if it has no key of that length, if
@@ -479,8 +480,9 @@ impl RegisterRequest {
         wrapped: impl Into<Vec<u8>>,
         wrapping_key: impl Into<Identifier>,
         usage: CryptographicUsageMask,
+        how: WrapMode,
     ) -> Result<RegisterRequest, Error> {
-        let block = wrapped_block(algorithm, length, wrapped.into(), wrapping_key.into())?;
+        let block = wrapped_block(algorithm, length, wrapped.into(), wrapping_key.into(), how)?;
         with_usage(ManagedObject::SymmetricKey(block), usage)
     }
 }
@@ -496,8 +498,10 @@ impl ImportRequest {
         wrapped: impl Into<Vec<u8>>,
         wrapping_key: impl Into<Identifier>,
         usage: CryptographicUsageMask,
+        how: WrapMode,
     ) -> Result<ImportRequest, Error> {
-        let made = RegisterRequest::wrapped_key(algorithm, length, wrapped, wrapping_key, usage)?;
+        let made =
+            RegisterRequest::wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)?;
         Ok(ImportRequest {
             unique_identifier: unique_identifier.into(),
             object_type: made.object_type,

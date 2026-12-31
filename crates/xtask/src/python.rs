@@ -219,6 +219,12 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on.",
     ),
     (
+        "KMIP_WRAP_MODE_",
+        "WrapMode",
+        "",
+        "How a key is wrapped with an AES one (`client.get_wrapped_key`). From 2.0.0 on.",
+    ),
+    (
         "KMIP_KEY_PURPOSE_",
         "KeyPurpose",
         "",
@@ -404,6 +410,12 @@ const fn no_bytes(name: &'static str) -> Parameter {
 
 const HASH: Parameter = Parameter {
     name: "hash",
+    annotation: "int | None",
+    default: "None",
+};
+
+const HOW: Parameter = Parameter {
+    name: "how",
     annotation: "int | None",
     default: "None",
 };
@@ -986,8 +998,10 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         doc: &[
             "An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or",
             "secret of the server, `key`, which has to be for *Derive Key*. `info` says what this",
-            "key is for, so that another gives another key. `hash` is a `HashingAlgorithm`, or",
-            "None for SHA-256. What is not so is an `InvalidRequestError`.",
+            "key is for: `purpose` is not part of what is derived, so each use needs its own.",
+            "`hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an",
+            "`InvalidRequestError`.",
+            "The key does nothing until it is activated: `active=True` does it in this request.",
             "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
             "",
             MAY_LEAVE_1,
@@ -1014,6 +1028,7 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key",
             "again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so",
             "is an `InvalidRequestError`.",
+            "The key does nothing until it is activated: `active=True` does it in this request.",
             "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
             "",
             "**Warning**: with fewer iterations a password is guessed sooner. Say another number",
@@ -1040,8 +1055,9 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         doc: &[
             "A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with",
             "`wrapping_key` of the server: what `client.get_wrapped_key` gives, or another program.",
-            "The server opens it with the *Cryptographic Parameters* of the wrapping key. Bytes",
-            "that are not longer than the key, which may be in clear, are a `ConfigurationError`.",
+            "`how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are",
+            "not longer than the key, which may be in clear, are a `ConfigurationError`.",
+            "The key does nothing until it is activated: `active=True` does it in this request.",
             "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
             "",
             MAY_LEAVE_1,
@@ -1049,14 +1065,14 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             MAY_LEAVE_3,
         ],
         leading: WRAPPED,
-        trailing: &[NAME, ACTIVE],
+        trailing: &[HOW, NAME, ACTIVE],
         hidden: &["object_type", "object"],
         together: Some(
-            "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active)",
+            "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)",
         ),
         ..plain(
             "register",
-            "client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)",
+            "client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)",
             &[],
         )
     },
@@ -1064,7 +1080,7 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         method: "import_wrapped_key",
         doc: &[
             "The key of `client.register_wrapped_key`, with the identifier that it has to have. The",
-            "server unwraps it before it stores it.",
+            "server unwraps it before it stores it. More servers take the *Register*.",
             "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
             "",
             MAY_LEAVE_1,
@@ -1074,7 +1090,7 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         leading: &[
             NEW_ID, WRAPPED[0], WRAPPED[1], WRAPPED[2], WRAPPED[3], WRAPPED[4],
         ],
-        trailing: &[NAME, ACTIVE],
+        trailing: &[HOW, NAME, ACTIVE],
         hidden: &[
             "unique_identifier",
             "object_type",
@@ -1082,11 +1098,11 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "object",
         ],
         together: Some(
-            "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active)",
+            "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)",
         ),
         ..plain(
             "import",
-            "client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)",
+            "client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)",
             &[],
         )
     },

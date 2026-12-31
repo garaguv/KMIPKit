@@ -1199,12 +1199,13 @@ fn the_common_tests_of_the_shortcuts_pass_from_c() {
         "no-data",
         "in-clear",
         "another-key",
+        "another-way",
         "one-alone",
         "none-given",
         "safe",
         "not-safe",
         "profile",
-        "3.0,safe",
+        "safe,3.0",
     ];
     // As many of `plain` as cases and lines use, and two of the rest.
     let count = |words: &str| if words == "plain" { 24 } else { 2 };

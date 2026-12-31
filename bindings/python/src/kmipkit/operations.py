@@ -3970,8 +3970,10 @@ class Operations:
 
         An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
         secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
-        key is for, so that another gives another key. `hash` is a `HashingAlgorithm`, or
-        None for SHA-256. What is not so is an `InvalidRequestError`.
+        key is for: `purpose` is not part of what is derived, so each use needs its own.
+        `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+        `InvalidRequestError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
@@ -4001,6 +4003,7 @@ class Operations:
         text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
         again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
         is an `InvalidRequestError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         **Warning**: with fewer iterations a password is guessed sooner. Say another number
@@ -4173,21 +4176,22 @@ class Operations:
         *,
         replace_existing: bool | None = None,
         attributes: Attributes | None = None,
+        how: int | None = None,
         name: str | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> ImportResponse:
-        """Sends the *Import* of Rust's `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` and waits for the answer.
+        """Sends the *Import* of Rust's `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)` and waits for the answer.
 
         The key of `client.register_wrapped_key`, with the identifier that it has to have. The
-        server unwraps it before it stores it.
+        server unwraps it before it stores it. More servers take the *Register*.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), replace_existing=replace_existing), call)
+        return self.send(ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), replace_existing=replace_existing), call)
 
     def interop(
         self,
@@ -4598,23 +4602,25 @@ class Operations:
         *,
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
+        how: int | None = None,
         name: str | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> RegisterResponse:
-        """Sends the *Register* of Rust's `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` and waits for the answer.
+        """Sends the *Register* of Rust's `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)` and waits for the answer.
 
         A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
         `wrapping_key` of the server: what `client.get_wrapped_key` gives, or another program.
-        The server opens it with the *Cryptographic Parameters* of the wrapping key. Bytes
-        that are not longer than the key, which may be in clear, are a `ConfigurationError`.
+        `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+        not longer than the key, which may be in clear, are a `ConfigurationError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+        return self.send(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
 
     def revoke(
         self,
@@ -5220,8 +5226,10 @@ class AsyncOperations:
 
         An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
         secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
-        key is for, so that another gives another key. `hash` is a `HashingAlgorithm`, or
-        None for SHA-256. What is not so is an `InvalidRequestError`.
+        key is for: `purpose` is not part of what is derived, so each use needs its own.
+        `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+        `InvalidRequestError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
@@ -5251,6 +5259,7 @@ class AsyncOperations:
         text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
         again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
         is an `InvalidRequestError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         **Warning**: with fewer iterations a password is guessed sooner. Say another number
@@ -5423,21 +5432,22 @@ class AsyncOperations:
         *,
         replace_existing: bool | None = None,
         attributes: Attributes | None = None,
+        how: int | None = None,
         name: str | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> ImportResponse:
-        """Sends the *Import* of Rust's `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` without blocking.
+        """Sends the *Import* of Rust's `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)` without blocking.
 
         The key of `client.register_wrapped_key`, with the identifier that it has to have. The
-        server unwraps it before it stores it.
+        server unwraps it before it stores it. More servers take the *Register*.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), replace_existing=replace_existing), call)
+        return await self.send(ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), replace_existing=replace_existing), call)
 
     async def interop(
         self,
@@ -5848,23 +5858,25 @@ class AsyncOperations:
         *,
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
+        how: int | None = None,
         name: str | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> RegisterResponse:
-        """Sends the *Register* of Rust's `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` without blocking.
+        """Sends the *Register* of Rust's `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)` without blocking.
 
         A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
         `wrapping_key` of the server: what `client.get_wrapped_key` gives, or another program.
-        The server opens it with the *Cryptographic Parameters* of the wrapping key. Bytes
-        that are not longer than the key, which may be in clear, are a `ConfigurationError`.
+        `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+        not longer than the key, which may be in clear, are a `ConfigurationError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+        return await self.send(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
 
     async def revoke(
         self,
@@ -6441,8 +6453,10 @@ class BatchOperations:
 
         An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
         secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
-        key is for, so that another gives another key. `hash` is a `HashingAlgorithm`, or
-        None for SHA-256. What is not so is an `InvalidRequestError`.
+        key is for: `purpose` is not part of what is derived, so each use needs its own.
+        `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+        `InvalidRequestError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
@@ -6471,6 +6485,7 @@ class BatchOperations:
         text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
         again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
         is an `InvalidRequestError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         **Warning**: with fewer iterations a password is guessed sooner. Say another number
@@ -6629,20 +6644,21 @@ class BatchOperations:
         *,
         replace_existing: bool | None = None,
         attributes: Attributes | None = None,
+        how: int | None = None,
         name: str | None = None,
         active: bool = False,
     ) -> Receipt[ImportResponse]:
-        """Adds to the batch the *Import* of Rust's `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)`.
+        """Adds to the batch the *Import* of Rust's `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
 
         The key of `client.register_wrapped_key`, with the identifier that it has to have. The
-        server unwraps it before it stores it.
+        server unwraps it before it stores it. More servers take the *Register*.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), replace_existing=replace_existing))
+        return self.add(ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), replace_existing=replace_existing))
 
     def interop(
         self,
@@ -7023,22 +7039,24 @@ class BatchOperations:
         *,
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
+        how: int | None = None,
         name: str | None = None,
         active: bool = False,
     ) -> Receipt[RegisterResponse]:
-        """Adds to the batch the *Register* of Rust's `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)`.
+        """Adds to the batch the *Register* of Rust's `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`.
 
         A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
         `wrapping_key` of the server: what `client.get_wrapped_key` gives, or another program.
-        The server opens it with the *Cryptographic Parameters* of the wrapping key. Bytes
-        that are not longer than the key, which may be in clear, are a `ConfigurationError`.
+        `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+        not longer than the key, which may be in clear, are a `ConfigurationError`.
+        The key does nothing until it is activated: `active=True` does it in this request.
         `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
+        return self.add(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
 
     def revoke(
         self,
@@ -7547,8 +7565,10 @@ def derive_aes_key_hkdf_request(
 
     An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
     secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
-    key is for, so that another gives another key. `hash` is a `HashingAlgorithm`, or
-    None for SHA-256. What is not so is an `InvalidRequestError`.
+    key is for: `purpose` is not part of what is derived, so each use needs its own.
+    `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+    `InvalidRequestError`.
+    The key does nothing until it is activated: `active=True` does it in this request.
     `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
     The server decides whether the key may be taken out of it. Give as `attributes`
@@ -7582,6 +7602,7 @@ def derive_aes_key_pbkdf2_request(
     text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
     again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
     is an `InvalidRequestError`.
+    The key does nothing until it is activated: `active=True` does it in this request.
     `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
     **Warning**: with fewer iterations a password is guessed sooner. Say another number
@@ -7675,25 +7696,26 @@ def import_wrapped_key_request(
     *,
     replace_existing: bool | None = None,
     attributes: Attributes | None = None,
+    how: int | None = None,
     name: str | None = None,
     active: bool = False,
 ) -> ImportRequest:
     """The *Import* request of `client.import_wrapped_key`, without sending it.
 
-    Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage).into_request()`. The arguments are those of
+    Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how).into_request()`. The arguments are those of
     `client.import_wrapped_key`; send the request with `client.send`, check it
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
 
     The key of `client.register_wrapped_key`, with the identifier that it has to have. The
-    server unwraps it before it stores it.
+    server unwraps it before it stores it. More servers take the *Register*.
     `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
     The server decides whether the key may be taken out of it. Give as `attributes`
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), replace_existing=replace_existing)
+    return ImportRequest(**_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), replace_existing=replace_existing)
 
 
 def locate_request(
@@ -7951,27 +7973,29 @@ def register_wrapped_key_request(
     *,
     attributes: Attributes | None = None,
     protection_storage_masks: Sequence[int] | None = None,
+    how: int | None = None,
     name: str | None = None,
     active: bool = False,
 ) -> RegisterRequest:
     """The *Register* request of `client.register_wrapped_key`, without sending it.
 
-    Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage).into_request()`. The arguments are those of
+    Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how).into_request()`. The arguments are those of
     `client.register_wrapped_key`; send the request with `client.send`, check it
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
 
     A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
     `wrapping_key` of the server: what `client.get_wrapped_key` gives, or another program.
-    The server opens it with the *Cryptographic Parameters* of the wrapping key. Bytes
-    that are not longer than the key, which may be in clear, are a `ConfigurationError`.
+    `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+    not longer than the key, which may be in clear, are a `ConfigurationError`.
+    The key does nothing until it is activated: `active=True` does it in this request.
     `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
 
     The server decides whether the key may be taken out of it. Give as `attributes`
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
+    return RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
 
 
 def revoke_request(

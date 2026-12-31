@@ -701,7 +701,7 @@ then The Request Payload of the message that left is that of the line, whose Act
 data 2.0 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
 data 2.1 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
 data 3.0 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
-data 2.1 aes_key_for 128 2 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000000800000000042002c0200000004000000300000000042000109000000080000000000000000
+data 2.1 aes_key_for 128 2 42007901000000804200570500000004000000020000000042012501000000684200280500000004000000030000000042002a0200000004000000800000000042002c0200000004000000300000000042002b010000002042001105000000040000000c000000004200280500000004000000030000000042000109000000080000000000000000
 data 2.1 hmac_key 6 256 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000090000000042002a0200000004000001000000000042002c0200000004000001800000000042000109000000080000000000000000
 data 2.1 hmac_key 17 112 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000260000000042002a0200000004000000700000000042002c0200000004000001800000000042000109000000080000000000000000
 data 2.1 rsa 3072 3 420079010000006842012601000000304200280500000004000000040000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c02000000040000000100000000420128010000001042002c02000000040000000200000000
@@ -1965,14 +1965,17 @@ data hkdf 16 - 256 encrypt SHA_1 not_derived_with_SHA-1
 case shortcut_key_wrapped_with_another
 row A key wrapped with another, read, registered and imported
 server test
-do On the server `plain`, creates an active AES key to wrap, with the *Cryptographic Parameters* of AES Key Wrap with padding, and registers the AES key `000102030405060708090a0b0c0d0e0f`, active and to encrypt. Reads it wrapped with the first, with a client and with an asynchronous pool; registers what it reads, active and to encrypt, and imports it, the same, with the identifier `imported`; and gets the two.
-then What was read has 24 bytes, and is not the key. The two are the key of 16 bytes, and have its algorithm and its length.
+do On the server `plain`, for each line: creates an active AES key to wrap, saying nothing else, but in the line 1, whose key has besides the *Cryptographic Parameters* of AES Key Wrap without padding; and registers the AES key `000102030405060708090a0b0c0d0e0f`, active and to encrypt and decrypt. Reads it wrapped with the first, with a client and with an asynchronous pool, in the way of the line: 0, which is with padding and is not said, 1 without padding, or 2 that of the wrapping key. Registers what it reads, in the same way, active and to encrypt and decrypt, and imports it, the same, with the identifier `imported`; gets the two; and encrypts `a text` with the one that was registered, in one call, and decrypts it with the first key.
+then What was read has 24 bytes, and is not the key. The two are the key of 16 bytes, and have its algorithm and its length. What was decrypted is `a text`.
+data 0
+data 1
+data 2
 
 case shortcut_key_that_is_not_wrapped
 row A key wrapped with another, read, registered and imported
 server test
-do The same on the servers `in-clear` and `another-key`, up to the reading. Then, on `plain`, registers and imports as an AES key of 128 bits wrapped with a key of any name the bytes that each line of `before` has, for the usage that it says, in decimal, and with the length that it says.
-then The first two are of an invalid response, and say `without wrapping it` and `and not with`. The others are errors of the kind of the line that say its words, with a space for each `_`, and nothing was sent.
+do The same as the line 0 on the servers `in-clear`, `another-key` and `another-way`, up to the reading. Then, on `plain`, registers and imports as an AES key of 128 bits wrapped with a key of any name the bytes that each line of `before` has, for the usage that it says, in decimal, and with the length that it says.
+then The first three are of an invalid response, and say `without wrapping it`, `and not with` and `and not with AESKeyWrapPadding`. The others are errors of the kind of the line that say its words, with a space for each `_`, and nothing was sent.
 data before 16 12 128 Configuration not_a_key_of_128_bits_wrapped
 data before 24 12 100 Configuration whole_bytes
 data before 24 12 512 Configuration no_key_of_64_bytes
@@ -1995,8 +1998,8 @@ row Whether a server is ready for post-quantum cryptography
 server test
 do On the server of the line, with TLS and the groups `x25519`, asks whether it is ready for post-quantum cryptography, with a client and with an asynchronous pool.
 then The connection is not, and neither is the whole; what the server says of itself and its *Encapsulate* are what the line says, where `-` is that it is not known; and the explanation begins with `Not ready for post-quantum`, and has the words of the line, with a space for each `_`.
-data plain - no does_not_say_whether_it_is_quantum_safe
-data safe yes no says_that_it_is_quantum_safe
-data not-safe no no says_that_it_is_not_quantum_safe
-data profile yes no KMIP_2.1
-data 3.0,safe yes no does_not_have_Encapsulate
+data plain - - does_not_say_whether_it_is_quantum_safe
+data safe yes - says_that_it_is_quantum_safe
+data not-safe no - says_that_it_is_not_quantum_safe
+data profile yes - KMIP_2.1
+data safe,3.0 yes no does_not_have_Encapsulate

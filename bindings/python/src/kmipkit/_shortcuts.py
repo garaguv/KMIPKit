@@ -195,17 +195,22 @@ def derived(
     }
 
 
+def mode_of(how: int | None) -> c_uint32:
+    """The number of a `WrapMode`: 0, with padding, if it is not said."""
+    return c_uint32(0 if how is None else number(how, c_uint32, "how it is wrapped"))
+
+
 def wrapped(
-    values: tuple[int, int, Bytes, str | Id, int],
+    values: tuple[int, int, Bytes, str | Id, int, int | None],
     given: Attributes | None,
     *,
     name: str | None,
     active: bool,
 ) -> dict[str, Any]:
     """The fields of a *Register* of a key that came wrapped, which the library makes:
-    `values` are its algorithm, its length, its bytes, the wrapping key and what it is
-    for."""
-    algorithm, length, data, wrapping_key, usage = values
+    `values` are its algorithm, its length, its bytes, the wrapping key, what it is for
+    and how it was wrapped."""
+    algorithm, length, data, wrapping_key, usage, how = values
     made, error, item, keep = Attributes(), c_void_p(), c_void_p(), _convert.Keep()
     key = keep.data(data, False, "the wrapped key")
     status = _lib().kmip_register_request_set_wrapped_key(
@@ -217,6 +222,7 @@ def wrapped(
         key.len,
         _convert.id_pointer(wrapping_key, "the wrapping key"),
         c_uint32(number(usage, c_uint32, "the usage")),
+        mode_of(how),
         byref(error),
     )
     check(status, error)
@@ -230,7 +236,7 @@ def wrapped(
 
 def imported(
     identifier: str | Id,
-    values: tuple[int, int, Bytes, str | Id, int],
+    values: tuple[int, int, Bytes, str | Id, int, int | None],
     given: Attributes | None,
     *,
     name: str | None,

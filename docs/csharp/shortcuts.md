@@ -350,6 +350,46 @@ for the last one, `.Send()` sends them. The derived key is a `DeriveKeyCall` and
 `ImportCall`, with `.WithName(text)`, `.WithAttribute(item)` and `.WithActive()`; the additional data
 is `.WithAdditionalData(bytes)`. An `AsyncPool` has them too.
 
+How a key is wrapped is a `WrapMode`, the last argument of the three: `Padded` without it, `Unpadded`
+or `OfTheKey`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `.WithActive()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one that the links of
+the new certificate say.
+
+```csharp
+// The password, stored in the server; and an AES key derived from it. The salt is kept to derive the
+// same key again.
+Item secret = Structures.SecretData(SecretDataType.Password,
+    Structures.KeyBlock(KeyFormatType.Opaque, System.Text.Encoding.UTF8.GetBytes("correct horse battery")));
+Id password = client.Register(secret).WithUsage(CryptographicUsageMask.DeriveKey).WithActive().Send()
+    .UniqueIdentifier!;
+byte[] salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
+Id ofPassword = client.DeriveAesKeyPbkdf2(password, 256, KeyPurpose.Encrypt, salt).WithActive().Send()
+    .UniqueIdentifier!;
+
+// A key to derive others from, and one of them.
+Id parent = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.DeriveKey).WithActive().Send()
+    .UniqueIdentifier!;
+Id forInvoices = client.DeriveAesKeyHkdf(parent, 256, KeyPurpose.Encrypt, null,
+    System.Text.Encoding.UTF8.GetBytes("invoices")).WithActive().Send().UniqueIdentifier!;
+
+// A key to wrap others with; and one of them, read wrapped with it and stored again.
+Id wrappingKey = client.CreateAesKeyFor(256, KeyPurpose.Wrap).WithActive().Send().UniqueIdentifier!;
+byte[] wrapped = client.GetWrappedKey(forInvoices, wrappingKey).Send();
+Id copied = client.RegisterWrappedKey(CryptographicAlgorithm.Aes, 256, wrapped, wrappingKey,
+    CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).WithActive().Send().UniqueIdentifier!;
+
+// A certificate for the request, signed by an authority of the server.
+Id certificate = client.CertifyCsr(System.IO.File.ReadAllBytes("request.pem"))
+    .WithAttribute(Item.Link(LinkType.CertificateLink, "the authority", client.Version))
+    .WithAttribute(Item.Link(LinkType.PrivateKeyLink, "its private key", client.Version))
+    .Send().UniqueIdentifier!;
+```
+
 ## Retiring an object
 
 `client.Retire(id, reason)` is Rust's `client.retire`: not a single KMIP

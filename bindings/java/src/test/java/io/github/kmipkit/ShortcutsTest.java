@@ -94,7 +94,7 @@ class ShortcutsTest {
     /** What the calls that programs use most take, in their longest form. */
     private static Object[] daily(String shortcut) {
         Object[] key = {"key", 256, KeyPurpose.ENCRYPT, new byte[16], new byte[] {1}, 0};
-        Object[] wrapped = {"new", CryptographicAlgorithm.AES, 128, new byte[24], "with", 4};
+        Object[] wrapped = {"new", CryptographicAlgorithm.AES, 128, new byte[24], "with", 4, WrapMode.PADDED};
         return switch (shortcut) {
             case "decryptAesGcm", "decryptChaCha20Poly1305" ->
                 new Object[] {new EncryptedData(Id.of("key"), new byte[12], new byte[3], new byte[16])};
@@ -102,6 +102,7 @@ class ShortcutsTest {
             case "deriveAesKeyPbkdf2" -> new Object[] {"key", 256, KeyPurpose.ENCRYPT, new byte[16], 1000, 0};
             case "importWrappedKey" -> wrapped;
             case "registerWrappedKey" -> java.util.Arrays.copyOfRange(wrapped, 1, wrapped.length);
+            case "getWrappedKey" -> new Object[] {"key", "with", WrapMode.PADDED};
             case "certifyCsr" -> new Object[] {csr()};
             default -> null;
         };

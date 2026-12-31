@@ -48,7 +48,7 @@ arguments do not say. They are the same in every language.
 | `.name(private, public)` | *Create Key Pair* | a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |
 | `.usage(private, public)` | *Create Key Pair* | a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes* |
-| `.active()` | *Create*, *Create Key Pair* (both keys), *Register* | an *Activation Date* of one hour ago, so that the object is *Active* as soon as it is made |
+| `.active()` | *Create*, *Create Key Pair* (both keys), *Register*, and the *Derive Key* and the *Import* of [what programs use most](#what-programs-use-most) | an *Activation Date* of one hour ago, so that the object is *Active* as soon as it is made |
 | `.attribute(tag)` | *Get Attributes* | an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](#a-tag-or-an-attribute-reference)) |
 | `delete_attribute(id, tag)` | *Delete Attribute* | the same, for the attribute to delete |
 | `.first_part()`, `.last_part()` | the cryptographic operations | *Init Indicator* true, *Final Indicator* true |
@@ -83,9 +83,9 @@ request of KMIP. In Java and C# `send` sends it, as the others.
 | `find_by_name(name)` | `findByName` | `FindByName` | `FindByName` | `kmip_locate_request_set_name`, then `kmip_located_one` |
 | `derive_aes_key_hkdf(key, length, purpose, salt, info, hash)` | `deriveAesKeyHkdf` | `DeriveAesKeyHkdf` | `DeriveAESKeyHKDF` | `kmip_derive_key_request_set_aes_hkdf` |
 | `derive_aes_key_pbkdf2(password, length, purpose, salt, iterations, hash)` | `deriveAesKeyPbkdf2` | `DeriveAesKeyPbkdf2` | `DeriveAESKeyPBKDF2` | `kmip_derive_key_request_set_aes_pbkdf2` |
-| `get_wrapped_key(key, wrapping_key)` | `getWrappedKey` | `GetWrappedKey` | `GetWrappedKey` | `kmip_get_request_set_wrapped`, then `kmip_object_wrapped_key` |
-| `register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` | `registerWrappedKey` | `RegisterWrappedKey` | `RegisterWrappedKey` | `kmip_register_request_set_wrapped_key` |
-| `import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` | `importWrappedKey` | `ImportWrappedKey` | `ImportWrappedKey` | `kmip_import_request_set_wrapped_key` |
+| `get_wrapped_key(key, wrapping_key, how)` | `getWrappedKey` | `GetWrappedKey` | `GetWrappedKey` | `kmip_get_request_set_wrapped`, then `kmip_object_wrapped_key` |
+| `register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)` | `registerWrappedKey` | `RegisterWrappedKey` | `RegisterWrappedKey` | `kmip_register_request_set_wrapped_key` |
+| `import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)` | `importWrappedKey` | `ImportWrappedKey` | `ImportWrappedKey` | `kmip_import_request_set_wrapped_key` |
 | `certify_csr(csr)` | `certifyCsr` | `CertifyCsr` | `CertifyCSR` | `kmip_certify_request_set_csr` |
 | `post_quantum_readiness()` | `postQuantumReadiness` | `PostQuantumReadiness`, and `PostQuantumReadinessAsync` of a pool | `PostQuantumReadiness` | `kmip_post_quantum_readiness`, `kmip_async_post_quantum_readiness` |
 
@@ -113,6 +113,72 @@ let card = client
     .send()?;
 ```
 
+A key that is derived, registered or imported is *Pre-Active*, and does nothing until it is
+activated: `.active()` makes it ready in the same request. And what a key is derived from has to be in
+the server, for *Derive Key* and *Active* too:
+
+```rust
+use kmipkit::client::WithAttributes;
+use kmipkit::protocol::attributes::Link;
+use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, LinkType, SecretDataType};
+
+// The password, stored in the server; and an AES key derived from it. The salt, of 16 bytes at
+// random, is kept to derive the same key again.
+let block = KeyBlock::opaque(b"correct horse battery".to_vec());
+let password = client
+    .register(ManagedObject::SecretData(SecretData::new(SecretDataType::Password, block)))
+    .usage(CryptographicUsageMask::DERIVE_KEY)
+    .active()
+    .send()?
+    .unique_identifier;
+let salt = [7; 16];
+let of_password = client
+    .derive_aes_key_pbkdf2(password, 256, KeyPurpose::Encrypt, salt, None, None)?
+    .active()
+    .send()?
+    .unique_identifier;
+
+// A key to derive others from, and one of them.
+let parent = client
+    .create_aes_key(256)
+    .usage(CryptographicUsageMask::DERIVE_KEY)
+    .active()
+    .send()?
+    .unique_identifier;
+let for_invoices = client
+    .derive_aes_key_hkdf(parent, 256, KeyPurpose::Encrypt, b"", b"invoices", None)?
+    .active()
+    .send()?
+    .unique_identifier;
+
+// A key to wrap others with; and one of them, read wrapped with it and stored again.
+let wrapping_key = client
+    .create_aes_key_for(256, KeyPurpose::Wrap)?
+    .active()
+    .send()?
+    .unique_identifier;
+let wrapped = client.get_wrapped_key(for_invoices, &wrapping_key, None).send()?;
+let usage = CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT;
+let copied = client
+    .register_wrapped_key(CryptographicAlgorithm::Aes, 256, wrapped, &wrapping_key, usage, None)?
+    .active()
+    .send()?
+    .unique_identifier;
+
+// A certificate for the request, signed by an authority of the server.
+let version = client.version();
+let certificate = client
+    .certify_csr(&std::fs::read("request.pem")?)?
+    .attribute(Link::new(LinkType::CertificateLink, "the authority").to_attribute(version)?)
+    .attribute(Link::new(LinkType::PrivateKeyLink, "its private key").to_attribute(version)?)
+    .send()?
+    .unique_identifier;
+```
+
+The same is in the page of the shortcuts of each language, [below](#shortcuts-in-each-language).
+
 ### Data in one call, or an envelope
 
 | | `encrypt_aes_gcm`, `encrypt_chacha20_poly1305` | [`Envelope`](envelope.md) |
@@ -129,15 +195,19 @@ in its memory; and the envelope for the rest.
 
 - **Encrypt and decrypt.** The *Cryptographic Parameters* of the algorithm, whole: a nonce of 96
   bits that the server makes (*Random IV*) and a tag of 16 bytes. An answer without one of them is
-  an invalid response, since the data could never be decrypted. The additional data is not kept in
-  the result: it is given again to decrypt. A nonce or a tag of another size is refused before
+  an invalid response, since the data could never be decrypted; and so is one of another size, which
+  `encrypt` and `decrypt` take. The additional data is not kept in
+  the result: it is given again to decrypt. Nor is the algorithm: the program knows which of the two
+  calls it was. A nonce or a tag of another size is refused before
   anything is sent. If the server refuses to decrypt, the hint of the error says that the key, the
   data, the nonce, the tag and the additional data have to be the same; the server does not say
   which was not.
 - **Find by name.** A *Locate* of every type of object, on-line or archived. A certificate, or a
   key of a pair, may have the name of a key. The answer has *one* only if exactly one was found; if
-  it has not, *all* says whether there is none or there are several.
-- **Derive.** SHA-256, if another is not said; SHA-1 is refused. PBKDF2 has 600,000 iterations if
+  it has not, *all* says whether there is none or there are several. A server may have more than it
+  gives, and says so: then there is no *one* either, and *all* is not whole.
+- **Derive.** With HKDF each use needs an `info` of its own: the purpose is not part of what is derived,
+  and the same `info` for two of them gives the same bytes. SHA-256, if another is not said; SHA-1 is refused. PBKDF2 has 600,000 iterations if
   they are not said, what OWASP advises for HMAC-SHA-256, and that number will not change, since it
   would give another key.
 
@@ -148,15 +218,28 @@ in its memory; and the envelope for the rest.
 
   The password is an object of the server, a *Secret Data* for *Derive Key*: KMIP takes it so, and not
   as a text.
-- **Wrapped keys.** The bytes of the key, wrapped alone (*No Encoding*). The *Cryptographic
-  Parameters* of the wrapping are not said: they are those of the wrapping key, which needs them, and
-  a server has to refuse any others (KMIP 2.1 §7.18). A key that comes in clear, or wrapped with
-  another, is an invalid response, and is not given. *Import* asks the server to unwrap the key before
-  it stores it.
-- **A certificate for a CSR.** A PKCS#10 request, sent in DER.
+- **Wrapped keys.** The bytes of the key, wrapped alone (*No Encoding*). How it is
+  wrapped is said, the same, in the three places where KMIP has it: in the key that
+  `create_aes_key_for` makes to wrap, in the *Get*, and in the *Register* or the *Import*. A server has
+  to refuse in the *Get* what the wrapping key does not say (KMIP 2.1 §7.18).
+
+  | `how` | |
+  |---|---|
+  | Padded, if it is not said | AES Key Wrap with padding (RFC 5649): a key of any size |
+  | Unpadded | AES Key Wrap (RFC 3394): 16 bytes or more, in eights. The wrapping key has to say it: its *Cryptographic Parameters* are added when it is made |
+  | Of the key | It is not said, and the server takes what the wrapping key says: for one that was made with others |
+
+  A key that comes in clear, or wrapped with another or in another way, is an invalid response, and is
+  not given. *Import* asks the server to unwrap the key before it stores it; more servers take the
+  *Register*. PyKMIP 0.11.0 refuses *Cryptographic Parameters* in a *Create*: there a key to wrap is made
+  with `create_aes_key` and its usage.
+- **A certificate for a CSR.** A PKCS#10 request, sent in DER. The server signs with its authority. One
+  that has several, or none of its own, takes it from links of the new certificate: to the certificate
+  of the authority (*Certificate Link*) and to its private key (*Private Key Link*).
 - **Ready for post-quantum.** What *Query* says (*Quantum Safe Capability*, the profile *Quantum Safe
   Server*, *Encapsulate* and *Decapsulate*) and the group that TLS agreed on. What the server does not
-  say is *not known*, and is never taken for a yes.
+  say is *not known*, and is never taken for a yes. In KMIP 2.0 and 2.1 *Encapsulate* is not known: they
+  do not have it, and the server may in 3.0.
 
 ### Whether a key may leave the server
 

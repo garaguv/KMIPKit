@@ -204,9 +204,9 @@ From 2.0.0 on. What each sends, and what it does not say, is in
 | An object by its name | `client.FindByName(ctx, name)` |
 | An AES key by HKDF | `client.DeriveAESKeyHKDF(ctx, key, length, purpose, salt, info, hash)`, or `NewAESKeyHKDFRequest` |
 | An AES key by PBKDF2 | `client.DeriveAESKeyPBKDF2(ctx, password, length, purpose, salt, iterations, hash)`, or `NewAESKeyPBKDF2Request` |
-| A key wrapped with another, read | `client.GetWrappedKey(ctx, key, wrappingKey)` |
-| The same, registered | `client.RegisterWrappedKey(ctx, algorithm, length, wrapped, wrappingKey, usage)`, or `NewWrappedKeyRegisterRequest` |
-| The same, imported | `client.ImportWrappedKey(ctx, id, algorithm, length, wrapped, wrappingKey, usage)`, or `NewWrappedKeyImportRequest` |
+| A key wrapped with another, read | `client.GetWrappedKey(ctx, key, wrappingKey, how)` |
+| The same, registered | `client.RegisterWrappedKey(ctx, algorithm, length, wrapped, wrappingKey, usage, how)`, or `NewWrappedKeyRegisterRequest` |
+| The same, imported | `client.ImportWrappedKey(ctx, id, algorithm, length, wrapped, wrappingKey, usage, how)`, or `NewWrappedKeyImportRequest` |
 | A certificate for a CSR | `client.CertifyCSR(ctx, csr)`, or `NewCSRCertifyRequest` |
 | Is the server ready for post-quantum | `client.PostQuantumReadiness(ctx)` |
 
@@ -216,6 +216,76 @@ From 2.0.0 on. What each sends, and what it does not say, is in
 `Client`, a `Pool` and an `AsyncPool` have them. The derived key takes `DeriveKeyOption` and the
 imported one `ImportOption`: `WithName`, `WithAttribute`, `WithActive`; the additional data is
 `WithAdditionalData`.
+
+`how` a key is wrapped is a `WrapMode`: `WrapModePadded`, `WrapModeUnpadded` or `WrapModeOfTheKey`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `WithActive()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one that the links of
+the new certificate say.
+
+```go
+// keyOfAPassword is the password, stored in the server, and an AES key derived from it. The
+// salt is of 16 bytes at random (crypto/rand), and is kept to derive the same key again.
+func keyOfAPassword(ctx context.Context, client *kmipkit.Client, password, salt []byte) (*kmipkit.DeriveKeyResponse, error) {
+	secret, err := kmipkit.SecretData{
+		SecretDataType: kmipkit.SecretDataTypePassword,
+		KeyBlock:       kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: password},
+	}.ToItem()
+	if err != nil {
+		return nil, err
+	}
+	stored, err := client.Register(ctx, kmipkit.NewRegisterRequest(secret,
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive()))
+	if err != nil {
+		return nil, err
+	}
+	return client.DeriveAESKeyPBKDF2(ctx, stored.UniqueIdentifier, 256, kmipkit.KeyPurposeEncrypt, salt, 0, 0,
+		kmipkit.WithActive())
+}
+
+// keyForInvoices is a key to derive others from, and one of them.
+func keyForInvoices(ctx context.Context, client *kmipkit.Client) (*kmipkit.DeriveKeyResponse, error) {
+	parent, err := client.CreateAESKey(ctx, 256,
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive())
+	if err != nil {
+		return nil, err
+	}
+	return client.DeriveAESKeyHKDF(ctx, parent.UniqueIdentifier, 256, kmipkit.KeyPurposeEncrypt, nil, []byte("invoices"), 0,
+		kmipkit.WithActive())
+}
+
+// copied is a key to wrap others with; and key, read wrapped with it and stored again.
+func copied(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) (*kmipkit.RegisterResponse, error) {
+	wrapping, err := client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeWrap, kmipkit.WithActive())
+	if err != nil {
+		return nil, err
+	}
+	with, how := wrapping.UniqueIdentifier, kmipkit.WrapModePadded
+	wrapped, err := client.GetWrappedKey(ctx, key, with, how)
+	if err != nil {
+		return nil, err
+	}
+	usage := kmipkit.CryptographicUsageMaskEncrypt | kmipkit.CryptographicUsageMaskDecrypt
+	return client.RegisterWrappedKey(ctx, kmipkit.CryptographicAlgorithmAES, 256, wrapped, with, usage, how,
+		kmipkit.WithActive())
+}
+
+// signed is a certificate for the request, signed by an authority of the server.
+func signed(ctx context.Context, client *kmipkit.Client, csr []byte, authority, itsKey string) (*kmipkit.CertifyResponse, error) {
+	certificate, err := kmipkit.LinkAttribute(kmipkit.LinkTypeCertificateLink, authority, client.Version())
+	if err != nil {
+		return nil, err
+	}
+	key, err := kmipkit.LinkAttribute(kmipkit.LinkTypePrivateKeyLink, itsKey, client.Version())
+	if err != nil {
+		return nil, err
+	}
+	return client.CertifyCSR(ctx, csr, kmipkit.WithAttribute(certificate), kmipkit.WithAttribute(key))
+}
+```
 
 ## Every refinement
 

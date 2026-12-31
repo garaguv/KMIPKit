@@ -16,7 +16,7 @@ use kmipkit::client::{EncryptedData, WithAttributes};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
-use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::protocol::operations::{KeyPurpose, WrapMode};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, Mask, ObjectType,
     ResultReason, SecretDataType,
@@ -318,33 +318,51 @@ fn common_shortcut_key_derived_refused() {
     }
 }
 
-/// A key to wrap, and one of the bytes 0 to 15 to encrypt.
-fn two_keys(client: &mut Client) -> (Identifier, Identifier) {
-    let call = client.create_aes_key_for(256, KeyPurpose::Wrap).unwrap();
-    let call = call.cryptographic_parameters(CryptographicParameters::aes_key_wrap(true));
+/// What the keys of these cases are for.
+fn uses() -> Usage {
+    Usage::ENCRYPT | Usage::DECRYPT
+}
+
+/// A key to wrap, without padding too if it is said, and one of the bytes 0 to 15 to
+/// encrypt and decrypt.
+fn two_keys(client: &mut Client, unpadded: bool) -> (Identifier, Identifier) {
+    let mut call = client.create_aes_key_for(256, KeyPurpose::Wrap).unwrap();
+    if unpadded {
+        call = call.cryptographic_parameters(CryptographicParameters::aes_key_wrap(false));
+    }
     let wrapping = call.active().send().unwrap().unique_identifier;
     let bytes: Vec<u8> = (0..16).collect();
-    let call = client.register_symmetric_key(CryptographicAlgorithm::Aes, bytes, Usage::ENCRYPT);
+    let call = client.register_symmetric_key(CryptographicAlgorithm::Aes, bytes, uses());
     let key = call.unwrap().active().send().unwrap().unique_identifier;
     (wrapping, key)
 }
 
 #[test]
 fn common_shortcut_key_wrapped_with_another() {
-    for words in ["plain", "3.0"] {
+    let ways = rows("shortcut_key_wrapped_with_another");
+    for (words, row) in ["plain", "3.0"]
+        .iter()
+        .flat_map(|w| ways.iter().map(move |r| (w, r)))
+    {
+        let how = match row[0] {
+            "0" => None,
+            "1" => Some(WrapMode::Unpadded),
+            _ => Some(WrapMode::OfTheKey),
+        };
         let (mut client, _) = on(words);
-        let (with, key) = two_keys(&mut client);
-        let wrapped = client.get_wrapped_key(key, with.clone()).send().unwrap();
+        let (with, key) = two_keys(&mut client, row[0] == "1");
+        let call = client.get_wrapped_key(key.clone(), with.clone(), how);
+        let wrapped = call.send().unwrap();
         assert_eq!(wrapped.len(), 24);
         assert!(!wrapped.starts_with(&[0, 1, 2, 3]));
         let aes = CryptographicAlgorithm::Aes;
-        let call =
-            client.register_wrapped_key(aes, 128, wrapped.clone(), with.clone(), Usage::ENCRYPT);
+        let (bytes, by) = (wrapped.clone(), with.clone());
+        let call = client.register_wrapped_key(aes, 128, bytes, by, uses(), how);
         let registered = call.unwrap().active().send().unwrap().unique_identifier;
-        let call = client.import_wrapped_key("imported", aes, 128, wrapped, with, Usage::ENCRYPT);
+        let call = client.import_wrapped_key("imported", aes, 128, wrapped, with, uses(), how);
         let imported = call.unwrap().active().send().unwrap().unique_identifier;
         assert_eq!(imported, "imported".into());
-        for id in [registered, imported] {
+        for id in [registered.clone(), imported] {
             let object = client.get(id).send().unwrap().object;
             let bytes: Vec<u8> = (0..16).collect();
             assert_eq!(object.key_bytes(), Some(&bytes[..]));
@@ -352,6 +370,11 @@ fn common_shortcut_key_wrapped_with_another() {
             assert_eq!(block.cryptographic_algorithm, Some(aes.into()));
             assert_eq!(block.cryptographic_length, Some(128));
         }
+        let call = client.encrypt_aes_gcm(registered, b"a text");
+        let mut encrypted = call.send().unwrap();
+        encrypted.key = key;
+        let text = client.decrypt_aes_gcm(&encrypted).unwrap().send().unwrap();
+        assert_eq!(&text[..], b"a text");
     }
 }
 
@@ -360,10 +383,11 @@ fn common_shortcut_key_that_is_not_wrapped() {
     for (words, said) in [
         ("in-clear", "without wrapping it"),
         ("another-key", "and not with"),
+        ("another-way", "and not with AESKeyWrapPadding"),
     ] {
         let (mut client, _) = on(words);
-        let (with, key) = two_keys(&mut client);
-        let error = client.get_wrapped_key(key, with).send().unwrap_err();
+        let (with, key) = two_keys(&mut client, false);
+        let error = client.get_wrapped_key(key, with, None).send().unwrap_err();
         is_said(&error, ErrorKind::InvalidResponse, said);
     }
     for row in rows("shortcut_key_that_is_not_wrapped") {
@@ -376,9 +400,9 @@ fn common_shortcut_key_that_is_not_wrapped() {
             "Configuration" => ErrorKind::Configuration,
             _ => ErrorKind::InvalidRequest,
         };
-        let made = client.register_wrapped_key(aes, length, wrapped.clone(), "a", usage);
+        let made = client.register_wrapped_key(aes, length, wrapped.clone(), "a", usage, None);
         is_said(&made.unwrap_err(), kind, row[5]);
-        let made = client.import_wrapped_key("an", aes, length, wrapped, "a", usage);
+        let made = client.import_wrapped_key("an", aes, length, wrapped, "a", usage, None);
         is_said(&made.unwrap_err(), kind, row[5]);
         assert_eq!(sent(&shared), 0);
     }

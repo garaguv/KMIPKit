@@ -38,6 +38,7 @@ from kmipkit.constants import (
     SecretDataType,
     Tag,
     Version,
+    WrapMode,
 )
 from kmipkit.structures import KeyBlock, SecretData
 
@@ -236,40 +237,50 @@ def test_common_shortcut_key_derived_refused(servers: Servers) -> None:
             said(refused.value, InvalidRequest, words)
 
 
-def two_keys(client: Client) -> tuple[str | Id, str | Id]:
-    """A key to wrap, and one of the bytes 0 to 15 to encrypt."""
-    how = Attributes().add_item(parameters.aes_key_wrap(True).to_item())
-    wrapping = client.create_aes_key_for(256, KeyPurpose.WRAP, attributes=how, active=True)
-    key = client.register_symmetric_key(AES, bytes(range(16)), ENCRYPT, active=True)
+def two_keys(client: Client, how: int | None = None) -> tuple[str | Id, str | Id]:
+    """A key to wrap, without padding too if `how` says it, and one of the bytes 0 to 15
+    to encrypt and decrypt."""
+    given = Attributes()
+    if how == WrapMode.UNPADDED:
+        given.add_item(parameters.aes_key_wrap(False).to_item())
+    wrapping = client.create_aes_key_for(256, KeyPurpose.WRAP, attributes=given, active=True)
+    key = client.register_symmetric_key(AES, bytes(range(16)), USES, active=True)
     return wrapping.unique_identifier, key.unique_identifier
 
 
 def test_common_shortcut_key_wrapped_with_another(servers: Servers) -> None:
-    given = to(servers, "plain")
-    with Client(given) as client:
-        wrapping, key = two_keys(client)
-        wrapped, again = both(given, client, "get_wrapped_key", key, wrapping)
-        assert isinstance(wrapped, bytes), wrapped
-        assert (len(wrapped), wrapped) == (24, again)
-        assert bytes(range(16)) not in wrapped
-        registered = client.register_wrapped_key(AES, 128, wrapped, wrapping, ENCRYPT, active=True)
-        imported = client.import_wrapped_key(
-            "imported", AES, 128, wrapped, wrapping, ENCRYPT, active=True
-        )
-        assert imported.unique_identifier == "imported"
-        for id_ in (registered.unique_identifier, imported.unique_identifier):
-            object_ = client.get(id_).object
-            assert object_.key_bytes(client.version) == bytes(range(16))
-            block = object_.child(Tag.KEY_BLOCK)
-            assert block is not None
-            algorithm = block.child(Tag.CRYPTOGRAPHIC_ALGORITHM)
-            length = block.child(Tag.CRYPTOGRAPHIC_LENGTH)
-            assert algorithm is not None and length is not None
-            assert (algorithm.value, length.value) == (AES, 128)
+    for (way,) in rows("shortcut_key_wrapped_with_another"):
+        how = int(way) or None
+        given = to(servers, "plain")
+        with Client(given) as client:
+            wrapping, key = two_keys(client, how)
+            wrapped, again = both(given, client, "get_wrapped_key", key, wrapping, how=how)
+            assert isinstance(wrapped, bytes), wrapped
+            assert (len(wrapped), wrapped) == (24, again)
+            assert bytes(range(16)) not in wrapped
+            what = AES, 128, wrapped, wrapping, USES
+            registered = client.register_wrapped_key(*what, how=how, active=True)
+            imported = client.import_wrapped_key("imported", *what, how=how, active=True)
+            assert imported.unique_identifier == "imported"
+            for id_ in (registered.unique_identifier, imported.unique_identifier):
+                object_ = client.get(id_).object
+                assert object_.key_bytes(client.version) == bytes(range(16))
+                block = object_.child(Tag.KEY_BLOCK)
+                assert block is not None
+                algorithm = block.child(Tag.CRYPTOGRAPHIC_ALGORITHM)
+                length = block.child(Tag.CRYPTOGRAPHIC_LENGTH)
+                assert algorithm is not None and length is not None
+                assert (algorithm.value, length.value) == (AES, 128)
+            encrypted = client.encrypt_aes_gcm(registered.unique_identifier, b"a text")
+            assert client.decrypt_aes_gcm(replace(encrypted, key=key)) == b"a text"
 
 
 def test_common_shortcut_key_that_is_not_wrapped(servers: Servers) -> None:
-    for words, why in (("in-clear", "without wrapping it"), ("another-key", "and not with")):
+    for words, why in (
+        ("in-clear", "without wrapping it"),
+        ("another-key", "and not with"),
+        ("another-way", "and not with AESKeyWrapPadding"),
+    ):
         given = to(servers, words)
         with Client(given) as client:
             wrapping, key = two_keys(client)

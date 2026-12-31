@@ -476,6 +476,23 @@ public static class Abi
     public const uint KeyPurposeKeyAgreement = 4u;
 
     /// <summary>
+    /// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
+    /// <c>kmip_create_request_set_aes_key_for</c> gives a key to wrap.
+    /// </summary>
+    public const uint WrapModePadded = 0u;
+
+    /// <summary>
+    /// AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
+    /// </summary>
+    public const uint WrapModeUnpadded = 1u;
+
+    /// <summary>
+    /// It is not said, and the server takes what the wrapping key says: for one that was made
+    /// with others, or that is not of AES.
+    /// </summary>
+    public const uint WrapModeOfTheKey = 2u;
+
+    /// <summary>
     /// The server does not say it, so it is not known.
     /// </summary>
     public const uint ReadinessNotKnown = 0u;

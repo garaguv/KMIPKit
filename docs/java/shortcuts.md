@@ -381,6 +381,50 @@ for the last one, `.send()` sends them. The derived key is a `DeriveKeyCall` and
 `ImportCall`, with `.name(text)`, `.attribute(item)` and `.active()`; the additional data is
 `.additionalData(bytes)`. An `AsyncPool` has them too.
 
+How a key is wrapped is a `WrapMode`, the last argument of the three with an `Id`: `PADDED` without it,
+`UNPADDED` or `OF_THE_KEY`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `.active()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one that the links of
+the new certificate say.
+
+```java
+// The password, stored in the server; and an AES key derived from it. The salt is kept to derive the
+// same key again.
+Item secret = Structures.secretData(SecretDataType.PASSWORD,
+    Structures.keyBlock(KeyFormatType.OPAQUE, "correct horse battery".getBytes(StandardCharsets.UTF_8)));
+Id password = client.register(secret).usage(CryptographicUsageMask.DERIVE_KEY).active().send()
+    .uniqueIdentifier();
+byte[] salt = new byte[16];
+new java.security.SecureRandom().nextBytes(salt);
+Id ofPassword = client.deriveAesKeyPbkdf2(password, 256, KeyPurpose.ENCRYPT, salt, 0, 0).active().send()
+    .uniqueIdentifier();
+
+// A key to derive others from, and one of them.
+Id parent = client.createAesKey(256).usage(CryptographicUsageMask.DERIVE_KEY).active().send()
+    .uniqueIdentifier();
+byte[] info = "invoices".getBytes(StandardCharsets.UTF_8);
+Id forInvoices = client.deriveAesKeyHkdf(parent, 256, KeyPurpose.ENCRYPT, null, info, 0).active().send()
+    .uniqueIdentifier();
+
+// A key to wrap others with; and one of them, read wrapped with it and stored again.
+Id wrapping = client.createAesKeyFor(256, KeyPurpose.WRAP).active().send().uniqueIdentifier();
+byte[] wrapped = client.getWrappedKey(forInvoices, wrapping, WrapMode.PADDED).send();
+Id copied = client.registerWrappedKey(CryptographicAlgorithm.AES, 256, wrapped, wrapping,
+    CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT, WrapMode.PADDED).active().send()
+    .uniqueIdentifier();
+
+// A certificate for the request, signed by an authority of the server.
+byte[] csr = Files.readAllBytes(Path.of("request.pem"));
+Id signed = client.certifyCsr(csr)
+    .attribute(Item.link(LinkType.CERTIFICATE_LINK, "the authority", client.version()))
+    .attribute(Item.link(LinkType.PRIVATE_KEY_LINK, "its private key", client.version()))
+    .send().uniqueIdentifier();
+```
+
 ## Retiring an object
 
 `client.retire(id, reason)` is Rust's `client.retire`: not the shortcut of

@@ -7014,7 +7014,7 @@ final class Native {
      * null, do not say that there are more. False with a {@code count} of 0 is that there is
      * none, and with another that there are several, among which the program chooses. An
      * answer that says that it found some and gives none fails with
-     * {@code KMIP_STATUS_INVALID_RESPONSE}. From 2.0.0 on.
+     * {@code KMIP_STATUS_INVALID_RESPONSE}, and {@code one} is false. From 2.0.0 on.
      */
     static int kmip_located_one(long count, MemorySegment locatedItems, MemorySegment one, MemorySegment error) {
         try {
@@ -7082,13 +7082,14 @@ final class Native {
     }
 
     private static final MethodHandle KMIP_GET_REQUEST_SET_WRAPPED =
-        Library.function("kmip_get_request_set_wrapped", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+        Library.function("kmip_get_request_set_wrapped", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
 
     /**
-     * Fills {@code request} as Rust's {@code client.get_wrapped_key(key, wrapping_key)}: a <em>Get</em> of
-     * {@code key} wrapped with {@code wrapping_key}, both of the server, alone (<em>No Encoding</em>). How it
-     * is wrapped is what the <em>Cryptographic Parameters</em> of the wrapping key say, which it
-     * needs ({@code kmip_parameters_aes_key_wrap}), with <em>Wrap Key</em> in its usage.
+     * Fills {@code request} as Rust's {@code client.get_wrapped_key(key, wrapping_key, how)}: a <em>Get</em> of
+     * {@code key} wrapped with {@code wrapping_key}, both of the server, alone (<em>No Encoding</em>). {@code how} is
+     * {@code KMIP_WRAP_MODE_PADDED}, which is what a key made to wrap has, or another of
+     * {@code KMIP_WRAP_MODE_*}; a server refuses a way that the wrapping key does not say in its
+     * <em>Cryptographic Parameters</em>.
      *
      * {@code specification} receives the <em>Key Wrapping Specification</em>, which the program frees
      * with {@code kmip_item_free} after the request is sent. {@code request} comes from
@@ -7097,41 +7098,41 @@ final class Native {
      * {@code kmip_object_wrapped_key} reads the answer: use it, since a server may give the key
      * in clear. From 2.0.0 on.
      */
-    static int kmip_get_request_set_wrapped(MemorySegment request, MemorySegment specification, MemorySegment key, MemorySegment wrappingKey, MemorySegment error) {
+    static int kmip_get_request_set_wrapped(MemorySegment request, MemorySegment specification, MemorySegment key, MemorySegment wrappingKey, int how, MemorySegment error) {
         try {
-            return (int) KMIP_GET_REQUEST_SET_WRAPPED.invokeExact(request, specification, key, wrappingKey, error);
+            return (int) KMIP_GET_REQUEST_SET_WRAPPED.invokeExact(request, specification, key, wrappingKey, how, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
     private static final MethodHandle KMIP_OBJECT_WRAPPED_KEY =
-        Library.function("kmip_object_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+        Library.function("kmip_object_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
 
     /**
      * The bytes of a key that came wrapped alone with {@code wrapping_key}, from the {@code object} of
-     * the answer to a request of {@code kmip_get_request_set_wrapped}. {@code out} is freed with
+     * the answer to a request of {@code kmip_get_request_set_wrapped}, with the same {@code how}. {@code out} is freed with
      * {@code kmip_buffer_free}. If the key is in clear, or if the server says that it wrapped it
      * another way or with another key, it fails with {@code KMIP_STATUS_INVALID_RESPONSE}. From
      * 2.0.0 on.
      */
-    static int kmip_object_wrapped_key(MemorySegment object, MemorySegment wrappingKey, MemorySegment out, MemorySegment error) {
+    static int kmip_object_wrapped_key(MemorySegment object, MemorySegment wrappingKey, int how, MemorySegment out, MemorySegment error) {
         try {
-            return (int) KMIP_OBJECT_WRAPPED_KEY.invokeExact(object, wrappingKey, out, error);
+            return (int) KMIP_OBJECT_WRAPPED_KEY.invokeExact(object, wrappingKey, how, out, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
     private static final MethodHandle KMIP_REGISTER_REQUEST_SET_WRAPPED_KEY =
-        Library.function("kmip_register_request_set_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS));
+        Library.function("kmip_register_request_set_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
 
     /**
      * Fills {@code request} as Rust's {@code client.register_wrapped_key(algorithm, length, wrapped,}
-     * wrapping_key, usage){@code : a *Register* of a symmetric key of }algorithm{@code }
+     * wrapping_key, usage, how){@code : a *Register* of a symmetric key of }algorithm{@code }
      * ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}) and {@code length} bits that came wrapped, alone, with
      * {@code wrapping_key} of the server: what {@code kmip_object_wrapped_key} gives, or another
-     * program. The server opens it with the <em>Cryptographic Parameters</em> of the wrapping key.
+     * program. {@code how} it was wrapped is one of {@code KMIP_WRAP_MODE_*}.
      * The rest is as in {@code kmip_register_request_set_symmetric_key}.
      *
      * The server decides whether the key may be taken out of it;
@@ -7143,27 +7144,27 @@ final class Native {
      * {@code KMIP_STATUS_CONFIGURATION}; no usage, with {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0
      * on.
      */
-    static int kmip_register_request_set_wrapped_key(MemorySegment request, MemorySegment attributes, MemorySegment object, int algorithm, int length, MemorySegment wrapped, long wrappedLen, MemorySegment wrappingKey, int usage, MemorySegment error) {
+    static int kmip_register_request_set_wrapped_key(MemorySegment request, MemorySegment attributes, MemorySegment object, int algorithm, int length, MemorySegment wrapped, long wrappedLen, MemorySegment wrappingKey, int usage, int how, MemorySegment error) {
         try {
-            return (int) KMIP_REGISTER_REQUEST_SET_WRAPPED_KEY.invokeExact(request, attributes, object, algorithm, length, wrapped, wrappedLen, wrappingKey, usage, error);
+            return (int) KMIP_REGISTER_REQUEST_SET_WRAPPED_KEY.invokeExact(request, attributes, object, algorithm, length, wrapped, wrappedLen, wrappingKey, usage, how, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
     private static final MethodHandle KMIP_IMPORT_REQUEST_SET_WRAPPED_KEY =
-        Library.function("kmip_import_request_set_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS));
+        Library.function("kmip_import_request_set_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
 
     /**
      * Fills {@code request} as Rust's {@code client.import_wrapped_key(id, algorithm, length, wrapped,}
-     * wrapping_key, usage){@code : an *Import* of the key of}
+     * wrapping_key, usage, how){@code : an *Import* of the key of}
      * {@code kmip_register_request_set_wrapped_key}, with the identifier {@code id}, which the server
      * has to unwrap before it stores it (<em>Key Wrap Type</em> <em>Not Wrapped</em>). {@code request} comes from
      * {@code KMIP_IMPORT_REQUEST_INIT}, and is not null. The rest is as there. From 2.0.0 on.
      */
-    static int kmip_import_request_set_wrapped_key(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment id, int algorithm, int length, MemorySegment wrapped, long wrappedLen, MemorySegment wrappingKey, int usage, MemorySegment error) {
+    static int kmip_import_request_set_wrapped_key(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment id, int algorithm, int length, MemorySegment wrapped, long wrappedLen, MemorySegment wrappingKey, int usage, int how, MemorySegment error) {
         try {
-            return (int) KMIP_IMPORT_REQUEST_SET_WRAPPED_KEY.invokeExact(request, attributes, object, id, algorithm, length, wrapped, wrappedLen, wrappingKey, usage, error);
+            return (int) KMIP_IMPORT_REQUEST_SET_WRAPPED_KEY.invokeExact(request, attributes, object, id, algorithm, length, wrapped, wrappedLen, wrappingKey, usage, how, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
