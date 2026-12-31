@@ -122,8 +122,8 @@ From 1.5.0 on the provider has the settings of TLS for who has [a list to follow
 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`,
 `connection = "per-request"` for a server that closes the connection after its answer, and the *Device* credential
 (`device_serial_number` and the rest). From 1.6.0 on, `disable_tls_session_reuse = true` makes a whole TLS handshake for
-every connection ([sessions](tls-recipes.md#reusing-sessions)), and `require_subject_alt_name = true` does not take the name of the
-server from the *Common Name* of its certificate ([where it is looked for](tls-recipes.md#the-name-of-the-server)). A wrong setting of TLS is said before connecting, by its name; one of the
+every connection ([sessions](tls-recipes.md#reusing-sessions)), and `allow_common_name = true` takes the name of the
+server from the *Common Name* of a certificate that has no other ([where it is looked for](tls-recipes.md#the-name-of-the-server)). A wrong setting of TLS is said before connecting, by its name; one of the
 certificate or the key, when it connects. [All of them](../bindings/go-terraform/docs/index.md#arguments).
 
 A custom attribute `team` is the attribute `team` of the vendor `x`, the one

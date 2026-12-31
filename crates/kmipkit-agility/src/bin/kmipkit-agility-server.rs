@@ -72,6 +72,8 @@ Options:
   --client-name <name>      a name (a host or an address) that the certificate of a client
                             has to be for, or it is not let in; given more than once, one
                             of them (default: any certificate of --ca)
+  --allow-common-name       look for those names in the Common Name too, of a certificate
+                            that has no host name in its Subject Alternative Name
   --handshake-timeout <s>   how long a whole TLS handshake may take (default 5)
   --handshakes <number>     how many TLS handshakes are made at once (default 64)
   --handshakes-per-address <number>
@@ -143,6 +145,7 @@ struct Settings {
     max_message_size: usize,
     max_message_items: Option<usize>,
     client_names: Vec<String>,
+    allow_common_name: bool,
     trusted: Vec<String>,
 }
 
@@ -177,11 +180,16 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         (DEFAULT_MAX_CONNECTIONS_PER_CLIENT, DEFAULT_MAX_MESSAGE_SIZE);
     let (mut clients, mut state, mut crl_file) = (None, None, None);
     let (mut max_message_items, mut client_names) = (None, Vec::new());
+    let mut allow_common_name = false;
     let mut trusted = Vec::new();
     let mut rest = arguments.iter();
     while let Some(flag) = rest.next() {
         if flag == "--help" || flag == "-h" {
             return Ok(None);
+        }
+        if flag == "--allow-common-name" {
+            allow_common_name = true;
+            continue;
         }
         let value = rest
             .next()
@@ -246,6 +254,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         max_message_size,
         max_message_items,
         client_names,
+        allow_common_name,
         trusted,
     }))
 }
@@ -278,6 +287,9 @@ fn run(settings: Settings) -> Result<CentralServer, String> {
     }
     for name in settings.client_names {
         listener = listener.server_name(name);
+    }
+    if settings.allow_common_name {
+        listener = listener.allow_common_name();
     }
     let mut builder = CentralServer::builder(&settings.folder, listener)
         .address(settings.address)

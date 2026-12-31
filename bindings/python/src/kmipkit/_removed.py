@@ -3,7 +3,11 @@ used, so its error says what to write now."""
 
 from __future__ import annotations
 
-from typing import Any, NoReturn
+import functools
+from collections.abc import Callable
+from typing import Any, NoReturn, TypeVar
+
+_T = TypeVar("_T")
 
 
 class Removed:
@@ -18,3 +22,22 @@ class Removed:
 
     def __get__(self, instance: Any, owner: type) -> NoReturn:
         raise AttributeError(f"{self._name} is gone from {self._version} on: write {self._now}")
+
+
+def without(**gone: str) -> Callable[[type[_T]], type[_T]]:
+    """A class whose constructor no longer has the keywords `gone`, each with
+    what its error says to write now."""
+
+    def change(of: type[_T]) -> type[_T]:
+        init: Any = of.__init__
+
+        @functools.wraps(init)
+        def checked(*args: Any, **given: Any) -> None:
+            for name in gone.keys() & given.keys():
+                raise TypeError(f"{of.__name__}.{name} is gone from 2.0.0 on: {gone[name]}")
+            init(*args, **given)
+
+        of.__init__ = checked  # type: ignore[method-assign]
+        return of
+
+    return change

@@ -586,7 +586,8 @@ test('common_agility_central_that_looks_at_who_comes', async () => {
   const [none, withClient] = [server.file('ca.crl'), server.file('revoked.crl')];
   const elsewhere = 'kms.example.com';
   const cases: [Partial<CentralOptions>, boolean][] = [
-    [{ crlFile: none, serverNames: [elsewhere, 'client'] }, true],
+    [{ crlFile: none, serverNames: [elsewhere, 'client'], allowCommonName: true }, true],
+    [{ serverNames: ['client'] }, false],
     [{ serverNames: [elsewhere] }, false],
     [{ crlFile: withClient }, false],
     [{ crlPem: readFileSync(none) }, true],

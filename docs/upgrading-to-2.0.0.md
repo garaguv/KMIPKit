@@ -7,6 +7,20 @@ What 1.x stored is still read, for ever: envelopes, sealed files and columns, th
 policies, and the journals. Update every package of KMIPKit that a program uses together, crypto-agility too: the C library
 has another [binary interface](releases.md#the-abi-of-the-c-library), number 3.
 
+## Before anything else: the certificate of the server
+
+The name of the server is looked for only in the *Subject Alternative Name* of its certificate, as RFC 9525 says. A program
+whose KMS has an old certificate, with its name only in the *Common Name*, stops connecting when it is updated, with an error
+that says so. Look at yours first:
+
+```console
+openssl s_client -connect HOST:5696 </dev/null | openssl x509 -noout -ext subjectAltName
+```
+
+If there is no name there, ask for another certificate. Until there is one, `allow_common_name` takes it, in every language
+and program ([its names](tls-recipes.md#the-name-of-the-server)). `require_subject_alt_name` is gone: it is what is always
+done. A listener that is told the names of its servers follows the same rule.
+
 ## What no compiler says
 
 The program compiles, and does another thing. Look at these first.

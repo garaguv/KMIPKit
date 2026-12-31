@@ -366,13 +366,17 @@ type ListenerOptions struct {
 	HandOverUnreadable bool
 	// ServerNames are the names of the servers accepted, host names or IP
 	// addresses: only one whose certificate is for any of them is, as a client
-	// looks for the name of its server (in the Subject Alternative Name, or in
-	// the Common Name of a certificate that has no host name there). The rest
+	// looks for the name of its server (in the Subject Alternative Name,
+	// unless AllowCommonName says otherwise). The rest
 	// fail the handshake, although a CA of these options signed their
 	// certificate. None, the default: every certificate of those CAs is
 	// accepted, which is enough only if they sign nothing but the certificates
 	// of the servers. From 1.6.0 on.
 	ServerNames []string
+	// AllowCommonName looks for the ServerNames in the Common Name too, of a
+	// certificate that has no host name in its Subject Alternative Name, as that
+	// of Options. From 2.0.0 on.
+	AllowCommonName bool
 	// CRLFile is a PEM file with the certificate revocation lists (CRL) that
 	// the certificate of whoever connects, and every one of its chain, is looked
 	// for in, as Options.CRLFile says for a client. It is read again for each
@@ -508,6 +512,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.naming = a.naming(options.Naming)
 	c.hand_over_unreadable = C.bool(options.HandOverUnreadable)
 	c.server_names = a.texts(options.ServerNames)
+	c.allow_common_name = C.bool(options.AllowCommonName)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
 	c.crl_files = a.texts(options.CRLFiles)
 	c.crl_pem = a.bytes(options.CRLPEM)

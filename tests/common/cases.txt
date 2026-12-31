@@ -1012,10 +1012,10 @@ server test
 do Sends three requests to a server that gives TLS sessions, over a connection each, and asks the test server how many connections took one up (`resumed`). Then the same with a client of `disable_tls_session_reuse`, and one request with a client that has the certificate `other.pem`.
 then Of the first client, some did. The two others add none.
 case server_named_by_its_common_name
-row Looking for the name of the server only
+row Taking the name of the server from
 server test
-do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that asks for the second.
-then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
+do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that takes the first.
+then The first is a TLS error that says `Subject Alternative Name`, whatever version of OpenSSL there is. The second connects.
 
 case settings_in_each_place
 row The settings of [server compatibility](configuration.md#server-compatibility)
@@ -1066,8 +1066,8 @@ then Both connections make a whole handshake and are answered, and the program h
 case listener_that_knows_its_servers
 row The names of the servers a listener lets in
 server test
-do Posts a request, with a certificate whose Common Name is `client`, to three listeners over HTTPS: one with the name `client`, one with `kms.example.com` and `client`, and one with `kms.example.com` alone.
-then The first two answer it. In the third the program that accepts has an error of TLS that speaks of the name, and the client is closed.
+do Posts a request, with a certificate whose Common Name is `client`, to four listeners over HTTPS. Three take the Common Name: one with the name `client`, one with `kms.example.com` and `client`, and one with `kms.example.com` alone. The fourth has the name `client` and does not take it.
+then The first two answer it. In the third the program that accepts has an error of TLS that speaks of the name, in the fourth one that says `Subject Alternative Name`, and the client is closed in both.
 
 case listener_that_looks_for_what_was_revoked
 row The revocation lists of a listener
@@ -1683,7 +1683,7 @@ then The program is told the new key, and, except in Rust, what was left to do i
 case agility_central_that_looks_at_who_comes
 row Whom a central server lets in
 server test
-do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; the authorities in the list of more files (`ca_files`), with each of the two lists in that of more files of theirs (`crl_files`); and 2 as the most items of a message.
+do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`, taking the Common Name; the name `client` without taking it; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; the authorities in the list of more files (`ca_files`), with each of the two lists in that of more files of theirs (`crl_files`); and 2 as the most items of a message.
 then The store has the policy with the first server, with the empty list in memory and with it in the list of files. With the others it says that its policies cannot be had.
 
 case agility_vendor_of_the_program
@@ -1736,7 +1736,8 @@ data certificate_file=-,key_file=-,certificate_pem=client.pem,key_pem=client.key
 data certificate_file=-,key_file=-,pkcs12_password=yes,pkcs12=server.p12 plain taken - -
 data key_file=client-encrypted.key,key_passphrase=yes plain taken - -
 data host=127.0.0.1,server_name=localhost plain taken name localhost
-data server_name=kms.example.com,require_subject_alt_name=yes common-name refused - -
+data server_name=kms.example.com common-name refused - -
+data server_name=kms.example.com,allow_common_name=yes common-name taken - -
 data cipher_list=ECDHE-ECDSA-AES128-GCM-SHA256 plain taken ciphers c02b
 data cipher_suites=TLS_AES_256_GCM_SHA384 plain taken suites 1302
 data groups=P-256 plain taken groups 0017

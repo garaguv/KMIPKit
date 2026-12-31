@@ -190,6 +190,7 @@ public enum Transport {
             options.groups(reach.groups());
         }
         options.insecureSkipVerification(Options.option("insecure") != null);
+        options.allowCommonName(Options.option("allow-common-name") != null);
         if (Options.option("timeout") != null) {
             options.timeout(Duration.ofSeconds(numberOption("timeout", 30, 86400, "a number of seconds")));
         }

@@ -288,7 +288,7 @@ public sealed class AspNetCoreTest
     }
 
     [Fact]
-    public void TheNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo()
+    public void TheNameOfTheServerIsNotTakenFromTheCommonNameUnlessToldSo()
     {
         string port = TestServer.Get().Say("common-name").Split(' ')[1];
         Pool PoolOf(IHost host) => host.Services.GetRequiredService<Pool>();
@@ -299,13 +299,19 @@ public sealed class AspNetCoreTest
         };
         using (IHost host = Host(named))
         {
-            PoolOf(host).Acquire().Dispose();
-        }
-        named["KmipKit:RequireSubjectAltName"] = "true";
-        using (IHost host = Host(named))
-        {
             var refused = Assert.ThrowsAny<KmipException>(() => PoolOf(host).Acquire());
             Assert.Contains("Subject Alternative Name", refused.Message, StringComparison.Ordinal);
+        }
+        named["KmipKit:AllowCommonName"] = "true";
+        using (IHost host = Host(named))
+        {
+            PoolOf(host).Acquire().Dispose();
+        }
+        named["KmipKit:RequireSubjectAltName"] = "false";
+        using (IHost host = Host(named))
+        {
+            var gone = Assert.Throws<InvalidOperationException>(() => PoolOf(host).Acquire());
+            Assert.Contains("KmipKit:AllowCommonName", gone.Message, StringComparison.Ordinal);
         }
     }
 

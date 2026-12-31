@@ -941,6 +941,8 @@ static void common_agility_central_that_looks_at_who_comes(kmip_agility_central_
     options.crl_file = getenv("KMIP_TEST_CRL");
     options.server_names = names;
     options.server_names_count = 2;
+    CHECK(let_in(&options, connection) == 0);
+    options.allow_common_name = true;
     CHECK(let_in(&options, connection) == 1);
     options.server_names_count = 1;
     CHECK(let_in(&options, connection) == 0);

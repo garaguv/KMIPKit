@@ -237,6 +237,8 @@ def _configuration(s: Session, write: Callable[[str, str], str]) -> str:
     lines = [f'    {name}: "{value}"' for name, value in settings.items() if value]
     if options.insecure_skip_verification:
         lines.append("    insecure: true")
+    if options.allow_common_name:
+        lines.append("    allow-common-name: true")
     return "\n".join(["servers:", "  default:", *lines, ""])
 
 

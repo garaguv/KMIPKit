@@ -287,8 +287,8 @@ func onlyTheKMS(options *kmipkit.ListenerOptions) {
 
 `ServerNames` takes host names and IP addresses, and a certificate for any of them is
 enough. They are looked for as a client looks for the name of its server: in the
-*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
-host name there.
+*Subject Alternative Name* of the certificate or, with `AllowCommonName`, in its *Common Name*
+if it has no host name there.
 
 `CRLFile`, or `CRLPEM` in memory, has the revocation lists of the authorities
 of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose

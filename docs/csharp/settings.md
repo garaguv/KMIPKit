@@ -54,7 +54,7 @@ called.
 | `KeyPassphrase` / `WithKeyPassphrase(string?)` | `null` | Passphrase for an encrypted PEM private key; without it, an encrypted key fails with `ErrorKind.Configuration`. |
 | `ServerName` / `WithServerName(string?)` | `Host` (IPv6 without zone) | TLS SNI and certificate hostname when different from `Host`. |
 | `InsecureSkipVerification` / `WithInsecureSkipVerification(bool)` | `false` | Disables server certificate verification. For tests only. |
-| `RequireSubjectAltName` / `WithRequireSubjectAltName(bool)` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `AllowCommonName` / `WithAllowCommonName(bool)` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0093](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 | `Username`, `Password` / `WithCredential(string?, string?)` | `null` | KMIP *Username and Password* credential sent with every request. |
 | `Credentials` / `WithCredential(Item)` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 
@@ -327,6 +327,7 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `AcceptTimeout` / `WithAcceptTimeout(TimeSpan?)` | 5 minutes | Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever. |
 | `HandOverUnreadable` / `WithHandOverUnreadable(bool)` | false | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `ServerNames` / `WithServerNames(params string[])` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses ([who gets in](server-requests.md#what-the-listener-accepts)). From 1.6.0 on. |
+| `AllowCommonName` / `WithAllowCommonName(bool)` | false | Whether those names are looked for in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on. |
 | `CrlFile` / `WithCrlFile(string?)`, `CrlFiles` / `WithCrlFiles(params string[])`, `CrlPem` / `WithCrlPem(byte[]?)` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file and more of them, read again for each connection, and the same in memory. From 1.6.0 on. |
 | `MaxHandshakes` / `WithMaxHandshakes(nuint)`, `MaxHandshakesPerAddress` / `WithMaxHandshakesPerAddress(nuint)` | 64, 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on. |
 | `MaxMessageSize` / `WithMaxMessageSize(nuint)` | 16 MiB | Largest accepted request. |

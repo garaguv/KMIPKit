@@ -495,7 +495,7 @@ var arguments = strings.NewReplacer(
 	"`Options.HTTPSPath`", "`https_path`", "`Options.Connection`", "`connection`",
 	"`Options.ConnectTimeout`", "`connect_timeout`", "`Options.ExchangeTimeout`", "`exchange_timeout`",
 	"`Options.Timeout`", "`timeout`", "`Options.InsecureSkipVerification`", "`insecure`",
-	"`Options.RequireSubjectAltName`", "`require_subject_alt_name`",
+	"`Options.AllowCommonName`", "`allow_common_name`",
 	"`Options.DisableTLSSessionReuse`", "`disable_tls_session_reuse`",
 )
 

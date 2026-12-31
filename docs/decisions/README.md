@@ -96,6 +96,7 @@ under the table says so.
 | [0091](0091-the-documentation-in-several-languages.md) | The documentation in several languages: English counts, the others are catalogues | Accepted |
 | [0092](0092-calls-of-several-requests.md) | Calls of several requests: what they say when they stop, and what is sent once | Accepted |
 | [0093](0093-a-plan-before-destroying.md) | A plan before destroying an object and all trace of it | Accepted |
+| [0095](0095-the-name-of-the-server-as-rfc-9525-says.md) | The name of the server, only where RFC 9525 says | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is

@@ -595,11 +595,12 @@ pub struct kmip_options {
     /// same options, and with a list of revoked certificates none is offered. From
     /// 1.6.0 on.
     pub disable_tls_session_reuse: bool,
-    /// Look for the name of the server only in the *Subject Alternative Name*
-    /// of its certificate, as RFC 9525 asks. `false`: a certificate that has no
-    /// host name there is taken by its *Common Name*. With it, such a certificate
-    /// fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
-    pub require_subject_alt_name: bool,
+    /// Take by its *Common Name* a certificate that has no host name in its
+    /// *Subject Alternative Name*, for a server with an old one. `false`: the name
+    /// of the server is looked for only in the second, as RFC 9525 says, and such a
+    /// certificate fails with `KMIP_STATUS_TLS`, and the message says so. From 2.0.0
+    /// on.
+    pub allow_common_name: bool,
     /// More files with revocation lists, in PEM, each read again when the client
     /// connects: those of all of them, of `crl_file` and of `crl_pem` count. None by
     /// default. A null text in the list is refused. From 1.6.0 on.
@@ -2199,8 +2200,8 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if options.insecure_skip_verification {
         tls = tls.insecure_skip_verification();
     }
-    if options.require_subject_alt_name {
-        tls = tls.require_subject_alt_name();
+    if options.allow_common_name {
+        tls = tls.allow_common_name();
     }
     if let Some(list) = text(options.cipher_list)? {
         tls = tls.cipher_list(list);

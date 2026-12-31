@@ -243,7 +243,12 @@ async fn a_credential_changed_on_the_pool_goes_with_every_later_client() {
     let options = CallOptions::new();
 
     // One connection is open and idle when the pool changes.
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert_eq!(last_sent(&server), [user("ana")]);
     pool.add_credential(eva.clone());
     assert_eq!(pool.idle(), 1);
@@ -355,7 +360,12 @@ async fn the_trace_of_the_pool_is_replaced_and_the_old_one_dropped() {
         (old.load(Ordering::SeqCst), new.load(Ordering::SeqCst)),
         (3, 0)
     );
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert_eq!(
         (old.load(Ordering::SeqCst), new.load(Ordering::SeqCst)),
         (3, 3)
@@ -364,7 +374,12 @@ async fn the_trace_of_the_pool_is_replaced_and_the_old_one_dropped() {
     assert_eq!(Arc::strong_count(&old), 2);
     drop(lent);
     assert_eq!(Arc::strong_count(&old), 1);
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert_eq!(
         (old.load(Ordering::SeqCst), new.load(Ordering::SeqCst)),
         (3, 6)
@@ -378,7 +393,12 @@ async fn the_trace_of_the_pool_is_replaced_and_the_old_one_dropped() {
     assert_eq!(Arc::strong_count(&new), 1);
     lent.send(&discover()).await.unwrap();
     drop(lent);
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert_eq!(new.load(Ordering::SeqCst), 6);
 }
 
@@ -426,7 +446,12 @@ async fn the_hook_of_the_pool_is_replaced_and_the_old_one_dropped() {
     assert_eq!(Arc::strong_count(&old), 1);
 
     pool.clear_request_hook();
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert_eq!(Arc::strong_count(&new), 1);
     assert_eq!(new.load(Ordering::SeqCst), 3);
 }
@@ -483,7 +508,12 @@ async fn tasks_change_the_pool_while_others_use_it() {
     for task in tasks {
         task.await.unwrap();
     }
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert_eq!(last_sent(&server), []);
     assert_eq!(
         pool.settings(),
@@ -564,12 +594,22 @@ async fn a_pool_over_a_transport_shares_it_and_cannot_open_it_again() {
         ));
         Verdict::Fill(filled)
     });
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     let sent = received().pop().unwrap();
     assert_eq!(sent.batch_items[0].payload.len(), 1);
     assert_eq!(sent.header.credentials, [user("ana")]);
     pool.clear_request_hook();
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert!(received().pop().unwrap().batch_items[0].payload.is_empty());
 
     *fails.lock().unwrap() = true;
@@ -704,7 +744,12 @@ async fn a_client_kept_is_a_pool_of_one_that_goes_back() {
     assert_eq!((pool.in_use(), pool.idle()), (1, 0), "a call has it");
     drop(last);
     assert_eq!((pool.in_use(), pool.idle()), (0, 1));
-    pool.acquire().await.unwrap().send(&discover()).await.unwrap();
+    pool.acquire()
+        .await
+        .unwrap()
+        .send(&discover())
+        .await
+        .unwrap();
     assert_eq!(last_sent(&server), [user("ana")]);
     assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 }

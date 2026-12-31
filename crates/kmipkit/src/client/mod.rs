@@ -1150,6 +1150,11 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
             }
             _ => return None,
         },
+        transport::Error::Handshake(reason) if reason.contains(tls::NO_ALT_NAME) => {
+            "RFC 9525 looks for the name only in the Subject Alternative Name: ask who gives the \
+             certificates for one that has it there, or take this one by its Common Name \
+             (`TlsConfig::allow_common_name`; for a listener, `ListenerConfig::allow_common_name`)."
+        }
         transport::Error::Handshake(_) => {
             "check `TlsConfig`: `ca_file` must be the authority that signed the server's \
              certificate, `server_name` the name in it if that is not the host, and \

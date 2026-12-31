@@ -85,6 +85,7 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--ca <file>` | The authorities the programs' certificates must be signed by, in PEM. A file with a revocation list in it is an error (from 1.6.0 on): that goes in `--crl-file` | required |
 | `--crl-file <file>` | The revocation lists (CRL) of those authorities, in PEM: a program whose certificate, or one of its chain, is in them is not let in. The file is read again for each connection, and **while it cannot be used, or a list in it has ended, no program is let in**. A connection already open goes on. From 1.6.0 on | nothing is checked |
 | `--client-name <name>` | A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Can be given more than once, and one of them is enough. From 1.6.0 on | any certificate of `--ca` is let in |
+| `--allow-common-name` | Look for those names in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on | the *Common Name* does not count |
 | `--address <host:port>` | Where to listen | `0.0.0.0:5696` |
 | `--every <seconds>` | How often the folder is read | 1 |
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |

@@ -174,7 +174,10 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
             watched(|watched| watched.asynchronous.push(pool.clone()));
             drop(pool.acquire().await.unwrap());
             let lent = pool.acquire().await.unwrap();
-            assert!(matches!(pool.acquire().await, Err(Error::PoolTimeout { .. })));
+            assert!(matches!(
+                pool.acquire().await,
+                Err(Error::PoolTimeout { .. })
+            ));
             drop(lent);
         });
 

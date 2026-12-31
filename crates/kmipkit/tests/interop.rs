@@ -441,7 +441,10 @@ fn cosmian_takes_and_gives_its_own_items() {
 #[ignore = "needs a KMIP server: see docs/interop.md"]
 async fn the_asynchronous_client_does_the_same() {
     let pool = builder().pool_async(3).await.unwrap();
-    let mut client = pool.acquire().await.expect("the server accepts the connection");
+    let mut client = pool
+        .acquire()
+        .await
+        .expect("the server accepts the connection");
     println!("connected, speaking KMIP {}", client.version());
 
     let name = format!("kmipkit-interop-async-{}", std::process::id());

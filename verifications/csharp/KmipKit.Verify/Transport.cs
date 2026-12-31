@@ -203,6 +203,7 @@ public static class TransportExtensions
             options.WithGroups(reach.Groups);
         }
         options.WithInsecureSkipVerification(Options.Option("insecure") is not null);
+        options.WithAllowCommonName(Options.Option("allow-common-name") is not null);
         if (Options.Option("timeout") is not null)
         {
             options.WithTimeout(TimeSpan.FromSeconds(NumberOption("timeout", 30, 86400, "a number of seconds")));

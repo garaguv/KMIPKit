@@ -315,6 +315,7 @@ class CentralOptions(Structure):
         ("ca_files_count", c_size_t),
         ("crl_files", POINTER(c_char_p)),
         ("crl_files_count", c_size_t),
+        ("allow_common_name", c_bool),
     ]
 
 

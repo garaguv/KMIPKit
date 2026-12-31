@@ -2093,7 +2093,14 @@ fn common_agility_central_that_looks_at_who_comes() {
     };
     let elsewhere = || new().server_name("kms.example.com");
     for (listener, let_in) in [
-        (elsewhere().server_name("client").crl_file(none_file), true),
+        (
+            elsewhere()
+                .server_name("client")
+                .allow_common_name()
+                .crl_file(none_file),
+            true,
+        ),
+        (new().server_name("client"), false),
         (elsewhere(), false),
         (new().crl_file(client_file), false),
         (new().crl_pem(none), true),

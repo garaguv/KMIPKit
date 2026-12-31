@@ -215,6 +215,9 @@ pub fn tls(reach: &Reach) -> (String, TlsConfig) {
     if option("insecure").is_some() {
         tls = tls.insecure_skip_verification();
     }
+    if option("allow-common-name").is_some() {
+        tls = tls.allow_common_name();
+    }
     if let Some(seconds) = option("timeout") {
         let seconds: u64 = seconds
             .parse()

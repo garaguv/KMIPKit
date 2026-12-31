@@ -445,7 +445,7 @@ public class KmipKitAutoConfiguration {
             .maximumTlsVersion(tlsVersion("kmipkit.maximum-tls-version", properties.getMaximumTlsVersion()))
             .cipherList(properties.getCipherList()).cipherSuites(properties.getCipherSuites())
             .groups(properties.getGroups()).signatureAlgorithms(properties.getSignatureAlgorithms())
-            .requireSubjectAltName(properties.isRequireSubjectAltName())
+            .allowCommonName(properties.isAllowCommonName())
             .disableTlsSessionReuse(properties.isDisableTlsSessionReuse());
         if (properties.getCrlFile() != null) {
             options.crlFile(properties.getCrlFile());

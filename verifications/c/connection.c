@@ -67,6 +67,7 @@ void how_to_connect(connecting *how, transport t, uint32_t version, way w, const
     options.cipher_list = option("cipher-list");
     options.groups = r->groups;
     options.insecure_skip_verification = option("insecure") != NULL;
+    options.allow_common_name = option("allow-common-name") != NULL;
     options.timeout_ms = timeout_option();
     options.connection = connection_option();
     if (version != 0) {

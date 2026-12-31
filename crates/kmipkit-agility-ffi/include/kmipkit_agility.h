@@ -3766,6 +3766,12 @@ typedef struct kmip_agility_central_options {
      */
     const char *const *crl_files;
     size_t crl_files_count;
+    /**
+     * Looks for the server_names in the Common Name too, of a certificate that has no
+     * host name in its Subject Alternative Name, as the allow_common_name of
+     * kmip_listener_options. false: it does not count. From 2.0.0 on.
+     */
+    bool allow_common_name;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */

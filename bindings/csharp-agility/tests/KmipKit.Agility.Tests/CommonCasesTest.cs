@@ -666,6 +666,7 @@ public class CommonCasesTest
         string? crlFile = null,
         byte[]? crlPem = null,
         string[]? names = null,
+        bool allowed = false,
         int items = 0,
         TimeSpan? every = null,
         string[]? crlFiles = null)
@@ -684,6 +685,7 @@ public class CommonCasesTest
             CrlFile = crlFile,
             CrlPem = crlPem,
             ServerNames = names,
+            AllowCommonName = allowed,
             MaxMessageItems = items,
             Every = every,
         });
@@ -719,7 +721,8 @@ public class CommonCasesTest
         const string elsewhere = "kms.example.com";
         foreach ((Func<CentralServer> start, bool letIn) in new (Func<CentralServer>, bool)[]
         {
-            (() => Start(folder, crlFile: none, names: [elsewhere, "client"]), true),
+            (() => Start(folder, crlFile: none, names: [elsewhere, "client"], allowed: true), true),
+            (() => Start(folder, names: ["client"]), false),
             (() => Start(folder, names: [elsewhere]), false),
             (() => Start(folder, crlFile: withClient), false),
             (() => Start(folder, crlPem: File.ReadAllBytes(none)), true),

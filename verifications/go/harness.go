@@ -181,6 +181,7 @@ func connectOptions(t transport, version kmipkit.Version, w way, r reach) *kmipk
 		CipherList:               option("cipher-list"),
 		Groups:                   r.groups,
 		InsecureSkipVerification: option("insecure") != "",
+		AllowCommonName:          option("allow-common-name") != "",
 		MinimumTLSVersion:        r.minimumTLS,
 		MaximumTLSVersion:        r.maximumTLS,
 	}

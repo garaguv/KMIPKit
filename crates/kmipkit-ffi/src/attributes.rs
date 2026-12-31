@@ -663,14 +663,13 @@ mod tests {
                 assert_eq!(status, crate::status::KMIP_STATUS_INVALID_ARGUMENT);
                 assert!(item::required(outer).is_err());
                 let mut bytes = memory::kmip_buffer::EMPTY;
-                let status =
-                    kmip_item_encode(
-                        outer,
-                        KMIP_ENCODING_TTLV,
-                        ptr::null(),
-                        &mut bytes,
-                        ptr::null_mut(),
-                    );
+                let status = kmip_item_encode(
+                    outer,
+                    KMIP_ENCODING_TTLV,
+                    ptr::null(),
+                    &mut bytes,
+                    ptr::null_mut(),
+                );
                 assert_eq!(status, crate::status::KMIP_STATUS_INVALID_ARGUMENT);
                 assert!(!kmip_attributes_add_item(&mut list, outer));
             }

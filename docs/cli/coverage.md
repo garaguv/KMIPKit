@@ -198,7 +198,7 @@ that is not in these pages, is an error.
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | `--minimum-tls-version`, `--maximum-tls-version`, `--cipher-list`, `--cipher-suites`, `--groups`, `--server-name` |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | `--signature-algorithms`, `--crl-file` |
 | Reusing the TLS session of an earlier connection, or not | `--disable-tls-session-reuse` |
-| Looking for the name of the server only in the *Subject Alternative Name* of its certificate; without that, the same places with every version of OpenSSL | `--require-subject-alt-name` |
+| Taking the name of the server from the *Common Name* of its certificate, if it has no host name in its *Subject Alternative Name*; without that, only from the second, with every version of OpenSSL | `--allow-common-name` |
 | Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check` with `--offline` |
 | The version, cipher and group of an open connection: client | `kmipkit config check` |
 | The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | `kmipkit config check` |

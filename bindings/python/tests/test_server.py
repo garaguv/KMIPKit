@@ -444,9 +444,11 @@ def test_common_server_named_by_its_common_name(servers: Servers) -> None:
         "port": servers.another("common-name"),
         "server_name": "kms.example.com",
     }
-    Client(options(servers, **named)).close()
     with pytest.raises(kmipkit.TlsError, match="Subject Alternative Name"):
-        Client(options(servers, **named, require_subject_alt_name=True))
+        Client(options(servers, **named))
+    Client(options(servers, **named, allow_common_name=True)).close()
+    with pytest.raises(TypeError, match=r"is gone from 2\.0\.0 on: .* allow_common_name=True"):
+        options(servers, **named, require_subject_alt_name=True)
 
 
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"
@@ -921,12 +923,18 @@ def posted(servers: Servers, listener: Listener, what: str = "once") -> tuple[st
 def test_common_listener_that_knows_its_servers(servers: Servers) -> None:
     """The client of the tests has the Common Name `client`, and no host name."""
     for names in (["client"], ("kms.example.com", "client")):
-        with Listener(listening(servers, https=True, server_names=names)) as listener:
+        its = listening(servers, https=True, server_names=names, allow_common_name=True)
+        with Listener(its) as listener:
             assert posted(servers, listener) == (GOOD, None)
-    with Listener(listening(servers, https=True, server_names=["kms.example.com"])) as listener:
-        answer, refused = posted(servers, listener)
-        assert answer == "closed"
-        assert refused is not None and "hostname mismatch" in refused.lower()
+    for name, allowed, why in (
+        ("kms.example.com", True, "ostname mismatch"),
+        ("client", False, "Subject Alternative Name"),
+    ):
+        its = listening(servers, https=True, server_names=[name], allow_common_name=allowed)
+        with Listener(its) as listener:
+            answer, refused = posted(servers, listener)
+            assert answer == "closed"
+            assert refused is not None and why in refused
     for wrong in ("client", [None], [b"client"]):
         with pytest.raises(TypeError):
             Listener(listening(servers, server_names=wrong))

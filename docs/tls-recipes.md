@@ -158,23 +158,26 @@ of a file, and with `crl_pem` in those the program has in memory, for the certif
 ## The name of the server
 
 A client looks for the name it connects to (`server_name`, or the host) in the *Subject Alternative Name* of the certificate of the
-KMS. If the certificate has no host name there, its *Common Name* counts too, as it did with OpenSSL until 4.0, and now with every
-version of it.
+KMS, as RFC 9525 says, and nowhere else, with every version of OpenSSL. A certificate that has its name only in its *Common Name* is
+refused, with an error that says so. Before 2.0.0 it was taken. To see whether that of your KMS has it where it is looked for:
 
-RFC 9525 no longer takes the *Common Name*. From 1.6.0 on a setting asks for that rule, and a certificate without a host name in
-its *Subject Alternative Name* is then refused, with an error that says so. It is off by default; turn it on once the certificate of
-your KMS has its name there:
+```console
+openssl s_client -connect HOST:5696 </dev/null | openssl x509 -noout -ext subjectAltName
+```
+
+If it has not, ask for another certificate; until there is one, a setting takes it by its *Common Name*:
 
 | Rust | C, C++, Python | Java, Node.js | C#, Go |
 |---|---|---|---|
-| `TlsConfig::require_subject_alt_name` | `require_subject_alt_name` | `requireSubjectAltName` | `RequireSubjectAltName` |
+| `TlsConfig::allow_common_name` | `allow_common_name` | `allowCommonName` | `AllowCommonName` |
 
-The [programs around the library](#without-code) have it too: `require-subject-alt-name` in the configuration file and
-`--require-subject-alt-name` in the probe, `kmipkit.require-subject-alt-name` in Spring Boot, `KmipKit:RequireSubjectAltName`,
-`requireSubjectAltName` in Kubernetes and `require_subject_alt_name` in Terraform.
+The [programs around the library](#without-code) have it too: `allow-common-name` in the configuration file and
+`--allow-common-name` in the probe, `kmipkit.allow-common-name` in Spring Boot, `KmipKit:AllowCommonName`,
+`allowCommonName` in Kubernetes and `allow_common_name` in Terraform.
 
-A TLS session is of one set of settings, so a client that asks for this never [reuses one](#reusing-sessions) of a client that does not.
-The reasons are in [decision 0090](decisions/0090-the-name-of-the-server.md).
+A TLS session is of one set of settings, so a client without this never [reuses one](#reusing-sessions) of a client that has it.
+A listener that is told the names of its servers looks for them in the same places, and has the same setting. The reasons are in
+[decision 0093](decisions/0095-the-name-of-the-server-as-rfc-9525-says.md).
 
 ## Reusing sessions
 

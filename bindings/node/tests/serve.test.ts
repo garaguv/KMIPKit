@@ -697,13 +697,18 @@ async function post(listener: k.Listener, what = 'once'): Promise<[string, strin
 // The client of the tests has the Common Name `client`, and no host name.
 test('common_listener_that_knows_its_servers', { timeout: 60_000 }, async () => {
   for (const serverNames of [['client'], ['kms.example.com', 'client']]) {
-    const listener = closing(await Listener.bind(listening({ https: true, serverNames })));
-    assert.deepEqual(await post(listener), [posted, '']);
+    const options = listening({ https: true, serverNames, allowCommonName: true });
+    assert.deepEqual(await post(closing(await Listener.bind(options))), [posted, '']);
   }
-  const other = listening({ https: true, serverNames: ['kms.example.com'] });
-  const [answer, refused] = await post(closing(await Listener.bind(other)));
-  assert.equal(answer, 'closed');
-  assert.match(refused, /hostname mismatch/i);
+  for (const [name, allowCommonName, why] of [
+    ['kms.example.com', true, /hostname mismatch/i],
+    ['client', false, /Subject Alternative Name/],
+  ] as const) {
+    const options = listening({ https: true, serverNames: [name], allowCommonName });
+    const [answer, refused] = await post(closing(await Listener.bind(options)));
+    assert.equal(answer, 'closed');
+    assert.match(refused, why);
+  }
   await assert.rejects(Listener.bind(listening({ serverNames: 'client' as never })), TypeError);
 });
 

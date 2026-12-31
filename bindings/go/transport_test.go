@@ -536,22 +536,22 @@ func posted(t *testing.T, s *testServer, listener *kmipkit.Listener, what string
 // The client of the tests has the Common Name "client", and no host name.
 func TestCommonListenerThatKnowsItsServers(t *testing.T) {
 	s := needServer(t)
-	for _, names := range [][]string{{"client"}, {"kms.example.com", "client"}, {"kms.example.com"}} {
+	for n, names := range [][]string{{"client"}, {"kms.example.com", "client"}, {"kms.example.com"}, {"client"}} {
 		options := listening(s, 0)
 		options.HTTPS = true
-		options.ServerNames = names
+		options.ServerNames, options.AllowCommonName = names, n < 3
 		listener, err := kmipkit.Listen(options)
 		if err != nil {
 			t.Fatal(err)
 		}
 		answer, err := posted(t, s, listener, "once")
 		listener.Close()
-		if names[len(names)-1] == "client" {
+		if n < 2 {
 			expect(t, answer == goodPost, fmt.Sprint(names, answer, err))
 			continue
 		}
 		expect(t, answer == "posts closed" && err != nil &&
-			strings.Contains(strings.ToLower(err.Error()), "hostname mismatch"), fmt.Sprint(answer, err))
+			strings.Contains(err.Error(), []string{"ostname mismatch", "Subject Alternative Name"}[n-2]), fmt.Sprint(answer, err))
 	}
 }
 

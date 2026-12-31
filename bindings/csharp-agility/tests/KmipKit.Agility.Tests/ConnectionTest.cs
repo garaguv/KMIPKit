@@ -49,7 +49,7 @@ public class ConnectionTest
             "key_passphrase" => options.WithKeyPassphrase(Passphrase),
             "server_name" => options.WithServerName(value),
             "insecure_skip_verification" => options.WithInsecureSkipVerification(),
-            "require_subject_alt_name" => options.WithRequireSubjectAltName(),
+            "allow_common_name" => options.WithAllowCommonName(),
             "cipher_list" => options.WithCipherList(value),
             "cipher_suites" => options.WithCipherSuites(value),
             "groups" => options.WithGroups(value),

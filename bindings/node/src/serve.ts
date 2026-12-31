@@ -431,12 +431,15 @@ export interface ListenerOptions {
   /** The same as `caFile`, in memory. */
   caPem?: Uint8Array | null | undefined;
   /** The names of the servers accepted, host names or IP addresses: only one whose certificate is for
-   * any of them is, as a client looks for the name of its server (in the *Subject Alternative Name*, or
-   * in the *Common Name* of a certificate that has no host name there). The rest fail the handshake,
+   * any of them is, as a client looks for the name of its server (in the *Subject Alternative Name*,
+   * unless `allowCommonName` says otherwise). The rest fail the handshake,
    * although a CA of these options signed their certificate. Not given: every certificate of those CAs
    * is accepted, which is enough only if they sign nothing but the certificates of the servers. From
    * 1.6.0 on. */
   serverNames?: readonly string[] | null | undefined;
+  /** Whether the `serverNames` are looked for in the *Common Name* too, of a certificate that has no
+   * host name in its *Subject Alternative Name*, as `ConnectOptions.allowCommonName`. From 2.0.0 on. */
+  allowCommonName?: boolean | undefined;
   /** A PEM file with the certificate revocation lists (CRL) that the certificate of whoever connects,
    * and every one of its chain, is looked for in, as `ConnectOptions.crlFile` says for a client. It is
    * read again for each connection, and the CAs with it. WHILE IT CANNOT BE USED, OR ITS *Next Update*
@@ -531,7 +534,7 @@ const LISTENER = {
     'crlFile',
   ],
   bytes: ['certificatePem', 'keyPem', 'pkcs12', 'caPem', 'crlPem'],
-  flags: ['insecureAcceptAnyone', 'https', 'handOverUnreadable'],
+  flags: ['insecureAcceptAnyone', 'https', 'handOverUnreadable', 'allowCommonName'],
   numbers: {
     encoding: 'uint32_t',
     timeoutMs: 'limit',

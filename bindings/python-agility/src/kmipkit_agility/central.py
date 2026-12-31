@@ -282,6 +282,7 @@ class CentralServer(Owned):
         max_message_items: int = 0,
         ca_files: Sequence[str | os.PathLike[str]] = (),
         crl_files: Sequence[str | os.PathLike[str]] = (),
+        allow_common_name: bool = False,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -342,6 +343,10 @@ class CentralServer(Owned):
         `crl_files`: more files like `ca_file` and like `crl_file`, each read
         again as those are: what is in all of them counts.
 
+        From 2.0.0 on, `allow_common_name`: whether the `server_names` are looked
+        for in the *Common Name* too, of a certificate that has no host name in
+        its *Subject Alternative Name*.
+
         A time or a number of zero is the default of each."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
@@ -374,6 +379,7 @@ class CentralServer(Owned):
             ),
             crl_file=_c(crl_file),
             max_message_items=whole(max_message_items, "max_message_items", size_t),
+            allow_common_name=allow_common_name,
         )
         for name, texts in (
             ("server_names", server_names),

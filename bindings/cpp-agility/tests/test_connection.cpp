@@ -81,7 +81,7 @@ void set(ClientOptions& options, const std::string& name, const std::string& val
         {"key_passphrase", [&] { options.key_passphrase = Secret(kPassphrase); }},
         {"server_name", [&] { options.server_name = value; }},
         {"insecure_skip_verification", [&] { options.insecure_skip_verification = true; }},
-        {"require_subject_alt_name", [&] { options.require_subject_alt_name = true; }},
+        {"allow_common_name", [&] { options.allow_common_name = true; }},
         {"cipher_list", [&] { options.cipher_list = value; }},
         {"cipher_suites", [&] { options.cipher_suites = value; }},
         {"groups", [&] { options.groups = value; }},

@@ -43,10 +43,10 @@ struct ClientOptions {
 
     std::optional<std::string> server_name{};
     bool insecure_skip_verification{false};
-    /// Look for the name of the server only in the *Subject Alternative Name* of its certificate, as
-    /// RFC 9525 asks. False: a certificate that has no host name there is taken by its *Common Name*.
-    /// With it, such a certificate is a `TlsError` that says so. From 1.6.0 on.
-    bool require_subject_alt_name{false};
+    /// Take by its *Common Name* a certificate that has no host name in its *Subject Alternative
+    /// Name*, for a server with an old one. False: the name of the server is looked for only in the
+    /// second, as RFC 9525 says, and such a certificate is a `TlsError` that says so. From 2.0.0 on.
+    bool allow_common_name{false};
     std::optional<std::string> cipher_list{};
     std::optional<std::string> cipher_suites{};
     /// The key exchange groups to offer, in order of preference, in OpenSSL's syntax:
@@ -265,11 +265,14 @@ struct ListenerOptions {
     bool hand_over_unreadable{false};
     /// The names of the servers accepted, host names or IP addresses: only one whose certificate
     /// is for any of them is, as a client looks for the name of its server (in the *Subject
-    /// Alternative Name*, or in the *Common Name* of a certificate that has no host name there). The
+    /// Alternative Name*, unless `allow_common_name` says otherwise). The
     /// rest fail the handshake, although an authority of these options signed their certificate.
     /// None: every certificate of those authorities is accepted, which is enough only if they sign
     /// nothing but the certificates of the servers. From 1.6.0 on.
     std::vector<std::string> server_names{};
+    /// Look for the `server_names` in the *Common Name* too, of a certificate that has no host name
+    /// in its *Subject Alternative Name*, as `ClientOptions::allow_common_name`. From 2.0.0 on.
+    bool allow_common_name{false};
     /// A PEM file with the certificate revocation lists (CRL) that the certificate of whoever
     /// connects, and every one of its chain, is looked for in, as `ClientOptions::crl_file` says for
     /// a client. It is read again for each connection, and the authorities with it. WHILE IT CANNOT

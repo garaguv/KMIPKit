@@ -551,15 +551,19 @@ class ServeTest {
         AtomicReference<String> refused = new AtomicReference<>();
         String[][] good = {{"client"}, {"kms.example.com", "client"}};
         for (String[] names : good) {
-            try (Listener listener = Listener.bind(listening(test).https(null).serverNames(names))) {
+            try (Listener listener = Listener.bind(listening(test).https(null).serverNames(names).allowCommonName(true))) {
                 assertEquals(POSTED, posted(test, listener, "once", refused));
             }
         }
-        ListenerOptions other = listening(test).https(null).serverNames("kms.example.com");
+        ListenerOptions other = listening(test).https(null).serverNames("kms.example.com").allowCommonName(true);
         assertTrue(other.toString().contains("kms.example.com"), other.toString());
         try (Listener listener = Listener.bind(other)) {
             assertEquals("posts closed", posted(test, listener, "once", refused));
             assertTrue(refused.get().toLowerCase(java.util.Locale.ROOT).contains("hostname mismatch"), refused.get());
+        }
+        try (Listener listener = Listener.bind(listening(test).https(null).serverNames("client"))) {
+            assertEquals("posts closed", posted(test, listener, "once", refused));
+            assertTrue(refused.get().contains("Subject Alternative Name"), refused.get());
         }
     }
 

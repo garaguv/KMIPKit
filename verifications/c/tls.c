@@ -112,6 +112,9 @@ static bool configure(session *s, char *const files[TLS_FILES])
                 if (option("insecure") != NULL) {
                     text_add(&config, "    insecure: true\n");
                 }
+                if (option("allow-common-name") != NULL) {
+                    text_add(&config, "    allow-common-name: true\n");
+                }
             }
         }
     }

@@ -74,6 +74,7 @@ ClientOptions client_options(transport t, std::uint32_t version, way w, const re
         options.groups = r.groups;
     }
     options.insecure_skip_verification = option("insecure") != nullptr;
+    options.allow_common_name = option("allow-common-name") != nullptr;
     if (const std::int64_t timeout = timeout_option(); timeout != 0) {
         options.timeout = std::chrono::milliseconds(timeout);
     }

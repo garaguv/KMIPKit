@@ -389,6 +389,9 @@ fn listener(args: &Args) -> Result<ListenerConfig, Failure> {
     for name in args.every(CLIENT_NAME.name) {
         listener = listener.server_name(name);
     }
+    if args.value("allow-common-name") == Some("true") {
+        listener = listener.allow_common_name();
+    }
     if let Some(list) = args.value("cipher-list") {
         listener = listener.cipher_list(list);
     }

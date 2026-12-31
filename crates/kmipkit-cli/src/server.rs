@@ -36,7 +36,7 @@ pub const SETTINGS: &[(&str, &str)] = &[
     ("groups", "KMIP_GROUPS"),
     ("signature-algorithms", "KMIP_SIGNATURE_ALGORITHMS"),
     ("crl-file", "KMIP_CRL_FILE"),
-    ("require-subject-alt-name", "KMIP_REQUIRE_SUBJECT_ALT_NAME"),
+    ("allow-common-name", "KMIP_ALLOW_COMMON_NAME"),
     (
         "disable-tls-session-reuse",
         "KMIP_DISABLE_TLS_SESSION_REUSE",
@@ -77,6 +77,26 @@ pub const SECRETS: &[(&str, &str)] = &[
 /// What only the PKCS#11 module reads of a server (docs/pkcs11.md): the
 /// command line takes them and does nothing with them.
 pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait", "find-timeout", "remember-labels"];
+
+/// A setting that a version took away, and what to write now.
+const GONE: (&str, &str, &str) = (
+    "require-subject-alt-name",
+    "KMIP_REQUIRE_SUBJECT_ALT_NAME",
+    "it is what is always done from 2.0.0 on: take it out; for a certificate with only a Common Name, \
+     allow-common-name: true",
+);
+
+/// Why the setting `name` is not one, if a version took it away.
+pub fn gone(name: &str) -> Option<String> {
+    let (setting, _, now) = GONE;
+    (name == setting).then(|| format!("{name}: {now}"))
+}
+
+/// The same of a variable of the environment, which nothing else would say.
+pub fn gone_variable() -> Option<String> {
+    let (_, name, now) = GONE;
+    variable(name).map(|_| format!("{name}: {now}"))
+}
 
 /// What is wrong with a setting, with a hint or, if it is badly written, none.
 pub struct Problem {
@@ -185,9 +205,9 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
                 settings.insert(key.to_string(), value);
             }
             _ => {
-                return Err(at(format!(
-                    "`{key}` is not expected here (docs/cli.md#the-configuration-file)"
-                )));
+                return Err(at(gone(key).unwrap_or_else(|| {
+                    format!("`{key}` is not expected here (docs/cli.md#the-configuration-file)")
+                })));
             }
         }
     }
@@ -313,8 +333,8 @@ fn algorithms(
         Some("true") => Ok(true),
         Some(_) => Err(Problem::usage(format!("{}: true or false", written(name)))),
     };
-    if asked("require-subject-alt-name")? {
-        tls = tls.require_subject_alt_name();
+    if asked("allow-common-name")? {
+        tls = tls.allow_common_name();
     }
     if asked("disable-tls-session-reuse")? {
         tls = tls.disable_session_reuse();

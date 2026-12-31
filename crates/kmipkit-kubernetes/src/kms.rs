@@ -297,6 +297,12 @@ fn connect(
     bounds: &Bounds,
     waits: Weak<()>,
 ) -> Result<Client, Failure> {
+    if spec.require_subject_alt_name.is_some() {
+        return Err(invalid(
+            "requireSubjectAltName is what is always done from 2.0.0 on: take it out; for a \
+             certificate with only a Common Name, allowCommonName: true",
+        ));
+    }
     let ca = spec
         .ca
         .as_ref()
@@ -334,8 +340,8 @@ fn connect(
     if let Some(lists) = spec.crl.clone().map(String::into_bytes).or(who.crl) {
         tls = tls.crl_pem(lists);
     }
-    if spec.require_subject_alt_name {
-        tls = tls.require_subject_alt_name();
+    if spec.allow_common_name {
+        tls = tls.allow_common_name();
     }
     if spec.disable_tls_session_reuse {
         tls = tls.disable_session_reuse();

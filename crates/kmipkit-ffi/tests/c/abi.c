@@ -3003,18 +3003,21 @@ static const char good_post[] = "200:application/octet-stream";
 static void common_listener_that_knows_its_servers(void)
 {
     static const char *const names[] = {"client", "kms.example.com", "client"};
-    for (size_t i = 0; i < 3; i++) {
+    for (size_t i = 0; i < 4; i++) {
         kmip_listener_options listen = listener_options();
         listen.https = true;
         listen.server_names.items = &names[i];
         listen.server_names.count = i == 1 ? 2 : 1;
         if (i == 2) {
             listen.server_names.items = &names[1];
+        } else if (i == 3) {
+            listen.server_names.items = &names[2];
         }
+        listen.allow_common_name = i < 3;
         kmip_listener *listener = NULL;
         OK(kmip_listener_bind(&listen, &listener, &error));
-        posted(listener, "once", i == 2 ? "closed" : good_post,
-               i == 2 ? "ostname mismatch" : NULL);
+        posted(listener, "once", i >= 2 ? "closed" : good_post,
+               i == 2 ? "ostname mismatch" : i == 3 ? "Subject Alternative Name" : NULL);
         kmip_listener_free(listener);
     }
     static const char *const wrong[] = {NULL, ""};

@@ -120,6 +120,10 @@ type CentralOptions struct {
 	// ServerNames lets in only the clients whose certificate is for one of these
 	// names, a host name or an IP address; none: any that the authorities signed.
 	ServerNames []string
+	// AllowCommonName looks for the ServerNames in the Common Name too, of a
+	// certificate that has no host name in its Subject Alternative Name. false: it
+	// does not count. From 2.0.0 on.
+	AllowCommonName bool
 	// MaxMessageItems is the most items of a message of a client, counting each
 	// structure and each field; 0: 16,384.
 	MaxMessageItems int
@@ -261,6 +265,7 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		crl_pem:            texts.bytes(options.CRLPEM),
 		server_names:       serverNames,
 		server_names_count: serverNamesCount,
+		allow_common_name:  C.bool(options.AllowCommonName),
 		max_message_items:  items,
 		ca_files:           authorities,
 		ca_files_count:     authoritiesCount,

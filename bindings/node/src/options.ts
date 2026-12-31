@@ -156,10 +156,10 @@ export interface Options extends Settings {
   serverName?: string | null | undefined;
   /** Do not verify the server's certificate. For tests only. */
   insecureSkipVerification?: boolean | undefined;
-  /** Look for the name of the server only in the *Subject Alternative Name* of its certificate, as RFC
-   * 9525 asks. Not given: a certificate that has no host name there is taken by its *Common Name*. With
-   * it, such a certificate is a `TlsError` that says so. From 1.6.0 on. */
-  requireSubjectAltName?: boolean | undefined;
+  /** Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*,
+   * for a server with an old one. Not given: the name of the server is looked for only in the second,
+   * as RFC 9525 says, and such a certificate is a `TlsError` that says so. From 2.0.0 on. */
+  allowCommonName?: boolean | undefined;
   /** The TLS 1.2 ciphers, in OpenSSL's syntax. */
   cipherList?: string | null | undefined;
   /** The TLS 1.3 cipher suites, in OpenSSL's syntax. */
@@ -288,7 +288,7 @@ const TEXTS = [
 const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12', 'crlPem'] as const;
 const FLAGS = [
   'insecureSkipVerification',
-  'requireSubjectAltName',
+  'allowCommonName',
   'disableTlsSessionReuse',
   'https',
 ] as const;
@@ -306,6 +306,11 @@ const NUMBERS = {
   negotiation: 'uint32_t',
   connection: 'uint32_t',
 } as const;
+const GONE = {
+  requireSubjectAltName:
+    'it is what is always done, so take it out; for a certificate with only a Common Name, ' +
+    'write allowCommonName: true',
+};
 const OPTIONS: ReadonlySet<string> = new Set([
   ...TEXTS,
   ...BYTES,
@@ -505,7 +510,7 @@ export function optionsToC(
   keep: Arena,
   life?: { current?: Life },
 ): { address: Pointer; callbacks: Callback[] } {
-  const given = fields(options, OPTIONS, 'Options');
+  const given = fields(options, OPTIONS, 'Options', GONE);
   if (typeof options !== 'object' || options === null) {
     throw new TypeError(`the options are an object with a host, not ${kindOf(options)}`);
   }

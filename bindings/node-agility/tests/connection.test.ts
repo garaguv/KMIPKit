@@ -110,7 +110,7 @@ function setting(name: string, value: string): Partial<Options> {
     case 'password':
       return { [own]: value };
     case 'insecure_skip_verification':
-    case 'require_subject_alt_name':
+    case 'allow_common_name':
     case 'disable_tls_session_reuse':
     case 'https':
       return { [own]: true };

@@ -777,4 +777,5 @@ internal struct KmipAgilityCentralOptions
     public nuint CaFilesCount;
     public nint CrlFiles;
     public nuint CrlFilesCount;
+    public byte AllowCommonName;
 }

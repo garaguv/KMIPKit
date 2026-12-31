@@ -148,6 +148,7 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.crl_pem = detail::c_bytes(options.crl_pem);
     given.server_names = server_names.data();
     given.server_names_count = server_names.size();
+    given.allow_common_name = options.allow_common_name;
     given.max_message_items = options.max_message_items;
     given.ca_files = authorities.data();
     given.ca_files_count = authorities.size();

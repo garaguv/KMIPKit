@@ -2771,7 +2771,10 @@ fn c_names(
         names.insert(c.into(), csharp.into());
     }
     // Not `AsyncPool.Get()`, the operation.
-    names.insert("kmip_async_pool_acquire".into(), "AsyncPool.GetAsync()".into());
+    names.insert(
+        "kmip_async_pool_acquire".into(),
+        "AsyncPool.GetAsync()".into(),
+    );
 
     for func in &header.functions {
         let Some(rest) = func.name.strip_prefix("kmip_item_") else {

@@ -282,9 +282,16 @@ fn only_the_names_and_the_items_it_was_told() {
     let folder = folder(&lab);
     for (more, let_in) in [
         (
-            &["--client-name", "a.example", "--client-name", "client"][..],
+            &[
+                "--client-name",
+                "a.example",
+                "--client-name",
+                "client",
+                "--allow-common-name",
+            ][..],
             true,
         ),
+        (&["--client-name", "client"][..], false),
         (&["--client-name", "a.example"][..], false),
         (&["--max-message-items", "2"][..], false),
     ] {

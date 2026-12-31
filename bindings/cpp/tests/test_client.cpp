@@ -556,10 +556,10 @@ int main() {
             options.host = "127.0.0.1";
             options.port = static_cast<std::uint16_t>(std::stoi(answer.substr(answer.find(' ') + 1)));
             options.server_name = "kms.example.com";
-            KMIP_CHECK(Client::connect(options).tls_details().has_value());
-            options.require_subject_alt_name = true;
             const auto refused = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
             KMIP_CHECK(std::string(refused.what()).find("Subject Alternative Name") != std::string::npos);
+            options.allow_common_name = true;
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
         }},
         {"common_tls_checked_without_connecting", [&] {
             const std::string none = (server.dir / "no-such-file").string();

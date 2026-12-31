@@ -1183,10 +1183,10 @@ static void common_server_named_by_its_common_name(kmip_options options)
     options.host = "127.0.0.1";
     options.port = (uint16_t)atoi(getenv("KMIP_TEST_COMMON_NAME_PORT"));
     options.server_name = "kms.example.com";
-    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
-    options.require_subject_alt_name = true;
     CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_TLS);
     CHECK(strstr(said, "Subject Alternative Name") != NULL);
+    options.allow_common_name = true;
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
 }
 
 /* Which setting kmip_options_check_tls says is wrong, "" for none. */

@@ -199,8 +199,8 @@ pub const GLOBAL: &[Flag] = &[
         "The revocation lists (PEM) the server's certificate and its chain are looked for in. Variable KMIP_CRL_FILE.",
     ),
     optional(
-        "require-subject-alt-name",
-        "Look for the name of the server only in the Subject Alternative Name of its certificate. Default: false, in the Common Name too if it has no host name there. Variable KMIP_REQUIRE_SUBJECT_ALT_NAME.",
+        "allow-common-name",
+        "Take the certificate of the server by its Common Name, if it has no host name in its Subject Alternative Name. Default: false, the name is looked for only there. Variable KMIP_ALLOW_COMMON_NAME.",
     ),
     optional(
         "disable-tls-session-reuse",
@@ -542,10 +542,10 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
             }
         };
         let Some(flag) = flags().find(|flag| flag.name == name) else {
-            return Err(Failure::Usage(format!(
-                "{}: no such option (kmipkit --help)",
-                // Not its value, which may be a password.
-                argument.split('=').next().unwrap_or_default()
+            // Not its value, which may be a password.
+            let option = argument.split('=').next().unwrap_or_default();
+            return Err(Failure::Usage(crate::server::gone(&name).unwrap_or_else(
+                || format!("{option}: no such option (kmipkit --help)"),
             )));
         };
         if flag.value.is_empty() {

@@ -342,8 +342,8 @@ static void only_the_kms(kmip_listener_options *options)
 
 `server_names` takes host names and IP addresses, and a certificate for any of them is
 enough. They are looked for as a client looks for the name of its server: in the
-*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
-host name there.
+*Subject Alternative Name* of the certificate or, with `allow_common_name`, in its *Common Name*
+if it has no host name there.
 
 `crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities
 of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
@@ -365,6 +365,7 @@ behind a firewall where others than the servers can reach it. From 1.6.0 on.
 | `key_passphrase` | null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `ca_file`, `ca_files` (a list of more files), `ca_pem` | none: required | The authorities whose servers are accepted: those of all of them. A revocation list in them is refused by `kmip_listener_bind`: nobody would look at it. |
 | `server_names` (a list) | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on. |
+| `allow_common_name` | false | Whether those names are looked for in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on. |
 | `crl_file`, `crl_files` (a list of more files), `crl_pem` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on. |
 | `max_handshakes`, `max_handshakes_per_address` | 0: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on. |
 | `encoding` | TTLV | The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`. |

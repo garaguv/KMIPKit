@@ -118,8 +118,8 @@ static void set(struct given *given, const char *name, char *value)
         options->server_name = value;
     } else if (IS("insecure_skip_verification")) {
         options->insecure_skip_verification = true;
-    } else if (IS("require_subject_alt_name")) {
-        options->require_subject_alt_name = true;
+    } else if (IS("allow_common_name")) {
+        options->allow_common_name = true;
     } else if (IS("cipher_list")) {
         options->cipher_list = value;
     } else if (IS("cipher_suites")) {

@@ -231,12 +231,18 @@ public sealed class ListenerOptions
 
     /// <summary>
     /// The names of the servers accepted, host names or IP addresses: only one whose certificate is for any of them is,
-    /// as a client looks for the name of its server (in the Subject Alternative Name, or in the Common Name of a
-    /// certificate that has no host name there). The rest fail the handshake, although a CA of these options signed their
+    /// as a client looks for the name of its server (in the Subject Alternative Name, unless
+    /// <see cref="AllowCommonName"/> says otherwise). The rest fail the handshake, although a CA of these options signed their
     /// certificate. None, the default: every certificate of those CAs is accepted, which is enough only if they sign
     /// nothing but the certificates of the servers. From 1.6.0 on.
     /// </summary>
     public IReadOnlyList<string> ServerNames { get; private set; } = [];
+
+    /// <summary>
+    /// Whether the <see cref="ServerNames"/> are looked for in the Common Name too, of a certificate that has no host name in
+    /// its Subject Alternative Name, as <see cref="ClientOptions.AllowCommonName"/>. From 2.0.0 on.
+    /// </summary>
+    public bool AllowCommonName { get; set; }
 
     /// <summary>
     /// PEM file with the certificate revocation lists (CRL) that the certificate of whoever connects, and every one of
@@ -383,6 +389,9 @@ public sealed class ListenerOptions
     public ListenerOptions WithCaFiles(params string[] paths) { CaFiles = [.. paths ?? []]; return this; }
     public ListenerOptions WithCaPem(byte[]? pem) { CaPem = pem; return this; }
 
+    /// <summary>Sets <see cref="AllowCommonName"/>.</summary>
+    public ListenerOptions WithAllowCommonName(bool allow = true) { AllowCommonName = allow; return this; }
+
     /// <summary>Sets <see cref="ServerNames"/>.</summary>
     public ListenerOptions WithServerNames(params string[] names) { ServerNames = [.. names ?? []]; return this; }
 
@@ -457,6 +466,7 @@ public sealed class ListenerOptions
         o->CipherSuites = arena.WriteText(CipherSuites, "ListenerOptions.CipherSuites");
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->ServerNames = arena.WriteTexts(ServerNames, "ListenerOptions.ServerNames");
+        o->AllowCommonName = AllowCommonName ? (byte)1 : (byte)0;
         o->CrlFile = arena.WriteText(CrlFile, "ListenerOptions.CrlFile");
         o->CrlFiles = arena.WriteTexts(CrlFiles, "ListenerOptions.CrlFiles");
         o->CrlPem = arena.WriteBytes(_crlPem);
@@ -495,6 +505,7 @@ public sealed class ListenerOptions
         "Naming", Naming,
         "HandOverUnreadable", HandOverUnreadable ? true : null,
         "ServerNames", ServerNames.Count == 0 ? null : ServerNames,
+        "AllowCommonName", AllowCommonName ? true : null,
         "CrlFile", CrlFile,
         "CrlFiles", CrlFiles.Count == 0 ? null : CrlFiles,
         "CrlPem", _crlPem,

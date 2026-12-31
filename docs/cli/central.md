@@ -29,6 +29,7 @@ variables `KMIP_...` and the configuration file are not read: they have the cert
 | `--minimum-tls-version`, `--cipher-list`, `--cipher-suites` | As in [the connection](../cli.md) |
 | `--crl-file FILE` | The [revocation lists](../tls-recipes.md#revoked-certificates) of `--ca`: a program whose certificate is in one is not let in. Read again for each connection; while it cannot be used, nobody is let in |
 | `--client-name NAME` | A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Given several times, one of them is enough. Default: any certificate of `--ca` is let in, and `clients.yaml` says what it gets |
+| `--allow-common-name` | Look for those names in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name* |
 | `--timeout SECONDS` | The longest wait for a read, a write or the next request of a program. Default here: 10 |
 
 `--server-name`, `--groups`, `--maximum-tls-version`, `--signature-algorithms` and `--insecure` are of a client,

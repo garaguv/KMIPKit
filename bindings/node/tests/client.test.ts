@@ -1463,9 +1463,10 @@ test('common_tls_session_reused', async () => {
 test('common_server_named_by_its_common_name', async () => {
   const port = await server.another('common-name');
   const named = { host: '127.0.0.1', port, serverName: 'kms.example.com' };
-  await (await Client.connect(server.options(named))).close();
-  const required = server.options({ ...named, requireSubjectAltName: true });
-  await assert.rejects(Client.connect(required), (error: Error) => {
+  await (await Client.connect(server.options({ ...named, allowCommonName: true }))).close();
+  const gone = { ...server.options(named), requireSubjectAltName: true } as k.Options;
+  await assert.rejects(Client.connect(gone), /is gone from 2\.0\.0 on: .* allowCommonName: true/);
+  await assert.rejects(Client.connect(server.options(named)), (error: Error) => {
     assert.ok(
       error instanceof k.TlsError && error.message.includes('Subject Alternative Name'),
       error.message,

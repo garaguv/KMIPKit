@@ -184,11 +184,11 @@ fn a_session_does_not_pass_a_common_name_for_who_does_not_take_it() {
     for tls in BOTH {
         let server = serve_with_sessions(&certificates, tls);
         let config = certificates.config().server_name("kms.example.com");
-        let lax = builder(server.port, config.clone());
+        let lax = builder(server.port, config.clone().allow_common_name());
         requests(&lax, 2);
         let before = counts(&server).1;
         assert!(before > 0, "{tls:?}");
-        let strict = lax.clone().tls(config.require_subject_alt_name());
+        let strict = lax.clone().tls(config);
         let error = strict.connect().and_then(|mut client| {
             client.send(&discover())?;
             Ok(())

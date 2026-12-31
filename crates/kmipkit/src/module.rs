@@ -206,8 +206,8 @@ pub(crate) fn add_revocation_list(
 
 /// Whether a certificate is for `name`, an IP address or a host name, as a client
 /// looks at the one of its server: with `*` only as a whole label.
-pub(crate) fn is_for(certificate: &X509Ref, name: &str) -> bool {
-    let flags = WHOLE_LABELS | common_name(certificate);
+pub(crate) fn is_for(certificate: &X509Ref, name: &str, allow_common_name: bool) -> bool {
+    let flags = WHOLE_LABELS | place_of(certificate, allow_common_name);
     let certificate = certificate.as_ptr();
     // SAFETY: the certificate is alive during the call, which only reads it. The
     // name and its length are of a text that outlives the call, and need no zero
@@ -233,11 +233,11 @@ pub(crate) fn is_for(certificate: &X509Ref, name: &str) -> bool {
 }
 
 /// Has the connections of `context` look for the name of the server in the same
-/// places of its certificate whatever OpenSSL does by itself: in the *Common Name*
-/// too if there is no host name in the *Subject Alternative Name*, or never there
-/// (`alt_name_only`).
-pub(crate) fn look_for_the_name(context: &mut SslContextBuilder, alt_name_only: bool) {
-    let verify: Verify = match alt_name_only {
+/// places of its certificate whatever OpenSSL does by itself: never in the *Common
+/// Name*, or there too if there is no host name in the *Subject Alternative Name*
+/// (`allow_common_name`).
+pub(crate) fn look_for_the_name(context: &mut SslContextBuilder, allow_common_name: bool) {
+    let verify: Verify = match allow_common_name {
         true => verify::<true>,
         false => verify::<false>,
     };
@@ -250,7 +250,7 @@ pub(crate) fn look_for_the_name(context: &mut SslContextBuilder, alt_name_only: 
 /// this calls once it has said where the name is. A certificate that has no host
 /// name in the only place that counts ends with a number that OpenSSL leaves for
 /// who verifies in its place, `X509_V_ERR_APPLICATION_VERIFICATION`.
-unsafe extern "C" fn verify<const ALT_NAME_ONLY: bool>(
+unsafe extern "C" fn verify<const ALLOW_COMMON_NAME: bool>(
     chain: *mut ffi::X509_STORE_CTX,
     _: *mut c_void,
 ) -> c_int {
@@ -262,13 +262,13 @@ unsafe extern "C" fn verify<const ALT_NAME_ONLY: bool>(
         let parameters = X509_STORE_CTX_get0_param(chain);
         let mut unnamed = false;
         if !certificate.is_null() && !parameters.is_null() {
-            let place = common_name(X509Ref::from_ptr(certificate));
-            unnamed = place == LOOK;
-            let place = if ALT_NAME_ONLY { LEAVE } else { place };
+            let certificate = X509Ref::from_ptr(certificate);
+            unnamed = !has_host_name(certificate);
+            let place = place_of(certificate, ALLOW_COMMON_NAME);
             ffi::X509_VERIFY_PARAM_set_hostflags(parameters, WHOLE_LABELS | place);
         }
         let verified = ffi::X509_verify_cert(chain);
-        if ALT_NAME_ONLY
+        if !ALLOW_COMMON_NAME
             && unnamed
             && ffi::X509_STORE_CTX_get_error(chain) == ffi::X509_V_ERR_HOSTNAME_MISMATCH
         {
@@ -285,23 +285,37 @@ const WHOLE_LABELS: c_uint = 0x4;
 const LOOK: c_uint = 0x1;
 const LEAVE: c_uint = 0x20;
 
-/// What OpenSSL is told of the Common Name: to look at it if the certificate has
-/// no host name, and only then. OpenSSL 3 and 4.0 do that when they are told
-/// nothing, and 4.1 looks at no Common Name.
-fn common_name(certificate: &X509Ref) -> c_uint {
-    let names = certificate.subject_alt_names();
-    // SAFETY: the name is alive while its list is, and says of which kind it is.
-    let is_host = |name: &GeneralNameRef| unsafe { (*name.as_ptr()).type_ == ffi::GEN_DNS };
-    match names.is_some_and(|names| names.iter().any(is_host)) {
-        true => LEAVE,
-        false => LOOK,
+/// What OpenSSL is told of the Common Name: never to look at it or, if it is
+/// allowed, to look at it if the certificate has no host name, and only then.
+/// OpenSSL 3 and 4.0 do the second when they are told nothing, and 4.1 looks at no
+/// Common Name.
+fn place_of(certificate: &X509Ref, allow_common_name: bool) -> c_uint {
+    match allow_common_name && !has_host_name(certificate) {
+        true => LOOK,
+        false => LEAVE,
     }
 }
 
-/// What a certificate that is for another name is refused with.
-pub(crate) fn of_another_name() -> X509VerifyResult {
+/// Whether there is a host name in its *Subject Alternative Name*.
+fn has_host_name(certificate: &X509Ref) -> bool {
+    let names = certificate.subject_alt_names();
+    // SAFETY: the name is alive while its list is, and says of which kind it is.
+    let is_host = |name: &GeneralNameRef| unsafe { (*name.as_ptr()).type_ == ffi::GEN_DNS };
+    names.is_some_and(|names| names.iter().any(is_host))
+}
+
+/// What a certificate that is for another name is refused with, as `verify` does.
+pub(crate) fn of_another_name(
+    certificate: Option<&X509Ref>,
+    allow_common_name: bool,
+) -> X509VerifyResult {
+    let lacks = !allow_common_name && certificate.is_some_and(|it| !has_host_name(it));
+    let why = match lacks {
+        true => ffi::X509_V_ERR_APPLICATION_VERIFICATION,
+        false => ffi::X509_V_ERR_HOSTNAME_MISMATCH,
+    };
     // SAFETY: any number is one: it is only looked up in OpenSSL's table of texts.
-    unsafe { X509VerifyResult::from_raw(ffi::X509_V_ERR_HOSTNAME_MISMATCH) }
+    unsafe { X509VerifyResult::from_raw(why) }
 }
 
 /// Has the handshake of `ssl` offer `session`, one that a connection of the same
@@ -435,8 +449,8 @@ mod tests {
         assert_eq!(kbkdf(&key, label, &context).unwrap()[..], expected);
     }
 
-    /// The Common Name counts if there is no host name, whatever OpenSSL does by
-    /// itself: the version that is linked is another on each system.
+    /// The Common Name counts if it is allowed and there is no host name, whatever
+    /// OpenSSL does by itself: the version that is linked is another on each system.
     #[test]
     fn a_name_is_looked_for_in_the_same_places_with_every_openssl() {
         let key = PKey::generate_ed25519().unwrap();
@@ -457,15 +471,21 @@ mod tests {
         let address = certificate(Some(SubjectAlternativeName::new().ip("192.0.2.1")));
         let host = certificate(Some(SubjectAlternativeName::new().dns("*.example.com")));
         for (has, certificate) in [("no name", &bare), ("an address", &address)] {
-            assert!(is_for(certificate, "client"), "{has}");
-            assert!(is_for(certificate, "CLIENT"), "{has}");
-            assert!(!is_for(certificate, "clien"), "{has}");
+            assert!(is_for(certificate, "client", true), "{has}");
+            assert!(is_for(certificate, "CLIENT", true), "{has}");
+            assert!(!is_for(certificate, "clien", true), "{has}");
+            assert!(!is_for(certificate, "client", false), "{has}");
             // Said, and not left to the version of OpenSSL.
-            assert_eq!(common_name(certificate), 0x1, "{has}");
+            assert_eq!(place_of(certificate, true), 0x1, "{has}");
+            assert_eq!(place_of(certificate, false), 0x20, "{has}");
         }
-        assert!(is_for(&address, "192.0.2.1") && !is_for(&bare, "192.0.2.1"));
-        assert!(is_for(&host, "kms.example.com") && !is_for(&host, "client"));
-        assert_eq!(common_name(&host), 0x20);
+        for allowed in [false, true] {
+            assert!(is_for(&address, "192.0.2.1", allowed));
+            assert!(!is_for(&bare, "192.0.2.1", allowed));
+            assert!(is_for(&host, "kms.example.com", allowed));
+            assert!(!is_for(&host, "client", allowed));
+            assert_eq!(place_of(&host, allowed), 0x20);
+        }
     }
 
     #[test]

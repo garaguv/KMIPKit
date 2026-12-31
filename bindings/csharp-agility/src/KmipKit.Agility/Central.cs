@@ -193,6 +193,12 @@ public sealed class CentralOptions(string folder)
     /// </summary>
     public IReadOnlyList<string>? ServerNames { get; init; }
 
+    /// <summary>
+    /// Looks for the <see cref="ServerNames"/> in the Common Name too, of a certificate that has no host name in its Subject
+    /// Alternative Name. False, the default: it does not count. From 2.0.0 on.
+    /// </summary>
+    public bool AllowCommonName { get; init; }
+
     /// <summary>The most items of a message of a client, counting each structure and field; 16,384 by default (or 0).</summary>
     public int MaxMessageItems { get; init; }
 
@@ -288,6 +294,7 @@ public sealed unsafe class CentralServer : NativeObject
         made.CrlPem = arena.WriteBytes(options.CrlPem);
         made.MaxMessageItems = Count(options.MaxMessageItems);
         (made.ServerNames, made.ServerNamesCount) = Texts(arena, options.ServerNames);
+        made.AllowCommonName = options.AllowCommonName ? (byte)1 : (byte)0;
         (made.CaFiles, made.CaFilesCount) = Texts(arena, options.CaFiles);
         (made.CrlFiles, made.CrlFilesCount) = Texts(arena, options.CrlFiles);
         AgilityException.Check(

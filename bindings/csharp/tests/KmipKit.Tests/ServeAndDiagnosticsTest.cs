@@ -391,15 +391,19 @@ public sealed class ServeAndDiagnosticsTest
         var server = TestServer.Get();
         foreach (string[] names in new string[][] { ["client"], ["kms.example.com", "client"] })
         {
-            using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithServerNames(names));
+            using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithServerNames(names).WithAllowCommonName());
             Assert.Equal((Posted, null), await Post(server, listener, "once"));
         }
-        ListenerOptions other = Listening(server, 10, 10).WithHttps().WithServerNames("kms.example.com");
+        ListenerOptions other = Listening(server, 10, 10).WithHttps().WithServerNames("kms.example.com").WithAllowCommonName();
         Assert.Contains("kms.example.com", other.ToString());
         using var refusing = Listener.Bind(other);
         var (answer, refused) = await Post(server, refusing, "once");
         Assert.Equal("posts closed", answer);
         Assert.Contains("hostname mismatch", refused, StringComparison.OrdinalIgnoreCase);
+        using var strict = Listener.Bind(Listening(server, 10, 10).WithHttps().WithServerNames("client"));
+        (answer, refused) = await Post(server, strict, "once");
+        Assert.Equal("posts closed", answer);
+        Assert.Contains("Subject Alternative Name", refused, StringComparison.Ordinal);
     }
 
     /// <summary>The file of the lists is read again for each connection.</summary>

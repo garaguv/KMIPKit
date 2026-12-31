@@ -609,19 +609,21 @@ int main() {
                 auto options = listening(server);
                 options.https = true;
                 options.server_names = names;
+                options.allow_common_name = true;
                 const auto listener = Listener::bind(options);
                 KMIP_CHECK_EQ(posted(server, listener, "once"), POSTED);
             }
-            auto options = listening(server);
-            options.https = true;
-            options.server_names = {"kms.example.com"};
-            const auto listener = Listener::bind(options);
-            std::string refused;
-            KMIP_CHECK_EQ(posted(server, listener, "once", &refused), "posts closed");
-            std::ranges::transform(refused, refused.begin(), [](unsigned char letter) {
-                return static_cast<char>(std::tolower(letter));
-            });
-            KMIP_CHECK(refused.find("hostname mismatch") != std::string::npos);
+            for (const bool allowed : {true, false}) {
+                auto options = listening(server);
+                options.https = true;
+                options.server_names = {allowed ? "kms.example.com" : "client"};
+                options.allow_common_name = allowed;
+                const auto listener = Listener::bind(options);
+                std::string refused;
+                KMIP_CHECK_EQ(posted(server, listener, "once", &refused), "posts closed");
+                const char* why = allowed ? "ostname mismatch" : "Subject Alternative Name";
+                KMIP_CHECK(refused.find(why) != std::string::npos);
+            }
         }},
         // The file of the lists is read again for each connection.
         {"common_listener_that_looks_for_what_was_revoked", [&] {

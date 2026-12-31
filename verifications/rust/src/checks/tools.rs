@@ -171,6 +171,9 @@ fn settings(s: &Session) -> Checked<Vec<(&'static str, String)>> {
             settings.push((name, if file { whole_path(&value)? } else { value }));
         }
     }
+    if option("allow-common-name").is_some() {
+        settings.push(("ALLOW_COMMON_NAME", "true".into()));
+    }
     if s.flexible()
         && let (Some(file), Ok(Some(profile))) = (option("profile"), options::profile())
     {
@@ -1053,11 +1056,12 @@ fn applied(s: &mut Session, folder: &Folder, name: &str) -> Checked {
         ),
     ))?;
     let insecure = option("insecure").is_some();
+    let named = option("allow-common-name").is_some();
     local::io(fs::write(
         folder.file("main.tf"),
         format!(
             "terraform {{\n  required_providers {{\n    kmip = {{ source = \"kmipkit/kmip\" }}\n  }}\n}}\n\
-             provider \"kmip\" {{\n  insecure = {insecure}\n}}\n\
+             provider \"kmip\" {{\n  insecure = {insecure}\n  allow_common_name = {named}\n}}\n\
              resource \"kmip_symmetric_key\" \"key\" {{\n  name = \"{name}\"\n  algorithm = \"AES\"\n  \
              length = 256\n  usage = [\"Encrypt\", \"Decrypt\"]\n}}\n"
         ),
@@ -1224,11 +1228,12 @@ fn declared(s: &mut Session, folder: &Folder, name: &str) -> Checked {
     let server_name = setting("SERVER_NAME")
         .map(|name| format!("  serverName: \"{name}\"\n"))
         .unwrap_or_default();
+    let named = setting("ALLOW_COMMON_NAME").map_or("", |_| "  allowCommonName: true\n");
     let version = "apiVersion: kmipkit.github.io/v1alpha1";
     let manifest = format!(
         "{version}\nkind: KmipConnection\nmetadata:\n  name: kms\n  namespace: {name}\nspec:\n  \
          host: \"{host}\"\n  port: {port}\n  transport: {transport}\n  kmipVersion: \"{kmip}\"\n  \
-         secretName: kms-client\n{server_name}---\n\
+         secretName: kms-client\n{server_name}{named}---\n\
          {version}\nkind: KmipObject\nmetadata:\n  name: key\n  namespace: {name}\nspec:\n  \
          connection: kms\n  name: {name}\n  deletionPolicy: Destroy\n  symmetricKey:\n    \
          algorithm: AES\n    length: 256\n    usage: [Encrypt, Decrypt]\n",

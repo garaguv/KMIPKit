@@ -149,7 +149,7 @@ pub struct kmip_options {
     pub crl_pem: kmip_bytes,
     pub max_message_items: usize,
     pub disable_tls_session_reuse: bool,
-    pub require_subject_alt_name: bool,
+    pub allow_common_name: bool,
     pub crl_files: kmip_list<*const c_char>,
 }
 
@@ -283,8 +283,8 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     if options.insecure_skip_verification {
         tls = tls.insecure_skip_verification();
     }
-    if options.require_subject_alt_name {
-        tls = tls.require_subject_alt_name();
+    if options.allow_common_name {
+        tls = tls.allow_common_name();
     }
     if let Some(list) = text(options.cipher_list, "cipher_list")? {
         tls = tls.cipher_list(list);

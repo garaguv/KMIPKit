@@ -169,6 +169,7 @@ export function transportOptions(
     cipherList: option('cipher-list'),
     groups: reach.groups,
     insecureSkipVerification: option('insecure') !== null,
+    allowCommonName: option('allow-common-name') !== null,
     connection:
       option('connection') === 'per-request' ? Connection.PER_REQUEST : Connection.PERSISTENT,
   };

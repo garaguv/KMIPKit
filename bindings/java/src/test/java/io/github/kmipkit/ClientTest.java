@@ -355,11 +355,10 @@ class ClientTest {
         TestServer server = TestServer.get();
         int port = Integer.parseInt(server.ask("common-name").split(" ")[1]);
         ClientOptions named = server.options().host("127.0.0.1").port(port).serverName("kms.example.com");
-        Client.connect(named).close();
-        KmipException refused = assertThrows(KmipException.class,
-            () -> Client.connect(named.requireSubjectAltName(true)));
+        KmipException refused = assertThrows(KmipException.class, () -> Client.connect(named));
         assertEquals(ErrorKind.TLS, refused.kind());
         assertTrue(refused.getMessage().contains("Subject Alternative Name"), refused.getMessage());
+        Client.connect(named.allowCommonName(true)).close();
     }
 
     @Test

@@ -525,7 +525,9 @@ pub unsafe extern "C" fn kmip_respond(
             false => unsafe { memory::sized(how) }.map_err(|failure| failure.at("how"))?,
         };
         // SAFETY: as above.
-        let time_stamp = unsafe { how.time_stamp.as_ref() }.copied().unwrap_or_else(now);
+        let time_stamp = unsafe { how.time_stamp.as_ref() }
+            .copied()
+            .unwrap_or_else(now);
         let mut limits = client::limits(how.max_message_size, how.max_depth);
         limits.max_message_items = how.max_message_items;
         let answered = s2c::respond_with(&mut handler, &request, time_stamp, &limits);
@@ -649,8 +651,8 @@ pub struct kmip_listener_options {
     pub hand_over_unreadable: bool,
     /// The names of the servers accepted, host names or IP addresses: only one
     /// whose certificate is for any of them is, as a client looks for the name of
-    /// its server (in the *Subject Alternative Name*, or in the *Common Name* of
-    /// a certificate that has no host name there). The rest fail the handshake,
+    /// its server (in the *Subject Alternative Name*, unless `allow_common_name`
+    /// says otherwise). The rest fail the handshake,
     /// although a CA of `ca_file` signed their certificate. None by default: every
     /// certificate of those CAs is accepted, which is enough only if they sign
     /// nothing but the certificates of the servers. A null or empty text in the
@@ -685,6 +687,10 @@ pub struct kmip_listener_options {
     /// those of all of them, of `crl_file` and of `crl_pem` count. None by default. A
     /// null text in the list is refused. From 1.6.0 on.
     pub crl_files: kmip_list<*const c_char>,
+    /// Look for the `server_names` in the *Common Name* too, of a certificate that
+    /// has no host name in its *Subject Alternative Name*, as `allow_common_name` of
+    /// `kmip_options`. From 2.0.0 on.
+    pub allow_common_name: bool,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -874,6 +880,9 @@ pub unsafe extern "C" fn kmip_listener_bind(
         let names = unsafe { memory::texts(&options.server_names) };
         for name in names.map_err(|f| f.at("server_names"))? {
             config = config.server_name(name);
+        }
+        if options.allow_common_name {
+            config = config.allow_common_name();
         }
         if let Some(path) = text(options.crl_file)? {
             config = config.crl_file(path);

@@ -97,6 +97,10 @@ public static class KmipKitServiceCollectionExtensions
         {
             throw Wrong("Host", "not set: the server is required");
         }
+        if (settings.RequiresAltName)
+        {
+            throw Wrong("RequireSubjectAltName", KmipKitOptions.AltNameIsGone);
+        }
         var options = new ClientOptions { Host = settings.Host };
         switch (settings.Transport)
         {
@@ -142,7 +146,7 @@ public static class KmipKitServiceCollectionExtensions
         options.CipherSuites = settings.CipherSuites;
         options.Groups = settings.Groups;
         options.SignatureAlgorithms = settings.SignatureAlgorithms;
-        options.RequireSubjectAltName = settings.RequireSubjectAltName;
+        options.AllowCommonName = settings.AllowCommonName;
         options.DisableTlsSessionReuse = settings.DisableTlsSessionReuse;
         options.CrlFile = settings.CrlFile;
         // Before the key is given: one in a device would be logged in to twice. The first connection says what is wrong with it.

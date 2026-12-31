@@ -540,11 +540,14 @@ class ListenerOptions:
         server_names: The names of the servers accepted, host names or IP
             addresses: only one whose certificate is for any of them is, as a
             client looks for the name of its server (in the *Subject Alternative
-            Name*, or in the *Common Name* of a certificate that has no host name
-            there). The rest fail the handshake, although a CA of these options
-            signed their certificate. Empty, the default: every certificate of
-            those CAs is accepted, which is enough only if they sign nothing but
-            the certificates of the servers. From 1.6.0 on.
+            Name*, unless `allow_common_name` says otherwise). The rest fail the
+            handshake, although a CA of these options signed their certificate.
+            Empty, the default: every certificate of those CAs is accepted, which
+            is enough only if they sign nothing but the certificates of the
+            servers. From 1.6.0 on.
+        allow_common_name: Whether the `server_names` are looked for in the
+            *Common Name* too, of a certificate that has no host name in its
+            *Subject Alternative Name*, as that of `Options`. From 2.0.0 on.
         crl_file: A PEM file with the certificate revocation lists (CRL) that
             the certificate of whoever connects, and every one of its chain, is
             looked for in, as `ConnectOptions.crl_file` says for a client. It is
@@ -597,6 +600,7 @@ class ListenerOptions:
     message_timeout_ms: int | None = None
     hand_over_unreadable: bool = False
     server_names: Sequence[str] = field(default_factory=tuple)
+    allow_common_name: bool = False
     crl_file: str | os.PathLike[str] | None = None
     crl_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
     crl_pem: bytes | None = None
@@ -682,6 +686,8 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         )
     if options.hand_over_unreadable:
         set_field(c, "hand_over_unreadable", True, "ListenerOptions.hand_over_unreadable")
+    if options.allow_common_name:
+        set_field(c, "allow_common_name", True, "ListenerOptions.allow_common_name")
     if options.naming is not None:
         if not isinstance(options.naming, Naming):
             kind = type(options.naming).__name__

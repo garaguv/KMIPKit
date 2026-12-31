@@ -721,7 +721,10 @@ func TestCommonAgilityCentralThatLooksAtWhoComes(t *testing.T) {
 		say   func(*agility.CentralOptions)
 		letIn bool
 	}{
-		{func(o *agility.CentralOptions) { o.CRLFile, o.ServerNames = none, []string{elsewhere, "client"} }, true},
+		{func(o *agility.CentralOptions) {
+			o.CRLFile, o.ServerNames, o.AllowCommonName = none, []string{elsewhere, "client"}, true
+		}, true},
+		{func(o *agility.CentralOptions) { o.ServerNames = []string{"client"} }, false},
 		{func(o *agility.CentralOptions) { o.ServerNames = []string{elsewhere} }, false},
 		{func(o *agility.CentralOptions) { o.CRLFile = withClient }, false},
 		{func(o *agility.CentralOptions) { o.CRLPEM = must(os.ReadFile(none)) }, true},

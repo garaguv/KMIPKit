@@ -1688,15 +1688,15 @@ fn a_list_ends_when_its_time_does() {
 
 /// The command, its configuration file and the probe that it runs.
 #[test]
-fn a_common_name_is_not_taken_if_told_so() {
+fn a_common_name_is_not_taken_unless_told_so() {
     let lab = Lab::with("common-name", |certificates| {
         servers::serve(&certificates.with_only_a_common_name(), 0)
     });
     let named = ["--server-name", "kms.example.com"];
     let check = |more: &[&str]| lab.run(&[&["config", "check"], &named[..], more].concat());
-    let taken = check(&[]);
+    let taken = check(&["--allow-common-name"]);
     assert_eq!(taken.code, 0, "{}", taken.err);
-    let refused = check(&["--require-subject-alt-name", "true"]);
+    let refused = check(&[]);
     assert_eq!(refused.code, 1, "{}", refused.out);
     let said = refused.out + &refused.err;
     assert!(
@@ -1706,9 +1706,23 @@ fn a_common_name_is_not_taken_if_told_so() {
     let out = lab.path("probed");
     std::fs::create_dir(&out).unwrap();
     let probe = ["probe", "--read-only", "--out", &out];
-    let probe = [&probe, &named[..], &["--require-subject-alt-name", "true"]].concat();
-    let refused = lab.run(&probe);
+    let refused = lab.run(&[&probe, &named[..]].concat());
     assert_ne!(refused.code, 0, "{}", refused.out);
+    // The old name, wherever it is written, says the new one.
+    let gone = "allow-common-name: true";
+    let refused = check(&["--require-subject-alt-name", "true"]);
+    assert!(
+        refused.code == 2 && refused.err.contains(gone),
+        "{}",
+        refused.err
+    );
+    let variable = [("KMIP_REQUIRE_SUBJECT_ALT_NAME", "false")];
+    let refused = lab.bare(&["info", "--host", "elsewhere.invalid"], &variable);
+    assert!(
+        refused.code == 2 && refused.err.contains(gone),
+        "{}",
+        refused.err
+    );
 }
 
 #[test]
@@ -1762,7 +1776,7 @@ fn the_settings_of_tls_reach_the_connection() {
         ("groups", "x25519:NO-SUCH-NAME"),
         ("signature-algorithms", "NO-SUCH-NAME"),
         ("crl-file", "no-such.crl"),
-        ("require-subject-alt-name", "yes"),
+        ("allow-common-name", "yes"),
         ("disable-tls-session-reuse", "yes"),
     ] {
         let flag = format!("--{setting}");

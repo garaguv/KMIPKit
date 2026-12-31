@@ -54,6 +54,7 @@ public final class Options {
         new Flag("pkcs12-password", "TEXT", "The password of the PKCS#12 archive."),
         new Flag("server-name", "NAME", "The name the server certificate is checked against."),
         new Flag("cipher-list", "LIST", "The TLS 1.2 cipher suites, as OpenSSL names them."),
+        new Flag("allow-common-name", "", "Take the server certificate by its Common Name, if it has no other name."),
         new Flag("insecure", "", "Do not verify the server certificate."),
         new Flag("ipv6-host", "ADDRESS",
             "An IPv6 address of the server, for the IPv6 check. Default: one --host has."),

@@ -88,7 +88,7 @@ class ConnectionTest {
             case "key_passphrase" -> options.keyPassphrase(PASSPHRASE);
             case "server_name" -> options.serverName(value);
             case "insecure_skip_verification" -> options.insecureSkipVerification(true);
-            case "require_subject_alt_name" -> options.requireSubjectAltName(true);
+            case "allow_common_name" -> options.allowCommonName(true);
             case "cipher_list" -> options.cipherList(value);
             case "cipher_suites" -> options.cipherSuites(value);
             case "groups" -> options.groups(value);
