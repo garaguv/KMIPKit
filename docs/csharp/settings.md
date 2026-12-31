@@ -237,7 +237,6 @@ calls (on a `Pool`-lent `Client`, changes revert when the client is disposed):
 | `AddCredential(Item)` | Appends a KMIP Credential sent on subsequent requests. |
 | `RemoveCredential(Item)` | Removes all matching credentials; returns `true` if any were removed. |
 | `AddVendor(Vendor)` | Enables a vendor extension product on this connection. |
-| `SetUnreadableAttributes(UnreadableAttributes)` | Shorthand for updating `UnreadableAttributes`. |
 | `SetTrace(Action<Event>?)` | Installs, replaces, or clears (`null`) the trace callback. |
 | `SetRequestHook(Func<Item, Verdict>?)` | Installs, replaces, or clears (`null`) the request hook ([checking requests](request-hook.md)). |
 

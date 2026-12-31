@@ -80,7 +80,7 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
 - Borrow a `Client` only for the duration of the KMIP work, never for the
   lifetime of a thread.
 - Mutations on a lent `Client` (`SetSettings`, `AddCredential`, `AddVendor`,
-  `SetTrace`, `SetRequestHook`, `SetUnreadableAttributes`) last only until the
+  `SetTrace`, `SetRequestHook`) last only until the
   client is disposed back to the pool.
 - `pool.Size` is the maximum capacity; `pool.Idle` is the number of those that
   nobody is using, closed and to be opened again or not, and `pool.InUse` (from 1.2.0 on) that of the lent ones.
@@ -222,7 +222,7 @@ static async Task OverOneConnectionAsync(AsyncPool pool, QueryRequest first, Get
 
 What the options said can be changed while the pool is used, with the methods of
 a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`,
-`SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and
+`SetSettings`, `Settings`, `SetTrace` and
 `SetRequestHook` ([what each does](settings.md#changing-a-connected-client)). To
 renew a ticket, for one:
 

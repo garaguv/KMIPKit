@@ -195,7 +195,7 @@ public sealed class ClientTest
         Assert.True(raw.Children.Count > 0);
 
         client.AddVendor(new Vendor(Cosmian.Product, 5, 30, 0));
-        client.SetUnreadableAttributes(UnreadableAttributes.Keep);
+        client.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Keep));
         client.SetSettings(new Settings().WithMaskNames(MaskNames.Number).WithTextReading(TextReading.Strict));
         var eff = client.Settings();
         Assert.Equal(UnreadableAttributes.Keep, eff.UnreadableAttributes);

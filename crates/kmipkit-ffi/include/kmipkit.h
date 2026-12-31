@@ -4180,7 +4180,7 @@ kmip_status kmip_connect(const kmip_options *options, kmip_client **client, kmip
  *
  * What was changed on a client of a pool (`kmip_client_set_trace`,
  * `kmip_client_add_credential`, `kmip_client_add_vendor`,
- * `kmip_client_set_unreadable_attributes`, `kmip_client_set_settings`)
+ * `kmip_client_set_settings`)
  * ends here: the pool lends the
  * connection again as it makes them, and a trace function set on it is not
  * called after this returns.
@@ -4275,15 +4275,6 @@ kmip_status kmip_client_remove_credential(
 kmip_status kmip_client_add_vendor(
     kmip_client *client,
     const kmip_vendor *vendor,
-    kmip_error **error);
-
-/**
- * Changes what the client does with attributes it cannot read
- * (`KMIP_UNREADABLE_ATTRIBUTES_*`).
- */
-kmip_status kmip_client_set_unreadable_attributes(
-    kmip_client *client,
-    uint32_t unreadable_attributes,
     kmip_error **error);
 
 /**
@@ -6118,16 +6109,6 @@ kmip_status kmip_async_pool_remove_credential(
 kmip_status kmip_async_pool_add_vendor(
     const kmip_async_pool *pool_pointer,
     const kmip_vendor *vendor,
-    kmip_error **error);
-
-/**
- * Changes what the pool does with attributes it cannot read
- * (`KMIP_UNREADABLE_ATTRIBUTES_*`), for the requests that take a connection
- * from now on.
- */
-kmip_status kmip_async_pool_set_unreadable_attributes(
-    const kmip_async_pool *pool_pointer,
-    uint32_t unreadable_attributes,
     kmip_error **error);
 
 /**

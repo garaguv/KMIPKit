@@ -1072,10 +1072,6 @@ static void call_kmip_client_add_vendor(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_vendor *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
 }
-static void call_kmip_client_set_unreadable_attributes(void *f, const value *a, value *r) {
-    (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_client *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
-}
 static void call_kmip_client_set_settings(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_settings *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -1567,10 +1563,6 @@ static void call_kmip_async_pool_remove_credential(void *f, const value *a, valu
 static void call_kmip_async_pool_add_vendor(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_vendor *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
-}
-static void call_kmip_async_pool_set_unreadable_attributes(void *f, const value *a, value *r) {
-    (void)a, (void)r;
-    r->u = ((kmip_status (*)(const kmip_async_pool *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
 }
 static void call_kmip_async_pool_set_settings(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4850,7 +4842,6 @@ static const struct function FUNCTIONS[] = {
     {"kmip_client_add_credential", call_kmip_client_add_credential, "ppp", 'u'},
     {"kmip_client_remove_credential", call_kmip_client_remove_credential, "pppp", 'u'},
     {"kmip_client_add_vendor", call_kmip_client_add_vendor, "ppp", 'u'},
-    {"kmip_client_set_unreadable_attributes", call_kmip_client_set_unreadable_attributes, "pup", 'u'},
     {"kmip_client_set_settings", call_kmip_client_set_settings, "ppp", 'u'},
     {"kmip_client_settings", call_kmip_client_settings, "ppp", 'u'},
     {"kmip_client_set_trace", call_kmip_client_set_trace, "pppp", 'u'},
@@ -4950,7 +4941,6 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_pool_add_credential", call_kmip_async_pool_add_credential, "ppp", 'u'},
     {"kmip_async_pool_remove_credential", call_kmip_async_pool_remove_credential, "pppp", 'u'},
     {"kmip_async_pool_add_vendor", call_kmip_async_pool_add_vendor, "ppp", 'u'},
-    {"kmip_async_pool_set_unreadable_attributes", call_kmip_async_pool_set_unreadable_attributes, "pup", 'u'},
     {"kmip_async_pool_set_settings", call_kmip_async_pool_set_settings, "ppp", 'u'},
     {"kmip_async_pool_settings", call_kmip_async_pool_settings, "ppp", 'u'},
     {"kmip_async_pool_set_trace", call_kmip_async_pool_set_trace, "pppp", 'u'},

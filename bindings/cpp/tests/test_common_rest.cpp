@@ -515,9 +515,9 @@ void changed_while_open(Open& open, Open& reader) {
         return came([&] { (void)now(reader.get_attributes("fake-1").send()); });
     };
     KMIP_CHECK_EQ(reads(), std::string("refused"));
-    reader.set_unreadable_attributes(UnreadableAttributes::Keep);
+    reader.set_settings({.unreadable_attributes = UnreadableAttributes::Keep});
     KMIP_CHECK_EQ(reads(), std::string("taken"));
-    reader.set_unreadable_attributes(UnreadableAttributes::Fail);
+    reader.set_settings({.unreadable_attributes = UnreadableAttributes::Fail});
     KMIP_CHECK_EQ(reads(), std::string("refused"));
     Settings numbers{};
     numbers.mask_names = MaskNames::Number;

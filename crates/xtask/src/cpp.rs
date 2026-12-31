@@ -1893,10 +1893,6 @@ fn generate_c_names_cpp(
         ("kmip_envelope_info", "Envelope::info"),
         ("kmip_envelope_info_file", "Envelope::info_file"),
         ("kmip_sealed_info", "SealedInfo"),
-        (
-            "kmip_client_set_unreadable_attributes",
-            "Client::set_unreadable_attributes",
-        ),
         ("kmip_client_add_credential", "Client::add_credential"),
         ("kmip_client_remove_credential", "Client::remove_credential"),
         ("kmip_client_add_vendor", "Client::add_vendor"),
@@ -1927,10 +1923,6 @@ fn generate_c_names_cpp(
         ),
         ("kmip_async_pool_copy_tls_details", "AsyncPool::tls_details"),
         ("kmip_async_pool_add_vendor", "AsyncPool::add_vendor"),
-        (
-            "kmip_async_pool_set_unreadable_attributes",
-            "AsyncPool::set_unreadable_attributes",
-        ),
         ("kmip_async_pool_set_settings", "AsyncPool::set_settings"),
         ("kmip_async_pool_settings", "AsyncPool::settings"),
         ("kmip_async_pool_set_trace", "AsyncPool::set_trace"),

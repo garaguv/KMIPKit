@@ -3158,7 +3158,7 @@ final class Native {
      *
      * What was changed on a client of a pool ({@code kmip_client_set_trace},
      * {@code kmip_client_add_credential}, {@code kmip_client_add_vendor},
-     * {@code kmip_client_set_unreadable_attributes}, {@code kmip_client_set_settings})
+     * {@code kmip_client_set_settings})
      * ends here: the pool lends the
      * connection again as it makes them, and a trace function set on it is not
      * called after this returns.
@@ -3277,21 +3277,6 @@ final class Native {
     static int kmip_client_add_vendor(MemorySegment client, MemorySegment vendor, MemorySegment error) {
         try {
             return (int) KMIP_CLIENT_ADD_VENDOR.invokeExact(client, vendor, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_CLIENT_SET_UNREADABLE_ATTRIBUTES =
-        Library.function("kmip_client_set_unreadable_attributes", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
-
-    /**
-     * Changes what the client does with attributes it cannot read
-     * ({@code KMIP_UNREADABLE_ATTRIBUTES_*}).
-     */
-    static int kmip_client_set_unreadable_attributes(MemorySegment client, int unreadableAttributes, MemorySegment error) {
-        try {
-            return (int) KMIP_CLIENT_SET_UNREADABLE_ATTRIBUTES.invokeExact(client, unreadableAttributes, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5196,24 +5181,6 @@ final class Native {
     static int kmip_async_pool_add_vendor(MemorySegment poolPointer, MemorySegment vendor, MemorySegment error) {
         try {
             return (int) KMIP_ASYNC_POOL_ADD_VENDOR.invokeExact(poolPointer, vendor, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ASYNC_POOL_SET_UNREADABLE_ATTRIBUTES =
-        Library.function("kmip_async_pool_set_unreadable_attributes", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
-
-    /**
-     * Changes what the pool does with attributes it cannot read
-     * ({@code KMIP_UNREADABLE_ATTRIBUTES_*}), for the requests that take a connection
-     * from now on.
-     *
-     * Only in a library built with its feature {@code async} (the default).
-     */
-    static int kmip_async_pool_set_unreadable_attributes(MemorySegment poolPointer, int unreadableAttributes, MemorySegment error) {
-        try {
-            return (int) KMIP_ASYNC_POOL_SET_UNREADABLE_ATTRIBUTES.invokeExact(poolPointer, unreadableAttributes, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -9453,7 +9420,6 @@ final class Native {
         "kmip_client_add_credential",
         "kmip_client_remove_credential",
         "kmip_client_add_vendor",
-        "kmip_client_set_unreadable_attributes",
         "kmip_client_set_settings",
         "kmip_client_settings",
         "kmip_client_set_trace",
@@ -9553,7 +9519,6 @@ final class Native {
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
         "kmip_async_pool_add_vendor",
-        "kmip_async_pool_set_unreadable_attributes",
         "kmip_async_pool_set_settings",
         "kmip_async_pool_settings",
         "kmip_async_pool_set_trace",

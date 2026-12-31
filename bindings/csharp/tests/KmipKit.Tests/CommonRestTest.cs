@@ -422,9 +422,9 @@ public sealed class CommonRestTest
             Task<string> Sent() => Came(() => open is Client one
                 ? Task.Run(() => one.Send(about)) : ((AsyncPool)open).SendAsync(about));
             Assert.Equal("refused", await Sent());
-            open.SetUnreadableAttributes(UnreadableAttributes.Keep);
+            open.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Keep));
             Assert.Equal("taken", await Sent());
-            open.SetUnreadableAttributes(UnreadableAttributes.Fail);
+            open.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Fail));
             Assert.Equal("refused", await Sent());
             open.SetSettings(new Settings().WithMaskNames(MaskNames.Number));
             Assert.Equal(MaskNames.Number, ((Settings)open.Settings()).MaskNames);

@@ -704,7 +704,6 @@ class AsyncPool(_Changeable, AsyncOperations):
         "add_credential": "kmip_async_pool_add_credential",
         "remove_credential": "kmip_async_pool_remove_credential",
         "add_vendor": "kmip_async_pool_add_vendor",
-        "set_unreadable_attributes": "kmip_async_pool_set_unreadable_attributes",
         "set_settings": "kmip_async_pool_set_settings",
         "settings": "kmip_async_pool_settings",
     }

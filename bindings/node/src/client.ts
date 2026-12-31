@@ -1,6 +1,6 @@
 // Connections to a server: `Client`.
 
-import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
+import type { ServeEnd, State } from './constants.ts';
 import { Encoding, Status, Version } from './constants.ts';
 import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.ts';
 import { SETTINGS } from './core.ts';
@@ -46,6 +46,7 @@ import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
+import { removed } from './removed.ts';
 import type { Given } from './structure.ts';
 import { structured } from './structure.ts';
 import type { RevocationReason } from './types.ts';
@@ -585,14 +586,6 @@ export class Client extends inParts(Operations<'client'>) {
     });
   }
 
-  /** Changes what is done with attributes that cannot be read. */
-  setUnreadableAttributes(unreadableAttributes: UnreadableAttributes): Promise<void> {
-    return this.#call((handle, keep) => {
-      const given = number(unreadableAttributes, 'uint32_t', 'unreadableAttributes');
-      attempt(keep, (error) => lib().kmip_client_set_unreadable_attributes(handle, given, error));
-    });
-  }
-
   /** The settings as they are now: what was told and, where nothing was, what the profile says. What
    * neither says is left out: it is the standard. */
   settings(): Promise<Settings> {
@@ -1081,6 +1074,9 @@ export class Client extends inParts(Operations<'client'>) {
     );
   }
 }
+removed(Client.prototype, {
+  setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
+});
 
 /** The parts of a client, one call at a time with the rest of what it does. */
 class ClientLine implements Line {

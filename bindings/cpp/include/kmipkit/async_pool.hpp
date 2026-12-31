@@ -108,9 +108,6 @@ public:
     /// Tells the pool one more product the server is.
     void add_vendor(const Vendor& vendor);
 
-    /// Sets how attributes that cannot be read are handled.
-    void set_unreadable_attributes(UnreadableAttributes mode);
-
     /// Changes the server-compatibility settings that `s` says; the others stay as they were.
     void set_settings(const Settings& s);
 

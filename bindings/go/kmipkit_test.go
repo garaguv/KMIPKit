@@ -467,7 +467,7 @@ func TestKeyLifecycle(t *testing.T) {
 	keep := &kmipkit.CallOptions{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}
 	for told, options := range []*kmipkit.CallOptions{nil, keep, nil} {
 		if told == 2 {
-			expect(t, client.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep) == nil, "keep")
+			expect(t, client.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}) == nil, "keep")
 		}
 		raw, err := client.SendRaw(ctx, attributesOf, options)
 		shortID := raw.Child(kmipkit.TagAttributes).Child(kmipkit.TagShortUniqueIdentifier)
@@ -478,7 +478,7 @@ func TestKeyLifecycle(t *testing.T) {
 	read, err := client.GetAttributes(ctx, attributesOf)
 	expect(t, err == nil && len(read.UnreadAttributes) == 1 &&
 		read.UnreadAttributes[0].Tag == kmipkit.TagShortUniqueIdentifier, fmt.Sprint("typed sets it apart: ", err))
-	expect(t, client.SetUnreadableAttributes(kmipkit.UnreadableAttributesFail) == nil, "fail")
+	expect(t, client.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesFail}) == nil, "fail")
 
 	// An operation the server does not have.
 	_, err = client.Check(ctx, &kmipkit.CheckRequest{UniqueIdentifier: kmipkit.TextID(id)})
@@ -991,7 +991,7 @@ func TestConnectionErrors(t *testing.T) {
 	full.MinimumTLSVersion = kmipkit.TLS12
 	client := s.connect(t, full)
 	expect(t, client.Version() == kmipkit.Version21, "every setting")
-	expect(t, client.SetUnreadableAttributes(kmipkit.UnreadableAttributesFail) == nil, "unreadable")
+	expect(t, client.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesFail}) == nil, "unreadable")
 	expect(t, client.AddVendor(kmipkit.Vendor{Product: "Cosmian KMS"}) == nil, "vendor")
 	tr := &trace{}
 	expect(t, client.SetTrace(tr.on) == nil, "trace")

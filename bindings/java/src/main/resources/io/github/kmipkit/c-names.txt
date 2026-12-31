@@ -1675,7 +1675,6 @@ kmip_async_pool_remove_credential	AsyncPool.removeCredential
 kmip_async_pool_set_request_hook	AsyncPool.setRequestHook
 kmip_async_pool_set_settings	AsyncPool.setSettings
 kmip_async_pool_set_trace	AsyncPool.setTrace
-kmip_async_pool_set_unreadable_attributes	AsyncPool.setUnreadableAttributes
 kmip_async_pool_settings	AsyncPool.settings()
 kmip_async_pool_size	AsyncPool.size()
 kmip_async_pool_version	AsyncPool.version()
@@ -1914,7 +1913,6 @@ kmip_client_serve	Client.serve
 kmip_client_set_request_hook	Client.setRequestHook
 kmip_client_set_settings	Client.setSettings
 kmip_client_set_trace	Client.setTrace
-kmip_client_set_unreadable_attributes	Client.setUnreadableAttributes
 kmip_client_settings	Client.settings()
 kmip_client_version	Client.version()
 kmip_connect	Client.connect

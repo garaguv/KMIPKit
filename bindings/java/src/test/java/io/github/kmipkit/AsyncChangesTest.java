@@ -82,7 +82,7 @@ class AsyncChangesTest {
             assertTrue(written(pool, null).contains("\"value\":\"Encrypt\""));
             pool.setSettings(new Settings().maskNames(MaskNames.NUMBER));
             assertFalse(written(pool, null).contains("\"value\":\"Encrypt\""));
-            pool.setUnreadableAttributes(UnreadableAttributes.KEEP);
+            pool.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
             // What is not said stays as it was.
             assertEquals(MaskNames.NUMBER, pool.settings().maskNames());
             assertEquals(UnreadableAttributes.KEEP, pool.settings().unreadableAttributes());
@@ -106,7 +106,7 @@ class AsyncChangesTest {
             try {
                 GetAttributesRequest request = new GetAttributesRequest().uniqueIdentifier(id);
                 failure(pool.getAttributes(request));
-                pool.setUnreadableAttributes(UnreadableAttributes.KEEP);
+                pool.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
                 assertEquals(1, pool.getAttributes(request).get(30, TimeUnit.SECONDS).unreadAttributes().size());
             } finally {
                 pool.destroy(new DestroyRequest().uniqueIdentifier(id)).get(30, TimeUnit.SECONDS);

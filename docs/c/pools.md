@@ -342,7 +342,6 @@ What the options said can be changed while the pool is used:
 |---|---|
 | `kmip_async_pool_add_credential`, `kmip_async_pool_remove_credential` | The credentials sent with every request: a ticket that is renewed, for one. |
 | `kmip_async_pool_add_vendor` | One more product the server is ([vendors](vendors.md)). |
-| `kmip_async_pool_set_unreadable_attributes` | What is done with attributes the library cannot read. |
 | `kmip_async_pool_set_settings` | How messages are written and read, as one `kmip_settings`; a field that is 0 stays as it was. `kmip_async_pool_settings` reads them back. |
 | `kmip_async_pool_set_trace` | The function told what the requests do; null removes it. |
 | `kmip_async_pool_set_request_hook` | The function asked about every request before it leaves ([checking requests](request-hook.md)); null removes it. A pool [over a transport](#a-transport-of-your-own), which has no options, is given its hook here. |

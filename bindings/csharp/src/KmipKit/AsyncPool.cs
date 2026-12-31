@@ -803,10 +803,6 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         });
     }
 
-    /// <summary>Changes what the pool does with attributes it cannot read.</summary>
-    public void SetUnreadableAttributes(UnreadableAttributes what) =>
-        Change((h, _, errPtr) => Native.kmip_async_pool_set_unreadable_attributes(h, (uint)what, errPtr));
-
     /// <summary>
     /// Changes the settings of the pool from now on: what <paramref name="settings"/> says over what the pool had; what
     /// it does not say stays as it was. A <see cref="Call"/> still comes before them.

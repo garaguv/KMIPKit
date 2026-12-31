@@ -261,17 +261,6 @@ void Client::set_settings(const Settings& s) {
     }
 }
 
-void Client::set_unreadable_attributes(UnreadableAttributes mode) {
-    const detail::Use use(state_);
-    auto* c = use.handle();
-    kmip_error* err = nullptr;
-    const kmip_status st =
-        kmip_client_set_unreadable_attributes(c, static_cast<std::uint32_t>(mode), &err);
-    if (st != KMIP_STATUS_OK) {
-        detail::throw_error(st, err);
-    }
-}
-
 void Client::set_trace(TraceCallback callback) {
     const detail::Use use(state_);
     auto* c = use.handle();

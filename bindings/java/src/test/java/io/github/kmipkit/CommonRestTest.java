@@ -386,12 +386,12 @@ class CommonRestTest {
 
         static Open of(Client client) {
             return new Open(client::addCredential, client::removeCredential, client::addVendor,
-                client::setUnreadableAttributes, client::setSettings, client::settings, client::send);
+                what -> client.setSettings(new Settings().unreadableAttributes(what)), client::setSettings, client::settings, client::send);
         }
 
         static Open of(AsyncPool pool) {
             return new Open(pool::addCredential, pool::removeCredential, pool::addVendor,
-                pool::setUnreadableAttributes, pool::setSettings, pool::settings,
+                what -> pool.setSettings(new Settings().unreadableAttributes(what)), pool::setSettings, pool::settings,
                 (request, call) -> pool.send(request, call).join());
         }
     }

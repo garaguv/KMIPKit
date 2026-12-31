@@ -404,8 +404,8 @@ class SafetyTest {
             assertThrows(KmipException.class, () -> client.addCredential(Item.text(Tag.USERNAME, "not a credential")));
             client.addVendor(Vendor.of(Cosmian.PRODUCT));
             assertThrows(KmipException.class, () -> client.addVendor(Vendor.of("nobody we know")));
-            client.setUnreadableAttributes(UnreadableAttributes.KEEP);
-            client.setUnreadableAttributes(UnreadableAttributes.FAIL);
+            client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
+            client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.FAIL));
             client.query(QUERY);
         }
     }

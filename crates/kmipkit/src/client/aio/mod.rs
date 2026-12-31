@@ -21,7 +21,7 @@ use super::core::{self, Core};
 use super::hook::Hook;
 use super::trace::Tracer;
 use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
-use super::{CallOptions, Negotiation, Opens, Settings, UnreadableAttributes};
+use super::{CallOptions, Negotiation, Opens, Settings};
 use super::{failure_of, not_connected};
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
@@ -209,12 +209,6 @@ impl Client {
         self.core.add_product(product.into());
     }
 
-    /// What to do with an attribute of a response that cannot be read: see
-    /// [`ClientBuilder::unreadable_attributes`].
-    pub fn set_unreadable_attributes(&mut self, unreadable: UnreadableAttributes) {
-        self.core.settings.unreadable_attributes = Some(unreadable);
-    }
-
     /// The settings of the connection from now on, over those it had: see
     /// [`Client::set_settings`](crate::Client::set_settings).
     pub fn set_settings(&mut self, settings: Settings) {
@@ -303,7 +297,7 @@ impl Client {
     /// [`Client::send_raw`](crate::Client::send_raw) of the synchronous
     /// client does, with the same guarantee. The payload is a *Response
     /// Payload* structure with every field the server put in it: nothing is
-    /// taken out or rewritten, and [`UnreadableAttributes::Keep`] does not
+    /// taken out or rewritten, and [`UnreadableAttributes::Keep`](super::UnreadableAttributes::Keep) does not
     /// set attributes apart here, whoever says it (the call, the connection
     /// or its profile). Only the encoding is read: the settings of JSON and
     /// XML still say how the message is written and read. The request is

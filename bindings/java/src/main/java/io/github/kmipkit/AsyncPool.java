@@ -1233,16 +1233,6 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * Changes what the pool does with attributes it cannot read.
-     *
-     * @param what what to do
-     */
-    public void setUnreadableAttributes(UnreadableAttributes what) {
-        change((pool, marshal, error) ->
-            Native.kmip_async_pool_set_unreadable_attributes(pool, what.number(), error));
-    }
-
-    /**
      * Changes the settings of the pool from now on: what {@code settings} says
      * over what the pool had (its options, their profile, and what it was told
      * since); what it does not say stays as it was. A {@link Call} or a

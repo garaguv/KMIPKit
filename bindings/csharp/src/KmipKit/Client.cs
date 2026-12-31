@@ -484,17 +484,6 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         });
     }
 
-    /// <summary>Changes how unreadable response attributes are handled on this connection.</summary>
-    public void SetUnreadableAttributes(UnreadableAttributes what)
-    {
-        _lock.Use(h =>
-        {
-            using var arena = new MarshalArena();
-            nint errPtr = arena.AllocPointer();
-            KmipException.Check(Native.kmip_client_set_unreadable_attributes(h, (uint)what, errPtr), errPtr);
-        });
-    }
-
     /// <summary>Updates connection settings from now on.</summary>
     public void SetSettings(Settings settings)
     {

@@ -123,7 +123,7 @@ applied by itself, the program gives the profile here.
 | `structure_types` | `0`: `StructureTypes.OMITTED` | In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`). |
 | `xml_namespace` | `0`: `XmlNamespace.OMITTED` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`). |
 | `text_reading` | `0`: `TextReading.LENIENT` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms. |
-| `unreadable_attributes` | `0`: `UnreadableAttributes.FAIL` | An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later. |
+| `unreadable_attributes` | `0`: `UnreadableAttributes.FAIL` | An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_settings` changes it later. |
 | `keep_unread_answer` | `None`: nothing is kept | The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](#keeping-an-answer-that-cannot-be-read). For diagnosing only; no profile sets it. |
 | `identifier_check` | `0`: `IdentifierCheck.MATCH` | Whether a response must be about the object its request named: [below](#a-response-about-another-object). `IdentifierCheck.OFF` does not compare. No profile sets it. |
 | `negotiation` | `0`: `Negotiation.UNREADABLE_IS_REFUSAL` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or, with `Negotiation.ONLY_REFUSALS`, ends the agreement with its error. The connection's only: a call cannot change it. |
@@ -218,7 +218,7 @@ print(client.settings().mask_names == MaskNames.NUMBER)
 
 | Method | Meaning |
 |---|---|
-| `Client.set_settings(settings)` | What the [`Settings`](#settings-as-one-value) say, over what the client had (its `Options`, their profile, and what it was told since). A `Call` still comes first. `Client.set_unreadable_attributes(value)` is the same for that one setting. |
+| `Client.set_settings(settings)` | What the [`Settings`](#settings-as-one-value) say, over what the client had (its `Options`, their profile, and what it was told since). A `Call` still comes first. |
 | `Client.settings()` | The client's settings now, as `Settings`: what it was told and, where it was told nothing, its profile's; `0` where neither says anything, which is the standard. |
 | `Client.add_credential(item)`, `Client.remove_credential(item)` | One more credential in every request from now on, or one fewer (`True` if it was there). |
 | `Client.add_vendor(vendor)` | One more product the server is, as `Options.vendors` says from the start. |

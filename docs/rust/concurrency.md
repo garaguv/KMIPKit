@@ -125,7 +125,7 @@ fn renew(pool: &kmipkit::aio::Pool, old_ticket: &Credential, new_ticket: Credent
 }
 ```
 
-`add_vendor`, `set_unreadable_attributes`, `clear_trace` (from 1.3.0 on),
+`add_vendor`, `clear_trace` (from 1.3.0 on),
 `set_request_hook` and `clear_request_hook`
 ([checking requests](request-hook.md)) are there too, and
 `settings` says what the pool has now. `version` (from 1.4.0 on) is the KMIP

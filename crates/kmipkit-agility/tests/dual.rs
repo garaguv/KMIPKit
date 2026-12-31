@@ -7,7 +7,7 @@ mod keys;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use keys::{Answers, At, Lost, active, connected, is_refused, names, over, sent, set, turns};
-use kmipkit::client::UnreadableAttributes;
+use kmipkit::client::{Settings, UnreadableAttributes};
 use kmipkit::protocol::attributes::{
     Attribute, CryptographicParameters, Link, Name, RevocationReason,
 };
@@ -760,7 +760,7 @@ fn what_is_not_read_of_a_key_is_not_known_to_pass_the_rule() {
         }
     };
     let mut client = over(&guard, Answers(shared, unreadable), Version::V2_1);
-    client.set_unreadable_attributes(UnreadableAttributes::Keep);
+    client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
     let found = checks(&guard, &mut client, &signatures, VerifyOptions::default());
     assert_eq!([is(&found[0]), is(&found[1])], [NotSaid, NotSaid]);
     // A key that lost its names.
@@ -1276,7 +1276,7 @@ fn the_parameters_of_both_keys_are_looked_at() {
             }
         };
         let mut client = over(&guard, Answers(shared, garble), Version::V2_1);
-        client.set_unreadable_attributes(UnreadableAttributes::Keep);
+        client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
         let rule = "operations: [Sign]\n    when: {Cryptographic Algorithm: RSA}\n    field: Hashing Algorithm\n    deny: SHA-1";
         guard.set_policy(later(rule));
         let options = VerifyOptions::default();

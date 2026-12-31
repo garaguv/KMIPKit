@@ -302,7 +302,7 @@ async fn the_settings_of_the_pool_reach_open_and_new_connections() {
     drop(open);
 
     pool.set_settings(Settings::new().mask_names(MaskNames::Number));
-    pool.set_unreadable_attributes(UnreadableAttributes::Keep);
+    pool.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
     // What is not said stays as it was.
     assert_eq!(
         pool.settings(),

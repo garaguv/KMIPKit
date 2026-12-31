@@ -35,6 +35,7 @@ from kmipkit import (
     Pool,
     Refusal,
     RevocationReason,
+    Settings,
     operations,
 )
 from kmipkit.constants import (
@@ -184,7 +185,7 @@ def test_key_lifecycle(servers: Servers, client: Client) -> None:
     keep = Call(unreadable_attributes=UnreadableAttributes.KEEP)
     for told in range(3):
         if told == 2:
-            client.set_unreadable_attributes(UnreadableAttributes.KEEP)
+            client.set_settings(Settings(unreadable_attributes=UnreadableAttributes.KEEP))
         raw = client.send_raw(attributes_of, keep if told == 1 else None)
         attributes = raw.child(Tag.ATTRIBUTES)
         assert attributes is not None
@@ -193,7 +194,7 @@ def test_key_lifecycle(servers: Servers, client: Client) -> None:
     # A typed answer does set it apart.
     unread = client.get_attributes(unique_identifier=key).unread_attributes
     assert [item.tag for item in unread] == [Tag.SHORT_UNIQUE_IDENTIFIER]
-    client.set_unreadable_attributes(UnreadableAttributes.FAIL)
+    client.set_settings(Settings(unreadable_attributes=UnreadableAttributes.FAIL))
 
     assert client.destroy(unique_identifier=key).unique_identifier == key
     assert servers.stored() == 0

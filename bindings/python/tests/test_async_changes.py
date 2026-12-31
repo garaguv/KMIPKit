@@ -117,7 +117,7 @@ def test_what_is_changed_reaches_the_server_in_the_next_request(servers: Servers
 
             pool.set_settings(Settings(mask_names=MaskNames.NUMBER))
             assert await written(pool) != by_default
-            pool.set_unreadable_attributes(UnreadableAttributes.KEEP)
+            pool.set_settings(Settings(unreadable_attributes=UnreadableAttributes.KEEP))
             # What is not said stays as it was.
             assert pool.settings() == Settings(
                 mask_names=MaskNames.NUMBER, unreadable_attributes=UnreadableAttributes.KEEP
@@ -166,7 +166,7 @@ def test_unreadable_attributes_are_kept_once_told(servers: Servers) -> None:
             try:
                 with pytest.raises(KmipError):
                     await pool.get_attributes(unique_identifier=key)
-                pool.set_unreadable_attributes(UnreadableAttributes.KEEP)
+                pool.set_settings(Settings(unreadable_attributes=UnreadableAttributes.KEEP))
                 kept = await pool.get_attributes(unique_identifier=key)
                 assert len(kept.unread_attributes) == 1
             finally:

@@ -112,7 +112,6 @@ AsyncPool AsyncPool::over(std::unique_ptr<AsyncTransport>, std::optional<Version
 void AsyncPool::add_credential(const Item&) { throw_no_async(); }
 bool AsyncPool::remove_credential(const Item&) { throw_no_async(); }
 void AsyncPool::add_vendor(const Vendor&) { throw_no_async(); }
-void AsyncPool::set_unreadable_attributes(UnreadableAttributes) { throw_no_async(); }
 void AsyncPool::set_settings(const Settings&) { throw_no_async(); }
 Settings AsyncPool::settings() const { throw_no_async(); }
 void AsyncPool::set_trace(TraceCallback) { throw_no_async(); }
@@ -760,13 +759,6 @@ void AsyncPool::add_vendor(const Vendor& vendor) {
     arena.fill_vendor(c_vendor, vendor);
     with_pool(state_, [&](const kmip_async_pool* pool, kmip_error** err) {
         return kmip_async_pool_add_vendor(pool, &c_vendor, err);
-    });
-}
-
-void AsyncPool::set_unreadable_attributes(UnreadableAttributes mode) {
-    with_pool(state_, [&](const kmip_async_pool* pool, kmip_error** err) {
-        return kmip_async_pool_set_unreadable_attributes(
-            pool, static_cast<std::uint32_t>(mode), err);
     });
 }
 
