@@ -224,8 +224,9 @@ public:
         const Envelope& envelope, Client& client, std::string_view context);
 
     /// A new random key that opens for any column, as those of 1.5: for one that several columns
-    /// share, or that a program older than 1.6.0 reads.
-    [[nodiscard]] static std::vector<std::uint8_t> new_key(const Envelope& envelope, Client& client);
+    /// share, or that a program older than 1.6.0 reads. From 2.0.0 on.
+    [[nodiscard]] static std::vector<std::uint8_t> new_key_for_any_column(
+        const Envelope& envelope, Client& client);
 
     /// The key `sealed_key`, of no column or already of the one `context` names, sealed again for
     /// that column alone, with one *Decrypt* and one *Encrypt* of `client`. The fingerprints do not

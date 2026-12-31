@@ -427,12 +427,14 @@ BlindIndex::BlindIndex(BlindIndex&& other) noexcept = default;
 BlindIndex& BlindIndex::operator=(BlindIndex&& other) noexcept = default;
 BlindIndex::~BlindIndex() noexcept = default;
 
-std::vector<std::uint8_t> BlindIndex::new_key(const Envelope& envelope, Client& client) {
+std::vector<std::uint8_t> BlindIndex::new_key_for_any_column(const Envelope& envelope, Client& client) {
     const Sharing sharing(live(envelope.state_));
     const detail::Use use(client.state_);
     Buffer out(false);
     kmip_error* error = nullptr;
-    check(kmip_blind_index_new_key(open_handle(envelope.state_), use.handle(), &out.buffer, &error), &error);
+    check(kmip_blind_index_new_key_for_any_column(
+              open_handle(envelope.state_), use.handle(), &out.buffer, &error),
+        &error);
     return {out.buffer.data, out.buffer.data + out.buffer.len};
 }
 
@@ -442,7 +444,7 @@ std::vector<std::uint8_t> BlindIndex::new_key(
     const detail::Use use(client.state_);
     Buffer out(false);
     kmip_error* error = nullptr;
-    check(kmip_blind_index_new_key_for(open_handle(envelope.state_), use.handle(), bytes(context),
+    check(kmip_blind_index_new_key(open_handle(envelope.state_), use.handle(), bytes(context),
               context.size(), &out.buffer, &error),
         &error);
     return {out.buffer.data, out.buffer.data + out.buffer.len};

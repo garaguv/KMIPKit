@@ -68,7 +68,7 @@ void column_moved(Session& s) {
 Bytes new_index_key(Session& s, const Envelope& envelope) {
     Client& client = s.client();
     return s.settle("Make the key of the index",
-                    [&] { return BlindIndex::new_key(envelope, client); });
+                    [&] { return BlindIndex::new_key_for_any_column(envelope, client); });
 }
 
 BlindIndex open_index(Session& s, const Envelope& envelope, const Bytes& sealed) {

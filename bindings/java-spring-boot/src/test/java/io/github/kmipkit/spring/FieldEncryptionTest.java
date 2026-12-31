@@ -332,7 +332,7 @@ class FieldEncryptionTest {
             Envelope envelope = new Envelope(key[0]);
             try {
                 try (Client client = pool.get()) {
-                    KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKey(envelope, client)));
+                    KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKeyForAnyColumn(envelope, client)));
                     // Each has the limit of the pool, and not that of all those before it.
                     long start = System.nanoTime();
                     assertThat(indexes(5)).hasSize(5).containsOnly(ErrorKind.POOL_TIMEOUT);
@@ -357,7 +357,7 @@ class FieldEncryptionTest {
             Envelope envelope = new Envelope(key[0]);
             FutureTask<BlindIndex> index = new FutureTask<>(() -> KmipFieldEncryption.index("customers.forgotten"));
             try (Client client = pool.get()) {
-                KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKey(envelope, client)));
+                KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKeyForAnyColumn(envelope, client)));
                 Thread waiting = Thread.ofPlatform().start(index);
                 while (waiting.isAlive() && !isAtThePool(waiting)) {
                     Thread.sleep(10);
@@ -509,8 +509,8 @@ class FieldEncryptionTest {
             settings[0] = KmipKitAutoConfigurationTest.aesKey(pool);
             try (Client client = pool.get(); Envelope envelope = new Envelope(settings[0])) {
                 Base64.Encoder base64 = Base64.getEncoder();
-                settings[1] = base64.encodeToString(BlindIndex.newKey(envelope, client)) + ","
-                    + base64.encodeToString(BlindIndex.newKey(envelope, client));
+                settings[1] = base64.encodeToString(BlindIndex.newKeyForAnyColumn(envelope, client)) + ","
+                    + base64.encodeToString(BlindIndex.newKeyForAnyColumn(envelope, client));
             }
         });
         String iban = "ES9121000418450200051332";
@@ -577,7 +577,7 @@ class FieldEncryptionTest {
             settings[0] = KmipKitAutoConfigurationTest.aesKey(pool);
             try (Client client = pool.get(); Envelope envelope = new Envelope(settings[0])) {
                 Base64.Encoder base64 = Base64.getEncoder();
-                byte[] ofAny = BlindIndex.newKey(envelope, client);
+                byte[] ofAny = BlindIndex.newKeyForAnyColumn(envelope, client);
                 byte[] next = BlindIndex.newKey(envelope, client, iban);
                 settings[1] = base64.encodeToString(ofAny);
                 settings[2] = base64.encodeToString(BlindIndex.bindKey(envelope, client, ofAny, iban));
@@ -615,7 +615,7 @@ class FieldEncryptionTest {
         runner().run(context -> {
             Pool pool = context.getBean(Pool.class);
             try (Client client = pool.get(); Envelope envelope = new Envelope(KmipKitAutoConfigurationTest.aesKey(pool))) {
-                byte[] key = BlindIndex.newKey(envelope, client);
+                byte[] key = BlindIndex.newKeyForAnyColumn(envelope, client);
                 KmipFieldEncryption.use(envelope, pool, List.of(key));
                 try {
                     Arrays.fill(key, (byte) 0);

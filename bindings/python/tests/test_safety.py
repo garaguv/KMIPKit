@@ -1485,11 +1485,17 @@ def test_an_interruption_does_not_lose_what_1_3_0_gives(
         token, key = JwsKey(signs, ids[1]), private_key(pool, *ids)
         assert isinstance(key, ec.EllipticCurvePrivateKey)
         wrapped = str(cloud.create_aes_key(256).unique_identifier)
-        index = BlindIndex(envelope, seals, BlindIndex.new_key(envelope, seals), b"t.c")
+        index = BlindIndex(
+            envelope, seals, BlindIndex.new_key_for_any_column(envelope, seals), b"t.c"
+        )
         buffer, text = "kmip_buffer_free", "kmip_string_free"
         journal = tmp_path / "old.journal"
         calls: list[tuple[str, str, Any]] = [
-            ("kmip_blind_index_new_key", buffer, lambda: BlindIndex.new_key(envelope, seals)),
+            (
+                "kmip_blind_index_new_key_for_any_column",
+                buffer,
+                lambda: BlindIndex.new_key_for_any_column(envelope, seals),
+            ),
             ("kmip_blind_index_fingerprint", text, lambda: index.fingerprint("a value")),
             ("kmip_jws_key_sign", buffer, lambda: token.sign(signs, ids[0], b"a.b")),
             ("kmip_jws_jwk_set", text, lambda: jwk_set([token])),

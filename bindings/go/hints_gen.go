@@ -2024,7 +2024,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_blind_index_fingerprint", "BlindIndex.Fingerprint"},
 	{"kmip_blind_index_free", "BlindIndex.Close"},
 	{"kmip_blind_index_new_key", "NewBlindIndexKey"},
-	{"kmip_blind_index_new_key_for", "NewBlindIndexKeyFor"},
+	{"kmip_blind_index_new_key_for_any_column", "NewBlindIndexKeyForAnyColumn"},
 	{"kmip_blind_index_open", "OpenBlindIndex"},
 	{"kmip_blind_index_open_bound", "OpenBoundBlindIndex"},
 	{"kmip_byok_wrap", "BYOKWrap"},

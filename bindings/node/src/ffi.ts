@@ -3795,8 +3795,8 @@ export interface Functions {
   kmip_envelope_info(sealed: Memory, sealedLen: number | bigint, info: Memory, error: Memory): number;
   kmip_envelope_info_file(path: Memory, info: Memory, error: Memory): number;
   kmip_sealed_info_free(info: Memory): undefined;
-  kmip_blind_index_new_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, error: Memory): number;
-  kmip_blind_index_new_key_for(envelopePointer: Memory, client: Memory, context: Memory, contextLen: number | bigint, sealedKey: Memory, error: Memory): number;
+  kmip_blind_index_new_key_for_any_column(envelopePointer: Memory, client: Memory, sealedKey: Memory, error: Memory): number;
+  kmip_blind_index_new_key(envelopePointer: Memory, client: Memory, context: Memory, contextLen: number | bigint, sealedKey: Memory, error: Memory): number;
   kmip_blind_index_bind_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, boundKey: Memory, error: Memory): number;
   kmip_blind_index_open(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, index: Memory, error: Memory): number;
   kmip_blind_index_open_bound(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, index: Memory, error: Memory): number;

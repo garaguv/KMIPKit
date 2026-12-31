@@ -182,7 +182,7 @@ public static class DataChecks
     private static void IndexTwice(Session s)
     {
         using var envelope = new Envelope(Envelopes.KmsKey(s));
-        byte[] sealedKey = Envelopes.Step(s, "Make the key of the index", c => BlindIndex.NewKey(envelope, c));
+        byte[] sealedKey = Envelopes.Step(s, "Make the key of the index", c => BlindIndex.NewKeyForAnyColumn(envelope, c));
         using BlindIndex one = OpenIndex(s, envelope, sealedKey);
         using BlindIndex again = OpenIndex(s, envelope, sealedKey);
         string value = one.Fingerprint([0x61, 0, 0xff])!;
@@ -195,7 +195,7 @@ public static class DataChecks
     {
         using var old = new Envelope(Envelopes.KmsKey(s));
         string key = Envelopes.KmsKey(s);
-        byte[] sealedKey = Envelopes.Step(s, "Make the key of the index", c => BlindIndex.NewKey(old, c));
+        byte[] sealedKey = Envelopes.Step(s, "Make the key of the index", c => BlindIndex.NewKeyForAnyColumn(old, c));
         using BlindIndex before = OpenIndex(s, old, sealedKey);
         byte[] moved = Envelopes.Step(s, "Rewrap", c => old.Rewrap(c, sealedKey, key));
         using var next = new Envelope(key);

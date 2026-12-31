@@ -80,7 +80,7 @@ class BlindIndexTest {
             assertNull(any.apply(ofIban, email));
             assertNull(bound.apply(ofIban, email));
 
-            byte[] ofAny = BlindIndex.newKey(envelope, client);
+            byte[] ofAny = BlindIndex.newKeyForAnyColumn(envelope, client);
             assertNotNull(any.apply(ofAny, iban));
             assertNull(bound.apply(ofAny, iban));
             String before = any.apply(ofAny, email);
@@ -115,7 +115,7 @@ class BlindIndexTest {
             String old = EnvelopeTest.kmsKey(client);
             String rotated = EnvelopeTest.kmsKey(client);
             try (Envelope first = new Envelope(old); Envelope second = new Envelope(rotated)) {
-                byte[] key = BlindIndex.newKey(first, client);
+                byte[] key = BlindIndex.newKeyForAnyColumn(first, client);
                 BlindIndex index = new BlindIndex(first, client, key, utf8("t.c"));
                 String fingerprint = index.fingerprint("a value");
                 assertNull(index.fingerprint((String) null));

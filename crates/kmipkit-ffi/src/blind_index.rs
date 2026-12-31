@@ -23,7 +23,7 @@ pub struct kmip_blind_index(BlindIndex);
 /// Gives `sealed_key` what `make` returns.
 ///
 /// # Safety
-/// As `kmip_blind_index_new_key`.
+/// As `kmip_blind_index_new_key_for_any_column`.
 unsafe fn made(
     envelope_pointer: *mut kmip_envelope,
     client: *mut kmip_client,
@@ -43,14 +43,14 @@ unsafe fn made(
 /// of 1.5, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
 /// key is reused): `sealed_key`
 /// receives it. For one that several columns share, or that a program older
-/// than 1.6.0 reads; for any other, `kmip_blind_index_new_key_for`. The program
-/// keeps it: if it is lost, every fingerprint must be computed again.
+/// than 1.6.0 reads; for any other, `kmip_blind_index_new_key`. The program
+/// keeps it: if it is lost, every fingerprint must be computed again. From 2.0.0 on.
 ///
 /// # Safety
 /// `envelope` and `client` are of this library; `sealed_key` a buffer of the
 /// caller (`KMIP_BUFFER_INIT`).
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_blind_index_new_key(
+pub unsafe extern "C" fn kmip_blind_index_new_key_for_any_column(
     envelope_pointer: *mut kmip_envelope,
     client: *mut kmip_client,
     sealed_key: *mut kmip_buffer,
@@ -58,7 +58,14 @@ pub unsafe extern "C" fn kmip_blind_index_new_key(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promises.
-        unsafe { made(envelope_pointer, client, sealed_key, BlindIndex::new_key) }
+        unsafe {
+            made(
+                envelope_pointer,
+                client,
+                sealed_key,
+                BlindIndex::new_key_for_any_column,
+            )
+        }
     })
 }
 
@@ -75,7 +82,7 @@ pub unsafe extern "C" fn kmip_blind_index_new_key(
 /// of 0) or as long as its length says; `sealed_key` a buffer of the caller
 /// (`KMIP_BUFFER_INIT`).
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_blind_index_new_key_for(
+pub unsafe extern "C" fn kmip_blind_index_new_key(
     envelope_pointer: *mut kmip_envelope,
     client: *mut kmip_client,
     context: *const u8,
@@ -88,13 +95,13 @@ pub unsafe extern "C" fn kmip_blind_index_new_key_for(
         unsafe {
             let context = lent(context, context_len, "context")?;
             made(envelope_pointer, client, sealed_key, |envelope, client| {
-                BlindIndex::new_key_for(envelope, client, context)
+                BlindIndex::new_key(envelope, client, context)
             })
         }
     })
 }
 
-/// The key `sealed_key`, of no column (`kmip_blind_index_new_key`, and every
+/// The key `sealed_key`, of no column (`kmip_blind_index_new_key_for_any_column`, and every
 /// one before 1.6.0) or already of the column that `context` names, sealed
 /// again for that column alone, with one *Decrypt* and one *Encrypt* of
 /// `client` (none if the data key is in the cache, or one is reused): `bound_key`
@@ -158,8 +165,8 @@ unsafe fn opened(
     hand_over(index, kmip_blind_index(opened))
 }
 
-/// The index of one column, with the key that `kmip_blind_index_new_key_for`
-/// or `kmip_blind_index_new_key` gave, with one *Decrypt* of `client` (none if
+/// The index of one column, with the key that `kmip_blind_index_new_key`
+/// or `kmip_blind_index_new_key_for_any_column` gave, with one *Decrypt* of `client` (none if
 /// the data key is in the cache). `context`
 /// names the column, as `customers.iban`: equal values of columns with different
 /// contexts have different fingerprints, and the key of another column does not

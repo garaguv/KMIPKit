@@ -98,7 +98,7 @@ static bool new_index_key(session *s, kmip_envelope *envelope, kmip_bytes *seale
     kmip_buffer buffer = KMIP_BUFFER_INIT;
     if (session_client(s) == NULL ||
         !session_settle(s, "Make the key of the index",
-                        kmip_blind_index_new_key(envelope, s->client, &buffer, &s->error), NULL)) {
+                        kmip_blind_index_new_key_for_any_column(envelope, s->client, &buffer, &s->error), NULL)) {
         return false;
     }
     *sealed = keep_buffer(s, buffer);

@@ -441,7 +441,7 @@ int main() {
             const auto opened = of(of_iban, iban);
             KMIP_CHECK(!opened.first.empty() && opened.first == opened.second);
             KMIP_CHECK(of(of_iban, email) == none);
-            const auto of_any = BlindIndex::new_key(envelope, client);
+            const auto of_any = BlindIndex::new_key_for_any_column(envelope, client);
             KMIP_CHECK(!of(of_any, iban).first.empty() && of(of_any, iban).second.empty());
             const std::string before = of(of_any, email).first;
             KMIP_CHECK(!before.empty());
@@ -467,7 +467,7 @@ int main() {
             const std::string rotated = kms_key(client);
             const Envelope first(kms_key(client));
             const Envelope second(rotated);
-            const auto key = BlindIndex::new_key(first, client);
+            const auto key = BlindIndex::new_key_for_any_column(first, client);
             BlindIndex index(first, client, key, "t.c");
             const BlindIndex moved(second, client, first.rewrap(client, key, rotated), "t.c");
             KMIP_CHECK_EQ(moved.fingerprint("a value"), index.fingerprint("a value"));

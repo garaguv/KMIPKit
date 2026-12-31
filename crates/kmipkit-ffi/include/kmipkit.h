@@ -8315,10 +8315,10 @@ void kmip_sealed_info_free(kmip_sealed_info *info);
  * of 1.5, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
  * key is reused): `sealed_key`
  * receives it. For one that several columns share, or that a program older
- * than 1.6.0 reads; for any other, `kmip_blind_index_new_key_for`. The program
- * keeps it: if it is lost, every fingerprint must be computed again.
+ * than 1.6.0 reads; for any other, `kmip_blind_index_new_key`. The program
+ * keeps it: if it is lost, every fingerprint must be computed again. From 2.0.0 on.
  */
-kmip_status kmip_blind_index_new_key(
+kmip_status kmip_blind_index_new_key_for_any_column(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     kmip_buffer *sealed_key,
@@ -8333,7 +8333,7 @@ kmip_status kmip_blind_index_new_key(
  * `kmip_envelope_rewrap` moves it to another KMS key, and the fingerprints do
  * not change. From 1.6.0 on.
  */
-kmip_status kmip_blind_index_new_key_for(
+kmip_status kmip_blind_index_new_key(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     const uint8_t *context,
@@ -8342,7 +8342,7 @@ kmip_status kmip_blind_index_new_key_for(
     kmip_error **error);
 
 /**
- * The key `sealed_key`, of no column (`kmip_blind_index_new_key`, and every
+ * The key `sealed_key`, of no column (`kmip_blind_index_new_key_for_any_column`, and every
  * one before 1.6.0) or already of the column that `context` names, sealed
  * again for that column alone, with one *Decrypt* and one *Encrypt* of
  * `client` (none if the data key is in the cache, or one is reused): `bound_key`
@@ -8360,8 +8360,8 @@ kmip_status kmip_blind_index_bind_key(
     kmip_error **error);
 
 /**
- * The index of one column, with the key that `kmip_blind_index_new_key_for`
- * or `kmip_blind_index_new_key` gave, with one *Decrypt* of `client` (none if
+ * The index of one column, with the key that `kmip_blind_index_new_key`
+ * or `kmip_blind_index_new_key_for_any_column` gave, with one *Decrypt* of `client` (none if
  * the data key is in the cache). `context`
  * names the column, as `customers.iban`: equal values of columns with different
  * contexts have different fingerprints, and the key of another column does not

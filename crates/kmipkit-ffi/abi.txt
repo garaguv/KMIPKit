@@ -434,8 +434,8 @@ opaque kmip_blind_index
 function kmip_blind_index_bind_key(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_blind_index_fingerprint(const kmip_blind_index *, const uint8_t *, size_t, char **, kmip_error **) -> kmip_status
 function kmip_blind_index_free(kmip_blind_index *) -> void
-function kmip_blind_index_new_key(kmip_envelope *, kmip_client *, kmip_buffer *, kmip_error **) -> kmip_status
-function kmip_blind_index_new_key_for(kmip_envelope *, kmip_client *, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
+function kmip_blind_index_new_key(kmip_envelope *, kmip_client *, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
+function kmip_blind_index_new_key_for_any_column(kmip_envelope *, kmip_client *, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_blind_index_open(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_blind_index **, kmip_error **) -> kmip_status
 function kmip_blind_index_open_bound(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_blind_index **, kmip_error **) -> kmip_status
 struct-sized kmip_buffer

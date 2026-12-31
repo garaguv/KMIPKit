@@ -78,8 +78,8 @@ it: an empty view is the empty text, which has a fingerprint. To add it to a col
 with data, or to change its key:
 [the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
 
-From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key` without
-the column makes one that opens for any, as those of 1.5, which the constructor still
+From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key_for_any_column`
+makes one that opens for any, as those of 1.5, which the constructor still
 reads. `BlindIndex::bind_key(envelope, client, sealed_key, "customers.iban")` seals one
 of those again for its column, with the same fingerprints, and `BlindIndex::open_bound`
 takes no other: [of one column, or of any](../blind-index.md#of-one-column-or-of-any).

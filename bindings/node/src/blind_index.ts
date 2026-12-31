@@ -44,21 +44,34 @@ export class BlindIndex {
    * sealed by `envelope` with one *Encrypt* of `client`: it opens for that column alone. The program
    * keeps it, and every program that uses the column needs the same: if it is lost, every fingerprint
    * must be computed again. `Envelope.rewrap` moves it to another KMS key, and the fingerprints do not
-   * change.
-   *
-   * Without `context`, which is from 1.6.0 on, it opens for any column, as those of 1.5: for a key
-   * that several columns share, or that a program older than 1.6.0 reads. */
-  static async newKey(envelope: Envelope, client: Client, context?: Uint8Array): Promise<Buffer> {
-    const bound = context === undefined ? null : bytes(context, 'context');
+   * change. For a key of no column, `newKeyForAnyColumn`. */
+  static async newKey(envelope: Envelope, client: Client, context: Uint8Array): Promise<Buffer> {
+    // In JavaScript nothing else says it, and without it the key was of any column in 1.x.
+    if ((context as Uint8Array | null | undefined) == null)
+      throw new TypeError(
+        'context is required: give the name of the column, or call BlindIndex.newKeyForAnyColumn',
+      );
+    const bound = bytes(context, 'context');
     return await Envelope.within(envelope, client, (keep) => {
       const out = keep.struct(ffi.kmip_buffer);
       // Its length with its copy: the program may grow its buffer before the call.
-      const [c, cl] = bound === null ? [null, 0] : [keep.bytes(bound), bound.length];
+      const [c, cl] = [keep.bytes(bound), bound.length];
       return {
         call: (given, of, error) =>
-          bound === null
-            ? off().kmip_blind_index_new_key(given, of, out.address, error)
-            : off().kmip_blind_index_new_key_for(given, of, c, cl, out.address, error),
+          off().kmip_blind_index_new_key(given, of, c, cl, out.address, error),
+        read: () => takeBuffer(out),
+      };
+    });
+  }
+
+  /** A new random key that opens for any column, as those of 1.5: for one that several columns share,
+   * or that a program older than 1.6.0 reads. For any other, `newKey`. From 2.0.0 on. */
+  static async newKeyForAnyColumn(envelope: Envelope, client: Client): Promise<Buffer> {
+    return await Envelope.within(envelope, client, (keep) => {
+      const out = keep.struct(ffi.kmip_buffer);
+      return {
+        call: (given, of, error) =>
+          off().kmip_blind_index_new_key_for_any_column(given, of, out.address, error),
         read: () => takeBuffer(out),
       };
     });

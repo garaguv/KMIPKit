@@ -3,6 +3,8 @@ and its key. With a database: test_sqlalchemy.py."""
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from kmipkit import BlindIndex, Client, ConfigurationError, Envelope, Integrity
@@ -54,7 +56,7 @@ def test_common_blind_index_key_of_a_column(servers: Servers) -> None:
         any_key, bound = made(of_iban, iban)
         assert any_key is not None and any_key == bound
         assert made(of_iban, email) == (None, None)
-        of_any = BlindIndex.new_key(envelope, client)
+        of_any = BlindIndex.new_key_for_any_column(envelope, client)
         any_key, bound = made(of_any, iban)
         assert any_key is not None and bound is None
         before, bound = made(of_any, email)
@@ -69,6 +71,11 @@ def test_common_blind_index_key_of_a_column(servers: Servers) -> None:
         ):
             with pytest.raises(ConfigurationError):
                 unnamed()
+        nothing: Any = None
+        with pytest.raises(TypeError, match="new_key_for_any_column"):
+            BlindIndex.new_key(envelope, client)
+        with pytest.raises(TypeError, match="new_key_for_any_column"):
+            BlindIndex.new_key(envelope, client, nothing)
         for context, opens, fingerprint in rows("blind_index_key_of_a_column"):
             sealed = envelope.seal(client, bytes([7]) * 32, unhex(context))
             assert made(sealed, iban) == (
@@ -83,7 +90,7 @@ def test_a_new_key_outlives_its_kms_key_and_what_is_no_key_does_not_open(
     with Client(options(servers)) as client:
         old, rotated = kms_key(client), kms_key(client)
         with Envelope(old) as first, Envelope(rotated) as second:
-            key = BlindIndex.new_key(first, client)
+            key = BlindIndex.new_key_for_any_column(first, client)
             index = BlindIndex(first, client, key, b"t.c")
             made = index.fingerprint("a value")
             assert index.fingerprint(None) is None

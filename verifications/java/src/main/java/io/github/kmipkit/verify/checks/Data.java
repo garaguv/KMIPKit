@@ -201,7 +201,7 @@ public final class Data {
     // ---- The blind index
 
     private static byte[] newIndexKey(Session s, Envelope envelope) throws Fail {
-        return Envelopes.step(s, "Make the key of the index", c -> BlindIndex.newKey(envelope, c));
+        return Envelopes.step(s, "Make the key of the index", c -> BlindIndex.newKeyForAnyColumn(envelope, c));
     }
 
     private static BlindIndex openIndex(Session s, Envelope envelope, byte[] sealed) throws Fail {

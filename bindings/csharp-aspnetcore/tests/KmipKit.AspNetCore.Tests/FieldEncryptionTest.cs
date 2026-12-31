@@ -235,7 +235,7 @@ public sealed class FieldEncryptionTest
                 Envelope envelope = provider.GetRequiredService<Envelope>();
                 using Client client = provider.GetRequiredService<Pool>().Get();
                 return new IndexKeys(
-                    BlindIndex.NewKey(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));
+                    BlindIndex.NewKeyForAnyColumn(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));
             }));
         T In<T>(Func<Bank, T> work)
         {
@@ -340,7 +340,7 @@ public sealed class FieldEncryptionTest
         using (Client client = pool.Get())
         {
             keys = new IndexKeys(
-                BlindIndex.NewKey(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));
+                BlindIndex.NewKeyForAnyColumn(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));
         }
         using var connection = new SqliteConnection("Data Source=:memory:");
         connection.Open();
