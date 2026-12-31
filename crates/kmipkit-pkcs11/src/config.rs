@@ -129,8 +129,10 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     };
     let mut builder = server::builder(&host, "", insecure, true, written, get, secret)
         .map_err(told)?
-        .retry(again)
-        .pool_wait(seconds("pool-wait")?);
+        .retry(again);
+    if let Some(wait) = seconds("pool-wait")? {
+        builder = builder.pool_wait(Some(wait));
+    }
     // The port that is used, so that to write the usual one changes no token.
     let port = server::port("", get).map_err(told)?;
     let mut asks_for = get("username");
@@ -182,5 +184,16 @@ mod tests {
         let both = [("find-timeout", "172800"), ("exchange-timeout", "3")];
         assert_eq!(of(&both), Ok((172_800, 3)));
         assert_eq!(of(&[("find-timeout", "0")]), Err(()));
+    }
+
+    #[test]
+    fn a_thread_waits_for_a_connection_as_the_library_does_or_as_the_file_says() {
+        for (given, wait) in [(None, "None"), (Some("5"), "Some(Some(5s))")] {
+            let given = given.map(|given| ("pool-wait".to_string(), given.to_string()));
+            let settings = [("host".to_string(), "localhost".to_string())];
+            let server = one("default", &settings.into_iter().chain(given).collect()).unwrap();
+            let shown = format!("{:?}", server.builder);
+            assert!(shown.contains(&format!("pool_wait: {wait}")), "{shown}");
+        }
     }
 }

@@ -149,6 +149,7 @@ macro_rules! told {
 
             /// How long without any answer of the server before it gives up,
             /// counted from the last one: 60 seconds by default, `None` for ever.
+            /// A pause that is longer does not end the wait: the next *Poll* is sent.
             pub fn silence(mut self, silence: impl Into<Option<Duration>>) -> Self {
                 self.wait.silence = silence.into();
                 self
@@ -238,7 +239,12 @@ impl<S: FnMut() -> bool> PoolWaitFor<'_, Pool, S> {
     pub fn send(self) -> Result<PollResponse, Error> {
         let (pool, stop) = (self.of, self.stop);
         self.wait.blocking(stop, |request, options, ends| {
-            let mut client = pool.get_until(options.until, Some((STEP, ends)))?;
+            let mut client = pool.get_until(options.until, Some((STEP, &mut *ends)))?;
+            // Opening it may have taken long.
+            if ends() {
+                let waited = Duration::ZERO;
+                return Err(Error::PoolTimeout { waited });
+            }
             Ok((Instant::now(), client.send_with(request, options)))
         })
     }
@@ -251,24 +257,24 @@ macro_rules! awaited {
         impl $waiting<'_, $of> {
             /// Waits, and returns the answer.
             pub async fn send(self) -> Result<PollResponse, Error> {
-                let ($with, mut $state) = (self.of, self.wait.begun()?);
+                let ($with, mut $state) = (self.of, self.wait.begun(crate::client::aio::now())?);
                 loop {
                     let answer = match $client {
                         // One of the two is lent, and the other a reference.
                         #[allow(unused_mut)]
                         Ok(mut client) => {
                             $state.leaves();
-                            let began = Instant::now();
+                            let began = crate::client::aio::now();
                             let answer = client.send_with(&$state.request, &$state.options).await;
                             Ok((began, answer))
                         }
                         Err(error) => Err(error),
                     };
-                    match $state.after(answer, Instant::now()) {
+                    match $state.after(answer, crate::client::aio::now()) {
                         Next::Ends(result) => return *result,
                         Next::Pauses(pause) => tokio::time::sleep(pause).await,
                     }
-                    if $state.overslept(Instant::now()) {
+                    if $state.overslept(crate::client::aio::now()) {
                         return Err($state.over());
                     }
                 }
@@ -282,7 +288,11 @@ awaited!(WaitFor<crate::aio::Client>, |client, state| {
 });
 #[cfg(feature = "tokio")]
 awaited!(PoolWaitFor<crate::aio::Pool>, |pool, state| {
-    pool.get_until(state.options.until, state.silent_at()).await
+    pool.get_until(
+        state.options.until,
+        state.waits_until(crate::client::aio::now()),
+    )
+    .await
 });
 
 /// What to wait for, and how.
@@ -322,7 +332,7 @@ impl Wait {
     }
 
     /// Refuses what cannot be waited for, and begins to count.
-    fn begun(self) -> Result<Waiting, Error> {
+    fn begun(self, begins: Instant) -> Result<Waiting, Error> {
         let refused = |tag: Tag, reason: &str| {
             Err(Error::InvalidRequest(protocol::Error::Invalid {
                 tag: tag.into(),
@@ -341,7 +351,6 @@ impl Wait {
             return Err(transport::Error::Configuration(why.into()).into());
         }
         of_several(&self.options)?;
-        let begins = Instant::now();
         let single = self.up_to == Some(Duration::ZERO);
         let until = self.up_to.filter(|_| !single);
         Ok(Waiting {
@@ -377,14 +386,14 @@ impl Wait {
             &mut dyn FnMut() -> bool,
         ) -> Result<Polled, Error>,
     ) -> Result<PollResponse, Error> {
-        let mut state = self.begun()?;
+        let mut state = self.begun(Instant::now())?;
         let mut stops = || stop.as_mut().is_some_and(|stop| stop());
         loop {
             if stops() {
                 return Err(state.stopped());
             }
             // While it waits for a connection of a pool too.
-            let (mut stopped, silent_at) = (false, state.silent_at());
+            let (mut stopped, silent_at) = (false, state.waits_until(Instant::now()));
             let mut ends = || {
                 stopped = stopped || stops();
                 stopped || silent_at.is_some_and(|at| Instant::now() >= at)
@@ -630,6 +639,16 @@ impl Waiting {
     fn silent_at(&self) -> Option<Instant> {
         self.silence
             .and_then(|silence| self.answered.checked_add(silence))
+    }
+
+    /// When it gives up having a connection for the *Poll* of `now`. The pause before it is
+    /// of the program, and no silence of the server.
+    fn waits_until(&self, now: Instant) -> Option<Instant> {
+        let at = self.silent_at()?;
+        if at > now {
+            return Some(at);
+        }
+        self.silence.and_then(|silence| now.checked_add(silence))
     }
 
     /// What to do at `now`, after the answer to a *Poll*; the outer error, if there was
@@ -959,7 +978,7 @@ mod tests {
         ];
         for (error, polled, again) in ends {
             let (now, said) = (Instant::now(), format!("{error:?}"));
-            let mut state = wait(None).begun().unwrap();
+            let mut state = wait(None).begun(Instant::now()).unwrap();
             assert_eq!(end(state.told(Err(error), now)), (polled, again), "{said}");
         }
         // The same after a lost one: what was not told of a Poll is, not sure.
@@ -972,7 +991,7 @@ mod tests {
             (refused(ResultReason::InvalidTicket, None), true),
             (Error::PoolClosed, true),
         ] {
-            let mut state = wait(None).begun().unwrap();
+            let mut state = wait(None).begun(Instant::now()).unwrap();
             goes_on(state.told(Err(io(ErrorKind::ConnectionReset)), Instant::now()));
             let ended = end(state.told(Err(error), Instant::now()));
             assert_eq!(ended, (Some(false), again));
@@ -985,7 +1004,7 @@ mod tests {
     fn every_reason_is_on_a_side() {
         use ResultReason as Reason;
         let of = |error| {
-            let mut state = wait(None).begun().unwrap();
+            let mut state = wait(None).begun(Instant::now()).unwrap();
             end(state.told(Err(error), Instant::now()))
         };
         let of_the_poll = [
@@ -1052,7 +1071,7 @@ mod tests {
     #[test]
     fn what_comes_before_a_poll_is_not_its_answer() {
         let discovering = |error: Error| {
-            let mut state = wait(Some(SECOND)).begun().unwrap();
+            let mut state = wait(Some(SECOND)).begun(Instant::now()).unwrap();
             let begins = state.answered;
             // The first may go on, and the end says no Poll.
             if let Next::Ends(result) = state.after(Err(error), begins) {
@@ -1100,6 +1119,25 @@ mod tests {
         assert_eq!((polls, asked), (1, 2));
     }
 
+    /// The pause of the program is no silence of the server: the next *Poll* leaves.
+    #[test]
+    fn a_pause_longer_than_the_silence_does_not_end_the_wait() {
+        let mut waits = wait(None);
+        waits.every = Some(Duration::from_millis(30));
+        waits.silence = Some(Duration::from_millis(10));
+        let mut polls = 0;
+        let ended = waits.blocking(None::<fn() -> bool>, |_, _, ends| {
+            polls += 1;
+            assert!(!ends(), "before the Poll {polls}");
+            let answer = match polls {
+                3 => Err(Error::Refused("enough".into())),
+                _ => Err(Error::Pending(b"value".to_vec())),
+            };
+            Ok((Instant::now(), answer))
+        });
+        assert_eq!((polls, ended.is_err()), (3, true));
+    }
+
     /// What does not end it, and what it says when the time ends just then.
     #[test]
     fn what_the_time_ends_in() {
@@ -1120,27 +1158,27 @@ mod tests {
             let late = std::io::Error::new(ErrorKind::TimedOut, transport::Late);
             transport::opening("kms", 5696, transport::Error::Io(late)).into()
         };
-        let mut state = wait(Some(SECOND)).begun().unwrap();
+        let mut state = wait(Some(SECOND)).begun(Instant::now()).unwrap();
         let begins = state.answered;
         goes_on(state.told(Err(Error::Pending(b"value".to_vec())), begins));
         assert!(pending(state.told(Err(late()), begins + SECOND)));
         // After one that was lost, that is told.
-        let mut state = wait(Some(SECOND)).begun().unwrap();
+        let mut state = wait(Some(SECOND)).begun(Instant::now()).unwrap();
         goes_on(state.told(Err(io(ErrorKind::TimedOut)), begins));
         let ended = end(state.told(Err(late()), begins + SECOND));
         assert_eq!(ended, (Some(false), true));
         for (error, polled) in &answers {
-            let mut state = wait(Some(SECOND)).begun().unwrap();
+            let mut state = wait(Some(SECOND)).begun(Instant::now()).unwrap();
             let begins = state.answered;
             assert_eq!(goes_on(state.told(Err(error()), begins)), FIRST_PAUSE);
             let late = begins + SECOND;
             assert_eq!(end(state.told(Err(error()), late)), (*polled, true));
             // One Poll ends at once.
-            let mut state = wait(Some(Duration::ZERO)).begun().unwrap();
+            let mut state = wait(Some(Duration::ZERO)).begun(Instant::now()).unwrap();
             assert_eq!(end(state.told(Err(error()), begins)), (*polled, true));
         }
         // A lost one is told, even if the last did not leave; a Pending clears both.
-        let mut state = wait(Some(SECOND)).begun().unwrap();
+        let mut state = wait(Some(SECOND)).begun(Instant::now()).unwrap();
         let begins = state.answered;
         goes_on(state.told(Err(io(ErrorKind::TimedOut)), begins));
         assert_eq!(
@@ -1148,7 +1186,7 @@ mod tests {
             (Some(false), true)
         );
         for not_done in [Error::Pending(b"another".to_vec()), unnamed()] {
-            let mut state = wait(Some(SECOND)).begun().unwrap();
+            let mut state = wait(Some(SECOND)).begun(Instant::now()).unwrap();
             goes_on(state.told(Err(io(ErrorKind::TimedOut)), begins));
             goes_on(state.told(Err(opening()), begins));
             assert!(pending(state.told(Err(not_done), begins + SECOND)));
@@ -1158,7 +1196,7 @@ mod tests {
     #[test]
     fn the_pauses_grow_and_none_passes_the_end() {
         let not_done = || Err(Error::Pending(b"value".to_vec()));
-        let mut state = wait(None).begun().unwrap();
+        let mut state = wait(None).begun(Instant::now()).unwrap();
         let pauses = [(); 7].map(|()| goes_on(state.told(not_done(), Instant::now())));
         assert_eq!(
             pauses.map(|pause| pause.as_millis()),
@@ -1166,14 +1204,14 @@ mod tests {
         );
         let mut fixed = wait(None);
         fixed.every = Some(SECOND);
-        let mut state = fixed.begun().unwrap();
+        let mut state = fixed.begun(Instant::now()).unwrap();
         assert_eq!(
             [(); 3].map(|()| goes_on(state.told(not_done(), Instant::now()))),
             [SECOND; 3]
         );
         // One that would pass the end is cut, with room for the last Poll.
         let ms = Duration::from_millis;
-        let mut state = wait(Some(SECOND)).begun().unwrap();
+        let mut state = wait(Some(SECOND)).begun(Instant::now()).unwrap();
         let until = state.options.until.unwrap();
         assert_eq!(goes_on(state.told(not_done(), until - ms(210))), ms(110));
         assert_eq!(goes_on(state.told(not_done(), until - ms(399))), ms(299));
@@ -1190,7 +1228,7 @@ mod tests {
             (3000, 1000, 101, Some(1)),
             (3000, 1000, 100, None),
         ] {
-            let mut state = wait(Some(ms(up_to))).begun().unwrap();
+            let mut state = wait(Some(ms(up_to))).begun(Instant::now()).unwrap();
             let until = state.options.until.unwrap();
             let now = until - ms(left);
             let next = state.after(Ok((now - ms(took), not_done())), now);
@@ -1203,7 +1241,7 @@ mod tests {
         // The first pause that is cut leaves the room, and not more.
         let mut fixed = wait(Some(ms(4000)));
         fixed.every = Some(9 * SECOND);
-        let mut state = fixed.begun().unwrap();
+        let mut state = fixed.begun(Instant::now()).unwrap();
         let until = state.options.until.unwrap();
         let mut left_after = |took, left| {
             let now = until - ms(left);
@@ -1212,7 +1250,7 @@ mod tests {
         assert_eq!(left_after(100, 2000), ms(300));
         assert_eq!(left_after(1000, 2000), ms(500));
         // So long that it has no end.
-        let state = wait(Some(Duration::MAX)).begun().unwrap();
+        let state = wait(Some(Duration::MAX)).begun(Instant::now()).unwrap();
         assert_eq!(
             (state.options.until, state.single, state.options.once),
             (None, false, true)
@@ -1221,7 +1259,7 @@ mod tests {
 
     #[test]
     fn the_silence_is_counted_from_the_last_answer() {
-        let mut state = wait(None).begun().unwrap();
+        let mut state = wait(None).begun(Instant::now()).unwrap();
         let begins = state.answered;
         let lost = || Err(io(ErrorKind::ConnectionReset));
         goes_on(state.told(lost(), begins + 59 * SECOND));
@@ -1233,7 +1271,7 @@ mod tests {
         );
         let mut never = wait(None);
         never.silence = None;
-        let mut state = never.begun().unwrap();
+        let mut state = never.begun(Instant::now()).unwrap();
         goes_on(state.told(lost(), begins + 100_000 * SECOND));
     }
 }

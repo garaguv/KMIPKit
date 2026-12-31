@@ -2014,6 +2014,25 @@ mod asynchronous {
         assert!(started.elapsed() < Duration::from_secs(20));
     }
 
+    #[tokio::test]
+    async fn common_async_transport_with_a_wait_of_its_own() {
+        let told = Told::new();
+        let (asked, answers) = (Arc::clone(&told.asked), Arc::clone(&told.answers));
+        let pool = Pool::over(told, Version::V2_1);
+        pool.set_pool_wait(Some(Duration::from_millis(50)));
+        let first = tokio::spawn({
+            let pool = pool.clone();
+            async move { pool.send(&destroy("a-key")).await }
+        });
+        asked.notified().await;
+        let started = Instant::now();
+        let error = pool.send(&destroy("a-key")).await.unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::PoolTimeout);
+        assert!(started.elapsed() < Duration::from_secs(20));
+        answers.notify_one();
+        assert_eq!(first.await.unwrap().unwrap_err().kind(), ErrorKind::Server);
+    }
+
     /// Gives the same answer to every request.
     #[derive(Clone)]
     struct Always(Vec<u8>);

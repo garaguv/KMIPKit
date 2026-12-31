@@ -114,7 +114,10 @@ public class KmipKitProperties {
 
         /** The most connections at once. */
         private int size = 4;
-        /** The longest a thread waits for a connection when all are in use. Default: for as long as it takes. */
+        /**
+         * The longest a thread waits for a connection when all are in use. Default: until 30 seconds pass without
+         * any coming back; negative: no limit.
+         */
         private Duration wait;
         /** Connect when the application starts, and fail it if that fails; else at the first use. */
         private boolean connectAtStart;

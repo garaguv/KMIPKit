@@ -69,7 +69,8 @@ So the timeouts are what bound a call: `timeout_ms` for each read and
 write, `exchange_timeout_ms` for a request and its whole answer,
 `connect_timeout_ms` for connecting, `pool_wait_ms` for waiting for a
 connection of a pool ([settings](settings.md#timeouts)). The defaults are
-30 seconds, 120 seconds for a whole exchange and, for the pool, forever.
+30 seconds, 120 seconds for a whole exchange and, for the pool, until 30
+seconds pass without a connection coming back.
 
 ## Several threads: a pool
 
@@ -102,7 +103,7 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 
 | | |
 |---|---|
-| `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`. |
+| `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default 30 seconds without any coming back); past it, `PoolTimeout`. |
 | `pool.try_get()` | The same without waiting: `None` if every connection is in use. |
 | `pool.send(request, call=None)` | Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on. |
 | `pool.validate_request(request)`, `pool.preview_request(request)` | Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on. |

@@ -235,6 +235,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             cTransport->LimitNextExchange = Upcalls.AsyncTransportLimitPtr;
             cTransport->ExchangeTimeoutMs = ClientOptions.ToMillis(
                 ClientOptions.NotZero(transport.ExchangeTimeout, nameof(transport.ExchangeTimeout)));
+            cTransport->PoolWaitMs = ClientOptions.PoolWaitToMillis(transport.PoolWait);
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(

@@ -1023,6 +1023,13 @@ public interface IAsyncTransport : IDisposable
     /// </summary>
     TimeSpan? ExchangeTimeout => null;
 
+    /// <summary>
+    /// How long a request waits for the transport while another has it, as <see cref="ClientOptions.PoolWait"/>. Null, the
+    /// default: until 30 seconds pass without the end of any; negative: no limit; zero: it does not wait. Asked once, by
+    /// <see cref="AsyncPool.Over"/>. From 2.0.0 on.
+    /// </summary>
+    TimeSpan? PoolWait => null;
+
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }
 }

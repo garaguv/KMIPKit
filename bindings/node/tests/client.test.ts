@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
+import { type AddressInfo, createServer, type Socket } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -685,6 +686,98 @@ test('a pool lends its clients', async () => {
   await pool.close();
   assert.ok(pool.closed);
   await assert.rejects(pool.get(), { code: 'ERR_KMIP_CLOSED' });
+});
+
+const late = new Error('it waits still');
+
+test('a call waits its time, and more by default when a connection comes back', async () => {
+  // What the program said is the whole wait, also when one comes back meanwhile.
+  const pool = closing(await Pool.connect(server.options({ poolWaitMs: 600 }), 1));
+  const lent = await pool.get();
+  const started = performance.now();
+  const [first, second] = [pool.get(), pool.get()];
+  await sleep(300);
+  await lent.close();
+  const again = await first;
+  await assert.rejects(second, (error) => {
+    const waited = performance.now() - started;
+    return error instanceof k.PoolTimeout && waited > 590 && waited < 10_000;
+  });
+  await again.close();
+  // Not said, it is 30 seconds: the library says how long is left.
+  const free = closing(await Pool.connect(server.options(), 1));
+  const only = await free.get();
+  const waiting = free.get();
+  await assert.rejects(Promise.race([waiting, sleep(100).then(() => Promise.reject(late))]), late);
+  await only.close();
+  await (await waiting).close();
+});
+
+test('a connection being opened does not hold back another, and one that fails its place', async (t) => {
+  // A server that accepts, and says nothing.
+  const accepted: Socket[] = [];
+  const silent = createServer((socket) => accepted.push(socket));
+  await new Promise<void>((resolve) => silent.listen(0, '127.0.0.1', resolve));
+  t.after(() => silent.close());
+  const { port } = silent.address() as AddressInfo;
+  const pool = closing(await Pool.connect({ host: '127.0.0.1', port, poolWaitMs: 0 }, 2));
+  const calls = [pool.get(), pool.get()].map((each) => assert.rejects(each, k.TlsError));
+  await assert.rejects(pool.get(), k.PoolTimeout);
+  while (accepted.length < 2) await sleep(5);
+  for (const socket of accepted) socket.destroy();
+  await Promise.all(calls);
+  assert.equal(pool.inUse, 0);
+});
+
+test('a wait for an answer and the calls that take a connection take turns', async () => {
+  const order: string[] = [];
+  const trace = ({ kind, text }: k.Event) => {
+    if (kind === k.EventKind.REQUEST && text.includes('Poll')) order.push('poll');
+  };
+  const pool = closing(await Pool.connect(server.options({ trace }), 1));
+  const lent = await pool.get();
+  const before = pool.use(() => void order.push('before'));
+  // It is asked whether to stop before the Poll, and again while that waits in the queue.
+  let asked = 0;
+  const { signal } = new AbortController();
+  Object.defineProperty(signal, 'aborted', { get: () => ((asked += 1), false) });
+  const answer = pool.waitFor(Buffer.from('nothing'), { upToMs: 60_000, signal });
+  const refused = assert.rejects(answer, k.KmipError);
+  asked = 0;
+  while (asked < 3) await sleep(10);
+  const after = pool.use(() => void order.push('after'));
+  await lent.close();
+  await Promise.all([before, refused, after]);
+  assert.deepEqual(order, ['before', 'poll', 'after']);
+});
+
+test('a turn whose call does not start is left, and its place is for another', async (t) => {
+  const pool = closing(await Pool.connect(server.options({ poolWaitMs: 1000 }), 1));
+  const later = library().later as { kmip_pool_turn_take: unknown };
+  const none = t.mock.method(later, 'kmip_pool_turn_take' as never, () =>
+    Promise.reject(new Error('the system gives no more threads')),
+  );
+  await assert.rejects(pool.get(), /no more threads/);
+  none.mock.restore();
+  assert.equal(pool.inUse, 0);
+  await (await pool.get()).close();
+});
+
+test('a call that waits without limit looks whether it has a connection, told or not', async (t) => {
+  const pool = closing(await Pool.connect(server.options({ poolWaitMs: -1 }), 1));
+  const lent = await pool.get();
+  const now = library().now as { kmip_pool_turn_new: (...given: unknown[]) => number };
+  const { kmip_pool_turn_new: made } = now;
+  // Nobody tells it.
+  t.mock.method(now, 'kmip_pool_turn_new', (of: unknown, _told: unknown, ...rest: unknown[]) =>
+    made(of, null, ...rest),
+  );
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const waiting = pool.get();
+  await new Promise(setImmediate);
+  await lent.close();
+  t.mock.timers.tick(30_000);
+  await (await waiting).close();
 });
 
 test('a wait of 0 for a connection does not wait', async () => {

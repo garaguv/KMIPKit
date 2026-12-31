@@ -120,6 +120,7 @@ struct Told {
 struct Tunnel : AsyncTransport {
     std::shared_ptr<Told> told;
     std::chrono::milliseconds limit{0};
+    std::optional<std::chrono::milliseconds> wait;
 
     explicit Tunnel(std::shared_ptr<Told> by) : told(std::move(by)) {}
 
@@ -128,6 +129,7 @@ struct Tunnel : AsyncTransport {
     }
 
     [[nodiscard]] std::chrono::milliseconds exchange_timeout() const override { return limit; }
+    [[nodiscard]] std::optional<std::chrono::milliseconds> pool_wait() const override { return wait; }
 };
 
 /// A transport of a pool that keeps what it is given, and answers at once.
@@ -1612,6 +1614,20 @@ int main() {
             (void)error_of<TimeoutError>(
                 [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, ErrorKind::Timeout);
             KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
+        }},
+        {"common_async_transport_with_a_wait_of_its_own", [] {
+            const auto told = std::make_shared<Told>();
+            auto transport = std::make_unique<Tunnel>(told);
+            transport->wait = std::chrono::milliseconds(50);
+            auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
+            auto first = pool.send(DiscoverVersionsRequest{});
+            told->wait_asked(1);
+            const auto started = std::chrono::steady_clock::now();
+            (void)error_of<PoolTimeoutError>(
+                [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, ErrorKind::PoolTimeout);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
+            told->answer();
+            (void)first.get();
         }},
         // The same as common_refusal_in_another_version, with the pool and a client taken from it.
         {"refusal_in_another_version_through_the_async_pool", [] {

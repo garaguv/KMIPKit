@@ -85,7 +85,7 @@ settings are only for the module:
 | | Default | |
 |---|---|---|
 | `pool` | 8 | The most connections to that server at once. Another thread waits for one |
-| `pool-wait` | For as long as it takes | Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR` |
+| `pool-wait` | 30 seconds without any coming back | Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR` |
 | `find-timeout` | 86400, a day | Seconds that a whole search may take, from 1.6.0 on ([below](#how-long-a-search-may-take)). Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR` |
 | `remember-labels` | It asks each time | Seconds that it remembers which objects have a label, from 1.6.0 on ([below](#a-program-that-looks-its-key-up-each-time)) |
 

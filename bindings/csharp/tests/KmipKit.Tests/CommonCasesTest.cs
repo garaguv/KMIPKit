@@ -1622,13 +1622,15 @@ public sealed class CommonCasesTest
     }
 
     /// <summary>A transport of the program that answers when it is told to.</summary>
-    private sealed class Told(TimeSpan? limit = null) : IAsyncTransport
+    private sealed class Told(TimeSpan? limit = null, TimeSpan? wait = null) : IAsyncTransport
     {
         internal SemaphoreSlim Asked { get; } = new(0);
 
         internal TaskCompletionSource Answers { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public TimeSpan? ExchangeTimeout => limit;
+
+        public TimeSpan? PoolWait => wait;
 
         public async Task<byte[]> ExchangeAsync(byte[] request)
         {
@@ -1698,7 +1700,15 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
-    public async Task CommonAsyncTransportWithATimeOfItsOwn()
+    public void APartOfAMillisecondIsAWholeOne()
+    {
+        Assert.Equal(1, ClientOptions.ToMillis(TimeSpan.FromTicks(1)));
+        Assert.Equal(2, ClientOptions.ToMillis(TimeSpan.FromMilliseconds(1.9)));
+        Assert.Equal(2, ClientOptions.ToMillis(TimeSpan.FromMilliseconds(2)));
+        Assert.Equal(1, ClientOptions.ToMillis(TimeSpan.Zero));
+        Assert.True(ClientOptions.ToMillis(TimeSpan.MaxValue) > 0);
+    }
+
     [Fact]
     public void AnEncodingThatIsNotKnown()
     {
@@ -1706,6 +1716,8 @@ public sealed class CommonCasesTest
         Assert.Equal(Encoding.Ttlv, Sent.Known(0));
     }
 
+    [Fact]
+    public async Task CommonAsyncTransportWithATimeOfItsOwn()
     {
         var told = new Told(TimeSpan.FromMilliseconds(50));
         await using AsyncPool pool = AsyncPool.Over(told, KmipVersion.V2_1);
@@ -1715,6 +1727,22 @@ public sealed class CommonCasesTest
         Assert.Equal(ErrorKind.Timeout, failed.Kind);
         Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20));
         told.Answers.SetResult();
+    }
+
+    [Fact]
+    public async Task CommonAsyncTransportWithAWaitOfItsOwn()
+    {
+        var told = new Told(wait: TimeSpan.FromMilliseconds(50));
+        await using AsyncPool pool = AsyncPool.Over(told, KmipVersion.V2_1);
+        Task first = pool.SendAsync(new DiscoverVersionsRequest());
+        await told.Asked.WaitAsync();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        KmipException failed = await Assert.ThrowsAnyAsync<KmipException>(
+            () => pool.SendAsync(new DiscoverVersionsRequest()));
+        Assert.Equal(ErrorKind.PoolTimeout, failed.Kind);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20));
+        told.Answers.SetResult();
+        await first;
     }
 
     private sealed class Always(byte[] answer) : IAsyncTransport

@@ -3,6 +3,7 @@ package kmipkit
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // The hints of the C ABI (crates/kmipkit-ffi/src/status.rs) as C writes
@@ -121,5 +122,16 @@ func TestAnEncodingThatIsNotKnown(t *testing.T) {
 	}
 	if known := knownEncoding(0); known == nil || *known != EncodingTTLV {
 		t.Error(known)
+	}
+}
+
+func TestAPartOfAMillisecondIsAWholeOne(t *testing.T) {
+	for _, each := range []struct {
+		given time.Duration
+		want  int64
+	}{{1, 1}, {1900 * time.Microsecond, 2}, {2 * time.Millisecond, 2}, {0, 0}, {-1, -1}} {
+		if got := int64(milliseconds(each.given)); got != each.want {
+			t.Errorf("%v: %d", each.given, got)
+		}
 	}
 }

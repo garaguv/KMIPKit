@@ -213,7 +213,7 @@ Every setting of the client, its default and when to change it is in
 A pool (`pool(size)`) holds up to `size` connections, opened when first
 needed and lent, one at a time, to whichever thread asks. When every
 connection is in use, a request waits for one; `pool_wait` bounds the wait,
-past which the request fails with the kind `PoolTimeout`.
+by default 30 seconds without any coming back, past which the request fails with the kind `PoolTimeout`.
 
 - The first connection agrees the KMIP version with the server; the others
   speak it without asking.

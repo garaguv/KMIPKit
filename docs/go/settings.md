@@ -70,7 +70,7 @@ How to use each: [Connecting](connecting.md).
 | `Timeout` | 30 seconds | How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](#which-timeout-applies-where)). |
 | `ConnectTimeout` | the timeout | How long to wait for the TCP connection to open, to each address of the host. |
 | `ExchangeTimeout` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says. |
-| `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. `kmipkit.NoWait`: it does not wait. |
+| `PoolWait` | 30 seconds without any coming back | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. Negative: for as long as it takes. `kmipkit.NoWait`: it does not wait. |
 | `Retry` | once, at once, the requests that only read | When a request is sent again after the connection failed: a `*Retry`, below. |
 | `ConnectRetry` | `nil`: one attempt | How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `HeaderFields` | `nil`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |

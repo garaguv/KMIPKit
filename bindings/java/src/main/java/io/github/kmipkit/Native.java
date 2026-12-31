@@ -3413,6 +3413,72 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_POOL_TURN_NEW =
+        Library.function("kmip_pool_turn_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_pool_get} in two parts, for a program with a loop of its own, which must not
+     * wait in a thread: this takes a turn, in the same queue as every other call, and does
+     * not wait. When {@code kmip_pool_turn_left_ms} gives 0, {@code kmip_pool_turn_take} has a connection
+     * for it, or its error. Ask it at once, and when {@code told} is called or that time passes.
+     *
+     * {@code told} may be null. It is called from any thread, and not once
+     * {@code kmip_pool_turn_take} or {@code kmip_pool_turn_free} have returned; it must not block nor
+     * use the pool. From 2.0.0 on.
+     */
+    static int kmip_pool_turn_new(MemorySegment poolPointer, MemorySegment told, MemorySegment user, MemorySegment turn, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_TURN_NEW.invokeExact(poolPointer, told, user, turn, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_TURN_LEFT_MS =
+        Library.function("kmip_pool_turn_left_ms", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many milliseconds the call may still wait: 0 once it has a connection or an
+     * error, negative if it has no limit. 0 if {@code turn} is null.
+     */
+    static long kmip_pool_turn_left_ms(MemorySegment turn) {
+        try {
+            return (long) KMIP_POOL_TURN_LEFT_MS.invokeExact(turn);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_TURN_TAKE =
+        Library.function("kmip_pool_turn_take", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The connection of the turn, as {@code kmip_pool_get} gives it, which may have to open it;
+     * or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
+     * returns.
+     */
+    static int kmip_pool_turn_take(MemorySegment turn, MemorySegment client, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_TURN_TAKE.invokeExact(turn, client, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_TURN_FREE =
+        Library.function("kmip_pool_turn_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Leaves the queue: a turn that is not to be taken. Null is accepted.
+     */
+    static void kmip_pool_turn_free(MemorySegment turn) {
+        try {
+            KMIP_POOL_TURN_FREE.invokeExact(turn);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_POOL_SIZE =
         Library.function("kmip_pool_size", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
@@ -8877,6 +8943,13 @@ final class Native {
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS);
 
     /**
+     * Called when what a {@code kmip_pool_turn} waits for has come, with the {@code user} given
+     * with it.
+     */
+    static final FunctionDescriptor KMIP_TURN_TOLD =
+        FunctionDescriptor.ofVoid(ADDRESS);
+
+    /**
      * Called when a request is answered, on the thread of the pool, with the
      * {@code user} given with the request: {@code status} says how it went; if it went
      * well {@code response} points to the response structure of the operation (a
@@ -9388,6 +9461,10 @@ final class Native {
         "kmip_pool_new",
         "kmip_pool_get",
         "kmip_pool_try_get",
+        "kmip_pool_turn_new",
+        "kmip_pool_turn_left_ms",
+        "kmip_pool_turn_take",
+        "kmip_pool_turn_free",
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",

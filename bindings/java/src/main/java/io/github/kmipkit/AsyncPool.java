@@ -401,6 +401,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
                 Upcalls.Carrier.LIMIT);
             structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "exchange_timeout_ms"),
                 ClientOptions.millis(ClientOptions.notZero(transport.exchangeTimeout(), "exchangeTimeout")));
+            structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "pool_wait_ms"),
+                ClientOptions.poolWaitMillis(transport.poolWait()));
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);

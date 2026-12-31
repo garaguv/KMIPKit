@@ -645,7 +645,8 @@ final class Structs {
         ADDRESS.withName("tls_group"),
         ADDRESS.withName("tls_details"),
         ADDRESS.withName("limit_next_exchange"),
-        JAVA_LONG.withName("exchange_timeout_ms"));
+        JAVA_LONG.withName("exchange_timeout_ms"),
+        JAVA_LONG.withName("pool_wait_ms"));
 
     /**
      * What to do with what a server sends. Each function returns 0 to accept

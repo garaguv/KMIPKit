@@ -45,6 +45,8 @@ from typing import Any
 
 # kmip_pool: an opaque handle, a c_void_p.
 
+# kmip_pool_turn: an opaque handle, a c_void_p.
+
 # kmip_reply: an opaque handle, a c_void_p.
 
 # kmip_tls_details: an opaque handle, a c_void_p.
@@ -516,6 +518,8 @@ class kmip_profile_identity(Structure):
         ("version_from", c_uint32),
     ]
 
+kmip_turn_told = CFUNCTYPE(None, c_void_p)
+
 
 class kmip_transport(Structure):
     _fields_ = [
@@ -668,6 +672,7 @@ class kmip_async_transport(Structure):
         ("tls_details", CFUNCTYPE(None, c_void_p, c_void_p)),
         ("limit_next_exchange", CFUNCTYPE(None, c_void_p, c_int64)),
         ("exchange_timeout_ms", c_int64),
+        ("pool_wait_ms", c_int64),
     ]
 
 
@@ -3433,6 +3438,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_pool_new": (c_uint32, (POINTER(kmip_options), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_pool_get": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_pool_try_get": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_pool_turn_new": (c_uint32, (c_void_p, kmip_turn_told, c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_pool_turn_left_ms": (c_int64, (c_void_p,)),
+    "kmip_pool_turn_take": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_pool_turn_free": (None, (c_void_p,)),
     "kmip_pool_size": (c_size_t, (c_void_p,)),
     "kmip_pool_idle": (c_size_t, (c_void_p,)),
     "kmip_pool_in_use": (c_size_t, (c_void_p,)),

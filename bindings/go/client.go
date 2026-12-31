@@ -356,6 +356,9 @@ func Connect(options *Options) (*Client, error) {
 //   - ExchangeTimeout() time.Duration, from 1.6.0 on: how long an exchange of a
 //     pool may take if its call does not say, asked once, by AsyncPoolOver. 0:
 //     120 seconds, as without it; negative: no limit. A Client does not ask it.
+//   - PoolWait() time.Duration, from 2.0.0 on: how long a request of a pool waits
+//     for the transport while another has it, as Options.PoolWait, asked once, by
+//     AsyncPoolOver. A Client does not ask it.
 //   - Those of a Responder, for Client.Serve.
 //
 // If its connection is lost it fails, and does not open another by itself: the
@@ -400,6 +403,9 @@ func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
 	}
 	if limited, ok := transport.(interface{ ExchangeTimeout() time.Duration }); ok {
 		c.exchange_timeout_ms = milliseconds(limited.ExchangeTimeout())
+	}
+	if waits, ok := transport.(interface{ PoolWait() time.Duration }); ok {
+		c.pool_wait_ms = milliseconds(waits.PoolWait())
 	}
 	if _, ok := transport.(Responder); ok {
 		c.responds = 1

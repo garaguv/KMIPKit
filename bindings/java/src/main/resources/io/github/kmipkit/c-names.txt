@@ -1711,6 +1711,7 @@ kmip_async_transport.close	AsyncTransport.close()
 kmip_async_transport.encoding	AsyncTransport.encoding()
 kmip_async_transport.exchange_timeout_ms	AsyncTransport.exchangeTimeout()
 kmip_async_transport.limit_next_exchange	AsyncTransport.limitNextExchange
+kmip_async_transport.pool_wait_ms	AsyncTransport.poolWait()
 kmip_async_transport.tls_details	AsyncTransport.tlsDetails()
 kmip_async_validate	AsyncPool.validate
 kmip_async_wait_for	AsyncPool.waitFor

@@ -725,6 +725,7 @@ AsyncPool AsyncPool::over(
     c_transport.tls_details = &async_tls_trampoline;
     c_transport.limit_next_exchange = &async_limit_trampoline;
     c_transport.exchange_timeout_ms = state->transport->exchange_timeout().count();
+    c_transport.pool_wait_ms = detail::pool_wait(state->transport->pool_wait());
 
     kmip_error* err = nullptr;
     const kmip_status st = kmip_async_pool_over(

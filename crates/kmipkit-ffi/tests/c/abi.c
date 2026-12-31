@@ -1262,6 +1262,46 @@ static void *pool_worker(void *argument)
     return NULL;
 }
 
+static void count_told(void *user)
+{
+    ++*(_Atomic int *)user;
+}
+
+/* The turns of a program with a loop of its own. */
+static void test_pool_turn(void)
+{
+    kmip_options opts = options();
+    opts.pool_wait_ms = 200;
+    kmip_pool *pool = NULL;
+    OK(kmip_pool_new(&opts, 1, &pool, &error));
+    _Atomic int told = 0;
+    kmip_pool_turn *turns[3];
+    for (int i = 0; i < 3; i++) {
+        OK(kmip_pool_turn_new(pool, count_told, &told, &turns[i], &error));
+    }
+    CHECK(kmip_pool_turn_left_ms(turns[0]) == 0);
+    const int64_t left = kmip_pool_turn_left_ms(turns[1]);
+    CHECK(left > 0 && left <= 200);
+    kmip_client *client = NULL;
+    OK(kmip_pool_turn_take(turns[0], &client, &error));
+    /* One leaves the queue, and the connection is for the next. */
+    kmip_pool_turn_free(turns[1]);
+    kmip_client_free(client);
+    CHECK(told == 1 && kmip_pool_turn_left_ms(turns[2]) == 0);
+    OK(kmip_pool_turn_take(turns[2], &client, &error));
+    kmip_client *late = NULL;
+    kmip_error *error = NULL;
+    OK(kmip_pool_turn_new(pool, NULL, NULL, &turns[0], &error));
+    CHECK(kmip_pool_turn_take(turns[0], &late, &error) == KMIP_STATUS_POOL_TIMEOUT);
+    CHECK(late == NULL && told == 1);
+    kmip_error_free(error);
+    CHECK(kmip_pool_turn_take(NULL, &late, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_pool_turn_left_ms(NULL) == 0);
+    kmip_pool_turn_free(NULL);
+    kmip_client_free(client);
+    kmip_pool_free(pool);
+}
+
 static void test_pool(void)
 {
     kmip_options opts = options();
@@ -5556,6 +5596,28 @@ static void common_async_transport_with_a_time_of_its_own(void)
     outcomes_end(&outcomes);
 }
 
+static void common_async_transport_with_a_wait_of_its_own(void)
+{
+    struct outcomes outcomes;
+    struct tunnel tunnel;
+    outcomes_start(&outcomes);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_transport transport = tunnel_transport(&tunnel);
+    transport.pool_wait_ms = 50;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
+    const time_t started = time(NULL);
+    ask_versions(pool, NULL, &outcomes);
+    ask_versions(pool, NULL, &outcomes);
+    CHECK(outcome(&outcomes, 1) == KMIP_STATUS_POOL_TIMEOUT);
+    CHECK(difftime(time(NULL), started) < 20);
+    answer_kept(&tunnel);
+    CHECK(outcome(&outcomes, 2) == KMIP_STATUS_OK);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&outcomes);
+}
+
 /* What a trace is told of the calls that were cancelled. */
 struct cancelled {
     _Atomic int unsent, sent;
@@ -7764,6 +7826,7 @@ int main(void)
     test_receipts();
     test_closed_pool();
     test_pool();
+    test_pool_turn();
     test_pool_request();
     test_connection_errors();
     test_transport_and_handler();
@@ -7798,6 +7861,7 @@ int main(void)
     common_async_pool_closed_at_once();
     common_async_pool_opening_that_is_ended();
     common_async_transport_with_a_time_of_its_own();
+    common_async_transport_with_a_wait_of_its_own();
     common_trace_of_a_cancelled_call();
     test_header_fields();
     test_vendor_operation();

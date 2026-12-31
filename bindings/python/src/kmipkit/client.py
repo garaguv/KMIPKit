@@ -808,7 +808,8 @@ class Options:
             each 64 bytes of `max_message_size` if that is more. From 1.6.0
             on.
         pool_wait_ms: How long a pool makes a caller wait for a connection,
-            in milliseconds. None or negative: for ever. 0: it does not wait.
+            in milliseconds. None: until 30 seconds pass without any coming
+            back; negative: for ever. 0: it does not wait.
         username: *Username* of a credential sent with every request.
         password: Its *Password*.
         credentials: More credentials sent with every request, of any type
@@ -1177,6 +1178,14 @@ def _settings_to_c(settings: Settings) -> Any:
     return c
 
 
+def pool_wait(given: int | None, what: str) -> int:
+    """How long a call waits for a connection, for C: 0 is not given there, not to
+    wait is KMIP_NO_WAIT, and any other negative is no limit."""
+    if given is None:
+        return 0
+    return max(number(given, c_int64, what), -1) or -(2**63)
+
+
 def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     """A `kmip_options` from `options`, and its trace and request hook
     functions, which are to be kept alive as long as what is made with them.
@@ -1221,9 +1230,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         set_field(c, "port", options.port, "Options.port")
     for name in ("timeout_ms", "connect_timeout_ms", "exchange_timeout_ms"):
         setattr(c, name, limit(getattr(options, name), f"Options.{name}"))
-    if options.pool_wait_ms is not None:
-        wait = number(options.pool_wait_ms, c_int64, "Options.pool_wait_ms")
-        c.pool_wait_ms = wait or -(2**63)  # KMIP_NO_WAIT
+    c.pool_wait_ms = pool_wait(options.pool_wait_ms, "Options.pool_wait_ms")
     c.keep_unread_answer = kept(options.keep_unread_answer, "Options.keep_unread_answer")
     for name in (
         "insecure_skip_verification",

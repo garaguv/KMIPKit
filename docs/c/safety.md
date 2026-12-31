@@ -11,6 +11,7 @@ the header, and the tests of the library keep them
 |---|---|
 | `kmip_client` | One connection, one request at a time: **one thread at a time**. It may be used by one thread and later by another; it must not be used by two at once. The library does not lock it. |
 | `kmip_pool` | Shared. Any thread may call `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` and `kmip_pool_in_use` at any time. A client it lends is a `kmip_client`: for one thread at a time. |
+| `kmip_pool_turn` | One thread at a time, `kmip_pool_turn_take` and `kmip_pool_turn_free` too, and neither of the two inside its own `told`. |
 | `kmip_async_pool` | Shared. Any thread may give it requests, and [change it](pools.md#changing-the-pool). |
 | `kmip_async_reply` | Given back once, from any thread. |
 | `kmip_listener` | Shared: several threads may wait in `kmip_listener_accept`. |
@@ -94,9 +95,9 @@ beyond `timeout_ms` for each read and write. To bound a whole call, keep it, use
 again a connection that was lost happens before the exchange, outside
 `exchange_timeout_ms` ([timeouts](options.md#timeouts)).
 
-Two functions wait without limit unless told otherwise: `kmip_pool_get`
-(until `pool_wait_ms`, which is forever by default) and
-`kmip_async_pool_free` (until every request given has been answered).
+One function waits without limit: `kmip_async_pool_free` (until every request
+given has been answered). `kmip_pool_get` fails once 30 seconds pass without any
+connection coming back (`pool_wait_ms`; negative: it waits forever).
 `kmip_listener_accept` waits 5 minutes by default (`accept_timeout_ms`;
 negative is forever, and `KMIP_NO_WAIT` not at all), and `kmip_listener_close` or `kmip_listener_free`
 from another thread interrupts it within a few milliseconds

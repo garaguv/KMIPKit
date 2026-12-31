@@ -61,7 +61,7 @@ How to use each: [Connecting](connecting.md).
 | `timeout(Duration)` | 30 seconds | How long to wait for each read and each write on the connection, and for the whole TLS handshake; also for the connection to open, unless `connectTimeout` is set. |
 | `connectTimeout(Duration)` | the timeout | How long to wait for the connection to open (TCP), each address of the host in turn. |
 | `exchangeTimeout(Duration)` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Opening the connection is not part of it. When it passes, the call fails with `TIMEOUT` and the connection is closed. One request can have its own: `Call.exchangeTimeout` ([a call](#a-call)). |
-| `poolWait(Duration)` | for as long as it takes | How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`. |
+| `poolWait(Duration)` | 30 seconds without any coming back | How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`. |
 
 Which applies to what, and which wins:
 

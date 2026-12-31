@@ -4,14 +4,17 @@ use std::fmt;
 use std::ops::{Deref, DerefMut};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+// The clock of the timers, and not another.
+use tokio::time::Instant as Now;
 
-use super::{Client, Lender, Running};
+use super::{Client, Kept, Lender, Running};
 use crate::Version;
 use crate::client::core::{self as client_core, Core};
 use crate::client::hook::Hook;
+use crate::client::pool::patience;
 use crate::client::trace::Tracer;
 use crate::client::{
     CallOptions, ClientBuilder, Error, Event, Settings, UnreadableAttributes, Verdict,
@@ -99,6 +102,8 @@ struct State {
     tls: Option<TlsDetails>,
     /// Who the only client goes back to, in a pool of [`Pool::kept`].
     lent: Option<PooledClient>,
+    /// When the last connection came back.
+    came_back: Option<Now>,
 }
 
 /// Closing a pool closes its idle connections; the logs say so.
@@ -215,7 +220,7 @@ impl Pool {
             (state.builder.clone(), state.text_changed)
         };
         // Waiting for a call of its own is not waiting for a connection.
-        builder.pool_wait = None;
+        builder.pool_wait = Some(None);
         let tls = client.shared.state().tls.clone();
         let pool = Pool::made(client.shared.id, builder, 1, client.client.take());
         {
@@ -241,6 +246,7 @@ impl Pool {
                     idle: open.into_iter().collect(),
                     tls: None,
                     lent: None,
+                    came_back: None,
                 }),
             }),
         }
@@ -252,12 +258,13 @@ impl Pool {
     /// one to come back. Fails only if a new connection cannot be opened, or
     /// if the pool was closed ([`close`](Pool::close)).
     ///
-    /// It waits for as long as it takes unless the builder said otherwise
-    /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
-    /// [`Error::PoolTimeout`].
+    /// Once 30 seconds pass without any coming back, or what the builder said
+    /// ([`ClientBuilder::pool_wait`]), it fails with [`Error::PoolTimeout`].
     pub async fn get(&self) -> Result<PooledClient, Error> {
         let _running = Running::of(Some(&self.shared.lender), false)?;
-        self.get_until(None, None).await
+        let mut lent = self.get_until(None, None).await?;
+        lent.kept = Some(Kept::one_more(&self.shared.lender));
+        Ok(lent)
     }
 
     /// [`get`](Pool::get), for a request already counted, and before `until` if it
@@ -273,9 +280,12 @@ impl Pool {
         if let Ok(permit) = Arc::clone(&self.shared.permits).try_acquire_owned() {
             return self.lend_with(permit, until).await;
         }
-        let started = Instant::now();
-        let free = Arc::clone(&self.shared.permits).acquire_owned();
-        let (wait, tracer) = {
+        let started = Now::now();
+        let left = until.into_iter().chain(gives_up).min();
+        let left = left.map(|until| until.saturating_duration_since(started.into_std()));
+        // Always the same one, which keeps its turn.
+        let mut free = std::pin::pin!(Arc::clone(&self.shared.permits).acquire_owned());
+        let (said, tracer) = {
             let state = self.shared.state();
             (state.builder.pool_wait, state.builder.tracer.clone())
         };
@@ -286,25 +296,44 @@ impl Pool {
                 });
             }
         };
-        let left = until.into_iter().chain(gives_up).min();
-        let left = left.map(|until| until.saturating_duration_since(started));
-        let permit = match wait.into_iter().chain(left).min() {
-            None => free.await,
-            Some(wait) => match tokio::time::timeout(wait, free).await {
-                Ok(permit) => permit,
-                Err(_) => {
-                    log_line_of!(
-                        warn,
-                        logging::POOL,
-                        Ids::NONE,
-                        "pool={} had no free connection after {}",
-                        self.shared.id,
-                        logging::Time(wait)
-                    );
-                    waited();
-                    return Err(Error::PoolTimeout { waited: wait });
+        let limit = || {
+            let last = self.shared.state().came_back;
+            let moved = last.map_or_else(Default::default, |last| last.duration_since(started));
+            patience(said, moved).into_iter().chain(left).min()
+        };
+        let permit = loop {
+            let Some(wait) = limit() else {
+                break free.as_mut().await;
+            };
+            // One that no clock has is for ever.
+            let Some(ends) = started.checked_add(wait) else {
+                break free.as_mut().await;
+            };
+            let given = tokio::time::timeout_at(ends, free.as_mut()).await;
+            if matches!(given, Ok(Err(_))) || self.closed() {
+                waited();
+                return Err(Error::PoolClosed);
+            }
+            // One may have come back meanwhile, for another call; and one that is
+            // given when the time is over is for another too.
+            let late = limit().filter(|wait| *wait <= started.elapsed());
+            let Some(wait) = late else {
+                match given {
+                    Ok(permit) => break permit,
+                    Err(_) => continue,
                 }
-            },
+            };
+            drop(given);
+            log_line_of!(
+                warn,
+                logging::POOL,
+                Ids::NONE,
+                "pool={} had no free connection after {}",
+                self.shared.id,
+                logging::Time(wait)
+            );
+            waited();
+            return Err(Error::PoolTimeout { waited: wait });
         };
         waited();
         // Closing the pool closes its semaphore.
@@ -370,6 +399,7 @@ impl Pool {
             conn: client.core.calls.conn(),
             client: Some(client),
             shared: Arc::clone(&self.shared),
+            kept: None,
             _permit: permit,
         };
         if opened || self.shared.state().tls.is_none() {
@@ -435,7 +465,8 @@ impl Pool {
     /// [`send`](Pool::send) that wait for a connection are sent too. Every other
     /// fails with [`Error::PoolClosed`] from the moment this is called, those of a
     /// client lent before included. It does not wait for those clients to be
-    /// dropped.
+    /// dropped: while they are all the connections there are, what waits for one
+    /// fails so too.
     ///
     /// Nothing happens until it is awaited. If its future is dropped, or if
     /// [`close`](Pool::close) is not to wait any more, that one closes the pool at
@@ -449,6 +480,11 @@ impl Pool {
             let none = lender.none.notified();
             if self.in_flight() == 0 {
                 break;
+            }
+            // The program has every connection: those that wait for one would wait
+            // for whoever waits here.
+            if lender.kept.load(Ordering::SeqCst) >= self.shared.size {
+                self.lend_no_more();
             }
             none.await;
         }
@@ -535,6 +571,7 @@ impl Pool {
             conn: client.core.calls.conn(),
             client: Some(client),
             shared: Arc::clone(&self.shared),
+            kept: None,
             _permit: permit,
         };
         lent.tls_details()
@@ -606,6 +643,14 @@ impl Pool {
         let mut state = self.shared.state();
         state.text_changed |= settings.changes_text();
         state.builder.settings = settings.or(state.builder.settings);
+    }
+
+    /// How long a call that begins to wait for a connection from now on waits
+    /// ([`ClientBuilder::pool_wait`]), `None` for ever: also of a pool over a
+    /// transport of the program ([`over`](Pool::over)), which has no builder. From
+    /// 2.0.0 on.
+    pub fn set_pool_wait(&self, wait: Option<Duration>) {
+        self.shared.state().builder.pool_wait = Some(wait);
     }
 
     /// The settings a client taken now has: see
@@ -736,6 +781,8 @@ pub struct PooledClient {
     /// (`std::mem::swap`) may be of another server, and is not taken back.
     conn: u64,
     shared: Arc<Shared>,
+    /// Whether the program has it, and not a request.
+    kept: Option<Kept>,
     /// Given back after the client is: fields drop in this order.
     _permit: OwnedSemaphorePermit,
 }
@@ -772,6 +819,7 @@ impl Drop for PooledClient {
                 return;
             }
             state.idle.push(client);
+            state.came_back = Some(Now::now());
         }
     }
 }
@@ -779,5 +827,103 @@ impl Drop for PooledClient {
 impl fmt::Debug for PooledClient {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.deref().fmt(f)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::transport::aio::Exchange;
+
+    const S: fn(u64) -> Duration = Duration::from_secs;
+
+    /// A transport that carries nothing: these tests only lend it.
+    struct Nothing;
+
+    impl AsyncTransport for Nothing {
+        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
+            unreachable!("nothing is sent")
+        }
+    }
+
+    type Waits = tokio::task::JoinHandle<(Duration, Result<PooledClient, Error>)>;
+
+    /// A call that waits for a connection already, and how long it waits.
+    async fn waits(pool: &Pool) -> Waits {
+        let pool = pool.clone();
+        let call = tokio::spawn(async move {
+            let started = Now::now();
+            let lent = pool.get().await;
+            (started.elapsed(), lent)
+        });
+        tokio::task::yield_now().await;
+        assert!(!call.is_finished());
+        call
+    }
+
+    /// Two wait for the only connection, which comes back at 25 seconds and is for
+    /// the first. When the second ends, and how.
+    async fn second_of_two(wait: Option<Option<Duration>>) -> (Duration, Result<(), Error>) {
+        let pool = Pool::over(Nothing, Version::V2_1);
+        if let Some(wait) = wait {
+            pool.set_pool_wait(wait);
+        }
+        let lent = pool.get().await.unwrap();
+        let (first, second) = (waits(&pool).await, waits(&pool).await);
+        tokio::time::sleep(S(25)).await;
+        drop(lent);
+        let _lent = first.await.unwrap().1.unwrap();
+        let (after, lent) = second.await.unwrap();
+        (after, lent.map(drop))
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_wait_begins_again_when_a_connection_comes_back() {
+        let of = |wait: u64| move |error: &Error| matches!(error, Error::PoolTimeout { waited } if *waited == S(wait));
+        let (after, why) = second_of_two(None).await;
+        assert!(after.as_secs() == 55 && of(55)(&why.unwrap_err()));
+        // What the program said is the whole wait.
+        let (after, why) = second_of_two(Some(Some(S(40)))).await;
+        assert!(after.as_secs() == 40 && of(40)(&why.unwrap_err()));
+    }
+
+    /// One that does not wait any more leaves its turn, and what was not lent does
+    /// not come back.
+    #[tokio::test(start_paused = true)]
+    async fn a_wait_that_is_dropped_and_a_connection_that_is_not_opened() {
+        let pool = Pool::over(Nothing, Version::V2_1);
+        let lent = pool.get().await.unwrap();
+        let (first, second) = (waits(&pool).await, waits(&pool).await);
+        first.abort();
+        assert!(first.await.unwrap_err().is_cancelled());
+        assert!(pool.shared.state().came_back.is_none());
+        tokio::time::sleep(S(5)).await;
+        drop(lent);
+        second.await.unwrap().1.unwrap();
+        let pool = Pool::made(1, crate::Client::builder("localhost").port(1), 1, None);
+        // Its place is for the call that waits, and gives that one no more time.
+        let lent = Arc::clone(&pool.shared.permits)
+            .try_acquire_owned()
+            .unwrap();
+        let next = waits(&pool).await;
+        drop(lent);
+        assert!(matches!(next.await.unwrap().1, Err(Error::Transport(_))));
+        assert!(matches!(pool.get().await, Err(Error::Transport(_))));
+        assert!(pool.shared.state().came_back.is_none() && pool.in_use() == 0);
+    }
+
+    /// The program has the only connection: closing does not wait for it, nor for
+    /// what waits for it.
+    #[tokio::test(start_paused = true)]
+    async fn closing_does_not_wait_for_a_call_that_nobody_will_end() {
+        let pool = Pool::over(Nothing, Version::V2_1);
+        pool.set_pool_wait(None);
+        let lent = pool.get().await.unwrap();
+        let queued = waits(&pool).await;
+        let started = Now::now();
+        pool.close_and_wait().await;
+        assert_eq!(started.elapsed(), Duration::ZERO);
+        assert!(matches!(queued.await.unwrap().1, Err(Error::PoolClosed)));
+        drop(lent);
     }
 }

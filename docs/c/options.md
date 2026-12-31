@@ -83,7 +83,7 @@ Guide: [connecting](connecting.md).
 | `timeout_ms` | 30 seconds | `.timeout` |
 | `connect_timeout_ms` | As `timeout_ms` | `.connect_timeout` |
 | `exchange_timeout_ms` | 0: 120 seconds; negative: no bound beyond `timeout_ms` | `.exchange_timeout` |
-| `pool_wait_ms` | For as long as it takes (0 and negative are the same); `KMIP_NO_WAIT` does not wait | `.pool_wait` |
+| `pool_wait_ms` | 0: until 30 seconds pass without any coming back; negative: for as long as it takes; `KMIP_NO_WAIT` does not wait | `.pool_wait` |
 
 `timeout_ms` bounds each read and each write (writing a request, each part of
 reading its response), the TLS handshake as a whole and, unless

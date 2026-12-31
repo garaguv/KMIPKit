@@ -649,6 +649,18 @@ internal static unsafe partial class Native
     internal static partial uint kmip_pool_try_get(nint poolPointer, nint client, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_turn_new(nint poolPointer, nint told, nint user, nint turn, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial long kmip_pool_turn_left_ms(nint turn);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_turn_take(nint turn, nint client, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_pool_turn_free(nint turn);
+
+    [LibraryImport(LibraryName)]
     internal static partial nuint kmip_pool_size(nint poolPointer);
 
     [LibraryImport(LibraryName)]
@@ -1700,6 +1712,10 @@ internal static unsafe partial class Native
         "kmip_pool_new",
         "kmip_pool_get",
         "kmip_pool_try_get",
+        "kmip_pool_turn_new",
+        "kmip_pool_turn_left_ms",
+        "kmip_pool_turn_take",
+        "kmip_pool_turn_free",
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",

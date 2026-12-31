@@ -558,7 +558,8 @@ type Options struct {
 	// 1.6.0 on.
 	MaxMessageItems int
 	// PoolWait is how long a pool makes a caller wait for a connection. 0:
-	// for ever, as a negative one. NoWait: it does not wait.
+	// until 30 seconds pass without any coming back; negative: for ever.
+	// NoWait: it does not wait.
 	PoolWait time.Duration
 	// Username is the Username of a credential sent with every request.
 	Username string
@@ -670,8 +671,7 @@ func (h optionHandles) delete() {
 }
 
 // milliseconds is a duration as the library takes it: 0 the default,
-// NoWait not to wait, another negative for ever, and anything else at least one
-// millisecond.
+// NoWait not to wait, another negative for ever, and anything else rounded up.
 func milliseconds(d time.Duration) C.int64_t {
 	switch {
 	case d == NoWait:
@@ -680,8 +680,9 @@ func milliseconds(d time.Duration) C.int64_t {
 		return -1
 	case d == 0:
 		return 0
-	case d < time.Millisecond:
-		return 1
+	case d%time.Millisecond != 0:
+		// A part of a millisecond is a whole one.
+		return C.int64_t(d.Milliseconds() + 1)
 	}
 	return C.int64_t(d.Milliseconds())
 }

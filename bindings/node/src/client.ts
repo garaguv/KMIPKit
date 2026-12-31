@@ -132,6 +132,11 @@ export interface Transport {
    * transport is closed. Not given, or 0: 120 seconds; negative: no limit. Read once, by
    * `AsyncPool.over`; a `Client` does not look at it. From 1.6.0 on. */
   readonly exchangeTimeoutMs?: number;
+  /** How long a request of an `AsyncPool` waits for the transport while another has it, in
+   * milliseconds, as `Options.poolWaitMs`. Not given: until 30 seconds pass without the end of any;
+   * negative: no limit; 0: it does not wait. Read once, by `AsyncPool.over`; a `Client` does not look
+   * at it. From 2.0.0 on. */
+  readonly poolWaitMs?: number;
   /** The largest message `receive` may give, in bytes: a larger one ends `serve`. Read once, by
    * `over`. Not given, or 0: 16 MiB. From 1.5.0 on. */
   readonly maxMessageSize?: number;

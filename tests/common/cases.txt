@@ -502,6 +502,12 @@ server none
 do Sends a request with an asynchronous pool over a transport of the program that says 50 milliseconds as the time of an exchange, and never answers.
 then It fails with the kind Timeout in less than 20 seconds.
 
+case async_transport_with_a_wait_of_its_own
+row The time of an exchange of an asynchronous transport of the program
+server none
+do Sends two requests at once with an asynchronous pool over a transport of the program, which has one connection and does not answer yet. The transport says 50 milliseconds as the wait for it; in Rust the pool is told (`set_pool_wait`).
+then The second fails with the kind PoolTimeout in less than 20 seconds. The transport answers, and the first is done.
+
 case trace_of_a_cancelled_call
 row Whether a cancelled call was sent, in the trace
 server none

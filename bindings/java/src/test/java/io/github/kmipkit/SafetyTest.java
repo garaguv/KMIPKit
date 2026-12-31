@@ -273,6 +273,8 @@ class SafetyTest {
         assertEquals(0, ClientOptions.millis(null));
         assertEquals(-1, ClientOptions.millis(Duration.ofSeconds(-1)));
         assertEquals(1, ClientOptions.millis(Duration.ofNanos(1)));
+        assertEquals(2, ClientOptions.millis(Duration.ofNanos(1_900_000)));
+        assertEquals(2, ClientOptions.millis(Duration.ofMillis(2)));
         assertEquals(1, ClientOptions.millis(Duration.ZERO), "a pool wait of zero does not wait");
         assertEquals(Long.MAX_VALUE, ClientOptions.millis(Duration.ofSeconds(Long.MAX_VALUE)));
 

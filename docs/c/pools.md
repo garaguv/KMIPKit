@@ -75,8 +75,12 @@ a pool of 4 connections
 
 | Function | What it does |
 |---|---|
-| `kmip_pool_get` | Takes a connection, waiting for one if all are in use. With `pool_wait_ms` set in the options, it waits at most that long and then fails with `KMIP_STATUS_POOL_TIMEOUT`. |
+| `kmip_pool_get` | Takes a connection, waiting for one if all are in use. Once 30 seconds pass without any coming back, or what `pool_wait_ms` of the options says, it fails with `KMIP_STATUS_POOL_TIMEOUT`. |
 | `kmip_pool_try_get` | The same without waiting: if every connection is in use it succeeds and `client` receives null. |
+| `kmip_pool_turn_new` | For a program with a loop of its own: `kmip_pool_get` in two parts. It takes a turn (`kmip_pool_turn`) in the same queue as every other call and does not wait in a thread. `told` (`kmip_turn_told`, or null) is called, from any thread, when what it waits for has come. From 2.0.0 on. |
+| `kmip_pool_turn_left_ms` | How long that call may still wait: 0 once `kmip_pool_turn_take` has a connection or an error for it; negative, it has no limit. Ask it at once, when `told` is called, and when that time passes. |
+| `kmip_pool_turn_take` | Gives the connection, which it may have to open, or the error, and frees the turn. |
+| `kmip_pool_turn_free` | Leaves the queue. |
 | `kmip_client_free` | Gives a client of a pool back to it, still connected. |
 | `kmip_pool_send_with` | Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_get`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on. |
 | `kmip_pool_size` | How many connections the pool may have. |
@@ -427,6 +431,7 @@ static kmip_status pool_over(struct tunnel *tunnel, kmip_async_pool **pool, kmip
 | `user` | Must stay valid until `close` has been called. A reply still not given does not need it. |
 | `encoding`, `tls_version`, `tls_cipher_suite`, `tls_group` | As in [`kmip_transport`](connecting.md#custom-transports): messages in JSON or XML, and what `kmip_async_pool_copy_tls_details` says. From 1.4.0 on. |
 | `tls_details` | As in `kmip_transport`: called each time `kmip_async_pool_copy_tls_details` asks while no request is under way, on its thread, and once when the pool is made. From 1.5.0 on. |
+| `pool_wait_ms` | How long a request waits while another has the transport, as `pool_wait_ms` of the options: 0, until 30 seconds pass without the end of any; negative, no limit; `KMIP_NO_WAIT`, it does not wait. From 2.0.0 on. |
 | `limit_next_exchange` | Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on. |
 | `exchange_timeout_ms` | How long an exchange may take if its call does not say. 0: 120 seconds; negative: no limit. From 1.6.0 on. |
 | The version | With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one). |

@@ -53,6 +53,7 @@ typedef struct kmipkit_go_carried {
     size_t max_depth;
     size_t max_message_items;
     int64_t exchange_timeout_ms;
+    int64_t pool_wait_ms;
 } kmipkit_go_carried;
 
 /* wait->stop and wait->stop_user: the function of handle, asked whether to stop. */

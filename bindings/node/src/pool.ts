@@ -4,7 +4,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 import type { State, UnreadableAttributes } from './constants.ts';
-import { EventKind, Status, Version } from './constants.ts';
+import { Status, Version } from './constants.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
 import { Batch, batchOf, readBatch } from './batch.ts';
 import type { TlsDetails, Transport } from './client.ts';
@@ -34,20 +34,12 @@ import {
   vendorPayloadToC,
   waitToC,
 } from './convert.ts';
-import {
-  attempt,
-  attemptOff,
-  errorFrom,
-  PoolTimeout,
-  StateError,
-  throwIfCancelled,
-  waitedValues,
-} from './errors.ts';
+import { attempt, attemptOff, errorFrom, StateError, throwIfCancelled } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { BEGIN, inParts } from './in_parts.ts';
 import { type SharedKey, type SharedKeyOptions, sharedFromC, sharedToC } from './kem.ts';
 import { Item, takeText } from './item.ts';
-import { keptBy, Life, tell, TRACE } from './life.ts';
+import { keptBy, Life, tell } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import {
   callback,
@@ -63,7 +55,7 @@ import {
 } from './native.ts';
 import { DestroyResponse, Operations, PollResponse } from './operations.ts';
 import type { Line, Made } from './parts.ts';
-import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
+import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
 import type { Purged } from './purge.ts';
@@ -76,12 +68,17 @@ import {
   checkSignal,
   milliseconds,
   number,
+  poolWait,
+  present,
   spoken,
   whenAborted,
 } from './values.ts';
 
 /** Gives a request to the library, which says whether it took it. */
 type Give = (pool: Pointer, completion: Pointer, user: Pointer, error: Pointer) => number;
+
+/** The longest a call that waits for a connection goes without looking whether it has one. */
+const LOOK_AGAIN_MS = 30_000;
 
 /**
  * Connections to one server, at most `size`, opened as they are needed, which are lent one by one:
@@ -98,19 +95,14 @@ type Give = (pool: Pointer, completion: Pointer, user: Pointer, error: Pointer) 
 export class Pool {
   readonly #life: Life;
   readonly #lent = new Set<WeakRef<Client>>();
-  // The calls that wait for a connection wait here, not in the library, where each would hold a
-  // thread: a call goes to the library when there is a connection for it.
-  // shortcut: a wait that ends in a PoolTimeout is not in the library's logs (it is in the trace):
-  // when the library has a wait without a thread, wait in it.
-  #free: number;
+  // The calls that wait for a connection are in the queue of the library, with every other, and not in
+  // a thread each: it tells each when its turn comes. Here, for when the pool is closed.
   readonly #waiting = new Set<PromiseWithResolvers<void>>();
-  readonly #waitMs: number;
-  readonly #trace: Trace | undefined;
 
   /** @internal */
-  constructor(handle: Pointer, callbacks: readonly Callback[], waitMs: number, trace?: Trace) {
+  constructor(handle: Pointer, callbacks: readonly Callback[]) {
     keptBy.set(this, callbacks);
-    const releases = callbacks?.map((each) => each.release);
+    const releases = callbacks.map((each) => each.release);
     this.#life = new Life(
       this,
       handle,
@@ -120,9 +112,6 @@ export class Pool {
       },
       'pool',
     );
-    this.#free = lib().kmip_pool_size(handle);
-    this.#waitMs = waitMs;
-    this.#trace = trace;
   }
 
   /** A pool of at most `size` connections. None is opened now: each is when a call first needs it. */
@@ -130,8 +119,6 @@ export class Pool {
     const count = number(size, 'size_t', 'size');
     return await keeping(async (keep) => {
       const { address, callbacks } = optionsToC(options, keep);
-      const waitMs = Number(options.poolWaitMs ?? -1);
-      const trace = options.trace ?? undefined;
       const out = keep.cell('p');
       try {
         await attemptOff(keep, (error) => off().kmip_pool_new(address, count, out.address, error));
@@ -139,7 +126,7 @@ export class Pool {
         for (const each of callbacks) each.release();
         throw error;
       }
-      return new Pool(out.get('value')!, callbacks, waitMs, trace);
+      return new Pool(out.get('value')!, callbacks);
     });
   }
 
@@ -169,58 +156,51 @@ export class Pool {
       // The system gives no thread for it: on this one, since a client not freed is a connection
       // the pool never has again.
       lib().kmip_client_free(client);
-    } finally {
-      this.#pass();
     }
   }
 
-  /** Gives the turn of a call that ended to the one that waits first. */
-  #pass(): void {
-    const [next] = this.#waiting;
-    if (next === undefined) {
-      this.#free += 1;
-    } else {
-      this.#waiting.delete(next);
-      next.resolve();
-    }
-  }
-
-  /** Waits until there is a connection for this call. */
-  async #turn(): Promise<void> {
-    if (this.#free > 0) {
-      this.#free -= 1;
-      return;
-    }
-    const started = performance.now();
+  /** A connection, once it is the turn of this call; past its time, the `PoolTimeout` of the library. */
+  async #turn(pool: Pointer, keep: Keep): Promise<Pointer> {
     const waiter = Promise.withResolvers<void>();
-    this.#waiting.add(waiter);
-    const late = () => {
-      this.#waiting.delete(waiter);
-      waiter.reject(
-        new PoolTimeout(`KMIPKit: no connection of the pool was free after ${time(this.#waitMs)}`, {
-          hint:
-            'every connection was in use: make the pool larger, wait longer ' +
-            '(`Options.poolWaitMs`), or give clients back sooner.',
-          nothingWasSent: true,
-          values: waitedValues(Math.round(performance.now() - started)),
-        }),
-      );
-    };
-    let timer: NodeJS.Timeout | null = null;
-    const wait = (left: number) => {
-      // The most a timer of Node.js takes: 24 days.
-      const most = 2 ** 31 - 1;
-      timer = setTimeout(() => (left > most ? wait(left - most) : late()), Math.min(left, most));
-    };
-    if (this.#waitMs === 0) late();
-    else if (this.#waitMs > 0) wait(this.#waitMs);
+    const told = callback('kmip_turn_told', () => {
+      waiter.resolve();
+    });
     const drop = hold();
+    let clock: NodeJS.Timeout | undefined;
+    let turn: Pointer | null = null;
+    this.#waiting.add(waiter);
     try {
+      const cell = keep.cell('p');
+      // On this thread: it does not wait.
+      attempt(keep, (error) =>
+        lib().kmip_pool_turn_new(pool, told.function, told.user, cell.address, error),
+      );
+      turn = cell.get('value')!;
+      const wait = (left: number) => {
+        // It looks again even if it was not told: a notice needs memory, and may not come.
+        clock = setTimeout(look, left < 0 ? LOOK_AGAIN_MS : Math.min(left, LOOK_AGAIN_MS));
+      };
+      const look = () => {
+        const left = Number(lib().kmip_pool_turn_left_ms(turn));
+        if (left === 0) waiter.resolve();
+        else wait(left);
+      };
+      look();
       await waiter.promise;
+      const out = keep.cell('p');
+      await attemptOff(keep, async (error) => {
+        // It rejects only if the call did not start, and then the turn is still of this one.
+        const status = await off().kmip_pool_turn_take(turn, out.address, error);
+        turn = null;
+        return status;
+      });
+      return out.get('value')!;
     } finally {
-      if (timer !== null) clearTimeout(timer);
+      clearTimeout(clock);
+      this.#waiting.delete(waiter);
+      if (turn !== null) lib().kmip_pool_turn_free(turn);
+      told.release();
       drop();
-      if (this.#trace) tell(TRACE, this.#trace, waited(performance.now() - started));
     }
   }
 
@@ -239,10 +219,9 @@ export class Pool {
    * of its clients waits for, whose connection could be the one it waits for. */
   async get(): Promise<Client> {
     this.#outside();
-    return await this.#life.use(async (pool) => {
-      await this.#turn();
-      return (await this.#take((out, error) => off().kmip_pool_get(pool, out, error)))!;
-    });
+    return await this.#life.use(async (pool) =>
+      this.#lendOpen(await keeping((keep) => this.#turn(pool, keep))),
+    );
   }
 
   /** `Client.waitFor` with the connections of the pool: each *Poll* takes one, and gives it back
@@ -265,25 +244,16 @@ export class Pool {
   /** The same without waiting for one: null if every connection is in use. */
   tryGet(): Promise<Client | null> {
     return this.#life.use(async (pool) => {
-      if (this.#free === 0) return null;
-      await this.#turn();
-      return await this.#take((out, error) => off().kmip_pool_try_get(pool, out, error));
+      const handle = await keeping(async (keep) => {
+        const out = keep.cell('p');
+        await attemptOff(keep, (error) => off().kmip_pool_try_get(pool, out.address, error));
+        return out.get('value');
+      });
+      return handle === null ? null : this.#lendOpen(handle);
     });
   }
 
-  /** The connection of a call whose turn it is; without one, the turn passes to another. */
-  async #take(call: (out: Pointer, error: Pointer) => Promise<number>): Promise<Client | null> {
-    let handle: Pointer | null = null;
-    try {
-      handle = await keeping(async (keep) => {
-        const out = keep.cell('p');
-        await attemptOff(keep, (error) => call(out.address, error));
-        return out.get('value');
-      });
-    } finally {
-      if (handle === null) this.#pass();
-    }
-    if (handle === null) return null;
+  async #lendOpen(handle: Pointer): Promise<Client> {
     if (this.#life.closed) {
       // Closed while this call opened it.
       await this.#giveBack(handle);
@@ -381,7 +351,6 @@ export class Pool {
     this.#outside();
     const closed = this.#life.close();
     for (const waiter of this.#waiting) waiter.reject(closedPool());
-    this.#waiting.clear();
     await Promise.all(this.#clients().map((client) => client.close()));
     await closed;
   }
@@ -392,28 +361,6 @@ export class Pool {
 }
 
 const closedPool = () => new StateError('the pool is closed');
-
-/** How long something took, as the library writes it. */
-const time = (ms: number) => (ms < 1000 ? `${String(ms)}ms` : `${String(ms / 1000)}s`);
-
-/** The event of a call that waited for a connection, as the library tells it. */
-const waited = (ms: number): Event => ({
-  kind: EventKind.POOL_WAITED,
-  text: `kmip: waited ${time(Number(ms.toFixed(3)))} for a connection of the pool`,
-  message: null,
-  elapsedUs: 0,
-  host: null,
-  port: 0,
-  attempt: 0,
-  attempts: 0,
-  error: null,
-  hint: null,
-  operation: null,
-  durationUs: Math.round(ms * 1000),
-  errorKind: null,
-  resultReason: null,
-  nothingWasSent: false,
-});
 
 /** What an `AsyncClient` is made with besides what a pool is. */
 interface Taken {
@@ -597,6 +544,9 @@ export class AsyncPool extends Operations<'client'> {
         const { exchangeTimeoutMs = 0 } = transport;
         const limit = milliseconds(exchangeTimeoutMs, 'int64_t', 'Transport.exchangeTimeoutMs');
         c.set('exchange_timeout_ms', limit);
+        const { poolWaitMs } = transport;
+        if (present(poolWaitMs))
+          c.set('pool_wait_ms', poolWait(poolWaitMs, 'Transport.poolWaitMs'));
         await attemptOff(keep, (error) =>
           off().kmip_async_pool_over(c.address, of, out.address, error),
         );

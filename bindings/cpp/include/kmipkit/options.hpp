@@ -92,8 +92,8 @@ struct ClientOptions {
     std::optional<std::chrono::milliseconds> timeout{};
     std::optional<std::chrono::milliseconds> connect_timeout{};
     std::optional<std::chrono::milliseconds> exchange_timeout{};
-    /// How long `Pool::get` waits for a connection. None or negative: for as long as it takes; zero
-    /// does not wait.
+    /// How long `Pool::get` waits for a connection. None: until 30 seconds pass without any coming
+    /// back; negative: for as long as it takes; zero does not wait.
     std::optional<std::chrono::milliseconds> pool_wait{};
     std::size_t max_message_size{0};
     std::size_t max_depth{0};

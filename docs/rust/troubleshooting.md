@@ -403,8 +403,8 @@ error: KMIPKit: no connection of the pool was free after 200ms
 hint: every connection was in use: make the pool larger, wait longer (`ClientBuilder::pool_wait`), or give clients back sooner.
 ```
 
-This happens only when `pool_wait` was set: by default `pool.get()` waits
-for as long as it takes. A client goes back to the pool when it is dropped,
+By default `pool.get()` fails once 30 seconds pass without any
+coming back; `pool_wait` says how long it waits in all. A client goes back to the pool when it is dropped,
 so the usual cause is a client kept in a variable across work that does not
 use it ([A pool for several threads](concurrency.md#a-pool-for-several-threads)).
 

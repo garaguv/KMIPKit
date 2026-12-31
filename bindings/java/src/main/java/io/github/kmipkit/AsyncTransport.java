@@ -100,4 +100,16 @@ public interface AsyncTransport {
     default Duration exchangeTimeout() {
         return null;
     }
+
+    /**
+     * How long a request waits for the transport while another has it, as
+     * {@link ClientOptions#poolWait(Duration)}. Asked once, by
+     * {@link AsyncPool#over}. From 2.0.0 on.
+     *
+     * @return the time; null, the default: until 30 seconds pass without the end
+     *     of any; negative: no limit; zero: it does not wait
+     */
+    default Duration poolWait() {
+        return null;
+    }
 }
