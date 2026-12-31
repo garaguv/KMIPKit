@@ -1073,7 +1073,10 @@ struct program {
     kmip_options options;
     int over;             /* the client is over a transport of the program */
     int refuses;          /* its request hook refuses each Get */
-    atomic_int gets;      /* those its trace was told */
+    /* The Gets that a trace was told of. Those of the client over a transport apart: the store that
+     * listened may have one under way after it is freed, since its thread is not waited for. */
+    atomic_int gets;
+    atomic_int gets_over;
     atomic_int asked;     /* the requests its hook was asked about */
     atomic_int opened;
     atomic_int closed;
@@ -1088,9 +1091,9 @@ struct client_of {
 
 static void on_event(void *user, const kmip_event *event)
 {
-    struct program *program = user;
+    atomic_int *const gets = user;
     if (event->kind == KMIP_EVENT_CALL && strcmp(event->operation, "Get") == 0) {
-        atomic_fetch_add(&program->gets, 1);
+        atomic_fetch_add(gets, 1);
     }
 }
 
@@ -1146,7 +1149,8 @@ static void give_a_client(void *user, kmip_agility_connecting *connecting)
         transport.exchange = through;
         CHECK(kmip_client_over(&transport, kmip_client_version(one->under), &one->client, NULL)
               == KMIP_STATUS_OK);
-        CHECK(kmip_client_set_trace(one->client, on_event, program, NULL) == KMIP_STATUS_OK);
+        CHECK(kmip_client_set_trace(one->client, on_event, &program->gets_over, NULL)
+              == KMIP_STATUS_OK);
         CHECK(kmip_client_set_request_hook(one->client, on_request, program, NULL)
               == KMIP_STATUS_OK);
     }
@@ -1182,7 +1186,7 @@ static void common_agility_store_with_a_client_of_the_program(
     opts->certificate_file = connection.certificate_file;
     opts->key_file = connection.key_file;
     opts->trace = on_event;
-    opts->trace_user = &program;
+    opts->trace_user = &program.gets;
     opts->request_hook = on_request;
     opts->request_hook_user = &program;
     kmip_agility_central *central = NULL;
@@ -1218,7 +1222,7 @@ static void common_agility_store_with_a_client_of_the_program(
     opts->request_hook = NULL;
     program.over = 1;
     for (program.refuses = 0; program.refuses < 2; program.refuses++) {
-        atomic_store(&program.gets, 0);
+        atomic_store(&program.gets_over, 0);
         CHECK(kmip_agility_source_kmip(&each, names, 1, &source, NULL) == KMIP_STATUS_OK);
         CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
         kmip_agility_error *error = NULL;
@@ -1227,7 +1231,7 @@ static void common_agility_store_with_a_client_of_the_program(
         CHECK((status == KMIP_STATUS_OK) == !program.refuses);
         CHECK(!program.refuses ||
               strstr(kmip_agility_error_message(error), "no Get today") != NULL);
-        CHECK(atomic_load(&program.gets) == 1);
+        CHECK(atomic_load(&program.gets_over) == 1);
         kmip_agility_error_free(error);
         kmip_agility_guard_free(guard);
         kmip_agility_store_free(store);
