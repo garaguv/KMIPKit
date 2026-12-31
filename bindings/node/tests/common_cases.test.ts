@@ -1257,12 +1257,13 @@ test('common_async_pool_says_its_version', async () => {
 });
 
 /** A transport of the program that answers when it is told to. */
-function told(exchangeTimeoutMs = 0) {
+function told(exchangeTimeoutMs = 0, poolWaitMs?: number) {
   const asked = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
   const answers = Promise.withResolvers<void>();
   let count = 0;
   const transport: k.Transport = {
     exchangeTimeoutMs,
+    ...(poolWaitMs === undefined ? {} : { poolWaitMs }),
     async exchange(request) {
       asked[count++]?.resolve();
       await answers.promise;
@@ -1328,6 +1329,19 @@ test('common_async_transport_with_a_time_of_its_own', async () => {
   await assert.rejects(pool.discoverVersions(), k.TimeoutFailure);
   assert.ok(Date.now() - started < 20_000);
   answers.resolve();
+  await pool.close();
+});
+
+test('common_async_transport_with_a_wait_of_its_own', async () => {
+  const { transport, asked, answers } = told(0, 50);
+  const pool = await k.AsyncPool.over(transport, Version.V2_1);
+  const first = pool.discoverVersions();
+  await asked[0];
+  const started = Date.now();
+  await assert.rejects(pool.discoverVersions(), k.PoolTimeout);
+  assert.ok(Date.now() - started < 20_000);
+  answers.resolve();
+  await first;
   await pool.close();
 });
 

@@ -86,6 +86,14 @@ export function milliseconds(value: unknown, type: 'int64_t' | 'uint64_t', what:
   return inRange(given ? Math.sign(value) * Math.ceil(Math.abs(value)) : value, type, what);
 }
 
+/** How long a call waits for a connection, for C: there 0 is not given, not to wait is a number of its
+ * own (`KMIP_NO_WAIT`), and any other negative is no limit. */
+export function poolWait(value: unknown, what: string): bigint {
+  const wait = milliseconds(value, 'int64_t', what);
+  if (wait === 0n) return -(2n ** 63n);
+  return wait < 0n ? -1n : wait;
+}
+
 /** A time for C, where 0 is one not given: undefined here. A 0 here would fail at once. */
 export function limit(value: unknown, what: string): bigint {
   const given = milliseconds(value, 'int64_t', what);
@@ -152,6 +160,10 @@ export function present<T>(value: T | null | undefined): value is T {
   return value !== undefined && value !== null;
 }
 
+/** The encoding with this number of C; null for `KMIP_ENCODING_UNKNOWN`. */
+export const knownEncoding = (number: number): Encoding | null =>
+  number === 0xffffffff ? null : number;
+
 /** `value` as a function. */
 export function callable<T>(value: T, what: string): T {
   if (typeof value !== 'function')
@@ -160,10 +172,6 @@ export function callable<T>(value: T, what: string): T {
 }
 
 /** `value` as an object of options that has only fields of `known`: a name
-/** The encoding with this number of C; null for `KMIP_ENCODING_UNKNOWN`. */
-export const knownEncoding = (number: number): Encoding | null =>
-  number === 0xffffffff ? null : number;
-
  * that is not one of them is a mistake that would be passed over. */
 export function fields<T extends object>(
   value: T | null | undefined,

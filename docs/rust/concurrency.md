@@ -41,7 +41,7 @@ client.encrypt(&key, data).send()?;
 ```
 
 - `get` waits for a connection; `try_get` returns `None` instead.
-  `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with
+  `ClientBuilder::pool_wait` bounds the wait, by default 30 seconds without any coming back: past it, `get` fails with
   `Error::PoolTimeout`.
 - `pool.send(&request)` and `pool.send_with(&request, &options)` send one request
   without taking a client: the pool takes one for it and has it back at the end.

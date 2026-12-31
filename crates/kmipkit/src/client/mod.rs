@@ -93,6 +93,8 @@ pub(crate) use settings::Opens;
 pub use interrupted::may_have_been_done;
 pub use kind::{ErrorKind, Origin};
 pub use pool::{Pool, PooledClient};
+#[doc(hidden)]
+pub use pool::{ToldTurn, Turn};
 pub use settings::{
     CallOptions, EnumerationNames, ExtensionNames, IdentifierCheck, JsonDateTimes, JsonNumbers,
     MaskNames, Negotiation, Settings, StructureTypes, TagNames, TextReading, UnreadableAttributes,
@@ -2476,7 +2478,13 @@ impl Client {
             };
             let may_repeat =
                 self.connector.is_some() && options.opens == Opens::Any && (repeatable || !sent);
-            let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
+            let again = (self.core).repeat_after(
+                &error,
+                may_repeat,
+                &mut failures,
+                options.until,
+                Instant::now(),
+            );
             match again {
                 Some(pause) => {
                     if sent {
@@ -2495,7 +2503,8 @@ impl Client {
         &self,
         until: Option<Instant>,
     ) -> Result<Option<Duration>, (transport::Error, bool)> {
-        core::in_time(until, self.connector.as_deref()).map_err(|error| (error, false))
+        core::in_time(until, Instant::now(), self.connector.as_deref())
+            .map_err(|error| (error, false))
     }
 
     /// The limit of an exchange, if it is another than that of the connection:
@@ -2718,6 +2727,11 @@ impl fmt::Debug for Client {
     }
 }
 
+/// How long a pool goes on waiting, unless [`ClientBuilder::pool_wait`] says
+/// otherwise, when all its connections are in use and none comes back: 30
+/// seconds. From 2.0.0 on.
+pub const DEFAULT_POOL_WAIT: Duration = Duration::from_secs(30);
+
 /// The settings of a connection; made by [`Client::builder`].
 ///
 /// Every setting has a default, so only what differs is said. A builder
@@ -2736,7 +2750,7 @@ impl fmt::Debug for Client {
 /// | Where and who | [`port`](ClientBuilder::port), [`tls`](ClientBuilder::tls), [`credential`](ClientBuilder::credential) | 5696; the system's authorities and no client certificate; no credential |
 /// | How messages travel | [`https`](ClientBuilder::https), [`https_path`](ClientBuilder::https_path), [`encoding`](ClientBuilder::encoding) | TTLV straight over TLS |
 /// | The KMIP version | [`versions`](ClientBuilder::versions), [`version`](ClientBuilder::version) | The one the server prefers |
-/// | Waiting | [`timeout`](ClientBuilder::timeout), [`connect_timeout`](ClientBuilder::connect_timeout), [`exchange_timeout`](ClientBuilder::exchange_timeout), [`pool_wait`](ClientBuilder::pool_wait) | 30 seconds; the same; 120 seconds for a whole exchange; for as long as it takes |
+/// | Waiting | [`timeout`](ClientBuilder::timeout), [`connect_timeout`](ClientBuilder::connect_timeout), [`exchange_timeout`](ClientBuilder::exchange_timeout), [`pool_wait`](ClientBuilder::pool_wait) | 30 seconds; the same; 120 seconds for a whole exchange; until 30 seconds pass without a connection coming back |
 /// | A lost connection | [`retry`](ClientBuilder::retry), [`connection`](ClientBuilder::connection) | One repetition of requests that only read; the connection stays open |
 /// | Connecting | [`connect_retry`](ClientBuilder::connect_retry) | One attempt: a failure is the error of `connect` |
 /// | What is accepted | [`limits`](ClientBuilder::limits) | Responses up to 16 MiB and 64 levels |
@@ -2778,7 +2792,8 @@ pub struct ClientBuilder {
     exchange_timeout: Option<Option<Duration>>,
     limits: Option<Limits>,
     /// How long a pool waits for a connection; `None` for ever.
-    pool_wait: Option<Duration>,
+    /// `None` if the program did not say: [`DEFAULT_POOL_WAIT`].
+    pool_wait: Option<Option<Duration>>,
     /// When connecting has to end, for a client of a pool that is opened within
     /// the time of a call. The client does not keep it.
     until: Option<Instant>,
@@ -2888,11 +2903,13 @@ impl ClientBuilder {
 
     /// How long a [`Pool`] of this builder waits for a connection when all
     /// are in use, before [`Pool::get`] fails with
-    /// [`Error::PoolTimeout`]. `None`, the default, waits for as long as it
-    /// takes: every request in flight ends, at the latest, when its own
-    /// timeout does.
+    /// [`Error::PoolTimeout`]. By default, once 30 seconds pass without any
+    /// connection coming back ([`DEFAULT_POOL_WAIT`]): the calls of a long
+    /// queue that moves do not fail. What is given here is the whole wait
+    /// instead. `None` waits for as long as it takes, also for a connection
+    /// that nobody gives back; zero does not wait.
     pub fn pool_wait(mut self, wait: Option<Duration>) -> ClientBuilder {
-        self.pool_wait = wait;
+        self.pool_wait = Some(wait);
         self
     }
 
@@ -3047,7 +3064,7 @@ impl ClientBuilder {
             return None;
         }
         let pause = self.connect_retry.pause(*failures + 1);
-        if !core::fits(pause, self.until) {
+        if !core::fits(pause, self.until, Instant::now()) {
             return None;
         }
         *failures += 1;

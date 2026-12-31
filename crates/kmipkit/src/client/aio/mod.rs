@@ -554,7 +554,8 @@ impl Client {
             };
             let may_repeat =
                 self.connector.is_some() && options.opens == Opens::Any && (repeatable || !sent);
-            let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
+            let again =
+                (self.core).repeat_after(&error, may_repeat, &mut failures, options.until, now());
             match again {
                 Some(pause) => {
                     if sent {
@@ -569,7 +570,7 @@ impl Client {
 
     /// An error of a request that did not leave, if it is late.
     fn in_time(&self, until: Option<Instant>) -> Result<(), (transport::Error, bool)> {
-        let left = core::in_time(until, self.connector.as_deref());
+        let left = core::in_time(until, now(), self.connector.as_deref());
         left.map(drop).map_err(|error| (error, false))
     }
 
@@ -637,7 +638,7 @@ impl Client {
             Some(naming) => transport.exchange_naming(request, naming),
             None => transport.exchange_keeping_text(request),
         };
-        let ends = limit.and_then(|limit| Instant::now().checked_add(limit));
+        let ends = limit.and_then(|limit| now().checked_add(limit));
         let ends = ends.into_iter().chain(options.until).min();
         let exchanged = match ends {
             Some(ends) => tokio::time::timeout_at(ends.into(), exchange)
@@ -663,6 +664,11 @@ impl Client {
     }
 }
 
+/// The clock of what does not block: that of its timers.
+pub(super) fn now() -> Instant {
+    tokio::time::Instant::now().into_std()
+}
+
 /// What a client knows of the pool that lent it.
 #[derive(Default)]
 struct Lender {
@@ -674,6 +680,26 @@ struct Lender {
     running: AtomicUsize,
     /// Told when there is none.
     none: tokio::sync::Notify,
+    /// The clients the program has: those it took, and not those of a request.
+    kept: AtomicUsize,
+}
+
+/// A client that the program has, counted until it is dropped.
+struct Kept(Arc<Lender>);
+
+impl Kept {
+    fn one_more(lender: &Arc<Lender>) -> Kept {
+        lender.kept.fetch_add(1, Ordering::SeqCst);
+        // Whoever closes the pool looks at this too.
+        lender.none.notify_waiters();
+        Kept(Arc::clone(lender))
+    }
+}
+
+impl Drop for Kept {
+    fn drop(&mut self) {
+        self.0.kept.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 /// A request of a pool, counted while it is not finished.

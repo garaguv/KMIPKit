@@ -12,8 +12,8 @@ use zeroize::Zeroizing;
 use kmipkit::client::{
     ClientBuilder, Connection, EnumerationNames, ErrorKind, Event, ExtensionNames, HeaderFields,
     IdentifierCheck, JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Pool, PooledClient, Retry,
-    Settings, StructureTypes, TagNames, TextReading, TimeStamp, UnreadableAttributes, Verdict,
-    XmlNamespace,
+    Settings, StructureTypes, TagNames, TextReading, TimeStamp, ToldTurn, Turn,
+    UnreadableAttributes, Verdict, XmlNamespace,
 };
 use kmipkit::codec::Naming;
 use kmipkit::profiles;
@@ -427,8 +427,9 @@ pub struct kmip_options {
     /// of the thread that reads it.
     pub max_depth: usize,
     /// How long a pool makes a caller wait for a connection, in
-    /// milliseconds. 0, the default, or negative: for as long as it takes.
-    /// `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and fails at once.
+    /// milliseconds. 0: until 30 seconds pass without any coming back;
+    /// negative: for as long as it takes. `KMIP_NO_WAIT`, from 1.5.0 on: it
+    /// does not wait, and fails at once.
     pub pool_wait_ms: i64,
     /// *Username* of a credential sent with every request.
     pub username: *const c_char,
@@ -742,6 +743,14 @@ pub(crate) fn wait(milliseconds: i64) -> Option<Option<Duration>> {
         0 => None,
         negative if negative < 0 => Some(None),
         positive => Some(Some(Duration::from_millis(positive as u64))),
+    }
+}
+
+/// [`wait`], where `KMIP_NO_WAIT` is none at all.
+pub(crate) fn pool_wait(milliseconds: i64) -> Option<Option<Duration>> {
+    match milliseconds {
+        KMIP_NO_WAIT => Some(Some(Duration::ZERO)),
+        _ => wait(milliseconds),
     }
 }
 
@@ -2397,9 +2406,7 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
         limits.max_message_items = options.max_message_items;
         builder = builder.limits(limits);
     }
-    if options.pool_wait_ms == KMIP_NO_WAIT {
-        builder = builder.pool_wait(Some(Duration::ZERO));
-    } else if let Some(patience) = wait(options.pool_wait_ms) {
+    if let Some(patience) = pool_wait(options.pool_wait_ms) {
         builder = builder.pool_wait(patience);
     }
     // SAFETY: the texts and the lists of the options are the caller's.
@@ -2864,6 +2871,98 @@ pub unsafe extern "C" fn kmip_pool_try_get(
                 unsafe { client.write(ptr::null_mut()) };
                 Ok(())
             }
+        }
+    })
+}
+
+/// Called when what a `kmip_pool_turn` waits for has come, with the `user` given
+/// with it.
+pub type kmip_turn_told = Option<unsafe extern "C" fn(*mut c_void)>;
+
+/// The turn of a call that waits for a connection of a pool. It must not outlive the
+/// pool. The calls on one turn are made one at a time, `kmip_pool_turn_take` and
+/// `kmip_pool_turn_free` too, and neither of these two is called inside its own `told`.
+pub struct kmip_pool_turn(Turn);
+
+struct TurnTold(unsafe extern "C" fn(*mut c_void), *mut c_void);
+
+// SAFETY: the header asks for a function, and a `user`, that can be used from any
+// thread.
+unsafe impl Send for TurnTold {}
+
+impl TurnTold {
+    fn tell(&self) {
+        // SAFETY: the function of the caller, with its `user` (kmipkit.h).
+        unsafe { (self.0)(self.1) }
+    }
+}
+
+/// `kmip_pool_get` in two parts, for a program with a loop of its own, which must not
+/// wait in a thread: this takes a turn, in the same queue as every other call, and does
+/// not wait. When `kmip_pool_turn_left_ms` gives 0, `kmip_pool_turn_take` has a connection
+/// for it, or its error. Ask it at once, and when `told` is called or that time passes.
+///
+/// `told` may be null. It is called from any thread, and not once
+/// `kmip_pool_turn_take` or `kmip_pool_turn_free` have returned; it must not block nor
+/// use the pool. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_turn_new(
+    pool_pointer: *const kmip_pool,
+    told: kmip_turn_told,
+    user: *mut c_void,
+    turn: *mut *mut kmip_pool_turn,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let told = told.map(|function| {
+            let told = TurnTold(function, user);
+            Box::new(move || told.tell()) as ToldTurn
+        });
+        place_for(turn)?;
+        hand_over(turn, kmip_pool_turn(pool(pool_pointer)?.turn(None, told)))
+    })
+}
+
+/// How many milliseconds the call may still wait: 0 once it has a connection or an
+/// error, negative if it has no limit. 0 if `turn` is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_turn_left_ms(turn: *const kmip_pool_turn) -> i64 {
+    guard_value(0, || {
+        // SAFETY: null or a turn this library returned (kmipkit.h).
+        let left = unsafe { turn.as_ref() }.map_or(Some(Duration::ZERO), |turn| turn.0.left());
+        // Up, so as not to ask before the time is over.
+        let whole = |left: Duration| left.as_nanos().div_ceil(1_000_000);
+        left.map_or(-1, |left| i64::try_from(whole(left)).unwrap_or(i64::MAX))
+    })
+}
+
+/// The connection of the turn, as `kmip_pool_get` gives it, which may have to open it;
+/// or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
+/// returns.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_turn_take(
+    turn: *mut kmip_pool_turn,
+    client: *mut *mut kmip_client,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        if turn.is_null() {
+            return Err(Failure::argument("turn is required"));
+        }
+        // SAFETY: a turn this library returned, freed once (kmipkit.h).
+        let turn = unsafe { Box::from_raw(turn) };
+        place_for(client)?;
+        hand_over(client, kmip_client::pooled(turn.0.take()?))
+    })
+}
+
+/// Leaves the queue: a turn that is not to be taken. Null is accepted.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_turn_free(turn: *mut kmip_pool_turn) {
+    guard_void(|| {
+        if !turn.is_null() {
+            // SAFETY: a turn this library returned, freed once (kmipkit.h).
+            drop(unsafe { Box::from_raw(turn) });
         }
     })
 }
@@ -3816,6 +3915,27 @@ mod tests {
         assert_eq!(settings.tag_names, 0);
         assert_eq!(profile.profile.product_name(), "Cosmian KMS");
         assert_eq!(sent.c.operation, spec::Operation::Get.value());
+    }
+
+    /// 0 leaves the default, and only a negative has no limit.
+    #[test]
+    fn how_long_a_pool_waits() {
+        let said = |pool_wait_ms: i64| {
+            // SAFETY: all of it zeros and nulls is what `KMIP_OPTIONS_INIT` is.
+            let mut options: kmip_options = unsafe { std::mem::zeroed() };
+            options.size = size_of::<kmip_options>();
+            options.host = c"localhost".as_ptr();
+            options.pool_wait_ms = pool_wait_ms;
+            // SAFETY: the options, and their text, of this test.
+            let builder = unsafe { builder(&options) }.ok().unwrap();
+            let shown = format!("{builder:?}");
+            let from = shown.find("pool_wait: ").unwrap() + "pool_wait: ".len();
+            shown[from..].split(", ").next().unwrap().to_string()
+        };
+        assert_eq!(said(0), "None");
+        assert_eq!(said(-1), "Some(None)");
+        assert_eq!(said(KMIP_NO_WAIT), "Some(Some(0ns))");
+        assert_eq!(said(250), "Some(Some(250ms))");
     }
 
     /// A transport that gives an answer and then says that it failed, or

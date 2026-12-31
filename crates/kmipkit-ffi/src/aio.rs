@@ -1260,6 +1260,11 @@ pub struct kmip_async_transport {
     /// seconds. Negative: no limit. From 1.6.0 on: an earlier library does not
     /// look at it, and gives the default.
     pub exchange_timeout_ms: i64,
+    /// How long a request waits for the transport while another has it, as
+    /// `kmip_options.pool_wait_ms`: 0, until 30 seconds pass without the end of
+    /// any; negative, for as long as it takes; `KMIP_NO_WAIT`, not at all. From
+    /// 2.0.0 on.
+    pub pool_wait_ms: i64,
 }
 
 struct Foreign {
@@ -1383,6 +1388,7 @@ pub unsafe extern "C" fn kmip_async_pool_over(
                 transport.tls_group,
             )
         }?;
+        let patience = client::pool_wait(transport.pool_wait_ms);
         let transport = Foreign { transport, carried };
         let version = match version_number {
             0 => None,
@@ -1393,6 +1399,9 @@ pub unsafe extern "C" fn kmip_async_pool_over(
                 Some(version) => Pool::over(transport, version),
                 None => Pool::negotiate(transport).await?,
             };
+            if let Some(patience) = patience {
+                connection.set_pool_wait(patience);
+            }
             let version = connection.get().await?.version();
             Ok((connection, version))
         })?;

@@ -619,8 +619,8 @@ error: KMIPKit: no connection of the pool was free after 200ms
 hint: every connection was in use: make the pool larger, wait longer (`ClientOptions.poolWait`), or give clients back sooner.
 ```
 
-This happens only when `poolWait` was set: by default `pool.get()` waits
-for as long as it takes. A client goes back to the pool when it is closed,
+By default `pool.get()` fails once 30 seconds pass without any
+coming back; `poolWait` says how long it waits in all. A client goes back to the pool when it is closed,
 so the usual cause is a client held across work that does not use it, or
 taken without a try-with-resources. From virtual threads it can also happen
 with connections free: [virtual threads](concurrency.md#virtual-threads).

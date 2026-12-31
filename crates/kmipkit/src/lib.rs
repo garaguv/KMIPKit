@@ -210,7 +210,7 @@ pub mod vendors;
 pub mod version;
 
 #[doc(inline)]
-pub use client::{Client, Error, ErrorKind, Origin};
+pub use client::{Client, DEFAULT_POOL_WAIT, Error, ErrorKind, Origin};
 pub use fips::{FipsState, fips_state};
 #[doc(inline)]
 pub use secret::Secret;

@@ -593,7 +593,7 @@ export const kmip_shared_key = {
 } as const;
 
 export const kmip_async_transport = {
-  size: 88,
+  size: 96,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -606,6 +606,7 @@ export const kmip_async_transport = {
     tls_details: [64, 'p'],
     limit_next_exchange: [72, 'p'],
     exchange_timeout_ms: [80, 'l'],
+    pool_wait_ms: [88, 'l'],
   },
 } as const;
 
@@ -3582,6 +3583,10 @@ export interface Functions {
   kmip_pool_new(options: Memory, size: number | bigint, pool: Memory, error: Memory): number;
   kmip_pool_get(poolPointer: Memory, client: Memory, error: Memory): number;
   kmip_pool_try_get(poolPointer: Memory, client: Memory, error: Memory): number;
+  kmip_pool_turn_new(poolPointer: Memory, told: Memory, user: Memory, turn: Memory, error: Memory): number;
+  kmip_pool_turn_left_ms(turn: Memory): bigint;
+  kmip_pool_turn_take(turn: Memory, client: Memory, error: Memory): number;
+  kmip_pool_turn_free(turn: Memory): undefined;
   kmip_pool_size(poolPointer: Memory): number;
   kmip_pool_idle(poolPointer: Memory): number;
   kmip_pool_in_use(poolPointer: Memory): number;

@@ -1511,6 +1511,12 @@ class CommonCasesTest {
         final Semaphore asked = new Semaphore(0);
         final CompletableFuture<Void> answers = new CompletableFuture<>();
         Duration limit;
+        Duration wait;
+
+        @Override
+        public Duration poolWait() {
+            return wait;
+        }
 
         @Override
         public CompletionStage<byte[]> exchange(byte[] request) {
@@ -1592,21 +1598,38 @@ class CommonCasesTest {
     }
 
     @Test
-    void commonAsyncTransportWithATimeOfItsOwn() {
-        Told told = new Told();
-        told.limit = Duration.ofMillis(50);
-        try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
-            Instant started = Instant.now();
-    @Test
     void anEncodingThatIsNotKnown() {
         assertEquals(Optional.empty(), Encoding.known(0xFFFFFFFF));
         assertEquals(Optional.of(Encoding.TTLV), Encoding.known(0));
     }
 
+    @Test
+    void commonAsyncTransportWithATimeOfItsOwn() {
+        Told told = new Told();
+        told.limit = Duration.ofMillis(50);
+        try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
+            Instant started = Instant.now();
             CompletionException failed = assertThrows(CompletionException.class,
                 () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
             assertEquals(ErrorKind.TIMEOUT, ((KmipException) failed.getCause()).kind());
             assertTrue(Duration.between(started, Instant.now()).toSeconds() < 20);
+        }
+    }
+
+    @Test
+    void commonAsyncTransportWithAWaitOfItsOwn() throws Exception {
+        Told told = new Told();
+        told.wait = Duration.ofMillis(50);
+        try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
+            CompletableFuture<?> first = pool.discoverVersions(new DiscoverVersionsRequest());
+            told.asked.acquire();
+            Instant started = Instant.now();
+            CompletionException failed = assertThrows(CompletionException.class,
+                () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+            assertEquals(ErrorKind.POOL_TIMEOUT, ((KmipException) failed.getCause()).kind());
+            assertTrue(Duration.between(started, Instant.now()).toSeconds() < 20);
+            told.answers.complete(null);
+            first.join();
         }
     }
 

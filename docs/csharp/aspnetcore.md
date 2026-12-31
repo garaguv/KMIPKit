@@ -108,7 +108,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:Username`, `KmipKit:Password` | none | A user name and password sent with every request, together. |
 | `KmipKit:DeviceSerialNumber`, `KmipKit:DevicePassword`, `KmipKit:DeviceIdentifier`, `KmipKit:NetworkIdentifier`, `KmipKit:MachineIdentifier`, `KmipKit:MediaIdentifier` | none | A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on. |
 | `KmipKit:PoolSize` | 4 | The most connections at once. |
-| `KmipKit:PoolWait` | for as long as it takes | The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on. |
+| `KmipKit:PoolWait` | 30 seconds without any coming back | The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on. |
 | `KmipKit:Telemetry` | `false` | `true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](telemetry.md)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on. |
 | `KmipKit:ConnectAtStart` | `false` | Connect when the host starts, and fail the start if that fails. |
 | `KmipKit:Secrets:...` | none | The settings of the program that take their value [from the KMS](#secrets-from-the-kms), with `AddKmipSecrets`. From 1.3.0 on. |

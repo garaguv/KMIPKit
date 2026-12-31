@@ -287,6 +287,13 @@ typedef struct kmip_profile kmip_profile;
 typedef struct kmip_pool kmip_pool;
 
 /**
+ * The turn of a call that waits for a connection of a pool. It must not outlive the
+ * pool. The calls on one turn are made one at a time, `kmip_pool_turn_take` and
+ * `kmip_pool_turn_free` too, and neither of these two is called inside its own `told`.
+ */
+typedef struct kmip_pool_turn kmip_pool_turn;
+
+/**
  * Where a transport of the caller leaves the answer to a request. The
  * answer can carry a key: a copy given and then replaced, or left over
  * after a failure, is erased.
@@ -3210,8 +3217,9 @@ typedef struct kmip_options {
     size_t max_depth;
     /**
      * How long a pool makes a caller wait for a connection, in
-     * milliseconds. 0, the default, or negative: for as long as it takes.
-     * `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and fails at once.
+     * milliseconds. 0: until 30 seconds pass without any coming back;
+     * negative: for as long as it takes. `KMIP_NO_WAIT`, from 1.5.0 on: it
+     * does not wait, and fails at once.
      */
     int64_t pool_wait_ms;
     /**
@@ -4356,6 +4364,47 @@ kmip_status kmip_pool_try_get(
     kmip_error **error);
 
 /**
+ * Called when what a `kmip_pool_turn` waits for has come, with the `user` given
+ * with it.
+ */
+typedef void (*kmip_turn_told)(void *);
+
+/**
+ * `kmip_pool_get` in two parts, for a program with a loop of its own, which must not
+ * wait in a thread: this takes a turn, in the same queue as every other call, and does
+ * not wait. When `kmip_pool_turn_left_ms` gives 0, `kmip_pool_turn_take` has a connection
+ * for it, or its error. Ask it at once, and when `told` is called or that time passes.
+ *
+ * `told` may be null. It is called from any thread, and not once
+ * `kmip_pool_turn_take` or `kmip_pool_turn_free` have returned; it must not block nor
+ * use the pool. From 2.0.0 on.
+ */
+kmip_status kmip_pool_turn_new(
+    const kmip_pool *pool_pointer,
+    kmip_turn_told told,
+    void *user,
+    kmip_pool_turn **turn,
+    kmip_error **error);
+
+/**
+ * How many milliseconds the call may still wait: 0 once it has a connection or an
+ * error, negative if it has no limit. 0 if `turn` is null.
+ */
+int64_t kmip_pool_turn_left_ms(const kmip_pool_turn *turn);
+
+/**
+ * The connection of the turn, as `kmip_pool_get` gives it, which may have to open it;
+ * or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
+ * returns.
+ */
+kmip_status kmip_pool_turn_take(kmip_pool_turn *turn, kmip_client **client, kmip_error **error);
+
+/**
+ * Leaves the queue: a turn that is not to be taken. Null is accepted.
+ */
+void kmip_pool_turn_free(kmip_pool_turn *turn);
+
+/**
  * How many connections the pool may have.
  */
 size_t kmip_pool_size(const kmip_pool *pool_pointer);
@@ -4904,7 +4953,8 @@ typedef struct kmip_wait {
     /**
      * How long without any answer of the server before it gives up, counted from
      * the last one. 0: 60 seconds; `KMIP_NO_LIMIT`: it never does. A negative is
-     * refused.
+     * refused. A pause that is longer (`every_ms`) does not end the wait: the
+     * next *Poll* is sent.
      */
     int64_t silence_ms;
     /**
@@ -6347,6 +6397,13 @@ typedef struct kmip_async_transport {
      * look at it, and gives the default.
      */
     int64_t exchange_timeout_ms;
+    /**
+     * How long a request waits for the transport while another has it, as
+     * `kmip_options.pool_wait_ms`: 0, until 30 seconds pass without the end of
+     * any; negative, for as long as it takes; `KMIP_NO_WAIT`, not at all. From
+     * 2.0.0 on.
+     */
+    int64_t pool_wait_ms;
 } kmip_async_transport;
 
 /** A `kmip_async_transport` with nothing set. */

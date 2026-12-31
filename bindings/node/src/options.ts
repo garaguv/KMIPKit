@@ -31,6 +31,7 @@ import {
   list,
   milliseconds,
   number,
+  poolWait,
   present,
   snake,
   spoken,
@@ -229,8 +230,8 @@ export interface Options extends Settings {
   /** The most items a message may have, counting each structure and each field. 0: the default,
    * 262,144, or one for each 64 bytes of `maxMessageSize` if that is more. From 1.6.0 on. */
   maxMessageItems?: number | undefined;
-  /** How long a pool makes a caller wait for a connection, in milliseconds. Not given, or
-   * negative: for ever. 0: it does not wait. */
+  /** How long a pool makes a caller wait for a connection, in milliseconds. Not given: until 30
+   * seconds pass without any coming back. Negative: for ever. 0: it does not wait. */
   poolWaitMs?: number | bigint | undefined;
   /** *Username* of a credential sent with every request. */
   username?: string | null | undefined;
@@ -521,8 +522,7 @@ export function optionsToC(
   c.set('version', spoken(given.version, 'Options.version'));
   numbersToC(loose(struct.get('versions')), given.versions, keep, 'Options.versions');
   if (present(given.poolWaitMs)) {
-    const wait = milliseconds(given.poolWaitMs, 'int64_t', 'Options.poolWaitMs');
-    c.set('pool_wait_ms', wait === 0n ? -(2n ** 63n) : wait); // KMIP_NO_WAIT
+    c.set('pool_wait_ms', poolWait(given.poolWaitMs, 'Options.poolWaitMs'));
   }
   const { profile } = given;
   if (profile !== undefined && profile !== null) {

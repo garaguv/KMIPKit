@@ -130,7 +130,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.username`, `kmipkit.password` | none | A user name and password sent with every request, together. |
 | `kmipkit.device-serial-number`, `kmipkit.device-password`, `kmipkit.device-identifier`, `kmipkit.network-identifier`, `kmipkit.machine-identifier`, `kmipkit.media-identifier` | none | A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on. |
 | `kmipkit.pool.size` | 4 | The most connections at once. |
-| `kmipkit.pool.wait` | for as long as it takes | The longest a thread waits for a connection when all are in use; then the call fails with the kind `POOL_TIMEOUT`. From 1.5.0 on. |
+| `kmipkit.pool.wait` | 30 seconds without any coming back | The longest a thread waits for a connection when all are in use; then the call fails with the kind `POOL_TIMEOUT`. From 1.5.0 on. |
 | `kmipkit.pool.connect-at-start` | `false` | Connect when the application starts, and fail the start if that fails. |
 | `kmipkit.envelope.key` | none | The KMS key of the `Envelope` bean; without it there is none. |
 | `kmipkit.envelope.accept` | none | Other KMS keys whose sealed data is opened too: the former keys. |

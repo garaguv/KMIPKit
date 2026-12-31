@@ -778,13 +778,14 @@ impl Core {
         may_repeat: bool,
         failures: &mut u32,
         until: Option<Instant>,
+        now: Instant,
     ) -> Option<Duration> {
         let lost = matches!(error, transport::Error::Io(_));
         if !(lost && may_repeat && *failures < self.retry.attempts) {
             return None;
         }
         let pause = self.retry.pause(*failures + 1);
-        if !fits(pause, until) {
+        if !fits(pause, until, now) {
             return None;
         }
         *failures += 1;
@@ -814,21 +815,22 @@ impl Core {
     }
 }
 
-/// Whether a pause ends before `until`.
-pub(crate) fn fits(pause: Duration, until: Option<Instant>) -> bool {
+/// Whether a pause that begins `now` ends before `until`.
+pub(crate) fn fits(pause: Duration, until: Option<Instant>, now: Instant) -> bool {
     until.is_none_or(|until| {
-        let after = Instant::now().checked_add(pause);
+        let after = now.checked_add(pause);
         after.is_some_and(|after| after <= until)
     })
 }
 
-/// What is left until `until`, if there is one. If nothing is, the error of a
+/// What is left `now` until `until`, if there is one. If nothing is, the error of a
 /// connection that was not opened: nothing was sent.
 pub(crate) fn in_time(
     until: Option<Instant>,
+    now: Instant,
     connector: Option<&ClientBuilder>,
 ) -> Result<Option<Duration>, transport::Error> {
-    let left = until.map(|until| until.saturating_duration_since(Instant::now()));
+    let left = until.map(|until| until.saturating_duration_since(now));
     if left.is_some_and(|left| left.is_zero()) {
         let (host, port) = connector.map_or(("this connection", 0), |connector| {
             (connector.host.as_str(), connector.port)

@@ -185,6 +185,13 @@ public:
     [[nodiscard]] virtual std::chrono::milliseconds exchange_timeout() const {
         return std::chrono::milliseconds{0};
     }
+
+    /// How long a request waits for the transport while another has it, as `ClientOptions::pool_wait`.
+    /// None, the default: until 30 seconds pass without the end of any; negative: no limit; 0: it
+    /// does not wait. Asked once, by `AsyncPool::over`. From 2.0.0 on.
+    [[nodiscard]] virtual std::optional<std::chrono::milliseconds> pool_wait() const {
+        return std::nullopt;
+    }
 };
 
 } // namespace kmipkit

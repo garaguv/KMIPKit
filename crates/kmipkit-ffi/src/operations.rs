@@ -234,7 +234,8 @@ pub struct kmip_wait {
     pub every_ms: i64,
     /// How long without any answer of the server before it gives up, counted from
     /// the last one. 0: 60 seconds; `KMIP_NO_LIMIT`: it never does. A negative is
-    /// refused.
+    /// refused. A pause that is longer (`every_ms`) does not end the wait: the
+    /// next *Poll* is sent.
     pub silence_ms: i64,
     /// Stops the wait when it answers true: it is asked with `stop_user` before
     /// each *Poll* and at least every 100 ms of a pause, on the thread of the call,

@@ -50,6 +50,7 @@ from .client import (
     _trace_function,
     fail_reply,
     options_to_c,
+    pool_wait,
     say_carried,
     say_tls,
 )
@@ -456,7 +457,9 @@ class AsyncTransport(Protocol):
       exchange by itself. It runs on a thread of the pool and must not block. -
       `exchange_timeout_ms`, from 1.6.0 on: how long an exchange may take if its
       call does not say, in milliseconds; 0, or without it, 120 seconds; negative,
-      no limit. Read once, by `AsyncPool.over`.
+      no limit. Read once, by `AsyncPool.over`. - `pool_wait_ms`, from 2.0.0 on: how
+      long a request waits for the transport while another has it, as
+      `Options.pool_wait_ms`. Read once too.
 
     `exchange` and `close` run on the event loop `AsyncPool.over` was awaited on. If that loop
     is closed, every exchange fails, and `close` runs on the thread that
@@ -594,6 +597,9 @@ def _carrier_functions(carrier: _Carrier) -> Any:
         c_int64,
         "AsyncTransport.exchange_timeout_ms",
     )
+    wait_ms = pool_wait(
+        getattr(carrier.transport, "pool_wait_ms", None), "AsyncTransport.pool_wait_ms"
+    )
     del carrier
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_async_transport._fields_}
 
@@ -642,6 +648,7 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     c.close = fields["close"](close)
     c.tls_details = fields["tls_details"](tls_details)
     c.exchange_timeout_ms = timeout_ms
+    c.pool_wait_ms = wait_ms
     if limited:
         c.limit_next_exchange = fields["limit_next_exchange"](limit)
     return c

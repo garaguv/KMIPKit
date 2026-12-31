@@ -376,6 +376,7 @@ struct-sized kmip_async_transport
     void (*tls_details)(void *, kmip_tls_details *)
     void (*limit_next_exchange)(void *, int64_t)
     int64_t exchange_timeout_ms
+    int64_t pool_wait_ms
 function kmip_async_wait_for(const kmip_async_pool *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 struct-sized kmip_asynchronous_correlation_values
     size_t size
@@ -1931,6 +1932,11 @@ function kmip_pool_request_validate(const kmip_pool *, uint32_t, const void *, c
 function kmip_pool_send_with(const kmip_pool *, uint32_t, const void *, const kmip_call *, void *, kmip_error **) -> kmip_status
 function kmip_pool_size(const kmip_pool *) -> size_t
 function kmip_pool_try_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip_status
+opaque kmip_pool_turn
+function kmip_pool_turn_free(kmip_pool_turn *) -> void
+function kmip_pool_turn_left_ms(const kmip_pool_turn *) -> int64_t
+function kmip_pool_turn_new(const kmip_pool *, kmip_turn_told, void *, kmip_pool_turn **, kmip_error **) -> kmip_status
+function kmip_pool_turn_take(kmip_pool_turn *, kmip_client **, kmip_error **) -> kmip_status
 function kmip_pool_wait_for(const kmip_pool *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_poll_response *, kmip_error **) -> kmip_status
 struct-sized kmip_private_key
     size_t size
@@ -2723,6 +2729,7 @@ struct-sized kmip_transport
     size_t max_message_size
     size_t max_depth
     size_t max_message_items
+function-type kmip_turn_told(void *) -> void
 function kmip_type_free(uint32_t, void *) -> void
 function kmip_type_from_item(uint32_t, const kmip_item *, void *, kmip_error **) -> kmip_status
 function kmip_type_to_item(uint32_t, const void *, kmip_item **, kmip_error **) -> kmip_status

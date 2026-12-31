@@ -44,6 +44,10 @@ NOT_WRAPPED = {
     "kmip_loaded_also": "kmipkit-agility calls it, with its own function",
     # kmip_send_with with no call is the same, and the binding always passes one.
     "kmip_send": "kmip_send_with with a null call",
+    "kmip_pool_turn_new": "kmip_pool_get: a thread of the program may wait",
+    "kmip_pool_turn_left_ms": "as kmip_pool_turn_new",
+    "kmip_pool_turn_take": "as kmip_pool_turn_new",
+    "kmip_pool_turn_free": "as kmip_pool_turn_new",
     "kmip_pool_send_with": "Pool.send takes a client and sends with it",
     "kmip_async_send": "kmip_async_send_with with a null call",
     # Pool.close waits by closing the clients it lent, and both pools know

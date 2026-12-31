@@ -1294,6 +1294,7 @@ class Told:
     """A transport of the program that answers when it is told to."""
 
     exchange_timeout_ms = 0
+    pool_wait_ms: int | None = None
 
     def __init__(self) -> None:
         self.asked = asyncio.Semaphore(0)
@@ -1362,12 +1363,12 @@ def test_common_async_pool_opening_that_is_ended() -> None:
     assert time.monotonic() - started < 20
 
 
-def test_common_async_transport_with_a_time_of_its_own() -> None:
 def test_an_encoding_that_is_not_known() -> None:
     assert kmipkit.errors._known(0xFFFFFFFF) is None
     assert kmipkit.errors._known(0) is Encoding.TTLV
 
 
+def test_common_async_transport_with_a_time_of_its_own() -> None:
     async def main() -> None:
         told = Told()
         told.exchange_timeout_ms = 50
@@ -1378,6 +1379,23 @@ def test_an_encoding_that_is_not_known() -> None:
     with pytest.raises(kmipkit.TimeoutFailure):
         asyncio.run(main())
     assert time.monotonic() - started < 20
+
+
+def test_common_async_transport_with_a_wait_of_its_own() -> None:
+    async def main() -> None:
+        told = Told()
+        told.pool_wait_ms = 50
+        async with await AsyncPool.over(told, Version.V2_1) as pool:
+            first = asyncio.ensure_future(pool.discover_versions())
+            await told.asked.acquire()
+            started = time.monotonic()
+            with pytest.raises(kmipkit.PoolTimeout):
+                await pool.discover_versions()
+            assert time.monotonic() - started < 20
+            told.answers.release()
+            await first
+
+    asyncio.run(main())
 
 
 def test_refusal_in_another_version_through_the_async_pool() -> None:

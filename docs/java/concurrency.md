@@ -75,8 +75,8 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
 
 - `pool.get()` waits for a connection; `pool.tryGet()` returns an empty
   `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it,
-  `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it
-  waits for as long as it takes.
+  `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default,
+  once 30 seconds pass without any coming back.
 - `pool.send(request)` and `pool.send(request, call)` send one request without
   taking a client: the pool takes one for it and has it back at the end. For
   several requests one after another, or for the short calls

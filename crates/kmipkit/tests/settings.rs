@@ -19,7 +19,7 @@ use kmipkit::transport::tls::{
     DEFAULT_EXCHANGE_TIMEOUT, DEFAULT_TIMEOUT, TlsConfig, TlsTransport, TlsVersion,
 };
 use kmipkit::ttlv::Limits;
-use kmipkit::{Client, Error, Version, transport};
+use kmipkit::{Client, DEFAULT_POOL_WAIT, Error, Version, transport};
 use openssl::ssl::SslVersion;
 use servers::{Reply, Server, listen, serve, serve_https};
 
@@ -300,7 +300,10 @@ fn the_largest_response_is_set_on_the_builder() {
 }
 
 #[test]
-fn a_pool_waits_for_ever_unless_told_for_how_long() {
+fn a_pool_waits_for_as_long_as_it_is_told() {
+    // The default is held where it is computed: a test would wait for it.
+    assert_eq!(DEFAULT_POOL_WAIT, Duration::from_secs(30));
+
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server)

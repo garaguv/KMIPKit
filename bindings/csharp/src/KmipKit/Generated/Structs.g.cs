@@ -569,6 +569,7 @@ internal unsafe struct KmipAsyncTransport
     public nint TlsDetails;
     public nint LimitNextExchange;
     public long ExchangeTimeoutMs;
+    public long PoolWaitMs;
 }
 
 [StructLayout(LayoutKind.Sequential)]
