@@ -123,9 +123,8 @@ destructures them and what they hold is fixed:
 Adding to one of these is a breaking change, for a MAJOR release.
 
 The lists of every value (`ErrorKind::ALL`, `Version::ALL`, the `ALL` of the
-vendors' enumerations, `logging::TARGETS`) are arrays, so their length grows
-when a MINOR release adds one. Go through them with `for kind in
-ErrorKind::ALL`, and do not write their length in a type.
+vendors' enumerations, `logging::TARGETS`) are slices, so that a MINOR release can
+add one. Go through them with `for &kind in ErrorKind::ALL`.
 
 ## Features
 
@@ -165,6 +164,10 @@ Nothing to change, unless a program names the type of `ErrorKind::ALL`:
 it has 15 kinds from 1.1.0 on, with `Integrity` (envelope encryption), so
 `[ErrorKind; 14]` becomes `[ErrorKind; 15]`. A `match` on `ErrorKind` or
 on `Error` already has its `_` arm: both are `#[non_exhaustive]`.
+
+### From 1.6 to 2.0
+
+[The guide](../upgrading-to-2.0.0.md) has what to write in place of what changed.
 
 ### Any other
 

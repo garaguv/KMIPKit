@@ -57,7 +57,7 @@ fn migrate(guard: &Guard, client: &mut Client) -> Rotated {
 
 #[test]
 fn the_new_pair_is_tried_before_a_name_moves() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard, _) = to_ed25519(version);
         assert_eq!(migrate(&guard, &mut client).problems, []);
         let mut sent = sent(&shared);

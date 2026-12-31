@@ -6,4 +6,4 @@
 pub mod cosmian;
 
 /// Every vendor this library has tables for.
-pub static ALL: [&crate::vendors::Vendor; 1] = [&cosmian::VENDOR];
+pub const ALL: &[&crate::vendors::Vendor] = &[&cosmian::VENDOR];

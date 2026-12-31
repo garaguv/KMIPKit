@@ -2207,7 +2207,11 @@ fn answer(
             let asked = DiscoverVersionsRequest::decode(fields, version)
                 .map_err(invalid)?
                 .protocol_versions;
-            let own = Version::ALL.into_iter().rev().map(ProtocolVersion::from);
+            let own = Version::ALL
+                .iter()
+                .copied()
+                .rev()
+                .map(ProtocolVersion::from);
             DiscoverVersionsResponse {
                 protocol_versions: own
                     .filter(|version| asked.is_empty() || asked.contains(version))
@@ -2944,7 +2948,11 @@ mod tests {
     fn the_size_of_an_answer_is_never_said_larger_than_it_is() {
         let version = Version::V2_1;
         let payload = DiscoverVersionsResponse {
-            protocol_versions: Version::ALL.map(ProtocolVersion::from).to_vec(),
+            protocol_versions: Version::ALL
+                .iter()
+                .copied()
+                .map(ProtocolVersion::from)
+                .collect(),
             ..Default::default()
         };
         let mut answer = ResponseBatchItem::success(

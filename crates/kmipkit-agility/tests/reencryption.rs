@@ -85,7 +85,7 @@ fn open(client: &mut Client, data: &Encrypted) -> Vec<u8> {
 #[test]
 fn data_is_encrypted_again_under_the_key_in_use() {
     // Data named by another item is of KMIP 2.0 and later, as all of them.
-    for version in Version::ALL {
+    for &version in Version::ALL {
         for options in [
             ReencryptOptions::default(),
             through(),
@@ -645,7 +645,7 @@ fn refused(
 /// has a tag that is checked.
 #[test]
 fn what_the_data_says_of_itself_is_not_believed() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard, data) = encrypted(version);
         let other = active(&mut client, &guard, "dek", "another").unique_identifier;
         let with = |change: &dyn Fn(&mut Encrypted)| {

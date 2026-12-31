@@ -93,7 +93,7 @@ fn payload<O: Request>(item: &ResponseBatchItem, version: Version) -> O::Respons
 
 #[test]
 fn put_and_notify_reach_the_handler_in_every_version() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let mut handler = Recorder::default();
         let request = put("key-1");
         let (reply, item) = ask(&mut handler, &request, version);
@@ -569,7 +569,7 @@ fn a_response_is_no_larger_than_the_server_or_the_limits_say() {
     let too_large = |item: &ResponseBatchItem| {
         item.result_reason == Some(ResultReason::ResponseTooLarge.into())
     };
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let within = |room: Option<i32>, count: usize, go_on: bool| {
             let mut items = vec![item(&put("k"), version); count];
             if version < Version::V3_0 {
@@ -752,7 +752,7 @@ fn items(reply: &Reply) -> Vec<ResponseBatchItem> {
 
 #[test]
 fn a_critical_extension_not_understood_rejects_the_whole_message() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let mut handler = Recorder::default();
         // The first request has no extension: it is not performed either.
         let request = message(

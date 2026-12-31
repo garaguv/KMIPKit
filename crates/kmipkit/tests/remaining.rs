@@ -115,7 +115,7 @@ fn what_a_profile_and_a_vendor_are_called() {
     assert_eq!(profile.table().product, "Cosmian KMS");
     // Every setting of every profile is found by its two names.
     let mut found = 0;
-    for table in profiles::ALL {
+    for &table in profiles::ALL {
         for row in table.entries.iter() {
             let (name, value) = (row.setting.name(), row.setting.value());
             assert_eq!(

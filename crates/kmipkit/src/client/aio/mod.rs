@@ -141,7 +141,7 @@ impl Client {
     pub async fn negotiate(transport: impl AsyncTransport + 'static) -> Result<Client, Error> {
         Client::negotiate_among(
             transport,
-            &Version::ALL,
+            Version::ALL,
             Negotiation::default(),
             (Settings::new(), None),
             Limits::default(),

@@ -363,7 +363,7 @@ fn negotiation_goes_on_after_an_unreadable_answer() {
 
 #[test]
 fn create_get_destroy_in_every_version() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
 

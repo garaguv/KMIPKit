@@ -309,7 +309,7 @@ fn a_compromised_key_never_counts() {
 /// else signs.
 #[test]
 fn a_compromised_private_key_never_counts() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, _, guard, signatures) = signed(version);
         let private = guard.key(&mut client, "one").unwrap();
         let reason = RevocationReason::new(RevocationReasonCode::KeyCompromise);

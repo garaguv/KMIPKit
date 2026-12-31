@@ -74,7 +74,7 @@ fn parts(error: KeyError) -> (Option<Identifier>, Vec<Identifier>, Vec<Identifie
 
 #[test]
 fn a_key_is_replaced_and_keeps_reading_its_data() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = connected(version);
         let old = active(&mut client, &guard, "dek", "k");
         let id = &old.unique_identifier;
@@ -249,7 +249,7 @@ rules:
 /// there are.
 #[test]
 fn a_connection_lost_anywhere_leaves_a_migration_that_goes_on_or_is_told() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         for (recipe, created) in [
             ("dek", Operation::Create),
             ("signing", Operation::CreateKeyPair),
@@ -516,7 +516,7 @@ fn a_name_the_server_says_it_moved_is_looked_at() {
 /// the object has.
 #[test]
 fn a_server_that_does_not_delete_a_name_changes_it() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         for recipe in ["dek", "signing"] {
             for refuses in [true, false] {
                 let (mut client, shared, guard) = connected(version);

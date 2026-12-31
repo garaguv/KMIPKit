@@ -186,19 +186,22 @@ impl Policy {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn check(&self, client: &mut Client) -> Result<KmsReport, Error> {
-        let answer = client.query(Self::CHECK_ASKS).send()?;
+        let answer = client.query(Self::CHECK_ASKS.iter().copied()).send()?;
         Ok(self.check_answer(&answer, client.version()))
     }
 
     /// [`check`](Policy::check), with the asynchronous client.
     #[cfg(feature = "tokio")]
     pub async fn check_async(&self, client: &mut kmipkit::aio::Client) -> Result<KmsReport, Error> {
-        let answer = client.query(Self::CHECK_ASKS).send().await?;
+        let answer = client
+            .query(Self::CHECK_ASKS.iter().copied())
+            .send()
+            .await?;
         Ok(self.check_answer(&answer, client.version()))
     }
 
     /// What [`check_answer`](Policy::check_answer) reads of a *Query*.
-    pub const CHECK_ASKS: [QueryFunction; 3] = [
+    pub const CHECK_ASKS: &[QueryFunction] = &[
         QueryFunction::QueryOperations,
         QueryFunction::QueryObjects,
         QueryFunction::QueryServerInformation,
@@ -434,7 +437,8 @@ impl KmsReport {
             product_name: text_of(&value["product"]),
             server_version: text_of(&value["server_version"]),
             version: Version::ALL
-                .into_iter()
+                .iter()
+                .copied()
                 .find(|version| value["kmip"] == version.to_string())?,
             measured: text_of(&measured["product"])
                 .zip(text_of(&measured["version"]))

@@ -247,6 +247,9 @@ fn the_streams_of_oasis_go_in_parts() {
     // In each version: three of each ENC, two of ENCDEC, one of each HASH, two of MAC, one
     // of SIGN and of SIGNVFY, and one of GCM.
     let each = 3 + 3 + 2 + 3 + 2 + 1 + 1 + 1;
-    let versions = Version::ALL.map(|version| (version.to_string(), each));
-    assert_eq!(streams, BTreeMap::from(versions));
+    let versions = Version::ALL.iter();
+    let versions: BTreeMap<_, _> = versions
+        .map(|each_of| (each_of.to_string(), each))
+        .collect();
+    assert_eq!(streams, versions);
 }

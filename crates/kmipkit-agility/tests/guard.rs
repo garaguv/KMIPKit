@@ -58,7 +58,7 @@ fn last_request(shared: &Shared) -> String {
 
 #[test]
 fn a_key_is_made_as_its_recipe_says_with_the_fields_the_rules_fill_in() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = client(version);
         let created = guard
             .create_key(&mut client, "payments-dek", "payments-2026")

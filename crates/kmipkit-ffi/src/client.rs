@@ -784,7 +784,8 @@ pub(crate) fn readings(
     version: Version,
 ) -> Result<Vec<Credential>, Failure> {
     let readings: Vec<Credential> = Version::ALL
-        .into_iter()
+        .iter()
+        .copied()
         .filter_map(|version| credential(item, version).ok())
         .collect();
     match readings.is_empty() {

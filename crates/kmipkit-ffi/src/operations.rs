@@ -1272,6 +1272,10 @@ mod tests {
         version: Version,
     }
 
+    fn each_version<T>(of: impl Fn(Version) -> T) -> [T; Version::ALL.len()] {
+        std::array::from_fn(|at| of(Version::ALL[at]))
+    }
+
     impl Visitor for AtOnceAndPolled<'_> {
         type Output = Option<Result<(), String>>;
 
@@ -1306,9 +1310,9 @@ mod tests {
                 return Some(Err(format!("not read: {why:?}")));
             }
             let seen = |c: &Rs| {
-                Version::ALL.map(|version| {
+                each_version(|version| {
                     let read = c.read(Context { version }).ok()?;
-                    let written = as_received(|| Version::ALL.map(|v| read.encode(v).ok()));
+                    let written = as_received(|| each_version(|v| read.encode(v).ok()));
                     Some((written, read.extensions().to_vec()))
                 })
             };
@@ -1361,7 +1365,7 @@ mod tests {
             }
         });
         for (line, attribute) in crate::samples::attributes() {
-            for version in Version::ALL {
+            for &version in Version::ALL {
                 let Ok(item) = attribute.encode(version) else {
                     continue;
                 };
@@ -1479,7 +1483,7 @@ mod tests {
 
     #[test]
     fn a_payload_is_the_same_after_crossing_to_c_and_back() {
-        for version in Version::ALL {
+        for &version in Version::ALL {
             // Numbers, a mask, an enumeration and attributes.
             let locate = LocateRequest {
                 maximum_items: Some(10),

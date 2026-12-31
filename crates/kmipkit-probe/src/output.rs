@@ -204,7 +204,8 @@ pub(crate) fn profile(
             continue;
         };
         let knob = Knob::ALL
-            .into_iter()
+            .iter()
+            .copied()
             .find(|knob| knob.name() == finding.setting)
             .expect("a finding is of a knob");
         let setting = knob
@@ -677,7 +678,7 @@ fn compare(md: &mut String, run: &Run<'_>) {
         }
     );
     let mut same = true;
-    for knob in Knob::ALL {
+    for &knob in Knob::ALL {
         let theirs = theirs
             .iter()
             .find(|(name, _)| *name == knob.name())

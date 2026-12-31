@@ -108,7 +108,7 @@ pub unsafe extern "C" fn kmip_item_attribute_reference(attribute_tag: u32) -> *m
         // The same item in every version; but a version refuses the
         // attributes it does not have, and the latest has not all of them
         // (Link is of 2.x only).
-        Version::ALL.into_iter().rev().find_map(|version| {
+        Version::ALL.iter().copied().rev().find_map(|version| {
             AttributeReference::Standard(tag)
                 .encode(Tag::AttributeReference, version)
                 .ok()
@@ -188,7 +188,8 @@ pub unsafe extern "C" fn kmip_item_link_to(
 fn link_of(item: *const kmip_item) -> Option<Link> {
     let item = crate::item::given(item).ok()??;
     Version::ALL
-        .into_iter()
+        .iter()
+        .copied()
         .rev()
         .find_map(|version| Attribute::decode(item, version).ok())
         .and_then(|attribute| attribute.as_link())

@@ -27,7 +27,7 @@ use kmipkit::{Client, Error, ErrorKind, Version};
 const INFORMATION: &[u8] = b"orders, 2027";
 
 fn server() -> FakeServer {
-    let mut server = FakeServer::new(&Version::ALL);
+    let mut server = FakeServer::new(Version::ALL);
     server.post_quantum = true;
     // For real where there is what makes it.
     server.pretends_kem = !post_quantum::available();
