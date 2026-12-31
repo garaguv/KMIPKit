@@ -352,6 +352,26 @@ class CommonRestTest {
     }
 
     @Test
+    void commonTransferJournalOfAnOlderVersion(@TempDir Path folder) throws Exception {
+        String[] ports = TestServer.get().ask("transfer import").split(" ");
+        Path journal = folder.resolve("old.journal");
+        byte[] older = java.util.HexFormat.of().parseHex(Cases.rows("transfer_journal_of_an_older_version").get(0)[0]);
+        TransferOptions both = new TransferOptions().only(List.of("aes", "aes-old")).allowClearMaterial(true);
+        try (Client from = Client.connect(to(Integer.parseInt(ports[1])));
+             Client target = Client.connect(to(Integer.parseInt(ports[2])))) {
+            for (TransferOutcome outcome : List.of(TransferOutcome.MOVED, TransferOutcome.ALREADY_THERE)) {
+                TransferReport report = Transfer.run(from, target, "old", journal, both);
+                assertEquals(List.of(outcome, outcome),
+                    report.objects().stream().map(each -> each.outcome()).toList());
+                if (outcome == TransferOutcome.MOVED) {
+                    Files.write(journal, older);
+                }
+            }
+        }
+        assertArrayEquals(older, Files.readAllBytes(journal));
+    }
+
+    @Test
     void commonEnvelopeRewrappedAlone(@TempDir Path folder) throws Exception {
         Path plain = Files.writeString(folder.resolve("plain"), "what is sealed");
         Path sealed = folder.resolve("sealed");

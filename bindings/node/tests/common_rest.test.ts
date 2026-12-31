@@ -258,10 +258,37 @@ test('common_transfer_that_says_nothing', async () => {
       k.transfer.run(old, fresh, 'old', journal, options),
       (error) => error instanceof k.InvalidArgument && error.nothingWasSent,
     );
+  // What an object inherits is not something it says.
+  const inherited = { everything: { value: true, configurable: true } };
+  Object.defineProperties(Object.prototype, inherited);
+  try {
+    for (const options of [{}, Object.create({ only: ['aes'] }) as object])
+      await assert.rejects(k.transfer.run(old, fresh, 'old', journal, options), k.InvalidArgument);
+  } finally {
+    delete (Object.prototype as { everything?: boolean }).everything;
+  }
   const none = await k.transfer.run(old, fresh, 'old', journal, { only: [] });
   assert.ok(none.complete);
   assert.deepEqual(none.objects, []);
   assert.equal(await server.holds(target), 1);
+});
+
+test('common_transfer_journal_of_an_older_version', async () => {
+  const [from, target] = await server.transfer('import');
+  const old = closing(await Client.connect(to(from)));
+  const fresh = closing(await Client.connect(to(target)));
+  const journal = join(folder, 'older.journal');
+  const run = async () => {
+    const options = { only: ['aes', 'aes-old'], allowClearMaterial: true };
+    const { objects } = await k.transfer.run(old, fresh, 'old', journal, options);
+    return objects.map(({ outcome }) => outcome);
+  };
+  const { MOVED, ALREADY_THERE } = k.TransferOutcome;
+  assert.deepEqual(await run(), [MOVED, MOVED]);
+  const older = unhex(rows('transfer_journal_of_an_older_version')[0]![0]!);
+  writeFileSync(journal, older);
+  assert.deepEqual(await run(), [ALREADY_THERE, ALREADY_THERE]);
+  assert.deepEqual(readFileSync(journal), older);
 });
 
 /** Two keys of the KMS of `client` that encrypt and decrypt. */

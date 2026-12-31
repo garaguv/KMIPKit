@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -70,6 +71,31 @@ func TestCommonBlindIndexVectors(t *testing.T) {
 	}
 	if checked != 15 {
 		t.Fatalf("%d vectors", checked)
+	}
+}
+
+func TestCommonMadeByAnOlderVersion(t *testing.T) {
+	s := needServer(t)
+	options := s.options()
+	options.Port = uint16(must(strconv.Atoi(strings.TrimPrefix(s.ask(t, "envelope"), "envelope "))))
+	client := s.connect(t, options)
+	envelope := newEnvelope(t, "vector-kms-key")
+	for _, row := range commonRows(t, "made_by_an_older_version") {
+		column, value, made := commonHex(row[1]), commonHex(row[2]), commonHex(row[3])
+		if row[0] == "value" {
+			opened, err := envelope.Open(client, made, column)
+			expect(t, err == nil && bytes.Equal(opened, value), fmt.Sprint(row[1], ": ", err))
+			continue
+		}
+		index := openIndex(t, envelope, client, made, string(column))
+		expect(t, must(index.Fingerprint(value)) == row[4], row[0])
+		bound, err := kmipkit.OpenBoundBlindIndex(envelope, client, made, column)
+		if row[0] == "any" {
+			expect(t, kindOf(err) == kmipkit.StatusIntegrity, fmt.Sprint(err))
+			continue
+		}
+		expect(t, must(must(bound, err).Fingerprint(value)) == row[4], row[0])
+		_ = bound.Close()
 	}
 }
 

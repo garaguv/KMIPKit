@@ -455,6 +455,24 @@ std::string read(const std::filesystem::path& path) {
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }
 
+void transfer_journal_of_an_older_version() {
+    const std::string ports = say("transfer import");
+    auto source = Client::connect(to(static_cast<std::uint16_t>(std::stoi(ports))));
+    auto target = Client::connect(to(static_cast<std::uint16_t>(std::stoi(ports.substr(ports.find(' ') + 1)))));
+    const std::string journal = (server().dir / "older.journal").string();
+    const std::string older = unhex(rows("transfer_journal_of_an_older_version").at(0).at(0));
+    TransferOptions both;
+    both.only = {"aes", "aes-old"};
+    both.allow_clear_material = true;
+    for (const auto outcome : {TransferOutcome::Moved, TransferOutcome::AlreadyThere}) {
+        const auto report = Transfer::run(source, target, "old", journal, both);
+        KMIP_CHECK(report.objects.size() == 2 && report.objects[0].outcome == outcome
+            && report.objects[1].outcome == outcome);
+        if (outcome == TransferOutcome::Moved) std::ofstream(journal, std::ios::binary) << older;
+    }
+    KMIP_CHECK_EQ(read(journal), older);
+}
+
 void envelope_rewrapped_alone() {
     const auto at = [](const char* name) { return (server().dir / name).string(); };
     std::ofstream(at("rest-plain"), std::ios::binary) << "what is sealed";
@@ -935,6 +953,7 @@ int main() {
         {"common_retry_as_it_was_said", retry_as_it_was_said},
         {"common_transfer_that_cannot_begin", transfer_that_cannot_begin},
         {"common_transfer_that_says_nothing", transfer_that_says_nothing},
+        {"common_transfer_journal_of_an_older_version", transfer_journal_of_an_older_version},
         {"common_envelope_rewrapped_alone", envelope_rewrapped_alone},
         {"common_client_changed_while_open", client_changed_while_open},
         {"shortcuts_of_the_client_and_of_the_pool", shortcuts_of_the_client_and_of_the_pool},

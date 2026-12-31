@@ -1304,6 +1304,50 @@ fn the_assignments_and_the_state_may_be_outside_the_folder() {
     assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 2);
 }
 
+/// The journal and the history that a central server of before left
+/// (`fixtures/older/made.py` says how; 1.5.1 did not write who signed) are gone on
+/// with: the version that was published, which only they have, is published, and not
+/// the one before it. So for ever: the files are not to be changed.
+#[test]
+fn the_state_of_an_older_version_is_gone_on_with() {
+    let certificates = Certificates::new();
+    for (version, last) in [
+        ("1.5.1", "orders-a9777b36a7929712"),
+        ("1.6.1", "orders-2e1855ea15526bcd"),
+    ] {
+        let older = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let older = older.join("tests/fixtures/older").join(version);
+        let folder = folder(&format!("older-{version}"));
+        let kept = folder.join("kept/history/orders");
+        std::fs::create_dir_all(&kept).unwrap();
+        let file = format!("{}.yaml", last.replace("orders-", "0002-"));
+        for file in [
+            "journal.jsonl",
+            "status.json",
+            &format!("history/orders/{file}"),
+        ] {
+            let to = folder.join("kept").join(file);
+            std::fs::copy(older.join("state").join(file), to).unwrap();
+        }
+        let now = |file: &str| {
+            let text = std::fs::read_to_string(older.join(file)).unwrap();
+            write(&folder, "orders", &text);
+        };
+        now("before.yaml");
+        everyone(&folder, &["orders"]);
+        let key = std::fs::read(older.join("public.pem")).unwrap();
+        let server = builder(&certificates, &folder)
+            .signed_by(kmipkit_agility::TrustedKey::from_pem(&key).unwrap())
+            .state(folder.join("kept"))
+            .start()
+            .unwrap();
+        assert_eq!(version_of(&server, "orders"), last);
+        now("after.yaml");
+        server.refresh();
+        assert_ne!(version_of(&server, "orders"), last);
+    }
+}
+
 #[test]
 fn an_option_at_zero_is_one_not_given() {
     let made = |builder: kmipkit_agility::CentralBuilder| format!("{builder:?}");

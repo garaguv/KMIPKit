@@ -418,6 +418,26 @@ int main() {
             }
             KMIP_CHECK_EQ(checked, 15);
         }},
+        {"common_made_by_an_older_version", [&] {
+            const int port = std::stoi(server.ask_server("envelope").substr(std::string("envelope ").size()));
+            auto client = Client::connect(server.tls_options(static_cast<std::uint16_t>(port)));
+            const Envelope envelope("vector-kms-key");
+            for (const auto& row : rows("made_by_an_older_version")) {
+                const auto made = as_bytes(from_hex(row[3]));
+                const std::string column = from_hex(row[1]), value = from_hex(row[2]);
+                if (row[0] == "value") {
+                    KMIP_CHECK(same(envelope.open(client, made, column), as_bytes(value)));
+                    continue;
+                }
+                KMIP_CHECK_EQ(BlindIndex(envelope, client, made, column).fingerprint(value), row[4]);
+                const auto bound = [&] { return BlindIndex::open_bound(envelope, client, made, column); };
+                if (row[0] == "any") {
+                    (void)error_of<IntegrityError>([&] { (void)bound(); }, ErrorKind::Integrity);
+                } else {
+                    KMIP_CHECK_EQ(bound().fingerprint(value), row[4]);
+                }
+            }
+        }},
         {"common_blind_index_key_of_a_column", [&] {
             auto client = Client::connect(options);
             const Envelope envelope(kms_key(client));

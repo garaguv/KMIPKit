@@ -44,6 +44,34 @@ public sealed class BlindIndexTest
     }
 
     [Fact]
+    public void CommonMadeByAnOlderVersion()
+    {
+        var server = TestServer.Get();
+        ushort port = ushort.Parse(server.Ask("envelope").Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture);
+        using var client = Client.Connect(server.Options().WithPort(port));
+        using var envelope = new Envelope("vector-kms-key");
+        foreach (string[] row in Cases.Rows("made_by_an_older_version"))
+        {
+            byte[] column = Hex(row[1]), value = Hex(row[2]), made = Hex(row[3]);
+            if (row[0] == "value")
+            {
+                Assert.Equal(value, envelope.Open(client, made, column));
+                continue;
+            }
+            using var index = new BlindIndex(envelope, client, made, column);
+            Assert.Equal(row[4], index.Fingerprint(value));
+            if (row[0] == "any")
+            {
+                Assert.Equal(ErrorKind.Integrity, Assert.ThrowsAny<KmipException>(
+                    () => BlindIndex.OpenBound(envelope, client, made, column)).Kind);
+                continue;
+            }
+            using BlindIndex bound = BlindIndex.OpenBound(envelope, client, made, column);
+            Assert.Equal(row[4], bound.Fingerprint(value));
+        }
+    }
+
+    [Fact]
     public void CommonBlindIndexKeyOfAColumn()
     {
         using var client = Client.Connect(EnvelopeTest.Options());

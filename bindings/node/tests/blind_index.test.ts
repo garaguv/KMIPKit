@@ -59,6 +59,29 @@ test('common_blind_index_vectors', async () => {
   assert.equal(checked, 15);
 });
 
+test('common_made_by_an_older_version', async () => {
+  const [port] = await server.tell('envelope', 'envelope');
+  const kms = closing(await Client.connect(server.options({ port: port! })));
+  const envelope = closing(new Envelope('vector-kms-key'));
+  for (const [kind, ...words] of rows('made_by_an_older_version')) {
+    const [column, value, made] = words.slice(0, 3).map(unhex) as [Buffer, Buffer, Buffer];
+    if (kind === 'value') {
+      assert.deepEqual(await envelope.open(kms, made, column), value);
+      continue;
+    }
+    const said = async (opening: Promise<BlindIndex>) => {
+      const index = await opening;
+      const fingerprint = index.fingerprint(value);
+      index.dispose();
+      return fingerprint;
+    };
+    assert.equal(await said(BlindIndex.open(envelope, kms, made, column)), words[3]);
+    const bound = said(BlindIndex.openBound(envelope, kms, made, column));
+    if (kind === 'any') await assert.rejects(bound, Integrity);
+    else assert.equal(await bound, words[3]);
+  }
+});
+
 test('common_blind_index_key_of_a_column', async () => {
   const envelope = closing(new Envelope(await kmsKey()));
   const [iban, email] = [Buffer.from('customers.iban'), Buffer.from('customers.email')];

@@ -486,16 +486,16 @@ These hold these rows; what the others say, each language tests in its own way.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
 - A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`, `agility_later_request_refused`.
 - A log, and an event for each call and each wait: `trace_that_throws`.
-- Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`.
+- Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`, `made_by_an_older_version`.
 - Its limits as constants: `envelope_limits`.
-- Blind index: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`.
+- Blind index: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`, `made_by_an_older_version`.
 - The sealed key of a blind index is of one column: `blind_index_key_of_a_column`.
 - Signing JWT and JWS: `jwt_vectors`.
 - Wrapping a key for AWS, Azure or Google (BYOK): `interrupted_says_what_is_left`.
 - Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
 - The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`.
-- Moving keys from a server to another: `transfer_of_a_key`, `transfer_that_says_nothing`.
-- Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`.
+- Moving keys from a server to another: `transfer_of_a_key`, `transfer_journal_of_an_older_version`, `transfer_that_says_nothing`.
+- Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`, `agility_policy_signed_by_an_older_version`.
 - A store that remembers the serials of its policies: `agility_serials_of_each_key`.
 - Reading them from a KMS over any connection: `agility_settings_of_a_connection`.
 - A store with a client of the program: `agility_store_with_a_client_of_the_program`.
