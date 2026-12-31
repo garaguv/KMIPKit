@@ -139,7 +139,9 @@ func busyEnvelope(key kmipkit.ID) (*kmipkit.Envelope, error) {
 
 `SealStream` and `OpenStream` read an `io.Reader` to its end and write an
 `io.Writer`, a segment at a time. What a stream fails with, the call fails
-with; what it panics with, the call panics with (from 1.1.1 on). A stream
+with; what it panics with, the call panics with (from 1.1.1 on). An `*Error`
+of the stream is of another call: the call fails then with its own, which
+says what it had sent, and `Unwrap` gives the other. A stream
 can use neither the client of the call nor `Close` and the settings of the
 envelope: an error of kind `StatusInvalidArgument` (up to 1.3.0, those two of the
 envelope waited for the call for ever). So it is in a trace or a request hook of

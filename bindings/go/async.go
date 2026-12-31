@@ -250,6 +250,10 @@ func (p *AsyncPool) CloseNow() {
 // Closed is whether it is closed, or being closed. From 1.3.0 on.
 func (p *AsyncPool) Closed() bool {
 	p = original(p.self, p)
+	// Not with the lock first: Close waits for it, and may be waiting for who asks.
+	if p.stopped.Load() || p.from != nil && p.from.stopped.Load() {
+		return true
+	}
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	return p.over()

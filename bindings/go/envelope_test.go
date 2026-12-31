@@ -242,9 +242,11 @@ func TestCommonEnvelopeStreamFailsWithAnotherCall(t *testing.T) {
 			expect(t, envelope.ReuseDataKey(100, time.Hour) == nil, "a data key is kept")
 			must(envelope.Seal(client, envelopeData(5), nil))
 		}
-		failure := &kmipkit.Error{Kind: kmipkit.StatusInvalidArgument, Message: "of another call", NothingWasSent: true}
+		failure := &kmipkit.Error{Kind: kmipkit.StatusInvalidArgument, Message: "of another call", NothingWasSent: !keeps}
 		err := envelope.SealStream(client, bytes.NewReader(envelopeData(10)), failingWriter{failure}, nil)
-		expect(t, errors.Is(err, failure) && failure.NothingWasSent == keeps, fmt.Sprint(keeps, ": ", err))
+		var whole *kmipkit.Error
+		expect(t, errors.As(err, &whole) && whole != failure && whole.NothingWasSent == keeps, fmt.Sprint(keeps, ": ", err))
+		expect(t, errors.Is(err, failure) && failure.NothingWasSent == !keeps, "that of the writer is as it was")
 	}
 }
 

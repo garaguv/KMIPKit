@@ -106,7 +106,9 @@ try (Envelope envelope = new Envelope(key)
 
 `sealStream` and `openStream` read an `InputStream` to its end and write
 an `OutputStream`, a segment at a time; neither is closed. What a stream
-throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream
+throws, the call throws, unchecked exceptions too (from 1.1.1 on). A
+`KmipException` of the stream is of another call: the call throws then its own,
+which says what it had sent, and whose cause is the other. A stream
 can use neither the client of the call nor `close` and the settings of the
 envelope: `IllegalStateException` (up to 1.3.0, those two of the envelope waited
 for the call for ever). So it is in a trace or a request hook of that client.

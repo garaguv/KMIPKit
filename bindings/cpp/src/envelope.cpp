@@ -290,14 +290,18 @@ void stream(Function function, kmip_envelope* envelope, kmip_client* client, std
     const kmip_status status = function(envelope, client, read_stream, &streams, write_stream,
         &streams, bytes(context), context.size(), &error);
     if (streams.failure) {
-        const bool sent = error != nullptr && !kmip_error_nothing_was_sent(error);
-        kmip_error_free(error);
+        std::optional<ConfigurationError> whole;
+        try {
+            check(status, &error);
+        } catch (const ConfigurationError& failure) {
+            whole = failure;
+        }
         try {
             std::rethrow_exception(streams.failure);
-        } catch (Error& failure) {
-            // It may be of another call, that sent nothing.
-            if (sent) {
-                detail::set_later_request(failure);
+        } catch (const Error&) {
+            // It is of another call: what was sent, the envelope says.
+            if (whole) {
+                std::throw_with_nested(*whole);
             }
             throw;
         }

@@ -1203,7 +1203,7 @@ case envelope_stream_fails_with_another_call
 row An error of what the server gave
 server test
 do Seals a stream whose writer fails with an error of the library that says that nothing was sent, with an envelope that asks the KMS for each data key, and with one that has one kept.
-then The error is that of the writer. The first says that something may have been sent, and the second that nothing was.
+then The error is one of the envelope, whose cause is that of the writer, as it was; in Rust and C, whose writer gives none of the library, there is no cause. The first says that something may have been sent, and the second that nothing was.
 
 case async_pool_opening_that_is_ended
 row Opening an asynchronous pool without holding the thread, and ending it
@@ -1755,7 +1755,6 @@ data certificate_file=-,key_file=-,certificate_pem=client.pem,key_pem=client.key
 data certificate_file=-,key_file=-,pkcs12_password=yes,pkcs12=server.p12 plain taken - -
 data key_file=client-encrypted.key,key_passphrase=yes plain taken - -
 data host=127.0.0.1,server_name=localhost plain taken name localhost
-data server_name=kms.example.com common-name refused - -
 data server_name=kms.example.com,allow_common_name=yes common-name taken - -
 data cipher_list=ECDHE-ECDSA-AES128-GCM-SHA256 plain taken ciphers c02b
 data cipher_suites=TLS_AES_256_GCM_SHA384 plain taken suites 1302

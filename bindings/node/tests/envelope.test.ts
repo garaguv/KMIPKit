@@ -143,7 +143,8 @@ test('common_envelope_stream_fails_with_another_call', async () => {
       await envelope.reuseDataKey(100, 3_600_000);
       await envelope.seal(client, data(5), CONTEXT);
     }
-    const failure = new InvalidArgument('of another call', { nothingWasSent: true });
+    const failure = new InvalidArgument('of another call', { nothingWasSent: !keeps });
+    Object.freeze(failure);
     const writer = new WritableStream<Uint8Array>({
       write: () => {
         throw failure;
@@ -151,9 +152,11 @@ test('common_envelope_stream_fails_with_another_call', async () => {
     });
     await assert.rejects(
       envelope.sealStream(client, [data(10)], writer, CONTEXT),
-      (error) => error === failure,
+      (error) =>
+        error instanceof ConfigurationError &&
+        error.nothingWasSent === keeps &&
+        error.cause === failure,
     );
-    assert.equal(failure.nothingWasSent, keeps);
   }
 });
 

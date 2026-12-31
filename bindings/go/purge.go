@@ -233,6 +233,12 @@ func (c *Client) Purge(ctx context.Context, plan *PurgePlan, options *CallOption
 
 // PlanPurge is Client.PlanPurge on a connection of the pool. From 2.0.0 on.
 func (p *Pool) PlanPurge(ctx context.Context, id ID, reason ItemSource, options *CallOptions) (*PurgePlan, error) {
+	// Before a connection is taken: it may use the pool.
+	if given := itemOf(reason); given != nil {
+		reason = given
+	} else {
+		reason = nil
+	}
 	client, err := p.Acquire(ctx)
 	if err != nil {
 		return nil, err

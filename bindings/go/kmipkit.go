@@ -814,13 +814,9 @@ func argumentError(format string, values ...any) *Error {
 	}
 }
 
-// afterSending is err, of a call that had sent something before: an *Error in it does not
-// say that nothing was sent.
-func afterSending(err error) error {
-	var failure *Error
-	if errors.As(err, &failure) {
-		failure.NothingWasSent = false
-	}
+// afterSending is err, that Go just made, of a call that had sent something before.
+func afterSending(err *Error) *Error {
+	err.NothingWasSent = false
 	return err
 }
 

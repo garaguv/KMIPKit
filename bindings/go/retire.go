@@ -125,6 +125,12 @@ func retireArguments(ctx context.Context, reason ItemSource, options []RetireOpt
 //
 // Rust: `client.retire(id, reason).send()`, on a client of the pool.
 func (p *Pool) Retire(ctx context.Context, id ID, reason ItemSource, options ...RetireOption) (*DestroyResponse, error) {
+	// Before a connection is taken: it may use the pool.
+	if given := itemOf(reason); given != nil {
+		reason = given
+	} else {
+		reason = nil
+	}
 	client, err := p.Acquire(ctx)
 	if err != nil {
 		return nil, err

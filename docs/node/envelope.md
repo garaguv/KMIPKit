@@ -123,7 +123,9 @@ end: when `openStream` fails, discard everything it wrote. `openFile` does
 that for you.
 
 A stream that fails, fails the call with its own error, also before it is
-first read; and so does a target that is closed while it takes the data. The
+first read; and so does a target that is closed while it takes the data. If that
+error is a `KmipError`, it is of another call: the call fails then with its own,
+which says what it had sent, and its `cause` is the other. The
 client is taken while the stream runs: use one of a pool. A stream of the
 program that asks the same client for something would wait for itself: a
 `StateError`.

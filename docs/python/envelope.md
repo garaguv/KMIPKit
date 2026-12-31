@@ -109,7 +109,8 @@ end and write another (`write`), a segment at a time; neither is closed
 (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker).
 What a stream raises, the call raises, and so does what the handler of a signal
 raises meanwhile (Ctrl-C, a time limit of the program): the call ends, and what it
-wrote is not whole. A stream cannot use the client of the
+wrote is not whole. A `KmipError` of the stream is of another call: the call raises
+then its own, which says what it had sent, `from` the other. A stream cannot use the client of the
 call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0,
 a change waited for the call for ever). So it is in a trace or a request hook of
 that client.

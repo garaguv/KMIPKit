@@ -144,10 +144,12 @@ def test_common_envelope_stream_fails_with_another_call(servers: Servers) -> Non
                 if keeps:
                     envelope.reuse_data_key(100, 3600)
                     envelope.seal(client, b"first", CONTEXT)
-                failure = InvalidArgument("of another call", nothing_was_sent=True)
-                with pytest.raises(InvalidArgument) as raised:
+                failure = InvalidArgument("of another call", nothing_was_sent=not keeps)
+                with pytest.raises(ConfigurationError) as raised:
                     envelope.seal_stream(client, io.BytesIO(data(10)), Fails(), CONTEXT)
-                assert raised.value is failure and failure.nothing_was_sent is keeps
+                assert raised.value.nothing_was_sent is keeps
+                assert raised.value.__cause__ is failure
+                assert failure.nothing_was_sent is not keeps
 
 
 def test_streams_and_files(servers: Servers, tmp_path: Path) -> None:

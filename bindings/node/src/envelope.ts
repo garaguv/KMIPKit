@@ -446,10 +446,11 @@ export class Envelope {
       });
     } catch (error) {
       if (failure === undefined) throw error;
-      // The failure of a stream may be of another call, that sent nothing.
-      const sent = error instanceof KmipError && !error.nothingWasSent;
-      if (sent && failure.error instanceof KmipError)
-        Object.assign(failure.error, { nothingWasSent: false });
+      // One of the library is of another call: what was sent, the envelope says.
+      if (error instanceof KmipError && failure.error instanceof KmipError) {
+        const cause = { value: failure.error, configurable: true, writable: true };
+        throw Object.defineProperty(error, 'cause', cause);
+      }
     } finally {
       called.release();
       writer.release();

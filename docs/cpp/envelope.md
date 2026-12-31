@@ -122,7 +122,9 @@ envelope.reuse_data_key(1000, std::chrono::minutes(5))
 
 `seal_stream` and `open_stream` read a `std::istream` to its end and write
 a `std::ostream`, a segment at a time. What a stream throws, or a stream
-that fails, the call throws. A stream can use neither the client of the call nor
+that fails, the call throws. An `Error` of the stream is of another call: the
+call throws then its own `ConfigurationError`, which says what it had sent, and
+`std::rethrow_if_nested` throws the other. A stream can use neither the client of the call nor
 the settings of the envelope: a `LibraryError` of kind `InvalidArgument` (up to
 1.3.0, a setting waited for the call for ever). So it is in a trace or a request
 hook of that client.

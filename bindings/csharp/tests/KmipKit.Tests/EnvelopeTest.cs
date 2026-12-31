@@ -297,9 +297,11 @@ public sealed class EnvelopeTest
             envelope.WithReuseDataKey(100, TimeSpan.FromHours(1)).Seal(client, Bytes(5), Context);
         }
         var failure = new KmipException(ErrorKind.InvalidArgument, "of another call");
-        Assert.Same(failure, Assert.Throws<KmipException>(
-            () => envelope.SealStream(client, new MemoryStream(Bytes(10)), new Fails(failure), Context)));
-        Assert.Equal(keeps, failure.NothingWasSent);
+        KmipException whole = Assert.ThrowsAny<KmipException>(
+            () => envelope.SealStream(client, new MemoryStream(Bytes(10)), new Fails(failure), Context));
+        Assert.Same(failure, whole.InnerException);
+        Assert.Equal(keeps, whole.NothingWasSent);
+        Assert.True(failure.NothingWasSent);
     }
 
     [Fact]

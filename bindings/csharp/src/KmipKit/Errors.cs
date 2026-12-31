@@ -85,8 +85,8 @@ public class KmipException : Exception
         Values = null;
     }
 
-    internal KmipException(uint status, nint error)
-        : base(TranslateMessage(status, ReadMessage(status, error)))
+    internal KmipException(uint status, nint error, Exception? inner = null)
+        : base(TranslateMessage(status, ReadMessage(status, error)), inner)
     {
         Kind = ErrorKindExtensions.FromStatus(status);
         Hint = CNames.Translate(NativeRead.Text(Native.kmip_error_hint(error)));
@@ -193,7 +193,7 @@ public class KmipException : Exception
 
     internal static KmipException Lent(uint status, nint error) => Create(status, error);
 
-    internal static unsafe void Check(uint status, nint errorSlot)
+    internal static unsafe void Check(uint status, nint errorSlot, Exception? inner = null)
     {
         if (status == 0)
         {
@@ -202,7 +202,7 @@ public class KmipException : Exception
         nint error = *(nint*)errorSlot;
         try
         {
-            throw Create(status, error);
+            throw Create(status, error, inner);
         }
         finally
         {
@@ -213,11 +213,11 @@ public class KmipException : Exception
         }
     }
 
-    private static KmipException Create(uint status, nint error)
+    private static KmipException Create(uint status, nint error, Exception? inner = null)
     {
         return Native.kmip_status_origin(status) == Abi.OriginServer
             ? new KmipServerException(status, error)
-            : new KmipLibraryException(status, error);
+            : new KmipLibraryException(status, error, inner);
     }
 
     private static string ReadMessage(uint status, nint error)
@@ -302,8 +302,8 @@ public sealed class KmipLibraryException : KmipException
     {
     }
 
-    internal KmipLibraryException(uint status, nint error)
-        : base(status, error)
+    internal KmipLibraryException(uint status, nint error, Exception? inner = null)
+        : base(status, error, inner)
     {
     }
 }

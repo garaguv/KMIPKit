@@ -429,12 +429,14 @@ public final class Envelope implements AutoCloseable {
                     : Native.kmip_envelope_open_stream(envelope, pointer, Streams.READ, user, Streams.WRITE, user,
                         bytes(marshal, context), length(context), error);
                 if (status != 0 && streams.failure != null) {
-                    // The stream's own failure is what is thrown: the library's goes. It may be of
-                    // another call, that sent nothing.
-                    if (streams.failure instanceof KmipException failure
-                            && !Native.kmip_error_nothing_was_sent(error.get(ADDRESS, 0))) {
-                        failure.setLaterRequest();
+                    if (streams.failure instanceof KmipException failure) {
+                        // It is of another call: what was sent, the envelope says.
+                        KmipException whole = KmipException.of(status, error.get(ADDRESS, 0));
+                        whole.initCause(failure);
+                        Native.kmip_error_free(error.get(ADDRESS, 0));
+                        throw whole;
                     }
+                    // The stream's own failure is what is thrown: the library's goes.
                     Native.kmip_error_free(error.get(ADDRESS, 0));
                     return null;
                 }

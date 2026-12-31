@@ -229,7 +229,7 @@ public class KmipException extends RuntimeException {
     }
 
     /** The exception of the origin of the status, read from the error. */
-    private static KmipException of(int status, MemorySegment error) {
+    static KmipException of(int status, MemorySegment error) {
         return Native.kmip_status_origin(status) == Abi.ORIGIN_SERVER
             ? new KmipServerException(status, error)
             : new KmipLibraryException(status, error);

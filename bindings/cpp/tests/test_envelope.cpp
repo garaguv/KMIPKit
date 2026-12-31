@@ -151,10 +151,18 @@ int main() {
                 Fails fails;
                 std::ostream sealed(&fails);
                 sealed.exceptions(std::ios::badbit);
-                const auto failure = error_of<InvalidArgumentError>(
-                    [&] { envelope.seal_stream(client, plain, sealed, kContext); },
-                    ErrorKind::InvalidArgument);
-                KMIP_CHECK_EQ(failure.nothing_was_sent(), keeps);
+                bool nested = false;
+                try {
+                    envelope.seal_stream(client, plain, sealed, kContext);
+                } catch (const ConfigurationError& failure) {
+                    KMIP_CHECK_EQ(failure.nothing_was_sent(), keeps);
+                    try {
+                        std::rethrow_if_nested(failure);
+                    } catch (const InvalidArgumentError& other) {
+                        nested = other.nothing_was_sent();
+                    }
+                }
+                KMIP_CHECK(nested);
             }
         }},
         {"streams_and_files", [&] {

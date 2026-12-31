@@ -490,13 +490,9 @@ class Envelope(Uncopied):
             except BaseException as whole:
                 if streams.failure is None:
                     raise
-                # The failure of a stream may be of another call, that sent nothing.
-                if (
-                    isinstance(whole, KmipError)
-                    and isinstance(streams.failure, KmipError)
-                    and not whole.nothing_was_sent
-                ):
-                    streams.failure.nothing_was_sent = False
+                # One of the library is of another call: what was sent, the envelope says.
+                if isinstance(whole, KmipError) and isinstance(streams.failure, KmipError):
+                    raise whole from streams.failure
             if streams.failure is not None:
                 raise streams.failure
         finally:

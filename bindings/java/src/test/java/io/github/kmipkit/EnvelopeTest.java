@@ -128,9 +128,11 @@ class EnvelopeTest {
                         throw failure;
                     }
                 };
-                assertSame(failure, assertThrows(KmipException.class,
-                    () -> envelope.sealStream(client, new ByteArrayInputStream(bytes(10)), fails, CONTEXT)));
-                assertEquals(keeps, failure.nothingWasSent());
+                KmipException whole = assertThrows(KmipException.class,
+                    () -> envelope.sealStream(client, new ByteArrayInputStream(bytes(10)), fails, CONTEXT));
+                assertSame(failure, whole.getCause());
+                assertEquals(keeps, whole.nothingWasSent());
+                assertTrue(failure.nothingWasSent());
             }
         }
     }
