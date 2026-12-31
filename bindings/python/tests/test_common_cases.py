@@ -857,7 +857,7 @@ def test_common_keys_made_for_one_thing() -> None:
             assert payload is not None
             # Its date, which has to be of one hour ago, is a 0 in the line.
             before, date, after = payload.encode().hex().partition("4200010900000008")
-            assert 3600 <= time.time() - int(after[:16], 16) < 3660
+            assert 3599 <= time.time() - int(after[:16], 16) < 3660
             assert before + date + "0" * 16 + after[16:] == expected, (kind, args)
 
 

@@ -1072,9 +1072,10 @@ func TestCommonKeysMadeForOneThing(t *testing.T) {
 		message := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
 		payload := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload)
 		// Its date, which has to be of one hour ago, is a 0 in the line.
+		// The clock of Go may be a tick behind that of the library: a second less.
 		before, after, _ := strings.Cut(fmt.Sprintf("%x", must(kmipkit.Encode(payload, kmipkit.EncodingTTLV))), "4200010900000008")
 		ago := time.Now().Unix() - must(strconv.ParseInt(after[:16], 16, 64))
-		expect(t, ago >= 3600 && ago < 3660, fmt.Sprint(row, ": ", ago, " seconds ago"))
+		expect(t, ago >= 3599 && ago < 3660, fmt.Sprint(row, ": ", ago, " seconds ago"))
 		expect(t, before+"4200010900000008"+strings.Repeat("0", 16)+after[16:] == expected, fmt.Sprint(row))
 	}
 }
