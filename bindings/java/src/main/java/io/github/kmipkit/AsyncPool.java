@@ -179,12 +179,14 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /** The future of a request: cancelling it cancels the request. */
-    private static final class InFlight<T> extends CompletableFuture<T> {
+    static final class InFlight<T> extends CompletableFuture<T> {
         /** Null before the library is given the request and once it answers: until then its pool lives. */
         private MemorySegment pool;
         private MemorySegment user;
         /** What was current where the request was made: it ends with that current too, and then lets it go. */
         private Upcalls.Made made = Upcalls.Made.NOTHING;
+        /** What has to be done before anyone sees that this was cancelled; null for nothing. */
+        private volatile Runnable beforeCancelled;
         /** What {@link #wasSent} says, once the library does. */
         private final CompletableFuture<Boolean> sent = new CompletableFuture<>();
 
@@ -201,6 +203,10 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
                 if (!isDone() && pool != null) {
                     Native.kmip_async_pool_cancel(pool, user);
                 }
+            }
+            Runnable before = beforeCancelled;
+            if (before != null && !isDone()) {
+                before.run();
             }
             return super.cancel(mayInterruptIfRunning);
         }
@@ -749,8 +755,37 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             value, upTo);
     }
 
+    /** The data in parts of {@code request}, of a client. */
+    MemorySegment parts(Request<?> request, Call call) {
+        MemorySegment[] made = new MemorySegment[1];
+        change((pool, marshal, error) -> {
+            MemorySegment out = marshal.pointer();
+            int status = Native.kmip_async_parts_new(handle.get("client"), request.operation(),
+                request.write(marshal), Call.write(marshal, call), out, error);
+            made[0] = out.get(ADDRESS, 0);
+            return status;
+        });
+        return made[0];
+    }
+
+    /** A call that sends a part, answered to {@code user}. */
+    interface Part {
+        int call(MemorySegment user, Marshal marshal, MemorySegment error);
+    }
+
+    /**
+     * The future of what the server gives for a part, as {@code read} reads it.
+     * {@code shut} runs before anyone sees that it was cancelled.
+     */
+    <T> CompletableFuture<T> part(Function<byte[], T> read, Part part, Runnable shut) {
+        InFlight<T> added = answered(Structs.KMIP_BYTES, piece -> read.apply(Unwrapped.bytes(Read.bytes(piece, 0))),
+            user -> (pool, marshal, error) -> part.call(user, marshal, error));
+        added.beforeCancelled = shut;
+        return added;
+    }
+
     /** The future of what {@code sending} starts, whose response is a structure that {@code read} reads. */
-    private <R> CompletableFuture<R> answered(StructLayout layout, Function<MemorySegment, R> read,
+    <R> InFlight<R> answered(StructLayout layout, Function<MemorySegment, R> read,
                                               Function<MemorySegment, Change> sending) {
         InFlight<R> future = new InFlight<>();
         MemorySegment user = pending(future, (status, response, error) -> {
@@ -944,7 +979,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         throw new IllegalArgumentException("not the future of a request of an asynchronous pool");
     }
 
-    private interface Change {
+    interface Change {
         int call(MemorySegment pool, Marshal marshal, MemorySegment error);
     }
 

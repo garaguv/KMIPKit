@@ -4210,6 +4210,153 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_PARTS_NEW =
+        Library.function("kmip_parts_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Sends the data of {@code request} in several requests, for what is not whole in memory:
+     * {@code operation} is <em>Encrypt</em>, <em>Decrypt</em>, <em>Sign</em>, <em>Signature Verify</em>, <em>MAC</em>, <em>MAC Verify</em> or
+     * <em>Hash</em> ({@code KMIP_OPERATION_*}), and {@code request} its structure, whose {@code data}, if it has any,
+     * is the first part. {@code call} may be null. Nothing is sent yet. {@code kmip_encrypt_parts} and
+     * the like are this with the types of each.
+     *
+     * <pre>{@code
+     * kmip_parts *parts = NULL;
+     * kmip_encrypt_parts(client, &request, NULL, &parts, &error);
+     * while ((len = fread(block, 1, sizeof block, source)) > 0) {
+     *     kmip_buffer out = KMIP_BUFFER_INIT;
+     *     kmip_parts_add(parts, block, len, &out, &error);
+     *     fwrite(out.data, 1, out.len, target);
+     *     kmip_buffer_free(&out);
+     * }
+     * kmip_encrypt_response end = KMIP_ENCRYPT_RESPONSE_INIT;
+     * kmip_encrypt_parts_finish(parts, &end, &error); // the rest, the IV and the tag
+     * kmip_parts_free(parts);
+     * }</pre>
+     *
+     * One part is always held back here, so what {@code kmip_parts_add} gave lacks the end until
+     * it is finished. The parameters have to say the <em>Block Cipher Mode</em> of an <em>Encrypt</em> or
+     * a <em>Decrypt</em>, for what comes back is checked: that there is a tag where there has to be
+     * one, and how much came out. With GCM, CTR and the like it is as much as went in; an
+     * <em>Encrypt</em> with CBC, ECB or PCBC gives no less than that, and a <em>Decrypt</em> at most a block
+     * less, if its <em>Padding Method</em> is said and is not <em>Zeros</em>.
+     *
+     * <strong>Whatever cannot be added closes the parts</strong>: if a function that adds fails, for any
+     * reason, each later one fails too, and the data has to begin again. No part is sent again
+     * by {@code retry_also}.
+     *
+     * <strong>Meanwhile the client sends nothing else</strong>: a function that would fails with
+     * {@code KMIP_STATUS_INVALID_ARGUMENT}. What sends nothing may be called. The client and the
+     * parts are freed in any order: without its client the parts are closed. From 2.0.0 on.
+     *
+     * Fails, and sends nothing, if the data cannot go in parts.
+     */
+    static int kmip_parts_new(MemorySegment client, int operation, MemorySegment request, MemorySegment call, MemorySegment parts, MemorySegment error) {
+        try {
+            return (int) KMIP_PARTS_NEW.invokeExact(client, operation, request, call, parts, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARTS_ADD =
+        Library.function("kmip_parts_add", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Adds data, of any length. The part before leaves, and what the server gave for it
+     * fills {@code out}, freed with {@code kmip_buffer_free}: often nothing, which is no sign of a
+     * failure. Only an <em>Encrypt</em> gives something: for the others {@code out} may be null. A
+     * <em>Decrypt</em> is refused: {@code kmip_decrypt_parts_add}. From 2.0.0 on.
+     */
+    static int kmip_parts_add(MemorySegment parts, MemorySegment data, long len, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARTS_ADD.invokeExact(parts, data, len, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DECRYPT_PARTS_ADD =
+        Library.function("kmip_decrypt_parts_add", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_parts_add} of a <em>Decrypt</em>. <strong>Nothing says yet that the plaintext is right</strong>: a
+     * server may give it before it looks at the tag, and if the end is refused all of it is
+     * false. Without a tag (CBC, CTR) nothing ever says it. From 2.0.0 on.
+     */
+    static int kmip_decrypt_parts_add(MemorySegment parts, MemorySegment data, long len, MemorySegment unverified, MemorySegment error) {
+        try {
+            return (int) KMIP_DECRYPT_PARTS_ADD.invokeExact(parts, data, len, unverified, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARTS_ADD_FILE =
+        Library.function("kmip_parts_add_file", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * Adds a file, from its beginning to its end, in parts of {@code part_size} bytes (from 16 to
+     * 16 MiB; 0: 64 KiB); then {@code kmip_parts_finish}. Not for an <em>Encrypt</em> or a <em>Decrypt</em>, which
+     * are refused: {@code kmip_envelope_seal_file} is for files. From 2.0.0 on.
+     */
+    static int kmip_parts_add_file(MemorySegment parts, MemorySegment path, long partSize, MemorySegment error) {
+        try {
+            return (int) KMIP_PARTS_ADD_FILE.invokeExact(parts, path, partSize, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARTS_FINISH =
+        Library.function("kmip_parts_finish", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Sends the last part, and fills {@code response}, that of the operation from its {@code _INIT}
+     * macro, freed with {@code kmip_response_free}: what was left of the output, and the tag and
+     * the IV, the signature, the MAC, the digest or whether it is valid. Those are never
+     * missing: if the server gives none, it is an error. The parts are closed after it,
+     * whatever its end, and are freed all the same. From 2.0.0 on.
+     */
+    static int kmip_parts_finish(MemorySegment parts, MemorySegment response, MemorySegment error) {
+        try {
+            return (int) KMIP_PARTS_FINISH.invokeExact(parts, response, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARTS_CLOSE =
+        Library.function("kmip_parts_close", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * The parts take nothing more, and the client can send again: for a program that had to
+     * add something and could not. After it, to add or to finish is an error. They are freed all
+     * the same. Null is accepted. From 2.0.0 on.
+     */
+    static void kmip_parts_close(MemorySegment parts) {
+        try {
+            KMIP_PARTS_CLOSE.invokeExact(parts);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARTS_FREE =
+        Library.function("kmip_parts_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees the parts, finished or not, before or after their client, which can send again.
+     * Null is accepted. From 2.0.0 on.
+     */
+    static void kmip_parts_free(MemorySegment parts) {
+        try {
+            KMIP_PARTS_FREE.invokeExact(parts);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_NEW =
         Library.function("kmip_batch_new", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -5398,6 +5545,139 @@ final class Native {
     static int kmip_async_wait_for(MemorySegment poolPointer, MemorySegment value, long valueLen, MemorySegment wait, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
         try {
             return (int) KMIP_ASYNC_WAIT_FOR.invokeExact(poolPointer, value, valueLen, wait, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PARTS_NEW =
+        Library.function("kmip_async_parts_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_parts_new} without blocking, over a client of the pool ({@code kmip_async_pool_get}),
+     * so that every part goes through one connection. Nothing is sent yet.
+     * {@code kmip_async_encrypt_parts} and the like are this with the types of each.
+     *
+     * Each part has its completion: the next is added when the one before has ended, from
+     * the completion function itself if that is wanted. The client and the parts are freed
+     * in any order, and the connection goes back to its pool when both are. A part that is
+     * cancelled ({@code kmip_async_pool_cancel}), at any moment, closes the parts. From 2.0.0 on.
+     *
+     * Fails, and sends nothing, if the data cannot go in parts.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_parts_new(MemorySegment client, int operation, MemorySegment request, MemorySegment call, MemorySegment parts, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PARTS_NEW.invokeExact(client, operation, request, call, parts, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PARTS_ADD =
+        Library.function("kmip_async_parts_add", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_parts_add} without blocking. The data is copied. The {@code response} of {@code completion}
+     * is a {@code const kmip_bytes *} that lives only during the call: what the server gave for
+     * the part before, often nothing. A <em>Decrypt</em> is refused:
+     * {@code kmip_async_decrypt_parts_add}. From 2.0.0 on.
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and {@code completion} is never called, if the
+     * part before has not ended. <strong>Whatever does not go in closes the parts</strong>: this, a failure,
+     * and a part that is cancelled, also before it begins.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_parts_add(MemorySegment parts, MemorySegment data, long len, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PARTS_ADD.invokeExact(parts, data, len, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_DECRYPT_PARTS_ADD =
+        Library.function("kmip_async_decrypt_parts_add", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_async_parts_add} of a <em>Decrypt</em>. <strong>Nothing says yet that the plaintext is</strong>
+     * right**, as {@code kmip_decrypt_parts_add} says. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_decrypt_parts_add(MemorySegment parts, MemorySegment data, long len, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_DECRYPT_PARTS_ADD.invokeExact(parts, data, len, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PARTS_ADD_FILE =
+        Library.function("kmip_async_parts_add_file", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_parts_add_file} without blocking: the file is read on another thread. The
+     * {@code response} of {@code completion} is a {@code const kmip_bytes *} with nothing. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_parts_add_file(MemorySegment parts, MemorySegment path, long partSize, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PARTS_ADD_FILE.invokeExact(parts, path, partSize, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PARTS_FINISH =
+        Library.function("kmip_async_parts_finish", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_parts_finish} without blocking: the {@code response} of {@code completion} is the response
+     * structure of the operation, lent for the call. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_parts_finish(MemorySegment parts, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PARTS_FINISH.invokeExact(parts, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PARTS_CLOSE =
+        Library.function("kmip_async_parts_close", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * {@code kmip_parts_close} of these: from any thread, and also with a part under way, which ends as
+     * it would. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static void kmip_async_parts_close(MemorySegment parts) {
+        try {
+            KMIP_ASYNC_PARTS_CLOSE.invokeExact(parts);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PARTS_FREE =
+        Library.function("kmip_async_parts_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees the parts, finished or not, before or after their client. It does not wait: a
+     * part under way ends as it would. Null is accepted. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static void kmip_async_parts_free(MemorySegment parts) {
+        try {
+            KMIP_ASYNC_PARTS_FREE.invokeExact(parts);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -8945,6 +9225,13 @@ final class Native {
         "kmip_pool_request_validate",
         "kmip_pool_request_preview",
         "kmip_response_free",
+        "kmip_parts_new",
+        "kmip_parts_add",
+        "kmip_decrypt_parts_add",
+        "kmip_parts_add_file",
+        "kmip_parts_finish",
+        "kmip_parts_close",
+        "kmip_parts_free",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -9003,6 +9290,13 @@ final class Native {
         "kmip_async_request_preview",
         "kmip_async_retire",
         "kmip_async_wait_for",
+        "kmip_async_parts_new",
+        "kmip_async_parts_add",
+        "kmip_async_decrypt_parts_add",
+        "kmip_async_parts_add_file",
+        "kmip_async_parts_finish",
+        "kmip_async_parts_close",
+        "kmip_async_parts_free",
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",

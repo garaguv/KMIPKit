@@ -190,33 +190,52 @@ key and `client.decapsulate(...)` with the private one.
 
 ## Data in several parts
 
-Data that does not fit in one message, or that arrives in parts, is sent in
-several requests that the server joins. The first says so; each answer
-carries a *Correlation Value* that the next request gives back:
+Data that is not whole in memory goes in several requests that the server joins:
+`client.encryptParts`, `decryptParts`, `signParts`, `signatureVerifyParts`, `macParts`,
+`macVerifyParts` and `hashParts` take what the operation needs, and give where to add the data, in
+pieces of any length. From 2.0.0 on.
 
 ```java
-EncryptResponse first = client.encrypt(key, "part one, ".getBytes(StandardCharsets.UTF_8))
-    .firstPart()                     // Init Indicator
-    .send();
-byte[] correlation = first.correlationValue();
-EncryptResponse middle = client.encrypt(key, "part two, ".getBytes(StandardCharsets.UTF_8))
-    .nextPart(correlation)           // Correlation Value
-    .send();
-EncryptResponse last = client.encrypt(key, "part three".getBytes(StandardCharsets.UTF_8))
-    .nextPart(correlation)
-    .lastPart()                      // Final Indicator
-    .send();
+CryptographicParameters gcm = new CryptographicParameters()
+    .blockCipherMode(BlockCipherMode.GCM)
+    .tagLength(16);
+EncryptRequest request = new EncryptRequest()
+    .uniqueIdentifier(key)
+    .cryptographicParameters(gcm)
+    .ivCounterNonce(new byte[] {7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7}); // another for each message
+try (EncryptParts parts = client.encryptParts(request)) {
+    byte[] one = parts.add("part one, ".getBytes(StandardCharsets.UTF_8));
+    byte[] two = parts.add("part two".getBytes(StandardCharsets.UTF_8));
+    EncryptResponse end = parts.finish(); // what was left, the IV and the tag
+}
 ```
 
-Each response has the ciphertext of what the server could process so far.
-The shortcuts of *Decrypt*, *Sign*, *Signature Verify*, *MAC* and *MAC
-Verify* have the same three methods; in the request form they are the
-setters `.initIndicator(true)`, `.correlationValue(bytes)` and
-`.finalIndicator(true)`, which `HashRequest` has too. Not every
-server streams; a *Query* with `QueryFunction.QUERY_CAPABILITIES` is where a
-server says whether it does.
-The largest message the library reads is a setting, 16 MiB by default
-([settings](settings.md#what-is-accepted)).
+- **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32
+  bytes of it, and the IV and the tag are not lost. This is for data that the server itself has to
+  process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `add` of an *Encrypt* gives what the server had of the part before, often
+  nothing; the rest comes with `finish`.
+- **What a *Decrypt* gives before `finish` is not verified**: it is an `Unverified`
+  (`unverifiedBytes()`). Keep it apart until `finish` ends well, and delete all of it if it does
+  not. Without a tag (CBC, CTR) nothing ever says that it is right: have the data authenticated in
+  another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. So does a
+  future that is cancelled, at any moment. No part is sent twice, whatever `Retry` says.
+- Meanwhile the client sends nothing else: it is an `ErrorKind.INVALID_ARGUMENT`. A client of an
+  asynchronous pool (`AsyncPool.get()`) has them too, and gives futures.
+- `file(path)` adds a whole file, for the operations that give a result at the end.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `QueryFunction.QUERY_CAPABILITIES` is where
+  one says it. How much data it takes is its own limit too: one may keep all of it until the tag,
+  and refuse it at the end.
+
+To write each request by hand there are `.firstPart()`, `.nextPart(value)` and `.lastPart()`: the
+first and the last say so, and each after the first gives the *Correlation Value* of the answer to
+the first (KMIP 2.1, section 6.1). The largest message the library reads is a setting, 16 MiB by
+default ([settings](settings.md#what-is-accepted)).
 
 ## Chaining operations in a batch
 

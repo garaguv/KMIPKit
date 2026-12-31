@@ -172,37 +172,50 @@ const random = (await client.rngRetrieve({ dataLength: 32 })).data;
 
 ## Data in several parts
 
-Data too large for one message is sent in parts: the first request says
-`initIndicator: true`, the server answers with a `correlationValue`, each
-part after it gives that back, and the last says `finalIndicator: true`.
+Data that is not whole in memory goes in several requests that the server joins:
+`client.encryptParts`, `decryptParts`, `signParts`, `signatureVerifyParts`, `macParts`,
+`macVerifyParts` and `hashParts` take what the operation needs, and give where to add the data, in
+pieces of any length. From 2.0.0 on.
 
 ```ts
-import { cryptographicParameters, HashingAlgorithm } from 'kmipkit';
+import { HashingAlgorithm } from 'kmipkit';
 
-const sha256 = cryptographicParameters({ hashingAlgorithm: HashingAlgorithm.SHA_256 });
-const parts = [Buffer.from('one '), Buffer.from('two '), Buffer.from('three')];
-let correlationValue: Buffer | null = null;
-let digest: Buffer | null = null;
-for (const [index, part] of parts.entries()) {
-  const answer = await client.hash({
-    cryptographicParameters: sha256,
-    data: part,
-    initIndicator: index === 0,
-    finalIndicator: index === parts.length - 1,
-    correlationValue,
-  });
-  correlationValue = answer.correlationValue;
-  digest = answer.data;
+const parts = await client.hashParts({ hashingAlgorithm: HashingAlgorithm.SHA_256 });
+try {
+  for (const block of [Buffer.from('one '), Buffer.from('two')]) await parts.add(block);
+  const { data: digest } = await parts.finish();
+  console.log(digest?.toString('hex'));
+} finally {
+  await parts.close();
 }
 ```
 
-*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and
-*Hash* have the three fields. Not every server offers it: PQCToday KMIP
-0.17.0 does not. A part cannot be
-repeated, so after a lost connection the library does not send one again, and the
-program starts over. It does if `retry.also` names the operation
-([retries](connecting.md)): do not name one that you send in parts. For large data, the
-[envelope](envelope.md#large-data-and-files) needs one small request.
+- **For a file, or for data that is kept, use an [envelope](envelope.md#large-data-and-files)**: the
+  server sees 32 bytes of it, and the IV and the tag are not lost. This is for data that the server
+  itself has to process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `add` of an *Encrypt* gives what the server had of the part before, often
+  nothing; the rest comes with `finish`.
+- **What a *Decrypt* gives before `finish` is not verified**: it is an `Unverified`
+  (`unverifiedBytes`). Keep it apart until `finish` ends well, and delete all of it if it does not.
+  Without a tag (CBC, CTR) nothing ever says that it is right: have the data authenticated in
+  another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. So does a
+  `signal`, at any moment. No part is sent twice, whatever `retry` says.
+- Meanwhile the client sends nothing else: it is an `InvalidArgument`. A client of an `AsyncPool`
+  (`await pool.acquire()`) has them too. They are of the classes `Parts`, `EncryptParts` and
+  `DecryptParts`.
+- `file(path)` adds a whole file, for the operations that give a result at the end.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `QueryFunction.QUERY_CAPABILITIES` is where
+  one says it. How much data it takes is its own limit too: one may keep all of it until the tag,
+  and refuse it at the end.
+
+To write each request by hand there are `initIndicator`, `correlationValue` and `finalIndicator`:
+the first and the last say so, and each after the first gives the *Correlation Value* of the answer
+to the first (KMIP 2.1, section 6.1).
 
 ## In a batch
 

@@ -9,6 +9,8 @@ in the *Cryptographic Parameters*. The same digest can be computed in
 the program; this is for when it has to be made by the server's
 cryptographic module.
 
+For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

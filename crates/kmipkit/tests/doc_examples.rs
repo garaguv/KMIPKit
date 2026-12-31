@@ -1203,18 +1203,27 @@ mod docs_rust_cryptography_5 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        let correlation_value: Vec<u8> = todo!();
-        let first = client.encrypt(&key, b"part one, ").first_part().send()?;
-        let correlation = first.correlation_value.expect("the server streams");
-        let middle = client
-            .encrypt(&key, b"part two, ")
-            .next_part(correlation.clone())
-            .send()?;
-        let last = client
-            .encrypt(&key, b"part three")
-            .next_part(correlation)
-            .last_part()
-            .send()?;
+        let data: Vec<u8> = todo!();
+        let ciphertext: Vec<u8> = todo!();
+        let iv: Vec<u8> = todo!();
+        let tag: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::BlockCipherMode;
+
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(BlockCipherMode::Gcm)
+            .tag_length(16);
+        let iv = vec![7; 12]; // another for each message
+        let mut parts = client
+            .encrypt(&key, b"")
+            .parameters(gcm)
+            .iv(iv)
+            .in_parts()?;
+        let mut ciphertext = parts.add(b"part one, ")?;
+        ciphertext.extend(parts.add(b"part two")?);
+        let end = parts.finish()?; // what was left, the IV and the tag
+        ciphertext.extend_from_slice(&end.data.unwrap_or_default());
         Ok(())
     }
 }

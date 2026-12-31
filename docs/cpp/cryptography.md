@@ -129,6 +129,46 @@ rreq.data_length = 32;
 auto random_bytes = client.rng_retrieve(rreq);
 ```
 
-For multi-part streaming encryption, decryption, signing, MAC or hashing, set
-`correlation_value`, `init_indicator`, and `final_indicator` on `EncryptRequest`,
-`DecryptRequest`, `SignRequest`, `MACRequest`, or `HashRequest`.
+## Data in several parts
+
+Data that is not whole in memory goes in several requests that the server joins:
+`client.encrypt_parts`, `decrypt_parts`, `sign_parts`, `signature_verify_parts`, `mac_parts`,
+`mac_verify_parts` and `hash_parts` take what the operation needs, and give where to add the data,
+in pieces of any length. From 2.0.0 on.
+
+```cpp
+kmipkit::HashRequest in_parts{};
+in_parts.cryptographic_parameters = kmipkit::Structures::cryptographic_parameters(
+    kmipkit::CryptographicParameters{.hashing_algorithm = kmipkit::spec::HashingAlgorithm::SHA256});
+auto parts = client.hash_parts(in_parts);
+parts.add(message);
+parts.add(message);
+auto digest_of_both = parts.finish().data;
+```
+
+- **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32
+  bytes of it, and the IV and the tag are not lost. This is for data that the server itself has to
+  process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `add` of an *Encrypt* gives what the server had of the part before, often
+  nothing; the rest comes with `finish`.
+- **What a *Decrypt* gives before `finish` is not verified**: it is an `Unverified`
+  (`unverified_bytes()`). Keep it apart until `finish` ends well, and delete all of it if it does
+  not. Without a tag (CBC, CTR) nothing ever says that it is right: have the data authenticated in
+  another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. So does a
+  part that its `stop` cancels, at any moment. No part is sent twice, whatever `RetryPolicy` says.
+- Meanwhile the client sends nothing else: it is an `InvalidArgumentError`. A client of an
+  asynchronous pool (`AsyncPool::get`) has them too, and gives futures.
+- `file(path)` adds a whole file, for the operations that give a result at the end. Without blocking
+  it is `add_file(path)`, and then `finish`.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `spec::QueryFunction::QueryCapabilities` is
+  where one says it. How much data it takes is its own limit too: one may keep all of it until the
+  tag, and refuse it at the end.
+
+To write each request by hand there are `init_indicator`, `correlation_value` and `final_indicator`:
+the first and the last say so, and each after the first gives the *Correlation Value* of the answer
+to the first (KMIP 2.1, section 6.1).

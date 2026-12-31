@@ -8,6 +8,8 @@ The program sends the data, or its digest, and gets the signature. The
 algorithm is in the *Cryptographic Parameters*: the *Digital Signature
 Algorithm*, or the padding and the hash.
 
+For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

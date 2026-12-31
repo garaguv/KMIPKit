@@ -72,6 +72,14 @@ def kept(value: object, what: str) -> int:
     return given or -1
 
 
+def limit_of_size(value: object, what: str) -> int:
+    """How many bytes, 0 for what C chooses."""
+    given = number(value, c_int64, what)
+    if given < 0:
+        raise ValueError(f"{what} cannot be negative")
+    return given
+
+
 def spoken(version: object, what: str) -> int:
     """A version of KMIP for C, where 0 is one not given: None here."""
     if version is None:

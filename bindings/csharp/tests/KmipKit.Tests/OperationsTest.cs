@@ -128,8 +128,9 @@ public sealed class OperationsTest
     /// <summary>Calls the method of <paramref name="on"/> that is of the operation.</summary>
     private static object Call(object on, object request)
     {
+        // Those of data in parts send nothing yet (CommonPartsTest).
         MethodInfo method = Assert.Single(on.GetType().GetMethods(),
-            each => each.GetParameters() is [var first, ..] && first.ParameterType == request.GetType()
+            each => !each.Name.EndsWith("Parts", StringComparison.Ordinal) && each.GetParameters() is [var first, ..] && first.ParameterType == request.GetType()
                 && each.GetParameters().Skip(1).All(more => more.IsOptional));
         return Invoke(method, on, [request, .. method.GetParameters().Skip(1).Select(_ => Type.Missing)]);
     }

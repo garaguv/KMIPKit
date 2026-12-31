@@ -3559,6 +3559,13 @@ export interface Functions {
   kmip_pool_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_pool_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_response_free(response: Memory): undefined;
+  kmip_parts_new(client: Memory, operation: number, request: Memory, call: Memory, parts: Memory, error: Memory): number;
+  kmip_parts_add(parts: Memory, data: Memory, len: number | bigint, out: Memory, error: Memory): number;
+  kmip_decrypt_parts_add(parts: Memory, data: Memory, len: number | bigint, unverified: Memory, error: Memory): number;
+  kmip_parts_add_file(parts: Memory, path: Memory, partSize: number | bigint, error: Memory): number;
+  kmip_parts_finish(parts: Memory, response: Memory, error: Memory): number;
+  kmip_parts_close(parts: Memory): undefined;
+  kmip_parts_free(parts: Memory): undefined;
   kmip_batch_new(client: Memory): Pointer | null;
   kmip_batch_free(batch: Memory): undefined;
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
@@ -3617,6 +3624,13 @@ export interface Functions {
   kmip_async_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_async_retire(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_wait_for(poolPointer: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_parts_new(client: Memory, operation: number, request: Memory, call: Memory, parts: Memory, error: Memory): number;
+  kmip_async_parts_add(parts: Memory, data: Memory, len: number | bigint, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_decrypt_parts_add(parts: Memory, data: Memory, len: number | bigint, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_parts_add_file(parts: Memory, path: Memory, partSize: number | bigint, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_parts_finish(parts: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_parts_close(parts: Memory): undefined;
+  kmip_async_parts_free(parts: Memory): undefined;
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
@@ -3821,6 +3835,13 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_request_preview: 'async',
   kmip_async_retire: 'async',
   kmip_async_wait_for: 'async',
+  kmip_async_parts_new: 'async',
+  kmip_async_parts_add: 'async',
+  kmip_async_decrypt_parts_add: 'async',
+  kmip_async_parts_add_file: 'async',
+  kmip_async_parts_finish: 'async',
+  kmip_async_parts_close: 'async',
+  kmip_async_parts_free: 'async',
   kmip_async_detect_profile: 'async',
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',

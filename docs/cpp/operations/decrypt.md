@@ -8,6 +8,16 @@ It takes the ciphertext and what *Encrypt* gave with it: the same
 *Cryptographic Parameters*, the IV and, with an authenticated mode, the
 tag and the additional data.
 
+> [!WARNING]
+> **Plaintext that comes before the end is not verified.** With the data in
+> several requests, a server may give plaintext before it looks at the tag.
+> Keep it apart: do not show it, run it or act on it until the last answer
+> ends well, and delete all of it if that one is refused. Without a tag (CBC,
+> CTR) nothing ever says that the plaintext is right: have the data
+> authenticated in another way.
+
+For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

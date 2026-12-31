@@ -382,6 +382,30 @@ kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t
                                error);
 }
 
+kmip_status kmipkit_go_async_parts_add(const kmip_async_parts *parts, const uint8_t *data,
+                                       size_t len, bool unverified, uintptr_t handle,
+                                       kmip_error **error)
+{
+    if (unverified) {
+        return kmip_async_decrypt_parts_add(parts, data, len, kmipkit_go_completion,
+                                            (void *)handle, error);
+    }
+    return kmip_async_parts_add(parts, data, len, kmipkit_go_completion, (void *)handle, error);
+}
+
+kmip_status kmipkit_go_async_parts_add_file(const kmip_async_parts *parts, const char *path,
+                                            size_t part_size, uintptr_t handle, kmip_error **error)
+{
+    return kmip_async_parts_add_file(parts, path, part_size, kmipkit_go_completion, (void *)handle,
+                                     error);
+}
+
+kmip_status kmipkit_go_async_parts_finish(const kmip_async_parts *parts, uintptr_t handle,
+                                          kmip_error **error)
+{
+    return kmip_async_parts_finish(parts, kmipkit_go_completion, (void *)handle, error);
+}
+
 kmip_status kmipkit_go_async_send_raw(const kmip_async_pool *pool, uint32_t operation,
                                       const void *request, const kmip_call *call,
                                       uintptr_t handle, kmip_error **error)

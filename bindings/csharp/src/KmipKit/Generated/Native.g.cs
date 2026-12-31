@@ -779,6 +779,27 @@ internal static unsafe partial class Native
     internal static partial void kmip_response_free(nint response);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parts_new(nint client, uint operation, nint request, nint call, nint parts, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parts_add(nint parts, nint data, nuint len, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_decrypt_parts_add(nint parts, nint data, nuint len, nint unverified, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parts_add_file(nint parts, nint path, nuint partSize, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parts_finish(nint parts, nint response, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_parts_close(nint parts);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_parts_free(nint parts);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_batch_new(nint client);
 
     [LibraryImport(LibraryName)]
@@ -953,6 +974,27 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_wait_for(nint poolPointer, nint value, nuint valueLen, nint wait, nint call, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_parts_new(nint client, uint operation, nint request, nint call, nint parts, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_parts_add(nint parts, nint data, nuint len, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_decrypt_parts_add(nint parts, nint data, nuint len, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_parts_add_file(nint parts, nint path, nuint partSize, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_parts_finish(nint parts, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_parts_close(nint parts);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_parts_free(nint parts);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_detect_profile(nint poolPointer, nint completion, nint user, nint error);
@@ -1680,6 +1722,13 @@ internal static unsafe partial class Native
         "kmip_pool_request_validate",
         "kmip_pool_request_preview",
         "kmip_response_free",
+        "kmip_parts_new",
+        "kmip_parts_add",
+        "kmip_decrypt_parts_add",
+        "kmip_parts_add_file",
+        "kmip_parts_finish",
+        "kmip_parts_close",
+        "kmip_parts_free",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -1738,6 +1787,13 @@ internal static unsafe partial class Native
         "kmip_async_request_preview",
         "kmip_async_retire",
         "kmip_async_wait_for",
+        "kmip_async_parts_new",
+        "kmip_async_parts_add",
+        "kmip_async_decrypt_parts_add",
+        "kmip_async_parts_add_file",
+        "kmip_async_parts_finish",
+        "kmip_async_parts_close",
+        "kmip_async_parts_free",
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
@@ -1941,6 +1997,13 @@ internal static unsafe partial class Native
         ("kmip_async_request_preview", "async"),
         ("kmip_async_retire", "async"),
         ("kmip_async_wait_for", "async"),
+        ("kmip_async_parts_new", "async"),
+        ("kmip_async_parts_add", "async"),
+        ("kmip_async_decrypt_parts_add", "async"),
+        ("kmip_async_parts_add_file", "async"),
+        ("kmip_async_parts_finish", "async"),
+        ("kmip_async_parts_close", "async"),
+        ("kmip_async_parts_free", "async"),
         ("kmip_async_detect_profile", "async"),
         ("kmip_async_batch_new", "async"),
         ("kmip_async_batch_send", "async"),

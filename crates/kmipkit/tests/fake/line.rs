@@ -169,11 +169,18 @@ impl Line {
         server.authenticates = true;
         let line = Line::new(server);
         for step in script.split(',') {
+            // Its cryptography is real, and it takes data in parts.
+            if step == "Streams" {
+                let mut server = line.server.0.lock().unwrap();
+                (server.computes, server.hashes, server.streams) = (true, true, true);
+                continue;
+            }
             let mut words = step.split(':');
             let operation = words.next().and_then(Operation::from_wire_name);
             let how = match (words.next(), words.next()) {
                 (Some("LostAfter"), None) => How::LostAfter,
                 (Some("Holds"), None) => How::Holds,
+                (Some("Empty"), None) => How::Empty,
                 (Some("Defers"), Some(more)) => How::Defers(more.parse().unwrap()),
                 (Some("LateAfter"), Some(more)) => How::LateAfter(more.parse().unwrap()),
                 (Some("Refuses"), Some(reason)) => {

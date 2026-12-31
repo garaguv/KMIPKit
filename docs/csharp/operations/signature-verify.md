@@ -8,6 +8,8 @@ The answer has a *Validity Indicator*: valid, invalid or unknown. That
 is the result. The operation succeeds also when the signature is not
 valid.
 
+For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

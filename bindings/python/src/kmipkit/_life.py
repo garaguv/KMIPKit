@@ -142,6 +142,13 @@ class Life:
                 self._threads.discard(me)
                 self._state.notify_all()
 
+    def also_inside(self, body: Callable[[int], object]) -> None:
+        """Runs `body`, which must be quick and may be called during any call, with the
+        handle; nothing if it is freed."""
+        with self._state:
+            if self.handle is not None and self._freer is None:
+                body(self.handle)
+
     def while_open(self, body: Callable[[int], object]) -> None:
         """Runs `body`, which must be quick, with the handle while other
         calls use it; nothing if it is freed, or this thread is in one of

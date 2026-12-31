@@ -16,6 +16,7 @@
 #include "kmipkit/item.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/options.hpp"
+#include "kmipkit/parts.hpp"
 #include "kmipkit/profile.hpp"
 #include "kmipkit/server_requests.hpp"
 #include "kmipkit/shortcuts.hpp"
@@ -154,6 +155,35 @@ public:
         std::optional<std::chrono::milliseconds> up_to,
         const WaitOptions& how = {},
         std::stop_token stop = {});
+
+    // ---- Data in parts ----
+    //
+    // For what is not whole in memory: the data of the request, if it has any, is the first part, and
+    // nothing is sent yet. Throws if the data cannot go in parts. From 2.0.0 on.
+
+    /// *Encrypt* of data that is given in parts. The parameters have to say the *Block Cipher Mode*, and
+    /// the *Tag Length* of GCM; and the request the IV, unless they ask for a random one.
+    [[nodiscard]] EncryptParts encrypt_parts(
+        const EncryptRequest& request, const CallOptions& call = {});
+    /// *Decrypt* of data that is given in parts. Nothing says that the plaintext is right until
+    /// `finish`: see `Unverified`.
+    [[nodiscard]] DecryptParts decrypt_parts(
+        const DecryptRequest& request, const CallOptions& call = {});
+    /// *Sign* of data that is given in parts.
+    [[nodiscard]] Parts<SignResponse> sign_parts(
+        const SignRequest& request, const CallOptions& call = {});
+    /// *Signature Verify* of data that is given in parts.
+    [[nodiscard]] Parts<SignatureVerifyResponse> signature_verify_parts(
+        const SignatureVerifyRequest& request, const CallOptions& call = {});
+    /// *MAC* of data that is given in parts.
+    [[nodiscard]] Parts<MACResponse> mac_parts(
+        const MACRequest& request, const CallOptions& call = {});
+    /// *MAC Verify* of data that is given in parts.
+    [[nodiscard]] Parts<MACVerifyResponse> mac_verify_parts(
+        const MACVerifyRequest& request, const CallOptions& call = {});
+    /// *Hash* of data that is given in parts.
+    [[nodiscard]] Parts<HashResponse> hash_parts(
+        const HashRequest& request, const CallOptions& call = {});
 
     // ---- Generic operation entry points ----
 

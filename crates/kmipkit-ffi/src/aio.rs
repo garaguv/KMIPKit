@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
 use std::future::poll_fn;
 use std::pin::{Pin, pin};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::task::Poll;
 use std::thread;
@@ -287,7 +287,7 @@ impl Drop for Running {
 
 /// A function of the header that is called once with a status: what a
 /// completion of each kind is called with when its request is lost.
-trait Finish: Copy {
+pub(crate) trait Finish: Copy {
     /// Calls it with a failure and no result.
     ///
     /// # Safety
@@ -302,7 +302,7 @@ trait Finish: Copy {
 /// the library, which the runtime catches), dropping it calls it with
 /// `KMIP_STATUS_INTERNAL`, so that a caller waiting for it is not left
 /// waiting. The request stays in flight until the function has returned.
-struct Completion<F: Finish> {
+pub(crate) struct Completion<F: Finish> {
     function: F,
     user: *mut c_void,
     /// Set when the request is queued; taken when the function is called.
@@ -363,6 +363,8 @@ fn failed(failure: Failure) -> (kmip_status, Option<kmip_error>) {
 }
 
 type Callback = unsafe extern "C" fn(*mut c_void, kmip_status, *const c_void, *const kmip_error);
+/// The function of a program that is given a response.
+pub(crate) type Completed = Completion<Callback>;
 
 impl Finish for Callback {
     unsafe fn finish(self, user: *mut c_void, status: kmip_status, error: *const kmip_error) {
@@ -396,7 +398,11 @@ impl<F: Finish> Completion<F> {
 }
 
 impl Completion<Callback> {
-    fn complete<Rs: Structure>(self, result: Result<Rs::Rust, Failure>, context: Context) {
+    pub(crate) fn complete<Rs: Structure>(
+        self,
+        result: Result<Rs::Rust, Failure>,
+        context: Context,
+    ) {
         let mut owner = kmip_owner::default();
         let mut structure = Rs::empty();
         let written = result.and_then(|response| structure.write(&response, &mut owner, context));
@@ -1831,6 +1837,311 @@ pub unsafe extern "C" fn kmip_async_wait_for(
             move |completion, result| completion.complete::<kmip_poll_response>(result, context),
         );
         Ok(())
+    })
+}
+
+/// Data that goes to the server in several requests without blocking: made by
+/// `kmip_async_parts_new`, and freed with `kmip_async_parts_free`. From 2.0.0 on.
+pub struct kmip_async_parts {
+    stream: Arc<tokio::sync::Mutex<Box<dyn crate::parts::Stream>>>,
+    /// Whether they take more: false once something could not be added.
+    open: Arc<AtomicBool>,
+    operation: kmipkit::spec::Operation,
+    /// The client, shared: it goes back to its pool when both are freed.
+    pool: kmip_async_pool,
+    #[expect(dead_code, reason = "counts")]
+    kept: Kept,
+}
+
+/// `kmip_parts_new` without blocking, over a client of the pool (`kmip_async_pool_get`),
+/// so that every part goes through one connection. Nothing is sent yet.
+/// `kmip_async_encrypt_parts` and the like are this with the types of each.
+///
+/// Each part has its completion: the next is added when the one before has ended, from
+/// the completion function itself if that is wanted. The client and the parts are freed
+/// in any order, and the connection goes back to its pool when both are. A part that is
+/// cancelled (`kmip_async_pool_cancel`), at any moment, closes the parts. From 2.0.0 on.
+///
+/// Fails, and sends nothing, if the data cannot go in parts.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_parts_new(
+    client: *const kmip_async_client,
+    operation: u32,
+    request: *const c_void,
+    call: *const kmip_call,
+    parts: *mut *mut kmip_async_parts,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: null or a client this library gave (kmipkit.h).
+        let client = unsafe { client.as_ref() };
+        let of = &client
+            .ok_or_else(|| Failure::argument("client is required"))?
+            .0;
+        if parts.is_null() {
+            return Err(Failure::argument("parts is required"));
+        }
+        // SAFETY: the caller's promises (kmipkit.h).
+        let stream = unsafe { crate::parts::stream(operation, request, call, of.context) }?;
+        let made = kmip_async_parts {
+            operation: stream.operation(),
+            stream: Arc::new(tokio::sync::Mutex::new(stream)),
+            open: Arc::new(AtomicBool::new(true)),
+            pool: kmip_async_pool {
+                thread: Arc::clone(&of.thread),
+                pool: of.pool.clone(),
+                of_client: true,
+                context: of.context,
+                runtime: of.runtime.clone(),
+                in_flight: Arc::clone(&of.in_flight),
+            },
+            kept: Kept::one_more(&of.in_flight),
+        };
+        // SAFETY: a place of the caller.
+        unsafe { parts.write(Box::into_raw(Box::new(made))) };
+        Ok(())
+    })
+}
+
+/// The stream of some parts, for one of them. Unless it ends well the stream takes no more:
+/// if it fails, if it is cancelled, and if it never begins.
+struct Part {
+    stream: tokio::sync::OwnedMutexGuard<Box<dyn crate::parts::Stream>>,
+    open: Arc<AtomicBool>,
+    well: bool,
+}
+
+impl Part {
+    fn ends<T>(&mut self, done: Result<T, Error>) -> Result<T, Error> {
+        self.well = done.is_ok();
+        done
+    }
+}
+
+impl Drop for Part {
+    fn drop(&mut self) {
+        if !self.well {
+            self.open.store(false, Ordering::Release);
+            self.stream.close();
+        }
+    }
+}
+
+/// The parts of the caller, for a part more, if no other is under way.
+fn next_part<'a>(parts: *const kmip_async_parts) -> Result<(&'a kmip_async_parts, Part), Failure> {
+    // SAFETY: null or parts this library gave (kmipkit.h).
+    let parts = unsafe { parts.as_ref() };
+    let parts = parts.ok_or_else(|| Failure::argument("parts is required"))?;
+    if !parts.open.load(Ordering::Acquire) {
+        return Err(Error::Closed.into());
+    }
+    let stream = Arc::clone(&parts.stream).try_lock_owned();
+    let stream = stream.map_err(|_| {
+        Failure::argument(
+            "the part before is still under way, so this one did not go in and the parts are \
+             closed: add each when the one before ends",
+        )
+    })?;
+    let part = Part {
+        stream,
+        open: Arc::clone(&parts.open),
+        well: false,
+    };
+    Ok((parts, part))
+}
+
+/// What was to be added did not go in: with the rest, the result would be of other data.
+fn shut<T>(parts: *const kmip_async_parts, added: Result<T, Failure>) -> Result<T, Failure> {
+    // SAFETY: null or parts this library gave (kmipkit.h).
+    if let (Err(_), Some(parts)) = (&added, unsafe { parts.as_ref() }) {
+        parts.open.store(false, Ordering::Release);
+    }
+    added
+}
+
+/// The end of a part that was cancelled: it says to begin again, as any other failure.
+fn cancelled(operation: kmipkit::spec::Operation, failure: Failure) -> Failure {
+    let Failure::Cancelled { sent } = failure else {
+        return failure;
+    };
+    let message = match operation {
+        kmipkit::spec::Operation::Decrypt => {
+            "the data in parts was cancelled: all the plaintext that was given is not to be used. \
+             Begin again with the first part"
+        }
+        _ => "the data in parts was cancelled: begin again with the first part",
+    };
+    let error = Error::Refused("the program cancelled the part".into());
+    let mut of = kmipkit::client::Interrupted::new(operation, message, error);
+    if sent {
+        let mut done = kmipkit::client::Done::new(operation);
+        done.sure = false;
+        of.done.push(done);
+    }
+    Failure::Stopped(of.into())
+}
+
+/// `kmip_parts_add` without blocking. The data is copied. The `response` of `completion`
+/// is a `const kmip_bytes *` that lives only during the call: what the server gave for
+/// the part before, often nothing. A *Decrypt* is refused:
+/// `kmip_async_decrypt_parts_add`. From 2.0.0 on.
+///
+/// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and `completion` is never called, if the
+/// part before has not ended. **Whatever does not go in closes the parts**: this, a failure,
+/// and a part that is cancelled, also before it begins.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_parts_add(
+    parts: *const kmip_async_parts,
+    data: *const u8,
+    len: usize,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    // SAFETY: the caller's promises, passed on.
+    guard(error, || {
+        shut(parts, unsafe {
+            add_part(parts, (data, len), false, (completion, user))
+        })
+    })
+}
+
+/// `kmip_async_parts_add` of a *Decrypt*. **Nothing says yet that the plaintext is
+/// right**, as `kmip_decrypt_parts_add` says. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_decrypt_parts_add(
+    parts: *const kmip_async_parts,
+    data: *const u8,
+    len: usize,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    // SAFETY: the caller's promises, passed on.
+    guard(error, || {
+        shut(parts, unsafe {
+            add_part(parts, (data, len), true, (completion, user))
+        })
+    })
+}
+
+/// # Safety
+/// `parts` is null or parts of the caller; `data` points to so many bytes.
+unsafe fn add_part(
+    parts: *const kmip_async_parts,
+    (data, len): (*const u8, usize),
+    unverified: bool,
+    (completion, user): (kmip_completion, *mut c_void),
+) -> Result<(), Failure> {
+    let function =
+        completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+    // SAFETY: the caller's promise.
+    let data = unsafe { (kmip_bytes { data, len }).lent() }?.unwrap_or_default();
+    let data = kmipkit::Secret::new(data.to_vec());
+    let (parts, mut part) = next_part(parts)?;
+    let operation = parts.operation;
+    crate::parts::check_piece(operation, unverified)?;
+    parts.pool.spawn(
+        Completion::new(function, user),
+        async move |mut client| {
+            let given = part.stream.add_async(&mut client, &data).await;
+            part.ends(given)
+        },
+        move |completion, given| {
+            let given = given.map_err(|failure| cancelled(operation, failure));
+            completion.complete_encoded(given.map(kmipkit::Secret::new));
+        },
+    );
+    Ok(())
+}
+
+/// `kmip_parts_add_file` without blocking: the file is read on another thread. The
+/// `response` of `completion` is a `const kmip_bytes *` with nothing. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_parts_add_file(
+    parts: *const kmip_async_parts,
+    path: *const c_char,
+    part_size: usize,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let added = (|| {
+            let function =
+                completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+            // SAFETY: the caller's promise (kmipkit.h).
+            let path = unsafe { memory::text(path) }.map_err(|failure| failure.at("path"))?;
+            let path = path.ok_or_else(|| Failure::argument("path is required"))?;
+            let path = std::path::PathBuf::from(path);
+            let (parts, mut part) = next_part(parts)?;
+            let operation = parts.operation;
+            let size = crate::parts::file_size(operation, part_size)?;
+            parts.pool.spawn(
+                Completion::new(function, user),
+                async move |mut client| {
+                    let read = part.stream.add_file_async(&mut client, &path, size).await;
+                    part.ends(read)
+                },
+                move |completion, read| {
+                    let read = read.map_err(|failure| cancelled(operation, failure));
+                    completion.complete_encoded(read.map(|()| kmipkit::Secret::default()));
+                },
+            );
+            Ok(())
+        })();
+        shut(parts, added)
+    })
+}
+
+/// `kmip_parts_finish` without blocking: the `response` of `completion` is the response
+/// structure of the operation, lent for the call. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_parts_finish(
+    parts: *const kmip_async_parts,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        let (parts, mut part) = next_part(parts)?;
+        let operation = parts.operation;
+        let context = parts.pool.context;
+        parts.pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| {
+                let end = part.stream.finish_async(&mut client).await;
+                part.ends(end)
+            },
+            move |completion, given| match given {
+                Ok(give) => give(completion, context),
+                Err(failure) => completion.fail(cancelled(operation, failure)),
+            },
+        );
+        Ok(())
+    })
+}
+
+/// `kmip_parts_close` of these: from any thread, and also with a part under way, which ends as
+/// it would. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_parts_close(parts: *const kmip_async_parts) {
+    guard_void(|| {
+        let _ = shut(parts, Err::<(), _>(Failure::Library(Error::Closed)));
+    })
+}
+
+/// Frees the parts, finished or not, before or after their client. It does not wait: a
+/// part under way ends as it would. Null is accepted. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_parts_free(parts: *mut kmip_async_parts) {
+    guard_void(|| {
+        if !parts.is_null() {
+            // SAFETY: parts this library gave, freed once (kmipkit.h).
+            drop(unsafe { Box::from_raw(parts) });
+        }
     })
 }
 

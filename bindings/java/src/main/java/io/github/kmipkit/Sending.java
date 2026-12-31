@@ -24,6 +24,21 @@ final class Sending {
         int call(Marshal marshal, MemorySegment text, MemorySegment error);
     }
 
+    /** A call of the library that makes something: its status. */
+    interface Making {
+        int call(Marshal marshal, MemorySegment error, MemorySegment out);
+    }
+
+    /** What {@code making} made. */
+    static MemorySegment checked(Making making) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment out = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(making.call(marshal, error, out), error);
+            return out.get(java.lang.foreign.ValueLayout.ADDRESS, 0);
+        }
+    }
+
     /** Sends {@code request} on the client {@code client} and reads the response. */
     static <R extends Response> R send(MemorySegment client, Request<R> request, Call call) {
         try (Marshal marshal = new Marshal()) {

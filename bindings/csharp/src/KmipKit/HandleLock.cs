@@ -203,6 +203,21 @@ internal sealed class HandleLock
     }
 
     /// <summary>
+    /// Runs <paramref name="action"/>, which must be quick and may be called during any call, with the handle. Nothing if it
+    /// is freed.
+    /// </summary>
+    internal void AlsoInside(Action<nint> action)
+    {
+        lock (_sync)
+        {
+            if (_handle != 0 && _freer == 0)
+            {
+                action(_handle);
+            }
+        }
+    }
+
+    /// <summary>
     /// What <paramref name="read"/>, which must be quick, gives of the handle while other calls use it, this thread's
     /// too.
     /// </summary>

@@ -392,6 +392,8 @@ Cryptography on the server:
 
       What has to be kept with the ciphertext is what *Decrypt* will need: the
       IV and, with GCM or another authenticated mode, the tag.
+
+      For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
     wrong:
       - "**The key is not Active**, or its *Cryptographic Usage Mask* does not have *Encrypt*."
       - "**The IV or the tag was not kept**: without them the data cannot be decrypted."
@@ -405,6 +407,16 @@ Cryptography on the server:
       It takes the ciphertext and what *Encrypt* gave with it: the same
       *Cryptographic Parameters*, the IV and, with an authenticated mode, the
       tag and the additional data.
+
+      > [!WARNING]
+      > **Plaintext that comes before the end is not verified.** With the data in
+      > several requests, a server may give plaintext before it looks at the tag.
+      > Keep it apart: do not show it, run it or act on it until the last answer
+      > ends well, and delete all of it if that one is refused. Without a tag (CBC,
+      > CTR) nothing ever says that the plaintext is right: have the data
+      > authenticated in another way.
+
+      For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
     wrong:
       - "**The parameters are not those it was encrypted with**: with an authenticated mode the server refuses; with another, the result may be nonsense without an error."
       - "**The *Cryptographic Usage Mask* does not have *Decrypt***."
@@ -416,6 +428,8 @@ Cryptography on the server:
       The program sends the data, or its digest, and gets the signature. The
       algorithm is in the *Cryptographic Parameters*: the *Digital Signature
       Algorithm*, or the padding and the hash.
+
+      For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
     wrong:
       - "**The key is not Active**, or its *Cryptographic Usage Mask* does not have *Sign*."
       - "**Data and digest are different fields**: a digest given as data is hashed again, and the signature is valid for something else."
@@ -428,6 +442,8 @@ Cryptography on the server:
       The answer has a *Validity Indicator*: valid, invalid or unknown. That
       is the result. The operation succeeds also when the signature is not
       valid.
+
+      For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
     wrong:
       - "**Looking only at whether the call failed**: an invalid signature is a successful answer that says *Invalid*."
       - "**The parameters are not those it was signed with**: the answer is *Invalid*, with nothing that says why."
@@ -439,6 +455,8 @@ Cryptography on the server:
       It proves that who made the code had the key, and that the data has not
       changed. The algorithm (HMAC-SHA256...) is in the *Cryptographic
       Parameters* or is that of the key.
+
+      For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
     wrong:
       - "**The key is not Active**, or its *Cryptographic Usage Mask* does not have *MAC Generate*."
       - "**No algorithm**: neither the request nor the key says which one."
@@ -448,6 +466,8 @@ Cryptography on the server:
     about: |
       As *Signature Verify*, the answer has a *Validity Indicator* that says
       whether the code is valid, and the operation succeeds in both cases.
+
+      For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
     wrong:
       - "**Looking only at whether the call failed**: an invalid code is a successful answer that says *Invalid*."
       - "**The key's *Cryptographic Usage Mask* does not have *MAC Verify***."
@@ -459,6 +479,8 @@ Cryptography on the server:
       in the *Cryptographic Parameters*. The same digest can be computed in
       the program; this is for when it has to be made by the server's
       cryptographic module.
+
+      For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
     wrong:
       - "**The algorithm is missing**: here it is required."
       - "**The data crosses the network** to be hashed: for much data, hash it in the program."

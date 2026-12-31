@@ -1034,7 +1034,7 @@ pub unsafe extern "C" fn kmip_request_validate(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: null or a client of the caller (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         let asked = Asked::Validity;
         dispatch(
             operation,
@@ -1064,7 +1064,7 @@ pub unsafe extern "C" fn kmip_request_preview(
     guard(error, || {
         let asked = Asked::Preview(text).checked()?;
         // SAFETY: null or a client of the caller (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         dispatch(
             operation,
             Checking {

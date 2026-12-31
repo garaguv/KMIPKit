@@ -334,6 +334,8 @@ fn undocumented_calls(root: &Path) -> Result<(), String> {
         .map_err(|e| format!("{}: {e}", directory.display()))?
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        // What it has is of the parts of a call, and not of the client.
+        .filter(|path| !path.ends_with("parts.rs"))
         .collect();
     files.sort();
     let mut missing = Vec::new();

@@ -27,6 +27,11 @@ fn field(tag: Tag, bytes: Vec<u8>) -> Ttlv {
 }
 
 impl FakeServer {
+    /// Every stream that has not ended is of nothing from now on.
+    pub fn forget_streams(&mut self) {
+        self.parts.clear();
+    }
+
     /// The answer to a request that is a part of several; `None` if it is not.
     pub(super) fn part(
         &mut self,
@@ -79,7 +84,11 @@ impl FakeServer {
             .insert(at, field(Tag::Data, stream.data.clone()));
         let mut answer = self.answer_to(&whole, version);
         if let (Some(payload), true) = (&mut answer.payload, item.operation == Operation::Encrypt) {
-            if let Some(data) = bytes(payload, Tag::Data) {
+            if let Some(mut data) = bytes(payload, Tag::Data) {
+                // Of a cipher with padding, that is of the end: only the whole blocks.
+                if !last && data.len() > stream.data.len() {
+                    data.truncate(stream.data.len() / 16 * 16);
+                }
                 payload.retain(|field| field.tag != Tag::Data);
                 payload.insert(1, field(Tag::Data, data[stream.given..].to_vec()));
                 stream.given = data.len();

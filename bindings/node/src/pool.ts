@@ -20,7 +20,7 @@ import {
   transportOf,
   waitOff,
 } from './client.ts';
-import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.ts';
+import type { Call, Id, Identifier, Request, Response, Settings, WaitOptions } from './core.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
@@ -59,12 +59,40 @@ import {
   readBytes,
   readStruct,
 } from './native.ts';
-import { DestroyResponse, Operations, PollResponse } from './operations.ts';
+import type {
+  DecryptOptionsGiven,
+  EncryptOptionsGiven,
+  MacOptionsGiven,
+  MacVerifyOptionsGiven,
+  SignatureVerifyOptionsGiven,
+  SignOptionsGiven,
+} from './operations.ts';
+import {
+  DecryptResponse,
+  decryptRequest,
+  DestroyResponse,
+  EncryptResponse,
+  encryptRequest,
+  HashRequest,
+  HashResponse,
+  macRequest,
+  MacResponse,
+  macVerifyRequest,
+  MacVerifyResponse,
+  Operations,
+  PollResponse,
+  signatureVerifyRequest,
+  SignatureVerifyResponse,
+  signRequest,
+  SignResponse,
+} from './operations.ts';
+import type { Line, Made } from './parts.ts';
+import { DecryptParts, EncryptParts, NOTHING, Parts } from './parts.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
 import type { Given } from './structure.ts';
-import type { RevocationReason } from './types.ts';
+import type { CryptographicParameters, RevocationReason } from './types.ts';
 import {
   bytes,
   callable,
@@ -417,6 +445,8 @@ interface Taken {
   readonly of: Life;
   readonly giveBack: () => void;
   readonly tls: (() => TlsDetails | null) | undefined;
+  /** The client itself. */
+  readonly client: Pointer;
 }
 
 /** Checks the signal of a call before anything is made for it: one already aborted ends it here. */
@@ -454,6 +484,8 @@ export class AsyncPool extends Operations<'client'> {
   readonly #has = new Map<Promise<unknown>, readonly Callback[]>();
   /** The pool C cancels the requests of this one in: itself, or the one a client was taken from. */
   readonly #requests: Pointer;
+  /** What C calls the client, if it is one that was taken from a pool. */
+  readonly #client: Pointer | undefined;
   readonly #lent = new Set<WeakRef<AsyncClient>>();
   /** What the transport of the program says, if it has one. */
   readonly #tls: (() => TlsDetails | null) | undefined;
@@ -471,6 +503,7 @@ export class AsyncPool extends Operations<'client'> {
     this.#tls = tls;
     this.#traced = traced;
     this.#requests = taken?.requests ?? handle;
+    this.#client = taken?.client;
     const releases = new Map<'trace' | 'hook', () => void>();
     const first = given?.map((each) => each.release);
     keptBy.set(this, given);
@@ -991,7 +1024,13 @@ export class AsyncPool extends Operations<'client'> {
             returned();
           };
           const handle = lib().kmip_async_client_pool(taken)!;
-          const of = { requests: this.#requests, of: this.#life, giveBack, tls: this.#tls };
+          const of = {
+            requests: this.#requests,
+            of: this.#life,
+            giveBack,
+            tls: this.#tls,
+            client: taken,
+          };
           // It has one of those of when it was asked for, which wait for it, or these; not later ones.
           this.#has.set(back.promise, [...this.#callbacks.values()]);
           this.#inFlight.delete(back.promise);
@@ -1057,6 +1096,39 @@ export class AsyncPool extends Operations<'client'> {
       },
       (answer) => responseFromC(PollResponse, readStruct(ffi.kmip_poll_response, answer)),
       options?.signal,
+    );
+  }
+
+  /** The parts of `client`, taken from a pool. @internal */
+  static async parting(
+    client: AsyncPool,
+    request: Request<Response>,
+    call: Call | null | undefined,
+  ): Promise<Line> {
+    const parts = await client.#use(() =>
+      keeping(async (keep) => {
+        const c = requestToC(request, keep).address;
+        const given = callToC(call, keep, true);
+        const made = keep.cell('p');
+        attempt(keep, (error) =>
+          lib().kmip_async_parts_new(
+            client.#client!,
+            specificationOf(request).operation,
+            c,
+            given,
+            made.address,
+            error,
+          ),
+        );
+        return await Promise.resolve(made.get('value')!);
+      }),
+    );
+    return new AsyncLine(
+      parts,
+      (prepare, read) => client.#submit('kmip_completion', prepare, read, call?.signal),
+      () => {
+        client.#life.outside();
+      },
     );
   }
 
@@ -1142,4 +1214,191 @@ export class AsyncPool extends Operations<'client'> {
  * whole pool. The promise of `close` is kept once its requests in flight end. Closing the pool closes
  * it.
  */
-export class AsyncClient extends AsyncPool {}
+export class AsyncClient extends AsyncPool {
+  /** *Encrypt* of data that is given in parts, for what is not whole in memory. The
+   * *Block Cipher Mode* has to be said, and the *Tag Length* of GCM; the IV too, unless *Random IV*
+   * asks the server for one. From 2.0.0 on.
+   *
+   * Rust: `client.encrypt(id, data).in_parts()`. */
+  async encryptParts(
+    uniqueIdentifier: Identifier,
+    options?: EncryptOptionsGiven & { readonly call?: Call | null },
+  ): Promise<EncryptParts> {
+    const { call, ...fields } = options ?? {};
+    return new EncryptParts(
+      await this.#parts(encryptRequest(uniqueIdentifier, NOTHING, fields), call),
+      EncryptResponse,
+    );
+  }
+
+  /** *Decrypt* of data that is given in parts, for what is not whole in memory. Nothing
+   * says that the plaintext is right until `finish`: see `Unverified`. From 2.0.0 on.
+   *
+   * Rust: `client.decrypt(id, data).in_parts()`. */
+  async decryptParts(
+    uniqueIdentifier: Identifier,
+    options?: DecryptOptionsGiven & { readonly call?: Call | null },
+  ): Promise<DecryptParts> {
+    const { call, ...fields } = options ?? {};
+    return new DecryptParts(
+      await this.#parts(decryptRequest(uniqueIdentifier, NOTHING, fields), call),
+      DecryptResponse,
+    );
+  }
+
+  /** *Sign* of data that is given in parts, for what is not whole in memory. From 2.0.0 on.
+   *
+   * Rust: `client.sign(id, data).in_parts()`. */
+  async signParts(
+    uniqueIdentifier: Identifier,
+    options?: SignOptionsGiven & { readonly call?: Call | null },
+  ): Promise<Parts<SignResponse>> {
+    const { call, ...fields } = options ?? {};
+    return new Parts(
+      await this.#parts(signRequest(uniqueIdentifier, NOTHING, fields), call),
+      SignResponse,
+    );
+  }
+
+  /** *Signature Verify* of data that is given in parts, for what is not whole in memory. From 2.0.0 on.
+   *
+   * Rust: `client.signature_verify(id, data, signature).in_parts()`. */
+  async signatureVerifyParts(
+    uniqueIdentifier: Identifier,
+    signatureData: Uint8Array,
+    options?: SignatureVerifyOptionsGiven & { readonly call?: Call | null },
+  ): Promise<Parts<SignatureVerifyResponse>> {
+    const { call, ...fields } = options ?? {};
+    return new Parts(
+      await this.#parts(
+        signatureVerifyRequest(uniqueIdentifier, NOTHING, signatureData, fields),
+        call,
+      ),
+      SignatureVerifyResponse,
+    );
+  }
+
+  /** *MAC* of data that is given in parts, for what is not whole in memory. From 2.0.0 on.
+   *
+   * Rust: `client.mac(id, data).in_parts()`. */
+  async macParts(
+    uniqueIdentifier: Identifier,
+    options?: MacOptionsGiven & { readonly call?: Call | null },
+  ): Promise<Parts<MacResponse>> {
+    const { call, ...fields } = options ?? {};
+    return new Parts(
+      await this.#parts(macRequest(uniqueIdentifier, NOTHING, fields), call),
+      MacResponse,
+    );
+  }
+
+  /** *MAC Verify* of data that is given in parts, for what is not whole in memory. From 2.0.0 on.
+   *
+   * Rust: `client.mac_verify(id, data, mac).in_parts()`. */
+  async macVerifyParts(
+    uniqueIdentifier: Identifier,
+    macData: Uint8Array,
+    options?: MacVerifyOptionsGiven & { readonly call?: Call | null },
+  ): Promise<Parts<MacVerifyResponse>> {
+    const { call, ...fields } = options ?? {};
+    return new Parts(
+      await this.#parts(macVerifyRequest(uniqueIdentifier, NOTHING, macData, fields), call),
+      MacVerifyResponse,
+    );
+  }
+
+  /** *Hash* of data that is given in parts, for what is not whole in memory. From 2.0.0 on.
+   *
+   * Rust: `client.hash(parameters, data).in_parts()`. */
+  async hashParts(
+    cryptographicParameters: Item | Given<CryptographicParameters>,
+    call?: Call | null,
+  ): Promise<Parts<HashResponse>> {
+    return new Parts(
+      await this.#parts(new HashRequest({ cryptographicParameters }), call),
+      HashResponse,
+    );
+  }
+
+  async #parts(request: Request<Response>, call: Call | null | undefined): Promise<Line> {
+    return await AsyncPool.parting(this, request, call);
+  }
+}
+
+type Prepare = (keep: Keep) => Give;
+type Submit = <T>(prepare: Prepare, read: (answer: Pointer) => T) => Promise<T>;
+
+/** The parts of an `AsyncClient`. */
+class AsyncLine implements Line {
+  readonly #life: Life;
+  readonly #submit: Submit;
+  readonly #outside: () => void;
+
+  constructor(parts: Pointer, submit: Submit, outside: () => void) {
+    this.#submit = submit;
+    this.#outside = outside;
+    const free = (handle: Pointer) => {
+      lib().kmip_async_parts_free(handle);
+      return Promise.resolve();
+    };
+    this.#life = new Life(this, parts, free, 'data in parts');
+  }
+
+  async #send<T>(
+    prepare: (parts: Pointer, keep: Keep) => ReturnType<Prepare>,
+    read: (answer: Pointer) => T,
+  ): Promise<T> {
+    return await this.#life.use((parts) => this.#submit((keep) => prepare(parts, keep), read));
+  }
+
+  async add(data: Uint8Array, unverified: boolean): Promise<Buffer> {
+    const { length } = bytes(data, 'data');
+    const c = lib();
+    const send = unverified ? c.kmip_async_decrypt_parts_add : c.kmip_async_parts_add;
+    return await this.#send((parts, keep) => {
+      const given = keep.bytes(data);
+      return (_, completion, user, error) => send(parts, given, length, completion, user, error);
+    }, pieceOf);
+  }
+
+  async addFile(path: string, partSize: bigint): Promise<void> {
+    await this.#send((parts, keep) => {
+      const given = keep.text(path);
+      return (_, completion, user, error) =>
+        lib().kmip_async_parts_add_file(parts, given, partSize, completion, user, error);
+    }, pieceOf);
+  }
+
+  async finish<R extends Response>(response: Made<R>): Promise<R> {
+    return await this.#send(
+      (parts) => (_, completion, user, error) =>
+        lib().kmip_async_parts_finish(parts, completion, user, error),
+      (answer) =>
+        responseFromC<R>(
+          response as never,
+          readStruct((response as unknown as typeof Response).SPECIFICATION.struct, answer),
+        ),
+    );
+  }
+
+  shut(): void {
+    this.#life.whileOpen((parts) => {
+      lib().kmip_async_parts_close(parts);
+    });
+  }
+
+  async close(): Promise<void> {
+    this.#outside();
+    await this.#life.close();
+  }
+
+  get closed(): boolean {
+    return this.#life.closed;
+  }
+}
+
+/** The bytes the server gave for a part, lent to the completion. */
+function pieceOf(answer: Pointer): Buffer {
+  const piece = readStruct(ffi.kmip_bytes, answer);
+  return readBytes(piece.get('data'), piece.get('len')) ?? Buffer.alloc(0);
+}

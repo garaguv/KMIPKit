@@ -40,28 +40,52 @@
 //! - `server`: what the server supports, sessions and asynchronous requests;
 //! - `retire`: [`Client::retire`], a convenience over *Get Attributes*,
 //!   *Revoke* and *Destroy* rather than one operation;
-//! - `wait`: [`Client::wait_for`], another over *Poll*.
+//! - `wait`: [`Client::wait_for`], another over *Poll*;
+//! - `parts`: [`Call::in_parts`], data that goes in several requests.
 
 mod attributes;
 mod cryptography;
 mod objects;
+mod parts;
 mod retire;
 mod server;
 mod wait;
 
+#[doc(hidden)]
+pub use parts::Machine;
+pub use parts::{InParts, Parts, Unverified};
 pub use retire::Retire;
 pub use wait::{PoolWaitFor, WaitFor};
 
 use std::time::Duration;
 
 use super::{CallOptions, HeaderFields};
-use super::{Client, Error};
+use super::{Client, Error, core};
+use crate::protocol;
 #[cfg(doc)]
 use crate::protocol::attributes::WithAttributes;
 use crate::protocol::message::MessageExtension;
 use crate::protocol::operations::Operation;
-use crate::spec::AsynchronousIndicator;
+use crate::spec::{AsynchronousIndicator, Tag};
 use crate::ttlv::Ttlv;
+
+/// Refuses, for a call of several requests, what is of one.
+pub(crate) fn of_several(options: &CallOptions) -> Result<(), Error> {
+    if options.asynchronous.is_none()
+        && options.extensions.is_empty()
+        && options.message_extensions.is_empty()
+        && !options.values_as_given
+    {
+        return core::check_limit(options.timeout);
+    }
+    Err(Error::InvalidRequest(protocol::Error::Invalid {
+        tag: Tag::RequestMessage.into(),
+        reason: "a call of several requests takes settings, a time limit and fields of the \
+                 header: an asynchronous indicator, extensions and values as given are of one \
+                 request"
+            .into(),
+    }))
+}
 
 /// A request that is being prepared: refine it with the methods available
 /// for its operation, then [`send`](Call::send) it.
