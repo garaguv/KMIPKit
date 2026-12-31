@@ -431,14 +431,13 @@ func renewTicket(pool *kmipkit.AsyncPool, old, renewed *kmipkit.Item) error {
 ```
 
 - They send nothing and do not wait, whatever is in flight. Any goroutine
-  may call them, and so may the pool's trace. `SetTrace` and
-  `SetRequestHook` wait for the `ValidateRequest` and `PreviewRequest` in
-  progress, which ask the hook.
+  may call them, and so may the pool's trace and its request hook.
 - A change holds for the requests that take a connection after it, whoever
   sends them. A request already on a connection keeps what it had.
 - The old trace may still be called by the requests sent before `SetTrace`
   returned, until each is answered. Then it is let go. So it is with the old
-  request hook: no request is sent unjudged because of the change.
+  request hook, which a `ValidateRequest` or a `PreviewRequest` in progress may
+  call too: no request is sent unjudged because of the change.
 
 ### The asynchronous pool over a transport of your own
 

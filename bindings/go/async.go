@@ -48,12 +48,13 @@ type AsyncPool struct {
 	ctx context.Context
 	// mu guards held. Nothing is waited for with it: Close frees the pool
 	// outside it, so that a function it calls that uses the pool
-	// meanwhile fails instead of blocking what Close waits for.
+	// meanwhile fails instead of blocking what Close waits for. Only Close
+	// takes it alone, and who shares it never waits for it (enter).
 	mu sync.RWMutex
 	// held is nil once the pool is closed.
 	held *asyncHeld
-	// stopped is whether CloseNow was called: held is there until its requests
-	// end. The clients taken from the pool read it, with no lock.
+	// stopped is whether Close or CloseNow began: held is there until the calls
+	// that have it end. The clients taken from the pool read it, with no lock.
 	stopped atomic.Bool
 	// closing makes a second Close wait for the first.
 	closing sync.Mutex
@@ -70,7 +71,9 @@ type AsyncPool struct {
 
 // asyncHeld is what an asynchronous pool holds outside Go.
 type asyncHeld struct {
-	pool      *C.kmip_async_pool
+	pool *C.kmip_async_pool
+	// changing guards functions. Nothing of the program runs with it.
+	changing  sync.Mutex
 	functions asyncFunctions
 	// requests is the pool C cancels the requests of this one in: itself, or
 	// the one a client was taken from.
@@ -79,6 +82,13 @@ type asyncHeld struct {
 	// pool it was taken from, which goes after it.
 	client *C.kmip_async_client
 	from   *AsyncPool
+}
+
+// now are the functions of the pool as they are, which hold those given later.
+func (h *asyncHeld) now() asyncFunctions {
+	h.changing.Lock()
+	defer h.changing.Unlock()
+	return h.functions
 }
 
 func (h *asyncHeld) free() {
@@ -201,6 +211,8 @@ func (p *AsyncPool) Close() error {
 	} else if C.kmipkit_go_on_a_pool_thread() != 0 || C.kmipkit_go_in_a_line() != 0 || p.transport.exchangesHere() {
 		return argumentError("the asynchronous pool cannot be closed by a function it calls (a trace, a request hook, a transport), nor by a handler of the logs")
 	}
+	// Before it waits for anything: a request hook that is running can ask.
+	p.stopped.Store(true)
 	p.closing.Lock()
 	defer p.closing.Unlock()
 	p.mu.Lock()
@@ -226,43 +238,35 @@ func (p *AsyncPool) Close() error {
 func (p *AsyncPool) CloseNow() {
 	p = original(p.self, p)
 	p.stopped.Store(true)
-	// With mu held.
-	stop := func() {
+	// If not, Close has begun.
+	if p.mu.TryRLock() {
 		if p.held != nil {
 			C.kmip_async_pool_close_now(p.held.pool)
 		}
 		p.mu.RUnlock()
 	}
-	// The one who calls may be inside with, in a request hook: it waits for nothing.
-	now := p.mu.TryRLock()
-	if now {
-		stop()
-	}
-	go func() {
-		if !now {
-			p.mu.RLock()
-			stop()
-		}
-		_ = p.Close()
-	}()
+	go func() { _ = p.Close() }()
 }
 
 // Closed is whether it is closed, or being closed. From 1.3.0 on.
 func (p *AsyncPool) Closed() bool {
 	p = original(p.self, p)
-	// Not with the lock first: Close waits for it, and may be waiting for who asks.
-	if p.stopped.Load() || p.from != nil && p.from.stopped.Load() {
-		return true
-	}
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return p.over()
+	// Not with mu: Close waits for it, and may be waiting for who asks.
+	return p.stopped.Load() || p.from != nil && p.from.stopped.Load()
 }
 
-// over is whether the pool, or the one a client was taken from, takes no more calls; with
-// mu held.
-func (p *AsyncPool) over() bool {
-	return p.held == nil || p.stopped.Load() || p.from != nil && p.from.stopped.Load()
+// enter shares mu, until mu.RUnlock, or says that the pool takes no more calls. It does
+// not wait: a request hook runs with mu shared (ValidateRequest) and may use its pool,
+// and behind a Close that waits for that hook it would wait for ever.
+func (p *AsyncPool) enter() bool {
+	if !p.mu.TryRLock() {
+		return false
+	}
+	if p.held == nil || p.Closed() {
+		p.mu.RUnlock()
+		return false
+	}
+	return true
 }
 
 // Version is the version of KMIP the pool speaks.
@@ -309,22 +313,20 @@ func (p *AsyncPool) InUse() int {
 
 func (p *AsyncPool) count(f func(*C.kmip_async_pool) C.size_t) int {
 	p = original(p.self, p)
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if p.over() {
+	if !p.enter() {
 		return 0
 	}
+	defer p.mu.RUnlock()
 	return int(f(p.held.pool))
 }
 
 // with runs f with the C pool, which Close does not free meanwhile.
 func (p *AsyncPool) with(f func(pool *C.kmip_async_pool) error) error {
 	p = original(p.self, p)
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if p.over() {
+	if !p.enter() {
 		return p.closed()
 	}
+	defer p.mu.RUnlock()
 	return f(p.held.pool)
 }
 
@@ -336,7 +338,7 @@ func (p *AsyncPool) handle(pending *Pending) cgo.Handle {
 		pending.ctx = p.ctx
 	}
 	pending.self = pending
-	pending.functions = held.functions
+	pending.functions = held.now()
 	pending.pool = held.requests
 	pending.user = cgo.NewHandle(pending)
 	return pending.user
@@ -801,6 +803,8 @@ func (p *AsyncPool) ValidateRequest(request Request, options *CallOptions) error
 			return a.err
 		}
 		var failure *C.kmip_error
+		functions := original(p.self, p).held.now()
+		defer runtime.KeepAlive(functions) // The old hook, if another takes its place.
 		if status := C.kmipkit_go_async_validate(original(p.self, p).number(), pool, C.uint32_t(request.requestOf()), r, call, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
@@ -825,6 +829,8 @@ func (p *AsyncPool) PreviewRequest(request Request, options *CallOptions) (strin
 		}
 		var out *C.char
 		var failure *C.kmip_error
+		functions := original(p.self, p).held.now()
+		defer runtime.KeepAlive(functions) // The old hook, if another takes its place.
 		if status := C.kmipkit_go_async_preview(original(p.self, p).number(), pool, C.uint32_t(request.requestOf()), r, call, &out, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}

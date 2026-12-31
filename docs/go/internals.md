@@ -82,7 +82,9 @@ written by hand anywhere in the binding.
   never closed; a `Pool` keeps its C pool until every client it lent is
   given back. An `Envelope` and a `BlindIndex` own a pointer too, with a
   `sync.RWMutex`: calls run at once, and `Close` and the settings of an
-  envelope wait for them. So do a `JWSKey` and a `SigningKey`, which do not change
+  envelope wait for them. The calls of an `AsyncPool` run at once too, and may begin
+  while `Close` waits (they fail): a request hook that is running can use its pool.
+  A pointer is also in a `JWSKey` and a `SigningKey`, which do not change
   and have no `Close`: the cleanup frees them.
 - **Functions the library calls** (a trace, a completion of the
   asynchronous pool, a transport, a handler) are `//export`ed Go functions

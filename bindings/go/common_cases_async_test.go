@@ -187,6 +187,40 @@ func TestCommonAsyncPoolClosedByItsHook(t *testing.T) {
 		expect(t, <-check == nil && pool.Close() == nil, "the check ends")
 	}
 
+	// The hook uses its pool while another goroutine closes the pool, or changes it.
+	for _, lent := range []bool{false, true} {
+		for _, closes := range []bool{false, true} {
+			pool := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
+			on := pool
+			if lent {
+				on = &must(pool.Acquire(t.Context())).AsyncPool
+			}
+			waits := make(chan error, 1)
+			hook := func(*kmipkit.Item) kmipkit.Verdict {
+				go func() {
+					if closes {
+						waits <- pool.Close()
+					} else {
+						waits <- errors.Join(on.SetTrace(nil), on.SetRequestHook(nil))
+					}
+				}()
+				for closes && !on.Closed() {
+					time.Sleep(time.Millisecond)
+				}
+				time.Sleep(50 * time.Millisecond) // It waits by now, if it does.
+				_, _, _ = on.Idle(), on.InUse(), on.InFlight()
+				_, err := on.Settings()
+				expect(t, errors.Is(err, kmipkit.ErrClosed) == closes && on.Closed() == closes, fmt.Sprint(err))
+				return kmipkit.Send()
+			}
+			expect(t, on.SetRequestHook(hook) == nil, "its hook")
+			within(func() {
+				expect(t, on.ValidateRequest(&kmipkit.DiscoverVersionsRequest{}, nil) == nil && <-waits == nil, "both end")
+			})
+			expect(t, pool.Close() == nil, "it is closed")
+		}
+	}
+
 	// The structure of a program is asked before the pool is used.
 	pool := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
 	within(func() { _ = pool.AddCredential(closesPool{pool}) })
