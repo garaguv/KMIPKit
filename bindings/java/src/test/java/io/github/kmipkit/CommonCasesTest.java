@@ -529,6 +529,29 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonAdjustmentOfEachType() {
+        List<String> sent = new ArrayList<>();
+        Transport transport = request -> {
+            sent.add(HexFormat.of().formatHex(request));
+            return new byte[0];
+        };
+        List<String[]> expected = rows("adjustment_of_each_type");
+        try (Client client = Client.over(transport, KmipVersion.V2_1)) {
+            for (String[] row : expected) {
+                AdjustAttributeRequest adjust = new AdjustAttributeRequest().uniqueIdentifier("a-key")
+                    .attributeReference(Structures.attributeReference(Tag.ACTIVATION_DATE))
+                    .adjustmentType(AdjustmentType.INCREMENT)
+                    .adjustmentValue(Item.decode(Encoding.TTLV, unhex(row[1])));
+                assertThrows(KmipException.class, () -> client.adjustAttribute(adjust));
+            }
+        }
+        assertEquals(expected.size(), sent.size());
+        for (int at = 0; at < sent.size(); at++) {
+            assertTrue(sent.get(at).endsWith(expected.get(at)[1]), sent.get(at));
+        }
+    }
+
+    @Test
     void commonStructureThatIsRegistered() {
         List<String> sent = new ArrayList<>();
         Transport transport = request -> {

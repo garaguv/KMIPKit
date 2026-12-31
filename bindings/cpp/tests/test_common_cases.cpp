@@ -653,6 +653,23 @@ int main() {
             }
             KMIP_CHECK(sent.back().find(expected.back().at(1)) != std::string::npos);
         }},
+        {"common_adjustment_of_each_type", [] {
+            for (const auto& row : rows("adjustment_of_each_type")) {
+                std::string sent;
+                Connected on([&](std::span<const std::uint8_t> request) {
+                    sent = hex(request);
+                    return Bytes{};
+                });
+                AdjustAttributeRequest adjust{};
+                adjust.with_unique_identifier(Id("a-key"))
+                    .with_attribute_reference(Structures::attribute_reference(Tag::ActivationDate))
+                    .with_adjustment_type(spec::AdjustmentType::Increment)
+                    .with_adjustment_value(Item::decode(Encoding::Ttlv, unhex_bytes(row.at(1))));
+                (void)error_of<InvalidResponseError>(
+                    [&] { (void)on.client.adjust_attribute(adjust); }, ErrorKind::InvalidResponse);
+                KMIP_CHECK(sent.ends_with(row.at(1)));
+            }
+        }},
         {"common_structure_that_is_registered", [] {
             std::string sent;
             Connected on([&](std::span<const std::uint8_t> request) {

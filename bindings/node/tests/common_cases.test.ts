@@ -375,6 +375,30 @@ test('common_structure_where_an_item_is_asked', async () => {
   for (const [at, message] of sent.entries()) assert.ok(message.endsWith(expected[at]!), message);
 });
 
+test('common_adjustment_of_each_type', async () => {
+  const sent: string[] = [];
+  const transport: k.Transport = {
+    exchange(request) {
+      sent.push(Buffer.from(request).toString('hex'));
+      return Promise.resolve(Buffer.alloc(0));
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  const expected = rows('adjustment_of_each_type').map(([, amount]) => amount!);
+  for (const amount of expected) {
+    const adjust = {
+      uniqueIdentifier: 'a-key',
+      attributeReference: Item.attributeReference(Tag.ACTIVATION_DATE),
+      adjustmentType: k.AdjustmentType.INCREMENT,
+      adjustmentValue: Item.decode(unhex(amount)),
+    };
+    await assert.rejects(client.adjustAttribute(adjust), k.KmipError);
+  }
+  assert.equal(sent.length, expected.length);
+  for (const [at, message] of sent.entries()) assert.ok(message.endsWith(expected[at]!), message);
+  await client.close();
+});
+
 test('common_message_extensions', async () => {
   const written = new Map(rows('message_extensions').map(([kind, data]) => [kind!, data!]));
   const gold = {

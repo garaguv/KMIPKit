@@ -28,6 +28,11 @@ const BY: Flag = flag(
     "N",
     "How much to add; a negative number takes away. Default: 1.",
 );
+const AS: Flag = flag(
+    "as",
+    "TYPE",
+    "What --by is: integer, long-integer, big-integer, interval, date-time (seconds) or date-time-extended (microseconds). Default: what the attribute is; one of a vendor, integer or long-integer.",
+);
 const NEGATE: Flag = flag(
     "negate",
     "",
@@ -87,8 +92,8 @@ pub const COMMANDS: &[Command] = &[
     command(
         "attribute adjust",
         "ID|- NAME",
-        &[BY, NEGATE, DRY_RUN],
-        "Adds to a number of an object in the server, without reading it first; or negates it.",
+        &[BY, AS, NEGATE, DRY_RUN],
+        "Adds to a number, an interval or a date of an object in the server, without reading it first; or negates it.",
         "kmipkit attribute adjust 1f0c2a \"rotate interval\" --by 86400",
         Run::Client(adjust),
     ),
@@ -253,18 +258,46 @@ fn delete(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
 /// The number of `--by` in the type of KMIP that the attribute has.
 fn amount(
     name: &str,
-    by: u64,
+    by: u128,
+    kind: Option<&str>,
     version: Version,
     names: &Naming,
 ) -> Result<AdjustmentValue, Failure> {
     use ttlv::Value as V;
     let wrong = || Failure::Usage(format!("{name}: --by {by} is not for this attribute"));
-    let attribute = one(&format!("{name}={by}"), version, names)?;
+    let long = || i64::try_from(by).map_err(|_| wrong());
+    match kind {
+        None => {}
+        Some("integer") => {
+            let by = i32::try_from(by).map_err(|_| wrong())?;
+            return Ok(AdjustmentValue::Integer(by));
+        }
+        Some("long-integer") => return Ok(AdjustmentValue::LongInteger(long()?)),
+        // shortcut: up to 38 digits; read the bytes from the text if a longer one is needed.
+        Some("big-integer") => {
+            let by = i128::try_from(by).map_err(|_| wrong())?;
+            return Ok(AdjustmentValue::BigInteger(by.to_be_bytes().to_vec()));
+        }
+        Some("interval") => {
+            let by = u32::try_from(by).map_err(|_| wrong())?;
+            return Ok(AdjustmentValue::Interval(by));
+        }
+        Some("date-time") => return Ok(AdjustmentValue::DateTime(long()?)),
+        Some("date-time-extended") => return Ok(AdjustmentValue::DateTimeExtended(long()?)),
+        Some(other) => {
+            return Err(Failure::Usage(format!(
+                "--as {other}: it is integer, long-integer, big-integer, interval, date-time or date-time-extended"
+            )));
+        }
+    }
+    // A number is no date: one stands for the type.
+    let attribute = one(&format!("{name}={by}"), version, names)
+        .or_else(|error| one(&format!("{name}=1970-01-01"), version, names).map_err(|_| error))?;
     let value = match &attribute {
         // Nothing says the type of one of a vendor: the first that has room.
         Attribute::Vendor(_) => match i32::try_from(by) {
             Ok(by) => V::Integer(by),
-            Err(_) => V::LongInteger(i64::try_from(by).map_err(|_| wrong())?),
+            Err(_) => V::LongInteger(long()?),
         },
         attribute => attribute.encode(version).map_err(|_| wrong())?.value,
     };
@@ -272,6 +305,7 @@ fn amount(
         V::Integer(by) => Ok(AdjustmentValue::Integer(by)),
         V::LongInteger(by) => Ok(AdjustmentValue::LongInteger(by)),
         V::Interval(by) => Ok(AdjustmentValue::Interval(by)),
+        V::DateTime(_) => long().map(AdjustmentValue::DateTime),
         _ => Err(wrong()),
     }
 }
@@ -288,7 +322,7 @@ fn adjust(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         }
         None => 1,
         Some(by) => by
-            .parse::<i64>()
+            .parse::<i128>()
             .ok()
             .filter(|by| *by != 0)
             .ok_or_else(|| Failure::Usage(format!("--by {by}: a number that is not 0")))?,
@@ -303,7 +337,16 @@ fn adjust(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     };
     // Without it KMIP adds one, of whatever type.
     let value = match args.value("by") {
-        Some(_) => Some(amount(text, by.unsigned_abs(), version, &names)?),
+        Some(_) => Some(amount(
+            text,
+            by.unsigned_abs(),
+            args.value("as"),
+            version,
+            &names,
+        )?),
+        None if args.value("as").is_some() => {
+            return Err(Failure::Usage("--as says what --by is: give it".into()));
+        }
         None => None,
     };
     client
@@ -311,6 +354,8 @@ fn adjust(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         .with(|request| request.adjustment_value = value)
         .send()?;
     let by = (kind != AdjustmentType::Negate).then_some(by);
+    // A number of JSON has no more than 64 bits here.
+    let by = by.map(|by| i64::try_from(by).map_or_else(|_| json!(by.to_string()), Value::from));
     Ok(Done::ok(
         json!({"id": id, "name": name, "by": by, "negated": by.is_none()}),
         line(id, &name, &done),

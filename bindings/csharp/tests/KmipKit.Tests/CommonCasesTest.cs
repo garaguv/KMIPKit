@@ -486,6 +486,35 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAdjustmentOfEachType()
+    {
+        var sent = new List<string>();
+        (Client client, _) = Connected(request =>
+        {
+            sent.Add(Convert.ToHexString(request).ToLowerInvariant());
+            return [];
+        });
+        string[] expected = Rows("adjustment_of_each_type").Select(row => row[1]).ToArray();
+        using (client)
+        {
+            foreach (string amount in expected)
+            {
+                AdjustAttributeRequest adjust = new AdjustAttributeRequest()
+                    .WithUniqueIdentifier("a-key")
+                    .WithAttributeReference(Structures.AttributeReference(Tag.ActivationDate))
+                    .WithAdjustmentType(AdjustmentType.Increment)
+                    .WithAdjustmentValue(Item.Decode(Encoding.Ttlv, Unhex(amount)));
+                Assert.ThrowsAny<KmipException>(() => client.AdjustAttribute(adjust));
+            }
+        }
+        Assert.Equal(expected.Length, sent.Count);
+        foreach ((string message, string end) in sent.Zip(expected))
+        {
+            Assert.EndsWith(end, message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void CommonStructureThatIsRegistered()
     {
         string sent = "";

@@ -390,6 +390,7 @@ These hold these rows; what the others say, each language tests in its own way.
 
 - *RNG Retrieve*: `operations_in_every_form`.
 - *RNG Seed*: `operations_in_every_form`.
+- *Adjust Attribute*: `adjustment_of_each_type`.
 - *Re-Provision*: `request_of_re_provision`.
 - *Ping*: `operations_in_every_form`.
 - One call for each operation, with the client and with the asynchronous pool: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`.

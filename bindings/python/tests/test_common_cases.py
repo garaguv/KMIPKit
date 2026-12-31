@@ -513,6 +513,23 @@ def test_common_structure_where_an_item_is_asked() -> None:
     assert [each.encode() for each in options.credentials] == [user.to_item().encode()]
 
 
+def test_common_adjustment_of_each_type() -> None:
+    expected = [unhex(row[1]) for row in rows("adjustment_of_each_type")]
+    transport = Canned(b"")
+    with Client.over(transport, Version.V2_1) as client:
+        for amount in expected:
+            with contextlib.suppress(KmipError):
+                client.adjust_attribute(
+                    unique_identifier="a-key",
+                    attribute_reference=Item.attribute_reference(Tag.ACTIVATION_DATE),
+                    adjustment_type=AdjustmentType.INCREMENT,
+                    adjustment_value=Item.decode(amount),
+                )
+    assert len(transport.sent) == len(expected)
+    for message, end in zip(transport.sent, expected, strict=True):
+        assert message.endswith(end)
+
+
 def test_common_structure_that_is_registered() -> None:
     key = SymmetricKey(
         KeyBlock(KeyFormatType.RAW, bytes(range(16)), CryptographicAlgorithm.AES, 128)

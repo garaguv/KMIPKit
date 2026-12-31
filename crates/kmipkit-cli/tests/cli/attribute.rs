@@ -262,9 +262,40 @@ fn a_number_is_adjusted_in_the_server() {
         negated.err
     );
     assert_eq!(values(&lab, &id, "extractable"), [json!(true)]);
+    let date = "activation date=2027-01-31T12:00:00Z";
+    lab.ok(&["attribute", "set", &id, date, "--json"]);
+    let later = adjust(&["activation date", "--by", "86400", "--json"]);
+    assert_eq!(
+        later.json(),
+        shape(json!(86400), false, "Activation Date"),
+        "{}",
+        later.err
+    );
+    assert_eq!(
+        values(&lab, &id, "activation date"),
+        [json!("2027-02-01T12:00:00+00:00")]
+    );
+
+    // The type of one of a vendor, which its name does not say: the request shows it.
+    for (kind, by, written) in [
+        ("integer", "8", "8\n"),
+        ("long-integer", "8", "8\n"),
+        ("big-integer", "18446744073709551616", "(16 bytes, hidden)"),
+        ("interval", "8", "8\n"),
+        ("date-time", "8", "1970-01-01T00:00:08"),
+        ("date-time-extended", "8", "8\n"),
+    ] {
+        let tried = adjust(&["example:tier", "--by", by, "--as", kind, "--dry-run"]);
+        assert_eq!(tried.code, 0, "{kind}: {}", tried.err);
+        let written = format!("AdjustmentValue: {written}");
+        assert!(tried.out.contains(&written), "{kind}: {}", tried.out);
+    }
 
     for wrong in [
-        &["rotate interval", "--by", "0"][..],
+        &["example:tier", "--by", "1", "--as", "text"][..],
+        &["example:tier", "--by", "3000000000", "--as", "integer"],
+        &["example:tier", "--as", "integer"],
+        &["rotate interval", "--by", "0"],
         &["rotate interval", "--by", "1", "--negate"],
         &["name", "--by", "1"],
         &["colour"],

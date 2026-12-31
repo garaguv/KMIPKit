@@ -10,6 +10,11 @@ Numbers, intervals and dates are incremented and decremented; a number
 or a Boolean is negated. One the object does not have counts as zero, or
 false.
 
+The amount is of the type of the attribute: *Integer*, *Long Integer*, *Big
+Integer*, *Interval*, *Date Time* or *Date Time Extended*. A Date Time is
+moved by seconds, and a Date Time Extended by microseconds; a server may
+want an Interval to move a date.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |
@@ -66,9 +71,7 @@ match answer.attributes.first() {
 }
 ```
 
-The type of the amount is that of the attribute: `Interval`, `Integer` or
-`LongInteger`. A Boolean attribute takes `AdjustmentType::Negate` and no
-amount.
+A Boolean attribute takes `AdjustmentType::Negate` and no amount.
 
 <!-- generated: reference -->
 

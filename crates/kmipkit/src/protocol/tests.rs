@@ -1623,6 +1623,42 @@ mod operations {
             .collect()
     }
 
+    /// Every type of amount, at its ends, in each version that has the operation.
+    #[test]
+    fn an_adjustment_of_each_type_is_read_as_it_was_written() {
+        use crate::protocol::operations::{AdjustAttributeRequest, AdjustmentValue as V};
+        use crate::spec::AdjustmentType;
+
+        for version in [Version::V2_0, Version::V2_1, Version::V3_0] {
+            for amount in [
+                V::Integer(i32::MIN),
+                V::Integer(i32::MAX),
+                V::LongInteger(i64::MIN),
+                V::LongInteger(i64::MAX),
+                V::Interval(u32::MAX),
+                V::DateTime(i64::MIN),
+                V::DateTime(-1),
+                V::DateTimeExtended(i64::MIN),
+                V::DateTimeExtended(i64::MAX),
+                V::BigInteger([[0xFF; 8], [1; 8]].concat()),
+            ] {
+                let request = AdjustAttributeRequest {
+                    unique_identifier: Some("a-key".into()),
+                    attribute_reference: Tag::ActivationDate.into(),
+                    adjustment_type: AdjustmentType::Increment.into(),
+                    adjustment_value: Some(amount),
+                };
+                round_trip(&request, version);
+            }
+        }
+        // A negative one that is short takes its sign to the length of TTLV.
+        let short = Ttlv::new(Tag::AdjustmentValue, Value::BigInteger(vec![0x80]));
+        let long = [
+            0x42, 0x01, 0x62, 0x04, 0, 0, 0, 8, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x80,
+        ];
+        assert_eq!(crate::ttlv::encode(&short).unwrap()[..], long);
+    }
+
     /// "SHALL be present if the Put Function is Replace" (§6.2.3).
     #[test]
     fn a_put_that_replaces_says_what() {
