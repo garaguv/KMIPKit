@@ -30,7 +30,7 @@ public sealed class KeyValueLocation : KmipStructure
     /// </summary>
     public string Value { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Value"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Value"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyValueLocation WithValue(string value)
     {
         Value = value;
@@ -44,7 +44,7 @@ public sealed class KeyValueLocation : KmipStructure
     /// </summary>
     public uint LocationType { get; set; }
 
-    /// <summary>Sets <see cref="LocationType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="LocationType"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyValueLocation WithLocationType(uint value)
     {
         LocationType = value;

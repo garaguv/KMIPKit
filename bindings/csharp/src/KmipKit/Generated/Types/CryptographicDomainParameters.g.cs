@@ -30,7 +30,7 @@ public sealed class CryptographicDomainParameters : KmipStructure
     /// </summary>
     public int? Qlength { get; set; }
 
-    /// <summary>Sets <see cref="Qlength"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Qlength"/>, and returns the structure. From 2.0.0 on.</summary>
     public CryptographicDomainParameters WithQlength(int? value)
     {
         Qlength = value;
@@ -44,7 +44,7 @@ public sealed class CryptographicDomainParameters : KmipStructure
     /// </summary>
     public uint RecommendedCurve { get; set; }
 
-    /// <summary>Sets <see cref="RecommendedCurve"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="RecommendedCurve"/>, and returns the structure. From 2.0.0 on.</summary>
     public CryptographicDomainParameters WithRecommendedCurve(uint value)
     {
         RecommendedCurve = value;

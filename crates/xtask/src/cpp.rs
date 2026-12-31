@@ -1000,7 +1000,7 @@ pub(crate) fn member(name: &str) -> &str {
 /// A method for each member of the structure `name`, to give them in a chain.
 fn setters(out: &mut String, name: &str, members: &[(String, &str)]) {
     if !members.is_empty() {
-        out.push_str("\n    // Each gives the member of its name, and returns the structure. From 1.7.0 on.\n");
+        out.push_str("\n    // Each gives the member of its name, and returns the structure. From 2.0.0 on.\n");
     }
     for (member, cpp_type) in members {
         let _ = writeln!(

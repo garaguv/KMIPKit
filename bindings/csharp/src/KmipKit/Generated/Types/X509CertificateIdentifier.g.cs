@@ -30,7 +30,7 @@ public sealed class X509CertificateIdentifier : KmipStructure
     /// </summary>
     public byte[] IssuerDistinguishedName { get; set; } = null!;
 
-    /// <summary>Sets <see cref="IssuerDistinguishedName"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="IssuerDistinguishedName"/>, and returns the structure. From 2.0.0 on.</summary>
     public X509CertificateIdentifier WithIssuerDistinguishedName(byte[] value)
     {
         IssuerDistinguishedName = value;
@@ -43,7 +43,7 @@ public sealed class X509CertificateIdentifier : KmipStructure
     /// </summary>
     public byte[] CertificateSerialNumber { get; set; } = null!;
 
-    /// <summary>Sets <see cref="CertificateSerialNumber"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CertificateSerialNumber"/>, and returns the structure. From 2.0.0 on.</summary>
     public X509CertificateIdentifier WithCertificateSerialNumber(byte[] value)
     {
         CertificateSerialNumber = value;

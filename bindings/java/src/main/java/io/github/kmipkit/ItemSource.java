@@ -9,7 +9,7 @@ package io.github.kmipkit;
  * client.revoke(id, new RevocationReason().code(RevocationReasonCode.SUPERSEDED)).send();
  * }</pre>
  *
- * <p>From 1.7.0 on.
+ * <p>From 2.0.0 on.
  */
 public sealed interface ItemSource permits Item, KmipStructure {
     /**

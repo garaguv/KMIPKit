@@ -31,7 +31,7 @@ public sealed class VendorAttribute : KmipStructure
     /// </summary>
     public string VendorIdentification { get; set; } = null!;
 
-    /// <summary>Sets <see cref="VendorIdentification"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="VendorIdentification"/>, and returns the structure. From 2.0.0 on.</summary>
     public VendorAttribute WithVendorIdentification(string value)
     {
         VendorIdentification = value;
@@ -44,7 +44,7 @@ public sealed class VendorAttribute : KmipStructure
     /// </summary>
     public string AttributeName { get; set; } = null!;
 
-    /// <summary>Sets <see cref="AttributeName"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AttributeName"/>, and returns the structure. From 2.0.0 on.</summary>
     public VendorAttribute WithAttributeName(string value)
     {
         AttributeName = value;
@@ -58,7 +58,7 @@ public sealed class VendorAttribute : KmipStructure
     /// </summary>
     public Item? AttributeValue { get; set; }
 
-    /// <summary>Sets <see cref="AttributeValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AttributeValue"/>, and returns the structure. From 2.0.0 on.</summary>
     public VendorAttribute WithAttributeValue(Item? value)
     {
         AttributeValue = value;

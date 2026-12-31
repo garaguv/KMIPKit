@@ -32,7 +32,7 @@ public sealed class CredentialAttestation : KmipStructure
     /// </summary>
     public Nonce Nonce { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Nonce"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Nonce"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialAttestation WithNonce(Nonce value)
     {
         Nonce = value;
@@ -46,7 +46,7 @@ public sealed class CredentialAttestation : KmipStructure
     /// </summary>
     public uint AttestationType { get; set; }
 
-    /// <summary>Sets <see cref="AttestationType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AttestationType"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialAttestation WithAttestationType(uint value)
     {
         AttestationType = value;
@@ -59,7 +59,7 @@ public sealed class CredentialAttestation : KmipStructure
     /// </summary>
     public byte[]? AttestationMeasurement { get; set; }
 
-    /// <summary>Sets <see cref="AttestationMeasurement"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AttestationMeasurement"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialAttestation WithAttestationMeasurement(byte[]? value)
     {
         AttestationMeasurement = value;
@@ -72,7 +72,7 @@ public sealed class CredentialAttestation : KmipStructure
     /// </summary>
     public byte[]? AttestationAssertion { get; set; }
 
-    /// <summary>Sets <see cref="AttestationAssertion"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AttestationAssertion"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialAttestation WithAttestationAssertion(byte[]? value)
     {
         AttestationAssertion = value;

@@ -28,7 +28,7 @@ public sealed class Objects : KmipStructure
     /// </summary>
     public IReadOnlyList<Id> UniqueIdentifiers { get; set; } = [];
 
-    /// <summary>Sets <see cref="UniqueIdentifiers"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="UniqueIdentifiers"/>, and returns the structure. From 2.0.0 on.</summary>
     public Objects WithUniqueIdentifiers(IReadOnlyList<Id> value)
     {
         UniqueIdentifiers = value;

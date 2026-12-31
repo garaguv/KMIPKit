@@ -315,7 +315,7 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
     }
 
     /**
-     * {@link #addItem(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #addItem(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param item the item, or the structure
      * @return this list

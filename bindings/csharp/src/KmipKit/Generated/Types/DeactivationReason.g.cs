@@ -30,7 +30,7 @@ public sealed class DeactivationReason : KmipStructure
     /// </summary>
     public uint Code { get; set; }
 
-    /// <summary>Sets <see cref="Code"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Code"/>, and returns the structure. From 2.0.0 on.</summary>
     public DeactivationReason WithCode(uint value)
     {
         Code = value;
@@ -43,7 +43,7 @@ public sealed class DeactivationReason : KmipStructure
     /// </summary>
     public string? Message { get; set; }
 
-    /// <summary>Sets <see cref="Message"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Message"/>, and returns the structure. From 2.0.0 on.</summary>
     public DeactivationReason WithMessage(string? value)
     {
         Message = value;

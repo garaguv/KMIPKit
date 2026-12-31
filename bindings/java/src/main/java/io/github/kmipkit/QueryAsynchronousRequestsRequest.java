@@ -63,7 +63,7 @@ public final class QueryAsynchronousRequestsRequest extends Request<QueryAsynchr
      * An item with tag {@code AsynchronousCorrelationValues}.
      * Null if absent.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request
@@ -101,7 +101,7 @@ public final class QueryAsynchronousRequestsRequest extends Request<QueryAsynchr
      * An item with tag {@code Operations}.
      * Null if absent.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request

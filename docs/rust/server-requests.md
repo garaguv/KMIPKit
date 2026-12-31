@@ -411,11 +411,11 @@ less; `s2c::default_query` is the default answer to start from.
 
 *Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
 *Credential Information* are only in the answer of a server, as KMIP says. With one of
-them in yours the server is told *General Failure*, from 1.7.0 on.
+them in yours the server is told *General Failure*, from 2.0.0 on.
 
 ## Answering Discover Versions and Set Endpoint Role
 
-From 1.7.0 on, `Handler::on_discover_versions` answers *Discover Versions* and `Handler::on_set_endpoint_role`
+From 2.0.0 on, `Handler::on_discover_versions` answers *Discover Versions* and `Handler::on_set_endpoint_role`
 *Set Endpoint Role*, as `on_query` answers *Query*.
 
 The first starts from the versions of the library that the server lists, or all if it

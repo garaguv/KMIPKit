@@ -34,7 +34,7 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? DeviceSerialNumber { get; set; }
 
-    /// <summary>Sets <see cref="DeviceSerialNumber"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DeviceSerialNumber"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialDevice WithDeviceSerialNumber(string? value)
     {
         DeviceSerialNumber = value;
@@ -47,7 +47,7 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? Password { get; set; }
 
-    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialDevice WithPassword(string? value)
     {
         Password = value;
@@ -60,7 +60,7 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? DeviceIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="DeviceIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DeviceIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialDevice WithDeviceIdentifier(string? value)
     {
         DeviceIdentifier = value;
@@ -73,7 +73,7 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? NetworkIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="NetworkIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="NetworkIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialDevice WithNetworkIdentifier(string? value)
     {
         NetworkIdentifier = value;
@@ -86,7 +86,7 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? MachineIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="MachineIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="MachineIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialDevice WithMachineIdentifier(string? value)
     {
         MachineIdentifier = value;
@@ -99,7 +99,7 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? MediaIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="MediaIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="MediaIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialDevice WithMediaIdentifier(string? value)
     {
         MediaIdentifier = value;

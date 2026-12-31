@@ -63,7 +63,7 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     }
 
     /**
-     * {@link #privateKeyAttribute(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #privateKeyAttribute(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param attribute the item, or the structure
      * @return the shortcut, to refine and {@code send()}
@@ -86,7 +86,7 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     }
 
     /**
-     * {@link #publicKeyAttribute(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #publicKeyAttribute(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param attribute the item, or the structure
      * @return the shortcut, to refine and {@code send()}

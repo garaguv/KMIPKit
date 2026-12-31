@@ -236,7 +236,7 @@ if (wrapped.key_block.wrapped_key_value) {
 }
 ```
 
-From 1.7.0 on a structure can be given where an item is asked for, in a field of a
+From 2.0.0 on a structure can be given where an item is asked for, in a field of a
 request, a shortcut or a list of attributes, with no `to_item()`; and each member of
 a request and of a structure has a method, `with_` and its name, that returns the
 object, to give several in a chain:

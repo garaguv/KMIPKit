@@ -32,7 +32,7 @@ public sealed class TransparentDsaPublicKey : KmipStructure
     /// </summary>
     public byte[] P { get; set; } = null!;
 
-    /// <summary>Sets <see cref="P"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="P"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDsaPublicKey WithP(byte[] value)
     {
         P = value;
@@ -45,7 +45,7 @@ public sealed class TransparentDsaPublicKey : KmipStructure
     /// </summary>
     public byte[] Q { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Q"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Q"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDsaPublicKey WithQ(byte[] value)
     {
         Q = value;
@@ -58,7 +58,7 @@ public sealed class TransparentDsaPublicKey : KmipStructure
     /// </summary>
     public byte[] G { get; set; } = null!;
 
-    /// <summary>Sets <see cref="G"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="G"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDsaPublicKey WithG(byte[] value)
     {
         G = value;
@@ -71,7 +71,7 @@ public sealed class TransparentDsaPublicKey : KmipStructure
     /// </summary>
     public byte[] Y { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Y"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Y"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDsaPublicKey WithY(byte[] value)
     {
         Y = value;

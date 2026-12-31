@@ -312,7 +312,7 @@ SymmetricKey wrapped = SymmetricKey.Of(got.Object!);
 Console.WriteLine($"{wrapped.KeyBlock.WrappedKeyValue?.Length} bytes of wrapped key");
 ```
 
-From 1.7.0 on a structure can be given where an item is asked for, in a request, a
+From 2.0.0 on a structure can be given where an item is asked for, in a request, a
 shortcut or a list of attributes, with no `ToItem()`; and each of its properties has a
 method, `With` and its name, that returns the structure, as those of the requests:
 

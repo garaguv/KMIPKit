@@ -701,7 +701,7 @@ public final class ClientOptions {
     }
 
     /**
-     * {@link #credential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #credential(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param credential the item, or the structure
      * @return these options

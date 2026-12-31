@@ -1058,7 +1058,7 @@ fn setters(out: &mut String, name: &str, fields: &[GoField<'_>]) {
         };
         let _ = writeln!(
             out,
-            "// With{go} gives {go}, and returns the structure. From 1.7.0 on.{also}\n\
+            "// With{go} gives {go}, and returns the structure. From 2.0.0 on.{also}\n\
              func (r *{name}) With{go}({takes}) *{name} {{\n\
              \tr.{go} = {value}\n{reads}\treturn r\n}}\n"
         );

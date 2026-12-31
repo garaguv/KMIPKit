@@ -570,11 +570,11 @@ func namedHandler() *kmipkit.Handler {
 
 *Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
 *Credential Information* are only in the answer of a server, as KMIP says. With one of
-them in yours the server is told *General Failure*, from 1.7.0 on.
+them in yours the server is told *General Failure*, from 2.0.0 on.
 
 ## Answering Discover Versions and Set Endpoint Role
 
-From 1.7.0 on, `OnDiscoverVersions` answers *Discover Versions* and `OnSetEndpointRole`
+From 2.0.0 on, `OnDiscoverVersions` answers *Discover Versions* and `OnSetEndpointRole`
 *Set Endpoint Role*, as `OnQuery` answers *Query*.
 
 The first starts from the versions of the library that the server lists, or all if it

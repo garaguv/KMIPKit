@@ -691,7 +691,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #retire(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #retire(String, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure
@@ -716,7 +716,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #retire(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #retire(Id, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure
@@ -1217,7 +1217,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #addCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #addCredential(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param credential the item, or the structure
      */
@@ -1246,7 +1246,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #removeCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #removeCredential(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param credential the item, or the structure
      * @return whether there was one

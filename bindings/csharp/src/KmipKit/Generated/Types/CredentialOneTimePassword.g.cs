@@ -30,7 +30,7 @@ public sealed class CredentialOneTimePassword : KmipStructure
     /// </summary>
     public string Username { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Username"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Username"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialOneTimePassword WithUsername(string value)
     {
         Username = value;
@@ -43,7 +43,7 @@ public sealed class CredentialOneTimePassword : KmipStructure
     /// </summary>
     public string? Password { get; set; }
 
-    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialOneTimePassword WithPassword(string? value)
     {
         Password = value;
@@ -56,7 +56,7 @@ public sealed class CredentialOneTimePassword : KmipStructure
     /// </summary>
     public string OneTimePassword { get; set; } = null!;
 
-    /// <summary>Sets <see cref="OneTimePassword"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OneTimePassword"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialOneTimePassword WithOneTimePassword(string value)
     {
         OneTimePassword = value;

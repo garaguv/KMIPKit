@@ -30,7 +30,7 @@ public sealed class TransparentRsaPublicKey : KmipStructure
     /// </summary>
     public byte[] Modulus { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Modulus"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Modulus"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPublicKey WithModulus(byte[] value)
     {
         Modulus = value;
@@ -43,7 +43,7 @@ public sealed class TransparentRsaPublicKey : KmipStructure
     /// </summary>
     public byte[] PublicExponent { get; set; } = null!;
 
-    /// <summary>Sets <see cref="PublicExponent"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PublicExponent"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPublicKey WithPublicExponent(byte[] value)
     {
         PublicExponent = value;

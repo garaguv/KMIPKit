@@ -573,7 +573,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * {@link #addCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #addCredential(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param credential the item, or the structure
      */
@@ -604,7 +604,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * {@link #removeCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #removeCredential(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param credential the item, or the structure
      * @return whether there was one
@@ -749,7 +749,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * {@link #retire(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #retire(String, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure
@@ -774,7 +774,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * {@link #retire(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #retire(Id, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure

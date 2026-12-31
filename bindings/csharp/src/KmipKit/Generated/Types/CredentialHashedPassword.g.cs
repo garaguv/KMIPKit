@@ -31,7 +31,7 @@ public sealed class CredentialHashedPassword : KmipStructure
     /// </summary>
     public string Username { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Username"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Username"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialHashedPassword WithUsername(string value)
     {
         Username = value;
@@ -43,7 +43,7 @@ public sealed class CredentialHashedPassword : KmipStructure
     /// </summary>
     public long Timestamp { get; set; }
 
-    /// <summary>Sets <see cref="Timestamp"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Timestamp"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialHashedPassword WithTimestamp(long value)
     {
         Timestamp = value;
@@ -57,7 +57,7 @@ public sealed class CredentialHashedPassword : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialHashedPassword WithHashingAlgorithm(uint value)
     {
         HashingAlgorithm = value;
@@ -70,7 +70,7 @@ public sealed class CredentialHashedPassword : KmipStructure
     /// </summary>
     public byte[] HashedPassword { get; set; } = null!;
 
-    /// <summary>Sets <see cref="HashedPassword"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="HashedPassword"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialHashedPassword WithHashedPassword(byte[] value)
     {
         HashedPassword = value;

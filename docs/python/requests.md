@@ -397,7 +397,7 @@ KeyWrappingSpecification
 kek-1
 ```
 
-From 1.7.0 on a structure can be given where an item is asked for, in a request, a
+From 2.0.0 on a structure can be given where an item is asked for, in a request, a
 method or a list of attributes, with no `to_item()`:
 `client.revoke(key, RevocationReason(RevocationReasonCode.SUPERSEDED))`,
 `client.register(SymmetricKey(block))`. What is read from the request is the `Item`.

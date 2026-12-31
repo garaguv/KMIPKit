@@ -57,7 +57,7 @@ public abstract class AttributesCall<Q extends Request<?>, T, S extends Attribut
     }
 
     /**
-     * {@link #attribute(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #attribute(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param attribute the item, or the structure
      * @return the shortcut, to refine and {@code send()}

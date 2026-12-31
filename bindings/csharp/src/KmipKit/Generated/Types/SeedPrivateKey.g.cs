@@ -30,7 +30,7 @@ public sealed class SeedPrivateKey : KmipStructure
     /// </summary>
     public byte[]? Seed { get; set; }
 
-    /// <summary>Sets <see cref="Seed"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Seed"/>, and returns the structure. From 2.0.0 on.</summary>
     public SeedPrivateKey WithSeed(byte[]? value)
     {
         Seed = value;
@@ -43,7 +43,7 @@ public sealed class SeedPrivateKey : KmipStructure
     /// </summary>
     public byte[]? Key { get; set; }
 
-    /// <summary>Sets <see cref="Key"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Key"/>, and returns the structure. From 2.0.0 on.</summary>
     public SeedPrivateKey WithKey(byte[]? value)
     {
         Key = value;

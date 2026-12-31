@@ -30,7 +30,7 @@ public sealed class MessageExtension : KmipStructure
     /// </summary>
     public string VendorIdentification { get; set; } = null!;
 
-    /// <summary>Sets <see cref="VendorIdentification"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="VendorIdentification"/>, and returns the structure. From 2.0.0 on.</summary>
     public MessageExtension WithVendorIdentification(string value)
     {
         VendorIdentification = value;
@@ -43,7 +43,7 @@ public sealed class MessageExtension : KmipStructure
     /// </summary>
     public bool CriticalityIndicator { get; set; }
 
-    /// <summary>Sets <see cref="CriticalityIndicator"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CriticalityIndicator"/>, and returns the structure. From 2.0.0 on.</summary>
     public MessageExtension WithCriticalityIndicator(bool value)
     {
         CriticalityIndicator = value;
@@ -56,7 +56,7 @@ public sealed class MessageExtension : KmipStructure
     /// </summary>
     public IReadOnlyList<Item> VendorExtension { get; set; } = [];
 
-    /// <summary>Sets <see cref="VendorExtension"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="VendorExtension"/>, and returns the structure. From 2.0.0 on.</summary>
     public MessageExtension WithVendorExtension(IReadOnlyList<Item> value)
     {
         VendorExtension = value;

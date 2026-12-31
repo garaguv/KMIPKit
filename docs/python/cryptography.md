@@ -24,7 +24,7 @@ maps each refinement of Rust to its keyword).
 
 How to compute is a *Cryptographic Parameters* structure:
 `CryptographicParameters(...)` with the fields as keyword arguments. A request takes
-it as it is from 1.7.0 on, and before, the `Item` that `to_item()` gives
+it as it is from 2.0.0 on, and before, the `Item` that `to_item()` gives
 ([structures from named fields](requests.md#structures-from-named-fields)).
 `Item.structure` builds the same, field by field. Saying it in every
 request, rather than relying on the key's defaults, gives the same result

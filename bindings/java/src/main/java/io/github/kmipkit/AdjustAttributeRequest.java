@@ -104,7 +104,7 @@ public final class AdjustAttributeRequest extends Request<AdjustAttributeRespons
      * <em>Attribute Reference</em>: the attribute to adjust.
      * An item with tag {@code AttributeReference}.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request
@@ -164,7 +164,7 @@ public final class AdjustAttributeRequest extends Request<AdjustAttributeRespons
      * An item with tag {@code AdjustmentValue}.
      * Null if absent.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request

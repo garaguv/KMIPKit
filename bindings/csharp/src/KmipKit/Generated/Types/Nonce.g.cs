@@ -30,7 +30,7 @@ public sealed class Nonce : KmipStructure
     /// </summary>
     public byte[] Id { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Id"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Id"/>, and returns the structure. From 2.0.0 on.</summary>
     public Nonce WithId(byte[] value)
     {
         Id = value;
@@ -43,7 +43,7 @@ public sealed class Nonce : KmipStructure
     /// </summary>
     public byte[] Value { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Value"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Value"/>, and returns the structure. From 2.0.0 on.</summary>
     public Nonce WithValue(byte[] value)
     {
         Value = value;

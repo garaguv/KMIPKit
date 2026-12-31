@@ -304,7 +304,7 @@ console.log(keyBlock.wrappedKeyValue?.length, keyBlock.keyWrappingData?.wrapping
 const limits = types.usageLimits.toItem({ total: 1000, unit: UsageLimitsUnit.OBJECT });
 ```
 
-From 1.7.0 on the fields of a structure can be given where its item is asked for, in a
+From 2.0.0 on the fields of a structure can be given where its item is asked for, in a
 request or in a shortcut, with no `toItem`. The fields of a managed object, of an
 attribute and of a credential do not say which it is, so each is given by its name in
 `types`, from 2.0.0 on:

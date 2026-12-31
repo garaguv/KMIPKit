@@ -31,7 +31,7 @@ struct ActivateRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ActivateRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -95,7 +95,7 @@ struct AddAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     AddAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -168,7 +168,7 @@ struct AdjustAttributeRequest {
     /// An item with tag `Tag::AdjustmentValue`; `std::nullopt` if absent.
     std::optional<Item> adjustment_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     AdjustAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -241,7 +241,7 @@ struct ArchiveRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ArchiveRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -300,7 +300,7 @@ struct CancelRequest {
     /// *Asynchronous Correlation Value* of the request to cancel.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CancelRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value_) {
         this->asynchronous_correlation_value = std::move(value_);
         return *this;
@@ -377,7 +377,7 @@ struct CertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CertifyRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -463,7 +463,7 @@ struct CheckRequest {
     /// `std::nullopt` if absent.
     std::optional<std::uint32_t> lease_time{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CheckRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -553,7 +553,7 @@ struct CreateRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CreateRequest& with_object_type(spec::ObjectType value_) {
         this->object_type = std::move(value_);
         return *this;
@@ -628,7 +628,7 @@ struct CreateCredentialRequest {
     /// An item whose tag is the type of the object.
     Item credential{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CreateCredentialRequest& with_credential_type(spec::CredentialType value_) {
         this->credential_type = std::move(value_);
         return *this;
@@ -695,7 +695,7 @@ struct CreateGroupRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CreateGroupRequest& with_attributes(Attributes value_) {
         this->attributes = std::move(value_);
         return *this;
@@ -775,7 +775,7 @@ struct CreateKeyPairRequest {
     /// `std::nullopt` if absent.
     std::optional<Secret> seed{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CreateKeyPairRequest& with_common_attributes(std::optional<Attributes> value_) {
         this->common_attributes = std::move(value_);
         return *this;
@@ -879,7 +879,7 @@ struct CreateSplitKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CreateSplitKeyRequest& with_object_type(spec::ObjectType value_) {
         this->object_type = std::move(value_);
         return *this;
@@ -966,7 +966,7 @@ struct CreateUserRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CreateUserRequest& with_attributes(Attributes value_) {
         this->attributes = std::move(value_);
         return *this;
@@ -1032,7 +1032,7 @@ struct DeactivateRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> deactivation_date{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DeactivateRequest& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1108,7 +1108,7 @@ struct DecapsulateRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DecapsulateRequest& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1211,7 +1211,7 @@ struct DecryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_tag{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DecryptRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1321,7 +1321,7 @@ struct DelegatedLoginRequest {
     /// An item with tag `Tag::Rights`.
     Item rights{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DelegatedLoginRequest& with_lease_time(std::optional<Item> value_) {
         this->lease_time = std::move(value_);
         return *this;
@@ -1402,7 +1402,7 @@ struct DeleteAttributeRequest {
     /// An item with tag `Tag::AttributeReference`; `std::nullopt` if absent.
     std::optional<Item> attribute_reference{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DeleteAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1478,7 +1478,7 @@ struct DeriveKeyRequest {
     /// *Attributes* of the new object; its length must be among them.
     Attributes attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DeriveKeyRequest& with_object_type(spec::ObjectType value_) {
         this->object_type = std::move(value_);
         return *this;
@@ -1555,7 +1555,7 @@ struct DestroyRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DestroyRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1617,7 +1617,7 @@ struct DiscoverVersionsRequest {
     /// Items with tag `Tag::ProtocolVersion`.
     std::vector<Item> protocol_versions{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DiscoverVersionsRequest& with_protocol_versions(std::vector<Item> value_) {
         this->protocol_versions = std::move(value_);
         return *this;
@@ -1685,7 +1685,7 @@ struct EncapsulateRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     EncapsulateRequest& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1783,7 +1783,7 @@ struct EncryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_additional_data{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     EncryptRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1900,7 +1900,7 @@ struct ExportRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ExportRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -1997,7 +1997,7 @@ struct GetRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     GetRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -2079,7 +2079,7 @@ struct GetAttributeListRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     GetAttributeListRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -2147,7 +2147,7 @@ struct GetAttributesRequest {
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> attribute_references{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     GetAttributesRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -2270,7 +2270,7 @@ struct GetUsageAllocationRequest {
     /// the object's *Usage Limits*.
     std::int64_t usage_limits_count{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     GetUsageAllocationRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -2349,7 +2349,7 @@ struct HashRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     HashRequest& with_cryptographic_parameters(Item value_) {
         this->cryptographic_parameters = std::move(value_);
         return *this;
@@ -2444,7 +2444,7 @@ struct ImportRequest {
     /// An item whose tag is the type of the object.
     Item object{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ImportRequest& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -2525,7 +2525,7 @@ struct InteropRequest {
     /// *Interop Identifier*: the name of the test case.
     std::string interop_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     InteropRequest& with_interop_function(spec::InteropFunction value_) {
         this->interop_function = std::move(value_);
         return *this;
@@ -2598,7 +2598,7 @@ struct JoinSplitKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     JoinSplitKeyRequest& with_object_type(spec::ObjectType value_) {
         this->object_type = std::move(value_);
         return *this;
@@ -2692,7 +2692,7 @@ struct LocateRequest {
     /// empty.
     Attributes attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     LocateRequest& with_maximum_items(std::optional<std::int32_t> value_) {
         this->maximum_items = std::move(value_);
         return *this;
@@ -2775,7 +2775,7 @@ struct LogRequest {
     /// *Log Message*: the message.
     std::string log_message{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     LogRequest& with_log_message(std::string value_) {
         this->log_message = std::move(value_);
         return *this;
@@ -2839,7 +2839,7 @@ struct LoginRequest {
     /// An item with tag `Tag::UsageLimits`; `std::nullopt` if absent.
     std::optional<Item> usage_limits{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     LoginRequest& with_lease_time(std::optional<Item> value_) {
         this->lease_time = std::move(value_);
         return *this;
@@ -2908,7 +2908,7 @@ struct LogoutRequest {
     /// An item with tag `Tag::Ticket`.
     Item ticket{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     LogoutRequest& with_ticket(Item value_) {
         this->ticket = std::move(value_);
         return *this;
@@ -2986,7 +2986,7 @@ struct MACRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     MACRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -3098,7 +3098,7 @@ struct MACVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     MACVerifyRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -3199,7 +3199,7 @@ struct ModifyAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ModifyAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -3273,7 +3273,7 @@ struct NotifyRequest {
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> deleted_attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     NotifyRequest& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -3338,7 +3338,7 @@ struct ObliterateRequest {
     /// *Unique Identifier* of the object to obliterate.
     Id unique_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ObliterateRequest& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -3397,7 +3397,7 @@ struct ObtainLeaseRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ObtainLeaseRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -3523,7 +3523,7 @@ struct PKCS11Request {
     /// `std::nullopt` if absent.
     std::optional<Secret> input_parameters{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     PKCS11Request& with_interface_(std::optional<std::string> value_) {
         this->interface_ = std::move(value_);
         return *this;
@@ -3608,7 +3608,7 @@ struct PollRequest {
     /// *Asynchronous Correlation Value* of the request polled.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     PollRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value_) {
         this->asynchronous_correlation_value = std::move(value_);
         return *this;
@@ -3663,7 +3663,7 @@ struct ProcessRequest {
     /// *Asynchronous Correlation Value* of the request to process.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ProcessRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value_) {
         this->asynchronous_correlation_value = std::move(value_);
         return *this;
@@ -3735,7 +3735,7 @@ struct PutRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     PutRequest& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -3811,7 +3811,7 @@ struct QueryRequest {
     /// An item with tag `Tag::ObjectGroups`; `std::nullopt` if absent.
     std::optional<Item> object_groups{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     QueryRequest& with_query_functions(std::vector<spec::QueryFunction> value_) {
         this->query_functions = std::move(value_);
         return *this;
@@ -3918,7 +3918,7 @@ struct QueryAsynchronousRequestsRequest {
     /// An item with tag `Tag::Operations`; `std::nullopt` if absent.
     std::optional<Item> operations{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     QueryAsynchronousRequestsRequest& with_asynchronous_correlation_values(std::optional<Item> value_) {
         this->asynchronous_correlation_values = std::move(value_);
         return *this;
@@ -4006,7 +4006,7 @@ struct ReCertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ReCertifyRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -4102,7 +4102,7 @@ struct ReKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ReKeyRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -4198,7 +4198,7 @@ struct ReKeyKeyPairRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> public_protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ReKeyKeyPairRequest& with_private_key_unique_identifier(std::optional<Id> value_) {
         this->private_key_unique_identifier = std::move(value_);
         return *this;
@@ -4291,7 +4291,7 @@ struct ReProvisionRequest {
     /// An item with tag `Tag::Certificate`; `std::nullopt` if absent.
     std::optional<Item> certificate{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ReProvisionRequest& with_certificate_request(std::optional<Item> value_) {
         this->certificate_request = std::move(value_);
         return *this;
@@ -4357,7 +4357,7 @@ struct RecoverRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RecoverRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -4425,7 +4425,7 @@ struct RegisterRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RegisterRequest& with_object_type(spec::ObjectType value_) {
         this->object_type = std::move(value_);
         return *this;
@@ -4506,7 +4506,7 @@ struct RevokeRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> compromise_occurrence_date{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RevokeRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -4573,7 +4573,7 @@ struct RNGRetrieveRequest {
     /// *Data Length*: how many bytes.
     std::int32_t data_length{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RNGRetrieveRequest& with_data_length(std::int32_t value_) {
         this->data_length = std::move(value_);
         return *this;
@@ -4632,7 +4632,7 @@ struct RNGSeedRequest {
     /// *Data*: the seed material.
     Secret data{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RNGSeedRequest& with_data(Secret value_) {
         this->data = std::move(value_);
         return *this;
@@ -4696,7 +4696,7 @@ struct SetAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SetAttributeRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -4760,7 +4760,7 @@ struct SetConstraintsRequest {
     /// An item with tag `Tag::Constraints`; `std::nullopt` if absent.
     std::optional<Item> constraints{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SetConstraintsRequest& with_constraints(std::optional<Item> value_) {
         this->constraints = std::move(value_);
         return *this;
@@ -4819,7 +4819,7 @@ struct SetDefaultsRequest {
     /// An item with tag `Tag::DefaultsInformation`; `std::nullopt` if absent.
     std::optional<Item> defaults_information{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SetDefaultsRequest& with_defaults_information(std::optional<Item> value_) {
         this->defaults_information = std::move(value_);
         return *this;
@@ -4876,7 +4876,7 @@ struct SetEndpointRoleRequest {
     /// *Endpoint Role* the receiver should take.
     spec::EndpointRole endpoint_role{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SetEndpointRoleRequest& with_endpoint_role(spec::EndpointRole value_) {
         this->endpoint_role = std::move(value_);
         return *this;
@@ -4959,7 +4959,7 @@ struct SignRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SignRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -5078,7 +5078,7 @@ struct SignatureVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SignatureVerifyRequest& with_unique_identifier(std::optional<Id> value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -5185,7 +5185,7 @@ struct ValidateRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> validity_date{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ValidateRequest& with_certificates(std::vector<Item> value_) {
         this->certificates = std::move(value_);
         return *this;

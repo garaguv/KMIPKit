@@ -33,7 +33,7 @@ public sealed class ObjectGroups : KmipStructure
     /// </summary>
     public IReadOnlyList<Id> Groups { get; set; } = [];
 
-    /// <summary>Sets <see cref="Groups"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Groups"/>, and returns the structure. From 2.0.0 on.</summary>
     public ObjectGroups WithGroups(IReadOnlyList<Id> value)
     {
         Groups = value;

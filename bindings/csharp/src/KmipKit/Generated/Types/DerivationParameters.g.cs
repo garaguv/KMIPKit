@@ -33,7 +33,7 @@ public sealed class DerivationParameters : KmipStructure
     /// </summary>
     public CryptographicParameters? CryptographicParameters { get; set; }
 
-    /// <summary>Sets <see cref="CryptographicParameters"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CryptographicParameters"/>, and returns the structure. From 2.0.0 on.</summary>
     public DerivationParameters WithCryptographicParameters(CryptographicParameters? value)
     {
         CryptographicParameters = value;
@@ -46,7 +46,7 @@ public sealed class DerivationParameters : KmipStructure
     /// </summary>
     public byte[]? InitializationVector { get; set; }
 
-    /// <summary>Sets <see cref="InitializationVector"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="InitializationVector"/>, and returns the structure. From 2.0.0 on.</summary>
     public DerivationParameters WithInitializationVector(byte[]? value)
     {
         InitializationVector = value;
@@ -60,7 +60,7 @@ public sealed class DerivationParameters : KmipStructure
     /// </summary>
     public IReadOnlyList<byte[]> DerivationData { get; set; } = [];
 
-    /// <summary>Sets <see cref="DerivationData"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DerivationData"/>, and returns the structure. From 2.0.0 on.</summary>
     public DerivationParameters WithDerivationData(IReadOnlyList<byte[]> value)
     {
         DerivationData = value;
@@ -73,7 +73,7 @@ public sealed class DerivationParameters : KmipStructure
     /// </summary>
     public byte[]? Salt { get; set; }
 
-    /// <summary>Sets <see cref="Salt"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Salt"/>, and returns the structure. From 2.0.0 on.</summary>
     public DerivationParameters WithSalt(byte[]? value)
     {
         Salt = value;
@@ -86,7 +86,7 @@ public sealed class DerivationParameters : KmipStructure
     /// </summary>
     public int? IterationCount { get; set; }
 
-    /// <summary>Sets <see cref="IterationCount"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="IterationCount"/>, and returns the structure. From 2.0.0 on.</summary>
     public DerivationParameters WithIterationCount(int? value)
     {
         IterationCount = value;

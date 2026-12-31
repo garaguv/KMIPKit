@@ -36,7 +36,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[] Modulus { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Modulus"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Modulus"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithModulus(byte[] value)
     {
         Modulus = value;
@@ -49,7 +49,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? PrivateExponent { get; set; }
 
-    /// <summary>Sets <see cref="PrivateExponent"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PrivateExponent"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithPrivateExponent(byte[]? value)
     {
         PrivateExponent = value;
@@ -62,7 +62,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? PublicExponent { get; set; }
 
-    /// <summary>Sets <see cref="PublicExponent"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PublicExponent"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithPublicExponent(byte[]? value)
     {
         PublicExponent = value;
@@ -75,7 +75,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? P { get; set; }
 
-    /// <summary>Sets <see cref="P"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="P"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithP(byte[]? value)
     {
         P = value;
@@ -88,7 +88,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? Q { get; set; }
 
-    /// <summary>Sets <see cref="Q"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Q"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithQ(byte[]? value)
     {
         Q = value;
@@ -101,7 +101,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? PrimeExponentP { get; set; }
 
-    /// <summary>Sets <see cref="PrimeExponentP"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PrimeExponentP"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithPrimeExponentP(byte[]? value)
     {
         PrimeExponentP = value;
@@ -114,7 +114,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? PrimeExponentQ { get; set; }
 
-    /// <summary>Sets <see cref="PrimeExponentQ"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PrimeExponentQ"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithPrimeExponentQ(byte[]? value)
     {
         PrimeExponentQ = value;
@@ -127,7 +127,7 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? CrtCoefficient { get; set; }
 
-    /// <summary>Sets <see cref="CrtCoefficient"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CrtCoefficient"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentRsaPrivateKey WithCrtCoefficient(byte[]? value)
     {
         CrtCoefficient = value;

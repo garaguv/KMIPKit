@@ -35,7 +35,7 @@ public sealed class OtpCredential : KmipStructure
     /// </summary>
     public uint OtpAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="OtpAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OtpAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public OtpCredential WithOtpAlgorithm(uint value)
     {
         OtpAlgorithm = value;
@@ -49,7 +49,7 @@ public sealed class OtpCredential : KmipStructure
     /// </summary>
     public uint OtpDigest { get; set; }
 
-    /// <summary>Sets <see cref="OtpDigest"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OtpDigest"/>, and returns the structure. From 2.0.0 on.</summary>
     public OtpCredential WithOtpDigest(uint value)
     {
         OtpDigest = value;
@@ -62,7 +62,7 @@ public sealed class OtpCredential : KmipStructure
     /// </summary>
     public string? OtpSerial { get; set; }
 
-    /// <summary>Sets <see cref="OtpSerial"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OtpSerial"/>, and returns the structure. From 2.0.0 on.</summary>
     public OtpCredential WithOtpSerial(string? value)
     {
         OtpSerial = value;
@@ -75,7 +75,7 @@ public sealed class OtpCredential : KmipStructure
     /// </summary>
     public byte[]? OtpSeed { get; set; }
 
-    /// <summary>Sets <see cref="OtpSeed"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OtpSeed"/>, and returns the structure. From 2.0.0 on.</summary>
     public OtpCredential WithOtpSeed(byte[]? value)
     {
         OtpSeed = value;
@@ -88,7 +88,7 @@ public sealed class OtpCredential : KmipStructure
     /// </summary>
     public uint? OtpInterval { get; set; }
 
-    /// <summary>Sets <see cref="OtpInterval"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OtpInterval"/>, and returns the structure. From 2.0.0 on.</summary>
     public OtpCredential WithOtpInterval(uint? value)
     {
         OtpInterval = value;
@@ -101,7 +101,7 @@ public sealed class OtpCredential : KmipStructure
     /// </summary>
     public int? OtpDigits { get; set; }
 
-    /// <summary>Sets <see cref="OtpDigits"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OtpDigits"/>, and returns the structure. From 2.0.0 on.</summary>
     public OtpCredential WithOtpDigits(int? value)
     {
         OtpDigits = value;

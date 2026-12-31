@@ -32,7 +32,7 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public int SplitKeyParts { get; set; }
 
-    /// <summary>Sets <see cref="SplitKeyParts"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SplitKeyParts"/>, and returns the structure. From 2.0.0 on.</summary>
     public SplitKey WithSplitKeyParts(int value)
     {
         SplitKeyParts = value;
@@ -44,7 +44,7 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public int KeyPartIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="KeyPartIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyPartIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public SplitKey WithKeyPartIdentifier(int value)
     {
         KeyPartIdentifier = value;
@@ -56,7 +56,7 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public int SplitKeyThreshold { get; set; }
 
-    /// <summary>Sets <see cref="SplitKeyThreshold"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SplitKeyThreshold"/>, and returns the structure. From 2.0.0 on.</summary>
     public SplitKey WithSplitKeyThreshold(int value)
     {
         SplitKeyThreshold = value;
@@ -70,7 +70,7 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public uint SplitKeyMethod { get; set; }
 
-    /// <summary>Sets <see cref="SplitKeyMethod"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SplitKeyMethod"/>, and returns the structure. From 2.0.0 on.</summary>
     public SplitKey WithSplitKeyMethod(uint value)
     {
         SplitKeyMethod = value;
@@ -83,7 +83,7 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public byte[]? PrimeFieldSize { get; set; }
 
-    /// <summary>Sets <see cref="PrimeFieldSize"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PrimeFieldSize"/>, and returns the structure. From 2.0.0 on.</summary>
     public SplitKey WithPrimeFieldSize(byte[]? value)
     {
         PrimeFieldSize = value;
@@ -96,7 +96,7 @@ public sealed class SplitKey : KmipStructure
     /// </summary>
     public KeyBlock KeyBlock { get; set; } = null!;
 
-    /// <summary>Sets <see cref="KeyBlock"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyBlock"/>, and returns the structure. From 2.0.0 on.</summary>
     public SplitKey WithKeyBlock(KeyBlock value)
     {
         KeyBlock = value;

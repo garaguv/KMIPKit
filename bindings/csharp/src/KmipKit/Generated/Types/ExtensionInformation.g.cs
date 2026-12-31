@@ -34,7 +34,7 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public string ExtensionName { get; set; } = null!;
 
-    /// <summary>Sets <see cref="ExtensionName"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ExtensionName"/>, and returns the structure. From 2.0.0 on.</summary>
     public ExtensionInformation WithExtensionName(string value)
     {
         ExtensionName = value;
@@ -47,7 +47,7 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public int? ExtensionTag { get; set; }
 
-    /// <summary>Sets <see cref="ExtensionTag"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ExtensionTag"/>, and returns the structure. From 2.0.0 on.</summary>
     public ExtensionInformation WithExtensionTag(int? value)
     {
         ExtensionTag = value;
@@ -61,7 +61,7 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public uint ExtensionType { get; set; }
 
-    /// <summary>Sets <see cref="ExtensionType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ExtensionType"/>, and returns the structure. From 2.0.0 on.</summary>
     public ExtensionInformation WithExtensionType(uint value)
     {
         ExtensionType = value;
@@ -75,7 +75,7 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public int? ExtensionEnumeration { get; set; }
 
-    /// <summary>Sets <see cref="ExtensionEnumeration"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ExtensionEnumeration"/>, and returns the structure. From 2.0.0 on.</summary>
     public ExtensionInformation WithExtensionEnumeration(int? value)
     {
         ExtensionEnumeration = value;
@@ -88,7 +88,7 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public bool? ExtensionAttribute { get; set; }
 
-    /// <summary>Sets <see cref="ExtensionAttribute"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ExtensionAttribute"/>, and returns the structure. From 2.0.0 on.</summary>
     public ExtensionInformation WithExtensionAttribute(bool? value)
     {
         ExtensionAttribute = value;
@@ -102,7 +102,7 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public int? ExtensionParentStructureTag { get; set; }
 
-    /// <summary>Sets <see cref="ExtensionParentStructureTag"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ExtensionParentStructureTag"/>, and returns the structure. From 2.0.0 on.</summary>
     public ExtensionInformation WithExtensionParentStructureTag(int? value)
     {
         ExtensionParentStructureTag = value;
@@ -115,7 +115,7 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public string? ExtensionDescription { get; set; }
 
-    /// <summary>Sets <see cref="ExtensionDescription"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ExtensionDescription"/>, and returns the structure. From 2.0.0 on.</summary>
     public ExtensionInformation WithExtensionDescription(string? value)
     {
         ExtensionDescription = value;

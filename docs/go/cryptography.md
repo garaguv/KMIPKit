@@ -35,7 +35,7 @@ func printPlaintext(decrypted *kmipkit.DecryptResponse) {
 How a key is used is said in its *Cryptographic Parameters*:
 `kmipkit.CryptographicParameters` has a field for each of the structure's,
 every one optional (an enumeration left at 0, a number or a Boolean left
-nil, bytes left nil are not sent). From 1.7.0 on it is itself an option of
+nil, bytes left nil are not sent). From 2.0.0 on it is itself an option of
 any of the six cryptographic requests; before, `kmipkit.WithParameters` gives
 it to them. Kept in a variable, the same one serves *Encrypt* and
 *Decrypt*.

@@ -109,7 +109,7 @@ that runs: a field the library does not know and the program set is refused
 (`KMIP_STATUS_INVALID_ARGUMENT`, "... sets a field this library does not
 know"), and one left at zero costs nothing. Up to 1.6.1 a function of `kmip_handler`
 that the library does not know was left without a word: `kmip_handler_size()`, from
-1.7.0 on, says how much of it the library knows, and the bindings look at it.
+2.0.0 on, says how much of it the library knows, and the bindings look at it.
 
 **So do the structures the library writes into.** Every response
 (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro

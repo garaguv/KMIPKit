@@ -38,7 +38,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint RngAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="RngAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="RngAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithRngAlgorithm(uint value)
     {
         RngAlgorithm = value;
@@ -52,7 +52,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint CryptographicAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="CryptographicAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CryptographicAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithCryptographicAlgorithm(uint value)
     {
         CryptographicAlgorithm = value;
@@ -65,7 +65,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public int? CryptographicLength { get; set; }
 
-    /// <summary>Sets <see cref="CryptographicLength"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CryptographicLength"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithCryptographicLength(int? value)
     {
         CryptographicLength = value;
@@ -79,7 +79,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithHashingAlgorithm(uint value)
     {
         HashingAlgorithm = value;
@@ -93,7 +93,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint DrbgAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="DrbgAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DrbgAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithDrbgAlgorithm(uint value)
     {
         DrbgAlgorithm = value;
@@ -107,7 +107,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint RecommendedCurve { get; set; }
 
-    /// <summary>Sets <see cref="RecommendedCurve"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="RecommendedCurve"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithRecommendedCurve(uint value)
     {
         RecommendedCurve = value;
@@ -121,7 +121,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint Fips186Variation { get; set; }
 
-    /// <summary>Sets <see cref="Fips186Variation"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Fips186Variation"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithFips186Variation(uint value)
     {
         Fips186Variation = value;
@@ -134,7 +134,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public bool? PredictionResistance { get; set; }
 
-    /// <summary>Sets <see cref="PredictionResistance"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PredictionResistance"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithPredictionResistance(bool? value)
     {
         PredictionResistance = value;
@@ -149,7 +149,7 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint Tag { get; set; }
 
-    /// <summary>Sets <see cref="Tag"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Tag"/>, and returns the structure. From 2.0.0 on.</summary>
     public RngParameters WithTag(uint value)
     {
         Tag = value;

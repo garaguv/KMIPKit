@@ -69,7 +69,7 @@ public final class DelegatedLoginRequest extends Request<DelegatedLoginResponse>
      * An item with tag {@code LeaseTime}.
      * Null if absent.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request
@@ -129,7 +129,7 @@ public final class DelegatedLoginRequest extends Request<DelegatedLoginResponse>
      * An item with tag {@code UsageLimits}.
      * Null if absent.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request
@@ -164,7 +164,7 @@ public final class DelegatedLoginRequest extends Request<DelegatedLoginResponse>
      * <em>Rights</em> the ticket gives its holder.
      * An item with tag {@code Rights}.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request

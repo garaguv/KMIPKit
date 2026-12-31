@@ -50,11 +50,11 @@ type Item struct {
 
 // ItemSource is what can be given where an item is asked for: an item, or a
 // structure of KMIP by its fields (CryptographicParameters, KeyBlock...). From
-// 1.7.0 on.
+// 2.0.0 on.
 type ItemSource interface{ ToItem() (*Item, error) }
 
 // ToItem is the item itself: with it an item is an ItemSource, as the
-// structures are. From 1.7.0 on.
+// structures are. From 2.0.0 on.
 func (i *Item) ToItem() (*Item, error) { return i, nil }
 
 // itemOf is the item of source; nil for nil, a structure too. If the structure

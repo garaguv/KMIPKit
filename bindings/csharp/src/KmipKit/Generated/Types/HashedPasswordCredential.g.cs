@@ -32,7 +32,7 @@ public sealed class HashedPasswordCredential : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public HashedPasswordCredential WithHashingAlgorithm(uint value)
     {
         HashingAlgorithm = value;
@@ -45,7 +45,7 @@ public sealed class HashedPasswordCredential : KmipStructure
     /// </summary>
     public byte[] HashedUsernamePassword { get; set; } = null!;
 
-    /// <summary>Sets <see cref="HashedUsernamePassword"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="HashedUsernamePassword"/>, and returns the structure. From 2.0.0 on.</summary>
     public HashedPasswordCredential WithHashedUsernamePassword(byte[] value)
     {
         HashedUsernamePassword = value;
@@ -58,7 +58,7 @@ public sealed class HashedPasswordCredential : KmipStructure
     /// </summary>
     public byte[] HashedPasswordUsername { get; set; } = null!;
 
-    /// <summary>Sets <see cref="HashedPasswordUsername"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="HashedPasswordUsername"/>, and returns the structure. From 2.0.0 on.</summary>
     public HashedPasswordCredential WithHashedPasswordUsername(byte[] value)
     {
         HashedPasswordUsername = value;

@@ -32,7 +32,7 @@ public sealed class CredentialCertificate : KmipStructure
     /// </summary>
     public uint CertificateType { get; set; }
 
-    /// <summary>Sets <see cref="CertificateType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CertificateType"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialCertificate WithCertificateType(uint value)
     {
         CertificateType = value;
@@ -46,7 +46,7 @@ public sealed class CredentialCertificate : KmipStructure
     /// </summary>
     public byte[] CertificateValue { get; set; } = null!;
 
-    /// <summary>Sets <see cref="CertificateValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CertificateValue"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialCertificate WithCertificateValue(byte[] value)
     {
         CertificateValue = value;

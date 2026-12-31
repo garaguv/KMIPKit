@@ -313,7 +313,7 @@ SymmetricKey wrapped = SymmetricKey.of(got.object());
 System.out.println(wrapped.keyBlock().wrappedKeyValue().length + " bytes of wrapped key");
 ```
 
-From 1.7.0 on a structure can be given where an item is asked for (an `ItemSource`),
+From 2.0.0 on a structure can be given where an item is asked for (an `ItemSource`),
 in a request, a shortcut or a list of attributes, with no `item()`:
 
 ```java

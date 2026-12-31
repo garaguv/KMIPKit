@@ -153,7 +153,7 @@ pub struct kmip_handler {
     /// A *Discover Versions*: the server asks which versions of KMIP the client
     /// speaks. As `on_query`; the response arrives with those of the library that
     /// the server lists, or all if it lists none, and may have fewer, not others. From
-    /// 1.7.0 on.
+    /// 2.0.0 on.
     pub on_discover_versions: Option<
         unsafe extern "C" fn(
             *mut c_void,
@@ -170,7 +170,7 @@ pub struct kmip_handler {
     /// `KMIP_ENDPOINT_ROLE_CLIENT`, this one does. A server that is done asks for
     /// `KMIP_ENDPOINT_ROLE_CLIENT`; the response arrives with it: return 0, and the next
     /// request is yours to send (`KMIP_SERVE_END_ROLES_RESTORED`). Refuse, and the
-    /// next is still the server's. From 1.7.0 on.
+    /// next is still the server's. From 2.0.0 on.
     pub on_set_endpoint_role: Option<
         unsafe extern "C" fn(
             *mut c_void,
@@ -418,8 +418,8 @@ fn now() -> i64 {
 /// the header, and it does not know the last functions. For a program that may
 /// run with a library older than its header, before it sets `on_discover_versions`
 /// or `on_set_endpoint_role`: kmipkit_c 1.6.1 and before do not have this function,
-/// and leave those two without a word. From 1.7.0 on the library refuses a
-/// function that it does not know. From 1.7.0 on.
+/// and leave those two without a word. From 2.0.0 on the library refuses a
+/// function that it does not know. From 2.0.0 on.
 #[unsafe(no_mangle)]
 pub extern "C" fn kmip_handler_size() -> usize {
     size_of::<kmip_handler>()

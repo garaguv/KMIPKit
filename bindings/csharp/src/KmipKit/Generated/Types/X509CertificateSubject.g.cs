@@ -29,7 +29,7 @@ public sealed class X509CertificateSubject : KmipStructure
     /// </summary>
     public byte[] SubjectDistinguishedName { get; set; } = null!;
 
-    /// <summary>Sets <see cref="SubjectDistinguishedName"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SubjectDistinguishedName"/>, and returns the structure. From 2.0.0 on.</summary>
     public X509CertificateSubject WithSubjectDistinguishedName(byte[] value)
     {
         SubjectDistinguishedName = value;
@@ -42,7 +42,7 @@ public sealed class X509CertificateSubject : KmipStructure
     /// </summary>
     public IReadOnlyList<byte[]> SubjectAlternativeNames { get; set; } = [];
 
-    /// <summary>Sets <see cref="SubjectAlternativeNames"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SubjectAlternativeNames"/>, and returns the structure. From 2.0.0 on.</summary>
     public X509CertificateSubject WithSubjectAlternativeNames(IReadOnlyList<byte[]> value)
     {
         SubjectAlternativeNames = value;

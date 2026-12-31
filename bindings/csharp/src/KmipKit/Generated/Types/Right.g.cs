@@ -31,7 +31,7 @@ public sealed class Right : KmipStructure
     /// </summary>
     public UsageLimits? UsageLimits { get; set; }
 
-    /// <summary>Sets <see cref="UsageLimits"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="UsageLimits"/>, and returns the structure. From 2.0.0 on.</summary>
     public Right WithUsageLimits(UsageLimits? value)
     {
         UsageLimits = value;
@@ -44,7 +44,7 @@ public sealed class Right : KmipStructure
     /// </summary>
     public Operations? Operations { get; set; }
 
-    /// <summary>Sets <see cref="Operations"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Operations"/>, and returns the structure. From 2.0.0 on.</summary>
     public Right WithOperations(Operations? value)
     {
         Operations = value;
@@ -57,7 +57,7 @@ public sealed class Right : KmipStructure
     /// </summary>
     public Objects? Objects { get; set; }
 
-    /// <summary>Sets <see cref="Objects"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Objects"/>, and returns the structure. From 2.0.0 on.</summary>
     public Right WithObjects(Objects? value)
     {
         Objects = value;
@@ -70,7 +70,7 @@ public sealed class Right : KmipStructure
     /// </summary>
     public ObjectGroups? ObjectGroups { get; set; }
 
-    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 2.0.0 on.</summary>
     public Right WithObjectGroups(ObjectGroups? value)
     {
         ObjectGroups = value;

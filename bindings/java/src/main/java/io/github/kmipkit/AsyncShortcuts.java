@@ -203,7 +203,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #register(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #register(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param object the item, or the structure
      * @return the shortcut, to refine and {@code send()}
@@ -371,7 +371,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #revoke(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #revoke(String, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure
@@ -393,7 +393,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #revoke(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #revoke(Id, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure
@@ -438,7 +438,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #addAttribute(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #addAttribute(String, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param attribute the item, or the structure
@@ -460,7 +460,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #addAttribute(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #addAttribute(Id, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param attribute the item, or the structure
@@ -484,7 +484,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #setAttribute(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #setAttribute(String, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param attribute the item, or the structure
@@ -506,7 +506,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #setAttribute(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #setAttribute(Id, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param attribute the item, or the structure
@@ -529,7 +529,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #modifyAttribute(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #modifyAttribute(String, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param attribute the item, or the structure
@@ -551,7 +551,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * {@link #modifyAttribute(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #modifyAttribute(Id, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param attribute the item, or the structure

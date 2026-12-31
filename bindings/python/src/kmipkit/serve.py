@@ -119,7 +119,7 @@ class Handler:
         """A *Discover Versions*: the server asks which versions of KMIP the
         client speaks. `response` has those of the library that the server
         lists, or all if it lists none; return another with fewer, or None to
-        give it as it is. From 1.7.0 on."""
+        give it as it is. From 2.0.0 on."""
         raise NotImplementedError
 
     def on_set_endpoint_role(
@@ -134,7 +134,7 @@ class Handler:
         `EndpointRole.CLIENT` sends the next request. A server that is done
         asks for `CLIENT`, and `response` has it: return None and the next
         request is yours (`ServeEnd.ROLES_RESTORED`); raise `Refusal`, or
-        answer `SERVER`, and it is still the server's. From 1.7.0 on."""
+        answer `SERVER`, and it is still the server's. From 2.0.0 on."""
         raise NotImplementedError
 
     def on_message(self, version: Version) -> None:

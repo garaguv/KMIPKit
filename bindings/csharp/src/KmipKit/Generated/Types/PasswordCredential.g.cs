@@ -33,7 +33,7 @@ public sealed class PasswordCredential : KmipStructure
     /// </summary>
     public string? Password { get; set; }
 
-    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 2.0.0 on.</summary>
     public PasswordCredential WithPassword(string? value)
     {
         Password = value;
@@ -46,7 +46,7 @@ public sealed class PasswordCredential : KmipStructure
     /// </summary>
     public byte[]? PasswordSalt { get; set; }
 
-    /// <summary>Sets <see cref="PasswordSalt"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PasswordSalt"/>, and returns the structure. From 2.0.0 on.</summary>
     public PasswordCredential WithPasswordSalt(byte[]? value)
     {
         PasswordSalt = value;
@@ -60,7 +60,7 @@ public sealed class PasswordCredential : KmipStructure
     /// </summary>
     public uint PasswordSaltAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="PasswordSaltAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PasswordSaltAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public PasswordCredential WithPasswordSaltAlgorithm(uint value)
     {
         PasswordSaltAlgorithm = value;
@@ -73,7 +73,7 @@ public sealed class PasswordCredential : KmipStructure
     /// </summary>
     public byte[]? SaltedPassword { get; set; }
 
-    /// <summary>Sets <see cref="SaltedPassword"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SaltedPassword"/>, and returns the structure. From 2.0.0 on.</summary>
     public PasswordCredential WithSaltedPassword(byte[]? value)
     {
         SaltedPassword = value;
@@ -86,7 +86,7 @@ public sealed class PasswordCredential : KmipStructure
     /// </summary>
     public int? IterationCount { get; set; }
 
-    /// <summary>Sets <see cref="IterationCount"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="IterationCount"/>, and returns the structure. From 2.0.0 on.</summary>
     public PasswordCredential WithIterationCount(int? value)
     {
         IterationCount = value;

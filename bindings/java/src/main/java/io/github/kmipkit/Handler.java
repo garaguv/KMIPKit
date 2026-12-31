@@ -61,7 +61,7 @@ public final class Handler {
         QueryResponse query(QueryRequest request, KmipVersion version, QueryResponse answer);
     }
 
-    /** What answers a Discover Versions. From 1.7.0 on. */
+    /** What answers a Discover Versions. From 2.0.0 on. */
     @FunctionalInterface
     public interface OnDiscoverVersions {
         /**
@@ -76,7 +76,7 @@ public final class Handler {
             DiscoverVersionsRequest request, KmipVersion version, DiscoverVersionsResponse answer);
     }
 
-    /** What answers a Set Endpoint Role. From 1.7.0 on. */
+    /** What answers a Set Endpoint Role. From 2.0.0 on. */
     @FunctionalInterface
     public interface OnSetEndpointRole {
         /**
@@ -160,7 +160,7 @@ public final class Handler {
 
     /**
      * What to answer to a <em>Discover Versions</em>: the server asks which
-     * versions of KMIP the client speaks. From 1.7.0 on.
+     * versions of KMIP the client speaks. From 2.0.0 on.
      *
      * @param onDiscoverVersions the function
      * @return this handler
@@ -172,7 +172,7 @@ public final class Handler {
 
     /**
      * What to answer to a <em>Set Endpoint Role</em>: the server asks
-     * this program to take a role on the connection. From 1.7.0 on.
+     * this program to take a role on the connection. From 2.0.0 on.
      *
      * @param onSetEndpointRole the function
      * @return this handler

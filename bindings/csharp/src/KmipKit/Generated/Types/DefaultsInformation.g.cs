@@ -28,7 +28,7 @@ public sealed class DefaultsInformation : KmipStructure
     /// </summary>
     public IReadOnlyList<ObjectDefaults> ObjectDefaults { get; set; } = [];
 
-    /// <summary>Sets <see cref="ObjectDefaults"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ObjectDefaults"/>, and returns the structure. From 2.0.0 on.</summary>
     public DefaultsInformation WithObjectDefaults(IReadOnlyList<ObjectDefaults> value)
     {
         ObjectDefaults = value;

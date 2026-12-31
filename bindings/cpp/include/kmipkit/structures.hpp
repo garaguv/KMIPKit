@@ -45,7 +45,7 @@ struct CryptographicParameters {
     std::optional<Secret> random{};
 
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says: a field of a response, an attribute. Throws `InvalidArgumentError` if it
     /// is another structure or has a field this one has no place for.
@@ -53,7 +53,7 @@ struct CryptographicParameters {
     /// Overwrites its secrets with zeros.
     void wipe() noexcept;
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CryptographicParameters& with_block_cipher_mode(std::optional<spec::BlockCipherMode> value_) {
         this->block_cipher_mode = std::move(value_);
         return *this;

@@ -33,7 +33,7 @@ public sealed class Name : KmipStructure
     /// </summary>
     public string Value { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Value"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Value"/>, and returns the structure. From 2.0.0 on.</summary>
     public Name WithValue(string value)
     {
         Value = value;
@@ -47,7 +47,7 @@ public sealed class Name : KmipStructure
     /// </summary>
     public uint NameType { get; set; }
 
-    /// <summary>Sets <see cref="NameType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="NameType"/>, and returns the structure. From 2.0.0 on.</summary>
     public Name WithNameType(uint value)
     {
         NameType = value;

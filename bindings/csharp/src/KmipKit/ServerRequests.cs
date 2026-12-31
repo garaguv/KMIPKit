@@ -27,7 +27,7 @@ public sealed class Handler
     /// <summary>
     /// Callback invoked for a server-to-client Discover Versions request, which asks which versions of KMIP the client
     /// speaks. The answer it is given has those of the library that the server lists, or all if it lists none; it may
-    /// return one with fewer. From 1.7.0 on.
+    /// return one with fewer. From 2.0.0 on.
     /// </summary>
     public Func<DiscoverVersionsRequest, KmipVersion, DiscoverVersionsResponse, DiscoverVersionsResponse?>?
         DiscoverVersionsHandler { get; set; }
@@ -37,7 +37,7 @@ public sealed class Handler
     /// connection. The roles of the request and of the answer are of this end, not of the server: the end that is
     /// <c>EndpointRole.Client</c> sends the next request. A server that is done asks for <c>Client</c>, and the answer
     /// it is given has it: return it, and the next request is yours (<see cref="ServeEnd.RolesRestored"/>). Throw a
-    /// <see cref="KmipRefusal"/>, or answer <c>Server</c>, and it is still the server's. From 1.7.0 on.
+    /// <see cref="KmipRefusal"/>, or answer <c>Server</c>, and it is still the server's. From 2.0.0 on.
     /// </summary>
     public Func<SetEndpointRoleRequest, KmipVersion, SetEndpointRoleResponse, SetEndpointRoleResponse?>?
         SetEndpointRoleHandler { get; set; }

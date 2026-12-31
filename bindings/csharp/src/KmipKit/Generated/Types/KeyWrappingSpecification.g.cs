@@ -37,7 +37,7 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// </summary>
     public uint WrappingMethod { get; set; }
 
-    /// <summary>Sets <see cref="WrappingMethod"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="WrappingMethod"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyWrappingSpecification WithWrappingMethod(uint value)
     {
         WrappingMethod = value;
@@ -50,7 +50,7 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// </summary>
     public KeyInformation? EncryptionKeyInformation { get; set; }
 
-    /// <summary>Sets <see cref="EncryptionKeyInformation"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="EncryptionKeyInformation"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyWrappingSpecification WithEncryptionKeyInformation(KeyInformation? value)
     {
         EncryptionKeyInformation = value;
@@ -63,7 +63,7 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// </summary>
     public KeyInformation? MacSignatureKeyInformation { get; set; }
 
-    /// <summary>Sets <see cref="MacSignatureKeyInformation"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="MacSignatureKeyInformation"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyWrappingSpecification WithMacSignatureKeyInformation(KeyInformation? value)
     {
         MacSignatureKeyInformation = value;
@@ -76,7 +76,7 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// </summary>
     public IReadOnlyList<string> AttributeNames { get; set; } = [];
 
-    /// <summary>Sets <see cref="AttributeNames"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AttributeNames"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyWrappingSpecification WithAttributeNames(IReadOnlyList<string> value)
     {
         AttributeNames = value;
@@ -91,7 +91,7 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// </summary>
     public uint EncodingOption { get; set; }
 
-    /// <summary>Sets <see cref="EncodingOption"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="EncodingOption"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyWrappingSpecification WithEncodingOption(uint value)
     {
         EncodingOption = value;

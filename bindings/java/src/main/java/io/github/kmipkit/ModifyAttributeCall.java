@@ -32,7 +32,7 @@ public final class ModifyAttributeCall<T> extends Shortcut<ModifyAttributeReques
     }
 
     /**
-     * {@link #replacing(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #replacing(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param current the item, or the structure
      * @return the shortcut, to refine and {@code send()}

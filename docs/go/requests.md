@@ -518,7 +518,7 @@ func digestOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (*kmip
 }
 ```
 
-From 1.7.0 on each field of a request and of a structure has a method, `With` and its
+From 2.0.0 on each field of a request and of a structure has a method, `With` and its
 name, that gives it and returns the pointer, for several in a chain. Where the field is an
 item, the method takes an `ItemSource`: an `*Item`, or a structure. One that cannot be
 written fails when the request is sent, and the error says why. `WithObject` reads the

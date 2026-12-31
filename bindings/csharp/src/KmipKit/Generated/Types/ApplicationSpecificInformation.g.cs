@@ -30,7 +30,7 @@ public sealed class ApplicationSpecificInformation : KmipStructure
     /// </summary>
     public string Namespace { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Namespace"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Namespace"/>, and returns the structure. From 2.0.0 on.</summary>
     public ApplicationSpecificInformation WithNamespace(string value)
     {
         Namespace = value;
@@ -43,7 +43,7 @@ public sealed class ApplicationSpecificInformation : KmipStructure
     /// </summary>
     public string? Data { get; set; }
 
-    /// <summary>Sets <see cref="Data"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Data"/>, and returns the structure. From 2.0.0 on.</summary>
     public ApplicationSpecificInformation WithData(string? value)
     {
         Data = value;

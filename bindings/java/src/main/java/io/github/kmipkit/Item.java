@@ -49,7 +49,7 @@ public final class Item implements ItemSource {
     private final Object value;
 
     /**
-     * This item: with it, an item is an {@link ItemSource}. From 1.7.0 on.
+     * This item: with it, an item is an {@link ItemSource}. From 2.0.0 on.
      *
      * @return this item
      */

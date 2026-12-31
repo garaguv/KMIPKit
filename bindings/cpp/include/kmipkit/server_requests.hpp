@@ -77,7 +77,7 @@ struct Handler {
 
     /// Called when the server sends *Discover Versions*, to ask which versions of KMIP the client
     /// speaks, as `on_query`: `answer` arrives with those of the library that the server lists, or
-    /// all if it lists none, and may have fewer. From 1.7.0 on.
+    /// all if it lists none, and may have fewer. From 2.0.0 on.
     std::function<void(const DiscoverVersionsRequest&, Version, DiscoverVersionsResponse& answer)>
         on_discover_versions{};
 
@@ -86,7 +86,7 @@ struct Handler {
     /// not of the server: the end that is `EndpointRole::Client` sends the next request. A server
     /// that is done asks for `Client`, and `answer` has it: return, and the next request is yours
     /// (`ServeEnd::RolesRestored`). Throw a `Refusal`, or answer `Server`, and it is still the
-    /// server's. From 1.7.0 on.
+    /// server's. From 2.0.0 on.
     std::function<void(const SetEndpointRoleRequest&, Version, SetEndpointRoleResponse& answer)>
         on_set_endpoint_role{};
 };

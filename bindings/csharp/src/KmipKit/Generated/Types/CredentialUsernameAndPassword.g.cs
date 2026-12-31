@@ -29,7 +29,7 @@ public sealed class CredentialUsernameAndPassword : KmipStructure
     /// </summary>
     public string Username { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Username"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Username"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialUsernameAndPassword WithUsername(string value)
     {
         Username = value;
@@ -42,7 +42,7 @@ public sealed class CredentialUsernameAndPassword : KmipStructure
     /// </summary>
     public string? Password { get; set; }
 
-    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Password"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialUsernameAndPassword WithPassword(string? value)
     {
         Password = value;

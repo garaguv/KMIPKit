@@ -1864,7 +1864,7 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
         );
         let _ = writeln!(
             out,
-            "    /// <summary>Sets <see cref=\"{0}\"/>, and returns the structure. From 1.7.0 on.</summary>\n    \
+            "    /// <summary>Sets <see cref=\"{0}\"/>, and returns the structure. From 2.0.0 on.</summary>\n    \
              public {class} With{0}({1} value)\n    {{\n        {0} = value;\n        return this;\n    }}\n",
             field.property, field.csharp
         );

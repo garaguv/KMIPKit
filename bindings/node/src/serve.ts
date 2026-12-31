@@ -87,7 +87,7 @@ export interface Handler {
   ): QueryResponse | null | undefined | void | Promise<QueryResponse | null | undefined | void>;
   /** A *Discover Versions*: the server asks which versions of KMIP the client speaks. `response` has
    * those of the library that the server lists, or all if it lists none; return another with fewer.
-   * From 1.7.0 on. */
+   * From 2.0.0 on. */
   onDiscoverVersions?(
     request: DiscoverVersionsRequest,
     version: Version,
@@ -102,7 +102,7 @@ export interface Handler {
    * `endpointRole` of the request and of the response are of this end, not of the server: the end that
    * is `EndpointRole.CLIENT` sends the next request. A server that is done asks for `CLIENT`, and
    * `response` has it: return nothing and the next request is yours (`ServeEnd.ROLES_RESTORED`); throw a
-   * `Refusal`, or answer `SERVER`, and it is still the server's. From 1.7.0 on. */
+   * `Refusal`, or answer `SERVER`, and it is still the server's. From 2.0.0 on. */
   onSetEndpointRole?(
     request: SetEndpointRoleRequest,
     version: Version,

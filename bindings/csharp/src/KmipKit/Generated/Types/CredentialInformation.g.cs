@@ -30,7 +30,7 @@ public sealed class CredentialInformation : KmipStructure
     /// </summary>
     public IReadOnlyList<uint> CredentialTypes { get; set; } = [];
 
-    /// <summary>Sets <see cref="CredentialTypes"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CredentialTypes"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialInformation WithCredentialTypes(IReadOnlyList<uint> value)
     {
         CredentialTypes = value;

@@ -212,7 +212,7 @@ func WithParameters(parameters ItemSource) CryptographicOption {
 
 // The Cryptographic Parameters are themselves an option of the six requests, as
 // WithParameters with their item: NewSignRequest(key, data, parameters). If they
-// cannot be written, sending the request fails and says why. From 1.7.0 on.
+// cannot be written, sending the request fails and says why. From 2.0.0 on.
 
 func (p CryptographicParameters) option() CryptographicOption { return WithParameters(p) }
 
@@ -226,7 +226,7 @@ func (p CryptographicParameters) applySignatureVerify(r *SignatureVerifyRequest)
 }
 
 // A Key Wrapping Specification is itself an option of NewGetRequest, as
-// WithWrapping with its item. From 1.7.0 on.
+// WithWrapping with its item. From 2.0.0 on.
 func (s KeyWrappingSpecification) applyGet(r *GetRequest) { WithWrapping(itemOf(s)).applyGet(r) }
 
 // WithFirstPart marks the request as the first of several that carry the

@@ -73,7 +73,7 @@ public final class GetCall<T> extends Shortcut<GetRequest, T, GetCall<T>> {
     }
 
     /**
-     * {@link #wrappedWith(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #wrappedWith(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param specification the item, or the structure
      * @return the shortcut, to refine and {@code send()}
