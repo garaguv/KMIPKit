@@ -205,16 +205,16 @@ in pieces of any length. From 2.0.0 on.
 ```python
 from collections.abc import Iterable
 
-from kmipkit import CryptographicParameters
-from kmipkit.constants import BlockCipherMode
+from kmipkit import parameters
 
 
-def encrypt_in_parts(blocks: Iterable[bytes], iv: bytes) -> tuple[bytes, bytes | None]:
-    gcm = CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM, tag_length=16)
-    with client.encrypt_parts(key, cryptographic_parameters=gcm, iv_counter_nonce=iv) as parts:
+def encrypt_in_parts(blocks: Iterable[bytes]) -> tuple[bytes, bytes | None, bytes | None]:
+    """The ciphertext, and what has to be kept with it: the IV and the tag."""
+    gcm = parameters.aes_gcm(True)  # the server makes the IV
+    with client.encrypt_parts(key, cryptographic_parameters=gcm) as parts:
         ciphertext = b"".join([parts.add(block) for block in blocks])
-        end = parts.finish()  # what was left, the IV and the tag
-    return ciphertext + (end.data or b""), end.authenticated_encryption_tag
+        end = parts.finish()  # what was left
+    return ciphertext + (end.data or b""), end.iv_counter_nonce, end.authenticated_encryption_tag
 ```
 
 - **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32

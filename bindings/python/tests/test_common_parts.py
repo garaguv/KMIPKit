@@ -281,7 +281,8 @@ def test_a_part_whose_task_never_begins(servers: Servers) -> None:
             await lost
 
     async def out_of_time(add: Any) -> None:
-        with pytest.raises(TimeoutError):
+        # Before Python 3.11 it is not the one of Python.
+        with pytest.raises(asyncio.TimeoutError):
             await asyncio.wait_for(add, 0)
 
     async def main(given: Options) -> None:

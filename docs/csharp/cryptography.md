@@ -197,17 +197,14 @@ pieces of any length. From 2.0.0 on.
 var request = new EncryptRequest
 {
     UniqueIdentifier = key,
-    CryptographicParameters = new CryptographicParameters
-    {
-        BlockCipherMode = BlockCipherMode.Gcm,
-        TagLength = 16,
-    },
-    IvCounterNonce = new byte[] { 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7 }, // another for each message
+    CryptographicParameters = Parameters.AesGcm(true), // the server makes the IV
 };
 using EncryptParts parts = client.EncryptParts(request);
 byte[] one = parts.Add(System.Text.Encoding.UTF8.GetBytes("part one, "));
 byte[] two = parts.Add(System.Text.Encoding.UTF8.GetBytes("part two"));
-EncryptResponse end = parts.Finish(); // what was left, the IV and the tag
+EncryptResponse end = parts.Finish(); // what was left
+// To keep with the ciphertext, for Decrypt.
+(byte[]? iv, byte[]? tag) = (end.IvCounterNonce, end.AuthenticatedEncryptionTag);
 ```
 
 - **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32

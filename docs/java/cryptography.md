@@ -196,17 +196,16 @@ Data that is not whole in memory goes in several requests that the server joins:
 pieces of any length. From 2.0.0 on.
 
 ```java
-CryptographicParameters gcm = new CryptographicParameters()
-    .blockCipherMode(BlockCipherMode.GCM)
-    .tagLength(16);
 EncryptRequest request = new EncryptRequest()
     .uniqueIdentifier(key)
-    .cryptographicParameters(gcm)
-    .ivCounterNonce(new byte[] {7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7}); // another for each message
+    .cryptographicParameters(Parameters.aesGcm(true)); // the server makes the IV
 try (EncryptParts parts = client.encryptParts(request)) {
     byte[] one = parts.add("part one, ".getBytes(StandardCharsets.UTF_8));
     byte[] two = parts.add("part two".getBytes(StandardCharsets.UTF_8));
-    EncryptResponse end = parts.finish(); // what was left, the IV and the tag
+    EncryptResponse end = parts.finish(); // what was left
+    // To keep with the ciphertext, for Decrypt.
+    byte[] iv = end.ivCounterNonce();
+    byte[] tag = end.authenticatedEncryptionTag();
 }
 ```
 

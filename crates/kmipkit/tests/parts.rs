@@ -835,18 +835,20 @@ fn the_asynchronous_client_does_the_same() {
         assert_eq!((ciphertext.len(), wire.fields().len()), (DATA.len(), 5));
 
         let mut stream = client.hash(sha256(), b"one").in_parts().unwrap();
-        let add = stream.add(b"two");
-        assert!(
-            tokio::time::timeout(std::time::Duration::from_millis(1), add)
-                .await
-                .is_err()
-        );
+        {
+            // Begun, and dropped with its request under way.
+            let mut add = std::pin::pin!(stream.add(b"two"));
+            let once = |context: &mut std::task::Context<'_>| {
+                std::task::Poll::Ready(add.as_mut().poll(context).is_pending())
+            };
+            assert!(std::future::poll_fn(once).await);
+        }
         assert!(matches!(stream.add(b"three").await, Err(Error::Closed)));
         assert!(matches!(stream.finish().await, Err(Error::Closed)));
     });
 }
 
-/// The wire without blocking, whose answers take ten milliseconds.
+/// The wire without blocking, whose answers come the second time that they are asked for.
 #[cfg(feature = "tokio")]
 struct Slow(Wire);
 
@@ -854,7 +856,7 @@ struct Slow(Wire);
 impl kmipkit::aio::AsyncTransport for Slow {
     fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
         Box::pin(async move {
-            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            tokio::task::yield_now().await;
             let ttlv = self.0.exchange(request)?;
             Ok(transport::Received { ttlv, text: None })
         })

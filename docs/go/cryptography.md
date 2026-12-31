@@ -246,25 +246,28 @@ Data that is not whole in memory goes in several requests that the server joins:
 give where to add the data, in pieces of any length. From 2.0.0 on.
 
 ```go
-func encryptInParts(ctx context.Context, client *kmipkit.Client, request *kmipkit.EncryptRequest, blocks [][]byte) ([]byte, []byte, error) {
-	parts, err := client.EncryptParts(ctx, request, nil)
+// encryptInParts gives the ciphertext, and what has to be kept with it: the IV and the tag.
+func encryptInParts(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, blocks [][]byte) (ciphertext, iv, tag []byte, err error) {
+	parts, err := client.EncryptParts(ctx, &kmipkit.EncryptRequest{
+		UniqueIdentifier:        key,
+		CryptographicParameters: kmipkit.AESGCMParameters(true).Item(), // the server makes the IV
+	}, nil)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	defer parts.Close()
-	var ciphertext []byte
 	for _, block := range blocks {
 		piece, err := parts.Add(ctx, block)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		ciphertext = append(ciphertext, piece...)
 	}
-	end, err := parts.Finish(ctx) // what was left, the IV and the tag
+	end, err := parts.Finish(ctx) // what was left
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	return append(ciphertext, end.Data...), end.AuthenticatedEncryptionTag, nil
+	return append(ciphertext, end.Data...), end.IVCounterNonce, end.AuthenticatedEncryptionTag, nil
 }
 ```
 

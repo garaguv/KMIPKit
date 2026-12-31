@@ -210,21 +210,15 @@ any length. From 2.0.0 on.
 
 ```rust
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::spec::BlockCipherMode;
 
-let gcm = CryptographicParameters::new()
-    .block_cipher_mode(BlockCipherMode::Gcm)
-    .tag_length(16);
-let iv = vec![7; 12]; // another for each message
-let mut parts = client
-    .encrypt(&key, b"")
-    .parameters(gcm)
-    .iv(iv)
-    .in_parts()?;
+let gcm = CryptographicParameters::aes_gcm(true); // the server makes the IV
+let mut parts = client.encrypt(&key, b"").parameters(gcm).in_parts()?;
 let mut ciphertext = parts.add(b"part one, ")?;
 ciphertext.extend(parts.add(b"part two")?);
-let end = parts.finish()?; // what was left, the IV and the tag
+let end = parts.finish()?; // what was left
 ciphertext.extend_from_slice(&end.data.unwrap_or_default());
+// To keep with the ciphertext, for Decrypt.
+let (iv, tag) = (end.iv_counter_nonce, end.authenticated_encryption_tag);
 ```
 
 - **For a file, or for data that is kept, use an [envelope](envelope.md#streams-and-files)**: the

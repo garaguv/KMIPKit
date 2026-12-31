@@ -1186,6 +1186,7 @@ std::future<Response> part_of(const std::shared_ptr<detail::AsyncPartsState>& st
         state->client, stop,
         [promise, parse = std::move(parse)](const void* raw) {
             if constexpr (std::is_void_v<Response>) {
+                static_cast<void>(parse); // Clang: it is not used here.
                 promise->set_value();
             } else {
                 try {
