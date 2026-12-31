@@ -316,7 +316,7 @@ class AsyncChangesTest {
         for (String givenBack : List.of("parts, client", "client, parts", "collector")) {
             Carried transport = new Carried();
             AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
-            AsyncClient client = pool.get().join();
+            AsyncClient client = pool.acquire().join();
             AsyncParts<HashResponse> parts = client.hashParts(new HashRequest().cryptographicParameters(sha256));
             parts.add(new byte[] {1}).join();
             pool.close();
@@ -345,7 +345,7 @@ class AsyncChangesTest {
 
     private static void lost(Carried transport, CryptographicParameters sha256) {
         AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
-        AsyncClient client = pool.get().join();
+        AsyncClient client = pool.acquire().join();
         client.hashParts(new HashRequest().cryptographicParameters(sha256)).add(new byte[] {1}).join();
     }
 

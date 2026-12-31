@@ -208,7 +208,7 @@ public sealed class EnvelopeTest
     public async Task CommonEnvelopeClearedWhileCallsRun()
     {
         using Pool pool = Pool.Open(Options(), 5);
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(100, TimeSpan.FromHours(1));
         using var late = new Late();
         Task stream = Task.Factory.StartNew(
@@ -216,7 +216,7 @@ public sealed class EnvelopeTest
         Task[] others = Enumerable.Range(0, 4).Select(_ => Task.Factory.StartNew(
             () =>
             {
-                using Client own = pool.Get();
+                using Client own = pool.Acquire();
                 while (!stream.IsCompleted)
                 {
                     envelope.Seal(own, Bytes(10), Context);
@@ -455,7 +455,7 @@ public sealed class EnvelopeTest
         {
             for (int i = 0; i < 10; i++)
             {
-                using var client = pool.Get();
+                using var client = pool.Acquire();
                 byte[] sealedData = envelope.Seal(client, Bytes(i), Context);
                 Assert.Equal(Bytes(i), envelope.Open(client, sealedData, Context));
             }

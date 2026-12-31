@@ -118,7 +118,7 @@ class ExamplesTest {
         new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(KmipKitAutoConfiguration.class))
             .withPropertyValues(server.properties().toArray(String[]::new)).withPropertyValues(port)
             .run(context -> {
-                try (Client client = context.getBean(Pool.class).get()) {
+                try (Client client = context.getBean(Pool.class).acquire()) {
                     for (int i = 0; i < 2; i++) {
                         CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
                             .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();

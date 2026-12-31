@@ -86,11 +86,11 @@ fn every_request_after_the_first_reuses_a_session() {
         let kept_open =
             builder(server.port, config(&certificates)).connection(Connection::Persistent);
         let pool = Pool::new(kept_open, 2).unwrap();
-        pool.get().unwrap().send(&discover()).unwrap();
+        pool.acquire().unwrap().send(&discover()).unwrap();
         server.lose(1);
-        pool.get().unwrap().send(&discover()).unwrap();
+        pool.acquire().unwrap().send(&discover()).unwrap();
         assert_eq!(counts(&server), (2, 1), "{tls:?}");
-        let (mut one, mut two) = (pool.get().unwrap(), pool.get().unwrap());
+        let (mut one, mut two) = (pool.acquire().unwrap(), pool.acquire().unwrap());
         one.send(&discover()).unwrap();
         two.send(&discover()).unwrap();
         assert_eq!(counts(&server), (3, 2), "{tls:?}");

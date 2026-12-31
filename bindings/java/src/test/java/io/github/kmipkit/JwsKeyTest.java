@@ -217,7 +217,7 @@ class JwsKeyTest {
         try (Pool pool = Pool.open(options, 1); AsyncPool async = AsyncPool.open(options, 1)) {
             CreateKeyPairResponse pair;
             Id key;
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
                     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
                 assertEquals(IdKind.REFERENCE, pair.privateKeyUniqueIdentifier().kind());
@@ -235,7 +235,7 @@ class JwsKeyTest {
             }
             KmipKey signing = KmipKey.read(pool, pair.privateKeyUniqueIdentifier(), pair.publicKeyUniqueIdentifier());
             assertEquals(pair.privateKeyUniqueIdentifier(), signing.privateKeyId());
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 assertEquals(key, client.retire(key, reason).send().uniqueIdentifier());
             }
             assertEquals(pair.privateKeyUniqueIdentifier(),

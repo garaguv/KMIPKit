@@ -376,8 +376,8 @@ class GuideTest {
         cases.put("unknown-profile", () -> Profile.find("Cosmian KMS", "5.31.0"));
         cases.put("pool", () -> {
             try (Pool pool = Pool.open(server.options().poolWait(Duration.ofMillis(200)), 1);
-                 Client first = pool.get();
-                 Client second = pool.get()) {
+                 Client first = pool.acquire();
+                 Client second = pool.acquire()) {
                 // Not reached: the second waits for the first, which is not given back.
                 first.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
                 second.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));

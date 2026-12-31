@@ -60,7 +60,7 @@ fn example(meters: &SdkMeterProvider) -> Result<(), Error> {
         .pool(2)?;
     telemetry.observe_pool("kms", &pool);
 
-    let mut client = pool.get()?;
+    let mut client = pool.acquire()?;
     let created = client
         .create_aes_key(256)
         .name(common::unique_name("telemetry"))

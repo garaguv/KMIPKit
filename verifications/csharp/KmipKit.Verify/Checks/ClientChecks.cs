@@ -409,7 +409,7 @@ public static class ClientChecks
             {
                 for (int index = 0; index < 3; index++)
                 {
-                    using Client client = pool.Get();
+                    using Client client = pool.Acquire();
                     Id id = client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier!;
                     made.Enqueue(id);
                     // The client compares: an answer of another thread is an error.
@@ -445,7 +445,7 @@ public static class ClientChecks
         using Client client = Named("connect", pool.Get);
         pool.Dispose();
         Closed("a request of the client that was lent", "the pool", () => client.DiscoverVersions(new()));
-        Closed("asking the pool for another", "the pool", () => pool.Get());
+        Closed("asking the pool for another", "the pool", () => pool.Acquire());
     }
 
     private static void Closed(string what, string of, Action call)
@@ -547,7 +547,7 @@ public static class ClientChecks
     private static async Task OneClientKept(Session s)
     {
         await using AsyncPool pool = await OpenAsync(s, 2);
-        await using (AsyncClient client = await Settled("connect", pool.GetAsync()))
+        await using (AsyncClient client = await Settled("connect", pool.AcquireAsync()))
         {
             Id id = (await Settled("Create", client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send())).UniqueIdentifier!;
             s.Track(id);
@@ -882,7 +882,7 @@ public static class ClientChecks
         Wait(other.DisposeAsync().AsTask());
         Wait(other.DisposeAsync().AsTask());
         Closed("a request of the client", "it", () => client.DiscoverVersions(new()));
-        Closed("asking the pool for a client", "it", () => pool.Get());
+        Closed("asking the pool for a client", "it", () => pool.Acquire());
         Closed("a request of the asynchronous pool", "it", () => Wait(other.DiscoverVersionsAsync(new())));
         Closed("sealing with the envelope", "it", () => envelope.Seal(s.Client(), [], []));
     }

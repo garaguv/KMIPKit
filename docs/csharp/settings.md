@@ -67,7 +67,7 @@ See [Connecting](connecting.md) for usage examples.
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | How long each read and each write on the socket may take, and the whole TLS handshake; TCP connect too, unless `ConnectTimeout` is set. |
 | `ConnectTimeout` / `WithConnectTimeout(TimeSpan?)` | `Timeout` | TCP connect timeout per resolved address. |
 | `ExchangeTimeout` / `WithExchangeTimeout(TimeSpan?)` | 120 seconds | Total deadline for one full request+response exchange (writing request and reading entire response). Can also be overridden per call via `Call.WithExchangeTimeout` or `Batch.WithExchangeTimeout`. |
-| `PoolWait` / `WithPoolWait(TimeSpan?)` | 30 seconds without any coming back | Maximum wait in `Pool.Get()` before throwing `ErrorKind.PoolTimeout`. |
+| `PoolWait` / `WithPoolWait(TimeSpan?)` | 30 seconds without any coming back | Maximum wait in `Pool.Acquire()` before throwing `ErrorKind.PoolTimeout`. |
 
 How `TimeSpan?` values are interpreted:
 

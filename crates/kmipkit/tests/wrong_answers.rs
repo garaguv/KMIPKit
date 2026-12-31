@@ -364,7 +364,7 @@ fn a_pool_closed_while_it_connects_lends_nothing() {
         .pool(1)
         .unwrap();
     let error = thread::scope(|scope| {
-        let waiting = scope.spawn(|| pool.get().map(drop).unwrap_err());
+        let waiting = scope.spawn(|| pool.acquire().map(drop).unwrap_err());
         thread::sleep(Duration::from_millis(500));
         pool.close_now();
         waiting.join().unwrap()

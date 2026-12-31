@@ -363,7 +363,7 @@ fn pool_profiles_and_logs() {
         ok(status, error);
         let mut client = null_mut();
         let status = measures.add("Client of the pool", || {
-            kmip_pool_get(pool, &mut client, &mut error)
+            kmip_pool_acquire(pool, &mut client, &mut error)
         });
         ok(status, error);
         let id = create(client);

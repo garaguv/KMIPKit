@@ -28,7 +28,7 @@ public sealed class AsyncClientTest
         }
         Assert.Equal(0, pool.InUse);
         // Every connection can be had again.
-        AsyncClient[] all = await Task.WhenAll(Enumerable.Range(0, pool.Size).Select(_ => pool.GetAsync()));
+        AsyncClient[] all = await Task.WhenAll(Enumerable.Range(0, pool.Size).Select(_ => pool.AcquireAsync()));
         Assert.Equal(pool.Size, pool.InUse);
         Array.ForEach(all, client => client.Dispose());
     }
@@ -39,7 +39,7 @@ public sealed class AsyncClientTest
         int traced = 0;
         using var pool = AsyncPool.Open(
             TestServer.Get().Options().WithPoolWait(TimeSpan.FromMilliseconds(50)), 1);
-        AsyncClient kept = await pool.GetAsync();
+        AsyncClient kept = await pool.AcquireAsync();
         Assert.Equal(1, pool.InUse);
         Assert.Equal(1, kept.Size);
         Assert.Equal(pool.Version, kept.Version);
@@ -60,9 +60,9 @@ public sealed class AsyncClientTest
 
         // The only connection is taken, for the pool and for the client.
         Assert.Equal(
-            ErrorKind.PoolTimeout, (await Assert.ThrowsAnyAsync<KmipException>(() => pool.GetAsync())).Kind);
+            ErrorKind.PoolTimeout, (await Assert.ThrowsAnyAsync<KmipException>(() => pool.AcquireAsync())).Kind);
         Assert.Equal(
-            ErrorKind.InvalidArgument, (await Assert.ThrowsAnyAsync<KmipException>(() => kept.GetAsync())).Kind);
+            ErrorKind.InvalidArgument, (await Assert.ThrowsAnyAsync<KmipException>(() => kept.AcquireAsync())).Kind);
 
         await kept.DisposeAsync();
         kept.Dispose();
@@ -82,7 +82,7 @@ public sealed class AsyncClientTest
         for (int turn = 0; turn < 200; turn++)
         {
             using var cancel = new CancellationTokenSource();
-            Task<AsyncClient> asked = pool.GetAsync(cancel.Token);
+            Task<AsyncClient> asked = pool.AcquireAsync(cancel.Token);
             if (turn % 2 == 0)
             {
                 Thread.SpinWait(turn * 50);
@@ -113,8 +113,8 @@ public sealed class AsyncClientTest
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Forget(AsyncPool pool)
     {
-        _ = pool.GetAsync();
-        AsyncClient client = pool.GetAsync().GetAwaiter().GetResult();
+        _ = pool.AcquireAsync();
+        AsyncClient client = pool.AcquireAsync().GetAwaiter().GetResult();
         client.SetTrace(e => GC.KeepAlive(client));
         client.QueryAsync(_query).GetAwaiter().GetResult();
     }
@@ -124,17 +124,17 @@ public sealed class AsyncClientTest
     public async Task ItClosesOnTheLibrarysThreadAndWithItsPool()
     {
         var pool = AsyncPool.Open(TestServer.Get().Options(), 2);
-        AsyncClient first = await pool.GetAsync();
+        AsyncClient first = await pool.AcquireAsync();
         Exception? refused = null;
         first.SetTrace(_ => refused ??= Record.Exception(first.Dispose));
         await first.QueryAsync(_query);
         Assert.Null(refused);
         Assert.True(first.IsClosed);
-        AsyncClient second = await pool.GetAsync();
+        AsyncClient second = await pool.AcquireAsync();
         Task<QueryResponse> underWay = second.QueryAsync(_query);
         await pool.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
         Assert.True(second.IsClosed);
         Assert.NotEmpty((await underWay).Operations!);
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => pool.GetAsync());
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => pool.AcquireAsync());
     }
 }

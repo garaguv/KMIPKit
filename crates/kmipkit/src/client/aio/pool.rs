@@ -43,7 +43,7 @@ use crate::vendors::Product;
 /// for _ in 0..8 {
 ///     let pool = pool.clone();
 ///     tasks.push(tokio::spawn(async move {
-///         let mut client = pool.get().await?; // waits if the four are in use
+///         let mut client = pool.acquire().await?; // waits if the four are in use
 ///         client.create_aes_key(256).send().await?;
 ///         Ok::<(), kmipkit::Error>(()) // the connection goes back here
 ///     }));
@@ -65,7 +65,7 @@ use crate::vendors::Product;
 /// hook
 /// ([`add_credential`](Pool::add_credential),
 /// [`set_settings`](Pool::set_settings), ...). A change holds for every
-/// client taken after it ([`get`](Pool::get)), over a connection already
+/// client taken after it ([`acquire`](Pool::acquire)), over a connection already
 /// open or a new one, in every clone of the pool. A client already lent
 /// keeps what it had until it goes back.
 #[derive(Clone)]
@@ -169,7 +169,7 @@ impl Pool {
             builder.port
         );
         let pool = Pool::made(id, builder, size, None);
-        drop(pool.get().await?);
+        drop(pool.acquire().await?);
         Ok(pool)
     }
 
@@ -258,14 +258,14 @@ impl Pool {
     ///
     /// Once 30 seconds pass without any coming back, or what the builder said
     /// ([`ClientBuilder::pool_wait`]), it fails with [`Error::PoolTimeout`].
-    pub async fn get(&self) -> Result<PooledClient, Error> {
+    pub async fn acquire(&self) -> Result<PooledClient, Error> {
         let _running = Running::of(Some(&self.shared.lender), false)?;
         let mut lent = self.get_until(None, None).await?;
         lent.kept = Some(Kept::one_more(&self.shared.lender));
         Ok(lent)
     }
 
-    /// [`get`](Pool::get), for a request already counted, and before `until` if it
+    /// [`acquire`](Pool::acquire), for a request already counted, and before `until` if it
     /// is said: waiting for a connection and opening one. It does not wait for one that
     /// is in use after `gives_up`.
     pub(crate) async fn get_until(
@@ -416,7 +416,7 @@ impl Pool {
     }
 
     /// Sends one request through a client of the pool, taken for it with
-    /// [`get`](Pool::get) and given back at the end:
+    /// [`acquire`](Pool::acquire) and given back at the end:
     /// [`aio::Client::send`](Client::send). From 1.5.0 on.
     pub async fn send<O: Operation>(&self, request: &O) -> Result<O::Response, Error> {
         self.send_with(request, &CallOptions::new()).await
@@ -439,7 +439,7 @@ impl Pool {
     /// Closes the pool, for every clone of it, and the clients it lent, each
     /// after the call it is in, which ends as it would have.
     ///
-    /// Then [`get`](Pool::get), one that waits for a connection too, and
+    /// Then [`acquire`](Pool::acquire), one that waits for a connection too, and
     /// every call of a client lent before fail with [`Error::PoolClosed`],
     /// and nothing is sent. The connections nobody uses are closed now, and
     /// that of each client lent when it is dropped. It does not wait
@@ -504,7 +504,7 @@ impl Pool {
         self.close_now();
     }
 
-    /// Ends with [`Error::PoolClosed`] every [`get`](Pool::get), also one that
+    /// Ends with [`Error::PoolClosed`] every [`acquire`](Pool::acquire), also one that
     /// waits, and leaves the rest as it is: for the C library, which closes
     /// the pool once its requests have ended.
     #[doc(hidden)]
@@ -542,7 +542,7 @@ impl Pool {
         self.shared.state().idle.len()
     }
 
-    /// How many connections are lent now: taken with [`get`](Pool::get)
+    /// How many connections are lent now: taken with [`acquire`](Pool::acquire)
     /// and not given back yet. From 1.2.0 on.
     pub fn in_use(&self) -> usize {
         self.shared.size - self.shared.permits.available_permits()
@@ -562,7 +562,7 @@ impl Pool {
     /// not TLS.
     ///
     /// The connection is taken for the moment this lasts: a
-    /// [`get`](Pool::get) at the same time may wait for it, and
+    /// [`acquire`](Pool::acquire) at the same time may wait for it, and
     /// [`in_use`](Pool::in_use) counts it.
     pub fn tls_details(&self) -> Option<TlsDetails> {
         let now = self.idle_tls_details();
@@ -820,7 +820,7 @@ impl Drop for PooledClient {
         if let Some(mut client) = self.client.take()
             && client.core.calls.conn() == self.conn
         {
-            // The next one gets it as the pool says then (`Pool::get`). What
+            // The next one gets it as the pool says then (`Pool::acquire`). What
             // this one sent and told is not kept until then.
             client.core.tracer = None;
             client.core.hook = None;
@@ -867,7 +867,7 @@ mod tests {
         let pool = pool.clone();
         let call = tokio::spawn(async move {
             let started = Now::now();
-            let lent = pool.get().await;
+            let lent = pool.acquire().await;
             (started.elapsed(), lent)
         });
         tokio::task::yield_now().await;
@@ -882,7 +882,7 @@ mod tests {
         if let Some(wait) = wait {
             pool.set_pool_wait(wait);
         }
-        let lent = pool.get().await.unwrap();
+        let lent = pool.acquire().await.unwrap();
         let (first, second) = (waits(&pool).await, waits(&pool).await);
         tokio::time::sleep(S(25)).await;
         drop(lent);
@@ -906,7 +906,7 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_wait_that_is_dropped_and_a_connection_that_is_not_opened() {
         let pool = Pool::over(Nothing, Version::V2_1);
-        let lent = pool.get().await.unwrap();
+        let lent = pool.acquire().await.unwrap();
         let (first, second) = (waits(&pool).await, waits(&pool).await);
         first.abort();
         assert!(first.await.unwrap_err().is_cancelled());
@@ -922,7 +922,7 @@ mod tests {
         let next = waits(&pool).await;
         drop(lent);
         assert!(matches!(next.await.unwrap().1, Err(Error::Transport(_))));
-        assert!(matches!(pool.get().await, Err(Error::Transport(_))));
+        assert!(matches!(pool.acquire().await, Err(Error::Transport(_))));
         assert!(pool.shared.state().came_back.is_none() && pool.in_use() == 0);
     }
 
@@ -932,7 +932,7 @@ mod tests {
     async fn closing_does_not_wait_for_a_call_that_nobody_will_end() {
         let pool = Pool::over(Nothing, Version::V2_1);
         pool.set_pool_wait(None);
-        let lent = pool.get().await.unwrap();
+        let lent = pool.acquire().await.unwrap();
         let queued = waits(&pool).await;
         let started = Now::now();
         pool.close_and_wait().await;

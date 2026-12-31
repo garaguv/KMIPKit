@@ -2149,7 +2149,7 @@ mod asynchronous {
             assert_eq!(pool.in_flight(), 0);
         }
         let pool = Pool::over(Told::new(), Version::V2_1);
-        let mut client = pool.get().await.unwrap();
+        let mut client = pool.acquire().await.unwrap();
         pool.close_now();
         let refused = client.send(&destroy("a-key")).await.unwrap_err();
         assert!(matches!(refused, Error::PoolClosed), "{refused:?}");

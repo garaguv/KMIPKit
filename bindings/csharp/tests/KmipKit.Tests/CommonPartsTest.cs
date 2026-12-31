@@ -158,7 +158,7 @@ public sealed class CommonPartsTest
             ClientOptions options = To(Script(row[0]));
             using Client client = Client.Connect(options);
             using AsyncPool pool = AsyncPool.Open(options, 1);
-            using AsyncClient later = await pool.GetAsync();
+            using AsyncClient later = await pool.AcquireAsync();
             foreach (AsyncClient? way in new[] { null, later })
             {
                 await GivesWhatOneRequestGives(way, client, Unhex(row[2]), int.Parse(row[1], Plain));
@@ -279,7 +279,7 @@ public sealed class CommonPartsTest
         {
             int port = Script(row[0]);
             using AsyncPool pool = AsyncPool.Open(To(port), 1);
-            using AsyncClient client = await pool.GetAsync();
+            using AsyncClient client = await pool.AcquireAsync();
             AsyncParts<HashResponse> parts = client.HashParts(Hashing());
             await parts.AddAsync([1]);
             await parts.AddAsync([2]);
@@ -307,7 +307,7 @@ public sealed class CommonPartsTest
             int port = Script(row[0]);
             using Client client = Client.Connect(To(port));
             using AsyncPool pool = AsyncPool.Open(To(port), 1);
-            using AsyncClient later = await pool.GetAsync();
+            using AsyncClient later = await pool.AcquireAsync();
             foreach (Action<Parts<HashResponse>> what in new Action<Parts<HashResponse>>[]
             {
                 parts => parts.File("there-is-none"), parts => parts.File("there-is-none", -1),
@@ -358,7 +358,7 @@ public sealed class CommonPartsTest
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Lose(Pool pool)
     {
-        Parts<HashResponse> parts = pool.Get().HashParts(Hashing());
+        Parts<HashResponse> parts = pool.Acquire().HashParts(Hashing());
         parts.Add([1]);
         parts.Add([2]);
     }
@@ -369,7 +369,7 @@ public sealed class CommonPartsTest
     {
         var alone = new Thread(() =>
         {
-            AsyncParts<HashResponse> parts = pool.GetAsync().GetAwaiter().GetResult().HashParts(Hashing());
+            AsyncParts<HashResponse> parts = pool.AcquireAsync().GetAwaiter().GetResult().HashParts(Hashing());
             parts.AddAsync([1]).GetAwaiter().GetResult();
             parts.AddAsync([2]).GetAwaiter().GetResult();
         });

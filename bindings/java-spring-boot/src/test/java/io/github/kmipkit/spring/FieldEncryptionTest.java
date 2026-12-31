@@ -331,7 +331,7 @@ class FieldEncryptionTest {
             Pool pool = spring.getBean(Pool.class);
             Envelope envelope = new Envelope(key[0]);
             try {
-                try (Client client = pool.get()) {
+                try (Client client = pool.acquire()) {
                     KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKeyForAnyColumn(envelope, client)));
                     // Each has the limit of the pool, and not that of all those before it.
                     long start = System.nanoTime();
@@ -356,7 +356,7 @@ class FieldEncryptionTest {
             Pool pool = spring.getBean(Pool.class);
             Envelope envelope = new Envelope(key[0]);
             FutureTask<BlindIndex> index = new FutureTask<>(() -> KmipFieldEncryption.index("customers.forgotten"));
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKeyForAnyColumn(envelope, client)));
                 Thread waiting = Thread.ofPlatform().start(index);
                 while (waiting.isAlive() && !isAtThePool(waiting)) {
@@ -507,7 +507,7 @@ class FieldEncryptionTest {
         runner().run(context -> {
             Pool pool = context.getBean(Pool.class);
             settings[0] = KmipKitAutoConfigurationTest.aesKey(pool);
-            try (Client client = pool.get(); Envelope envelope = new Envelope(settings[0])) {
+            try (Client client = pool.acquire(); Envelope envelope = new Envelope(settings[0])) {
                 Base64.Encoder base64 = Base64.getEncoder();
                 settings[1] = base64.encodeToString(BlindIndex.newKeyForAnyColumn(envelope, client)) + ","
                     + base64.encodeToString(BlindIndex.newKeyForAnyColumn(envelope, client));
@@ -575,7 +575,7 @@ class FieldEncryptionTest {
         runner().run(context -> {
             Pool pool = context.getBean(Pool.class);
             settings[0] = KmipKitAutoConfigurationTest.aesKey(pool);
-            try (Client client = pool.get(); Envelope envelope = new Envelope(settings[0])) {
+            try (Client client = pool.acquire(); Envelope envelope = new Envelope(settings[0])) {
                 Base64.Encoder base64 = Base64.getEncoder();
                 byte[] ofAny = BlindIndex.newKeyForAnyColumn(envelope, client);
                 byte[] next = BlindIndex.newKey(envelope, client, iban);
@@ -614,7 +614,7 @@ class FieldEncryptionTest {
     void theKeysOfTheFingerprintsAreCopied() {
         runner().run(context -> {
             Pool pool = context.getBean(Pool.class);
-            try (Client client = pool.get(); Envelope envelope = new Envelope(KmipKitAutoConfigurationTest.aesKey(pool))) {
+            try (Client client = pool.acquire(); Envelope envelope = new Envelope(KmipKitAutoConfigurationTest.aesKey(pool))) {
                 byte[] key = BlindIndex.newKeyForAnyColumn(envelope, client);
                 KmipFieldEncryption.use(envelope, pool, List.of(key));
                 try {

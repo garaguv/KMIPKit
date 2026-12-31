@@ -222,7 +222,7 @@ try (EncryptParts parts = client.encryptParts(request)) {
 - What could not be added, for any reason, closes the parts, and the data begins again. So does a
   future that is cancelled, at any moment. No part is sent twice, whatever `Retry` says.
 - Meanwhile the client sends nothing else: it is an `ErrorKind.INVALID_ARGUMENT`. A client of an
-  asynchronous pool (`AsyncPool.get()`) has them too, and gives futures.
+  asynchronous pool (`AsyncPool.acquire()`) has them too, and gives futures.
 - `file(path)` adds a whole file, for the operations that give a result at the end.
 - How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
   with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*

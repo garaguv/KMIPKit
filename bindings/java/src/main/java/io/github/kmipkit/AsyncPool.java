@@ -59,7 +59,7 @@ import java.util.function.ToLongFunction;
  * <p>What the options said can be changed while it is used
  * ({@link #addCredential}, {@link #setSettings}, {@link #setTrace},
  * {@link #setRequestHook}...), and {@link #over} makes one over a transport of
- * the caller. {@link #get} takes one of its connections for several requests.
+ * the caller. {@link #acquire} takes one of its connections for several requests.
  */
 @SuppressWarnings("restricted")
 public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCloseable permits AsyncClient {
@@ -604,7 +604,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * {@link ClientOptions#poolWait} says. From 1.5.0 on.
      *
      * <pre>{@code
-     * try (AsyncClient client = pool.get().join()) {
+     * try (AsyncClient client = pool.acquire().join()) {
      *     client.send(first).join();
      *     client.send(second).join();
      * }
@@ -618,14 +618,14 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      *     ({@link ErrorKind#POOL_TIMEOUT}), or if this is a client itself
      *     ({@link ErrorKind#INVALID_ARGUMENT})
      */
-    public CompletableFuture<AsyncClient> get() {
+    public CompletableFuture<AsyncClient> acquire() {
         // Those the connection may have, or those that replace them.
         Registered trace = functions.trace;
         Registered hook = functions.hook;
         return asking(
             client -> keep(new AsyncClient(this, client, functions.since(trace, hook))),
             (pool, marshal, user, error) ->
-                Native.kmip_async_pool_get(pool, Upcalls.Completions.FUNCTION, user, error));
+                Native.kmip_async_pool_acquire(pool, Upcalls.Completions.FUNCTION, user, error));
     }
 
     private AsyncClient keep(AsyncClient client) {
@@ -1488,7 +1488,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * Gives back the clients taken from the pool ({@link #get}), waits until
+     * Gives back the clients taken from the pool ({@link #acquire}), waits until
      * every request given has been answered, closes the
      * connections and stops the library's thread. From the moment it starts,
      * a request sent (also from what is chained to a future of the pool)

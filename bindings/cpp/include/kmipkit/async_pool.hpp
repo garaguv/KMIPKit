@@ -39,7 +39,7 @@ class AsyncClient;
 /// Operations return `std::future<Response>` and accept an optional `std::stop_token`
 /// that cancels the request, whose future then throws `CancelledError`. One that waits for a
 /// connection is not sent (`nothing_was_sent`); one already sent is abandoned: its connection is
-/// closed, and the server may have done it. `get` takes one of its connections for several
+/// closed, and the server may have done it. `acquire` takes one of its connections for several
 /// requests.
 class AsyncPool {
 public:
@@ -67,7 +67,7 @@ public:
         std::unique_ptr<AsyncTransport> transport,
         std::optional<Version> version = std::nullopt);
 
-    /// Closes the clients taken from the pool (`get`), waits until every request given has been
+    /// Closes the clients taken from the pool (`acquire`), waits until every request given has been
     /// answered, then closes the connections and
     /// stops the library's thread. A request sent meanwhile fails. Closing twice does
     /// nothing; the second waits for the first. Throws `LibraryError` if called from a
@@ -272,10 +272,10 @@ public:
     /// destroyed, one whose future nobody waits for included. `stop` ends the waiting; if the
     /// client was on its way already, the future has it. From an `AsyncClient` itself it is an
     /// `ErrorKind::InvalidArgument`. From 1.5.0 on.
-    [[nodiscard]] std::future<AsyncClient> get(std::stop_token stop = {}) const;
+    [[nodiscard]] std::future<AsyncClient> acquire(std::stop_token stop = {}) const;
 
-    /// `get` for a program that waits for no future, as `send_raw_then`. From 1.5.0 on.
-    void get_then(
+    /// `acquire` for a program that waits for no future, as `send_raw_then`. From 1.5.0 on.
+    void acquire_then(
         std::stop_token stop,
         std::function<void(AsyncClient)> on_ok,
         std::function<void(std::exception_ptr)> on_err) const;
@@ -680,7 +680,7 @@ private:
 };
 
 /// One connection of an `AsyncPool`, kept for several requests (`kmip_async_client`): what
-/// `AsyncPool::get` gives. It has every function of the pool, and is used as a pool of one
+/// `AsyncPool::acquire` gives. It has every function of the pool, and is used as a pool of one
 /// connection, until it is closed or destroyed. From 1.5.0 on.
 ///
 /// Its requests go one after the other, however many are sent at once. What is changed on it (a

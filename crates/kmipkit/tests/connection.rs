@@ -246,7 +246,7 @@ fn a_connection_closed_while_idle_costs_no_request() {
         .pool(1)
         .unwrap();
     for calls in 1..=3 {
-        pool.get().unwrap().create_aes_key(256).send().unwrap();
+        pool.acquire().unwrap().create_aes_key(256).send().unwrap();
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
         server.wait_closed(calls);
     }
@@ -466,7 +466,7 @@ fn a_pool_shares_its_connections_between_threads() {
             let pool = pool.clone();
             thread::spawn(move || {
                 for _ in 0..5 {
-                    let mut client = pool.get().unwrap();
+                    let mut client = pool.acquire().unwrap();
                     let created = client.create_aes_key(256).send().unwrap();
                     client.get(&created.unique_identifier).send().unwrap();
                 }
@@ -483,11 +483,11 @@ fn a_pool_shares_its_connections_between_threads() {
     assert_eq!(pool.idle(), opened);
 
     // A pool that is full does not wait when asked not to.
-    let first = pool.get().unwrap();
-    let second = pool.get().unwrap();
-    assert!(pool.try_get().is_none());
+    let first = pool.acquire().unwrap();
+    let second = pool.acquire().unwrap();
+    assert!(pool.try_acquire().is_none());
     drop(first);
-    assert!(pool.try_get().is_some());
+    assert!(pool.try_acquire().is_some());
     drop(second);
 }
 
@@ -575,7 +575,7 @@ fn a_pool_that_cannot_connect_says_so_and_recovers() {
         .unwrap();
     // Each failure gives its place back: the pool never fills with nothing.
     for _ in 0..3 {
-        assert!(matches!(pool.get(), Err(Error::Transport(_))));
+        assert!(matches!(pool.acquire(), Err(Error::Transport(_))));
     }
 }
 
@@ -587,9 +587,9 @@ fn a_client_put_in_the_place_of_the_one_lent_does_not_enter_the_pool() {
     let (server, another) = (serve(&certificates, 0), serve(&certificates, 0));
     let pool = builder(&certificates, &server).pool(1).unwrap();
     let mut foreign = builder(&certificates, &another).connect().unwrap();
-    std::mem::swap(&mut *pool.get().unwrap(), &mut foreign);
+    std::mem::swap(&mut *pool.acquire().unwrap(), &mut foreign);
     assert_eq!(pool.idle(), 0);
-    pool.get().unwrap().create_aes_key(128).send().unwrap();
+    pool.acquire().unwrap().create_aes_key(128).send().unwrap();
     assert_eq!(server.state.lock().unwrap().stored(), 1);
     assert_eq!(another.state.lock().unwrap().stored(), 0);
 }
@@ -606,7 +606,7 @@ fn what_a_borrower_changes_on_a_pooled_client_does_not_reach_the_next() {
         .pool(1)
         .unwrap();
     {
-        let mut client = pool.get().unwrap();
+        let mut client = pool.acquire().unwrap();
         let counted = Arc::clone(&of_the_borrower);
         client.set_trace(move |_| *counted.lock().unwrap() += 1);
         client.add_credential(Credential::UsernameAndPassword {
@@ -620,7 +620,7 @@ fn what_a_borrower_changes_on_a_pooled_client_does_not_reach_the_next() {
     assert_eq!(*of_the_pool.lock().unwrap(), 0);
 
     // The same connection, lent again: the pool's trace, no credential.
-    let mut client = pool.get().unwrap();
+    let mut client = pool.acquire().unwrap();
     let preview = client.discover_versions().preview().unwrap();
     assert!(!preview.contains("Username"), "{preview}");
     client.discover_versions().send().unwrap();
@@ -749,10 +749,10 @@ fn a_wait_for_a_connection_of_the_pool_is_traced() {
     )
     .unwrap();
     assert_eq!(pool.in_use(), 0);
-    let lent = pool.get().unwrap();
+    let lent = pool.acquire().unwrap();
     assert_eq!(pool.in_use(), 1);
     assert!(events.lock().unwrap().is_empty());
-    assert_eq!(pool.get().unwrap_err().kind(), ErrorKind::PoolTimeout);
+    assert_eq!(pool.acquire().unwrap_err().kind(), ErrorKind::PoolTimeout);
     let waits: Vec<Duration> = events
         .lock()
         .unwrap()
@@ -774,16 +774,16 @@ fn a_closed_pool_closes_the_clients_it_lent() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server).pool(2).unwrap();
-    let mut lent = pool.get().unwrap();
-    drop(pool.get().unwrap());
+    let mut lent = pool.acquire().unwrap();
+    drop(pool.acquire().unwrap());
     assert_eq!((pool.in_use(), pool.idle()), (1, 1));
     lent.query([kmipkit::spec::QueryFunction::QueryOperations])
         .send()
         .unwrap();
-    let other = pool.get().unwrap();
+    let other = pool.acquire().unwrap();
     let waits = {
         let pool = pool.clone();
-        std::thread::spawn(move || pool.get().map(drop))
+        std::thread::spawn(move || pool.acquire().map(drop))
     };
     std::thread::sleep(Duration::from_millis(50));
 
@@ -800,8 +800,8 @@ fn a_closed_pool_closes_the_clients_it_lent() {
     assert!(refused.nothing_was_sent());
     let refused = lent.exchange_message(b"any", &Default::default());
     assert!(matches!(refused, Err(Error::PoolClosed)));
-    assert!(matches!(pool.get(), Err(Error::PoolClosed)));
-    assert!(matches!(pool.try_get(), Some(Err(Error::PoolClosed))));
+    assert!(matches!(pool.acquire(), Err(Error::PoolClosed)));
+    assert!(matches!(pool.try_acquire(), Some(Err(Error::PoolClosed))));
     drop((lent, other));
     assert_eq!((pool.in_use(), pool.idle()), (0, 0));
 }
@@ -833,7 +833,7 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
         .unwrap();
 
     armed.store(true, Ordering::SeqCst);
-    let failed = pool.get().map(drop).unwrap_err();
+    let failed = pool.acquire().map(drop).unwrap_err();
     assert!(failed.is_connection_failure(), "{failed:?}");
     assert!(
         !armed.load(Ordering::SeqCst),
@@ -841,7 +841,7 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
     );
     assert!(format!("{pool:?}").contains("open: 0"), "{pool:?}");
 
-    let again = pool.get().map(drop).unwrap_err();
+    let again = pool.acquire().map(drop).unwrap_err();
     assert!(again.is_connection_failure(), "{again:?}");
 }
 
@@ -860,15 +860,15 @@ fn a_trace_that_panics_on_a_wait_does_not_lose_the_connection() {
         .trace(|event| assert!(!matches!(event, Event::PoolWaited { .. }), "a wait"))
         .pool(1)
         .unwrap();
-    let lent = pool.get().unwrap();
+    let lent = pool.acquire().unwrap();
     std::thread::scope(|scope| {
-        let waits = scope.spawn(|| pool.get().map(drop));
+        let waits = scope.spawn(|| pool.acquire().map(drop));
         std::thread::sleep(Duration::from_millis(100));
         drop(lent);
         waits.join().unwrap().unwrap();
     });
     assert_eq!(pool.in_use(), 0);
-    pool.get().unwrap();
+    pool.acquire().unwrap();
 }
 
 /// A server that answers a byte at a time keeps every read within the
@@ -990,7 +990,7 @@ fn a_client_reads_its_certificate_files_once_and_a_new_builder_again() {
     std::fs::write(&authority, "not a certificate").unwrap();
     client.get(&created.unique_identifier).send().unwrap();
     let pool = builder.pool(1).unwrap();
-    pool.get()
+    pool.acquire()
         .unwrap()
         .get(&created.unique_identifier)
         .send()

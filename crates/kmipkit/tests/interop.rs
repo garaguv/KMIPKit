@@ -441,7 +441,7 @@ fn cosmian_takes_and_gives_its_own_items() {
 #[ignore = "needs a KMIP server: see docs/interop.md"]
 async fn the_asynchronous_client_does_the_same() {
     let pool = builder().pool_async(3).await.unwrap();
-    let mut client = pool.get().await.expect("the server accepts the connection");
+    let mut client = pool.acquire().await.expect("the server accepts the connection");
     println!("connected, speaking KMIP {}", client.version());
 
     let name = format!("kmipkit-interop-async-{}", std::process::id());
@@ -488,7 +488,7 @@ async fn the_asynchronous_client_does_the_same() {
                 ..CryptographicParameters::default()
             };
             let plaintext = format!("interoperability, task {task}").into_bytes();
-            let mut client = pool.get().await.expect("a client of the pool");
+            let mut client = pool.acquire().await.expect("a client of the pool");
             let encrypted = client
                 .encrypt(&id, plaintext.clone())
                 .parameters(gcm())
@@ -513,7 +513,7 @@ async fn the_asynchronous_client_does_the_same() {
     }
     assert!(pool.idle() <= 3);
 
-    let mut client = pool.get().await.expect("a client of the pool");
+    let mut client = pool.acquire().await.expect("a client of the pool");
     let reason = RevocationReason {
         code: RevocationReasonCode::CessationOfOperation.into(),
         message: None,

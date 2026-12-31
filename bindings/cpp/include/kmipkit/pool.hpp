@@ -20,7 +20,7 @@ struct PoolState;
 
 /// Thread-safe synchronous connection pool lending RAII `Client` handles.
 ///
-/// A `Client` borrowed from `Pool::get()` or `Pool::try_get()` is automatically
+/// A `Client` borrowed from `Pool::acquire()` or `Pool::try_acquire()` is automatically
 /// returned to the pool when destroyed (or closed). It can outlive the `Pool` object:
 /// the connections are then closed when the last borrowed client is.
 class Pool {
@@ -37,17 +37,17 @@ public:
     /// Borrows a client, waiting up to `options.pool_wait` if all connections are busy.
     /// Throws `LibraryError` in a function that a client of this pool calls: it could wait for
     /// the connection of that call.
-    [[nodiscard]] Client get() const;
+    [[nodiscard]] Client acquire() const;
 
     /// Borrows a client immediately if one is idle or capacity remains, else `std::nullopt`.
-    [[nodiscard]] std::optional<Client> try_get() const;
+    [[nodiscard]] std::optional<Client> try_acquire() const;
 
-    /// Sends a request through a client of the pool, taken for it with `get` and given back at the
+    /// Sends a request through a client of the pool, taken for it with `acquire` and given back at the
     /// end: `Client::send`. For several requests one after another take a client. From 1.5.0 on.
     template <typename Request>
     [[nodiscard]] typename OperationTraits<Request>::response_type send(
         const Request& request, const CallOptions& call = {}) const {
-        return get().send(request, call);
+        return acquire().send(request, call);
     }
 
     /// `Client::wait_for` with the clients of the pool: each *Poll* takes one, and gives it back
@@ -92,7 +92,7 @@ public:
 
     /// `close` without waiting for the calls under way, which end as they would: what the pool has
     /// is freed then, on a thread of its own. Every other call, of the clients it lent too, throws
-    /// `ClosedError` from now on, and a `get` that waits for a connection `ConfigurationError`. A
+    /// `ClosedError` from now on, and an `acquire` that waits for a connection `ConfigurationError`. A
     /// `close` after it waits. Throws as `close` in a call of this thread. From 1.6.0 on.
     void close_now();
 

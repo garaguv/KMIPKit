@@ -178,8 +178,8 @@ void AsyncPool::exchange_then(
     std::function<void(std::exception_ptr)>) const {
     throw_no_async();
 }
-std::future<AsyncClient> AsyncPool::get(std::stop_token) const { throw_no_async(); }
-void AsyncPool::get_then(
+std::future<AsyncClient> AsyncPool::acquire(std::stop_token) const { throw_no_async(); }
+void AsyncPool::acquire_then(
     std::stop_token, std::function<void(AsyncClient)>, std::function<void(std::exception_ptr)>)
     const {
     throw_no_async();
@@ -978,17 +978,17 @@ void AsyncPool::exchange_then(
         });
 }
 
-std::future<AsyncClient> AsyncPool::get(std::stop_token stop) const {
+std::future<AsyncClient> AsyncPool::acquire(std::stop_token stop) const {
     return future_of<AsyncClient>([&](auto on_ok, auto on_err) {
-        get_then(stop, std::move(on_ok), std::move(on_err));
+        acquire_then(stop, std::move(on_ok), std::move(on_err));
     });
 }
 
-void AsyncPool::get_then(
+void AsyncPool::acquire_then(
     std::stop_token stop,
     std::function<void(AsyncClient)> on_ok,
     std::function<void(std::exception_ptr)> on_err) const {
-    detail::require_both("get_then", on_err, static_cast<bool>(on_ok));
+    detail::require_both("acquire_then", on_err, static_cast<bool>(on_ok));
     // Made before, so that nothing fails between having the client and owning it.
     auto taken = std::make_shared<detail::AsyncPoolState>();
     detail::PoolFunctions first;
@@ -1026,7 +1026,7 @@ void AsyncPool::get_then(
             on_err),
         on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
-            return kmip_async_pool_get(pool, &client_completion_trampoline, user, err);
+            return kmip_async_pool_acquire(pool, &client_completion_trampoline, user, err);
         });
 }
 

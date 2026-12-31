@@ -261,7 +261,7 @@ PoolTimeout: KMIPKit: no connection of the pool was free after 100ms
 hint: every connection was in use: make the pool larger, wait longer (`Options.poolWaitMs`), or give clients back sooner.
 ```
 
-A client taken with `pool.get()` and not closed is never given back:
+A client taken with `pool.acquire()` and not closed is never given back:
 `pool.use(...)` gives it back always. If every client is in use for good
 reason, the pool is too small ([pools](concurrency.md)).
 

@@ -1690,7 +1690,7 @@ public sealed class CommonCasesTest
         await pool.DisposeAsync();
 
         AsyncPool other = AsyncPool.Over(new Told(), KmipVersion.V2_1);
-        AsyncClient client = await other.GetAsync();
+        AsyncClient client = await other.AcquireAsync();
         other.CloseNow();
         Assert.True(client.IsClosed);
         await Assert.ThrowsAsync<ObjectDisposedException>(() => client.SendAsync(new DiscoverVersionsRequest()));
@@ -1772,7 +1772,7 @@ public sealed class CommonCasesTest
             await using AsyncPool pool = AsyncPool.Over(new Always(Unhex(row[1])), KmipVersion.V2_1);
             await Refuses(pool);
             // The one connection of the pool: nothing else is asked of the pool while it is out.
-            await using AsyncClient client = await pool.GetAsync();
+            await using AsyncClient client = await pool.AcquireAsync();
             await Refuses(client);
 
             async Task Refuses(AsyncPool one)

@@ -838,7 +838,7 @@ def test_a_reference_the_server_gave_is_taken_back(servers: Servers) -> None:
         async with await AsyncPool.connect(given, 1) as pool:
             return (await pool.retire(key, reason)).unique_identifier
 
-    with Pool(given, 2) as pool, pool.get() as client:
+    with Pool(given, 2) as pool, pool.acquire() as client:
         pair = client.create_key_pair(
             CryptographicAlgorithm.EC,
             256,

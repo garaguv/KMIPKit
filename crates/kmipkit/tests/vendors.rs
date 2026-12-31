@@ -237,7 +237,7 @@ async fn a_product_told_to_an_asynchronous_pool_is_checked_too() {
     pool.validate_request(&request, &options).unwrap();
     pool.add_vendor(Product::at(&EXAMPLE, ProductVersion::new(1, 0, 0)));
     let sent = pool
-        .get()
+        .acquire()
         .await
         .unwrap()
         .send_with(&request, &options)

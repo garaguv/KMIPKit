@@ -95,7 +95,7 @@ Safety guarantees on every upcall:
   own callback, or calling `Dispose()` on the first two, throws
   `InvalidOperationException`
   instead of deadlocking or corrupting memory, and so does calling
-  `Pool.Dispose()` or `Pool.Get()`, which could wait for the connection of that
+  `Pool.Dispose()` or `Pool.Acquire()`, which could wait for the connection of that
   call, from a callback of a client it lent. Similarly, calling
   `AsyncPool.Dispose()` from a function that an `AsyncPool` calls, this or
   another (its trace, its request hook, its transport), or from a `LogSink`,

@@ -1805,7 +1805,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_async_pool_close", "AsyncPool.Close"},
 	{"kmip_async_pool_copy_tls_details", "AsyncPool.TLSDetails"},
 	{"kmip_async_pool_free", "AsyncPool.Close"},
-	{"kmip_async_pool_get", "AsyncPool.Acquire"},
+	{"kmip_async_pool_acquire", "AsyncPool.Acquire"},
 	{"kmip_async_pool_idle", "AsyncPool.Idle"},
 	{"kmip_async_pool_in_flight", "AsyncPool.InFlight"},
 	{"kmip_async_pool_in_use", "AsyncPool.InUse"},

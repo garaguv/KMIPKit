@@ -41,7 +41,7 @@ public sealed class SigningKeyTest : IDisposable
 
     private (string Private, string Public) Pair(uint algorithm, int length)
     {
-        using Client client = _pool.Get();
+        using Client client = _pool.Acquire();
         CreateKeyPairResponse pair = client.CreateKeyPair(algorithm, length)
             .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.Decrypt,
                 CryptographicUsageMask.Verify | CryptographicUsageMask.Encrypt).Send();
@@ -67,7 +67,7 @@ public sealed class SigningKeyTest : IDisposable
 
     private KmipEd25519 Ed25519(out string publicKey)
     {
-        using Client client = _pool.Get();
+        using Client client = _pool.Acquire();
         CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()
             .WithCommonAttributes(new Attributes()
                 .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Ed25519))
@@ -257,7 +257,7 @@ public sealed class SigningKeyTest : IDisposable
             Assert.Equal(0, written);
         }
         // The message the plaintext came in is not left behind.
-        using (Client client = _pool.Get())
+        using (Client client = _pool.Acquire())
         {
             Id id = client.CreateAesKey(256)
                 .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;

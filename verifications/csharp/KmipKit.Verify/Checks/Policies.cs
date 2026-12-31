@@ -718,7 +718,7 @@ public static class Policies
         async Task<Rotated> Rotate()
         {
             await using AsyncPool pool = await AsyncPool.OpenAsync(s.ConnectOptions().WithRequestHook(guard.Hook), 2);
-            await using AsyncClient client = await pool.GetAsync();
+            await using AsyncClient client = await pool.AcquireAsync();
             return await guard.RotateAsync(client, "dek", name);
         }
         Replaced(s, guard, name, Step(s, "Re-key by policy", _ => Rotate().GetAwaiter().GetResult()));

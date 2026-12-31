@@ -543,7 +543,7 @@ fn pooled(
     harness::threads(plan, workers, 1, |_| {
         let (pool, key) = (pool.clone(), key.clone());
         Ok(move || {
-            let mut client = pool.get().map_err(text)?;
+            let mut client = pool.acquire().map_err(text)?;
             client.get(&key).send().map(drop).map_err(text)
         })
     })
@@ -570,7 +570,7 @@ fn pooled_async(
                     harness::task(window, || {
                         let (pool, key) = (pool.clone(), key.clone());
                         async move {
-                            let mut client = pool.get().await.map_err(text)?;
+                            let mut client = pool.acquire().await.map_err(text)?;
                             client.get(&key).send().await.map(drop).map_err(text)
                         }
                     })

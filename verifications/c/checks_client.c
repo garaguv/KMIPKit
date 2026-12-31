@@ -221,7 +221,7 @@ static void *thread_of_the_pool(void *argument)
     for (int i = 0; mine->status == KMIP_STATUS_OK && i < 3; i++) {
         kmip_client *client = NULL;
         char *id = NULL;
-        mine->status = kmip_pool_get(mine->pool, &client, &mine->error);
+        mine->status = kmip_pool_acquire(mine->pool, &client, &mine->error);
         if (mine->status == KMIP_STATUS_OK) {
             mine->status = create_with(client, 256, &id, &mine->error);
         }
@@ -284,7 +284,7 @@ static bool pool_closed(session *s, const void *argument)
     (void)argument;
     const kmip_pool *pool = pool_of(s, 2);
     kmip_client *client = NULL, *another = NULL;
-    if (pool == NULL || !step(s, "connect", kmip_pool_get(pool, &client, &s->error))) {
+    if (pool == NULL || !step(s, "connect", kmip_pool_acquire(pool, &client, &s->error))) {
         return false;
     }
     keep_other(s, client, release_client);
@@ -292,7 +292,7 @@ static bool pool_closed(session *s, const void *argument)
     if (!closed(s, "a request of the client that was lent", versions_with(client, &s->error))) {
         return false;
     }
-    const kmip_status status = kmip_pool_get(pool, &another, &s->error);
+    const kmip_status status = kmip_pool_acquire(pool, &another, &s->error);
     kmip_client_free(another);
     return closed(s, "asking the pool for another", status);
 }
@@ -310,7 +310,7 @@ typedef struct answer {
     kmip_status status;
     kmip_error *error;
     char *id;                  /* of a Create or a Get */
-    kmip_async_client *client; /* of kmip_async_pool_get */
+    kmip_async_client *client; /* of kmip_async_pool_acquire */
 } answer;
 
 static void answered(answer *to, kmip_status status, const kmip_error *error)
@@ -535,7 +535,7 @@ static bool async_one_client(session *s, const void *argument)
         return false;
     }
     answer taken = {0};
-    given(s, &taken, kmip_async_pool_get(pool, on_client, &taken, &s->error));
+    given(s, &taken, kmip_async_pool_acquire(pool, on_client, &taken, &s->error));
     wait_for(&taken, 1);
     if (!all_well(s, "connect", &taken, 1)) {
         return false;

@@ -137,7 +137,7 @@ class EncryptedBytes(TypeDecorator[bytes]):
         return _without_values(self.context, lambda: self._seal(value))
 
     def _seal(self, value: bytes) -> bytes:
-        with self.pool.get() as client:
+        with self.pool.acquire() as client:
             return self.envelope.seal(client, value, self.context.encode())
 
     def literal_processor(self, dialect: Dialect) -> NoReturn:
@@ -148,7 +148,7 @@ class EncryptedBytes(TypeDecorator[bytes]):
         """Opens the column."""
         if value is None:
             return None
-        with self.pool.get() as client:
+        with self.pool.acquire() as client:
             opened = self.envelope.open(client, value, self.context.encode())
         try:
             return bytes(opened)
@@ -185,7 +185,7 @@ class EncryptedString(TypeDecorator[str]):
         if not isinstance(value, str):
             raise TypeError(f"the value is str, not {type(value).__name__}")
         data = value.encode()
-        with self.pool.get() as client:
+        with self.pool.acquire() as client:
             sealed = self.envelope.seal(client, data, self.context.encode())
         return base64.b64encode(sealed).decode()
 
@@ -197,7 +197,7 @@ class EncryptedString(TypeDecorator[str]):
         """Opens the column."""
         if value is None:
             return None
-        with self.pool.get() as client:
+        with self.pool.acquire() as client:
             opened = self.envelope.open(
                 client, base64.b64decode(value, validate=True), self.context.encode()
             )

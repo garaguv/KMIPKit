@@ -35,7 +35,7 @@ sealed with a KMS key the envelope does not accept fails with
 `ErrorKind.CONFIGURATION` before anything is sent.
 
 An envelope is used by many threads at once, each with its own client:
-`pool.get()` gives them ([threads and pools](concurrency.md)).
+`pool.acquire()` gives them ([threads and pools](concurrency.md)).
 
 ## A blind index
 

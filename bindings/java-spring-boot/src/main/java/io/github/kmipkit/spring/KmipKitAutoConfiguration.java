@@ -104,7 +104,7 @@ public class KmipKitAutoConfiguration {
         Pool pool = Pool.open(options, size);
         if (properties.getPool().isConnectAtStart()) {
             try {
-                pool.get().close();
+                pool.acquire().close();
             } catch (RuntimeException failure) {
                 pool.close();
                 throw new IllegalStateException("kmipkit.pool.connect-at-start: cannot connect to "

@@ -342,7 +342,7 @@ typedef struct kmip_async_opening kmip_async_opening;
 
 /**
  * One connection of an asynchronous pool, kept by the program for several
- * calls: what `kmip_pool_get` gives of a pool that blocks. From 1.5.0 on.
+ * calls: what `kmip_pool_acquire` gives of a pool that blocks. From 1.5.0 on.
  */
 typedef struct kmip_async_client kmip_async_client;
 
@@ -4291,7 +4291,7 @@ kmip_status kmip_client_add_vendor(
  * start after this returns, and to the connections the client opens again.
  *
  * Like every function that takes a client, not while another thread uses
- * it. On a client of a pool (`kmip_pool_get`) they last until it is freed:
+ * it. On a client of a pool (`kmip_pool_acquire`) they last until it is freed:
  * the pool lends the connection again with its own options. A `kmip_pool`
  * has no settings to change once made: its threads share them; a request
  * that needs others says so in its `kmip_call`. Those of an asynchronous
@@ -4346,7 +4346,7 @@ kmip_status kmip_pool_new(
  * long as `pool_wait_ms` says). It is a client like any other; freeing it
  * gives it back.
  */
-kmip_status kmip_pool_get(
+kmip_status kmip_pool_acquire(
     const kmip_pool *pool_pointer,
     kmip_client **client,
     kmip_error **error);
@@ -4355,7 +4355,7 @@ kmip_status kmip_pool_get(
  * The same without waiting: if every connection is in use, `client`
  * receives null and the call succeeds.
  */
-kmip_status kmip_pool_try_get(
+kmip_status kmip_pool_try_acquire(
     const kmip_pool *pool_pointer,
     kmip_client **client,
     kmip_error **error);
@@ -4367,7 +4367,7 @@ kmip_status kmip_pool_try_get(
 typedef void (*kmip_turn_told)(void *);
 
 /**
- * `kmip_pool_get` in two parts, for a program with a loop of its own, which must not
+ * `kmip_pool_acquire` in two parts, for a program with a loop of its own, which must not
  * wait in a thread: this takes a turn, in the same queue as every other call, and does
  * not wait. When `kmip_pool_turn_left_ms` gives 0, `kmip_pool_turn_take` has a connection
  * for it, or its error. Ask it at once, and when `told` is called or that time passes.
@@ -4390,7 +4390,7 @@ kmip_status kmip_pool_turn_new(
 int64_t kmip_pool_turn_left_ms(const kmip_pool_turn *turn);
 
 /**
- * The connection of the turn, as `kmip_pool_get` gives it, which may have to open it;
+ * The connection of the turn, as `kmip_pool_acquire` gives it, which may have to open it;
  * or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
  * returns.
  */
@@ -4422,7 +4422,7 @@ size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
  * Closes the pool and the clients it lent, each after the call it is in,
  * which ends as it would have. May be called from any thread.
  *
- * Then `kmip_pool_get`, one that waits for a connection too, and every call
+ * Then `kmip_pool_acquire`, one that waits for a connection too, and every call
  * of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
  * is sent. The connections nobody uses are closed now, and that of each
  * client lent when it is freed. The clients and the pool are still to be
@@ -5010,7 +5010,7 @@ kmip_status kmip_send_with(
 
 /**
  * `kmip_send_with` through a client of the pool, taken for this request as
- * `kmip_pool_get` takes one and given back at the end. Several threads may
+ * `kmip_pool_acquire` takes one and given back at the end. Several threads may
  * call it at once. `call` may be null. From 1.5.0 on.
  */
 kmip_status kmip_pool_send_with(
@@ -5931,7 +5931,7 @@ typedef void (*kmip_completion)(void *, kmip_status, const void *, const kmip_er
 typedef void (*kmip_batch_completion)(void *, kmip_status, const kmip_batch_results *, const kmip_error *);
 
 /**
- * Called when there is a client for a `kmip_async_pool_get`, on the thread of
+ * Called when there is a client for a `kmip_async_pool_acquire`, on the thread of
  * the pool. Unlike what other completion functions are given, `client` is
  * **the caller's from then on**, to free with `kmip_async_client_free`, also
  * if nobody waits for it any more; null if there is none, and `error` says why.
@@ -6142,7 +6142,7 @@ kmip_status kmip_async_pool_settings(
  * Sets the function told what the requests that take a connection from now
  * on do, instead of the one the pool had (`kmip_options.trace`, or an
  * earlier call of this). Null: nobody is told. It is called on the thread
- * of the pool. A client taken from the pool (`kmip_async_pool_get`) keeps the
+ * of the pool. A client taken from the pool (`kmip_async_pool_acquire`) keeps the
  * one it had until it is given back.
  *
  * This returns without waiting, so the requests sent before it returned
@@ -6192,7 +6192,7 @@ kmip_status kmip_async_pool_set_request_hook(
  * `kmip_async_pool_cancel` ends sooner what is not worth waiting for, and
  * `kmip_async_pool_close`, called before, what waits for a connection.
  *
- * The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
+ * The clients taken from the pool (`kmip_async_pool_acquire`) are closed too: from
  * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
  * sent; so does data in parts. It does not wait for them to be freed: their
  * connections are closed before this returns (so the `close` of a
@@ -6228,7 +6228,7 @@ void kmip_async_pool_free(kmip_async_pool *pool);
  * if `pool` or `completion` is null, or if `pool` is the one of a client
  * (`kmip_async_client_pool`), whose only connection is taken.
  */
-kmip_status kmip_async_pool_get(
+kmip_status kmip_async_pool_acquire(
     const kmip_async_pool *pool_pointer,
     kmip_async_client_completion completion,
     void *user,
@@ -6252,7 +6252,7 @@ kmip_status kmip_async_pool_get(
  *   `kmip_async_pool_in_use` 0 while no call of it runs, and the opposite while
  *   one does. `kmip_async_pool_in_flight` and `kmip_async_pool_cancel` are of the
  *   whole pool, its clients included.
- * - `kmip_async_pool_get` refuses it, and `kmip_async_pool_free` does nothing
+ * - `kmip_async_pool_acquire` refuses it, and `kmip_async_pool_free` does nothing
  *   with it: the client is given back with `kmip_async_client_free`.
  */
 const kmip_async_pool *kmip_async_client_pool(const kmip_async_client *client);
@@ -6626,7 +6626,7 @@ kmip_status kmip_async_decapsulate_aes_key(
     kmip_error **error);
 
 /**
- * `kmip_parts_new` without blocking, over a client of the pool (`kmip_async_pool_get`),
+ * `kmip_parts_new` without blocking, over a client of the pool (`kmip_async_pool_acquire`),
  * so that every part goes through one connection. Nothing is sent yet.
  * `kmip_async_encrypt_parts` and the like are this with the types of each.
  *

@@ -110,7 +110,7 @@ impl Signer for KmsSigner {
     fn sign(&self, message: &[u8]) -> Result<Vec<u8>, rustls::Error> {
         let (_, hash, padding) = self.scheme;
         let sign = || {
-            let mut client = self.key.pool.get()?;
+            let mut client = self.key.pool.acquire()?;
             self.key.key.sign(&mut client, hash, padding, message)
         };
         // The peer sees a failed handshake, and this program why.

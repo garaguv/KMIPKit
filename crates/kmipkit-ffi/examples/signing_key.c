@@ -29,7 +29,7 @@ static kmip_status sign_with_kms(const struct kms_key *kms, bool digested, const
                                  size_t size, kmip_buffer *signature, kmip_error **error)
 {
     kmip_client *client = NULL;
-    kmip_status status = kmip_pool_get(kms->pool, &client, error);
+    kmip_status status = kmip_pool_acquire(kms->pool, &client, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_signing_key_sign(kms->key, client, KMIP_HASHING_ALGORITHM_SHA_256, 0,
                                        digested, message, size, signature, error);

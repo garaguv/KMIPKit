@@ -167,9 +167,9 @@ func (p *Pool) take(ctx context.Context, wait bool) (*Client, error) {
 	runtime.LockOSThread()
 	leave := enter(ctx)
 	if wait {
-		status = C.kmip_pool_get(pool, &client, &failure)
+		status = C.kmip_pool_acquire(pool, &client, &failure)
 	} else {
-		status = C.kmip_pool_try_get(pool, &client, &failure)
+		status = C.kmip_pool_try_acquire(pool, &client, &failure)
 	}
 	leave()
 	runtime.UnlockOSThread()

@@ -48,7 +48,7 @@ compiled `.cpp` translation units, preventing macro leakage into user code.
 | Type | Thread safety |
 |---|---|
 | `Client` | Calls on a single `Client` are serialized with an internal mutex; use `Pool` or `AsyncPool` for concurrent throughput. |
-| `Pool` | Thread-safe: concurrent `get()` / `try_get()` from any number of threads. |
+| `Pool` | Thread-safe: concurrent `acquire()` / `try_acquire()` from any number of threads. |
 | `AsyncPool` | Thread-safe: concurrent calls returning `std::future<T>` from any thread, and changes (`set_trace`, `add_credential`...) meanwhile. |
 | `AsyncClient` | Thread-safe, as the pool it was taken from; its requests go one after the other. |
 | `AsyncReply` | Thread-safe: the answer may be given from any thread, and the first one counts. |

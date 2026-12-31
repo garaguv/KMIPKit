@@ -168,15 +168,15 @@ class ReentryTest {
         AtomicReference<Pool> self = new AtomicReference<>();
         ClientOptions options = TestServer.get().options().poolWait(Duration.ofSeconds(1)).trace(event -> {
             attempt(thrown, () -> self.get().close());
-            attempt(thrown, () -> self.get().get());
+            attempt(thrown, () -> self.get().acquire());
         });
         try (Pool pool = Pool.open(options, 1)) {
             self.set(pool);
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 assertThrows(KmipException.class, () -> client.get(new GetRequest().uniqueIdentifier("no-such")));
             }
             allRefused(thrown);
-            try (Client again = pool.get()) {
+            try (Client again = pool.acquire()) {
                 assertEquals(KmipVersion.V2_1, again.version());
             }
         }
@@ -346,14 +346,14 @@ class ReentryTest {
     @Test
     void closingAPoolEndsTheGetsThatWait() throws Exception {
         Pool pool = Pool.open(TestServer.get().options(), 1);
-        Client lent = pool.get();
+        Client lent = pool.acquire();
         List<CompletableFuture<Client>> waiting = new java.util.ArrayList<>();
         for (int i = 0; i < 3; i++) {
             CompletableFuture<Client> got = new CompletableFuture<>();
             waiting.add(got);
             Thread.ofPlatform().daemon().start(() -> {
                 try {
-                    got.complete(pool.get());
+                    got.complete(pool.acquire());
                 } catch (RuntimeException failure) {
                     got.completeExceptionally(failure);
                 }
@@ -370,7 +370,7 @@ class ReentryTest {
             assertInstanceOf(IllegalStateException.class, refused);
             assertEquals("the pool is closed", refused.getMessage());
         }
-        assertThrows(IllegalStateException.class, pool::get);
+        assertThrows(IllegalStateException.class, pool::acquire);
         assertEquals("Pool[closed]", pool.toString());
         pool.close();
     }

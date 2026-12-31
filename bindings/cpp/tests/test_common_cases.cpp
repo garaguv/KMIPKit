@@ -1610,7 +1610,7 @@ int main() {
             }
             auto pool = AsyncPool::over(
                 std::make_unique<Tunnel>(std::make_shared<Told>()), Version::V2_1);
-            auto client = pool.get().get();
+            auto client = pool.acquire().get();
             pool.close_now();
             KMIP_CHECK(!client.is_open());
             try {
@@ -1670,7 +1670,7 @@ int main() {
                 };
                 refuses(pool);
                 // The one connection of the pool: nothing else is asked of the pool while it is out.
-                AsyncClient client = pool.get().get();
+                AsyncClient client = pool.acquire().get();
                 refuses(client);
             }
         }},

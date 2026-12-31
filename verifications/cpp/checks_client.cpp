@@ -91,7 +91,7 @@ void pool_shared(Session& s) {
     std::vector<std::string> made;
     const auto work = [&] {
         for (int i = 0; i < 3; i++) {
-            Client client = pool.get();
+            Client client = pool.acquire();
             const std::string id = client.create_aes_key(256).usage(kit::cipher_usage).send().unique_identifier.text;
             {
                 const std::lock_guard<std::mutex> held(lock);
@@ -133,11 +133,11 @@ void pool_shared(Session& s) {
 
 void pool_closed(Session& s) {
     Pool pool = Pool::open(s.options(), 2);
-    Client client = step("connect", [&] { return pool.get(); });
+    Client client = step("connect", [&] { return pool.acquire(); });
     pool.close();
     closed("a request of the client that was lent",
            [&] { (void)client.discover_versions(DiscoverVersionsRequest{}); });
-    closed("asking the pool for another", [&] { (void)pool.get(); });
+    closed("asking the pool for another", [&] { (void)pool.acquire(); });
 }
 
 // ---- The asynchronous pool
@@ -207,7 +207,7 @@ void async_many_at_once(Session& s) {
 
 void async_one_client(Session& s) {
     const AsyncPool pool = AsyncPool::open(s.options(), 2);
-    AsyncClient client = step("connect", [&] { return pool.get().get(); });
+    AsyncClient client = step("connect", [&] { return pool.acquire().get(); });
     const std::string id = step("Create", [&] {
         return client.create_aes_key(256).usage(kit::cipher_usage).send().get().unique_identifier.text;
     });
@@ -530,7 +530,7 @@ void what_was_closed(Session& s) {
     Pool pool = Pool::open(s.options(), 1);
     pool.close();
     pool.close();
-    closed("a pool", [&] { (void)pool.get(); });
+    closed("a pool", [&] { (void)pool.acquire(); });
     AsyncPool asynchronous = AsyncPool::open(s.options(), 1);
     asynchronous.close();
     asynchronous.close();

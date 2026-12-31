@@ -105,7 +105,7 @@ public final class KmipKey {
         Objects.requireNonNull(pool, "pool");
         Objects.requireNonNull(privateKey, "privateKey");
         Objects.requireNonNull(publicKey, "publicKey");
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             return client.with(() -> {
                 try (Marshal marshal = new Marshal()) {
                     MemorySegment out = marshal.pointer();
@@ -195,7 +195,7 @@ public final class KmipKey {
     }
 
     private byte[] ask(Asked asked) {
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             return client.with(() -> {
                 try (Marshal marshal = new Marshal()) {
                     MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);

@@ -438,7 +438,7 @@ class EnvelopeTest {
             List<Future<?>> calls = new ArrayList<>();
             for (int t = 0; t < 4; t++) {
                 calls.add(threads.submit(() -> {
-                    try (Client client = pool.get()) {
+                    try (Client client = pool.acquire()) {
                         while (!done.get()) {
                             envelope.seal(client, bytes(10), CONTEXT);
                         }
@@ -446,7 +446,7 @@ class EnvelopeTest {
                 }));
             }
             calls.add(threads.submit(() -> {
-                try (Client client = pool.get()) {
+                try (Client client = pool.acquire()) {
                     envelope.sealStream(client, late, OutputStream.nullOutputStream(), CONTEXT);
                 } finally {
                     done.set(true);
@@ -483,7 +483,7 @@ class EnvelopeTest {
             for (int t = 0; t < 6; t++) {
                 done.add(threads.submit(() -> {
                     for (int i = 0; i < 10; i++) {
-                        try (Client client = pool.get()) {
+                        try (Client client = pool.acquire()) {
                             byte[] sealed = envelope.seal(client, bytes(i), CONTEXT);
                             assertArrayEquals(bytes(i), envelope.open(client, sealed, CONTEXT));
                         }

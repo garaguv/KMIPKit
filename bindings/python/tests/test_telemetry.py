@@ -67,7 +67,7 @@ def test_every_call_is_an_event_a_measure_and_a_span(servers: Servers) -> None:
 
     with Pool(options(servers, trace=trace), 2) as pool:
         telemetry.observe_pool("kms", pool)
-        with pool.get() as client:
+        with pool.acquire() as client:
             assert pool.in_use == 1
             client.discover_versions()
             with pytest.raises(kmipkit.KmipError):

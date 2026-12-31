@@ -9,7 +9,7 @@ it may not.
 |---|---|
 | `Client` | One connection, one request at a time: every call takes `&mut self`, so the compiler does not let two threads use one at once. It is `Send`: it can be moved to another thread. |
 | `client::Pool` | `Send`, `Sync` and `Clone`. Clones are the same pool; give one to each thread. |
-| `client::PooledClient` | A `Client` borrowed from a pool (`pool.get()?`), for one thread at a time. It goes back to the pool when dropped. |
+| `client::PooledClient` | A `Client` borrowed from a pool (`pool.acquire()?`), for one thread at a time. It goes back to the pool when dropped. |
 | `aio::Client`, `aio::Pool`, `aio::PooledClient` | The same, for tasks. The futures of the calls are `Send`, so they can be spawned. |
 | Requests, responses, `Error`, `Event` | Plain values: `Send`, and with no borrow of the client. |
 | `TlsConfig`, `ClientBuilder` | `Send`, `Sync`, `Clone`. A builder can be kept and connected from several times. |
@@ -114,7 +114,7 @@ lost connection ([asynchronous code](concurrency.md#asynchronous-code)).
 A client made with `aio::Client::over` has no way to open one: its next calls
 fail with kind `Connection` (nothing sent), and the program makes a new
 client. A pool lends its clients one connection each, so a cancelled call
-costs the pool that connection, and the next `get` opens another.
+costs the pool that connection, and the next `acquire` opens another.
 For a request that must not be done twice, find out before sending it again
 ([errors](errors.md#was-anything-sent)).
 

@@ -7,7 +7,7 @@ namespace KmipKit;
 
 /// <summary>
 /// A thread-safe pool of synchronous KMIP connections (<c>kmip_pool</c> in C), opened on demand.
-/// Borrow a <see cref="Client"/> with <see cref="Get"/> or <see cref="TryGet"/> and dispose it to return it to the pool.
+/// Borrow a <see cref="Client"/> with <see cref="Acquire"/> or <see cref="TryAcquire"/> and dispose it to return it to the pool.
 /// </summary>
 public sealed class Pool : IDisposable
 {
@@ -110,7 +110,7 @@ public sealed class Pool : IDisposable
     /// Throws <see cref="InvalidOperationException"/> from a callback of a call on this thread with the pool or a
     /// client it lent: it could wait for the connection of that call.
     /// </summary>
-    public unsafe Client Get()
+    public unsafe Client Acquire()
     {
         RefuseInACall("take another connection and wait for it");
         return _lock.Use(h =>
@@ -118,21 +118,21 @@ public sealed class Pool : IDisposable
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_pool_get(h, outPtr, errPtr);
+            uint status = Native.kmip_pool_acquire(h, outPtr, errPtr);
             KmipException.Check(status, errPtr);
             return Lend(*(nint*)outPtr);
         });
     }
 
     /// <summary>Borrows a <see cref="Client"/> without waiting; returns null if all connections are busy.</summary>
-    public unsafe Client? TryGet()
+    public unsafe Client? TryAcquire()
     {
         return _lock.Use(h =>
         {
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_pool_try_get(h, outPtr, errPtr);
+            uint status = Native.kmip_pool_try_acquire(h, outPtr, errPtr);
             KmipException.Check(status, errPtr);
             nint clientPtr = *(nint*)outPtr;
             if (clientPtr == 0)
@@ -144,14 +144,14 @@ public sealed class Pool : IDisposable
     }
 
     /// <summary>
-    /// Sends a request through a client of the pool, taken for it with <see cref="Get"/> and given back at the end,
+    /// Sends a request through a client of the pool, taken for it with <see cref="Acquire"/> and given back at the end,
     /// as <see cref="Client.Send{TResponse}(Request{TResponse}, Call?)"/> sends it. For several requests one after
     /// another take a client. From 1.5.0 on.
     /// </summary>
     public TResponse Send<TResponse>(Request<TResponse> request, Call? call = null) where TResponse : Response
     {
         ArgumentNullException.ThrowIfNull(request);
-        using Client client = Get();
+        using Client client = Acquire();
         return client.Send(request, call);
     }
 
@@ -248,7 +248,7 @@ public sealed class Pool : IDisposable
     /// <summary>
     /// <see cref="Dispose"/> without waiting for the calls under way, which end as they would: what the pool has is freed
     /// then, on the thread pool. Every other call, of the clients it lent too, throws
-    /// <see cref="ObjectDisposedException"/> from now on, and a <see cref="Get"/> that waits for a connection a
+    /// <see cref="ObjectDisposedException"/> from now on, and a <see cref="Acquire"/> that waits for a connection a
     /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>. <see cref="Dispose"/> after it waits. Not
     /// from a callback of a call on this thread, as <see cref="Dispose"/>. From 1.6.0 on.
     /// </summary>
@@ -261,7 +261,7 @@ public sealed class Pool : IDisposable
     }
 
     /// <summary>
-    /// Closes the clients it lent, waiting for a call one of them is making, then the pool. A <see cref="Get"/> that
+    /// Closes the clients it lent, waiting for a call one of them is making, then the pool. A <see cref="Acquire"/> that
     /// waits in another thread throws <see cref="ObjectDisposedException"/>.
     /// Throws <see cref="InvalidOperationException"/> from a callback of a call on this thread
     /// with the pool or one of those clients. <see cref="CloseNow"/> does not wait.

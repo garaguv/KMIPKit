@@ -33,7 +33,7 @@ class AsyncClientTest {
         assertEquals(0, pool.inUse());
         // Every connection can be had again.
         List<CompletableFuture<AsyncClient>> all =
-            java.util.stream.IntStream.range(0, pool.size()).mapToObj(i -> pool.get()).toList();
+            java.util.stream.IntStream.range(0, pool.size()).mapToObj(i -> pool.acquire()).toList();
         all.forEach(client -> assertFalse(client.join().isClosed()));
         assertEquals(pool.size(), pool.inUse());
         all.forEach(client -> client.join().close());
@@ -44,7 +44,7 @@ class AsyncClientTest {
         TestServer server = TestServer.get();
         AtomicInteger traced = new AtomicInteger();
         try (AsyncPool pool = AsyncPool.open(server.options().poolWait(Duration.ofMillis(50)), 1)) {
-            AsyncClient kept = pool.get().join();
+            AsyncClient kept = pool.acquire().join();
             assertEquals(1, pool.inUse());
             assertEquals(1, kept.size());
             assertEquals(pool.version(), kept.version());
@@ -65,8 +65,8 @@ class AsyncClientTest {
             assertTrue(traced.get() > 0);
 
             // The only connection is taken, for the pool and for the client.
-            assertEquals(ErrorKind.POOL_TIMEOUT, failure(pool.get()).kind());
-            assertEquals(ErrorKind.INVALID_ARGUMENT, failure(kept.get()).kind());
+            assertEquals(ErrorKind.POOL_TIMEOUT, failure(pool.acquire()).kind());
+            assertEquals(ErrorKind.INVALID_ARGUMENT, failure(kept.acquire()).kind());
 
             kept.close();
             kept.close();
@@ -104,7 +104,7 @@ class AsyncClientTest {
     @Test
     void aTraceThatFailsClosesNoClient() throws Exception {
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options().trace(new Failing()), 1, Runnable::run);
-                AsyncClient client = pool.get().join()) {
+                AsyncClient client = pool.acquire().join()) {
             assertFalse(client.isClosed());
             assertFalse(client.query(QUERY).join().operations().isEmpty());
         }
@@ -116,8 +116,8 @@ class AsyncClientTest {
         Failing first = new Failing();
         Failing second = new Failing();
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options().trace(first), 1)) {
-            AsyncClient one = pool.get().join();
-            CompletableFuture<AsyncClient> waiting = pool.get();
+            AsyncClient one = pool.acquire().join();
+            CompletableFuture<AsyncClient> waiting = pool.acquire();
             pool.setTrace(second);
             one.close();
             try (AsyncClient client = waiting.join()) {
@@ -155,7 +155,7 @@ class AsyncClientTest {
         LinkedBlockingQueue<Runnable> held = new LinkedBlockingQueue<>();
         try (AsyncPool pool = AsyncPool.open(server.options(), 2, held::add)) {
             // It has arrived, and the future does not have it yet.
-            CompletableFuture<AsyncClient> late = pool.get();
+            CompletableFuture<AsyncClient> late = pool.acquire();
             Runnable complete = held.take();
             assertEquals(1, pool.inUse());
             assertTrue(late.cancel(true));
@@ -164,7 +164,7 @@ class AsyncClientTest {
         }
         try (AsyncPool pool = AsyncPool.open(server.options(), 2)) {
             for (int turn = 0; turn < 200; turn++) {
-                CompletableFuture<AsyncClient> asked = pool.get();
+                CompletableFuture<AsyncClient> asked = pool.acquire();
                 if (turn % 2 == 0) {
                     Thread.sleep(0, turn * 1000);
                 }
@@ -190,7 +190,7 @@ class AsyncClientTest {
     }
 
     private static WeakReference<AsyncClient> forget(AsyncPool pool) {
-        AsyncClient client = pool.get().join();
+        AsyncClient client = pool.acquire().join();
         client.setTrace(event -> client.isClosed());
         client.query(QUERY).join();
         return new WeakReference<>(client);
@@ -201,10 +201,10 @@ class AsyncClientTest {
     void itClosesOnTheLibrarysThreadAndWithItsPool() {
         TestServer server = TestServer.get();
         AsyncPool pool = AsyncPool.open(server.options(), 2, Runnable::run);
-        AsyncClient first = pool.get().join();
+        AsyncClient first = pool.acquire().join();
         first.query(QUERY).thenRun(first::close).join();
         assertTrue(first.isClosed());
-        AsyncClient second = pool.get().join();
+        AsyncClient second = pool.acquire().join();
         CompletableFuture<QueryResponse> underWay = second.query(QUERY);
         pool.close();
         assertTrue(second.isClosed());

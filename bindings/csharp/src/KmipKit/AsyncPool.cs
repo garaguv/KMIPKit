@@ -10,7 +10,7 @@ namespace KmipKit;
 /// <summary>
 /// A non-blocking pool of KMIP connections (<c>kmip_async_pool</c> in C) returning <see cref="Task{TResult}"/>.
 /// All requests in flight advance on a single native worker thread; task continuations run asynchronously on the .NET thread pool.
-/// <see cref="GetAsync(CancellationToken)"/> takes one of its connections for several requests.
+/// <see cref="AcquireAsync(CancellationToken)"/> takes one of its connections for several requests.
 /// </summary>
 public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
 {
@@ -511,11 +511,11 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
     /// None could be had (<see cref="ErrorKind.PoolTimeout"/>), or this is a client itself
     /// (<see cref="ErrorKind.InvalidArgument"/>).
     /// </exception>
-    public Task<AsyncClient> GetAsync(CancellationToken cancellationToken = default)
+    public Task<AsyncClient> AcquireAsync(CancellationToken cancellationToken = default)
     {
         return Start(
             Lend,
-            (h, _, user, errPtr) => Native.kmip_async_pool_get(h, Upcalls.CompletionPtr, user, errPtr),
+            (h, _, user, errPtr) => Native.kmip_async_pool_acquire(h, Upcalls.CompletionPtr, user, errPtr),
             cancellationToken);
     }
 

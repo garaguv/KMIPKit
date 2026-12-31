@@ -19,7 +19,7 @@ builder.Services.AddDbContext<Shop>(options => options.UseSqlite(connection));
 // program keeps it, sealed as it is, with its settings.
 builder.Services.AddSingleton(services =>
 {
-    using Client client = services.GetRequiredService<Pool>().Get();
+    using Client client = services.GetRequiredService<Pool>().Acquire();
     return new IndexKey(BlindIndex.NewKey(services.GetRequiredService<Envelope>(), client, "customers.iban"u8));
 });
 using IHost host = builder.Build();

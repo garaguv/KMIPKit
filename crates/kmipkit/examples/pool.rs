@@ -49,7 +49,7 @@ fn example() -> Result<(), Error> {
         .pool(CONNECTIONS)?;
 
     let key = {
-        let mut client = pool.get()?;
+        let mut client = pool.acquire()?;
         let created = client
             .create_aes_key(256)
             .name(common::unique_name("pool"))
@@ -100,7 +100,7 @@ fn example() -> Result<(), Error> {
         started.elapsed()
     );
 
-    let mut client = pool.get()?;
+    let mut client = pool.acquire()?;
     common::retire(&mut client, &key);
     result
 }

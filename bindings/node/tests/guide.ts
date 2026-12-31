@@ -394,7 +394,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
   'unknown-profile': () => failing(() => Profile.find('Cosmian KMS', '5.31.0')),
   'pool-timeout': async () => {
     const pool = await Pool.connect({ ...options, poolWaitMs: 100 }, 1);
-    await pool.use(() => failing(() => pool.get()));
+    await pool.use(() => failing(() => pool.acquire()));
     await pool.close();
   },
 };

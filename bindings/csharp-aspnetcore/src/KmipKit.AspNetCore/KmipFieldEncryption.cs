@@ -148,7 +148,7 @@ public static class KmipFieldEncryption
         return new Lazy<BlindIndex>(
             () =>
             {
-                using Client client = pool.Get();
+                using Client client = pool.Acquire();
                 return bound
                     ? BlindIndex.OpenBound(envelope, client, key, name)
                     : new BlindIndex(envelope, client, key, name);
@@ -220,13 +220,13 @@ public static class KmipFieldEncryption
 
     private static byte[] Seal(Envelope envelope, Pool pool, byte[] value, byte[] context)
     {
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         return envelope.Seal(client, value, context);
     }
 
     private static byte[] Open(Envelope envelope, Pool pool, byte[] column, byte[] context)
     {
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         return envelope.Open(client, column, context);
     }
 }

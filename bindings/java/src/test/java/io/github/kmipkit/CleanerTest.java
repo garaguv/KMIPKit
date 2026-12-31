@@ -76,7 +76,7 @@ class CleanerTest {
         Object[] self = new Object[1];
         Pool pool = Pool.open(server.options().trace(event -> self[0].hashCode()), 1);
         self[0] = pool;
-        Client lent = pool.get();
+        Client lent = pool.acquire();
         lent.version();
 
         AsyncPool async = AsyncPool.open(server.options(), 1);

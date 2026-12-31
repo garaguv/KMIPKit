@@ -61,12 +61,12 @@ void example() {
 
     Id key;
     {
-        auto client = pool.get();
+        auto client = pool.acquire();
         key = examples::create_aes_key(
             client, examples::unique_name("pool"), Mask::Encrypt | Mask::Decrypt);
     }
     try {
-        (void)pool.get().activate(key).send();
+        (void)pool.acquire().activate(key).send();
 
         const auto started = Clock::now();
         // The pool is the one thing of the library threads may share.
@@ -85,11 +85,11 @@ void example() {
                   << " threads over " << pool.idle() << " connections in " << took.count()
                   << " ms\n";
     } catch (...) {
-        auto client = pool.get();
+        auto client = pool.acquire();
         const examples::Made removed(client, key); // also if something failed
         throw;
     }
-    auto client = pool.get();
+    auto client = pool.acquire();
     client.retire(key, examples::revocation_reason());
 }
 

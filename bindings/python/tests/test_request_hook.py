@@ -272,7 +272,7 @@ def test_every_client_of_a_pool_asks_the_hook(servers: Servers) -> None:
 
     def work(pool: Pool) -> None:
         try:
-            with pool.get() as client:
+            with pool.acquire() as client:
                 key = client.create_aes_key(256).unique_identifier
                 with pytest.raises(kmipkit.Refused):
                     client.destroy(key)

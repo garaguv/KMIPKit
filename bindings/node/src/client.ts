@@ -286,7 +286,7 @@ export function closeTransport(transport: Transport): void {
 /**
  * A connection to a KMIP server.
  *
- * Made with `Client.connect(options)`, lent by a `Pool` (`pool.get()`), or over a transport of the
+ * Made with `Client.connect(options)`, lent by a `Pool` (`pool.acquire()`), or over a transport of the
  * caller's (`Client.over(transport)`). Closed with `close()`, or at the end of the block of an `await
  * using`:
  *

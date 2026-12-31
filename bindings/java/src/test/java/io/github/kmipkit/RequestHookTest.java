@@ -189,7 +189,7 @@ class RequestHookTest {
             List<Future<?>> done = new ArrayList<>();
             for (int i = 0; i < 4; i++) {
                 done.add(threads.submit(() -> {
-                    try (Client client = pool.get()) {
+                    try (Client client = pool.acquire()) {
                         String id = client.create(aes()).uniqueIdentifier().text();
                         KmipException refused = assertThrows(KmipException.class, () -> client.destroy(id).send());
                         assertEquals(ErrorKind.REFUSED, refused.kind());

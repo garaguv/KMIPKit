@@ -310,9 +310,9 @@ fn a_pool_waits_for_as_long_as_it_is_told() {
         .pool_wait(Some(Duration::from_millis(150)))
         .pool(1)
         .unwrap();
-    let held = pool.get().unwrap();
+    let held = pool.acquire().unwrap();
     let started = Instant::now();
-    let timed_out = pool.get().map(drop).unwrap_err();
+    let timed_out = pool.acquire().map(drop).unwrap_err();
     assert!(
         matches!(timed_out, Error::PoolTimeout { waited } if waited == Duration::from_millis(150)),
         "{timed_out:?}"
@@ -328,10 +328,10 @@ fn a_pool_waits_for_as_long_as_it_is_told() {
         .pool_wait(Some(Duration::from_secs(10)))
         .pool(1)
         .unwrap();
-    let held_too = pool.get().unwrap();
+    let held_too = pool.acquire().unwrap();
     let waiter = {
         let pool = pool.clone();
-        thread::spawn(move || pool.get().map(drop))
+        thread::spawn(move || pool.acquire().map(drop))
     };
     thread::sleep(Duration::from_millis(100));
     drop(held_too);
@@ -407,13 +407,13 @@ mod asynchronous {
             .pool_async(1)
             .await
             .unwrap();
-        let held = pool.get().await.unwrap();
-        let timed_out = pool.get().await.map(drop).unwrap_err();
+        let held = pool.acquire().await.unwrap();
+        let timed_out = pool.acquire().await.map(drop).unwrap_err();
         assert!(
             matches!(timed_out, Error::PoolTimeout { .. }),
             "{timed_out:?}"
         );
         drop(held);
-        pool.get().await.unwrap();
+        pool.acquire().await.unwrap();
     }
 }

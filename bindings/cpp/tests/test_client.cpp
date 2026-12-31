@@ -630,10 +630,10 @@ int main() {
             auto pool = Pool::open(server.tls_options(), 2);
             KMIP_CHECK_EQ(pool.size(), std::size_t{2});
 
-            auto c1 = pool.get();
-            auto c2 = pool.try_get();
+            auto c1 = pool.acquire();
+            auto c2 = pool.try_acquire();
             KMIP_CHECK(c2.has_value());
-            auto c3 = pool.try_get();
+            auto c3 = pool.try_acquire();
             KMIP_CHECK(!c3.has_value());
 
             auto dv1 = c1.discover_versions({});
@@ -644,7 +644,7 @@ int main() {
             KMIP_CHECK_EQ(pool.in_use(), std::size_t{2});
             c2.reset();
             KMIP_CHECK_EQ(pool.in_use(), std::size_t{1});
-            auto c4 = pool.try_get();
+            auto c4 = pool.try_acquire();
             KMIP_CHECK(c4.has_value());
         }},
         {"a_call_is_one_event_with_its_operation_and_outcome", [&] {
@@ -679,8 +679,8 @@ int main() {
             options.credentials = {device};
             {
                 auto pool = Pool::open(options, 2);
-                auto one = pool.get();
-                auto two = pool.get();
+                auto one = pool.acquire();
+                auto two = pool.acquire();
                 for (Client* client : {&one, &two}) {
                     const std::string preview = client->preview_request(DiscoverVersionsRequest{});
                     KMIP_CHECK(preview.find("SN-0042") != std::string::npos);
@@ -869,10 +869,10 @@ int main() {
             options = server.tls_options();
             options.pool_wait = std::chrono::milliseconds(0);
             auto pool = Pool::open(options, 1);
-            auto lent = pool.get();
+            auto lent = pool.acquire();
             const auto before = std::chrono::steady_clock::now();
             const auto none =
-                error_of<PoolTimeoutError>([&] { (void)pool.get(); }, ErrorKind::PoolTimeout);
+                error_of<PoolTimeoutError>([&] { (void)pool.acquire(); }, ErrorKind::PoolTimeout);
             KMIP_CHECK(std::string(none.what()).find("after 0") != std::string::npos);
             KMIP_CHECK(std::chrono::steady_clock::now() - before < std::chrono::seconds(5));
         }},
@@ -928,7 +928,7 @@ int main() {
                     return Verdict::send();
                 };
                 auto pool = Pool::open(options, 1);
-                auto client = pool.get();
+                auto client = pool.acquire();
                 auto sending = std::async(std::launch::async,
                     [&] { return client.discover_versions({}).protocol_versions.size(); });
                 asked.get_future().wait();
@@ -950,7 +950,7 @@ int main() {
                     }
                     return false;
                 };
-                KMIP_CHECK(refused([&] { (void)pool.get(); }));
+                KMIP_CHECK(refused([&] { (void)pool.acquire(); }));
                 KMIP_CHECK(sending.wait_for(std::chrono::milliseconds(200)) == std::future_status::timeout);
                 KMIP_CHECK(!waits || closed.wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
                 goes_on.set_value();
@@ -990,14 +990,14 @@ int main() {
             auto events = std::make_shared<std::atomic<int>>(0);
             auto options = server.tls_options();
             options.trace = [events](const TraceEvent&) { events->fetch_add(1); };
-            auto orphan = [&] { return Pool::open(options, 1).get(); }();
+            auto orphan = [&] { return Pool::open(options, 1).acquire(); }();
             KMIP_CHECK(!orphan.query(query_operations()).operations.empty());
             KMIP_CHECK(events->load() >= 2);
             orphan.close();
             KMIP_CHECK_EQ(events.use_count(), 2L); // ours and the options'
 
             auto pool = Pool::open(server.tls_options(), 1);
-            auto lent = pool.get();
+            auto lent = pool.acquire();
             const auto version = lent.version();
             // Waits for the connection this thread has, which closing gives back.
             std::atomic<int> refused{0};
@@ -1005,7 +1005,7 @@ int main() {
             for (int index = 0; index < 3; ++index) {
                 wait.emplace_back([&] {
                     try {
-                        (void)pool.get();
+                        (void)pool.acquire();
                     } catch (const LibraryError&) {
                         ++refused;
                     }
@@ -1020,19 +1020,19 @@ int main() {
             KMIP_CHECK(!lent.is_open() && !pool.is_open());
             KMIP_CHECK_EQ(lent.version(), version);
             (void)error_of<ClosedError>([&] { (void)lent.batch(); });
-            (void)error_of<ClosedError>([&] { (void)pool.get(); });
-            (void)error_of<LibraryError>([&] { (void)pool.get(); }); // what it was before 1.4.0
+            (void)error_of<ClosedError>([&] { (void)pool.acquire(); });
+            (void)error_of<LibraryError>([&] { (void)pool.acquire(); }); // what it was before 1.4.0
             pool.close();
         }},
         {"a_trace_cannot_wait_for_a_connection_of_its_pool", [&] {
             auto options = server.tls_options();
             options.pool_wait = std::chrono::milliseconds(100);
             auto pool = Pool::open(options, 1);
-            auto client = pool.get();
+            auto client = pool.acquire();
             int refused = 0;
             client.set_trace([&](const auto&) {
                 try {
-                    (void)pool.get();
+                    (void)pool.acquire();
                 } catch (const LibraryError& error) {
                     refused += error.kind() == ErrorKind::InvalidArgument ? 1 : 0;
                 }
@@ -1063,7 +1063,7 @@ int main() {
                         pool.reset();
                     }
                 });
-                const auto client = pool->get();
+                const auto client = pool->acquire();
                 KMIP_CHECK(moved.has_value() && client.is_open());
             }
             int refused = 0;
@@ -1084,7 +1084,7 @@ int main() {
             };
             auto pool = Pool::open(options, 1);
             self = &pool;
-            auto client = pool.get();
+            auto client = pool.acquire();
             KMIP_CHECK(!client.query(query_operations()).operations.empty());
             KMIP_CHECK(refused >= 2);
         }},

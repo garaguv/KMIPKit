@@ -81,7 +81,7 @@ public class KmipKitHealthIndicator implements HealthIndicator {
     private synchronized CompletableFuture<Answer> running() {
         if (running == null || running.isDone()) {
             running = CompletableFuture.supplyAsync(() -> {
-                try (Client client = pool.get()) {
+                try (Client client = pool.acquire()) {
                     return ask(client);
                 }
             });

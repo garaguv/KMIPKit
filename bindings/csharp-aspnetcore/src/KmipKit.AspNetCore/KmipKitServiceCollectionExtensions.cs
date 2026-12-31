@@ -290,7 +290,7 @@ public static class KmipKitServiceCollectionExtensions
             {
                 try
                 {
-                    pool.Get().Dispose();
+                    pool.Acquire().Dispose();
                 }
                 catch (KmipException failure)
                 {

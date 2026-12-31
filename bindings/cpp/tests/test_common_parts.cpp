@@ -214,7 +214,7 @@ int main() {
                 const ClientOptions options = to(row[0]);
                 auto client = Client::connect(options);
                 const auto pool = AsyncPool::open(options, 1);
-                auto later = pool.get().get();
+                auto later = pool.acquire().get();
                 const auto count = static_cast<std::size_t>(std::stoi(row[1]));
                 gives_what_one_request_gives(client, client, unhex_bytes(row[2]), count);
                 gives_what_one_request_gives(later, client, unhex_bytes(row[2]), count);
@@ -301,7 +301,7 @@ int main() {
             for (const auto& row : rows("parts_closed_by_a_cancellation")) {
                 const ClientOptions options = to(row[0]);
                 const auto pool = AsyncPool::open(options, 1);
-                auto client = pool.get().get();
+                auto client = pool.acquire().get();
                 auto parts = client.hash_parts(hashing());
                 parts.add(Bytes{1}).get();
                 parts.add(Bytes{2}).get();
@@ -325,7 +325,7 @@ int main() {
                 const ClientOptions options = to(row[0]);
                 auto client = Client::connect(options);
                 const auto pool = AsyncPool::open(options, 1);
-                auto later = pool.get().get();
+                auto later = pool.acquire().get();
                 for (const std::size_t size : {std::size_t{0}, std::size_t{1}}) {
                     auto parts = client.hash_parts(hashing());
                     parts.add(Bytes{1});

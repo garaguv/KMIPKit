@@ -62,7 +62,7 @@ class TelemetryTest {
             // Observed again: under its last name only.
             telemetry.observePool("before", pool);
             AutoCloseable observed = telemetry.observePool("kms", pool);
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 assertEquals(1, pool.inUse());
                 client.discoverVersions(new DiscoverVersionsRequest());
                 assertThrows(KmipException.class,

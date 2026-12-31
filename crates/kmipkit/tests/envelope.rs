@@ -837,7 +837,7 @@ fn threads_share_an_envelope_and_a_pool() {
         .version(Version::V2_1)
         .pool(4)
         .unwrap();
-    let key = kms_key(&mut pool.get().unwrap());
+    let key = kms_key(&mut pool.acquire().unwrap());
     let envelope = Arc::new(
         Envelope::new(&key)
             .reuse_data_key(5, Duration::from_secs(60))
@@ -850,7 +850,7 @@ fn threads_share_an_envelope_and_a_pool() {
             thread::spawn(move || {
                 for message in 0..10 {
                     let data = format!("thread {thread} message {message}");
-                    let mut client = pool.get().unwrap();
+                    let mut client = pool.acquire().unwrap();
                     let sealed = envelope
                         .seal(&mut client, data.as_bytes(), CONTEXT)
                         .unwrap();

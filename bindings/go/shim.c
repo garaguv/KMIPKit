@@ -563,6 +563,6 @@ kmip_status kmipkit_go_async_exchange_message(const kmip_async_pool *pool, const
 kmip_status kmipkit_go_async_pool_get(const kmip_async_pool *pool, uintptr_t handle,
                                       kmip_error **error)
 {
-    return kmip_async_pool_get(pool, kmipkit_go_client_completion, (void *)handle, error);
+    return kmip_async_pool_acquire(pool, kmipkit_go_client_completion, (void *)handle, error);
 }
 #endif

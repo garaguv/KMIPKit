@@ -404,7 +404,7 @@ def test_threads_share_an_envelope_and_a_pool(servers: Servers) -> None:
 
         def work(_: int) -> None:
             for i in range(10):
-                with pool.get() as lent:
+                with pool.acquire() as lent:
                     sealed = envelope.seal(lent, data(i), CONTEXT)
                     assert envelope.open(lent, sealed, CONTEXT) == data(i)
 
@@ -493,13 +493,13 @@ def test_common_envelope_cleared_while_calls_run(servers: Servers) -> None:
         envelope.reuse_data_key(100, 3600)
 
         def seal_on() -> None:
-            with pool.get() as lent:
+            with pool.acquire() as lent:
                 while not done.is_set():
                     envelope.seal(lent, data(10), CONTEXT)
 
         def seal_late() -> None:
             try:
-                with pool.get() as lent:
+                with pool.acquire() as lent:
                     envelope.seal_stream(lent, Late(data(10)), io.BytesIO(), CONTEXT)
             finally:
                 done.set()

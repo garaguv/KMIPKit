@@ -63,7 +63,7 @@ class KmipKitAutoConfigurationTest {
     }
 
     static String aesKey(Pool pool) {
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             String key = client.createAesKey(256)
                 .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier().text();
             client.activate(key).send();
@@ -76,7 +76,7 @@ class KmipKitAutoConfigurationTest {
         runner().run(context -> {
             assertThat(context).hasSingleBean(ClientOptions.class).hasSingleBean(Pool.class)
                 .doesNotHaveBean(Envelope.class).doesNotHaveBean(Guard.class);
-            try (Client client = context.getBean(Pool.class).get()) {
+            try (Client client = context.getBean(Pool.class).acquire()) {
                 assertThat(client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions()).isNotEmpty();
             }
         });
@@ -95,7 +95,7 @@ class KmipKitAutoConfigurationTest {
     void thePoolIsClosedWithTheContext() {
         Pool[] pool = new Pool[1];
         runner().run(context -> pool[0] = context.getBean(Pool.class));
-        assertThatThrownBy(pool[0]::get).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(pool[0]::acquire).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -206,7 +206,7 @@ class KmipKitAutoConfigurationTest {
                 "kmipkit.groups=secp384r1", "kmipkit.signature-algorithms=ecdsa_secp256r1_sha256",
                 "kmipkit.crl-file=" + TestServer.get().file("ca.crl"))
             .run(context -> {
-                try (Client client = context.getBean(Pool.class).get()) {
+                try (Client client = context.getBean(Pool.class).acquire()) {
                     assertThat(client.tlsDetails().orElseThrow().cipherSuite()).contains("TLS_AES_128_GCM_SHA256");
                     assertThat(client.tlsDetails().orElseThrow().group()).contains("secp384r1");
                 }
@@ -214,7 +214,7 @@ class KmipKitAutoConfigurationTest {
         for (String refused : new String[] {"signature-algorithms=rsa_pss_rsae_sha256", "maximum-tls-version=1.2",
                 "crl-file=" + TestServer.get().file("revoked.crl")}) {
             runner().withPropertyValues("kmipkit." + refused).run(context ->
-                assertThatThrownBy(context.getBean(Pool.class)::get).as(refused).isInstanceOf(KmipException.class));
+                assertThatThrownBy(context.getBean(Pool.class)::acquire).as(refused).isInstanceOf(KmipException.class));
         }
         for (String wrong : new String[] {"minimum-tls-version=1.1", "maximum-tls-version=TLS1.3", "crl-file=no-such.crl",
                 "ca=no-such.pem", "ca=pom.xml", "cipher-list=NO-SUCH-NAME", "cipher-suites=NO-SUCH-NAME",
@@ -228,7 +228,7 @@ class KmipKitAutoConfigurationTest {
     void theNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo() throws Exception {
         String port = TestServer.get().say("common-name").split(" ")[1];
         ApplicationContextRunner named = runner().withPropertyValues("kmipkit.port=" + port, "kmipkit.server-name=kms.example.com");
-        named.run(context -> context.getBean(Pool.class).get().close());
+        named.run(context -> context.getBean(Pool.class).acquire().close());
         named.withPropertyValues("kmipkit.require-subject-alt-name=true").run(context ->
             assertThatThrownBy(context.getBean(Pool.class)::get).hasMessageContaining("Subject Alternative Name"));
     }
@@ -241,7 +241,7 @@ class KmipKitAutoConfigurationTest {
             runner().withPropertyValues("kmipkit.port=" + port, "kmipkit.connection=per-request",
                     "kmipkit.disable-tls-session-reuse=" + disabled)
                 .run(context -> {
-                    try (Client client = context.getBean(Pool.class).get()) {
+                    try (Client client = context.getBean(Pool.class).acquire()) {
                         client.discoverVersions(new DiscoverVersionsRequest());
                         client.discoverVersions(new DiscoverVersionsRequest());
                     }
@@ -258,9 +258,9 @@ class KmipKitAutoConfigurationTest {
         runner().withPropertyValues("kmipkit.key=" + server.file("client-encrypted.key"), "kmipkit.key-passphrase=" + phrase,
                 "kmipkit.connection=per-request", "kmipkit.pool.size=1", "kmipkit.pool.wait=50ms").run(context -> {
                     Pool pool = context.getBean(Pool.class);
-                    try (Client client = pool.get()) {
+                    try (Client client = pool.acquire()) {
                         client.discoverVersions(new DiscoverVersionsRequest());
-                        assertThatThrownBy(pool::get).isInstanceOfSatisfying(KmipException.class,
+                        assertThatThrownBy(pool::acquire).isInstanceOfSatisfying(KmipException.class,
                             failure -> assertThat(failure.kind()).isEqualTo(ErrorKind.POOL_TIMEOUT));
                     }
                 });
@@ -303,7 +303,7 @@ class KmipKitAutoConfigurationTest {
                 "kmipkit.device-serial-number=serial-1", "kmipkit.device-password=hunter2", "kmipkit.device-identifier=device-1",
                 "kmipkit.network-identifier=network-1", "kmipkit.machine-identifier=machine-1", "kmipkit.media-identifier=media-1")
                 .run(context -> {
-                    try (Client client = context.getBean(Pool.class).get()) {
+                    try (Client client = context.getBean(Pool.class).acquire()) {
                         assertThatThrownBy(() -> client.discoverVersions(new DiscoverVersionsRequest()))
                             .isInstanceOf(KmipException.class).hasMessageNotContaining("hunter2");
                     }
@@ -328,7 +328,7 @@ class KmipKitAutoConfigurationTest {
         byte[] context = "table=users".getBytes(StandardCharsets.UTF_8);
         runner().withPropertyValues("kmipkit.envelope.key=" + key[0]).run(spring -> {
             Envelope envelope = spring.getBean(Envelope.class);
-            try (Client client = spring.getBean(Pool.class).get()) {
+            try (Client client = spring.getBean(Pool.class).acquire()) {
                 byte[] sealed = envelope.seal(client, "hello".getBytes(StandardCharsets.UTF_8), context);
                 assertThat(new String(envelope.open(client, sealed, context), StandardCharsets.UTF_8)).isEqualTo("hello");
                 assertThat(sealed[5]).isEqualTo((byte) 1);
@@ -336,7 +336,7 @@ class KmipKitAutoConfigurationTest {
         });
         ApplicationContextRunner second = runner().withPropertyValues("kmipkit.envelope.key=" + key[0]);
         second.withPropertyValues("kmipkit.envelope.suite=2").run(spring -> {
-            try (Client client = spring.getBean(Pool.class).get()) {
+            try (Client client = spring.getBean(Pool.class).acquire()) {
                 byte[] sealed = spring.getBean(Envelope.class).seal(client, new byte[1], context);
                 assertThat(sealed[5]).isEqualTo((byte) 2);
             }
@@ -350,7 +350,7 @@ class KmipKitAutoConfigurationTest {
         CreateRequest des = new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(new Attributes()
             .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.DES)
             .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 64));
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             if (refused) {
                 assertThatThrownBy(() -> client.create(des)).isInstanceOf(KmipException.class).hasMessageContaining("no-des");
             } else {
@@ -375,7 +375,7 @@ class KmipKitAutoConfigurationTest {
                 .doesNotHaveBean("kmipKitTelemetry"));
         ApplicationContextRunner on = with.withPropertyValues("kmipkit.telemetry=true");
         on.run(context -> {
-            try (Client client = context.getBean(Pool.class).get()) {
+            try (Client client = context.getBean(Pool.class).acquire()) {
                 client.discoverVersions(new DiscoverVersionsRequest());
                 assertThat(reader.collectAllMetrics()).extracting(MetricData::getName).contains(
                     "rpc.client.call.duration", "kmip.client.connection.count", "kmip.client.connection.max");
@@ -389,7 +389,7 @@ class KmipKitAutoConfigurationTest {
         AtomicInteger events = new AtomicInteger();
         on.withBean(KmipKitOptionsCustomizer.class, () -> options -> options.trace(event -> events.incrementAndGet()))
             .run(context -> {
-                try (Client client = context.getBean(Pool.class).get()) {
+                try (Client client = context.getBean(Pool.class).acquire()) {
                     client.discoverVersions(new DiscoverVersionsRequest());
                 }
             });

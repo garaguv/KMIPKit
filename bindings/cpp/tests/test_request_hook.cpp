@@ -181,7 +181,7 @@ int main() {
             {
                 auto client = Client::connect(options);
                 auto pool = Pool::open(options, 1);
-                auto lent = pool.get();
+                auto lent = pool.acquire();
                 auto later = AsyncPool::open(options, 1);
                 KMIP_CHECK(!later.query(query_operations()).get().operations.empty());
                 client.close();
@@ -195,7 +195,7 @@ int main() {
                 (void)error_of<ConfigurationError>(open, ErrorKind::Configuration);
             };
             fails([&] { (void)Client::connect(options); });
-            fails([&] { (void)Pool::open(options, 1).get(); });
+            fails([&] { (void)Pool::open(options, 1).acquire(); });
             fails([&] { (void)AsyncPool::open(options, 1).query(query_operations()).get(); });
             KMIP_CHECK_EQ(kept.use_count(), given);
         }},
@@ -208,7 +208,7 @@ int main() {
             for (int i = 0; i < 4; ++i) {
                 threads.emplace_back([&] {
                     try {
-                        auto client = pool.get();
+                        auto client = pool.acquire();
                         const Id key = client.create_aes_key(256).send().unique_identifier;
                         (void)error_of<RefusedError>(
                             [&] { (void)client.destroy(key).send(); }, ErrorKind::Refused);

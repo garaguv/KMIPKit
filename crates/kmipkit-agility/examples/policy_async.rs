@@ -45,7 +45,7 @@ async fn example(
     pool: impl Future<Output = Result<Pool, Error>>,
 ) -> Result<(), Error> {
     let pool = pool.await?;
-    let mut client = pool.get().await?;
+    let mut client = pool.acquire().await?;
     let name = format!("payments-{}", common::unique_name("async-dek"));
     let key = guard
         .create_key_async(&mut client, "payments-dek", &name)
@@ -56,7 +56,7 @@ async fn example(
     );
 
     // Another client of the pool: the same policy refuses a DES key.
-    let mut other = pool.get().await?;
+    let mut other = pool.acquire().await?;
     match other
         .create_symmetric_key(CryptographicAlgorithm::Des, 64)
         .send()

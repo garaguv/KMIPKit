@@ -44,7 +44,7 @@ int main() {
     };
     auto pool = Pool::open(options, 2);
     {
-        auto client = pool.get();
+        auto client = pool.acquire();
         // A pool says how many of its connections are lent: a gauge.
         std::cout << "connections in use: " << pool.in_use() << " of " << pool.size() << '\n';
         const Id key = client.create_aes_key(256).send().unique_identifier;

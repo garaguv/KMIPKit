@@ -618,7 +618,7 @@ error: KMIPKit: no connection of the pool was free after 200ms
 hint: every connection was in use: make the pool larger, wait longer (`ClientOptions.poolWait`), or give clients back sooner.
 ```
 
-By default `pool.get()` fails once 30 seconds pass without any
+By default `pool.acquire()` fails once 30 seconds pass without any
 coming back; `poolWait` says how long it waits in all. A client goes back to the pool when it is closed,
 so the usual cause is a client held across work that does not use it, or
 taken without a try-with-resources. From virtual threads it can also happen
@@ -630,7 +630,7 @@ with connections free: [virtual threads](concurrency.md#virtual-threads).
 |---|---|---|
 | `Thread.interrupt()` does not stop a request | The thread is in native code. | Bound the wait with `exchangeTimeout`, for a whole exchange, and `timeout`, for each read and write ([threads](concurrency.md#a-request-cannot-be-interrupted)). |
 | `close()` of a client does not return | It waits for the call another thread is making with it. | Bound that call with `exchangeTimeout` and `timeout`. A listener's `close()` does not wait for a server: it interrupts the `accept` in a few milliseconds ([stopping](server-requests.md#stopping)). |
-| Many virtual threads, and nothing moves | Virtual threads waiting in `pool.get()` pin every carrier thread. | Use the `AsyncPool`, or a `Semaphore` in front of the pool ([virtual threads](concurrency.md#virtual-threads)). |
+| Many virtual threads, and nothing moves | Virtual threads waiting in `pool.acquire()` pin every carrier thread. | Use the `AsyncPool`, or a `Semaphore` in front of the pool ([virtual threads](concurrency.md#virtual-threads)). |
 | `listener.accept()` throws a `KmipException` of the kind `TIMEOUT` | No server connected in the accept timeout, 5 minutes unless `ListenerOptions.acceptTimeout` says otherwise. Nothing is wrong: the listener is still usable. | Accept again in the loop; stop it with `listener.close()` from another thread, after which `accept()` throws `LISTENER_CLOSED` ([stopping](server-requests.md#stopping)). |
 | `client.serve(...)` returns with the kind `TIMEOUT` | The server sent nothing for as long as the timeout. | `.timeout(Duration.ofSeconds(-1))` on that client ([answering the server](server-requests.md#answering-on-the-clients-connection)). |
 

@@ -1134,7 +1134,7 @@ static void test_closed_pool(void)
     kmip_pool *pool = NULL;
     kmip_client *lent = NULL, *none = NULL;
     OK(kmip_pool_new(&opts, 2, &pool, &error));
-    OK(kmip_pool_get(pool, &lent, &error));
+    OK(kmip_pool_acquire(pool, &lent, &error));
     kmip_discover_versions_request asked = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
     kmip_discover_versions_response answer = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
     OK(kmip_discover_versions(lent, &asked, &answer, &error));
@@ -1149,8 +1149,8 @@ static void test_closed_pool(void)
     kmip_buffer unsent = KMIP_BUFFER_INIT;
     CHECK(kmip_client_exchange(lent, (const uint8_t *)"any", 3, NULL, &unsent, NULL) ==
           KMIP_STATUS_CONFIGURATION);
-    CHECK(kmip_pool_get(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
-    CHECK(kmip_pool_try_get(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_pool_acquire(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_pool_try_acquire(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
     CHECK(none == NULL);
     kmip_client_free(lent);
     CHECK(kmip_pool_in_use(pool) == 0 && kmip_pool_idle(pool) == 0);
@@ -1253,7 +1253,7 @@ static void *pool_worker(void *argument)
     snprintf(name, sizeof name, "abi-pool-%p", (void *)name);
     for (int i = 0; i < 3; i++) {
         kmip_client *client = NULL;
-        OK(kmip_pool_get(pool, &client, &error));
+        OK(kmip_pool_acquire(pool, &client, &error));
         if (client == NULL) {
             return NULL;
         }
@@ -1327,9 +1327,9 @@ static void test_pool(void)
     CHECK(kmip_pool_in_use(pool) == 0 && kmip_pool_in_use(NULL) == 0);
 
     kmip_client *one = NULL, *two = NULL, *three = (kmip_client *)1;
-    OK(kmip_pool_try_get(pool, &one, &error));
-    OK(kmip_pool_try_get(pool, &two, &error));
-    OK(kmip_pool_try_get(pool, &three, &error));
+    OK(kmip_pool_try_acquire(pool, &one, &error));
+    OK(kmip_pool_try_acquire(pool, &two, &error));
+    OK(kmip_pool_try_acquire(pool, &three, &error));
     CHECK(one != NULL && two != NULL && three == NULL);
     CHECK(kmip_pool_in_use(pool) == 2);
     kmip_client_free(one);
@@ -4808,7 +4808,7 @@ static void test_async_pool_changes(void)
     OK(kmip_pool_new(&with, 2, &lends, &error));
     for (int i = 0; i < 2; i++) {
         kmip_client *lent = NULL;
-        OK(kmip_pool_get(lends, &lent, &error));
+        OK(kmip_pool_acquire(lends, &lent, &error));
         OK(kmip_client_remove_credential(lent, eva, &removed, &error));
         CHECK(removed);
         kmip_client_free(lent);
@@ -5169,7 +5169,7 @@ static void test_async_cancel(void)
     outcomes_end(&under_way);
 }
 
-/* What kmip_async_pool_get gave. */
+/* What kmip_async_pool_acquire gave. */
 struct taken {
     pthread_mutex_t lock;
     pthread_cond_t done;
@@ -5204,7 +5204,7 @@ static void taken_wait(struct taken *taken, int arrived)
 static kmip_async_client *take(const kmip_async_pool *pool, struct taken *taken)
 {
     int before = taken->arrived;
-    OK(kmip_async_pool_get(pool, on_taken, taken, &error));
+    OK(kmip_async_pool_acquire(pool, on_taken, taken, &error));
     taken_wait(taken, before + 1);
     CHECK(taken->status == KMIP_STATUS_OK && taken->client != NULL);
     return taken->client;
@@ -5250,9 +5250,9 @@ static void test_async_client(void)
     CHECK(kmip_async_pool_version(kept) == KMIP_VERSION_2_1);
 
     /* Its only connection is taken; and its pool is not freed. */
-    REFUSED(kmip_async_pool_get(kept, on_taken, &waiting, &error));
-    REFUSED(kmip_async_pool_get(pool, NULL, NULL, &error));
-    REFUSED(kmip_async_pool_get(NULL, on_taken, &waiting, &error));
+    REFUSED(kmip_async_pool_acquire(kept, on_taken, &waiting, &error));
+    REFUSED(kmip_async_pool_acquire(pool, NULL, NULL, &error));
+    REFUSED(kmip_async_pool_acquire(NULL, on_taken, &waiting, &error));
     kmip_async_pool_free((kmip_async_pool *)kept);
     CHECK(kmip_async_client_pool(NULL) == NULL);
     kmip_async_client_free(NULL);
@@ -5264,7 +5264,7 @@ static void test_async_client(void)
     pause_ms(20);
     CHECK(tunnel.asked == 1 && kmip_async_pool_in_use(kept) == 1);
     /* Another waits for the connection, and is cancelled. */
-    OK(kmip_async_pool_get(pool, on_taken, &waiting, &error));
+    OK(kmip_async_pool_acquire(pool, on_taken, &waiting, &error));
     CHECK(kmip_async_pool_in_flight(pool) == 3);
     CHECK(kmip_async_pool_cancel(pool, &waiting) == 1);
     taken_wait(&waiting, 1);
@@ -5300,7 +5300,7 @@ static void test_async_client(void)
     kmip_options opts = options();
     OK(kmip_async_pool_new(&opts, 2, &pool, &error));
     for (int i = 0; i < 200; i++) {
-        OK(kmip_async_pool_get(pool, on_taken, &waiting, &error));
+        OK(kmip_async_pool_acquire(pool, on_taken, &waiting, &error));
         if (i % 2 == 0) {
             pause_ms(i % 10 == 0 ? 1 : 0);
         }
@@ -6277,14 +6277,14 @@ static void test_profile_list_and_live_settings(void)
     kmip_pool *pool = NULL;
     OK(kmip_pool_new(&opts, 1, &pool, &error));
     kmip_client *lent = NULL;
-    OK(kmip_pool_get(pool, &lent, &error));
+    OK(kmip_pool_acquire(pool, &lent, &error));
     OK(kmip_client_set_settings(lent, &numbers_please, &error));
     sent = echoed_create(lent, NULL);
     CHECK(strstr(sent, numbers) != NULL);
     free(sent);
     kmip_client_free(lent);
     lent = NULL;
-    OK(kmip_pool_get(pool, &lent, &error));
+    OK(kmip_pool_acquire(pool, &lent, &error));
     OK(kmip_client_settings(lent, &settings, &error));
     CHECK(settings.mask_names == 0);
     sent = echoed_create(lent, NULL);
@@ -6505,7 +6505,7 @@ static void common_pool_closed_at_once(void)
         CHECK(kmip_pool_is_closed(pool));
         kmip_client *client = NULL;
         kmip_error *error = NULL;
-        CHECK(kmip_pool_get(pool, &client, &error) == KMIP_STATUS_CONFIGURATION);
+        CHECK(kmip_pool_acquire(pool, &client, &error) == KMIP_STATUS_CONFIGURATION);
         kmip_error_free(error);
         pthread_join(sending, NULL);
         CHECK(holding.answered);

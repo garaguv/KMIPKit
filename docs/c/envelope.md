@@ -46,7 +46,7 @@ kmip_envelope_free(envelope);
 ```
 
 An envelope is used by many threads at once, each with its own client:
-`kmip_pool_get` gives them ([pools](pools.md)). Set it up before it is
+`kmip_pool_acquire` gives them ([pools](pools.md)). Set it up before it is
 shared: its settings must not change while another thread uses it.
 
 ## Errors

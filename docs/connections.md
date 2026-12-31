@@ -202,7 +202,7 @@ failure like any other (kind `Timeout`): the connection is discarded, and
 the request is sent again only if [the table above](#what-is-sent-again-and-what-is-not)
 says so. A call can therefore take longer than one timeout: opening
 the connection, writing and reading are separate waits, and a repetition
-starts again. `pool_wait`, how long `pool.get()` waits for a free
+starts again. `pool_wait`, how long `pool.acquire()` waits for a free
 connection, is another wait, before any of these.
 
 Every setting of the client, its default and when to change it is in

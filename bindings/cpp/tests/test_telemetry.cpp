@@ -370,7 +370,7 @@ int main() {
             const std::vector<std::pair<std::string, std::string>> used{
                 {"kmip.pool.name", "kms"}, {"kmip.client.connection.state", "used"}};
             {
-                auto client = pool.get();
+                auto client = pool.acquire();
                 export_to(*metrics, *meters);
                 KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 1);
                 KMIP_CHECK_EQ(
@@ -388,7 +388,7 @@ int main() {
             // exporting under the other is the last it was told.
             auto again = telemetry.observe_pool("kms-2", pool);
             {
-                const auto client = pool.get();
+                const auto client = pool.acquire();
                 export_to(*metrics, *meters);
             }
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 0);
@@ -402,7 +402,7 @@ int main() {
             // Stopped, the pool is not read any more, and may go.
             again.stop();
             {
-                const auto client = pool.get();
+                const auto client = pool.acquire();
                 export_to(*metrics, *meters);
             }
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", renamed), 0);

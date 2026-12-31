@@ -33,7 +33,7 @@ sealed with a KMS key the envelope does not accept fails with
 `ErrorKind.Configuration` before anything is sent.
 
 An envelope is used by many threads at once, each with its own client:
-`pool.Get()` gives them ([threads and pools](concurrency.md)).
+`pool.Acquire()` gives them ([threads and pools](concurrency.md)).
 
 ## A blind index
 

@@ -1648,7 +1648,7 @@ class Client(_Changeable, Operations, InParts):
     """A connection to a KMIP server.
 
     Made from `Options` (`Client(options)`), lent by a `Pool`
-    (`pool.get()`), or over a transport of the caller's
+    (`pool.acquire()`), or over a transport of the caller's
     (`Client.over(transport)`). Closed with `close()` or at the end of a
     `with` block; one that is forgotten is closed when it is collected.
 
@@ -2493,7 +2493,7 @@ class Pool(Uncopied):
     opened as they are needed.
 
         with Pool(options, 4) as pool:
-            with pool.get() as client:   # in each thread
+            with pool.acquire() as client:   # in each thread
                 client.get(id)
     """
 
@@ -2541,7 +2541,10 @@ class Pool(Uncopied):
             raise ClosedError("the pool was closed")
         return client
 
-    def get(self) -> Client:
+    get = Removed("acquire()")
+    try_get = Removed("try_acquire()")
+
+    def acquire(self) -> Client:
         """A connection of the pool, waiting for one if all are in use (as
         long as `Options.pool_wait_ms` says). Closing it gives it back. Not
         from a function that one of its clients calls: `RuntimeError`, since it
@@ -2549,7 +2552,7 @@ class Pool(Uncopied):
         self._not_in_a_call("take another connection of the pool and wait for it")
         error = c_void_p()
         with self._life.call() as pool, received(_lib().kmip_client_free) as handle:
-            status = _lib().kmip_pool_get(pool, byref(handle), byref(error))
+            status = _lib().kmip_pool_acquire(pool, byref(handle), byref(error))
             check(status, error)
             return self._lend(taken(handle))
 
@@ -2574,11 +2577,11 @@ class Pool(Uncopied):
                 lambda *given: _lib().kmip_pool_wait_for(pool, *given),
             )
 
-    def try_get(self) -> Client | None:
+    def try_acquire(self) -> Client | None:
         """The same without waiting: None if every connection is in use."""
         error = c_void_p()
         with self._life.call() as pool, received(_lib().kmip_client_free) as handle:
-            status = _lib().kmip_pool_try_get(pool, byref(handle), byref(error))
+            status = _lib().kmip_pool_try_acquire(pool, byref(handle), byref(error))
             check(status, error)
             if not handle.value:
                 return None
@@ -2606,10 +2609,10 @@ class Pool(Uncopied):
 
     def send(self, request: Request[_R], call: Call | None = None) -> _R:
         """Sends a request through a client of the pool, taken for it with
-        `get` and given back at the end: `Client.send`. For several requests
+        `acquire` and given back at the end: `Client.send`. For several requests
         one after another take a client. From 1.5.0 on."""
         _convert.check_request(request)
-        with self.get() as client:
+        with self.acquire() as client:
             return client.send(request, call)
 
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
@@ -2663,7 +2666,7 @@ class Pool(Uncopied):
         """`close` without waiting for the calls in progress, which end as they
         would: their connections are closed then, on another thread. Calls that
         start from now on raise `ClosedError`, those of the clients it lent too,
-        and a `get` that waits for a connection raises `ConfigurationError`.
+        and an `acquire` that waits for a connection raises `ConfigurationError`.
         `close` after it waits. Not from a function that one of its clients
         calls: `RuntimeError`, and the pool stays open. From 1.6.0 on."""
         self._not_in_a_call("close the pool")
@@ -2675,7 +2678,7 @@ class Pool(Uncopied):
     def close(self) -> None:
         """Closes the pool. Calls that start from now on raise `ClosedError`;
         the clients it lent are given back (each after the call it is in),
-        a `get` in progress is waited for, and what it gets is given back.
+        an `acquire` in progress is waited for, and what it gets is given back.
         Closing again does nothing. `close_now` does not wait. Not from a
         function that one of its clients calls: `RuntimeError`, and the pool
         stays open."""

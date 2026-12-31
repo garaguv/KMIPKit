@@ -420,7 +420,7 @@ static void *seal_and_open(void *argument)
     struct shared *shared = argument;
     for (int i = 0; i < 10; i++) {
         kmip_client *client = NULL;
-        OK(kmip_pool_get(shared->pool, &client, &error));
+        OK(kmip_pool_acquire(shared->pool, &client, &error));
         kmip_buffer sealed = KMIP_BUFFER_INIT, opened = KMIP_BUFFER_INIT;
         OK(kmip_envelope_seal(shared->envelope, client, (const uint8_t *)"row", 3, CONTEXT,
                               CONTEXT_LEN, &sealed, &error));

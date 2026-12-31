@@ -47,7 +47,7 @@ async fn example() -> Result<(), Error> {
 
     let key = {
         // Waiting for a connection does not block the thread either.
-        let mut client = pool.get().await?;
+        let mut client = pool.acquire().await?;
         let created = client
             .create_aes_key(256)
             .name(common::unique_name("async"))
@@ -66,7 +66,7 @@ async fn example() -> Result<(), Error> {
         let (pool, key) = (pool.clone(), key.clone());
         tasks.push(tokio::spawn(async move {
             for message in 0..MESSAGES {
-                let mut client = pool.get().await?;
+                let mut client = pool.acquire().await?;
                 let text = format!("message {message} of task {task}");
                 client
                     .encrypt(&key, text.into_bytes())
@@ -96,7 +96,7 @@ async fn example() -> Result<(), Error> {
     );
 
     // Remove the key, whatever happened.
-    let mut client = pool.get().await?;
+    let mut client = pool.acquire().await?;
     let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
     client.retire(&key, reason).send().await?;
     result

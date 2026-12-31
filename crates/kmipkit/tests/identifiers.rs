@@ -263,7 +263,7 @@ async fn the_asynchronous_client_and_pool_do_the_same() {
 
     // The pool checks a request without taking its one connection.
     let pool = builder().pool_async(1).await.unwrap();
-    let mut held = pool.get().await.unwrap();
+    let mut held = pool.acquire().await.unwrap();
     let request = held.get(id.as_str()).into_request();
     pool.validate_request(&request, &CallOptions::new())
         .unwrap();

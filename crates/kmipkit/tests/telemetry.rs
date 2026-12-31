@@ -93,7 +93,7 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
         .unwrap();
     telemetry.observe_pool("kms", &pool);
 
-    let mut client = pool.get().unwrap();
+    let mut client = pool.acquire().unwrap();
     let created = client.create_aes_key(256).send().unwrap();
     client.get(&created.unique_identifier).send().unwrap();
     client.get("no such object").send().unwrap_err();

@@ -39,7 +39,7 @@ def pool(servers: Servers) -> Iterator[Pool]:
 
 
 def pair(pool: Pool, algorithm: int, length: int = 256) -> tuple[str, str]:
-    with pool.get() as client:
+    with pool.acquire() as client:
         made = client.create_key_pair(
             algorithm,
             length,

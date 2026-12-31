@@ -238,7 +238,7 @@ async fn the_asynchronous_client_sends_it_too() {
         .unwrap();
     let options = CallOptions::new();
     let query = message(Operation::Query, vec![]);
-    let mut client = pool.get().await.unwrap();
+    let mut client = pool.acquire().await.unwrap();
     let answer = client.exchange_message(&query, &options).await.unwrap();
     assert_eq!(status(&answer), ResultStatus::Success);
     client.set_request_hook(|_| Verdict::Refuse("no".into()));

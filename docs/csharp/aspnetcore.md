@@ -56,7 +56,7 @@ WebApplication app = builder.Build();
 app.MapHealthChecks("/health");
 app.MapGet("/versions", (Pool pool) =>
 {
-    using Client client = pool.Get();
+    using Client client = pool.Acquire();
     return string.Join(", ", (client.DiscoverVersions(new DiscoverVersionsRequest()).ProtocolVersions ?? [])
         .Select(version => version.ProtocolVersionValue()));
 });
@@ -273,7 +273,7 @@ and which tokens is the application's matter:
 builder.Services.AddSingleton(services =>
 {
     string[] published = builder.Configuration.GetSection("Tokens:PublicKeys").Get<string[]>()!;
-    using Client client = services.GetRequiredService<Pool>().Get();
+    using Client client = services.GetRequiredService<Pool>().Acquire();
     return published.Select(id => JwsKey.Read(client, id)).ToArray();
 });
 WebApplication app = builder.Build();

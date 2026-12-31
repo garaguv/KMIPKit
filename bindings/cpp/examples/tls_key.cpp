@@ -82,7 +82,7 @@ private:
             if (scheme == kSchemes.end()) {
                 return ssl_private_key_failure;
             }
-            auto client = kms.pool.get(); // it goes back to the pool at the end
+            auto client = kms.pool.acquire(); // it goes back to the pool at the end
             const auto signature = kms.key.sign(client, scheme->hash, scheme->padding, {message, size});
             if (signature.size() > max_out) {
                 return ssl_private_key_failure;

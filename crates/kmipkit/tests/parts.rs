@@ -964,7 +964,7 @@ fn common_parts_give_what_one_request_gives() {
         #[cfg(feature = "tokio")]
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             let pool = builder.pool_async(1).await.unwrap();
-            let mut on = pool.get().await.unwrap();
+            let mut on = pool.acquire().await.unwrap();
             gives_the_same!(on, &mut client, data, count, await);
         });
     }
@@ -1211,7 +1211,7 @@ fn common_parts_closed_by_a_cancellation() {
         #[cfg(feature = "tokio")]
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             let pool = builder.pool_async(1).await.unwrap();
-            let mut client = pool.get().await.unwrap();
+            let mut client = pool.acquire().await.unwrap();
             let mut parts = client.hash(sha256(), b"").in_parts().unwrap();
             parts.add(b"one").await.unwrap();
             parts.add(b"two").await.unwrap();

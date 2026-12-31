@@ -688,7 +688,7 @@ class ShortcutsTest {
 
     @Test
     void aClientOfAPoolHasThem() {
-        try (Pool pool = Pool.open(TestServer.get().options(), 1); Client client = pool.get()) {
+        try (Pool pool = Pool.open(TestServer.get().options(), 1); Client client = pool.acquire()) {
             Id id = client.createAesKey(128).send().uniqueIdentifier();
             client.destroy(id).send();
         }

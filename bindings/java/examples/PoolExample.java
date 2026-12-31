@@ -67,7 +67,7 @@ public final class PoolExample {
         try (Pool pool = Pool.open(options, CONNECTIONS)) {
             Id key = null;
             try {
-                try (Client client = pool.get()) {
+                try (Client client = pool.acquire()) {
                     key = Common.createAesKey(client, Common.uniqueName("pool"),
                         CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);
                     client.activate(key).send();
@@ -99,7 +99,7 @@ public final class PoolExample {
             } finally {
                 // Remove the key, whatever happened.
                 if (key != null) {
-                    try (Client client = pool.get()) {
+                    try (Client client = pool.acquire()) {
                         Common.retire(client, key);
                     }
                 }

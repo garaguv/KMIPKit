@@ -299,11 +299,11 @@ static void either_goes_first(void)
     kmip_pool *pool = NULL;
     OK(kmip_pool_new(&given, 1, &pool, &error));
     kmip_client *client = NULL;
-    OK(kmip_pool_get(pool, &client, &error));
+    OK(kmip_pool_acquire(pool, &client, &error));
     kmip_parts *parts = hashing(client);
     OK(kmip_parts_add(parts, DATA, 5, NULL, &error));
     kmip_client_free(client);
-    OK(kmip_pool_get(pool, &client, &error));
+    OK(kmip_pool_acquire(pool, &client, &error));
     there_and_back(client);
     FAILS(KMIP_STATUS_CONFIGURATION, "ended before", kmip_parts_add(parts, DATA, 5, NULL, &error));
     kmip_client_free(client);
@@ -375,7 +375,7 @@ static void without_blocking(void)
     OK(kmip_async_pool_new(&given, 1, &pool, &error));
     for (int way = 0; way < 3; way++) {
         struct told told = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, NULL, ""};
-        OK(kmip_async_pool_get(pool, got, &told, &error));
+        OK(kmip_async_pool_acquire(pool, got, &told, &error));
         CHECK(wait_for(&told) == KMIP_STATUS_OK);
         kmip_item *sha256 = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
         CHECK(kmip_item_add(sha256, kmip_item_enumeration(KMIP_TAG_HASHING_ALGORITHM,
@@ -413,7 +413,7 @@ static void without_blocking(void)
     struct told told = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, NULL, ""};
     struct told second = told;
     for (int what = 0; what < 3; what++) {
-        OK(kmip_async_pool_get(pool, got, &told, &error));
+        OK(kmip_async_pool_acquire(pool, got, &told, &error));
         CHECK(wait_for(&told) == KMIP_STATUS_OK);
         kmip_item *sha256 = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
         CHECK(kmip_item_add(sha256, kmip_item_enumeration(KMIP_TAG_HASHING_ALGORITHM,

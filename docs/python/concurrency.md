@@ -82,7 +82,7 @@ as they are needed, and lends them to whichever thread asks:
 with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 
     def work() -> None:
-        with pool.get() as client:  # waits for a free connection
+        with pool.acquire() as client:  # waits for a free connection
             key = client.create_aes_key(256)
             client.destroy(key.unique_identifier)
         # the connection went back to the pool with the end of `with`
@@ -103,13 +103,13 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 
 | | |
 |---|---|
-| `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default 30 seconds without any coming back); past it, `PoolTimeout`. |
-| `pool.try_get()` | The same without waiting: `None` if every connection is in use. |
+| `pool.acquire()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default 30 seconds without any coming back); past it, `PoolTimeout`. |
+| `pool.try_acquire()` | The same without waiting: `None` if every connection is in use. |
 | `pool.send(request, call=None)` | Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on. |
 | `pool.validate_request(request)`, `pool.preview_request(request)` | Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on. |
 | `client.close()`, or the end of its `with` | Gives the connection back. |
 | `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, its `size`, and 0. |
-| `pool.close()`, or the end of its `with` | Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections. |
+| `pool.close()`, or the end of its `with` | Closes the clients it lent, each after the call it is in, waits for an `acquire` in progress, and closes the connections. |
 | `pool.close_now()` | The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`. |
 
 - The first connection agrees the KMIP version with the server; the others
@@ -197,7 +197,7 @@ from kmipkit import Pool
 
 async def fetch(pool: Pool, key: str) -> bytes:
     def blocking() -> bytes:
-        with pool.get() as client:
+        with pool.acquire() as client:
             return client.get(key).object.key_bytes(client.version)
 
     return await asyncio.to_thread(blocking)
@@ -443,7 +443,7 @@ Rules for all of them:
 - A function the library calls cannot use, or close, the object that is
   calling it: that raises `RuntimeError` (`the client is already in a call
   on this thread...`). It would deadlock or free what is in use. Nor can one
-  that a client lent by a `Pool` calls close the pool, or wait in its `get`.
+  that a client lent by a `Pool` calls close the pool, or wait in its `acquire`.
 - An `AsyncPool` cannot be closed, by `close()` or `aclose()`, from its own
   thread (from a trace of it,
   or from what runs while an answer is delivered), nor from a handler of the

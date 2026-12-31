@@ -11,7 +11,7 @@ many connections it has.
 | Connections | 1 | up to `size` | up to `size` |
 | Many requests at once | one after the other, in the order of the calls | as many as `size` at once; the rest wait for their turn | one for each client lent |
 | For | A script, a job, a program with little to do | **A server**, and anything with many requests | Several requests that need the same connection, and the [envelope](envelope.md)'s fields |
-| Has | every operation | every operation | `get`, `tryGet` and `use`, which lend clients |
+| Has | every operation | every operation | `acquire`, `tryAcquire` and `use`, which lend clients |
 
 ## The asynchronous pool
 
@@ -133,7 +133,7 @@ await connections.use(async (lent) => {
 await connections.close();
 ```
 
-`pool.get()` gives a client that `close()` gives back, and `pool.tryGet()`
+`pool.acquire()` gives a client that `close()` gives back, and `pool.tryAcquire()`
 gives `null` instead of waiting. A client that is never closed is never given
 back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
@@ -151,7 +151,7 @@ version the first connection agreed on; before there is one, for the newest of
 
 `pool.close()` closes the clients it lent, each after the call it is in, and
 waits for them. A closed pool still says its `size`, and its `idle` and
-`inUse` are 0; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
+`inUse` are 0; an `acquire` that waits for a client rejects with a `StateError`. Do not call it, nor `acquire`, inside a function that a call is
 waiting for (a request hook): it is a `StateError`. `pool.closeNow()`, from
 1.6.0 on, does not wait: the calls under way end as they would, and every other
 rejects with a `StateError`.

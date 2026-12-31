@@ -385,7 +385,7 @@ async fn a_connection_closed_while_idle_costs_no_request() {
         .await
         .unwrap();
     for calls in 1..=3 {
-        let mut client = pool.get().await.unwrap();
+        let mut client = pool.acquire().await.unwrap();
         client.create_aes_key(256).send().await.unwrap();
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
         server.wait_closed(calls);
@@ -682,7 +682,7 @@ async fn a_pool_shares_its_connections_between_tasks() {
         let pool = pool.clone();
         tasks.push(tokio::spawn(async move {
             for _ in 0..5 {
-                let mut client = pool.get().await.unwrap();
+                let mut client = pool.acquire().await.unwrap();
                 let created = client.create_aes_key(256).send().await.unwrap();
                 client.get(&created.unique_identifier).send().await.unwrap();
             }
@@ -699,12 +699,12 @@ async fn a_pool_shares_its_connections_between_tasks() {
 
     // A pool that is full makes the next one wait, without blocking, until
     // a client comes back.
-    let first = pool.get().await.unwrap();
-    let second = pool.get().await.unwrap();
-    let waiting = tokio::time::timeout(Duration::from_millis(100), pool.get()).await;
+    let first = pool.acquire().await.unwrap();
+    let second = pool.acquire().await.unwrap();
+    let waiting = tokio::time::timeout(Duration::from_millis(100), pool.acquire()).await;
     assert!(waiting.is_err(), "a third client of a pool of two");
     drop(first);
-    let third = tokio::time::timeout(Duration::from_secs(5), pool.get()).await;
+    let third = tokio::time::timeout(Duration::from_secs(5), pool.acquire()).await;
     assert!(third.unwrap().is_ok());
     drop(second);
 }
@@ -730,10 +730,10 @@ async fn a_pool_that_cannot_connect_says_so_and_recovers() {
         .pool_async(2)
         .await
         .unwrap();
-    let _first = pool.get().await.unwrap();
+    let _first = pool.acquire().await.unwrap();
     // Each failure gives its place back: the pool never fills with nothing.
     for _ in 0..3 {
-        assert!(matches!(pool.get().await, Err(Error::Transport(_))));
+        assert!(matches!(pool.acquire().await, Err(Error::Transport(_))));
     }
 }
 
@@ -1036,7 +1036,7 @@ async fn a_raw_send_goes_through_a_pool_over_tls() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server).pool_async(2).await.unwrap();
-    let mut client = pool.get().await.unwrap();
+    let mut client = pool.acquire().await.unwrap();
     let created = client.create_aes_key(256).send().await.unwrap();
     let request = GetRequest {
         unique_identifier: Some(created.unique_identifier.clone()),
@@ -1112,7 +1112,7 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
         .unwrap();
 
     let (a, b, b_bytes) = {
-        let mut client = pool.get().await.unwrap();
+        let mut client = pool.acquire().await.unwrap();
         let a = client.create_aes_key(256).send().await.unwrap();
         let b = client.create_aes_key(256).send().await.unwrap();
         let (a, b) = (a.unique_identifier, b.unique_identifier);
@@ -1122,7 +1122,7 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
 
     slow.store(true, Ordering::SeqCst);
     {
-        let mut client = pool.get().await.unwrap();
+        let mut client = pool.acquire().await.unwrap();
         let call = client.get(&a).send();
         let cancelled = tokio::time::timeout(Duration::from_millis(50), call).await;
         assert!(cancelled.is_err(), "the call should have been cancelled");
@@ -1131,7 +1131,7 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
     // The abandoned answer arrives meanwhile, on the old connection.
     tokio::time::sleep(Duration::from_millis(500)).await;
 
-    let mut client = pool.get().await.unwrap();
+    let mut client = pool.acquire().await.unwrap();
     let got = client.get(&b).send().await.unwrap();
     assert_eq!(got.unique_identifier, b);
     assert_eq!(got.object.key_bytes().unwrap(), &b_bytes[..]);
@@ -1184,7 +1184,7 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
         .await
         .unwrap();
 
-    let mut client = pool.get().await.unwrap();
+    let mut client = pool.acquire().await.unwrap();
     let id = client.create_aes_key(256).send().await.unwrap();
     let id = id.unique_identifier;
     slow.store(true, Ordering::SeqCst);
@@ -1221,14 +1221,14 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
     }
     drop(client);
     // A future dropped while it waits for a connection made no call.
-    let held = pool.get().await.unwrap();
+    let held = pool.acquire().await.unwrap();
     assert!(
-        tokio::time::timeout(Duration::from_millis(50), pool.get())
+        tokio::time::timeout(Duration::from_millis(50), pool.acquire())
             .await
             .is_err()
     );
     drop(held);
-    pool.get().await.unwrap().get(&id).send().await.unwrap();
+    pool.acquire().await.unwrap().get(&id).send().await.unwrap();
 
     let events = events.lock().unwrap();
     let told: Vec<String> = events

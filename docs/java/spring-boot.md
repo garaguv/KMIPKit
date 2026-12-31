@@ -72,7 +72,7 @@ public class Application {
     @Bean
     CommandLineRunner versions(Pool pool) {
         return args -> {
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 System.out.println(ProtocolVersion.all(
                     client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions()));
             }
@@ -292,7 +292,7 @@ the settings:
 ```java
 @Bean
 List<JwsKey> tokenKeys(Pool pool, @Value("${tokens.public-keys}") List<String> published) {
-    try (Client client = pool.get()) {
+    try (Client client = pool.acquire()) {
         return published.stream().map(id -> JwsKey.read(client, id)).toList();
     }
 }

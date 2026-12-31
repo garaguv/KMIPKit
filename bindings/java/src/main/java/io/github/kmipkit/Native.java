@@ -1121,70 +1121,36 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ITEM_DESCRIBE =
-        Library.function("kmip_item_describe", FunctionDescriptor.of(ADDRESS, ADDRESS));
-
-    /**
-     * The item as text for a person: names instead of numbers, one item per
-     * line (a line break in a text is written {@code \n}, a backslash {@code \\}), the
-     * bytes of a Byte String or a Big Integer hidden, and so is a password or
-     * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
-     * does not say what it is: the value of a vendor's attribute, and what is under
-     * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
-     * many items are not shown whole. For the caller to free with
-     * {@code kmip_string_free}. Null if {@code item} is null, or nested deeper than 128
-     * levels.
-     */
-    static MemorySegment kmip_item_describe(MemorySegment item) {
-        try {
-            return (MemorySegment) KMIP_ITEM_DESCRIBE.invokeExact(item);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_ITEM_ENCODE =
-        Library.function("kmip_item_encode", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        Library.function("kmip_item_encode", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Writes an item in one of the three encodings: the bytes of TTLV, or the
-     * UTF-8 text of JSON or XML (with no zero byte at the end). {@code out}, from
-     * {@code KMIP_BUFFER_INIT}, is for the caller to free with {@code kmip_buffer_free}.
+     * UTF-8 text of JSON or XML (with no zero byte at the end), with the names
+     * said by {@code names} (null: those of the specification only), which TTLV does
+     * not use. {@code out}, from {@code KMIP_BUFFER_INIT}, is for the caller to free with
+     * {@code kmip_buffer_free}.
      */
-    static int kmip_item_encode(MemorySegment item, int encodingNumber, MemorySegment out, MemorySegment error) {
+    static int kmip_item_encode(MemorySegment item, int encodingNumber, MemorySegment names, MemorySegment out, MemorySegment error) {
         try {
-            return (int) KMIP_ITEM_ENCODE.invokeExact(item, encodingNumber, out, error);
+            return (int) KMIP_ITEM_ENCODE.invokeExact(item, encodingNumber, names, out, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
     private static final MethodHandle KMIP_ITEM_DECODE =
-        Library.function("kmip_item_decode", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+        Library.function("kmip_item_decode", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Reads an item from one of the three encodings. {@code out} receives an item
-     * for the caller to free. TTLV may have any size, and JSON and XML up to
-     * 16 MiB.
+     * for the caller to free. {@code how} says the names and the limits; with null they
+     * are the names of the specification, and TTLV may have any size, and JSON and
+     * XML up to 16 MiB.
      */
-    static int kmip_item_decode(int encodingNumber, MemorySegment data, long len, MemorySegment out, MemorySegment error) {
+    static int kmip_item_decode(int encodingNumber, MemorySegment data, long len, MemorySegment how, MemorySegment out, MemorySegment error) {
         try {
-            return (int) KMIP_ITEM_DECODE.invokeExact(encodingNumber, data, len, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_ENCODE_NAMING =
-        Library.function("kmip_item_encode_naming", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_encode} with the names said by {@code names} (null: those of the
-     * specification only), which TTLV does not use.
-     */
-    static int kmip_item_encode_naming(MemorySegment item, int encodingNumber, MemorySegment names, MemorySegment out, MemorySegment error) {
-        try {
-            return (int) KMIP_ITEM_ENCODE_NAMING.invokeExact(item, encodingNumber, names, out, error);
+            return (int) KMIP_ITEM_DECODE.invokeExact(encodingNumber, data, len, how, out, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -1209,70 +1175,25 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ITEM_DECODE_NAMING =
-        Library.function("kmip_item_decode_naming", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_ITEM_DESCRIBE =
+        Library.function("kmip_item_describe", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_item_decode} with the names said by {@code names} (null: those of the
-     * specification only), which TTLV does not use.
+     * The item as text for a person: names instead of numbers, one item per
+     * line (a line break in a text is written {@code \n}, a backslash {@code \\}), the
+     * bytes of a Byte String or a Big Integer hidden, and so is a password or
+     * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+     * does not say what it is: the value of a vendor's attribute, and what is under
+     * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+     * many items are not shown whole. For the caller to free with
+     * {@code kmip_string_free}. With {@code names}, the items and values of the products in its
+     * {@code vendors} are written by their names instead of their numbers. Null if {@code item}
+     * is null, or nested deeper than 128 levels, or if {@code names} has a product the
+     * library does not know.
      */
-    static int kmip_item_decode_naming(int encodingNumber, MemorySegment data, long len, MemorySegment names, MemorySegment out, MemorySegment error) {
+    static MemorySegment kmip_item_describe(MemorySegment item, MemorySegment names) {
         try {
-            return (int) KMIP_ITEM_DECODE_NAMING.invokeExact(encodingNumber, data, len, names, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_DECODE_WITH =
-        Library.function("kmip_item_decode_with", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_decode_naming} within limits: the bytes are refused if they
-     * are more than {@code max_message_size} (0: the default, 16 MiB; TTLV too,
-     * which {@code kmip_item_decode} reads whatever its size) or if structures are
-     * nested deeper than {@code max_depth} (0: the default, 64 levels; at most 128,
-     * more is taken as 128). For bytes that come from somewhere the program
-     * does not trust. {@code names} may be null. The items have their default limit:
-     * {@code kmip_item_decode_within}.
-     */
-    static int kmip_item_decode_with(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, MemorySegment out, MemorySegment error) {
-        try {
-            return (int) KMIP_ITEM_DECODE_WITH.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_DECODE_WITHIN =
-        Library.function("kmip_item_decode_within", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_decode_with}, refusing also what has more items than
-     * {@code max_message_items}, counting each structure and each field (0: the
-     * default, 262,144, or one for each 64 bytes of {@code max_message_size} if that is
-     * more). From 1.6.0 on.
-     */
-    static int kmip_item_decode_within(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, long maxMessageItems, MemorySegment out, MemorySegment error) {
-        try {
-            return (int) KMIP_ITEM_DECODE_WITHIN.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, maxMessageItems, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_DESCRIBE_NAMING =
-        Library.function("kmip_item_describe_naming", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_describe} with the items and values of the products in
-     * {@code names} (its {@code vendors}) by their names instead of their numbers. Null {@code names} is {@code kmip_item_describe}. For the
-     * caller to free with {@code kmip_string_free}. Null also if {@code names} has a product
-     * the library does not know.
-     */
-    static MemorySegment kmip_item_describe_naming(MemorySegment item, MemorySegment names) {
-        try {
-            return (MemorySegment) KMIP_ITEM_DESCRIBE_NAMING.invokeExact(item, names);
+            return (MemorySegment) KMIP_ITEM_DESCRIBE.invokeExact(item, names);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3083,7 +3004,7 @@ final class Native {
 
     /**
      * Fills {@code naming} with how a client with these settings writes and reads JSON
-     * and XML, for a codec ({@code kmip_item_encode_naming}...) or a listener
+     * and XML, for a codec ({@code kmip_item_encode}...) or a listener
      * ({@code kmip_listener_options.naming}) that should do as it does: {@code settings} are
      * those of the client ({@code kmip_client_settings}), and what they do not say is
      * the standard's. All of {@code naming} is written but its {@code vendors}, which stay as
@@ -3293,7 +3214,7 @@ final class Native {
      * start after this returns, and to the connections the client opens again.
      *
      * Like every function that takes a client, not while another thread uses
-     * it. On a client of a pool ({@code kmip_pool_get}) they last until it is freed:
+     * it. On a client of a pool ({@code kmip_pool_acquire}) they last until it is freed:
      * the pool lends the connection again with its own options. A {@code kmip_pool}
      * has no settings to change once made: its threads share them; a request
      * that needs others says so in its {@code kmip_call}. Those of an asynchronous
@@ -3367,32 +3288,32 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_POOL_GET =
-        Library.function("kmip_pool_get", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_POOL_ACQUIRE =
+        Library.function("kmip_pool_acquire", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Takes a connection of the pool, waiting for one if all are in use (as
      * long as {@code pool_wait_ms} says). It is a client like any other; freeing it
      * gives it back.
      */
-    static int kmip_pool_get(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
+    static int kmip_pool_acquire(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
         try {
-            return (int) KMIP_POOL_GET.invokeExact(poolPointer, client, error);
+            return (int) KMIP_POOL_ACQUIRE.invokeExact(poolPointer, client, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
-    private static final MethodHandle KMIP_POOL_TRY_GET =
-        Library.function("kmip_pool_try_get", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_POOL_TRY_ACQUIRE =
+        Library.function("kmip_pool_try_acquire", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * The same without waiting: if every connection is in use, {@code client}
      * receives null and the call succeeds.
      */
-    static int kmip_pool_try_get(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
+    static int kmip_pool_try_acquire(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
         try {
-            return (int) KMIP_POOL_TRY_GET.invokeExact(poolPointer, client, error);
+            return (int) KMIP_POOL_TRY_ACQUIRE.invokeExact(poolPointer, client, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3402,7 +3323,7 @@ final class Native {
         Library.function("kmip_pool_turn_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_pool_get} in two parts, for a program with a loop of its own, which must not
+     * {@code kmip_pool_acquire} in two parts, for a program with a loop of its own, which must not
      * wait in a thread: this takes a turn, in the same queue as every other call, and does
      * not wait. When {@code kmip_pool_turn_left_ms} gives 0, {@code kmip_pool_turn_take} has a connection
      * for it, or its error. Ask it at once, and when {@code told} is called or that time passes.
@@ -3438,7 +3359,7 @@ final class Native {
         Library.function("kmip_pool_turn_take", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * The connection of the turn, as {@code kmip_pool_get} gives it, which may have to open it;
+     * The connection of the turn, as {@code kmip_pool_acquire} gives it, which may have to open it;
      * or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
      * returns.
      */
@@ -3508,23 +3429,23 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_POOL_CLOSE =
-        Library.function("kmip_pool_close", FunctionDescriptor.ofVoid(ADDRESS));
+    private static final MethodHandle KMIP_POOL_CLOSE_NOW =
+        Library.function("kmip_pool_close_now", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
      * Closes the pool and the clients it lent, each after the call it is in,
      * which ends as it would have. May be called from any thread.
      *
-     * Then {@code kmip_pool_get}, one that waits for a connection too, and every call
+     * Then {@code kmip_pool_acquire}, one that waits for a connection too, and every call
      * of a client lent before fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing
      * is sent. The connections nobody uses are closed now, and that of each
      * client lent when it is freed. The clients and the pool are still to be
      * freed. Closing twice does nothing. Null is accepted. It does not wait for
      * the calls under way: {@code kmip_pool_close_and_wait} does. From 1.5.0 on.
      */
-    static void kmip_pool_close(MemorySegment poolPointer) {
+    static void kmip_pool_close_now(MemorySegment poolPointer) {
         try {
-            KMIP_POOL_CLOSE.invokeExact(poolPointer);
+            KMIP_POOL_CLOSE_NOW.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3534,7 +3455,7 @@ final class Native {
         Library.function("kmip_pool_close_and_wait", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * {@code kmip_pool_close}, and waits until no request of the clients it lent is
+     * {@code kmip_pool_close_now}, and waits until no request of the clients it lent is
      * under way. It does not wait for those clients to be freed. Not to be called
      * from a function that a request waits for (a trace, a request hook, a
      * {@code kmip_transport}): it would wait for itself. Null is accepted. From 1.6.0 on.
@@ -3551,7 +3472,7 @@ final class Native {
         Library.function("kmip_pool_is_closed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
     /**
-     * Whether the pool was closed ({@code kmip_pool_close}, {@code kmip_pool_close_and_wait}).
+     * Whether the pool was closed ({@code kmip_pool_close_now}, {@code kmip_pool_close_and_wait}).
      * True if {@code pool} is null. From 1.6.0 on.
      */
     static boolean kmip_pool_is_closed(MemorySegment poolPointer) {
@@ -3566,8 +3487,8 @@ final class Native {
         Library.function("kmip_pool_free", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Closes the pool, as {@code kmip_pool_close} does, and frees it. No other call may
-     * be using the pool: where another thread may be, call {@code kmip_pool_close} first,
+     * Closes the pool, as {@code kmip_pool_close_now} does, and frees it. No other call may
+     * be using the pool: where another thread may be, call {@code kmip_pool_close_now} first,
      * and this once that thread is done. A client it lent may be freed before or
      * after; until then its calls fail with {@code KMIP_STATUS_CONFIGURATION}. Null is
      * accepted.
@@ -3933,7 +3854,7 @@ final class Native {
 
     /**
      * {@code kmip_send_with} through a client of the pool, taken for this request as
-     * {@code kmip_pool_get} takes one and given back at the end. Several threads may
+     * {@code kmip_pool_acquire} takes one and given back at the end. Several threads may
      * call it at once. {@code call} may be null. From 1.5.0 on.
      */
     static int kmip_pool_send_with(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment response, MemorySegment error) {
@@ -4842,32 +4763,11 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_NEW =
-        Library.function("kmip_async_pool_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
-
-    /**
-     * An asynchronous pool of at most {@code size} connections, with its thread.
-     * The first connection is opened now, to agree with the server on the
-     * version of KMIP: if the server cannot be reached, this is what fails.
-     *
-     * It returns when that is done. A program that must not wait calls it in
-     * another thread, and {@code kmip_async_pool_open} if it may have to end it.
-     *
-     * Only in a library built with its feature {@code async} (the default).
-     */
-    static int kmip_async_pool_new(MemorySegment options, long size, MemorySegment poolOut, MemorySegment error) {
-        try {
-            return (int) KMIP_ASYNC_POOL_NEW.invokeExact(options, size, poolOut, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_ASYNC_OPENING_NEW =
         Library.function("kmip_async_opening_new", FunctionDescriptor.of(ADDRESS));
 
     /**
-     * What to give to {@code kmip_async_pool_open}, to free with
+     * What to give to {@code kmip_async_pool_new}, to free with
      * {@code kmip_async_opening_free}. From 1.6.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -4884,7 +4784,7 @@ final class Native {
         Library.function("kmip_async_opening_cancel", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Ends the {@code kmip_async_pool_open} that was given {@code opening}, or that is given
+     * Ends the {@code kmip_async_pool_new} that was given {@code opening}, or that is given
      * it later: it fails with {@code KMIP_STATUS_CANCELLED}, its connection closed. A
      * pool already made is left as it is. It does not wait, and may be called from
      * any thread, more than once. Null is accepted. From 1.6.0 on.
@@ -4904,7 +4804,7 @@ final class Native {
 
     /**
      * Frees what {@code kmip_async_opening_new} gave, once the
-     * {@code kmip_async_pool_open} it was given to has returned. Null is accepted. From
+     * {@code kmip_async_pool_new} it was given to has returned. Null is accepted. From
      * 1.6.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -4917,20 +4817,25 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_OPEN =
-        Library.function("kmip_async_pool_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_ASYNC_POOL_NEW =
+        Library.function("kmip_async_pool_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_async_pool_new} that another thread can end with
-     * {@code kmip_async_opening_cancel}; {@code opening} may be null. While the system looks
-     * for the address of the host it returns once the system has answered, for
-     * that cannot be interrupted. From 1.6.0 on.
+     * An asynchronous pool of at most {@code size} connections, with its thread.
+     * The first connection is opened now, to agree with the server on the
+     * version of KMIP: if the server cannot be reached, this is what fails.
+     *
+     * It returns when that is done. A program that must not wait calls it in
+     * another thread, and may end it from there with {@code kmip_async_opening_cancel},
+     * if it gives an {@code opening}, which may be null. While the system looks for the
+     * address of the host it returns once the system has answered, for that cannot
+     * be interrupted.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
-    static int kmip_async_pool_open(MemorySegment options, long size, MemorySegment opening, MemorySegment poolOut, MemorySegment error) {
+    static int kmip_async_pool_new(MemorySegment options, long size, MemorySegment opening, MemorySegment poolOut, MemorySegment error) {
         try {
-            return (int) KMIP_ASYNC_POOL_OPEN.invokeExact(options, size, opening, poolOut, error);
+            return (int) KMIP_ASYNC_POOL_NEW.invokeExact(options, size, opening, poolOut, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5010,8 +4915,8 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_CLOSE =
-        Library.function("kmip_async_pool_close", FunctionDescriptor.ofVoid(ADDRESS));
+    private static final MethodHandle KMIP_ASYNC_POOL_CLOSE_NOW =
+        Library.function("kmip_async_pool_close_now", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
      * Closes the pool without waiting, and may be called from any thread, a
@@ -5027,9 +4932,9 @@ final class Native {
      *
      * Only in a library built with its feature {@code async} (the default).
      */
-    static void kmip_async_pool_close(MemorySegment poolPointer) {
+    static void kmip_async_pool_close_now(MemorySegment poolPointer) {
         try {
-            KMIP_ASYNC_POOL_CLOSE.invokeExact(poolPointer);
+            KMIP_ASYNC_POOL_CLOSE_NOW.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5039,7 +4944,7 @@ final class Native {
         Library.function("kmip_async_pool_is_closed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
     /**
-     * Whether the pool was closed ({@code kmip_async_pool_close}), or is null; false for
+     * Whether the pool was closed ({@code kmip_async_pool_close_now}), or is null; false for
      * the pool of a client ({@code kmip_async_client_pool}). From 1.6.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -5229,7 +5134,7 @@ final class Native {
      * Sets the function told what the requests that take a connection from now
      * on do, instead of the one the pool had ({@code kmip_options.trace}, or an
      * earlier call of this). Null: nobody is told. It is called on the thread
-     * of the pool. A client taken from the pool ({@code kmip_async_pool_get}) keeps the
+     * of the pool. A client taken from the pool ({@code kmip_async_pool_acquire}) keeps the
      * one it had until it is given back.
      *
      * This returns without waiting, so the requests sent before it returned
@@ -5291,9 +5196,9 @@ final class Native {
      * on the thread of the pool: from a completion function, a trace function,
      * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
      * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for, and
-     * {@code kmip_async_pool_close}, called before, what waits for a connection.
+     * {@code kmip_async_pool_close_now}, called before, what waits for a connection.
      *
-     * The clients taken from the pool ({@code kmip_async_pool_get}) are closed too: from
+     * The clients taken from the pool ({@code kmip_async_pool_acquire}) are closed too: from
      * then on their calls fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
      * sent; so does data in parts. It does not wait for them to be freed: their
      * connections are closed before this returns (so the {@code close} of a
@@ -5319,8 +5224,8 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_GET =
-        Library.function("kmip_async_pool_get", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_ASYNC_POOL_ACQUIRE =
+        Library.function("kmip_async_pool_acquire", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Takes a connection of the pool, for several calls that go over the same one:
@@ -5342,9 +5247,9 @@ final class Native {
      *
      * Only in a library built with its feature {@code async} (the default).
      */
-    static int kmip_async_pool_get(MemorySegment poolPointer, MemorySegment completion, MemorySegment user, MemorySegment error) {
+    static int kmip_async_pool_acquire(MemorySegment poolPointer, MemorySegment completion, MemorySegment user, MemorySegment error) {
         try {
-            return (int) KMIP_ASYNC_POOL_GET.invokeExact(poolPointer, completion, user, error);
+            return (int) KMIP_ASYNC_POOL_ACQUIRE.invokeExact(poolPointer, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5371,7 +5276,7 @@ final class Native {
      *   {@code kmip_async_pool_in_use} 0 while no call of it runs, and the opposite while
      *   one does. {@code kmip_async_pool_in_flight} and {@code kmip_async_pool_cancel} are of the
      *   whole pool, its clients included.
-     * - {@code kmip_async_pool_get} refuses it, and {@code kmip_async_pool_free} does nothing
+     * - {@code kmip_async_pool_acquire} refuses it, and {@code kmip_async_pool_free} does nothing
      *   with it: the client is given back with {@code kmip_async_client_free}.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -5751,7 +5656,7 @@ final class Native {
         Library.function("kmip_async_parts_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_parts_new} without blocking, over a client of the pool ({@code kmip_async_pool_get}),
+     * {@code kmip_parts_new} without blocking, over a client of the pool ({@code kmip_async_pool_acquire}),
      * so that every part goes through one connection. Nothing is sent yet.
      * {@code kmip_async_encrypt_parts} and the like are this with the types of each.
      *
@@ -6084,54 +5989,18 @@ final class Native {
     }
 
     private static final MethodHandle KMIP_RESPOND =
-        Library.function("kmip_respond", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, ADDRESS, ADDRESS));
+        Library.function("kmip_respond", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * The answer to one request message of a server, for whoever carries the
-     * messages on its own: {@code request} is the message in TTLV, {@code reply} (from
-     * {@code KMIP_BUFFER_INIT}) receives the response (to free with
-     * {@code kmip_buffer_free}) and {@code role} (may be null) the role the client has
-     * after it, a {@code KMIP_ENDPOINT_ROLE_*}.
+     * messages on its own: {@code request} is the message in TTLV, {@code how} its time and its
+     * limits (null: the defaults), {@code reply} (from {@code KMIP_BUFFER_INIT}) receives the
+     * response (to free with {@code kmip_buffer_free}) and {@code role} (may be null) the role
+     * the client has after it, a {@code KMIP_ENDPOINT_ROLE_*}.
      */
-    static int kmip_respond(MemorySegment handlerPointer, MemorySegment request, MemorySegment reply, MemorySegment role, MemorySegment error) {
+    static int kmip_respond(MemorySegment handlerPointer, MemorySegment request, MemorySegment how, MemorySegment reply, MemorySegment role, MemorySegment error) {
         try {
-            return (int) KMIP_RESPOND.invokeExact(handlerPointer, request, reply, role, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_RESPOND_WITH =
-        Library.function("kmip_respond_with", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_respond}, with a time and limits of the caller's own. {@code time_stamp} is
-     * the <em>Time Stamp</em> of the response, in seconds since 1970; null is the time
-     * of the system. {@code max_message_size}, in bytes, and {@code max_depth}, in levels, are
-     * the largest request and the deepest nesting read; 0 is the default, 16 MiB
-     * and 64 levels. The most items of the request is the default, 262,144, or one
-     * for each 64 bytes of {@code max_message_size} if that is more. A request over them
-     * is answered with an <em>Invalid Message</em> failure. From 1.5.0 on.
-     */
-    static int kmip_respond_with(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, MemorySegment reply, MemorySegment role, MemorySegment error) {
-        try {
-            return (int) KMIP_RESPOND_WITH.invokeExact(handlerPointer, request, timeStamp, maxMessageSize, maxDepth, reply, role, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_RESPOND_WITHIN =
-        Library.function("kmip_respond_within", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_respond_with}, with the most items of the request too:
-     * {@code max_message_items}, counting each structure and each field, as that of
-     * {@code kmip_listener_options}; 0 is the default. From 1.6.0 on.
-     */
-    static int kmip_respond_within(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, long maxMessageItems, MemorySegment reply, MemorySegment role, MemorySegment error) {
-        try {
-            return (int) KMIP_RESPOND_WITHIN.invokeExact(handlerPointer, request, timeStamp, maxMessageSize, maxDepth, maxMessageItems, reply, role, error);
+            return (int) KMIP_RESPOND.invokeExact(handlerPointer, request, how, reply, role, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6495,7 +6364,7 @@ final class Native {
 
     /**
      * Waits for the next request of the server, for a program that answers them
-     * one by one instead of with {@code kmip_connection_serve}: with {@code kmip_respond_with}
+     * one by one instead of with {@code kmip_connection_serve}: with {@code kmip_respond}
      * and {@code kmip_connection_reply}. {@code request} (from {@code KMIP_BUFFER_INIT}, to free with
      * {@code kmip_buffer_free}) receives the message, in TTLV whatever the encoding of
      * the connection; its {@code data} is null if the server closed the connection.
@@ -6521,7 +6390,7 @@ final class Native {
     /**
      * Sends the response to the request {@code kmip_connection_receive} gave: {@code response}
      * is the message in TTLV, written in the encoding of the connection. What
-     * {@code role} of {@code kmip_respond_with} says after it is for the program to follow:
+     * {@code role} of {@code kmip_respond} says after it is for the program to follow:
      * with {@code KMIP_ENDPOINT_ROLE_CLIENT} the server sends no more. From 1.5.0 on.
      */
     static int kmip_connection_reply(MemorySegment connectionPointer, MemorySegment response, MemorySegment error) {
@@ -9511,7 +9380,7 @@ final class Native {
         FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
 
     /**
-     * Called when there is a client for a {@code kmip_async_pool_get}, on the thread of
+     * Called when there is a client for a {@code kmip_async_pool_acquire}, on the thread of
      * the pool. Unlike what other completion functions are given, {@code client} is
      * <strong>the caller's from then on</strong>, to free with {@code kmip_async_client_free}, also
      * if nobody waits for it any more; null if there is none, and {@code error} says why.
@@ -9867,15 +9736,10 @@ final class Native {
         "kmip_item_get_text",
         "kmip_item_copy_text",
         "kmip_item_get_bytes",
-        "kmip_item_describe",
         "kmip_item_encode",
         "kmip_item_decode",
-        "kmip_item_encode_naming",
         "kmip_message_length",
-        "kmip_item_decode_naming",
-        "kmip_item_decode_with",
-        "kmip_item_decode_within",
-        "kmip_item_describe_naming",
+        "kmip_item_describe",
         "kmip_mask_describe",
         "kmip_tag_name",
         "kmip_tag_wire_name",
@@ -9994,8 +9858,8 @@ final class Native {
         "kmip_client_set_trace",
         "kmip_client_set_request_hook",
         "kmip_pool_new",
-        "kmip_pool_get",
-        "kmip_pool_try_get",
+        "kmip_pool_acquire",
+        "kmip_pool_try_acquire",
         "kmip_pool_turn_new",
         "kmip_pool_turn_left_ms",
         "kmip_pool_turn_take",
@@ -10003,7 +9867,7 @@ final class Native {
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",
-        "kmip_pool_close",
+        "kmip_pool_close_now",
         "kmip_pool_close_and_wait",
         "kmip_pool_is_closed",
         "kmip_pool_free",
@@ -10071,15 +9935,14 @@ final class Native {
         "kmip_batch_results_count",
         "kmip_batch_results_raw",
         "kmip_batch_results_free",
-        "kmip_async_pool_new",
         "kmip_async_opening_new",
         "kmip_async_opening_cancel",
         "kmip_async_opening_free",
-        "kmip_async_pool_open",
+        "kmip_async_pool_new",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
         "kmip_async_pool_cancel",
-        "kmip_async_pool_close",
+        "kmip_async_pool_close_now",
         "kmip_async_pool_is_closed",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
@@ -10093,7 +9956,7 @@ final class Native {
         "kmip_async_pool_set_trace",
         "kmip_async_pool_set_request_hook",
         "kmip_async_pool_free",
-        "kmip_async_pool_get",
+        "kmip_async_pool_acquire",
         "kmip_async_client_pool",
         "kmip_async_client_free",
         "kmip_async_reply_set",
@@ -10130,8 +9993,6 @@ final class Native {
         "kmip_handler_size",
         "kmip_client_serve",
         "kmip_respond",
-        "kmip_respond_with",
-        "kmip_respond_within",
         "kmip_incoming_socket",
         "kmip_listener_bind",
         "kmip_listener_port",

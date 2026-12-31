@@ -505,7 +505,7 @@ public final class Clients {
     }
 
     private static void keyOfTheThread(Pool pool, List<String> made) {
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             String id = Kit.text(client.create(aes(256)).uniqueIdentifier());
             made.add(id);
             // The client compares: an answer of another thread is an error.
@@ -606,7 +606,7 @@ public final class Clients {
 
     private static void asyncOneClient(Session s) throws Fail {
         try (AsyncPool pool = s.step("connect", () -> AsyncPool.open(s.options(), 2))) {
-            try (AsyncClient client = s.await("connect", pool.get())) {
+            try (AsyncClient client = s.await("connect", pool.acquire())) {
                 String id = Kit.text(s.await("Create", client.create(aes(256))).uniqueIdentifier());
                 s.track(id);
                 s.await("Get", client.get(new GetRequest().uniqueIdentifier(id)));

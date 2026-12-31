@@ -66,7 +66,7 @@ internal sealed class TokenKeys : ICryptoProvider
         _privateKey = configuration["Tokens:PrivateKey"] ?? throw new InvalidOperationException("Tokens:PrivateKey is not set");
         string[] published = configuration.GetSection("Tokens:PublicKeys").Get<string[]>()
             ?? throw new InvalidOperationException("Tokens:PublicKeys is not set");
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         JwsKey[] keys = published.Select(id => JwsKey.Read(client, id)).ToArray();
         _current = keys[0];
         Jwks = JwsKey.JwkSet(keys);
@@ -90,7 +90,7 @@ internal sealed class TokenKeys : ICryptoProvider
 
     private byte[] Sign(ReadOnlySpan<byte> input)
     {
-        using Client client = _pool.Get();
+        using Client client = _pool.Acquire();
         return _current.Sign(client, _privateKey, input);
     }
 

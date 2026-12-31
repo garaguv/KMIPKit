@@ -420,7 +420,7 @@ static void what_one_gives(const row *row)
     kmip_async_pool *pool = NULL;
     OK(kmip_async_pool_new(&options, 1, &pool, NULL));
     struct told taken = {0};
-    OK(kmip_async_pool_get(pool, got, &taken, NULL));
+    OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));
     gives_the_same(client, taken.client, &data, count);
     kmip_async_client_free(taken.client);
@@ -619,7 +619,7 @@ static void cancelled(const row *row)
     kmip_async_pool *pool = NULL;
     OK(kmip_async_pool_new(&options, 1, &pool, NULL));
     struct told taken = {0}, told = {0}, asked = {0}, lost = {0};
-    OK(kmip_async_pool_get(pool, got, &taken, NULL));
+    OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));
     kmip_async_parts *parts = hashing_later(taken.client);
     OK(kmip_async_parts_add(parts, (const uint8_t *)"one", 3, piece, &told, NULL));
@@ -646,7 +646,7 @@ static void cancelled_on_its_way(void)
     kmip_async_pool *pool = NULL;
     OK(kmip_async_pool_new(&options, 1, &pool, NULL));
     struct told taken = {0}, told = {0}, lost = {0};
-    OK(kmip_async_pool_get(pool, got, &taken, NULL));
+    OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));
     kmip_async_parts *parts = hashing_later(taken.client);
     OK(kmip_async_parts_add(parts, (const uint8_t *)"one", 3, piece, &told, NULL));
@@ -671,7 +671,7 @@ static void not_added(const row *row)
     kmip_async_pool *pool = NULL;
     OK(kmip_async_pool_new(&options, 1, &pool, NULL));
     struct told taken = {0}, told = {0};
-    OK(kmip_async_pool_get(pool, got, &taken, NULL));
+    OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));
     for (int what = 0; what < 2; what++) {
         kmip_parts *parts = hashing(client);

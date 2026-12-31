@@ -157,7 +157,7 @@ public sealed class KmipRsa : RSA
             _ => throw SigningKey.Refused("RSA-OAEP with another hash than SHA1, SHA256, SHA384 and SHA512"),
         };
         uint hashing = Number(hash), mask = Number(maskHash);
-        using Client client = Key.Pool.Get();
+        using Client client = Key.Pool.Acquire();
         return PlaintextOf(client.Decrypt(new DecryptRequest()
             .WithUniqueIdentifier(_key.PrivateKey)
             .WithCryptographicParameters(new CryptographicParameters

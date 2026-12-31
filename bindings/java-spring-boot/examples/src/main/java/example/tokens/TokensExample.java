@@ -62,7 +62,7 @@ public class TokensExample {
                 @Value("${tokens.public-keys}") List<String> published) {
             this.pool = pool;
             this.privateKey = privateKey;
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 List<JwsKey> keys = published.stream().map(id -> JwsKey.read(client, id)).toList();
                 this.current = keys.getFirst();
                 this.jwks = JwsKey.jwkSet(keys);
@@ -79,7 +79,7 @@ public class TokensExample {
 
         @Override
         public Base64URL sign(JWSHeader header, byte[] signingInput) throws JOSEException {
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 return Base64URL.encode(current.sign(client, privateKey, signingInput));
             } catch (KmipException error) {
                 throw new JOSEException(error.getMessage(), error);

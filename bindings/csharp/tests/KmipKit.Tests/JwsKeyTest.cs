@@ -219,7 +219,7 @@ public class JwsKeyTest
         Item reason = Structures.RevocationReason(RevocationReasonCode.CessationOfOperation);
         using Pool pool = Pool.Open(options, 2);
         using AsyncPool asynchronous = AsyncPool.Open(options, 1);
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
             .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
         Id secret = pair.PrivateKeyUniqueIdentifier!;

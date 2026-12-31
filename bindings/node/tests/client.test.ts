@@ -60,7 +60,7 @@ test('common_pool_sends_by_itself', async () => {
   const refusing = closing(await Pool.connect(echo(), 1));
   const request = new k.GetRequest({ uniqueIdentifier: 'a-key' });
   const call = { clientCorrelationValue: 'by-the-pool' };
-  const held = await refusing.get();
+  const held = await refusing.acquire();
   const sent = echoed(refusing.send(request, call));
   // What it sends is what it was given, and not what is there when its turn comes.
   request.uniqueIdentifier = 'another';
@@ -82,7 +82,7 @@ test('common_pool_closed_at_once', async () => {
       return 'send';
     };
     const pool = await Pool.connect({ ...server.options(), requestHook }, 1);
-    const client = await pool.get();
+    const client = await pool.acquire();
     let answered = false;
     const sending = client.discoverVersions().then(() => (answered = true));
     await asked.promise;
@@ -91,7 +91,7 @@ test('common_pool_closed_at_once', async () => {
     if (waits) closing = pool.close().then(() => (closed = true));
     else pool.closeNow();
     assert.ok(pool.closed);
-    await assert.rejects(pool.get(), k.StateError);
+    await assert.rejects(pool.acquire(), k.StateError);
     await assert.rejects(client.discoverVersions(), k.StateError);
     await sleep(200);
     assert.deepEqual([answered, closed], [false, false]);
@@ -641,7 +641,7 @@ test('a credential of any type in the options is in every connection', async () 
   );
   const options = server.options({ username: 'someone', credentials: [device] });
   const pool = await Pool.connect(options, 2);
-  for (const lent of [await pool.get(), await pool.get()]) {
+  for (const lent of [await pool.acquire(), await pool.acquire()]) {
     const preview = await lent.previewRequest(new k.DiscoverVersionsRequest());
     assert.match(preview, /someone[^]*SN-0042/);
     assert.doesNotMatch(preview, /hunter2/);
@@ -666,10 +666,10 @@ test('a credential of any type in the options is in every connection', async () 
 
 test('a pool lends its clients', async () => {
   const pool = await Pool.connect(server.options({ poolWaitMs: 50 }), 1);
-  const lent = await pool.get();
+  const lent = await pool.acquire();
   assert.deepEqual([pool.inUse, pool.idle], [1, 0]);
-  assert.equal(await pool.tryGet(), null);
-  await assert.rejects(pool.get(), (error) => {
+  assert.equal(await pool.tryAcquire(), null);
+  await assert.rejects(pool.acquire(), (error) => {
     assert.ok(error instanceof k.PoolTimeout);
     assert.match(error.hint!, /`(Options\.)?poolWaitMs`/);
     assert.ok(error.values!.waitedMs! >= 40, `waited ${error.values!.waitedMs} ms`);
@@ -687,7 +687,7 @@ test('a pool lends its clients', async () => {
   );
   await pool.close();
   assert.ok(pool.closed);
-  await assert.rejects(pool.get(), { code: 'ERR_KMIP_CLOSED' });
+  await assert.rejects(pool.acquire(), { code: 'ERR_KMIP_CLOSED' });
 });
 
 const late = new Error('it waits still');
@@ -695,9 +695,9 @@ const late = new Error('it waits still');
 test('a call waits its time, and more by default when a connection comes back', async () => {
   // What the program said is the whole wait, also when one comes back meanwhile.
   const pool = closing(await Pool.connect(server.options({ poolWaitMs: 600 }), 1));
-  const lent = await pool.get();
+  const lent = await pool.acquire();
   const started = performance.now();
-  const [first, second] = [pool.get(), pool.get()];
+  const [first, second] = [pool.acquire(), pool.acquire()];
   await sleep(300);
   await lent.close();
   const again = await first;
@@ -708,8 +708,8 @@ test('a call waits its time, and more by default when a connection comes back', 
   await again.close();
   // Not said, it is 30 seconds: the library says how long is left.
   const free = closing(await Pool.connect(server.options(), 1));
-  const only = await free.get();
-  const waiting = free.get();
+  const only = await free.acquire();
+  const waiting = free.acquire();
   await assert.rejects(Promise.race([waiting, sleep(100).then(() => Promise.reject(late))]), late);
   await only.close();
   await (await waiting).close();
@@ -723,8 +723,8 @@ test('a connection being opened does not hold back another, and one that fails i
   t.after(() => silent.close());
   const { port } = silent.address() as AddressInfo;
   const pool = closing(await Pool.connect({ host: '127.0.0.1', port, poolWaitMs: 0 }, 2));
-  const calls = [pool.get(), pool.get()].map((each) => assert.rejects(each, k.TlsError));
-  await assert.rejects(pool.get(), k.PoolTimeout);
+  const calls = [pool.acquire(), pool.acquire()].map((each) => assert.rejects(each, k.TlsError));
+  await assert.rejects(pool.acquire(), k.PoolTimeout);
   while (accepted.length < 2) await sleep(5);
   for (const socket of accepted) socket.destroy();
   await Promise.all(calls);
@@ -737,7 +737,7 @@ test('a wait for an answer and the calls that take a connection take turns', asy
     if (kind === k.EventKind.REQUEST && text.includes('Poll')) order.push('poll');
   };
   const pool = closing(await Pool.connect(server.options({ trace }), 1));
-  const lent = await pool.get();
+  const lent = await pool.acquire();
   const before = pool.use(() => void order.push('before'));
   // It is asked whether to stop before the Poll, and again while that waits in the queue.
   let asked = 0;
@@ -759,15 +759,15 @@ test('a turn whose call does not start is left, and its place is for another', a
   const none = t.mock.method(later, 'kmip_pool_turn_take' as never, () =>
     Promise.reject(new Error('the system gives no more threads')),
   );
-  await assert.rejects(pool.get(), /no more threads/);
+  await assert.rejects(pool.acquire(), /no more threads/);
   none.mock.restore();
   assert.equal(pool.inUse, 0);
-  await (await pool.get()).close();
+  await (await pool.acquire()).close();
 });
 
 test('a call that waits without limit looks whether it has a connection, told or not', async (t) => {
   const pool = closing(await Pool.connect(server.options({ poolWaitMs: -1 }), 1));
-  const lent = await pool.get();
+  const lent = await pool.acquire();
   const now = library().now as { kmip_pool_turn_new: (...given: unknown[]) => number };
   const { kmip_pool_turn_new: made } = now;
   // Nobody tells it.
@@ -775,7 +775,7 @@ test('a call that waits without limit looks whether it has a connection, told or
     made(of, null, ...rest),
   );
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const waiting = pool.get();
+  const waiting = pool.acquire();
   await new Promise(setImmediate);
   await lent.close();
   t.mock.timers.tick(30_000);
@@ -784,20 +784,20 @@ test('a call that waits without limit looks whether it has a connection, told or
 
 test('a wait of 0 for a connection does not wait', async () => {
   const pool = closing(await Pool.connect(server.options({ poolWaitMs: 0 }), 1));
-  const lent = await pool.get();
+  const lent = await pool.acquire();
   const started = performance.now();
-  await assert.rejects(pool.get(), k.PoolTimeout);
+  await assert.rejects(pool.acquire(), k.PoolTimeout);
   assert.ok(performance.now() - started < 1000);
   await lent.close();
-  await (await pool.get()).close();
+  await (await pool.acquire()).close();
   const free = closing(await k.AsyncPool.connect(server.options({ poolWaitMs: 0 }), 1));
   const taken = await free.acquire();
   await assert.rejects(free.discoverVersions(), /after 0/);
   await taken.close();
   // Longer than a timer of Node.js takes.
   const long = closing(await Pool.connect(server.options({ poolWaitMs: 2 ** 31 }), 1));
-  const only = await long.get();
-  const waiting = long.get();
+  const only = await long.acquire();
+  const waiting = long.acquire();
   await sleep(20);
   await only.close();
   await (await waiting).close();
@@ -1216,7 +1216,7 @@ test('the calls that wait for a client of a pool wait without a thread, in their
   };
   const pool = await Pool.connect(server.options({ trace }), 1);
   // One, so that the calls also begin in the order of their turns.
-  const lent = await pool.get();
+  const lent = await pool.acquire();
   const threads = () => (process.platform === 'linux' ? readdirSync('/proc/self/task').length : 0);
   const before = threads();
   const order: number[] = [];
@@ -1228,7 +1228,7 @@ test('the calls that wait for a client of a pool wait without a thread, in their
   );
   await sleep(50);
   assert.ok(threads() - before < 10, String(threads() - before));
-  assert.equal(await pool.tryGet(), null);
+  assert.equal(await pool.tryAcquire(), null);
   await lent.close();
   await Promise.all(waiting);
   assert.deepEqual(
@@ -1238,8 +1238,8 @@ test('the calls that wait for a client of a pool wait without a thread, in their
   while (waited.length < waiting.length) await sleep(5);
   assert.ok(waited.every((us) => us >= 40_000));
   // Closing it ends the waits.
-  const last = await pool.get();
-  const late = [pool.get(), pool.get()].map((each) =>
+  const last = await pool.acquire();
+  const late = [pool.acquire(), pool.acquire()].map((each) =>
     assert.rejects(each, { code: 'ERR_KMIP_CLOSED' }),
   );
   await pool.close();
@@ -1249,7 +1249,7 @@ test('the calls that wait for a client of a pool wait without a thread, in their
 
 test('a client that cannot be given back on a thread is given back all the same', async (t) => {
   const pool = await Pool.connect(server.options({ poolWaitMs: 1000 }), 1);
-  const lent = await pool.get();
+  const lent = await pool.acquire();
   const later = library().later as { kmip_client_free: unknown };
   const none = t.mock.method(later, 'kmip_client_free' as never, () =>
     Promise.reject(new Error('the system gives no more threads')),
@@ -1257,7 +1257,7 @@ test('a client that cannot be given back on a thread is given back all the same'
   await lent.close();
   none.mock.restore();
   assert.deepEqual([pool.inUse, pool.idle], [0, 1]);
-  await (await pool.get()).close();
+  await (await pool.acquire()).close();
   await pool.close();
 });
 
@@ -1306,7 +1306,7 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
          holder.of = await make({ ...${options}, trace: () => holder.of });
          watched.push(new WeakRef(holder));
          // Dropped with a call in progress, which still ends.
-         return holder.of.createAesKey ? holder.of.createAesKey(128) : holder.of.get().then((c) => c.createAesKey(128));
+         return holder.of.createAesKey ? holder.of.createAesKey(128) : holder.of.acquire().then((c) => c.createAesKey(128));
        }
        const calls = [
          await drop((o) => Client.connect(o)),

@@ -358,14 +358,14 @@ connections, without blocking the caller.
 
 | Language | A client (and one a pool lends) | A synchronous pool itself | An asynchronous pool |
 |---|---|---|---|
-| Rust | `client.retire(..)` | `pool.get()?.retire(..)`: a pool lends clients and has no calls of its own | `pool.get().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s) |
-| Java | `client.retire(..)`, `RetireCall<DestroyResponse>` | `pool.get().retire(..)`: as in Rust | `pool.retire(..).send()`, `RetireCall<CompletableFuture<DestroyResponse>>` |
+| Rust | `client.retire(..)` | `pool.acquire()?.retire(..)`: a pool lends clients and has no calls of its own | `pool.acquire().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s) |
+| Java | `client.retire(..)`, `RetireCall<DestroyResponse>` | `pool.acquire().retire(..)`: as in Rust | `pool.retire(..).send()`, `RetireCall<CompletableFuture<DestroyResponse>>` |
 | C# | `client.Retire(..)`, `RetireCall<DestroyResponse>` | `pool.Get().Retire(..)`: as in Rust | `await pool.Retire(..).Send()`, `RetireCall<Task<DestroyResponse>>` |
-| C++ | `client.retire(..)`, which sends at once | `pool.get().retire(..)`: as in Rust | `pool.retire(..)`, a `std::future<DestroyResponse>` |
-| Python | `client.retire(..)` | `pool.get().retire(..)`: as in Rust | `await pool.retire(..)` |
+| C++ | `client.retire(..)`, which sends at once | `pool.acquire().retire(..)`: as in Rust | `pool.retire(..)`, a `std::future<DestroyResponse>` |
+| Python | `client.retire(..)` | `pool.acquire().retire(..)`: as in Rust | `await pool.retire(..)` |
 | Go | `client.Retire(..)` | `pool.Retire(..)`: a Go pool has the methods of a client | `pool.Retire(..)`, which waits for the answer as the pool's other methods do |
 | Node.js | `await client.retire(..)` | `await pool.use((client) => client.retire(..))`: as in Rust | `await pool.retire(..)` |
-| C | `kmip_retire` | `kmip_pool_get`, then `kmip_retire`: as in Rust | `kmip_async_retire`, whose completion receives a `kmip_destroy_response` |
+| C | `kmip_retire` | `kmip_pool_acquire`, then `kmip_retire`: as in Rust | `kmip_async_retire`, whose completion receives a `kmip_destroy_response` |
 
 **Not in a batch.** A batch is one message whose requests the server
 carries out in one go, and retire is up to three messages, the second and

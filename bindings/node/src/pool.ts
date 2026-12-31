@@ -221,7 +221,7 @@ export class Pool {
   /** A connection of the pool, waiting for one if all are in use (as long as `Options.poolWaitMs`
    * says; past it, a `PoolTimeout`). Closing it gives it back. Not from a function that a call of one
    * of its clients waits for, whose connection could be the one it waits for. */
-  async get(): Promise<Client> {
+  async acquire(): Promise<Client> {
     this.#outside();
     return await this.#life.use(async (pool) =>
       this.#lendOpen(await keeping((keep) => this.#turn(pool, keep))),
@@ -246,11 +246,11 @@ export class Pool {
   }
 
   /** The same without waiting for one: null if every connection is in use. */
-  tryGet(): Promise<Client | null> {
+  tryAcquire(): Promise<Client | null> {
     return this.#life.use(async (pool) => {
       const handle = await keeping(async (keep) => {
         const out = keep.cell('p');
-        await attemptOff(keep, (error) => off().kmip_pool_try_get(pool, out.address, error));
+        await attemptOff(keep, (error) => off().kmip_pool_try_acquire(pool, out.address, error));
         return out.get('value');
       });
       return handle === null ? null : this.#lendOpen(handle);
@@ -268,7 +268,7 @@ export class Pool {
 
   /** Runs `body` with a connection of the pool, and gives it back when it ends. */
   async use<T>(body: (client: Client) => T | Promise<T>): Promise<T> {
-    const client = await this.get();
+    const client = await this.acquire();
     try {
       return await body(client);
     } finally {
@@ -276,7 +276,7 @@ export class Pool {
     }
   }
 
-  /** Sends a request with a connection of the pool, taken for it as `get` does and given back at the
+  /** Sends a request with a connection of the pool, taken for it as `acquire` does and given back at the
    * end: `Client.send`. For several requests one after another, `use`. From 1.5.0 on. */
   async send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
     return await Client.sending(request, call, (body) =>
@@ -349,7 +349,7 @@ export class Pool {
     this.close().catch(() => undefined);
   }
 
-  /** Closes the pool: the clients it lent are given back, each after the calls it is in, and a `get`
+  /** Closes the pool: the clients it lent are given back, each after the calls it is in, and an `acquire`
    * that waits fails with a `StateError`. Closing again does nothing more. `closeNow` does not wait. */
   async close(): Promise<void> {
     this.#outside();
@@ -940,7 +940,7 @@ export class AsyncPool extends Daily {
       client = await this.#submit(
         'kmip_async_client_completion',
         () => (pool, completion, user, error) =>
-          lib().kmip_async_pool_get(pool, completion, user, error),
+          lib().kmip_async_pool_acquire(pool, completion, user, error),
         (taken) => {
           const giveBack = () => {
             lib().kmip_async_client_free(taken);
@@ -1237,6 +1237,7 @@ export class AsyncPool extends Daily {
     });
   }
 }
+removed(Pool.prototype, { get: 'acquire()', tryGet: 'tryAcquire()' });
 removed(AsyncPool.prototype, {
   setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
 });

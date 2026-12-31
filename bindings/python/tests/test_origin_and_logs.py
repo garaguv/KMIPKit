@@ -192,7 +192,7 @@ def test_the_logs_are_off_until_turned_on_and_carry_no_secret(
 
     def work(pool: Pool) -> None:
         try:
-            with pool.get() as client:
+            with pool.acquire() as client:
                 keys.append(lifecycle(client))
         except BaseException as failure:  # noqa: BLE001 - reported below
             failures.append(failure)

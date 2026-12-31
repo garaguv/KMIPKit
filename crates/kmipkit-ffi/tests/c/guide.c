@@ -679,10 +679,10 @@ static void what_goes_wrong(kmip_options options)
     kmip_pool *pool = NULL;
     CHECK(kmip_pool_new(&patient, 1, &pool, NULL) == KMIP_STATUS_OK);
     kmip_client *held = NULL;
-    CHECK(kmip_pool_get(pool, &held, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_pool_acquire(pool, &held, NULL) == KMIP_STATUS_OK);
     kmip_client *second = NULL;
     kmip_error *error = NULL;
-    kmip_status status = kmip_pool_get(pool, &second, &error);
+    kmip_status status = kmip_pool_acquire(pool, &second, &error);
     report(status, error);
     CHECK(status == KMIP_STATUS_POOL_TIMEOUT && second == NULL);
     kmip_error_free(error);
@@ -822,7 +822,7 @@ static void *worker(void *argument)
         kmip_client *client = NULL;
         kmip_error *error = NULL;
         /* Waits if every connection is in use. */
-        if (kmip_pool_get(pool, &client, &error) != KMIP_STATUS_OK) {
+        if (kmip_pool_acquire(pool, &client, &error) != KMIP_STATUS_OK) {
             fprintf(stderr, "%s\n", kmip_error_message(error));
             kmip_error_free(error);
             return NULL;

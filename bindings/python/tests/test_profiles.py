@@ -384,10 +384,10 @@ def test_settings_change_on_a_connected_client(servers: Servers) -> None:
 
 def test_a_client_of_a_pool_has_its_settings_until_it_goes_back(servers: Servers) -> None:
     with Pool(echo_options(servers), 1) as pool:
-        with pool.get() as lent:
+        with pool.acquire() as lent:
             lent.set_settings(Settings(mask_names=MaskNames.NUMBER))
             assert NUMBERS in create(lent)
-        with pool.get() as lent:
+        with pool.acquire() as lent:
             assert lent.settings() == Settings()
             assert NAMES in create(lent)
 
@@ -434,7 +434,7 @@ def test_a_batch_takes_the_settings_of_a_call(servers: Servers) -> None:
 
 def test_a_pool_and_the_asynchronous_pool_take_the_same_settings(servers: Servers) -> None:
     profile = Profile.find("Cosmian KMS", "5.30.0")
-    with Pool(echo_options(servers, profile=profile), 2) as pool, pool.get() as lent:
+    with Pool(echo_options(servers, profile=profile), 2) as pool, pool.acquire() as lent:
         assert NUMBERS in create(lent)
         assert NAMES in create(lent, Call(mask_names=MaskNames.BY_NAME))
 

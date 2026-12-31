@@ -292,7 +292,7 @@ test('parts and client both left to the collector', async () => {
   };
   for (let turn = 0; turn < 10; turn += 1) {
     await (async () => {
-      await lose(await pool.get());
+      await lose(await pool.acquire());
       await lose(await later.acquire());
     })();
     for (let i = 0; i < 500 && (pool.idle < 1 || later.idle < 1); i += 1) {

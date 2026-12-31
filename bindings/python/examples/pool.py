@@ -62,7 +62,7 @@ def example() -> None:
     with Pool(settings, CONNECTIONS) as pool:
         key: str | Id | None = None
         try:
-            with pool.get() as client:
+            with pool.acquire() as client:
                 key = create_aes_key(
                     client,
                     unique_name("pool"),
@@ -83,7 +83,7 @@ def example() -> None:
         finally:
             # Remove the key, whatever happened.
             if key is not None:
-                with pool.get() as client:
+                with pool.acquire() as client:
                     retire(client, key)
     # The clients a pool lent are closed with it.
 

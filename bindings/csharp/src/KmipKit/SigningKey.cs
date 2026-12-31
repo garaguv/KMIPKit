@@ -37,7 +37,7 @@ internal sealed unsafe class SigningKey
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(privateKey);
         ArgumentNullException.ThrowIfNull(publicKey);
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         return client.WithHandle(handle =>
         {
             using var arena = new MarshalArena();
@@ -57,7 +57,7 @@ internal sealed unsafe class SigningKey
     /// <summary>The same with KMIP's number of the hash: 0 for Ed25519, which takes none.</summary>
     internal byte[] Sign(uint hashing, uint padding, bool digested, ReadOnlySpan<byte> data)
     {
-        using Client client = Pool.Get();
+        using Client client = Pool.Acquire();
         fixed (byte* d = data)
         {
             nint input = (nint)d;

@@ -42,7 +42,7 @@ public final class TelemetryExample {
             Telemetry telemetry = new Telemetry(sdk);
             try (Pool pool = Pool.open(Common.options().trace(telemetry), 2)) {
                 telemetry.observePool("kms", pool);
-                try (Client client = pool.get()) {
+                try (Client client = pool.acquire()) {
                     Id key = Common.createAesKey(client, Common.uniqueName("telemetry"),
                         CryptographicUsageMask.ENCRYPT);
                     // A failure is measured too, with its kind and the server's reason.

@@ -616,7 +616,7 @@ kmip_response_free(&response);
 | `timeout_ms` | 30 seconds | The wait for each read and each write. Negative: forever. |
 | `connect_timeout_ms` | As `timeout_ms` | The wait for the connection to open. |
 | `exchange_timeout_ms` | 0: 120 seconds (negative: no bound beyond `timeout_ms`) | The wait for a whole exchange: writing a request and reading all of its response. Opening the connection is not part of it. |
-| `pool_wait_ms` | 0: until 30 seconds pass without any coming back (negative: for as long as it takes) | How long `kmip_pool_get` waits for a free connection ([pools](pools.md)). |
+| `pool_wait_ms` | 0: until 30 seconds pass without any coming back (negative: for as long as it takes) | How long `kmip_pool_acquire` waits for a free connection ([pools](pools.md)). |
 | `retry` | Once, for the operations that only read | When a request is sent again after the connection failed: a `kmip_retry`. |
 | `connect_retry` | Null: one attempt | How `kmip_connect` tries again to open the first connection: a `kmip_retry`. For a server that is starting or restarting, which may accept the TCP connection before its TLS is ready. |
 | `connection` | `KMIP_CONNECTION_PERSISTENT` | Or `KMIP_CONNECTION_PER_REQUEST`: a connection opened and closed for each request. |

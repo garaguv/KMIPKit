@@ -1173,7 +1173,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         traced, hooked = self._traced, self._hooked
         future = self._submit(
             lambda client: AsyncClient._taken(self, client, traced, hooked),
-            lambda pool, ticket, error: library.kmip_async_pool_get(
+            lambda pool, ticket, error: library.kmip_async_pool_acquire(
                 pool, _CLIENT_COMPLETION, ticket, error
             ),
         )

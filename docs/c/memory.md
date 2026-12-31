@@ -381,7 +381,7 @@ Every function that frees accepts null.
 
 | Object | Made by | Freed with |
 |---|---|---|
-| `kmip_client` | `kmip_connect`, `kmip_client_over`, `kmip_pool_get`, `kmip_pool_try_get` | `kmip_client_free` (a client of a pool goes back to it) |
+| `kmip_client` | `kmip_connect`, `kmip_client_over`, `kmip_pool_acquire`, `kmip_pool_try_acquire` | `kmip_client_free` (a client of a pool goes back to it) |
 | `kmip_pool` | `kmip_pool_new` | `kmip_pool_free`, which closes the clients it lent; each is still to be freed |
 | `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_open`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight |
 | `kmip_async_opening` | `kmip_async_opening_new` | `kmip_async_opening_free`, once the `kmip_async_pool_open` it was given to has returned |

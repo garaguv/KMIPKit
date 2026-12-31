@@ -253,8 +253,8 @@ int main() {
         }},
         {"a_client_has_the_trace_of_when_it_was_lent", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 1);
-            auto one = pool.get().get();
-            auto waiting = pool.get();
+            auto one = pool.acquire().get();
+            auto waiting = pool.acquire();
             const Count second = count();
             pool.set_trace(counting(second));
             one.close();
@@ -843,7 +843,7 @@ int main() {
                     const auto seen = std::make_shared<Seen>();
                     std::optional<AsyncPool> pool(
                         AsyncPool::over(std::make_unique<Carried>(seen), Version::V2_1));
-                    std::optional<AsyncClient> client(pool->get().get());
+                    std::optional<AsyncClient> client(pool->acquire().get());
                     std::optional parts(client->hash_parts(hash));
                     parts->add(std::vector<std::uint8_t>{1}).get();
                     if (destroyed) {

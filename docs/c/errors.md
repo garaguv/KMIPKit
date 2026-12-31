@@ -441,7 +441,7 @@ What to do depends on why it happened:
   certificate works; the program reads `object_type`.
 - **A field the server did not send.** It is null, empty or 0
   ([the fields](messages.md#the-fields)).
-- **`kmip_pool_try_get` with no connection free.** It returns
+- **`kmip_pool_try_acquire` with no connection free.** It returns
   `KMIP_STATUS_OK` and a null client.
 - **Functions that return what they made.** `kmip_attributes_new`,
   `kmip_item_text` and the like return null instead of a status when they

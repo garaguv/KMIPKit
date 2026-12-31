@@ -297,7 +297,7 @@ fn every_client_of_a_pool_asks_the_hook_of_its_builder() {
         .map(|_| {
             let pool = pool.clone();
             thread::spawn(move || {
-                let mut client = pool.get().unwrap();
+                let mut client = pool.acquire().unwrap();
                 let created = client.create_aes_key(256).send().unwrap();
                 let refused = client.destroy(&created.unique_identifier).send();
                 assert!(matches!(refused, Err(Error::Refused(_))));

@@ -303,7 +303,7 @@ kmip_item_free(sha256);
 - The pieces of a *Decrypt* are added with `kmip_decrypt_parts_add`. `kmip_parts_new` and
   `kmip_parts_finish` are those functions for any of the operations, by its number.
 - `kmip_async_encrypt_parts` and the like do it without blocking, over a client of an asynchronous
-  pool (`kmip_async_pool_get`): they give a `kmip_async_parts`, with `kmip_async_parts_add`,
+  pool (`kmip_async_pool_acquire`): they give a `kmip_async_parts`, with `kmip_async_parts_add`,
   `kmip_async_decrypt_parts_add`, `kmip_async_parts_add_file`, `kmip_async_parts_finish` and
   `kmip_async_parts_free`, and are `kmip_async_parts_new` with the types of each. A part is added when
   the completion of the one before was called.

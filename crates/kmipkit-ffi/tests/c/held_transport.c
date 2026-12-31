@@ -115,7 +115,7 @@ static kmip_async_pool *over(struct line *line, uint32_t version)
 static kmip_async_client *taken(kmip_async_pool *pool)
 {
     struct told told = {0};
-    OK(kmip_async_pool_get(pool, got, &told, NULL));
+    OK(kmip_async_pool_acquire(pool, got, &told, NULL));
     until(&told.done);
     OK(told.status);
     return told.client;

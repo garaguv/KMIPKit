@@ -145,12 +145,12 @@ const sharedByThreads = checked(async (s) => {
 const closedWithOneLent = checked(async (s) => {
   const pool = await named(s, 'connect', Pool.connect(s.options(), 2));
   await using_(pool, async () => {
-    const client = await named(s, 'connect', pool.get());
+    const client = await named(s, 'connect', pool.acquire());
     try {
       // It ends when the client is back.
       const closing = pool.close();
       await closed(s, 'a request of the client that was lent', () => client.discoverVersions());
-      await closed(s, 'asking the pool for another', () => pool.get());
+      await closed(s, 'asking the pool for another', () => pool.acquire());
       await client.close();
       await closing;
     } finally {
@@ -613,7 +613,7 @@ const whatWasClosed = checked(async (s) => {
   }
   const none = Buffer.alloc(0);
   await closed(s, 'a request of the client', () => client.discoverVersions(), 'it');
-  await closed(s, 'asking the pool for a client', () => pool.get(), 'it');
+  await closed(s, 'asking the pool for a client', () => pool.acquire(), 'it');
   await closed(
     s,
     'a request of the asynchronous pool',

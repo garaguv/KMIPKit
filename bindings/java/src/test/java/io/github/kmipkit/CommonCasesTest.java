@@ -1580,7 +1580,7 @@ class CommonCasesTest {
             pool.close();
         }
         AsyncPool pool = AsyncPool.over(new Told(), KmipVersion.V2_1);
-        AsyncClient client = pool.get().get(30, TimeUnit.SECONDS);
+        AsyncClient client = pool.acquire().get(30, TimeUnit.SECONDS);
         pool.closeNow();
         assertTrue(client.isClosed());
         CompletionException late = assertThrows(CompletionException.class,
@@ -1654,7 +1654,7 @@ class CommonCasesTest {
             try (AsyncPool pool = AsyncPool.over(always, KmipVersion.V2_1)) {
                 for (boolean taken : new boolean[] {false, true}) {
                     // The one connection of the pool: nothing else is asked of the pool while it is out.
-                    AsyncPool one = taken ? pool.get().join() : pool;
+                    AsyncPool one = taken ? pool.acquire().join() : pool;
                     try (Batch batch = one.batch()) {
                         batch.add(destroy);
                         for (CompletableFuture<?> asked : List.of(one.destroy(destroy), batch.sendAsync())) {

@@ -90,7 +90,7 @@ fn pools(s: &mut Session) {
             let made = Mutex::new(Vec::new());
             let work = || -> Result<(), Error> {
                 for _ in 0..3 {
-                    let mut client = pool.get()?;
+                    let mut client = pool.acquire()?;
                     let id = client
                         .create_aes_key(256)
                         .usage(cipher_usage())
@@ -136,11 +136,11 @@ fn pools(s: &mut Session) {
         "Discover Versions, which must not be sent",
         |s| {
             let pool = s.builder().pool(2).map_err(failed("make the pool"))?;
-            let mut client = pool.get().map_err(failed("connect"))?;
+            let mut client = pool.acquire().map_err(failed("connect"))?;
             pool.close_now();
             let sent = client.discover_versions().send();
             closed("a request of the client that was lent", sent)?;
-            closed("asking the pool for another", pool.get())
+            closed("asking the pool for another", pool.acquire())
         },
     );
 }
@@ -231,7 +231,7 @@ fn asynchronous(s: &mut Session) {
                 let creates = (0..concurrency()).map(|_| {
                     let pool = pool.clone();
                     async move {
-                        pool.get()
+                        pool.acquire()
                             .await?
                             .create_aes_key(256)
                             .usage(cipher_usage())
@@ -246,7 +246,7 @@ fn asynchronous(s: &mut Session) {
                 answers.into_iter().collect::<Checked<Vec<_>>>()?;
                 let gets = made.iter().map(|id| {
                     let (pool, id) = (pool.clone(), id.clone());
-                    async move { pool.get().await?.get(id).send().await }
+                    async move { pool.acquire().await?.get(id).send().await }
                 });
                 let found: Checked<Vec<_>> = all("Get", gets).await.into_iter().collect();
                 let found = found?.into_iter().map(|got| got.unique_identifier);
@@ -255,7 +255,7 @@ fn asynchronous(s: &mut Session) {
                 })?;
                 let destroys = made.iter().map(|id| {
                     let (pool, id) = (pool.clone(), id.clone());
-                    async move { pool.get().await?.destroy(id).send().await }
+                    async move { pool.acquire().await?.destroy(id).send().await }
                 });
                 let gone: Checked<Vec<_>> = all("Destroy", destroys).await.into_iter().collect();
                 gone?;
@@ -292,7 +292,7 @@ fn asynchronous(s: &mut Session) {
             let mut made = None;
             let done = wait_for(async {
                 let pool = builder.pool_async(2).await.map_err(failed("connect"))?;
-                let mut client = pool.get().await.map_err(failed("connect"))?;
+                let mut client = pool.acquire().await.map_err(failed("connect"))?;
                 let created = client
                     .create_aes_key(256)
                     .usage(cipher_usage())
@@ -337,7 +337,7 @@ fn asynchronous(s: &mut Session) {
             let builder = s.builder();
             let ask = |pool: aio::Pool| async move {
                 let request = DiscoverVersionsRequest::default();
-                pool.get().await?.send(&request).await
+                pool.acquire().await?.send(&request).await
             };
             wait_for(async {
                 let pool = builder.pool_async(1).await.map_err(failed("connect"))?;

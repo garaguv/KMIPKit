@@ -376,6 +376,14 @@ def test_common_transfer_that_cannot_begin(servers: Servers, tmp_path: Path) -> 
     assert servers.holds(target) == 1
 
 
+def test_an_old_name_says_the_new_one(servers: Servers) -> None:
+    with kmipkit.Pool(to(servers, servers.port), 1) as pool:
+        for old, now in (("get", r"acquire\(\)"), ("try_get", r"try_acquire\(\)")):
+            assert not hasattr(pool, old)
+            with pytest.raises(AttributeError, match=now):
+                getattr(pool, old)
+
+
 def test_common_transfer_that_says_nothing(servers: Servers, tmp_path: Path) -> None:
     source, target = servers.transfer("import")
     journal = tmp_path / "old.journal"

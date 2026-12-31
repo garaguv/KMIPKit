@@ -3580,8 +3580,8 @@ export interface Functions {
   kmip_client_set_trace(client: Memory, trace: Memory, user: Memory, error: Memory): number;
   kmip_client_set_request_hook(client: Memory, hook: Memory, user: Memory, error: Memory): number;
   kmip_pool_new(options: Memory, size: number | bigint, pool: Memory, error: Memory): number;
-  kmip_pool_get(poolPointer: Memory, client: Memory, error: Memory): number;
-  kmip_pool_try_get(poolPointer: Memory, client: Memory, error: Memory): number;
+  kmip_pool_acquire(poolPointer: Memory, client: Memory, error: Memory): number;
+  kmip_pool_try_acquire(poolPointer: Memory, client: Memory, error: Memory): number;
   kmip_pool_turn_new(poolPointer: Memory, told: Memory, user: Memory, turn: Memory, error: Memory): number;
   kmip_pool_turn_left_ms(turn: Memory): bigint;
   kmip_pool_turn_take(turn: Memory, client: Memory, error: Memory): number;
@@ -3679,7 +3679,7 @@ export interface Functions {
   kmip_async_pool_set_trace(poolPointer: Memory, trace: Memory, user: Memory, error: Memory): number;
   kmip_async_pool_set_request_hook(poolPointer: Memory, hook: Memory, user: Memory, error: Memory): number;
   kmip_async_pool_free(pool: Memory): undefined;
-  kmip_async_pool_get(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_pool_acquire(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_client_pool(client: Memory): Pointer | null;
   kmip_async_client_free(client: Memory): undefined;
   kmip_async_reply_set(reply: Memory, data: Memory, len: number | bigint): undefined;
@@ -3917,7 +3917,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_set_trace: 'async',
   kmip_async_pool_set_request_hook: 'async',
   kmip_async_pool_free: 'async',
-  kmip_async_pool_get: 'async',
+  kmip_async_pool_acquire: 'async',
   kmip_async_client_pool: 'async',
   kmip_async_client_free: 'async',
   kmip_async_reply_set: 'async',

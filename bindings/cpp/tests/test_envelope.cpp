@@ -587,7 +587,7 @@ int main() {
                 threads.emplace_back([&] {
                     try {
                         for (std::size_t i = 0; i < 10; ++i) {
-                            auto client = pool.get();
+                            auto client = pool.acquire();
                             const auto sealed = envelope.seal(client, bytes(i), kContext);
                             if (!same(envelope.open(client, sealed, kContext), bytes(i))) {
                                 ++failures;

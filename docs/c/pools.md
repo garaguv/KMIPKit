@@ -51,7 +51,7 @@ static void *worker(void *argument)
         kmip_client *client = NULL;
         kmip_error *error = NULL;
         /* Waits if every connection is in use. */
-        if (kmip_pool_get(pool, &client, &error) != KMIP_STATUS_OK) {
+        if (kmip_pool_acquire(pool, &client, &error) != KMIP_STATUS_OK) {
             fprintf(stderr, "%s\n", kmip_error_message(error));
             kmip_error_free(error);
             return NULL;
@@ -75,19 +75,19 @@ a pool of 4 connections
 
 | Function | What it does |
 |---|---|
-| `kmip_pool_get` | Takes a connection, waiting for one if all are in use. Once 30 seconds pass without any coming back, or what `pool_wait_ms` of the options says, it fails with `KMIP_STATUS_POOL_TIMEOUT`. |
-| `kmip_pool_try_get` | The same without waiting: if every connection is in use it succeeds and `client` receives null. |
-| `kmip_pool_turn_new` | For a program with a loop of its own: `kmip_pool_get` in two parts. It takes a turn (`kmip_pool_turn`) in the same queue as every other call and does not wait in a thread. `told` (`kmip_turn_told`, or null) is called, from any thread, when what it waits for has come. From 2.0.0 on. |
+| `kmip_pool_acquire` | Takes a connection, waiting for one if all are in use. Once 30 seconds pass without any coming back, or what `pool_wait_ms` of the options says, it fails with `KMIP_STATUS_POOL_TIMEOUT`. |
+| `kmip_pool_try_acquire` | The same without waiting: if every connection is in use it succeeds and `client` receives null. |
+| `kmip_pool_turn_new` | For a program with a loop of its own: `kmip_pool_acquire` in two parts. It takes a turn (`kmip_pool_turn`) in the same queue as every other call and does not wait in a thread. `told` (`kmip_turn_told`, or null) is called, from any thread, when what it waits for has come. From 2.0.0 on. |
 | `kmip_pool_turn_left_ms` | How long that call may still wait: 0 once `kmip_pool_turn_take` has a connection or an error for it; negative, it has no limit. Ask it at once, when `told` is called, and when that time passes. |
 | `kmip_pool_turn_take` | Gives the connection, which it may have to open, or the error, and frees the turn. |
 | `kmip_pool_turn_free` | Leaves the queue. |
 | `kmip_client_free` | Gives a client of a pool back to it, still connected. |
-| `kmip_pool_send_with` | Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_get`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on. |
+| `kmip_pool_send_with` | Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_acquire`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on. |
 | `kmip_pool_size` | How many connections the pool may have, also after `kmip_pool_close_now`. |
 | `kmip_pool_idle` | How many nobody is using. One that was closed, after a failure, a cancelled request or each request, counts too: its next request opens it again. |
 | `kmip_pool_in_use` | How many it has lent and not had back. From 1.2.0 on. |
 | `kmip_pool_request_validate`, `kmip_pool_request_preview` | Check and describe a request as a client of the pool would send it ([diagnostics](diagnostics.md#checking-and-previewing-a-request)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on. |
-| `kmip_pool_close_now` | Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. It does not wait for the calls under way. From 1.5.0 on. |
+| `kmip_pool_close_now` | Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_acquire`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. It does not wait for the calls under way. From 1.5.0 on. |
 | `kmip_pool_close_and_wait` | The same, and returns once no request of the clients it lent is under way. Not from a function that a request waits for (a trace, a request hook, a transport). From 1.6.0 on. |
 | `kmip_pool_is_closed` | Whether it was closed. From 1.6.0 on. |
 | `kmip_pool_free` | Closes the pool, as `kmip_pool_close_now` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. |
@@ -235,7 +235,7 @@ The rules a completion function lives by:
 | `kmip_async_send`, `kmip_async_send_with` | What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](messages.md#more-than-the-fields-of-a-request)). |
 | `kmip_async_send_raw` | `kmip_send_raw` through the pool: the completion's `response` is the payload as the server sent it, a `const kmip_item *` lent for the call ([diagnostics](diagnostics.md#the-payload-as-the-server-wrote-it)). |
 | `kmip_async_send_operation`, `kmip_async_exchange` | A payload the program writes, and a message it encoded itself ([messages](messages.md#a-payload-you-write-yourself)). |
-| `kmip_async_pool_get` | A client of the pool to keep for several calls ([below](#keeping-one-connection)). From 1.5.0 on. |
+| `kmip_async_pool_acquire` | A client of the pool to keep for several calls ([below](#keeping-one-connection)). From 1.5.0 on. |
 | `kmip_async_request_validate`, `kmip_async_request_preview` | Check and describe a request as the pool would send it, in the version of KMIP the pool speaks ([diagnostics](diagnostics.md#checking-and-previewing-a-request)). They need no connection: they neither open one nor wait for one, send nothing, and may be called from any thread, a completion function included. |
 | `kmip_async_batch_new`, `kmip_async_batch_send` | A batch through the pool ([batches](batches.md#without-waiting)). |
 | `kmip_async_retire` | `kmip_retire` through the pool: its requests are sent one after the other on one of its connections, and the completion receives the `kmip_destroy_response` ([retiring an object](shortcuts.md#retiring-an-object-kmip_retire)). |
@@ -313,14 +313,14 @@ static void on_client(void *user, kmip_status status, kmip_async_client *client,
 }
 ```
 
-`kmip_async_pool_get(pool, on_client, user, &error)` asks for it. The function
+`kmip_async_pool_acquire(pool, on_client, user, &error)` asks for it. The function
 it takes is a `kmip_async_client_completion`: as any completion, but **the
 client is yours**, to free with `kmip_async_client_free`, also if you had
 stopped waiting for it.
 
 - **Its calls go one after the other**, however many you give at once.
 - **It is one connection less for the others** until it is freed. If all are in
-  use, `kmip_async_pool_get` waits for one, as long as `pool_wait_ms` says; it
+  use, `kmip_async_pool_acquire` waits for one, as long as `pool_wait_ms` says; it
   is a request in flight, which `kmip_async_pool_cancel` ends. A cancel that
   comes too late does not lose the client: the function is called with it.
 - **What you change through it is its own** (a credential, the settings, the

@@ -2329,7 +2329,7 @@ static void refusal_through_the_asynchronous_pool(const row *row)
     OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
     ask_to_destroy(pool, &refusals);
     kmip_async_client *_Atomic client = NULL;
-    OK(kmip_async_pool_get(pool, on_client, &client, &error));
+    OK(kmip_async_pool_acquire(pool, on_client, &client, &error));
     while (client == NULL) {
         nanosleep(&(struct timespec){0, 1000000}, NULL);
     }

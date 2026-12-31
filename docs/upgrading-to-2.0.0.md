@@ -28,6 +28,7 @@ The program compiles, and does another thing. Look at these first.
 | `new_key` of a blind index without a context, in every language | `new_key_for_any_column` (`newKeyForAnyColumn`, `NewKeyForAnyColumn`, `NewBlindIndexKeyForAnyColumn`, `kmip_blind_index_new_key_for_any_column`). A key for one column is made with its name: `new_key` |
 | `client.set_unreadable_attributes(what)`, and that of the asynchronous pool, in every language | `client.set_settings(...)` with that setting alone: what it does not say stays as it was |
 | Rust: `TransferOptions::new()`, `TransferOptions::new().only(ids)` | `TransferOptions::everything()`, `TransferOptions::only(ids)` |
+| `pool.get()`, `pool.try_get()` (`tryGet`, `Get`, `TryGet`, `GetAsync`, `get_then`, `kmip_pool_get`, `kmip_pool_try_get`, `kmip_async_pool_get`), to take a connection; not Go | `pool.acquire()`, `pool.try_acquire()` (`tryAcquire`, `Acquire`, `TryAcquire`, `AcquireAsync`, `acquire_then`, `kmip_pool_acquire`, `kmip_pool_try_acquire`, `kmip_async_pool_acquire`) |
 | Rust and C: `pool.close()`, `kmip_pool_close`, `kmip_async_pool_close` | `pool.close_now()`, `kmip_pool_close_now`, `kmip_async_pool_close_now`, which do the same; or `close_and_wait`, which waits for the calls under way, but not in a function that one of them waits for |
 | C: `kmip_error_unread_answer_encoding` | `kmip_error_unread_encoding` |
 | C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |

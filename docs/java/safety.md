@@ -92,7 +92,7 @@ Rules for all of them:
   `peerCertificate()` are the exception, and `close()`: the connection ends
   when the function returns). Doing so throws
   `IllegalStateException` in the function, instead of freeing memory the
-  call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a
+  call still uses or waiting for itself (of a `Pool`, `acquire` and `close`). Other objects (another client, a
   queue, a logger) they may use. What a call of an `Envelope` calls, its streams
   among them, cannot close that envelope nor change its settings either: the same
   exception (up to 1.3.0, it waited for ever). Those of an `AsyncPool` may use the pool

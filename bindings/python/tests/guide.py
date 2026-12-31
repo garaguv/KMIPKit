@@ -825,7 +825,7 @@ def _pool() -> None:
     with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 
         def work() -> None:
-            with pool.get() as client:  # waits for a free connection
+            with pool.acquire() as client:  # waits for a free connection
                 key = client.create_aes_key(256)
                 client.destroy(key.unique_identifier)
             # the connection went back to the pool with the end of `with`
@@ -1071,9 +1071,9 @@ def _unknown_profile() -> None:
 
 @part
 def _pool_timeout() -> None:
-    with Pool(dataclasses.replace(options, pool_wait_ms=1), 1) as pool, pool.get():
+    with Pool(dataclasses.replace(options, pool_wait_ms=1), 1) as pool, pool.acquire():
         try:
-            pool.get()
+            pool.acquire()
         except KmipError as error:
             failed(error)
 

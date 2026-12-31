@@ -165,7 +165,7 @@ class OriginAndLogsTest {
                 List<Thread> threads = new ArrayList<>();
                 for (int i = 0; i < 4; i++) {
                     threads.add(Thread.ofPlatform().start(() -> {
-                        try (Client client = pool.get()) {
+                        try (Client client = pool.acquire()) {
                             keys.add(lifecycle(client));
                         } catch (Throwable failure) {
                             failures.add(failure);

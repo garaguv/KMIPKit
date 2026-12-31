@@ -2903,7 +2903,7 @@ impl ClientBuilder {
     }
 
     /// How long a [`Pool`] of this builder waits for a connection when all
-    /// are in use, before [`Pool::get`] fails with
+    /// are in use, before [`Pool::acquire`] fails with
     /// [`Error::PoolTimeout`]. By default, once 30 seconds pass without any
     /// connection coming back ([`DEFAULT_POOL_WAIT`]): the calls of a long
     /// queue that moves do not fail. What is given here is the whole wait

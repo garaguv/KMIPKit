@@ -114,7 +114,7 @@ def _shared_by_threads(s: Session) -> None:
 
     def work() -> None:
         for _ in range(3):
-            with pool.get() as client:
+            with pool.acquire() as client:
                 identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
                 # Destroyed by its thread, and by the check if that failed.
                 s.track(identifier)
@@ -140,7 +140,7 @@ def _shared_by_threads(s: Session) -> None:
 def _closed_with_one_lent(s: Session) -> None:
     with Pool(s.options(), 2) as pool:
         with _named(s, "connect"):
-            client = pool.get()
+            client = pool.acquire()
         pool.close()
         _closed(s, "a request of the client that was lent", client.discover_versions)
         _closed(s, "asking the pool for another", pool.get)

@@ -22,7 +22,7 @@ import java.util.function.ToLongFunction;
  * <pre>{@code
  * try (Pool pool = Pool.open(options, 4)) {
  *     // In each thread:
- *     try (Client client = pool.get()) {
+ *     try (Client client = pool.acquire()) {
  *         client.get(new GetRequest().uniqueIdentifier(id));
  *     }
  * }
@@ -107,13 +107,13 @@ public final class Pool implements AutoCloseable {
      *     calls (the pool's trace) while this thread takes a connection of the
      *     pool or makes a call with one: it could wait for that one
      */
-    public Client get() {
+    public Client acquire() {
         refuseReentry("take another connection and wait for it");
         return shared(pool -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment out = marshal.pointer();
                 MemorySegment error = marshal.pointer();
-                KmipException.check(Native.kmip_pool_get(pool, out, error), error);
+                KmipException.check(Native.kmip_pool_acquire(pool, out, error), error);
                 return lend(out.get(ADDRESS, 0));
             }
         });
@@ -125,12 +125,12 @@ public final class Pool implements AutoCloseable {
      * @return a client, or nothing if every connection is in use
      * @throws KmipException if connecting failed
      */
-    public Optional<Client> tryGet() {
+    public Optional<Client> tryAcquire() {
         return shared(pool -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment out = marshal.pointer();
                 MemorySegment error = marshal.pointer();
-                KmipException.check(Native.kmip_pool_try_get(pool, out, error), error);
+                KmipException.check(Native.kmip_pool_try_acquire(pool, out, error), error);
                 MemorySegment client = out.get(ADDRESS, 0);
                 return client.equals(MemorySegment.NULL) ? Optional.empty() : Optional.of(lend(client));
             }
@@ -151,7 +151,7 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
-     * Sends a request through a client of the pool, taken for it with {@link #get} and given back
+     * Sends a request through a client of the pool, taken for it with {@link #acquire} and given back
      * at the end: {@link Client#send(Request, Call)}. For several requests one after another take
      * a client. From 1.5.0 on.
      *
@@ -163,7 +163,7 @@ public final class Pool implements AutoCloseable {
      *     the server refused it
      */
     public <R extends Response> R send(Request<R> request, Call call) {
-        try (Client client = get()) {
+        try (Client client = acquire()) {
             return client.send(request, call);
         }
     }
@@ -343,7 +343,7 @@ public final class Pool implements AutoCloseable {
      * {@link #close()} without waiting for the calls under way, which end as
      * they would: what the pool has is freed then, on another thread. Every
      * other call, of the clients it lent too, throws
-     * {@link IllegalStateException} from now on, and a {@link #get} that waits
+     * {@link IllegalStateException} from now on, and a {@link #acquire} that waits
      * for a connection a {@link KmipException} of kind
      * {@link ErrorKind#CONFIGURATION}. A {@link #close()} after it waits. From
      * 1.6.0 on.
@@ -359,7 +359,7 @@ public final class Pool implements AutoCloseable {
 
     /**
      * Closes the clients it lent (waiting for a call one of them is making),
-     * then the pool. A {@link #get} that waits in another thread throws
+     * then the pool. A {@link #acquire} that waits in another thread throws
      * {@link IllegalStateException}. Closing twice does nothing.
      * {@link #closeNow()} does not wait.
      *

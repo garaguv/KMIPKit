@@ -284,9 +284,9 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
 
 
 def test_pool_timeout_hint_names_the_option(servers: Servers) -> None:
-    with Pool(options(servers, pool_wait_ms=1), 1) as pool, pool.get():
+    with Pool(options(servers, pool_wait_ms=1), 1) as pool, pool.acquire():
         with pytest.raises(kmipkit.PoolTimeout) as waited:
-            pool.get()
+            pool.acquire()
         assert waited.value.hint is not None
         assert "`Options.pool_wait_ms`" in waited.value.hint
         assert "kmip_" not in waited.value.hint
@@ -298,7 +298,7 @@ def test_pool(servers: Servers) -> None:
 
         def work(name: str) -> None:
             for _ in range(3):
-                with pool.get() as client:
+                with pool.acquire() as client:
                     client.destroy(unique_identifier=create_key(client, name))
 
         names = [f"python-pool-key-{number}" for number in range(4)]
@@ -308,7 +308,7 @@ def test_pool(servers: Servers) -> None:
         for worker in workers:
             worker.join()
         assert 1 <= pool.idle <= 2
-        one, two, three = pool.try_get(), pool.try_get(), pool.try_get()
+        one, two, three = pool.try_acquire(), pool.try_acquire(), pool.try_acquire()
         assert one is not None and two is not None and three is None
         one.close()
         # The pool gives back what it lent when it closes.
@@ -1418,7 +1418,7 @@ def test_common_pool_closed_at_once(servers: Servers, waits: bool) -> None:
 
     pool = Pool(options(servers, request_hook=hook), 1)
     answers: list[object] = []
-    client = pool.get()
+    client = pool.acquire()
     sending = threading.Thread(target=lambda: answers.append(client.discover_versions()))
     sending.start()
     assert asked.wait(30)
@@ -1430,7 +1430,7 @@ def test_common_pool_closed_at_once(servers: Servers, waits: bool) -> None:
         pool.close_now()
         assert sending.is_alive() and not answers
     assert pool.closed
-    for refused in (pool.get, client.discover_versions):
+    for refused in (pool.acquire, client.discover_versions):
         with pytest.raises(kmipkit.ClosedError):
             refused()
     goes_on.set()
@@ -2050,7 +2050,7 @@ def test_a_credential_of_any_type_in_the_options(servers: Servers) -> None:
     )
     given = options(servers, username="someone", credentials=[device])
     assert "hunter2" not in repr(given)
-    with Pool(given, 2) as pool, pool.get() as one, pool.get() as two:
+    with Pool(given, 2) as pool, pool.acquire() as one, pool.acquire() as two:
         for client in (one, two):
             preview = client.preview_request(DiscoverVersionsRequest())
             assert "SN-0042" in preview

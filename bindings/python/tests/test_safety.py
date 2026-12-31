@@ -238,7 +238,7 @@ def test_the_trace_of_a_borrower_ends_when_it_gives_the_client_back(
                 return trace
             pool = Pool(options(trace=counter("pool")), 1)
             for borrower in ("first", "second"):
-                client = pool.get()
+                client = pool.acquire()
                 client.set_trace(counter(borrower))
                 client.discover_versions()
                 client.close()
@@ -248,7 +248,7 @@ def test_the_trace_of_a_borrower_ends_when_it_gives_the_client_back(
                 del junk
                 gc.collect()
             before = dict(seen)
-            third = pool.get()
+            third = pool.acquire()
             third.discover_versions()
             third.close()
             pool.close()
@@ -271,12 +271,12 @@ def test_closing_a_pool_fails_every_get_that_waits(
     servers: Servers, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pool = Pool(options(servers), 1)
-    lent = pool.get()
+    lent = pool.acquire()
     failures: list[BaseException] = []
 
     def wait() -> None:
         try:
-            pool.get()
+            pool.acquire()
         except ValueError as error:
             failures.append(error)
 
@@ -304,7 +304,7 @@ def test_closing_a_pool_fails_every_get_that_waits(
 
     monkeypatch.setattr(Client, "_lent", late)
     with pytest.raises(ValueError, match="the pool was closed"):
-        pool.get()
+        pool.acquire()
     closes.join(10)
     assert not closes.is_alive()
 
@@ -329,7 +329,7 @@ def test_closing_a_pool_waits_for_a_get_in_progress() -> None:
         out = []
         def work():
             try:
-                out.append(pool.get())
+                out.append(pool.acquire())
             except BaseException as error:
                 out.append(error)
         workers = [threading.Thread(target=work) for _ in range(2)]
@@ -343,7 +343,7 @@ def test_closing_a_pool_waits_for_a_get_in_progress() -> None:
             worker.join(10)
         print([type(o).__name__ for o in out])
         try:
-            pool.get()
+            pool.acquire()
         except ValueError as error:
             print("after:", error)
         """)
@@ -548,11 +548,11 @@ def test_a_trace_cannot_wait_for_a_connection_of_its_pool(servers: Servers) -> N
 
     def trace(event: object) -> None:
         try:
-            pool.get()
+            pool.acquire()
         except (RuntimeError, kmipkit.KmipError) as error:
             refused.append(type(error))
 
-    with Pool(options(servers, trace=trace, pool_wait_ms=100), 1) as pool, pool.get() as client:
+    with Pool(options(servers, trace=trace, pool_wait_ms=100), 1) as pool, pool.acquire() as client:
         refused.clear()  # the trace of connecting, while `get` is in the pool
         client.discover_versions()
     assert refused
@@ -1384,7 +1384,7 @@ def test_a_life_is_freed_once_by_two_that_close_it() -> None:
 
 def test_what_holds_a_handle_cannot_be_copied(servers: Servers) -> None:
     stop = kmipkit.probe.ProbeStop()
-    with Pool(options(servers), 1) as pool, pool.get() as client:
+    with Pool(options(servers), 1) as pool, pool.acquire() as client:
         for each in (stop, pool, client):
             for way in (copy.copy, copy.deepcopy, pickle.dumps):
                 with pytest.raises(TypeError, match="cannot be copied nor pickled"):
@@ -1434,18 +1434,18 @@ def test_an_item_is_not_freed_at_the_exit() -> None:
         assert not finalizer.atexit
 
 
-@pytest.mark.parametrize("function", ["kmip_connect", "kmip_pool_get", "kmip_send_raw"])
+@pytest.mark.parametrize("function", ["kmip_connect", "kmip_pool_acquire", "kmip_send_raw"])
 def test_an_interruption_does_not_lose_what_c_gave(
     servers: Servers, monkeypatch: pytest.MonkeyPatch, function: str
 ) -> None:
     library = _Interrupted(function)
-    with Pool(options(servers), 2) as pool, pool.get() as client:
+    with Pool(options(servers), 2) as pool, pool.acquire() as client:
         monkeypatch.setattr(kmipkit.client, "_lib", lambda: library)
         with pytest.raises(KeyboardInterrupt):
             if function == "kmip_connect":
                 Client(options(servers))
-            elif function == "kmip_pool_get":
-                pool.get()
+            elif function == "kmip_pool_acquire":
+                pool.acquire()
             else:
                 client.send_raw(operations.DiscoverVersionsRequest())
         monkeypatch.undo()
@@ -1562,20 +1562,20 @@ def test_a_pool_is_not_closed_by_a_function_of_its_clients(servers: Servers) -> 
             refused.append(str(error))
 
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             client.set_trace(closes)
             client.discover_versions()
             client.set_trace(None)
         assert refused and "one of its clients" in refused[0]
         # It is still open.
-        with pool.get() as client:
+        with pool.acquire() as client:
             client.discover_versions()
 
 
 def test_a_pool_waits_for_a_client_that_is_being_closed(servers: Servers) -> None:
     """Also when the one that closes it was interrupted."""
     pool = Pool(options(servers), 1)
-    client = pool.get()
+    client = pool.acquire()
     client._life.stop()
     closing = threading.Thread(target=pool.close, daemon=True)
     closing.start()

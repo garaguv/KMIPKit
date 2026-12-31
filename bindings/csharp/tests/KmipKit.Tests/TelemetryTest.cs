@@ -79,7 +79,7 @@ public sealed class TelemetryTest
         {
             Telemetry.ObservePool("before", pool);
             var observed = Telemetry.ObservePool("telemetry-test", pool);
-            using (var client = pool.Get())
+            using (var client = pool.Acquire())
             {
                 Assert.Equal(1, pool.InUse);
                 client.DiscoverVersions(new DiscoverVersionsRequest());

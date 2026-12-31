@@ -182,7 +182,7 @@ static void *worker(void *pool)
     char name[32]; /* of this thread: in KMIP a name is of one object only */
     snprintf(name, sizeof name, "logs-%p", (void *)name);
     kmip_client *client = NULL;
-    OK(kmip_pool_get(pool, &client, &error));
+    OK(kmip_pool_acquire(pool, &client, &error));
     if (client != NULL) {
         lifecycle(client, name);
         kmip_client_free(client);

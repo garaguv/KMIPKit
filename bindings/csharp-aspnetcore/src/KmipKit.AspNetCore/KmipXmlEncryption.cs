@@ -42,7 +42,7 @@ public sealed class KmipXmlEncryptor(IServiceProvider services) : IXmlEncryptor
         byte[] sealedData;
         try
         {
-            using Client client = services.GetRequiredService<Pool>().Get();
+            using Client client = services.GetRequiredService<Pool>().Acquire();
             sealedData = services.GetRequiredService<Envelope>().Seal(client, plaintext, Context);
         }
         finally
@@ -66,7 +66,7 @@ public sealed class KmipXmlDecryptor(IServiceProvider services) : IXmlDecryptor
     {
         string value = encryptedElement.Element("value")?.Value
             ?? throw new FormatException("not a key sealed by KmipKit.AspNetCore: no <value>");
-        using Client client = services.GetRequiredService<Pool>().Get();
+        using Client client = services.GetRequiredService<Pool>().Acquire();
         byte[] plaintext = services.GetRequiredService<Envelope>()
             .Open(client, Convert.FromBase64String(value), KmipXmlEncryptor.Context);
         try

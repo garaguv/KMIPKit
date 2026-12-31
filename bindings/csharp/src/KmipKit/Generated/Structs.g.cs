@@ -175,6 +175,16 @@ internal unsafe struct KmipNaming
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipReading
+{
+    public nuint Size;
+    public nint Names;
+    public nuint MaxMessageSize;
+    public nuint MaxDepth;
+    public nuint MaxMessageItems;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipCryptographicParameters
 {
     public nuint Size;
@@ -365,7 +375,7 @@ internal unsafe struct KmipOptions
     public KmipBytes CrlPem;
     public nuint MaxMessageItems;
     public byte DisableTlsSessionReuse;
-    public byte RequireSubjectAltName;
+    public byte AllowCommonName;
     public KmipTextList CrlFiles;
 }
 
@@ -588,6 +598,16 @@ internal unsafe struct KmipHandler
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipResponding
+{
+    public nuint Size;
+    public nint TimeStamp;
+    public nuint MaxMessageSize;
+    public nuint MaxDepth;
+    public nuint MaxMessageItems;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipListenerOptions
 {
     public nuint Size;
@@ -624,6 +644,7 @@ internal unsafe struct KmipListenerOptions
     public nuint MaxHandshakesPerAddress;
     public nuint MaxMessageItems;
     public KmipTextList CrlFiles;
+    public byte AllowCommonName;
 }
 
 [StructLayout(LayoutKind.Sequential)]
