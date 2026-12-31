@@ -533,7 +533,8 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// <param name="value">The <em>Asynchronous Correlation Value</em>.</param>
     /// <param name="upTo">
     /// How long all of it may take: opening a connection, each <em>Poll</em> and the pauses. Zero is one <em>Poll</em>;
-    /// <see cref="Timeout.InfiniteTimeSpan"/>, no limit.
+    /// <see cref="Timeout.InfiniteTimeSpan"/>, no limit. Any other negative is a time that has ended: <see
+    /// cref="ErrorKind.Pending"/>, and nothing is sent.
     /// </param>
     /// <param name="cancellationToken">Stops the wait.</param>
     /// <param name="every">The pause between two; null: 200 ms, doubling up to 5 seconds.</param>

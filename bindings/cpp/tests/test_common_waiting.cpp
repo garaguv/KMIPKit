@@ -127,13 +127,15 @@ int main() {
             auto client = Client::connect(options);
             const std::vector<std::uint8_t> value{1};
             using std::chrono::milliseconds;
-            for (const auto& [up_to, how] : {std::pair{milliseconds(-1), WaitOptions{}},
-                     {milliseconds(1), WaitOptions{.every = milliseconds(0)}},
+            for (const auto& [up_to, how] : {std::pair{milliseconds(1), WaitOptions{.every = milliseconds(0)}},
                      {milliseconds(1), WaitOptions{.silence = milliseconds(0)}}}) {
                 (void)error_of<InvalidArgumentError>([&, up_to = up_to, how = how] {
                     (void)client.wait_for(value, up_to, how);
                 });
             }
+            const auto ended = error_of<Error>(
+                [&] { (void)client.wait_for(value, milliseconds(-5)); }, ErrorKind::Pending);
+            KMIP_CHECK(ended.correlation_value() == value);
             KMIP_CHECK_EQ(polls_of(options), std::string("0"));
         }},
         {"common_wait_stopped_keeps_the_value", [] {
@@ -174,7 +176,7 @@ int main() {
                 } catch (const Error& error) {
                     values = error.values();
                 }
-                KMIP_CHECK(values && values->interrupted && values->may_repeat);
+                KMIP_CHECK(values && values->interrupted && !values->may_repeat);
                 KMIP_CHECK(values->during == static_cast<spec::Operation>(std::stoul(row[1])));
                 KMIP_CHECK(values->done.empty() && values->left.size() == 1);
                 const Left& left = values->left.at(0);

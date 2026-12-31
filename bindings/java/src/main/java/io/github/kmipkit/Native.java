@@ -5389,8 +5389,9 @@ final class Native {
      * {@code response} is a {@code const kmip_poll_response *}.
      *
      * {@code kmip_async_pool_cancel} stops the wait, and closes the connection of a <em>Poll</em>
-     * under way: it ends with {@code KMIP_STATUS_CANCELLED} and the value. The {@code stop} of
-     * {@code wait} is not asked. From 2.0.0 on.
+     * under way: it ends with {@code KMIP_STATUS_CANCELLED} and the value, and {@code done} has that
+     * <em>Poll</em>, not sure, for the answer may be lost with it. The {@code stop} of {@code wait} is not
+     * asked. From 2.0.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
@@ -6431,7 +6432,7 @@ final class Native {
      * }</pre>
      *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if {@code client} or
-     * {@code wait} is null, {@code up_to_ms} is 0, or {@code polled} does not come from its {@code _INIT}
+     * {@code wait} is null, {@code up_to_ms} is 0, another of its times is negative, or {@code polled} does not come from its {@code _INIT}
      * macro. From 2.0.0 on.
      */
     static int kmip_wait_for(MemorySegment client, MemorySegment value, long valueLen, MemorySegment wait, MemorySegment call, MemorySegment polled, MemorySegment error) {

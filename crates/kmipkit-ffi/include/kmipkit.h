@@ -3483,6 +3483,12 @@ typedef struct kmip_options {
 #define KMIP_NO_WAIT INT64_MIN
 
 /**
+ * As long as it takes, in the times of a `kmip_wait`, where a negative is a time that
+ * has ended. From 2.0.0 on.
+ */
+#define KMIP_NO_LIMIT INT64_MAX
+
+/**
  * TLS 1.2.
  */
 #define KMIP_TLS_1_2 12u
@@ -4865,7 +4871,9 @@ typedef struct kmip_wait {
     /**
      * How long all of it may take, in milliseconds: opening a connection, each
      * *Poll* and the pauses. It has to be said: 0 is refused. `KMIP_NO_WAIT` is
-     * one *Poll*; any other negative, no limit.
+     * one *Poll*; `KMIP_NO_LIMIT`, as long as it takes. Any other negative is a time
+     * that has ended, as that of a date that passed: `KMIP_STATUS_PENDING`, and
+     * nothing is sent.
      */
     int64_t up_to_ms;
     /**
@@ -4875,7 +4883,8 @@ typedef struct kmip_wait {
     int64_t every_ms;
     /**
      * How long without any answer of the server before it gives up, counted from
-     * the last one. 0: 60 seconds; negative: it never does.
+     * the last one. 0: 60 seconds; `KMIP_NO_LIMIT`: it never does. A negative is
+     * refused.
      */
     int64_t silence_ms;
     /**
@@ -6055,8 +6064,9 @@ kmip_status kmip_async_retire(
  * `response` is a `const kmip_poll_response *`.
  *
  * `kmip_async_pool_cancel` stops the wait, and closes the connection of a *Poll*
- * under way: it ends with `KMIP_STATUS_CANCELLED` and the value. The `stop` of
- * `wait` is not asked. From 2.0.0 on.
+ * under way: it ends with `KMIP_STATUS_CANCELLED` and the value, and `done` has that
+ * *Poll*, not sure, for the answer may be lost with it. The `stop` of `wait` is not
+ * asked. From 2.0.0 on.
  */
 kmip_status kmip_async_wait_for(
     const kmip_async_pool *pool_pointer,
@@ -7174,7 +7184,7 @@ kmip_status kmip_item_to_pem(const kmip_item *object, kmip_buffer *out, kmip_err
  * ```
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if `client` or
- * `wait` is null, `up_to_ms` is 0, or `polled` does not come from its `_INIT`
+ * `wait` is null, `up_to_ms` is 0, another of its times is negative, or `polled` does not come from its `_INIT`
  * macro. From 2.0.0 on.
  */
 kmip_status kmip_wait_for(

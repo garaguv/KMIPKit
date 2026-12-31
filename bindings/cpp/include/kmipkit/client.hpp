@@ -142,7 +142,8 @@ public:
     /// `Error::correlation_value` of a `PendingError`. It sends *Poll* until the server has the
     /// answer: a convenience of this library, not an operation of KMIP. `up_to` is how long all of it
     /// may take (opening a connection, each *Poll* and the pauses): zero is one *Poll*,
-    /// `std::nullopt` no limit.
+    /// `std::nullopt` no limit, and a negative a time that has ended: `ErrorKind::Pending`, and
+    /// nothing is sent.
     ///
     /// Every error has the value, to wait again with. `ErrorKind::Pending`: the time ended, and the
     /// server had not done it. `ErrorKind::Cancelled`: `stop` said so; a *Poll* under way ends by its

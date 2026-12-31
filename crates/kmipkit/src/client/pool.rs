@@ -159,12 +159,17 @@ impl Pool {
     /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
     /// [`Error::PoolTimeout`].
     pub fn get(&self) -> Result<PooledClient, Error> {
-        self.get_by(None)
+        self.get_until(None, None)
     }
 
     /// [`get`](Pool::get) before `until`, if it is said: waiting for a connection
-    /// and opening one.
-    pub(crate) fn get_by(&self, until: Option<Instant>) -> Result<PooledClient, Error> {
+    /// and opening one. While it waits, `asked` is asked each so often whether to give
+    /// up, which is a [`Error::PoolTimeout`] too.
+    pub(crate) fn get_until(
+        &self,
+        until: Option<Instant>,
+        mut asked: Option<(Duration, &mut dyn FnMut() -> bool)>,
+    ) -> Result<PooledClient, Error> {
         let started = Instant::now();
         let mut waited = false;
         let mut state = self.lock();
@@ -181,32 +186,51 @@ impl Pool {
                 Next::Closed => return Err(Error::PoolClosed),
                 Next::Full => {
                     waited = true;
-                    let returned = &self.shared.returned;
-                    let left = until.map(|until| until.saturating_duration_since(started));
-                    let wait = self.shared.builder.pool_wait;
-                    state = match wait.into_iter().chain(left).min() {
-                        None => returned.wait(state),
-                        Some(wait) => {
-                            let Some(left) = wait.checked_sub(started.elapsed()) else {
-                                drop(state);
-                                log_line_of!(
-                                    warn,
-                                    logging::POOL,
-                                    Ids::NONE,
-                                    "pool={} had no free connection after {}",
-                                    self.shared.id,
-                                    logging::Time(wait)
-                                );
-                                self.waited(Some(started.elapsed()));
-                                return Err(Error::PoolTimeout { waited: wait });
-                            };
-                            returned
-                                .wait_timeout(state, left)
-                                .map(|(state, _)| state)
-                                .map_err(|poisoned| {
-                                    std::sync::PoisonError::new(poisoned.into_inner().0)
-                                })
+                    if let Some((_, gives_up)) = &mut asked {
+                        // A function of the program: without the lock.
+                        drop(state);
+                        if gives_up() {
+                            let waited = started.elapsed();
+                            self.waited(Some(waited));
+                            return Err(Error::PoolTimeout { waited });
                         }
+                        state = self.lock();
+                        // One may have come back meanwhile, and nobody was told.
+                        if state.open < self.shared.size || !state.idle.is_empty() {
+                            continue;
+                        }
+                    }
+                    let left = until.map(|until| until.saturating_duration_since(started));
+                    let limit = self.shared.builder.pool_wait.into_iter().chain(left).min();
+                    let elapsed = started.elapsed();
+                    if let Some(limit) = limit.filter(|limit| *limit <= elapsed) {
+                        drop(state);
+                        log_line_of!(
+                            warn,
+                            logging::POOL,
+                            Ids::NONE,
+                            "pool={} had no free connection after {}",
+                            self.shared.id,
+                            logging::Time(limit)
+                        );
+                        self.waited(Some(elapsed));
+                        return Err(Error::PoolTimeout { waited: limit });
+                    }
+                    let step = asked.as_ref().map(|(step, _)| *step);
+                    let returned = &self.shared.returned;
+                    let now = limit
+                        .map(|limit| limit - elapsed)
+                        .into_iter()
+                        .chain(step)
+                        .min();
+                    state = match now {
+                        None => returned.wait(state),
+                        Some(now) => returned
+                            .wait_timeout(state, now)
+                            .map(|(state, _)| state)
+                            .map_err(|poisoned| {
+                                std::sync::PoisonError::new(poisoned.into_inner().0)
+                            }),
                     }
                     .unwrap_or_else(|poisoned| poisoned.into_inner());
                 }

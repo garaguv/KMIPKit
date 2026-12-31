@@ -117,7 +117,7 @@ static void what_is_left(const row *row)
     CHECK(kmip_byok_wrap(client, &created.unique_identifier, KMIP_CLOUD_AWS, public_key, length,
                          NULL, &wrapped, &error) != KMIP_STATUS_OK);
     const kmip_error_values *values = kmip_error_get_values(error);
-    CHECK(values != NULL && values->interrupted && values->may_repeat);
+    CHECK(values != NULL && values->interrupted && !values->may_repeat);
     if (values != NULL) {
         CHECK(values->during == (uint32_t)atoi(row->field[1]));
         CHECK(values->done.count == 0 && values->left.count == 1);
@@ -409,7 +409,18 @@ static void common_wait_of_zero(void)
     const uint8_t value[] = {1};
     CHECK(kmip_wait_for(later.client, value, 1, &wait, NULL, &polled, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
+    /* A time that has ended. */
     wait.up_to_ms = -1;
+    kmip_error *ended = NULL;
+    CHECK(kmip_wait_for(later.client, value, 1, &wait, NULL, &polled, &ended) ==
+          KMIP_STATUS_PENDING);
+    CHECK(kmip_error_correlation_value(ended).len == 1);
+    kmip_error_free(ended);
+    wait.up_to_ms = 1;
+    wait.silence_ms = -1;
+    CHECK(kmip_wait_for(later.client, value, 1, &wait, NULL, &polled, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    wait.silence_ms = 0;
     wait.every_ms = -1;
     CHECK(kmip_wait_for(later.client, value, 1, &wait, NULL, &polled, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
@@ -429,9 +440,9 @@ static void stopped(const row *row)
 {
     int times = 0;
     kmip_wait wait = KMIP_WAIT_INIT;
-    wait.up_to_ms = -1;
+    wait.up_to_ms = KMIP_NO_LIMIT;
     wait.every_ms = 10;
-    wait.silence_ms = -1;
+    wait.silence_ms = KMIP_NO_LIMIT;
     wait.stop = third;
     wait.stop_user = &times;
     struct later later = asked(row->field[0]);
@@ -447,6 +458,24 @@ static void stopped(const row *row)
         is_pending(&end, row);
         kmip_error_free(end.error);
     }
+    free_later(&later);
+}
+
+/* Cancelled with a Poll under way: its answer may be lost with it. */
+static void a_cancelled_poll_may_be_lost(void)
+{
+    struct later later = asked("Create:Defers:0,Poll:Holds");
+    int times = 0;
+    kmip_wait wait = KMIP_WAIT_INIT;
+    wait.up_to_ms = KMIP_NO_LIMIT;
+    wait.stop = third; /* `waited` cancels it, 50 ms after. */
+    wait.stop_user = &times;
+    struct end end = waited(&later, 2, &wait);
+    CHECK(end.status == KMIP_STATUS_CANCELLED);
+    CHECK(kmip_error_correlation_value(end.error).len == later.len);
+    const kmip_error_values *values = kmip_error_get_values(end.error);
+    CHECK(values != NULL && values->done.count == 1 && !values->done.items[0].sure);
+    kmip_error_free(end.error);
     free_later(&later);
 }
 
@@ -467,6 +496,7 @@ int main(void)
     common_wait_says_a_lost_answer();
     common_wait_of_zero();
     common_wait_stopped_keeps_the_value();
+    a_cancelled_poll_may_be_lost();
     common_interrupted_says_what_is_left();
     what_is_marked_as_once_is_not_sent_again();
     if (failures != 0) {

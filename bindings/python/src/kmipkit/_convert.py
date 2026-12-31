@@ -356,18 +356,20 @@ def wait_to_c(
             return none
         if isinstance(given, bool) or not isinstance(given, (int, float)):
             raise TypeError(f"{what} is a number of seconds, not {type(given).__name__}")
-        if given == 0 and zero is not None:
-            return zero
+        if zero is not None and given <= 0:
+            # A negative is a time that has ended.
+            return zero if given == 0 else -1
         if not given > 0:
             raise ValueError(f"{what} is above 0")
         # At least one: 0 is one not given. An infinite one is the longest.
         return max(1, int(min(given * 1000, float(1 << 62))))
 
+    no_limit = 2**63 - 1  # KMIP_NO_LIMIT
     wait = _ffi.kmip_wait()
     wait.size = sizeof(_ffi.kmip_wait)
-    wait.up_to_ms = milliseconds(seconds, "seconds", -1, -(2**63))  # KMIP_NO_WAIT
+    wait.up_to_ms = milliseconds(seconds, "seconds", no_limit, -(2**63))  # KMIP_NO_WAIT
     wait.every_ms = milliseconds(every, "every", 0)
-    wait.silence_ms = milliseconds(silence, "silence", -1)
+    wait.silence_ms = milliseconds(silence, "silence", no_limit)
     keep = Keep()
     return keep.data(value, False, "value"), wait, call_to_c(call, keep), keep
 

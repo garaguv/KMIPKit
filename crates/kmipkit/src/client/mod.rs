@@ -2007,7 +2007,10 @@ impl Client {
         if item.operation == spec::Operation::SetEndpointRole {
             self.can_receive()?;
         }
-        let (operation, options) = (item.operation, CallOptions::new());
+        let (operation, mut options) = (item.operation, CallOptions::new());
+        // Whoever wrote it may have marked it, which does not come with the bytes: what the
+        // program lets be repeated is of its own requests.
+        options.once = !is_repeatable(&operation);
         let mut message = self
             .core
             .message_of(operation, item.payload, true, &options)?;

@@ -44,6 +44,9 @@ public final class WaitCall<T> {
     private static final long STOP = Layouts.offset(Structs.KMIP_WAIT, "stop");
     private static final long STOP_USER = Layouts.offset(Structs.KMIP_WAIT, "stop_user");
 
+    /** KMIP_NO_LIMIT. */
+    private static final long NO_LIMIT = Long.MAX_VALUE;
+
     /** What sends it: the client or the pool that started it. */
     @FunctionalInterface
     interface Sender<T> {
@@ -60,11 +63,8 @@ public final class WaitCall<T> {
     WaitCall(Sender<T> sender, byte[] value, Duration upTo) {
         this.sender = sender;
         this.value = Objects.requireNonNull(value, "value").clone();
-        if (upTo != null && upTo.isNegative()) {
-            throw new IllegalArgumentException("upTo is negative: null is no limit");
-        }
-        // KMIP_NO_WAIT
-        this.upTo = upTo == null ? -1 : upTo.isZero() ? Long.MIN_VALUE : ClientOptions.millis(upTo);
+        // KMIP_NO_WAIT; and a negative, a time that has ended, stays so.
+        this.upTo = upTo == null ? NO_LIMIT : upTo.isZero() ? Long.MIN_VALUE : ClientOptions.millis(upTo);
     }
 
     private static long above0(Duration time, String what) {
@@ -93,7 +93,7 @@ public final class WaitCall<T> {
      * @return this call
      */
     public WaitCall<T> silence(Duration time) {
-        silence = time == null ? -1 : above0(time, "silence");
+        silence = time == null ? NO_LIMIT : above0(time, "silence");
         return this;
     }
 

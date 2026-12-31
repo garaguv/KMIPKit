@@ -616,6 +616,7 @@ fn write(out: &mut String, documented: &Documented) -> Result<(), String> {
             comment(out, "", &documented.docs);
             let _ = match value.as_str() {
                 "i64::MIN" => writeln!(out, "#define {name} INT64_MIN\n"),
+                "i64::MAX" => writeln!(out, "#define {name} INT64_MAX\n"),
                 _ => writeln!(out, "#define {name} {value}u\n"),
             };
         }

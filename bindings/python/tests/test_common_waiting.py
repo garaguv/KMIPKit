@@ -112,12 +112,14 @@ def test_common_wait_of_zero(servers: Servers) -> None:
     with Client(given) as client, Pool(given, 1) as pool:
         for of in (client, pool):
             for wrong in (
-                {"seconds": -1},
                 {"seconds": 1, "every": 0},
-                {"seconds": 1, "silence": 0},
+                {"seconds": 1, "silence": -1},
             ):
                 with pytest.raises(ValueError, match="above 0"):
                     of.wait_for(b"value", **wrong)  # type: ignore[arg-type]
+            with pytest.raises(Pending) as ended:
+                of.wait_for(b"value", seconds=-1e-9)
+            assert ended.value.correlation_value == b"value"
         assert servers.sent(given.port, "Poll") == 0
 
 
@@ -173,7 +175,7 @@ def test_common_interrupted_says_what_is_left(servers: Servers) -> None:
                 byok.wrap(client, key, Cloud.AWS, public)
         values = raised.value.values
         assert values is not None
-        assert (values.interrupted, values.during, values.may_repeat) == (True, int(during), True)
+        assert (values.interrupted, values.during, values.may_repeat) == (True, int(during), False)
         assert values.done == ()
         (left,) = values.left
         assert (left.sure, left.object is not None) == (said == "yes", said == "yes")

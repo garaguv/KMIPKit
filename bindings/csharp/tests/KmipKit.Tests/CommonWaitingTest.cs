@@ -131,13 +131,15 @@ public sealed class CommonWaitingTest
         using Client client = Client.Connect(To(port));
         foreach (Action wrong in new Action[]
         {
-            () => client.WaitFor([1], TimeSpan.FromSeconds(-2)),
             () => client.WaitFor([1], Timeout.InfiniteTimeSpan, every: TimeSpan.Zero),
             () => client.WaitFor([1], Timeout.InfiniteTimeSpan, silence: TimeSpan.Zero),
         })
         {
             Assert.Throws<ArgumentOutOfRangeException>(wrong);
         }
+        KmipException ended = Assert.ThrowsAny<KmipException>(() => client.WaitFor([1], TimeSpan.FromSeconds(-2)));
+        Assert.Equal(ErrorKind.Pending, ended.Kind);
+        Assert.Equal([1], ended.CorrelationValue);
         Assert.Equal(0, Sent(port, "Poll"));
     }
 
@@ -183,7 +185,7 @@ public sealed class CommonWaitingTest
             Id key = client.CreateAesKey(256).Send().UniqueIdentifier!;
             ErrorValues values =
                 Assert.ThrowsAny<KmipException>(() => Byok.Wrap(client, key, Cloud.Aws, wrappingKey)).Values!;
-            Assert.True(values.Interrupted && values.MayRepeat);
+            Assert.True(values.Interrupted && !values.MayRepeat);
             Assert.Equal(uint.Parse(row[1], Plain), values.During);
             Assert.Empty(values.Done);
             Left left = Assert.Single(values.Left);

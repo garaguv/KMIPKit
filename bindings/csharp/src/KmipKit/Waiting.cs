@@ -8,6 +8,9 @@ namespace KmipKit;
 /// <summary>What a wait for a deferred answer is told, read once for the client and the two pools.</summary>
 internal sealed class Waiting
 {
+    /// <summary>KMIP_NO_LIMIT.</summary>
+    private const long NoLimit = long.MaxValue;
+
     private readonly byte[] _value;
     private readonly long _upTo;
     private readonly long _every;
@@ -18,8 +21,9 @@ internal sealed class Waiting
     {
         ArgumentNullException.ThrowIfNull(value);
         _value = value;
-        // KMIP_NO_WAIT is one Poll, and 0 is refused.
-        _upTo = upTo == TimeSpan.Zero ? long.MinValue : Limit(upTo, nameof(upTo));
+        // KMIP_NO_WAIT is one Poll, and 0 is refused. A negative, a time that has ended, stays so.
+        _upTo = upTo == TimeSpan.Zero ? long.MinValue
+            : upTo == Timeout.InfiniteTimeSpan ? NoLimit : ClientOptions.ToMillis(upTo);
         _every = every is null ? 0 : ClientOptions.ToMillis(Above0(every.Value, nameof(every)));
         _silence = silence is null ? 0 : Limit(silence.Value, nameof(silence));
         _call = call;
@@ -32,7 +36,7 @@ internal sealed class Waiting
     }
 
     private static long Limit(TimeSpan time, string what) =>
-        time == Timeout.InfiniteTimeSpan ? -1 : ClientOptions.ToMillis(Above0(time, what));
+        time == Timeout.InfiniteTimeSpan ? NoLimit : ClientOptions.ToMillis(Above0(time, what));
 
     /// <summary>The call of C that <paramref name="wait"/> makes, given the value, its length, the wait and the call.</summary>
     internal unsafe uint Write(MarshalArena arena, nint stopUser, Func<nint, nuint, nint, nint, uint> wait)

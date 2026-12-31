@@ -1698,7 +1698,7 @@ case wait_of_zero
 row Waiting for the answer of a request that the server performs asynchronously
 server test
 do The same, up to zero, which in C and Go is said with the constant for no wait.
-then It is one *Poll*: the answer if the server has it, and if not a *Pending*, as the line says. Without a time, or with a negative one where null is no limit, it is refused and nothing is sent.
+then It is one *Poll*: the answer if the server has it, and if not a *Pending*, as the line says. With a negative time, which is one that has ended, it is a *Pending* with the value, and nothing is sent. Without a time (null in most, 0 in C and Go), or with another of its times at zero or below, it is refused, or cannot be written, and nothing is sent. In Rust a time has no sign: one that passed is zero.
 data Create:Defers:0 answer
 data Create:Defers:100000 pending
 
@@ -1714,6 +1714,6 @@ row What a call of several requests that stopped had done, and what it left
 row Wrapping a key for AWS, Azure or Google (BYOK)
 server test
 do Makes a key, and wraps it for AWS with `wrapping-key.pem`, on the server of the line.
-then The error says that it was interrupted, the operation that failed (its number) and that it may be made again; that nothing was done to objects of the program; and that one object is left, of type *Public Key*, whose name starts with `kmipkit-byok-`: sure and with its identifier if the line says yes, not sure and without one if it says no.
+then The error says that it was interrupted, the operation that failed (its number) and that it may not be made again, since that would make another of what is left; that nothing was done to objects of the program; and that one object is left, of type *Public Key*, whose name starts with `kmipkit-byok-`: sure and with its identifier if the line says yes, not sure and without one if it says no.
 data Destroy:Refuses:PermissionDenied 20 yes
 data Register:LostAfter 3 no

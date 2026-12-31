@@ -1,6 +1,8 @@
 //! Waiting for the answer of a request the server performs asynchronously: a
 //! convenience of this library over *Poll*, not an operation of its own.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use crate::client::interrupted::{Done, Interrupted};
@@ -16,8 +18,9 @@ const FIRST_PAUSE: Duration = Duration::from_millis(200);
 const LONGEST_PAUSE: Duration = Duration::from_secs(5);
 /// How long without any answer before a wait gives up ([`WaitFor::silence`]).
 const SILENCE: Duration = Duration::from_secs(60);
-/// With less than this left no *Poll* begins: it would end for lack of time, and say
-/// of a server that answers that its answer was lost, or that there is no connection.
+/// What a *Poll* needs at least, besides as long as the one before took. With less left
+/// none begins: it would end for lack of time, and say of a server that answers that
+/// its answer was lost, or that there is no connection.
 const LEAST: Duration = Duration::from_millis(10);
 /// How often a pause asks whether to stop ([`WaitFor::stop`]).
 const STEP: Duration = Duration::from_millis(100);
@@ -43,7 +46,8 @@ macro_rules! wait_for {
             /// answer may have been lost with it, and it is never told as pending. No
             /// *Poll* is sent again by [`Retry`](crate::client::Retry).
             ///
-            /// `up_to` covers opening a connection, each *Poll* and the pauses.
+            /// `up_to` covers opening a connection, each *Poll* and the pauses, the last
+            /// of which is shorter so that the last *Poll* fits.
             /// Only finding the addresses of the host may pass it in the
             /// synchronous client: the system gives no way to limit it.
             ///
@@ -98,14 +102,15 @@ wait_for!(
 );
 #[cfg(feature = "tokio")]
 wait_for!(
-    /// To stop waiting, drop the future: nothing is sent, and the program has the
-    /// value.
+    /// To stop waiting, drop the future: nothing more is sent, and the program has the
+    /// value. If a *Poll* was under way, the answer may be lost with it.
     [&mut] crate::aio::Client, WaitFor
 );
 #[cfg(feature = "tokio")]
 wait_for!(
     /// The pool lends a client for each *Poll*, and has it back in the pauses. To
-    /// stop waiting, drop the future: nothing is sent, and the program has the value.
+    /// stop waiting, drop the future: nothing more is sent, and the program has the value.
+    /// If a *Poll* was under way, the answer may be lost with it.
     [&] crate::aio::Pool, PoolWaitFor
 );
 
@@ -178,6 +183,13 @@ macro_rules! told {
                 self.wait.options = options;
                 self
             }
+
+            /// What to ask if the answer may be lost, once this is dropped: for the C
+            /// library.
+            #[doc(hidden)]
+            pub fn doubt(&self) -> Doubt {
+                self.wait.doubt.clone()
+            }
         }
     };
 }
@@ -211,8 +223,9 @@ impl<S: FnMut() -> bool> WaitFor<'_, Client, S> {
     /// Waits, and returns the answer.
     pub fn send(self) -> Result<PollResponse, Error> {
         let (client, stop) = (self.of, self.stop);
-        self.wait
-            .blocking(stop, |request, options| client.send_with(request, options))
+        self.wait.blocking(stop, |request, options, _| {
+            Ok((Instant::now(), client.send_with(request, options)))
+        })
     }
 }
 
@@ -220,8 +233,9 @@ impl<S: FnMut() -> bool> PoolWaitFor<'_, Pool, S> {
     /// Waits, and returns the answer.
     pub fn send(self) -> Result<PollResponse, Error> {
         let (pool, stop) = (self.of, self.stop);
-        self.wait.blocking(stop, |request, options| {
-            pool.get_by(options.until)?.send_with(request, options)
+        self.wait.blocking(stop, |request, options, ends| {
+            let mut client = pool.get_until(options.until, Some((STEP, ends)))?;
+            Ok((Instant::now(), client.send_with(request, options)))
         })
     }
 }
@@ -229,19 +243,29 @@ impl<S: FnMut() -> bool> PoolWaitFor<'_, Pool, S> {
 /// The same for the two that wait without blocking.
 #[cfg(feature = "tokio")]
 macro_rules! awaited {
-    ($waiting:ident<$of:ty>) => {
+    ($waiting:ident<$of:ty>, |$with:ident, $state:ident| $client:expr) => {
         impl $waiting<'_, $of> {
             /// Waits, and returns the answer.
             pub async fn send(self) -> Result<PollResponse, Error> {
-                let (of, mut state) = (self.of, self.wait.begun()?);
+                let ($with, mut $state) = (self.of, self.wait.begun()?);
                 loop {
-                    let answer = of.send_with(&state.request, &state.options).await;
-                    match state.after(answer, Instant::now()) {
+                    let answer = match $client {
+                        // One of the two is lent, and the other a reference.
+                        #[allow(unused_mut)]
+                        Ok(mut client) => {
+                            $state.leaves();
+                            let began = Instant::now();
+                            let answer = client.send_with(&$state.request, &$state.options).await;
+                            Ok((began, answer))
+                        }
+                        Err(error) => Err(error),
+                    };
+                    match $state.after(answer, Instant::now()) {
                         Next::Ends(result) => return *result,
                         Next::Pauses(pause) => tokio::time::sleep(pause).await,
                     }
-                    if state.overslept(Instant::now()) {
-                        return Err(state.over());
+                    if $state.overslept(Instant::now()) {
+                        return Err($state.over());
                     }
                 }
             }
@@ -249,9 +273,13 @@ macro_rules! awaited {
     };
 }
 #[cfg(feature = "tokio")]
-awaited!(WaitFor<crate::aio::Client>);
+awaited!(WaitFor<crate::aio::Client>, |client, state| {
+    Ok::<_, Error>(&mut *client)
+});
 #[cfg(feature = "tokio")]
-awaited!(PoolWaitFor<crate::aio::Pool>);
+awaited!(PoolWaitFor<crate::aio::Pool>, |pool, state| {
+    pool.get_until(state.options.until, state.silent_at()).await
+});
 
 /// What to wait for, and how.
 struct Wait {
@@ -260,6 +288,21 @@ struct Wait {
     every: Option<Duration>,
     silence: Option<Duration>,
     options: CallOptions,
+    doubt: Doubt,
+}
+
+/// Whether the answer may have been lost with a *Poll*, for who cancels a wait from
+/// outside: the C library, whose error says it.
+#[doc(hidden)]
+#[derive(Debug, Clone, Default)]
+pub struct Doubt(Arc<AtomicBool>);
+
+impl Doubt {
+    /// The end of a wait for `value` that was cancelled.
+    pub fn cancelled(&self, value: Vec<u8>) -> Error {
+        let error = Error::Refused("the wait was cancelled".into());
+        stopped(value, self.0.load(Ordering::Relaxed), error)
+    }
 }
 
 impl Wait {
@@ -270,6 +313,7 @@ impl Wait {
             every: None,
             silence: Some(SILENCE),
             options: CallOptions::new(),
+            doubt: Doubt::default(),
         }
     }
 
@@ -320,9 +364,11 @@ impl Wait {
             pause: self.every.unwrap_or(FIRST_PAUSE),
             fixed: self.every.is_some(),
             silence: self.silence,
+            took: Duration::ZERO,
             answered: begins,
             lost: None,
             failed: None,
+            doubt: self.doubt,
         })
     }
 
@@ -330,7 +376,11 @@ impl Wait {
     fn blocking(
         self,
         mut stop: Option<impl FnMut() -> bool>,
-        mut send: impl FnMut(&PollRequest, &CallOptions) -> Result<PollResponse, Error>,
+        mut send: impl FnMut(
+            &PollRequest,
+            &CallOptions,
+            &mut dyn FnMut() -> bool,
+        ) -> Result<Polled, Error>,
     ) -> Result<PollResponse, Error> {
         let mut state = self.begun()?;
         let mut stops = || stop.as_mut().is_some_and(|stop| stop());
@@ -338,7 +388,16 @@ impl Wait {
             if stops() {
                 return Err(state.stopped());
             }
-            let answer = send(&state.request, &state.options);
+            // While it waits for a connection of a pool too.
+            let (mut stopped, silent_at) = (false, state.silent_at());
+            let mut ends = || {
+                stopped = stopped || stops();
+                stopped || silent_at.is_some_and(|at| Instant::now() >= at)
+            };
+            let answer = send(&state.request, &state.options, &mut ends);
+            if stopped && answer.is_err() {
+                return Err(state.stopped());
+            }
             let mut left = match state.after(answer, Instant::now()) {
                 Next::Ends(result) => return *result,
                 Next::Pauses(pause) => pause,
@@ -358,6 +417,9 @@ impl Wait {
     }
 }
 
+/// When a *Poll* left, and what came of it.
+type Polled = (Instant, Result<PollResponse, Error>);
+
 /// What the answer to a *Poll* leads to.
 enum Next {
     Ends(Box<Result<PollResponse, Error>>),
@@ -375,12 +437,15 @@ struct Waiting {
     /// Whether the pause does not grow.
     fixed: bool,
     silence: Option<Duration>,
+    /// How long the last *Poll* took, once there was a connection.
+    took: Duration,
     /// The last answer that came, or the beginning.
     answered: Instant,
     /// A *Poll* that may have reached the server since then, and had no answer.
     lost: Option<Error>,
     /// The last that did not leave.
     failed: Option<Error>,
+    doubt: Doubt,
 }
 
 /// What an answer that is not a response is.
@@ -404,6 +469,19 @@ enum Told {
 }
 
 impl Told {
+    /// What comes before the *Poll*, as a pool opens a connection: never its answer,
+    /// though a server may have answered another question.
+    fn before(error: &Error) -> Told {
+        use transport::Error as T;
+        match error {
+            Error::LaterRequest(error) => Told::before(error),
+            Error::Transport(T::Io(_) | T::Http(_) | T::Handshake(_))
+            | Error::PoolTimeout { .. }
+            | Error::Server { .. } => Told::Failed,
+            _ => Told::Never,
+        }
+    }
+
     fn of(error: &Error) -> Told {
         use transport::Error as T;
         match error {
@@ -429,13 +507,11 @@ impl Told {
             | Error::UnreadableAttributes { .. } => Told::Unreadable,
             Error::Server { reason, sent, .. } => {
                 let named = sent.as_ref().and_then(|sent| sent.operation);
-                match reason {
-                    Some(reason)
-                        if *reason == ResultReason::InvalidAsynchronousCorrelationValue =>
-                    {
-                        Told::Unknown
-                    }
+                match reason.map(|reason| reason.known()) {
+                    Some(Some(ResultReason::InvalidAsynchronousCorrelationValue)) => Told::Unknown,
                     _ if named.is_some_and(|named| named != Operation::Poll) => Told::OfTheRequest,
+                    // It names the Poll, and it may still be of what was asked for.
+                    Some(reason) if !reason.is_some_and(may_be_of_poll) => Told::OfTheRequest,
                     _ => Told::Refused,
                 }
             }
@@ -444,15 +520,63 @@ impl Told {
     }
 }
 
+/// Whether a *Poll* may be refused for this: KMIP has the list of its errors (Table
+/// 277 in 2.1, Table 386 in 3.0). The three last are not in it, and are of a server that
+/// attends nobody now. Any other is of the operation that was waited for.
+fn may_be_of_poll(reason: ResultReason) -> bool {
+    use ResultReason as Reason;
+    matches!(
+        reason,
+        Reason::InvalidAsynchronousCorrelationValue
+            | Reason::AttestationFailed
+            | Reason::AttestationRequired
+            | Reason::FeatureNotSupported
+            | Reason::InvalidField
+            | Reason::InvalidMessage
+            | Reason::OperationNotSupported
+            | Reason::PermissionDenied
+            | Reason::ResponseTooLarge
+            | Reason::ServerLimitExceeded
+            | Reason::GeneralFailure
+            | Reason::AuthenticationNotSuccessful
+    )
+}
+
 impl Waiting {
-    /// What to do at `now`, after this answer.
-    fn after(&mut self, answer: Result<PollResponse, Error>, now: Instant) -> Next {
+    /// A *Poll* leaves: until its answer comes, it may be lost with it.
+    #[cfg(feature = "tokio")]
+    fn leaves(&self) {
+        self.doubt.0.store(true, Ordering::Relaxed);
+    }
+
+    /// When it gives up if no answer comes.
+    fn silent_at(&self) -> Option<Instant> {
+        self.silence
+            .and_then(|silence| self.answered.checked_add(silence))
+    }
+
+    /// What to do at `now`, after the answer to a *Poll*; the outer error, if there was
+    /// no connection for it.
+    fn after(&mut self, answer: Result<Polled, Error>, now: Instant) -> Next {
         let ends = |error: Interrupted| Next::Ends(Box::new(Err(error.into())));
-        let error = match answer {
-            Ok(response) => return Next::Ends(Box::new(Ok(response))),
-            Err(error) => error,
+        if let Ok((began, _)) = &answer {
+            self.took = now.saturating_duration_since(*began);
+        }
+        let (error, told) = match answer {
+            Ok((_, Ok(response))) => return Next::Ends(Box::new(Ok(response))),
+            Ok((_, Err(error))) => {
+                let told = Told::of(&error);
+                (error, told)
+            }
+            Err(error) => {
+                let told = Told::before(&error);
+                (error, told)
+            }
         };
-        match Told::of(&error) {
+        let lost =
+            matches!(told, Told::Lost) || self.lost.is_some() && !matches!(told, Told::NotDone);
+        self.doubt.0.store(lost, Ordering::Relaxed);
+        match told {
             Told::NotDone => {
                 self.answered = now;
                 (self.lost, self.failed) = (None, None);
@@ -465,8 +589,9 @@ impl Waiting {
             }
             Told::Unreadable => {
                 return ends(self.interrupted(
-                    "the answer came and cannot be read: the server does not give it again. Look \
-                     for what was asked for by its name",
+                    "the answer came and cannot be read. Correct what does not let it, if it is \
+                     here (a limit of size), and wait again; the server may not give it again, and \
+                     then look for what was asked for by its name",
                     error,
                     Some(true),
                     false,
@@ -496,33 +621,40 @@ impl Waiting {
             Told::Refused => {
                 let lost = self.lost.is_some();
                 return ends(self.interrupted(
-                    "the refusal may be of the Poll itself, and what was asked for may go on: \
-                     wait again once the cause is gone",
+                    "the refusal may be of the Poll, and then what was asked for goes on: wait again \
+                     once the cause is gone. It may also be how what was asked for ended: if it comes \
+                     again, look for it by its name",
                     error,
                     lost.then_some(false),
                     true,
                 ));
             }
         }
-        let silent = (self.silence)
-            .is_some_and(|silence| now.saturating_duration_since(self.answered) >= silence);
-        let late = (self.options.until).is_some_and(|until| {
-            let after = now.checked_add(self.pause.saturating_add(LEAST));
-            after.is_none_or(|after| after > until)
-        });
-        if !(self.single || silent || late) {
-            let pause = self.pause;
-            if !self.fixed {
-                self.pause = pause.saturating_mul(2).min(LONGEST_PAUSE);
-            }
-            return Next::Pauses(pause);
+        let silent = self.silent_at().is_some_and(|at| now >= at);
+        if self.single || silent {
+            return Next::Ends(Box::new(Err(self.over())));
         }
-        Next::Ends(Box::new(Err(self.over())))
+        let mut pause = self.pause;
+        if let Some(until) = self.options.until {
+            let left = until.saturating_duration_since(now);
+            // Room for the last Poll, if it takes twice as long as this one and the thread
+            // wakes late.
+            let room = self.took.saturating_add(LEAST).saturating_mul(2);
+            if left <= room {
+                return Next::Ends(Box::new(Err(self.over())));
+            }
+            pause = pause.min(left - room);
+        }
+        if !self.fixed {
+            self.pause = self.pause.saturating_mul(2).min(LONGEST_PAUSE);
+        }
+        Next::Pauses(pause)
     }
 
     /// Whether the time passed in a pause that was to end before.
     fn overslept(&self, now: Instant) -> bool {
-        (self.options.until).is_some_and(|until| until.saturating_duration_since(now) < LEAST)
+        let least = self.took.saturating_add(LEAST);
+        (self.options.until).is_some_and(|until| until.saturating_duration_since(now) < least)
     }
 
     /// The end of a wait whose time, or the silence, is over.
@@ -553,10 +685,9 @@ impl Waiting {
 
     /// The end of a wait that the program stopped.
     fn stopped(&self) -> Error {
-        let lost = self.lost.is_some();
         let error = Error::Refused("the program stopped the wait".into());
-        self.interrupted(not_sent(lost), error, lost.then_some(false), true)
-            .into()
+        let value = self.request.asynchronous_correlation_value.clone();
+        stopped(value, self.lost.is_some(), error)
     }
 
     /// `polled`: whether a *Poll* was done, and if it is sure.
@@ -567,19 +698,35 @@ impl Waiting {
         polled: Option<bool>,
         may_repeat: bool,
     ) -> Interrupted {
-        Interrupted {
-            done: (polled.into_iter())
-                .map(|sure| Done {
-                    operation: Operation::Poll,
-                    object: None,
-                    sure,
-                })
-                .collect(),
-            correlation_value: Some(self.request.asynchronous_correlation_value.clone()),
-            may_repeat,
-            ..Interrupted::new(Operation::Poll, message, error)
-        }
+        let value = self.request.asynchronous_correlation_value.clone();
+        interrupted(value, message, error, polled, may_repeat)
     }
+}
+
+fn interrupted(
+    value: Vec<u8>,
+    message: &str,
+    error: Error,
+    polled: Option<bool>,
+    may_repeat: bool,
+) -> Interrupted {
+    Interrupted {
+        done: (polled.into_iter())
+            .map(|sure| Done {
+                operation: Operation::Poll,
+                object: None,
+                sure,
+            })
+            .collect(),
+        correlation_value: Some(value),
+        may_repeat,
+        ..Interrupted::new(Operation::Poll, message, error)
+    }
+}
+
+/// The end of a wait that somebody stopped, `lost` if the answer may have been.
+fn stopped(value: Vec<u8>, lost: bool, error: Error) -> Error {
+    interrupted(value, not_sent(lost), error, lost.then_some(false), true).into()
 }
 
 /// What to do when no more *Poll*s leave.
@@ -630,6 +777,13 @@ mod tests {
             parent: Tag::BatchItem.into(),
             tag: Tag::AsynchronousCorrelationValue,
         })
+    }
+
+    impl Waiting {
+        /// The answer to a *Poll* that took no time.
+        fn told(&mut self, answer: Result<PollResponse, Error>, now: Instant) -> Next {
+            self.after(Ok((now, answer)), now)
+        }
     }
 
     /// The end of a wait, as the rows of the table: whether the *Poll* is told, and
@@ -714,7 +868,7 @@ mod tests {
         for (error, polled, again) in ends {
             let (now, said) = (Instant::now(), format!("{error:?}"));
             let mut state = wait(None).begun().unwrap();
-            assert_eq!(end(state.after(Err(error), now)), (polled, again), "{said}");
+            assert_eq!(end(state.told(Err(error), now)), (polled, again), "{said}");
         }
         // The same after a lost one: what was not told of a Poll is, not sure.
         for (error, again) in [
@@ -726,9 +880,72 @@ mod tests {
             (Error::PoolClosed, true),
         ] {
             let mut state = wait(None).begun().unwrap();
-            goes_on(state.after(Err(io(ErrorKind::ConnectionReset)), Instant::now()));
-            let ended = end(state.after(Err(error), Instant::now()));
+            goes_on(state.told(Err(io(ErrorKind::ConnectionReset)), Instant::now()));
+            let ended = end(state.told(Err(error), Instant::now()));
             assert_eq!(ended, (Some(false), again));
+        }
+    }
+
+    /// The reasons that KMIP has for a *Poll* are not known of which they are, and any
+    /// other is of what was waited for, whoever the server names.
+    #[test]
+    fn a_reason_that_a_poll_cannot_have_is_of_the_request() {
+        use ResultReason as Reason;
+        let of = |reason| {
+            let mut state = wait(None).begun().unwrap();
+            end(state.told(Err(refused(reason, Some(Operation::Poll))), Instant::now()))
+        };
+        for reason in [
+            Reason::ObjectNotFound,
+            Reason::ItemNotFound,
+            Reason::NonUniqueNameAttribute,
+            Reason::OperationCanceledByRequester,
+            Reason::CryptographicFailure,
+        ] {
+            assert_eq!(of(reason), (Some(true), false), "{reason:?}");
+        }
+        for reason in [
+            Reason::AttestationFailed,
+            Reason::AttestationRequired,
+            Reason::FeatureNotSupported,
+            Reason::InvalidField,
+            Reason::InvalidMessage,
+            Reason::OperationNotSupported,
+            Reason::PermissionDenied,
+            Reason::ResponseTooLarge,
+            Reason::ServerLimitExceeded,
+            Reason::GeneralFailure,
+            Reason::AuthenticationNotSuccessful,
+        ] {
+            assert_eq!(of(reason), (None, true), "{reason:?}");
+        }
+    }
+
+    /// What a pool had for its connection is not the answer to a *Poll*.
+    #[test]
+    fn what_comes_before_a_poll_is_not_its_answer() {
+        let discovering = |error: Error| {
+            let mut state = wait(Some(SECOND)).begun().unwrap();
+            let begins = state.answered;
+            // The first may go on, and the end says no Poll.
+            if let Next::Ends(result) = state.after(Err(error), begins) {
+                return (end(Next::Ends(result)), false);
+            }
+            let again = Err(io(ErrorKind::ConnectionReset));
+            (end(state.after(again, begins + SECOND)), true)
+        };
+        let named = Some(Operation::DiscoverVersions);
+        let refusal = || refused(ResultReason::GeneralFailure, named);
+        for (error, goes_on) in [
+            (refusal(), true),
+            (Error::LaterRequest(Box::new(refusal())), true),
+            (io(ErrorKind::ConnectionReset), true),
+            (Error::PoolTimeout { waited: SECOND }, true),
+            (Error::UnexpectedResponse("no".into()), false),
+            (Error::PoolClosed, false),
+        ] {
+            let said = format!("{error:?}");
+            assert_eq!(discovering(error), ((None, true), goes_on), "{said}");
         }
     }
 
@@ -747,9 +964,9 @@ mod tests {
                 }
                 false
             }),
-            |_, _| {
+            |_, _, _| {
                 polls += 1;
-                Err(Error::Pending(b"value".to_vec()))
+                Ok((Instant::now(), Err(Error::Pending(b"value".to_vec()))))
             },
         );
         assert!(matches!(ended, Err(Error::Pending(value)) if value == b"value"));
@@ -774,26 +991,26 @@ mod tests {
         for (error, polled) in &answers {
             let mut state = wait(Some(SECOND)).begun().unwrap();
             let begins = state.answered;
-            assert_eq!(goes_on(state.after(Err(error()), begins)), FIRST_PAUSE);
+            assert_eq!(goes_on(state.told(Err(error()), begins)), FIRST_PAUSE);
             let late = begins + SECOND;
-            assert_eq!(end(state.after(Err(error()), late)), (*polled, true));
+            assert_eq!(end(state.told(Err(error()), late)), (*polled, true));
             // One Poll ends at once.
             let mut state = wait(Some(Duration::ZERO)).begun().unwrap();
-            assert_eq!(end(state.after(Err(error()), begins)), (*polled, true));
+            assert_eq!(end(state.told(Err(error()), begins)), (*polled, true));
         }
         // A lost one is told, even if the last did not leave; a Pending clears both.
         let mut state = wait(Some(SECOND)).begun().unwrap();
         let begins = state.answered;
-        goes_on(state.after(Err(io(ErrorKind::TimedOut)), begins));
+        goes_on(state.told(Err(io(ErrorKind::TimedOut)), begins));
         assert_eq!(
-            end(state.after(Err(opening()), begins + SECOND)),
+            end(state.told(Err(opening()), begins + SECOND)),
             (Some(false), true)
         );
         for not_done in [Error::Pending(b"another".to_vec()), unnamed()] {
             let mut state = wait(Some(SECOND)).begun().unwrap();
-            goes_on(state.after(Err(io(ErrorKind::TimedOut)), begins));
-            goes_on(state.after(Err(opening()), begins));
-            assert!(pending(state.after(Err(not_done), begins + SECOND)));
+            goes_on(state.told(Err(io(ErrorKind::TimedOut)), begins));
+            goes_on(state.told(Err(opening()), begins));
+            assert!(pending(state.told(Err(not_done), begins + SECOND)));
         }
     }
 
@@ -801,7 +1018,7 @@ mod tests {
     fn the_pauses_grow_and_none_passes_the_end() {
         let not_done = || Err(Error::Pending(b"value".to_vec()));
         let mut state = wait(None).begun().unwrap();
-        let pauses = [(); 7].map(|()| goes_on(state.after(not_done(), Instant::now())));
+        let pauses = [(); 7].map(|()| goes_on(state.told(not_done(), Instant::now())));
         assert_eq!(
             pauses.map(|pause| pause.as_millis()),
             [200, 400, 800, 1600, 3200, 5000, 5000]
@@ -810,16 +1027,29 @@ mod tests {
         fixed.every = Some(SECOND);
         let mut state = fixed.begun().unwrap();
         assert_eq!(
-            [(); 3].map(|()| goes_on(state.after(not_done(), Instant::now()))),
+            [(); 3].map(|()| goes_on(state.told(not_done(), Instant::now()))),
             [SECOND; 3]
         );
-        // One that would pass the end is not made.
+        // One that would pass the end is cut, with room for the last Poll.
+        let ms = Duration::from_millis;
         let mut state = wait(Some(SECOND)).begun().unwrap();
         let until = state.options.until.unwrap();
-        goes_on(state.after(not_done(), until - Duration::from_millis(210)));
-        assert!(pending(
-            state.after(not_done(), until - Duration::from_millis(399))
-        ));
+        assert_eq!(goes_on(state.told(not_done(), until - ms(210))), ms(190));
+        assert_eq!(goes_on(state.told(not_done(), until - ms(399))), ms(379));
+        assert!(pending(state.told(not_done(), until - LEAST * 2)));
+        // More room, if they take long; and none, if there is no more.
+        for (left, room) in [(300, true), (200, false)] {
+            let mut state = wait(Some(SECOND)).begun().unwrap();
+            let until = state.options.until.unwrap();
+            let now = until - ms(left);
+            let next = state.after(Ok((now - ms(100), not_done())), now);
+            if !room {
+                assert!(pending(next));
+                continue;
+            }
+            assert_eq!(goes_on(next), ms(80));
+            assert!(!state.overslept(until - ms(110)) && state.overslept(until - ms(109)));
+        }
         // So long that it has no end.
         let state = wait(Some(Duration::MAX)).begun().unwrap();
         assert_eq!(
@@ -833,16 +1063,16 @@ mod tests {
         let mut state = wait(None).begun().unwrap();
         let begins = state.answered;
         let lost = || Err(io(ErrorKind::ConnectionReset));
-        goes_on(state.after(lost(), begins + 59 * SECOND));
-        goes_on(state.after(Err(unnamed()), begins + 59 * SECOND));
-        goes_on(state.after(lost(), begins + 118 * SECOND));
+        goes_on(state.told(lost(), begins + 59 * SECOND));
+        goes_on(state.told(Err(unnamed()), begins + 59 * SECOND));
+        goes_on(state.told(lost(), begins + 118 * SECOND));
         assert_eq!(
-            end(state.after(lost(), begins + 119 * SECOND)),
+            end(state.told(lost(), begins + 119 * SECOND)),
             (Some(false), true)
         );
         let mut never = wait(None);
         never.silence = None;
         let mut state = never.begun().unwrap();
-        goes_on(state.after(lost(), begins + 100_000 * SECOND));
+        goes_on(state.told(lost(), begins + 100_000 * SECOND));
     }
 }

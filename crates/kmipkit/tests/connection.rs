@@ -140,6 +140,34 @@ fn a_request_marked_once_is_sent_once() {
     }
 }
 
+/// What another library asks through a client of the program ([`Client::relay`]) is
+/// not of the program: what its retry says of its own requests does not repeat it.
+#[test]
+fn a_relayed_request_is_repeated_only_if_it_reads() {
+    use fake::line::{How, Line};
+    use kmipkit::spec::Operation::{Create, Locate};
+    let certificates = Certificates::new();
+    let line = Line::new(fake::FakeServer::new(&[Version::V2_1]));
+    let mut client = Client::builder("localhost")
+        .port(servers::serve_line(&certificates, &line))
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .retry(Retry::times(2).delay(Duration::ZERO).also([Create]))
+        .connect()
+        .unwrap();
+    client.create_aes_key(256).send().unwrap();
+    client.locate().send().unwrap();
+    let messages: Vec<_> = (line.sent.lock().unwrap().iter())
+        .map(|message| kmipkit::ttlv::encode(&message.encode().unwrap()).unwrap())
+        .collect();
+    for (operation, message, sent) in [(Create, &messages[0], 1), (Locate, &messages[1], 2)] {
+        let before = line.sent(operation);
+        line.cut(operation, 0, How::LostAfter);
+        assert_eq!(client.relay(message).is_ok(), sent == 2);
+        assert_eq!(line.sent(operation) - before, sent);
+    }
+}
+
 /// Nor of the question for the version, which was sent.
 #[test]
 fn a_question_for_the_version_that_was_sent_is_not_forgotten() {

@@ -404,4 +404,5 @@ With the correlation value: `client.Poll` asks for the result, which
 `client.WaitFor(ctx, pending.CorrelationValue, time.Minute)` is that loop in one call: it asks until the server has the
 answer, the time ends or `ctx` does, with pauses that grow (the `WaitOption`s `WithEvery`, `WithSilence` and `WithCall` say more; `NoLimit` is as long as it
 takes, and `NoWait` one *Poll*). Every error has the value to wait again with, and a *Poll* whose answer was lost is told as
-such, and never as `StatusPending`: `ErrorValues.Interrupted`. `Pool` and `AsyncPool` have it too. From 2.0.0 on.
+such, and never as `StatusPending`: `ErrorValues.Interrupted`. `Pool` and `AsyncPool` have it too. To
+close the client waits for the wait to end; to close the pool stops it. From 2.0.0 on.

@@ -695,6 +695,8 @@ impl Run<'_> {
             }
         };
         of.left.extend(left);
+        // Again, it would make another of each.
+        of.may_repeat = of.left.is_empty();
         for left in &of.left {
             of.message += &match left.sure {
                 true => format!("; {left} could not be destroyed and is still in the KMS"),

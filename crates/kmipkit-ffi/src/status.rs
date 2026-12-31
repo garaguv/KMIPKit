@@ -644,10 +644,7 @@ pub(crate) enum Failure {
     /// The program cancelled the request, before or after a connection took it.
     #[cfg(feature = "async")]
     Cancelled { sent: bool },
-    /// The same of a wait (`kmip_async_wait_for`), with the value it was for.
-    #[cfg(feature = "async")]
-    WaitCancelled(Vec<u8>),
-    /// The `stop` of a wait said true: the error has what was done.
+    /// The `stop` of a wait said true, or it was cancelled: the error has what was done.
     Stopped(Error),
     /// The library panicked: a defect. What `guard` reports for a panic it
     /// catches, for a place that learns of the panic after it was caught.
@@ -716,16 +713,6 @@ impl Failure {
                     },
                 );
                 details.nothing_was_sent = !sent;
-                details
-            }
-            #[cfg(feature = "async")]
-            Failure::WaitCancelled(value) => {
-                let mut details = kmip_error::plain(
-                    KMIP_STATUS_CANCELLED,
-                    "the wait was cancelled: nothing more is sent, and the value can be waited \
-                     for again",
-                );
-                details.correlation_value = value;
                 details
             }
             Failure::Stopped(error) => {

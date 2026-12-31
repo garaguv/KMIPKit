@@ -228,7 +228,8 @@ export interface Call extends Settings {
  * (`Client.waitFor`). From 2.0.0 on. */
 export interface WaitOptions {
   /** How long all of it may take, in milliseconds: opening a connection, each *Poll* and the pauses.
-   * 0 is one *Poll*; null, no limit. It has to be said. */
+   * 0 is one *Poll*; null, no limit. A negative is a time that has ended: a `Pending`, and nothing is
+   * sent. It has to be said. */
   upToMs: number | null;
   /** The pause between two *Poll*s, in milliseconds. Not given: 200, doubling up to 5,000. */
   everyMs?: number | undefined;

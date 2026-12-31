@@ -432,6 +432,117 @@ fn a_wait_leaves_the_connection_as_it_was() {
     }
 }
 
+/// A pool with no connection and no version told asks for the version first. That it
+/// goes badly says nothing of what is waited for: no *Poll* left.
+#[test]
+fn what_a_pool_asks_before_is_not_the_answer() {
+    let certificates = Certificates::new();
+    let refusal = How::Refuses(
+        ResultReason::GeneralFailure,
+        Some(Operation::DiscoverVersions),
+    );
+    for how in [refusal, How::Garbled, How::LostAfter] {
+        for (times, more) in [(1, 0), (100, 0)] {
+            let (line, _) = asked(&certificates, more);
+            let port = servers::serve_line(&certificates, &line);
+            for _ in 0..times {
+                line.cut(Operation::DiscoverVersions, 0, how);
+            }
+            let pool = Client::builder("localhost")
+                .port(port)
+                .tls(certificates.config())
+                .pool(1)
+                .unwrap();
+            let ended = waited!(pool, up_to(300));
+            // One that cannot be read is not tried again.
+            if times == 1 && !matches!(how, How::Garbled) {
+                ended.unwrap();
+                continue;
+            }
+            let of = interrupted(Who::Pool, ended);
+            assert_eq!((polled(&of.done), of.may_repeat), (None, true), "{of:?}");
+            assert_eq!(line.sent(Operation::Poll), 0);
+        }
+    }
+}
+
+/// While a pool has no connection free the program can stop the wait, and the silence
+/// and the time count.
+#[test]
+fn a_full_pool_does_not_hold_the_wait() {
+    let certificates = Certificates::new();
+    let (_, builder) = asked(&certificates, 1_000);
+    // Longer than the test lets it take: without what it proves it fails, and does not hang.
+    let builder = builder.pool_wait(Some(Duration::from_secs(3)));
+    let pool = builder.clone().pool(1).unwrap();
+    let kept = pool.get().unwrap();
+    let within = |started: Instant, ended: Result<PollResponse, Error>| {
+        assert!(started.elapsed() < Duration::from_secs(1), "{ended:?}");
+        let of = interrupted(Who::Pool, ended);
+        assert_eq!((polled(&of.done), of.may_repeat), (None, true), "{of:?}");
+    };
+    let wait = || pool.wait_for(VALUE, None).silence(None);
+    let started = Instant::now();
+    within(
+        started,
+        wait().stop(|| started.elapsed() > MOMENT * 5).send(),
+    );
+    within(Instant::now(), wait().silence(MOMENT * 5).send());
+    let started = Instant::now();
+    within(started, pool.wait_for(VALUE, MOMENT * 10).send());
+    drop(kept);
+    #[cfg(feature = "tokio")]
+    blocking(async {
+        let pool = builder.pool_async(1).await.unwrap();
+        let _kept = pool.get().await.unwrap();
+        let started = Instant::now();
+        let wait = pool.wait_for(VALUE, None).silence(MOMENT * 5);
+        within(started, wait.send().await);
+    });
+}
+
+/// Who cancels a wait from outside asks whether its answer may be lost: with a *Poll*
+/// under way, or one before that had no answer; not in the pause after a *Pending*.
+#[cfg(feature = "tokio")]
+#[test]
+fn a_wait_cancelled_with_a_poll_under_way_says_that_it_may_be_lost() {
+    let certificates = Certificates::new();
+    for (cut, lost) in [
+        (None, None),
+        (Some(How::Holds), Some(false)),
+        (Some(How::LostAfter), Some(false)),
+    ] {
+        let (line, builder) = asked(&certificates, 1_000);
+        cut.into_iter()
+            .for_each(|how| line.cut(Operation::Poll, 0, how));
+        let error = blocking(async {
+            let pool = builder.pool_async(1).await.unwrap();
+            let wait = pool.wait_for(VALUE, None).every(Duration::from_secs(9));
+            let doubt = wait.doubt();
+            let cancelled = tokio::time::timeout(MOMENT * 10, wait.send()).await;
+            assert!(cancelled.is_err());
+            doubt.cancelled(VALUE.into())
+        });
+        let of = interrupted(Who::AsyncPool, Err(error));
+        assert_eq!((polled(&of.done), of.may_repeat), (lost, true));
+    }
+}
+
+/// The time that was asked for is used: the last pause is shorter, and one more *Poll*
+/// leaves at the end.
+#[test]
+fn the_last_poll_is_at_the_end_of_the_time() {
+    // After 200 ms, and then 400 would pass the end.
+    let half = Told {
+        every: None,
+        ..up_to(500)
+    };
+    each(2, &[], half, |who, line, ended| {
+        ended.unwrap();
+        assert_eq!(line.sent(Operation::Poll), 3, "{who:?}");
+    });
+}
+
 /// A pool has its connection back in the pauses.
 #[test]
 fn a_pool_lends_its_connection_between_two_polls() {
@@ -697,7 +808,7 @@ fn common_interrupted_says_what_is_left() {
             panic!("{row:?}: {ended:?}");
         };
         assert_eq!(of.during.value().to_string(), row[1]);
-        assert!(of.may_repeat && of.done.is_empty(), "{of:?}");
+        assert!(!of.may_repeat && of.done.is_empty(), "{of:?}");
         let [left] = &of.left[..] else {
             panic!("{of:?}");
         };

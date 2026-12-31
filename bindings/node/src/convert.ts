@@ -422,7 +422,10 @@ export function waitToC(
   const given = fields(options, WAIT_FIELDS, 'the options of waitFor');
   const time = (field: 'upToMs' | 'everyMs' | 'silenceMs', zero: bigint | null) => {
     const said = given[field];
-    if (said === null) return -1n;
+    // KMIP_NO_LIMIT
+    if (said === null) return 2n ** 63n - 1n;
+    // A time that has ended.
+    if (typeof said === 'number' && said < 0 && zero !== null) return -1n;
     if (typeof said !== 'number' || !(said >= 0) || (said === 0 && zero === null)) {
       throw new RangeError(`${field} is a number of milliseconds above 0, not ${String(said)}`);
     }

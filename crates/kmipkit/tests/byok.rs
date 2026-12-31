@@ -445,7 +445,8 @@ fn what_is_left_is_what_the_server_has() {
                     continue;
                 }
             };
-            assert!(of.done.is_empty() && of.may_repeat, "{said}");
+            assert!(of.done.is_empty(), "{said}");
+            assert_eq!(of.may_repeat, of.left.is_empty(), "{said}");
             for left in &of.left {
                 let name = left.name.as_deref().unwrap();
                 assert!(name.starts_with("kmipkit-byok-"), "{said}: {name}");

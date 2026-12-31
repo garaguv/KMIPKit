@@ -13,14 +13,15 @@ import "C"
 import (
 	"context"
 	"errors"
+	"math"
 	"runtime"
 	"runtime/cgo"
 	"time"
 )
 
-// NoLimit is for as long as it takes, where 0 is one not given: in WaitFor and
-// WithSilence. From 2.0.0 on.
-const NoLimit time.Duration = -1
+// NoLimit is for as long as it takes, in WaitFor and WithSilence, where 0 is one not
+// given and a negative a time that has ended. From 2.0.0 on.
+const NoLimit time.Duration = math.MaxInt64
 
 // WaitOption refines WaitFor: WithEvery, WithSilence and WithCall. From 2.0.0 on.
 type WaitOption interface{ applyWait(*waiting) }
@@ -68,17 +69,25 @@ func waitTold(options []WaitOption) waiting {
 func (w waiting) write(a *arena, upTo time.Duration) *C.kmip_wait {
 	c := (*C.kmip_wait)(a.alloc(C.sizeof_kmip_wait))
 	c.size = C.sizeof_kmip_wait
-	c.up_to_ms = milliseconds(upTo)
-	c.every_ms = milliseconds(w.every)
-	c.silence_ms = milliseconds(w.silence)
+	c.up_to_ms = waitMilliseconds(upTo)
+	c.every_ms = waitMilliseconds(w.every)
+	c.silence_ms = waitMilliseconds(w.silence)
 	return c
+}
+
+func waitMilliseconds(d time.Duration) C.int64_t {
+	if d == NoLimit {
+		return C.KMIP_NO_LIMIT
+	}
+	return milliseconds(d)
 }
 
 // WaitFor waits for the answer of a request that the server performs
 // asynchronously: value is the CorrelationValue of an *Error of StatusPending. It
 // sends Poll until the server has the answer. upTo is how long all of it may take
 // (opening a connection, each Poll and the pauses), and has to be said: NoWait is
-// one Poll, NoLimit as long as it takes.
+// one Poll, NoLimit as long as it takes. A negative is a time that has ended, as
+// time.Until gives of a date that passed: StatusPending, and nothing is sent.
 //
 // Every error is an *Error with the value, to wait again with. StatusPending: the
 // time ended, and the server had not done it. StatusCancelled: ctx ended, whose

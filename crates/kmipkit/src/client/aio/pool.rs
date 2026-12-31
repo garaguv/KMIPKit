@@ -257,12 +257,17 @@ impl Pool {
     /// [`Error::PoolTimeout`].
     pub async fn get(&self) -> Result<PooledClient, Error> {
         let _running = Running::of(Some(&self.shared.lender), false)?;
-        self.take(None).await
+        self.get_until(None, None).await
     }
 
     /// [`get`](Pool::get), for a request already counted, and before `until` if it
-    /// is said: waiting for a connection and opening one.
-    async fn take(&self, until: Option<Instant>) -> Result<PooledClient, Error> {
+    /// is said: waiting for a connection and opening one. It does not wait for one that
+    /// is in use after `gives_up`.
+    pub(crate) async fn get_until(
+        &self,
+        until: Option<Instant>,
+        gives_up: Option<Instant>,
+    ) -> Result<PooledClient, Error> {
         // A permit free now is taken without waiting, and without telling
         // the trace.
         if let Ok(permit) = Arc::clone(&self.shared.permits).try_acquire_owned() {
@@ -281,7 +286,8 @@ impl Pool {
                 });
             }
         };
-        let left = until.map(|until| until.saturating_duration_since(started));
+        let left = until.into_iter().chain(gives_up).min();
+        let left = left.map(|until| until.saturating_duration_since(started));
         let permit = match wait.into_iter().chain(left).min() {
             None => free.await,
             Some(wait) => match tokio::time::timeout(wait, free).await {
@@ -396,7 +402,7 @@ impl Pool {
     ) -> Result<O::Response, Error> {
         // One request, also while it waits: `close_and_wait` lets it end.
         let _running = Running::of(Some(&self.shared.lender), false)?;
-        let mut client = self.take(options.until).await?;
+        let mut client = self.get_until(options.until, None).await?;
         client.taken = true;
         client.send_with(request, options).await
     }

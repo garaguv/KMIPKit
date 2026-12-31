@@ -1171,6 +1171,7 @@ fn the_common_tests_of_waiting_pass_from_c() {
     let lines: Vec<(&str, fake::line::Line, u16)> = (text.lines())
         .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
         .filter(|script| script.contains(':') && script.starts_with(char::is_uppercase))
+        .chain(["Create:Defers:0,Poll:Holds"])
         .flat_map(|script| [script; 3])
         .map(|script| {
             let line = fake::line::Line::script(script);

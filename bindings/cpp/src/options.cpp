@@ -5,6 +5,8 @@
 #include "kmipkit.h"
 #include "kmipkit/version.hpp"
 
+#include <algorithm>
+
 namespace kmipkit::detail {
 
 namespace {
@@ -73,11 +75,12 @@ kmip_wait* Arena::wait(std::optional<std::chrono::milliseconds> up_to, const Wai
     };
     auto* c = alloc<kmip_wait>();
     c->size = sizeof(kmip_wait);
-    c->up_to_ms = !up_to                ? -1
+    // A negative, a time that has ended, stays so.
+    c->up_to_ms = !up_to                ? KMIP_NO_LIMIT
                   : up_to->count() == 0 ? KMIP_NO_WAIT
-                                        : above_0(*up_to, "up_to");
+                                        : std::max<std::int64_t>(up_to->count(), -1);
     c->every_ms = how.every ? above_0(*how.every, "every") : 0;
-    c->silence_ms = how.silence ? above_0(*how.silence, "silence") : -1;
+    c->silence_ms = how.silence ? above_0(*how.silence, "silence") : KMIP_NO_LIMIT;
     return c;
 }
 

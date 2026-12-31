@@ -111,14 +111,10 @@ test('common_wait_of_zero', async () => {
   }
   const options = await to('Create:Defers:0');
   const client = closing(await Client.connect(options));
-  for (const wrong of [
-    { upToMs: -1 },
-    { upToMs: 1, everyMs: 0 },
-    { upToMs: 1, silenceMs: 0 },
-    {} as WaitOptions,
-  ]) {
+  for (const wrong of [{ upToMs: 1, everyMs: 0 }, { upToMs: 1, silenceMs: 0 }, {} as WaitOptions]) {
     await assert.rejects(client.waitFor(Buffer.from([1]), wrong), RangeError);
   }
+  await assert.rejects(client.waitFor(Buffer.from([1]), { upToMs: -1 }), Pending);
   assert.equal(await polls(options.port), 0);
 });
 
@@ -152,7 +148,7 @@ test('common_interrupted_says_what_is_left', async () => {
       .catch((thrown: unknown) => thrown);
     assert.ok(error instanceof KmipError && error.values);
     const { values } = error;
-    assert.deepEqual([values.interrupted, values.mayRepeat, values.done], [true, true, []]);
+    assert.deepEqual([values.interrupted, values.mayRepeat, values.done], [true, false, []]);
     assert.equal(values.during, Number(during));
     assert.equal(values.left.length, 1);
     const left = values.left[0]!;

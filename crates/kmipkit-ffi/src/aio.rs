@@ -1794,8 +1794,9 @@ pub unsafe extern "C" fn kmip_async_retire(
 /// `response` is a `const kmip_poll_response *`.
 ///
 /// `kmip_async_pool_cancel` stops the wait, and closes the connection of a *Poll*
-/// under way: it ends with `KMIP_STATUS_CANCELLED` and the value. The `stop` of
-/// `wait` is not asked. From 2.0.0 on.
+/// under way: it ends with `KMIP_STATUS_CANCELLED` and the value, and `done` has that
+/// *Poll*, not sure, for the answer may be lost with it. The `stop` of `wait` is not
+/// asked. From 2.0.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_wait_for(
     pool_pointer: *const kmip_async_pool,
@@ -1820,10 +1821,11 @@ pub unsafe extern "C" fn kmip_async_wait_for(
             Completion::new(function, user),
             async move |connections, mut cancelled| {
                 let value = told.value.clone();
-                let answer = crate::wait::waiting!(connections, told).send();
-                match until(answer, &mut cancelled).await {
+                let wait = crate::wait::waiting!(connections, told);
+                let doubt = wait.doubt();
+                match until(wait.send(), &mut cancelled).await {
                     Some(answer) => answer.map_err(Failure::from),
-                    None => Err(Failure::WaitCancelled(value)),
+                    None => Err(Failure::Stopped(doubt.cancelled(value))),
                 }
             },
             move |completion, result| completion.complete::<kmip_poll_response>(result, context),

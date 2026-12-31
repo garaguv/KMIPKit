@@ -179,9 +179,9 @@ public final class Pool implements AutoCloseable {
      *
      * @param value the <em>Asynchronous Correlation Value</em>
      * @param upTo how long all of it may take: opening a connection, each
-     *     <em>Poll</em> and the pauses; zero is one <em>Poll</em>, null no limit
+     *     <em>Poll</em> and the pauses; zero is one <em>Poll</em>, null no limit, and
+     *     a negative a time that has ended: {@link ErrorKind#PENDING}, and nothing is sent
      * @return the call, sent by {@link WaitCall#send()}
-     * @throws IllegalArgumentException if {@code upTo} is negative
      */
     public WaitCall<PollResponse> waitFor(byte[] value, Duration upTo) {
         return new WaitCall<>(wait -> {

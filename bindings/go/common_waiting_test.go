@@ -127,6 +127,9 @@ func TestCommonWaitOfZero(t *testing.T) {
 	for _, waiter := range waiters {
 		_, err := waiter.WaitFor(t.Context(), value, 0)
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
+		_, err = waiter.WaitFor(t.Context(), value, -time.Nanosecond)
+		var ended *kmipkit.Error
+		expect(t, errors.As(err, &ended) && ended.Kind == kmipkit.StatusPending && len(ended.CorrelationValue) == len(value), fmt.Sprint(err))
 	}
 	expect(t, s.ask(t, fmt.Sprintf("sent %d Poll", port)) == "sent 0", "nothing is sent")
 }
@@ -167,7 +170,7 @@ func TestCommonInterruptedSaysWhatIsLeft(t *testing.T) {
 			t.Fatalf("%v: %v", row, err)
 		}
 		values, left, sure := failed.Values, failed.Values.Left[0], row[2] == "yes"
-		expect(t, values.Interrupted && values.MayRepeat && len(values.Done) == 0, fmt.Sprintf("%+v", values))
+		expect(t, values.Interrupted && !values.MayRepeat && len(values.Done) == 0, fmt.Sprintf("%+v", values))
 		expect(t, strconv.Itoa(int(values.During)) == row[1], fmt.Sprint(values.During))
 		expect(t, left.Sure == sure && (left.Object != nil) == sure, fmt.Sprintf("%+v", left))
 		expect(t, left.ObjectType == kmipkit.ObjectTypePublicKey, fmt.Sprint(left.ObjectType))

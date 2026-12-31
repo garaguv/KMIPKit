@@ -2081,7 +2081,9 @@ class Client(_Changeable, Operations):
         Args:
             value: The *Asynchronous Correlation Value*.
             seconds: How long all of it may take: opening a connection, each
-                *Poll* and the pauses. 0 is one *Poll*; None, no limit.
+                *Poll* and the pauses. 0 is one *Poll*; None, no limit. A
+                negative is a time that has ended: `Pending`, and nothing is
+                sent.
             every: The pause between two, in seconds; None: 0.2, doubling up
                 to 5.
             silence: How long without any answer of the server before it gives

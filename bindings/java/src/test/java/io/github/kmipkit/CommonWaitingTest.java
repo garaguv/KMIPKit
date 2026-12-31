@@ -131,7 +131,10 @@ class CommonWaitingTest {
         int port = script("Create:Defers:0");
         byte[] value = {1};
         try (Client client = Client.connect(to(port))) {
-            assertThrows(IllegalArgumentException.class, () -> client.waitFor(value, Duration.ofMillis(-1)));
+            KmipException ended = assertThrows(KmipException.class,
+                () -> client.waitFor(value, Duration.ofNanos(-1)).send());
+            assertEquals(ErrorKind.PENDING, ended.kind());
+            assertArrayEquals(value, ended.correlationValue());
             WaitCall<PollResponse> wait = client.waitFor(value, null);
             assertThrows(IllegalArgumentException.class, () -> wait.every(Duration.ZERO));
             assertThrows(IllegalArgumentException.class, () -> wait.silence(Duration.ZERO));
@@ -187,7 +190,7 @@ class CommonWaitingTest {
                 String key = client.createAesKey(256).send().uniqueIdentifier().text();
                 ErrorValues values = assertThrows(KmipException.class,
                     () -> Byok.wrap(client, key, Cloud.AWS, wrappingKey)).values().orElseThrow();
-                assertTrue(values.interrupted() && values.mayRepeat());
+                assertTrue(values.interrupted() && !values.mayRepeat());
                 assertEquals(Integer.valueOf(row[1]), values.during());
                 assertEquals(List.of(), values.done());
                 assertEquals(1, values.left().size());

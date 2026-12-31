@@ -56,6 +56,8 @@ How to use each is in each language's connecting page:
 | `.connect_timeout(Some(d))` / `None` | the timeout | How long to wait for the TCP connection to open, each address of the host (and, in the asynchronous client, for finding the addresses); then `timeout` applies. | To find out soon that a server is not there: usually a few seconds. |
 | `.exchange_timeout(Some(d))` / `None` | 120 seconds (`DEFAULT_EXCHANGE_TIMEOUT`, four times `timeout`'s default) | How long one exchange may take in all: writing the request and reading the whole response. When it passes, the call fails with kind `Timeout`, the connection is closed, and `retry` decides as after any timeout. Opening the connection is not part of it. By default a server that answers a few bytes at a time, each within `timeout`, cannot hold a call for longer. | An operation known to take longer on that server (a larger bound, or `None`: no bound beyond `timeout`), or a call that must end sooner. |
 | `.pool_wait(Some(d))` / `None` | `None`: for as long as it takes | How long `pool.get()` waits when every connection is in use, before failing with `Error::PoolTimeout`. | A request should fail instead of queueing behind the others. |
+| `.every(d)` of `wait_for` | 200 ms, doubling up to 5 seconds | The pause between two *Poll*s while a deferred answer is waited for. The last is shorter, so that one more *Poll* fits before the end of the time. | The answer is known to come in milliseconds, or in hours. |
+| `.silence(Some(d))` / `None` of `wait_for` | 60 seconds | How long without any answer of the server before the wait gives up, counted from the last one; also while a pool has no connection free. | The server is away for longer than that, and it is worth waiting. |
 
 One call can have its own `exchange_timeout`, instead of the connection's:
 `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of
@@ -86,6 +88,7 @@ is one not given, and another value says "no wait":
 |---|---|---|---|
 | `timeout`, `connect_timeout`, `exchange_timeout` | The default | Refused before anything is sent. In C and Go, not given | `None` in Rust; negative in the rest |
 | `pool_wait` | For as long as it takes | Does not wait. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | The same as not given; in the bindings, negative too |
+| `up_to` of `wait_for` | It has to be said | One *Poll*. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | A time that has ended: `Pending`, and nothing is sent. No limit is `None`, `null` or `std::nullopt`, `Timeout.InfiniteTimeSpan` in C#, `KMIP_NO_LIMIT` and `kmipkit.NoLimit` |
 | `max_delay` of a retry | 30 seconds | No wait. In C and Go, not given: to repeat without waiting, give no `delay` | |
 | `backoff` of a retry | 2 | Refused when connecting. In C and Go, not given | |
 | `attempts` of a retry | | Never. With a `delay`, a `backoff` or anything else given, the retry means nothing and is refused when connecting | |

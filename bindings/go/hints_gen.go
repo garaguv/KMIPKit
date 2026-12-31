@@ -404,6 +404,7 @@ var goNamesTable = [...][2]string{
 	{"KMIP_NIST_KEY_TYPE_SYMMETRIC_KEY_WRAPPING_KEY", "NISTKeyTypeSymmetricKeyWrappingKey"},
 	{"KMIP_NIST_KEY_TYPE_SYMMETRIC_MASTER_KEY", "NISTKeyTypeSymmetricMasterKey"},
 	{"KMIP_NIST_KEY_TYPE_SYMMETRIC_RANDOM_NUMBER_GENERATION_KEY", "NISTKeyTypeSymmetricRandomNumberGenerationKey"},
+	{"KMIP_NO_LIMIT", "NoLimit"},
 	{"KMIP_NO_WAIT", "NoWait"},
 	{"KMIP_OBJECT_CLASS_MASK_SYSTEM", "ObjectClassMaskSystem"},
 	{"KMIP_OBJECT_CLASS_MASK_USER", "ObjectClassMaskUser"},

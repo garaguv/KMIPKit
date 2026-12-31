@@ -290,4 +290,5 @@ With the correlation value: `client.poll(...)` asks for the result, which
 
 `client.waitFor(value, Duration.ofMinutes(1)).send()` is that loop in one call: it asks until the server has the answer or
 the time ends, with pauses that grow. Every error has the value to wait again with, and a *Poll* whose answer was lost is
-told as such, and never as `PENDING`: `ErrorValues.interrupted()`. `Pool` and `AsyncPool` have it too. From 2.0.0 on.
+told as such, and never as `PENDING`: `ErrorValues.interrupted()`. `Pool` and `AsyncPool` have it too. From 2.0.0 on. To close the client waits for
+the wait to end; to close the pool stops it.

@@ -225,13 +225,16 @@ pub struct kmip_wait {
     pub size: usize,
     /// How long all of it may take, in milliseconds: opening a connection, each
     /// *Poll* and the pauses. It has to be said: 0 is refused. `KMIP_NO_WAIT` is
-    /// one *Poll*; any other negative, no limit.
+    /// one *Poll*; `KMIP_NO_LIMIT`, as long as it takes. Any other negative is a time
+    /// that has ended, as that of a date that passed: `KMIP_STATUS_PENDING`, and
+    /// nothing is sent.
     pub up_to_ms: i64,
     /// The pause between two *Poll*s, always the same. 0: 200 ms, doubling up to
     /// 5 seconds. A negative is refused.
     pub every_ms: i64,
     /// How long without any answer of the server before it gives up, counted from
-    /// the last one. 0: 60 seconds; negative: it never does.
+    /// the last one. 0: 60 seconds; `KMIP_NO_LIMIT`: it never does. A negative is
+    /// refused.
     pub silence_ms: i64,
     /// Stops the wait when it answers true: it is asked with `stop_user` before
     /// each *Poll* and at least every 100 ms of a pause, on the thread of the call,

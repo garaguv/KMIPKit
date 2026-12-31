@@ -10,7 +10,7 @@ use kmipkit::Error;
 use kmipkit::client::CallOptions;
 use kmipkit::protocol::operations::PollResponse;
 
-use crate::client::{KMIP_NO_WAIT, kmip_client, kmip_pool, pool};
+use crate::client::{KMIP_NO_LIMIT, KMIP_NO_WAIT, kmip_client, kmip_pool, pool};
 use crate::convert::Context;
 use crate::generated::poll::kmip_poll_response;
 use crate::memory::{self, kmip_bytes};
@@ -55,15 +55,22 @@ pub(crate) unsafe fn told(
     let up_to = match wait.up_to_ms {
         0 => {
             return Err(Failure::argument(
-                "up_to_ms is required: how long to wait. A negative is no limit, and \
-                 KMIP_NO_WAIT one Poll",
+                "up_to_ms is required: how long to wait. KMIP_NO_LIMIT is as long as it takes, \
+                 and KMIP_NO_WAIT one Poll",
             ));
         }
         KMIP_NO_WAIT => Some(Duration::ZERO),
-        said => of(said),
+        KMIP_NO_LIMIT => None,
+        said => match of(said) {
+            Some(up_to) => Some(up_to),
+            // It has ended: nothing is sent, and the program has the value.
+            None => return Err(Error::Pending(value.unwrap_or_default().to_vec()).into()),
+        },
     };
-    if wait.every_ms < 0 {
-        return Err(Failure::argument("every_ms is negative"));
+    for (said, field) in [(wait.every_ms, "every_ms"), (wait.silence_ms, "silence_ms")] {
+        if said < 0 {
+            return Err(Failure::argument(format!("{field} is negative")));
+        }
     }
     let told = Told {
         value: value.unwrap_or_default().to_vec(),
@@ -71,6 +78,7 @@ pub(crate) unsafe fn told(
         every: of(wait.every_ms).filter(|pause| !pause.is_zero()),
         silence: match wait.silence_ms {
             0 => Some(Duration::from_secs(60)),
+            KMIP_NO_LIMIT => None,
             said => of(said),
         },
         options,
@@ -147,7 +155,7 @@ fn ended(
 /// ```
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if `client` or
-/// `wait` is null, `up_to_ms` is 0, or `polled` does not come from its `_INIT`
+/// `wait` is null, `up_to_ms` is 0, another of its times is negative, or `polled` does not come from its `_INIT`
 /// macro. From 2.0.0 on.
 ///
 /// # Safety

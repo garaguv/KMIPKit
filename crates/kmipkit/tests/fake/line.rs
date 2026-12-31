@@ -32,7 +32,7 @@ pub struct Line {
 pub const VALUE: &[u8] = b"deferred";
 
 /// The answer of a request that was done, and how many *Poll*s are told that it is
-/// not yet. The one that gives it takes it away, as KMIP says of a server.
+/// not yet. The one that gives it takes it away, as a server may.
 struct Deferred {
     answer: ResponseBatchItem,
     more: usize,
@@ -62,6 +62,8 @@ pub enum How {
     Limited,
     /// The server refuses it with this reason, naming this operation, or none.
     Refuses(ResultReason, Option<Operation>),
+    /// The server does it, and its answer takes half a second.
+    Holds,
     /// The server does it, and its answer is a success without a payload.
     Empty,
     /// What comes is not a message.
@@ -95,6 +97,7 @@ impl Line {
             let operation = words.next().and_then(Operation::from_wire_name);
             let how = match (words.next(), words.next()) {
                 (Some("LostAfter"), None) => How::LostAfter,
+                (Some("Holds"), None) => How::Holds,
                 (Some("Defers"), Some(more)) => How::Defers(more.parse().unwrap()),
                 (Some("Refuses"), Some(reason)) => {
                     How::Refuses(ResultReason::from_wire_name(reason).unwrap(), operation)
@@ -206,6 +209,7 @@ impl Transport for Line {
                 *self.deferred.lock().unwrap() = Some(Deferred { answer, more });
                 return answered(pending(operation, Some(VALUE.into())));
             }
+            Some(How::Holds) => std::thread::sleep(Duration::from_millis(500)),
             Some(How::Empty) => return answered(ResponseBatchItem::success(operation, vec![])),
             Some(How::Garbled) => return Ok(b"not a message of KMIP".to_vec()),
             Some(_) => return Err(transport::Error::Io(ErrorKind::ConnectionReset.into())),
