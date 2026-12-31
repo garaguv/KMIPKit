@@ -5600,8 +5600,15 @@ static void *cancel_later(void *opening)
 /* What a request hook closes, and what it waits for before it answers. */
 struct closing_hook {
     kmip_async_pool *closes;
-    pthread_barrier_t *asked, *told;
+    atomic_bool *asked, *told;
 };
+
+/* macOS has no pthread_barrier_t. */
+static void wait_until(atomic_bool *so)
+{
+    while (!atomic_load(so))
+        pause_ms(1);
+}
 
 static void on_closing(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
 {
@@ -5609,8 +5616,8 @@ static void on_closing(void *user, const uint8_t *message, size_t len, kmip_verd
     (void)message, (void)len, (void)verdict;
     kmip_async_pool_close_now(hook->closes);
     if (hook->asked != NULL) {
-        pthread_barrier_wait(hook->asked);
-        pthread_barrier_wait(hook->told);
+        atomic_store(hook->asked, true);
+        wait_until(hook->told);
     }
 }
 
@@ -5625,9 +5632,7 @@ static void *check_a_request(void *pool)
 
 static void common_async_pool_closed_by_its_hook(void)
 {
-    pthread_barrier_t asked, told;
-    pthread_barrier_init(&asked, NULL, 2);
-    pthread_barrier_init(&told, NULL, 2);
+    atomic_bool asked = false, told = false;
     for (int waits = 0; waits < 2; waits++) {
         struct tunnel tunnel;
         tunnel_start(&tunnel, AT_ONCE);
@@ -5637,18 +5642,16 @@ static void common_async_pool_closed_by_its_hook(void)
         pthread_t thread;
         pthread_create(&thread, NULL, check_a_request, pool);
         if (waits) {
-            pthread_barrier_wait(&asked);
+            wait_until(&asked);
             kmip_async_pool_close_now(pool);
             CHECK(kmip_async_pool_is_closed(pool));
-            pthread_barrier_wait(&told);
+            atomic_store(&told, true);
         }
         pthread_join(thread, NULL);
         CHECK(kmip_async_pool_is_closed(pool));
         kmip_async_pool_free(pool);
         tunnel_end(&tunnel);
     }
-    pthread_barrier_destroy(&asked);
-    pthread_barrier_destroy(&told);
 }
 
 static void common_async_pool_opening_that_is_ended(void)
