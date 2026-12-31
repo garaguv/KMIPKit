@@ -521,10 +521,10 @@ pub fn parse(
         }
     };
     if let Some(username) = option("username") {
-        options.credentials.push(Credential::UsernameAndPassword {
+        options.credentials.push(Credential::username_and_password(
             username,
-            password: secret("password"),
-        });
+            secret("password"),
+        ));
     }
     let fields = [
         "device-serial-number",
@@ -534,14 +534,14 @@ pub fn parse(
         "media-identifier",
     ];
     let [serial, device, network, machine, media] = fields.map(option);
-    let device = Credential::Device {
-        device_serial_number: serial,
-        password: secret("device-password"),
-        device_identifier: device,
-        network_identifier: network,
-        machine_identifier: machine,
-        media_identifier: media,
-    };
+    let device = Credential::device(
+        serial,
+        secret("device-password"),
+        device,
+        network,
+        machine,
+        media,
+    );
     if fields.iter().any(|name| option(name).is_some()) {
         options.credentials.push(device);
     } else if option("device-password").is_some() {
@@ -768,14 +768,14 @@ mod tests {
             panic!("a probe");
         };
         let sent = cli.options.credentials;
-        let expected = Credential::Device {
-            device_serial_number: Some("1".into()),
-            password: Some("hunter2".into()),
-            device_identifier: None,
-            network_identifier: None,
-            machine_identifier: None,
-            media_identifier: Some("m".into()),
-        };
+        let expected = Credential::device(
+            Some("1".into()),
+            Some("hunter2".into()),
+            None,
+            None,
+            None,
+            Some("m".into()),
+        );
         assert_eq!(sent, [expected]);
         // With a user too, both go, as a client sends them.
         let Ok(Command::Probe(cli)) = with("--username a --machine-identifier m") else {

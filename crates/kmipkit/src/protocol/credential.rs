@@ -37,10 +37,7 @@ use crate::ttlv::{Ttlv, Value};
 /// use kmipkit::protocol::credential::Credential;
 ///
 /// let mut client = Client::builder("kms.example.com")
-///     .credential(Credential::UsernameAndPassword {
-///         username: "ana".into(),
-///         password: Some("the password".into()),
-///     })
+///     .credential(Credential::username_and_password("ana", Some("the password".into())))
 ///     .connect()?;
 /// # let _ = &mut client;
 /// # Ok::<(), kmipkit::Error>(())
@@ -52,6 +49,7 @@ use crate::ttlv::{Ttlv, Value};
 #[non_exhaustive]
 pub enum Credential {
     /// *Username and Password*.
+    #[non_exhaustive]
     UsernameAndPassword {
         /// *Username*.
         username: String,
@@ -59,6 +57,7 @@ pub enum Credential {
         password: Option<Secret<String>>,
     },
     /// *Device*: identifies a device rather than a person.
+    #[non_exhaustive]
     Device {
         /// *Device Serial Number*.
         device_serial_number: Option<String>,
@@ -74,6 +73,7 @@ pub enum Credential {
         media_identifier: Option<String>,
     },
     /// *Attestation*: proof of the state of the client's platform.
+    #[non_exhaustive]
     Attestation {
         /// The *Nonce* received from the server.
         nonce: Nonce,
@@ -85,6 +85,7 @@ pub enum Credential {
         attestation_assertion: Option<Vec<u8>>,
     },
     /// *One Time Password*.
+    #[non_exhaustive]
     OneTimePassword {
         /// *Username*.
         username: String,
@@ -94,6 +95,7 @@ pub enum Credential {
         one_time_password: Secret<String>,
     },
     /// *Hashed Password*.
+    #[non_exhaustive]
     HashedPassword {
         /// *Username*.
         username: String,
@@ -119,6 +121,7 @@ pub enum Credential {
     Certificate(Certificate),
     /// A credential type whose value this library does not model. `value` is
     /// the whole *Credential Value* item.
+    #[non_exhaustive]
     Other {
         /// *Credential Type*.
         credential_type: Enumerated<CredentialType>,
@@ -152,7 +155,94 @@ pub struct Nonce {
 
 made! { Nonce { id: Vec<u8>, value: Vec<u8>, } [] [] }
 
+/// A credential of each type whose value has fields. A later KMIP may add one to it:
+/// it is made with these, and a pattern of one ends in `..`.
 impl Credential {
+    /// *Username and Password*.
+    pub fn username_and_password(
+        username: impl Into<String>,
+        password: Option<Secret<String>>,
+    ) -> Credential {
+        Credential::UsernameAndPassword {
+            username: username.into(),
+            password,
+        }
+    }
+
+    /// *Device*, in the order of KMIP: the serial number, the password, and the
+    /// identifiers of the device, of its network, of the machine and of the media.
+    pub fn device(
+        device_serial_number: Option<String>,
+        password: Option<Secret<String>>,
+        device_identifier: Option<String>,
+        network_identifier: Option<String>,
+        machine_identifier: Option<String>,
+        media_identifier: Option<String>,
+    ) -> Credential {
+        Credential::Device {
+            device_serial_number,
+            password,
+            device_identifier,
+            network_identifier,
+            machine_identifier,
+            media_identifier,
+        }
+    }
+
+    /// *Attestation*, with its measurement or its assertion.
+    pub fn attestation(
+        nonce: Nonce,
+        attestation_type: impl Into<Enumerated<AttestationType>>,
+        attestation_measurement: Option<Vec<u8>>,
+        attestation_assertion: Option<Vec<u8>>,
+    ) -> Credential {
+        Credential::Attestation {
+            nonce,
+            attestation_type: attestation_type.into(),
+            attestation_measurement,
+            attestation_assertion,
+        }
+    }
+
+    /// *One Time Password*.
+    pub fn one_time_password(
+        username: impl Into<String>,
+        password: Option<Secret<String>>,
+        one_time_password: impl Into<Secret<String>>,
+    ) -> Credential {
+        Credential::OneTimePassword {
+            username: username.into(),
+            password,
+            one_time_password: one_time_password.into(),
+        }
+    }
+
+    /// *Hashed Password*, whose `timestamp` is in microseconds since the Unix epoch.
+    pub fn hashed_password(
+        username: impl Into<String>,
+        timestamp: i64,
+        hashing_algorithm: Option<Enumerated<HashingAlgorithm>>,
+        hashed_password: impl Into<Secret<Vec<u8>>>,
+    ) -> Credential {
+        Credential::HashedPassword {
+            username: username.into(),
+            timestamp,
+            hashing_algorithm,
+            hashed_password: hashed_password.into(),
+        }
+    }
+
+    /// One of another type: `value` is the whole *Credential Value*.
+    pub fn other(
+        credential_type: impl Into<Enumerated<CredentialType>>,
+        value: Ttlv,
+    ) -> Credential {
+        Credential::Other {
+            credential_type: credential_type.into(),
+            value,
+        }
+    }
+
     /// The *Credential Type* of this credential.
     pub fn credential_type(&self) -> Enumerated<CredentialType> {
         match self {

@@ -366,14 +366,7 @@ fn common_batch_that_names_by_index() {
 /// the server `echo`, and `$given` of `watch given`.
 macro_rules! changed_while_open {
     ($echo:ident, $given:ident $($wait:tt)*) => {{
-        let device = Credential::Device {
-            device_serial_number: Some("SN-0042".into()),
-            password: None,
-            device_identifier: None,
-            network_identifier: None,
-            machine_identifier: None,
-            media_identifier: None,
-        };
+        let device = Credential::device(Some("SN-0042".into()), None, None, None, None, None);
         let (create, options) = (create(), CallOptions::new().extension_field(field()));
         macro_rules! echoed {
             () => { came($echo.send_with(&create, &options)$($wait)*, true) };

@@ -46,6 +46,7 @@ fn read(material: &KeyMaterial) -> Option<PKey<Public>> {
         KeyMaterial::TransparentEcPublicKey {
             recommended_curve,
             q_string,
+            ..
         } => {
             let curve = EcGroup::from_curve_name(match recommended_curve.known()? {
                 RecommendedCurve::P256 => Nid::X9_62_PRIME256V1,
@@ -60,6 +61,7 @@ fn read(material: &KeyMaterial) -> Option<PKey<Public>> {
         KeyMaterial::TransparentRsaPublicKey {
             modulus,
             public_exponent,
+            ..
         } => {
             let number = |bytes: &[u8]| BigNum::from_slice(bytes).ok();
             let key = Rsa::from_public_components(number(modulus)?, number(public_exponent)?);

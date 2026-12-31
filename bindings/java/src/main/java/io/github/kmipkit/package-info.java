@@ -35,11 +35,10 @@
  *       ({@link CreateCall}, {@link GetCall}..., all a {@link Shortcut})
  *       refines the request, and sends, validates or previews it, or gives
  *       it to a batch ({@link Shortcut#request()}).
- *   <li><b>Operations:</b> every operation of KMIP is a method of
- *       {@link Operations}, which {@link Client} implements: it takes the
- *       request class of the operation ({@link CreateRequest}, fluent setters
- *       named as the fields of the specification) and returns its response
- *       record ({@link CreateResponse}).
+ *   <li><b>Operations:</b> every operation of KMIP has a request class
+ *       ({@link CreateRequest}, fluent setters named as the fields of the
+ *       specification), which {@link Client#send(Request)} sends, and it returns
+ *       the response record of the operation ({@link CreateResponse}).
  *   <li><b>What KMIP is made of:</b> an object's attributes are an
  *       {@link Attributes} list; any structure of KMIP that is not a field of
  *       a request is an {@link Item}; an identifier is an {@link Id}. The
@@ -54,7 +53,7 @@
  *       {@link KmipException#hint()} what may fix it.
  *   <li><b>Threads:</b> a {@link Pool} lends clients to several threads; an
  *       {@link AsyncPool} returns a {@link java.util.concurrent.CompletableFuture}
- *       for every operation ({@link AsyncOperations}).
+ *       for every request that it sends ({@link AsyncOperations}).
  *   <li><b>Several requests in one message:</b> {@link Client#batch()}
  *       ({@link Batch}, {@link Receipt}, {@link BatchResults}).
  *   <li><b>What a server sends:</b> a {@link Handler} answers <em>Put</em>,

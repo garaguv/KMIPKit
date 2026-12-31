@@ -404,14 +404,14 @@ fn device(
         }
         return Ok(None);
     }
-    Ok(Some(Credential::Device {
-        device_serial_number: serial,
-        password: secret("device-password")?,
-        device_identifier: device,
-        network_identifier: network,
-        machine_identifier: machine,
-        media_identifier: media,
-    }))
+    Ok(Some(Credential::device(
+        serial,
+        secret("device-password")?,
+        device,
+        network,
+        machine,
+        media,
+    )))
 }
 
 /// What the TLS of a server has, with who the client is. `get` gives each of

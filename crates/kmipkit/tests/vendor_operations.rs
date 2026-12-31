@@ -38,10 +38,10 @@ fn received(server: &Shared) -> usize {
 fn an_operation_of_a_vendor_is_a_call_as_any_other() {
     for version in VERSIONS {
         let (mut client, server) = connected(version);
-        client.add_credential(Credential::UsernameAndPassword {
-            username: "ana".into(),
-            password: Some("hunter2".to_string().into()),
-        });
+        client.add_credential(Credential::username_and_password(
+            "ana",
+            Some("hunter2".to_string().into()),
+        ));
         let field = text(Tag::UniqueIdentifier, "1");
         let extension = text(Tag::Comment, "after");
         let options = CallOptions::new()

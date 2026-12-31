@@ -69,10 +69,10 @@ let request = SignRequest::default().with(|made| {
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
             .padding_method(PaddingMethod::Pss)
             .hashing_algorithm(HashingAlgorithm::Sha256)
-            .salt_length(32)
+            .salt_length(32) // that of the digest
             .mask_generator(MaskGenerator::Mgf1)
             .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-    ); // that of the digest
+    );
     made.digested_data = Some(hasher.finish().to_vec());
 });
 let signature = client.send(&request)?.signature_data.ok_or("no signature")?;

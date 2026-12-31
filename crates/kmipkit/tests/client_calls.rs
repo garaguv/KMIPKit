@@ -503,10 +503,10 @@ fn a_value_of_a_later_version_is_sent_as_given_when_asked() {
 fn a_call_can_be_checked_and_seen_without_sending_it() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
-    client.add_credential(Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("hunter2".into()),
-    });
+    client.add_credential(Credential::username_and_password(
+        "ana",
+        Some("hunter2".into()),
+    ));
 
     let key = KeyBlock::raw(vec![0xAB; 32], CryptographicAlgorithm::Aes, 256);
     let call = client

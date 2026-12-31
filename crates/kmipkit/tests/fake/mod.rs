@@ -799,7 +799,7 @@ impl FakeServer {
     fn knows(&self, credentials: &[Credential]) -> bool {
         self.password.as_ref().is_none_or(|(user, wanted)| {
             credentials.iter().any(|credential| {
-                matches!(credential, Credential::UsernameAndPassword { username, password: Some(given) }
+                matches!(credential, Credential::UsernameAndPassword { username, password: Some(given), .. }
                     if username == user && given.as_str() == wanted)
             })
         })

@@ -26,11 +26,10 @@ import java.util.function.Supplier;
  * }
  * }</pre>
  *
- * <p>Every operation of KMIP is a method ({@link Operations}), which is
- * {@link #send(Request)} with the request of that operation. The requests
- * programs write most also start with a shortcut ({@link Shortcuts}), named
- * as the Rust client's call ({@code create_aes_key} is
- * {@code createAesKey}), which builds the same request. A failure is a
+ * <p>The name of an operation prepares its request ({@link Shortcuts}), as the
+ * Rust client's call does ({@code create_aes_key} is {@code createAesKey}), and
+ * its {@code send()} sends it. A request that is made is sent with
+ * {@link #send(Request)} ({@link Operations}), of any operation. A failure is a
  * {@link KmipException} that says what kind it was.
  *
  * <p>A client is for one thread at a time; used by several, each call waits

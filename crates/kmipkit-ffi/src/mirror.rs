@@ -250,6 +250,48 @@ keys! {
     }
 }
 
+/// Says which function of `kmipkit` makes the value of a structure, and of which
+/// of its fields.
+macro_rules! made_by {
+    ($( $name:ident => $of:ident::$function:ident($( $field:ident ),*); )*) => { $(
+        impl From<$name> for $of {
+            fn from(own: $name) -> $of {
+                $of::$function($( own.$field ),*)
+            }
+        }
+    )* };
+}
+
+made_by! {
+    TransparentSymmetricKey => KeyMaterial::transparent_symmetric_key(key);
+    TransparentDsaPrivateKey => KeyMaterial::transparent_dsa_private_key(p, q, g, x);
+    TransparentDsaPublicKey => KeyMaterial::transparent_dsa_public_key(p, q, g, y);
+    TransparentRsaPrivateKey => KeyMaterial::transparent_rsa_private_key(
+        modulus, private_exponent, public_exponent, p, q, prime_exponent_p, prime_exponent_q,
+        crt_coefficient
+    );
+    TransparentRsaPublicKey => KeyMaterial::transparent_rsa_public_key(modulus, public_exponent);
+    TransparentDhPrivateKey => KeyMaterial::transparent_dh_private_key(p, q, g, j, x);
+    TransparentDhPublicKey => KeyMaterial::transparent_dh_public_key(p, q, g, j, y);
+    TransparentEcPrivateKey => KeyMaterial::transparent_ec_private_key(recommended_curve, d);
+    TransparentEcPublicKey => KeyMaterial::transparent_ec_public_key(recommended_curve, q_string);
+    SeedPrivateKey => KeyMaterial::seed_private_key(seed, key);
+    CredentialUsernameAndPassword => Credential::username_and_password(username, password);
+    CredentialDevice => Credential::device(
+        device_serial_number, password, device_identifier, network_identifier,
+        machine_identifier, media_identifier
+    );
+    CredentialAttestation => Credential::attestation(
+        nonce, attestation_type, attestation_measurement, attestation_assertion
+    );
+    CredentialOneTimePassword => Credential::one_time_password(
+        username, password, one_time_password
+    );
+    CredentialHashedPassword => Credential::hashed_password(
+        username, timestamp, hashing_algorithm, hashed_password
+    );
+}
+
 /// Declares the layouts of *Key Material* that are a structure: the variant
 /// of [`KeyMaterial`] and the *Key Format Type* have the same name.
 macro_rules! materials {
@@ -264,14 +306,13 @@ macro_rules! materials {
 
         impl Item for $name {
             fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
-                let $name { $( $field, )* } = self.clone();
-                let material = KeyMaterial::$name { $( $field, )* };
+                let material = KeyMaterial::from(self.clone());
                 material_item(KeyFormatType::$name.into(), &material, version)
             }
 
             fn decode(item: &Ttlv, _tag: Tag, version: Version) -> Result<$name> {
                 match material_of(KeyFormatType::$name.into(), item, version)? {
-                    KeyMaterial::$name { $( $field, )* } => Ok($name { $( $field, )* }),
+                    KeyMaterial::$name { $( $field, )* .. } => Ok($name { $( $field, )* }),
                     _ => Err(invalid(Tag::KeyMaterial, "it is of another format")),
                 }
             }
@@ -411,13 +452,12 @@ macro_rules! credentials {
 
         impl Item for $name {
             fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
-                let $name { $( $field, )* } = self.clone();
-                Credential::$variant { $( $field, )* }.encode(version)
+                Credential::from(self.clone()).encode(version)
             }
 
             fn decode(item: &Ttlv, _tag: Tag, version: Version) -> Result<$name> {
                 match Credential::decode(item, version)? {
-                    Credential::$variant { $( $field, )* } => Ok($name { $( $field, )* }),
+                    Credential::$variant { $( $field, )* .. } => Ok($name { $( $field, )* }),
                     _ => Err(invalid(Tag::CredentialType, "the credential is of another type")),
                 }
             }

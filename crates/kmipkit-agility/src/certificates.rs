@@ -1109,6 +1109,7 @@ fn is_key_of(x509: &X509, block: &KeyBlock) -> Option<bool> {
         KeyMaterial::TransparentRsaPublicKey {
             modulus,
             public_exponent,
+            ..
         } => {
             let rsa = x509.public_key().ok()?.rsa().ok()?;
             let is = |own: &BigNumRef, its: &[u8]| {

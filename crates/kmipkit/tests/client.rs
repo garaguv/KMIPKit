@@ -438,10 +438,7 @@ fn calls_only_fill_the_request() {
 fn credentials_go_with_requests_but_not_with_negotiation() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::negotiate(shared.clone()).unwrap();
-    let credential = Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("secret".into()),
-    };
+    let credential = Credential::username_and_password("ana", Some("secret".into()));
     client.add_credential(credential.clone());
     client
         .create_aes_key(128, KeyPurpose::Encrypt)

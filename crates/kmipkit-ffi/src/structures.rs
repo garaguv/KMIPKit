@@ -689,32 +689,31 @@ pub unsafe extern "C" fn kmip_item_cosmian_certificate_attributes(
         // SAFETY: the caller's promise: each text is null or C text.
         let text =
             |field: *const c_char| unsafe { memory::text(field) }.map(Option::unwrap_or_default);
-        let typed = cosmian::CertificateAttributes {
-            subject_cn: text(c.subject_cn).ok()?,
-            subject_o: text(c.subject_o).ok()?,
-            subject_ou: text(c.subject_ou).ok()?,
-            subject_email: text(c.subject_email).ok()?,
-            subject_c: text(c.subject_c).ok()?,
-            subject_st: text(c.subject_st).ok()?,
-            subject_l: text(c.subject_l).ok()?,
-            subject_uid: text(c.subject_uid).ok()?,
-            subject_serial_number: text(c.subject_serial_number).ok()?,
-            subject_title: text(c.subject_title).ok()?,
-            subject_dc: text(c.subject_dc).ok()?,
-            subject_dn_qualifier: text(c.subject_dn_qualifier).ok()?,
-            issuer_cn: text(c.issuer_cn).ok()?,
-            issuer_o: text(c.issuer_o).ok()?,
-            issuer_ou: text(c.issuer_ou).ok()?,
-            issuer_email: text(c.issuer_email).ok()?,
-            issuer_c: text(c.issuer_c).ok()?,
-            issuer_st: text(c.issuer_st).ok()?,
-            issuer_l: text(c.issuer_l).ok()?,
-            issuer_uid: text(c.issuer_uid).ok()?,
-            issuer_serial_number: text(c.issuer_serial_number).ok()?,
-            issuer_title: text(c.issuer_title).ok()?,
-            issuer_dc: text(c.issuer_dc).ok()?,
-            issuer_dn_qualifier: text(c.issuer_dn_qualifier).ok()?,
-        };
+        let mut typed = cosmian::CertificateAttributes::default();
+        typed.subject_cn = text(c.subject_cn).ok()?;
+        typed.subject_o = text(c.subject_o).ok()?;
+        typed.subject_ou = text(c.subject_ou).ok()?;
+        typed.subject_email = text(c.subject_email).ok()?;
+        typed.subject_c = text(c.subject_c).ok()?;
+        typed.subject_st = text(c.subject_st).ok()?;
+        typed.subject_l = text(c.subject_l).ok()?;
+        typed.subject_uid = text(c.subject_uid).ok()?;
+        typed.subject_serial_number = text(c.subject_serial_number).ok()?;
+        typed.subject_title = text(c.subject_title).ok()?;
+        typed.subject_dc = text(c.subject_dc).ok()?;
+        typed.subject_dn_qualifier = text(c.subject_dn_qualifier).ok()?;
+        typed.issuer_cn = text(c.issuer_cn).ok()?;
+        typed.issuer_o = text(c.issuer_o).ok()?;
+        typed.issuer_ou = text(c.issuer_ou).ok()?;
+        typed.issuer_email = text(c.issuer_email).ok()?;
+        typed.issuer_c = text(c.issuer_c).ok()?;
+        typed.issuer_st = text(c.issuer_st).ok()?;
+        typed.issuer_l = text(c.issuer_l).ok()?;
+        typed.issuer_uid = text(c.issuer_uid).ok()?;
+        typed.issuer_serial_number = text(c.issuer_serial_number).ok()?;
+        typed.issuer_title = text(c.issuer_title).ok()?;
+        typed.issuer_dc = text(c.issuer_dc).ok()?;
+        typed.issuer_dn_qualifier = text(c.issuer_dn_qualifier).ok()?;
         Some(give(typed.to_ttlv()))
     })
 }

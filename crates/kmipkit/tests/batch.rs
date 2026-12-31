@@ -104,10 +104,7 @@ fn a_failed_request_stops_the_batch_unless_told_to_continue() {
 fn a_batch_carries_the_credentials_and_leaves_them_with_the_client() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
-    let credential = Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("secret".into()),
-    };
+    let credential = Credential::username_and_password("ana", Some("secret".into()));
     client.add_credential(credential.clone());
     let create = client
         .create_aes_key(128, KeyPurpose::Encrypt)

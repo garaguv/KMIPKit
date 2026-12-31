@@ -85,17 +85,11 @@ fn an_authority_gives_back_the_key_it_was_given() {
         let mut context = BigNumContext::new().unwrap();
         let form = PointConversionForm::UNCOMPRESSED;
         let point = key.public_key().to_bytes(&group, form, &mut context);
-        let material = KeyMaterial::TransparentEcPublicKey {
-            recommended_curve: curve.into(),
-            q_string: point.unwrap(),
-        };
+        let material = KeyMaterial::transparent_ec_public_key(curve, point.unwrap());
         structures.push((material, key.public_key_to_der().unwrap()));
     }
     let key = Rsa::generate(2048).unwrap();
-    let material = KeyMaterial::TransparentRsaPublicKey {
-        modulus: key.n().to_vec(),
-        public_exponent: key.e().to_vec(),
-    };
+    let material = KeyMaterial::transparent_rsa_public_key(key.n().to_vec(), key.e().to_vec());
     structures.push((material, key.public_key_to_der().unwrap()));
     for (material, der) in structures {
         let mut block = KeyBlock::new(material.format().unwrap(), Vec::new());

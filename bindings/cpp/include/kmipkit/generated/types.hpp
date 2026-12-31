@@ -1286,6 +1286,8 @@ struct CertificateRequest {
 };
 
 /// *Opaque Object*.
+///
+/// In `new`, a number written alone says its type: `OpaqueObject::new(0x8000_0001_u32, data)`.
 struct OpaqueObject {
     /// *Opaque Data Type*: the specification defines no values, only the
     /// extension range.

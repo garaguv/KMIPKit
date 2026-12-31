@@ -7,7 +7,8 @@
 2026-12-17 a KMIP version that adds a field to a message is a MAJOR of the
 Rust crate, where a program that writes the whole request has to change;
 in the other packages it stays a MINOR
-([releases](../releases.md#what-a-version-number-says)). Since KMIPKit 1.4.0 the
+([releases](../releases.md#what-a-version-number-says)). Since 2.0.0 it is a MINOR of
+the Rust crate too: nothing of KMIP is written there as a literal. Since KMIPKit 1.4.0 the
 files of every package are in one GitHub release, by
 [0078](0078-one-release-for-every-package.md); the tags stay one per package.
 Since 1.1.0 the jar and the NuGet package carry the C library, by

@@ -1531,10 +1531,7 @@ fn a_private_key_that_is_kept_as_a_structure_goes_wrapped() {
         .cryptographic_algorithm(CryptographicAlgorithm::Ec)
         .cryptographic_length(256);
     key.key_value = Some(KeyValue::Plain {
-        key_material: KeyMaterial::TransparentEcPrivateKey {
-            recommended_curve: RecommendedCurve::P256.into(),
-            d: vec![7; 32].into(),
-        },
+        key_material: KeyMaterial::transparent_ec_private_key(RecommendedCurve::P256, vec![7; 32]),
         attributes: Vec::new(),
     });
     let its = vec![
@@ -1560,10 +1557,10 @@ fn a_private_key_that_is_kept_with_its_seed_goes_wrapped() {
     let mut key = KeyBlock::new(KeyFormatType::SeedPrivateKey, Vec::new())
         .cryptographic_algorithm(CryptographicAlgorithm::MlDsa65);
     key.key_value = Some(KeyValue::Plain {
-        key_material: KeyMaterial::SeedPrivateKey {
-            seed: Some(vec![7; 32].into()),
-            key: Some(vec![8; 48].into()),
-        },
+        key_material: KeyMaterial::seed_private_key(
+            Some(vec![7; 32].into()),
+            Some(vec![8; 48].into()),
+        ),
         attributes: Vec::new(),
     });
     let its = vec![Attribute::KeyFormatType(

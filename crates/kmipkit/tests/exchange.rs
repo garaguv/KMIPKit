@@ -42,10 +42,10 @@ fn traced() -> (Client, Shared, Arc<Mutex<Vec<String>>>) {
 #[test]
 fn a_message_goes_as_it_is_and_its_answer_is_not_judged() {
     let (mut client, server, told) = traced();
-    client.add_credential(Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("hunter2".to_string().into()),
-    });
+    client.add_credential(Credential::username_and_password(
+        "ana",
+        Some("hunter2".to_string().into()),
+    ));
     let options = CallOptions::new();
     let answer = client
         .exchange_message(&message(Operation::Query, vec![]), &options)
@@ -106,10 +106,7 @@ fn the_request_hook_lets_it_go_or_refuses_it() {
     asked
         .header
         .credentials
-        .push(Credential::UsernameAndPassword {
-            username: "ana".into(),
-            password: None,
-        });
+        .push(Credential::username_and_password("ana", None));
     let query = ttlv::encode(&asked.encode().unwrap()).unwrap();
     client.set_request_hook(|message| {
         assert!(message.header.credentials.is_empty());

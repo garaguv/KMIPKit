@@ -124,12 +124,9 @@ all ([interop.md](../interop.md#cosmian-kms-5300)).
 ```rust
 use kmipkit::vendors::cosmian;
 
-let subject = cosmian::CertificateAttributes {
-    subject_cn: "www.example.com".into(),
-    subject_o: "Example".into(),
-    subject_c: "ES".into(),
-    ..Default::default()
-};
+let mut subject = cosmian::CertificateAttributes::subject("www.example.com");
+subject.subject_o = "Example".into();
+subject.subject_c = "ES".into();
 // The structure converts into an attribute; `subject.to_ttlv()` is the
 // same item.
 client.certify(&public_key).attribute(subject).send()?;

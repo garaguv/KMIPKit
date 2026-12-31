@@ -12,6 +12,8 @@ use crate::protocol::layout::{
 
 payload! {
     /// The request payload of *PKCS#11*.
+    ///
+    /// In `new`, a number written alone says its type: `Pkcs11Request::new(1_u32)`.
     pub struct Pkcs11Request in RequestPayload {
         /// *PKCS#11 Interface*: the name of the interface (the default one of
         /// PKCS#11 3.0, if absent).

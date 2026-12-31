@@ -77,10 +77,10 @@ fn example() -> Result<(), Error> {
                                 made.cryptographic_algorithm =
                                     Some(CryptographicAlgorithm::Aes.into());
                                 made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
-                                made.iv_length = Some(96);
-                                made.tag_length = Some(16);
-                                made.random_iv = Some(true);
-                            })); // the server makes the IV
+                                made.iv_length = Some(96); // in bits
+                                made.tag_length = Some(16); // in bytes: GCM needs both
+                                made.random_iv = Some(true); // the server makes the IV
+                            }));
                         made.data = Some(text.into_bytes().into());
                     }))?;
                 }

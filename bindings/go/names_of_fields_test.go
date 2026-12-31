@@ -14,7 +14,7 @@ import (
 // program could write it by position, and a field more would break it.
 func TestAStructureIsWrittenWithTheNamesOfItsFields(t *testing.T) {
 	seen := 0
-	for _, pattern := range []string{"*.go", "otel/*.go"} {
+	for _, pattern := range []string{"*.go", "otel/*.go", "cosmian/*.go", "sqlfield/*.go"} {
 		files, err := filepath.Glob(pattern)
 		if err != nil {
 			t.Fatal(err)

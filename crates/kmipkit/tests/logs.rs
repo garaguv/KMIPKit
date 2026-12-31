@@ -65,10 +65,10 @@ fn lifecycle(port: u16, certificates: &Certificates) {
     let mut client = Client::builder("localhost")
         .port(port)
         .tls(certificates.config())
-        .credential(Credential::UsernameAndPassword {
-            username: "logs".into(),
-            password: Some(PASSWORD.to_string().into()),
-        })
+        .credential(Credential::username_and_password(
+            "logs",
+            Some(PASSWORD.to_string().into()),
+        ))
         .connect()
         .unwrap();
     let key = ManagedObject::SymmetricKey(KeyBlock::raw(

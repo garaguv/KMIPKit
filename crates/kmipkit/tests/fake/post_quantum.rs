@@ -223,10 +223,7 @@ pub(super) fn in_format(
             let (seed, key) = parts(der).ok_or_else(unreadable)?;
             let mut block = KeyBlock::new(KeyFormatType::SeedPrivateKey, Vec::new());
             block.key_value = Some(KeyValue::Plain {
-                key_material: KeyMaterial::SeedPrivateKey {
-                    seed: seed.map(Into::into),
-                    key: Some(key.into()),
-                },
+                key_material: KeyMaterial::seed_private_key(seed.map(Into::into), Some(key.into())),
                 attributes: Vec::new(),
             });
             block

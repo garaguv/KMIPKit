@@ -5583,6 +5583,8 @@ pub mod pkcs11 {
     use crate::status::Failure;
 
     /// The request payload of *PKCS#11*.
+    ///
+    /// In `new`, a number written alone says its type: `Pkcs11Request::new(1_u32)`.
     #[repr(C)]
     #[derive(Debug, Clone, Copy)]
     pub struct kmip_pkcs11_request {
@@ -10303,6 +10305,8 @@ pub mod types {
     }
 
     /// *Opaque Object*.
+    ///
+    /// In `new`, a number written alone says its type: `OpaqueObject::new(0x8000_0001_u32, data)`.
     #[repr(C)]
     #[derive(Debug, Clone, Copy)]
     pub struct kmip_opaque_object {

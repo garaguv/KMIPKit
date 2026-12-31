@@ -21,8 +21,8 @@ System.out.println(created.uniqueIdentifier().text());
 ```
 
 Both throw a `KmipException` if it does not go well ([errors](errors.md)).
-`AsyncPool` has the same, each returning a `CompletableFuture` of
-the same response ([the asynchronous
+`AsyncPool` has `send`, which returns a `CompletableFuture` of the same
+response, and the shortcuts, whose `send()` returns one too ([the asynchronous
 pool](concurrency.md#without-blocking-the-asynchronous-pool)).
 
 In the tables, *KMIP* is the versions that have the operation. One that the

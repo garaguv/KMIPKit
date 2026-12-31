@@ -153,10 +153,10 @@ impl Transport {
             }
         }
         if let Some(username) = option("username").filter(|_| !reach.no_credential) {
-            builder = builder.credential(Credential::UsernameAndPassword {
+            builder = builder.credential(Credential::username_and_password(
                 username,
-                password: option("password").map(|password| password.as_str().into()),
-            });
+                option("password").map(|password| password.as_str().into()),
+            ));
         }
         builder
     }

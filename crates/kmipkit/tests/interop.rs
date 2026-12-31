@@ -89,10 +89,10 @@ fn builder() -> ClientBuilder {
         builder = builder.version(version.expect("KMIPKIT_INTEROP_VERSION is 2.0, 2.1 or 3.0"));
     }
     if let Some(username) = variable("USERNAME") {
-        builder = builder.credential(Credential::UsernameAndPassword {
+        builder = builder.credential(Credential::username_and_password(
             username,
-            password: variable("PASSWORD").map(Into::into),
-        });
+            variable("PASSWORD").map(Into::into),
+        ));
     }
     if let Some(vendor) = variable("VENDOR") {
         assert_eq!(vendor, "cosmian", "KMIPKIT_INTEROP_VENDOR is cosmian");
@@ -370,12 +370,9 @@ fn cosmian_takes_and_gives_its_own_items() {
     );
     // The server only signs with an Active key.
     let activated = [&private, &public].map(|key| client.activate(key).send());
-    let subject = cosmian::CertificateAttributes {
-        subject_cn: name.clone(),
-        subject_o: "KMIPKit interoperability".into(),
-        subject_c: "ES".into(),
-        ..cosmian::CertificateAttributes::default()
-    };
+    let mut subject = cosmian::CertificateAttributes::subject(name.clone());
+    subject.subject_o = "KMIPKit interoperability".into();
+    subject.subject_c = "ES".into();
     let certified = client.certify(&public).attribute(subject).send();
     let certificate = certified.as_ref().map(|c| c.unique_identifier.clone());
     let read = certificate

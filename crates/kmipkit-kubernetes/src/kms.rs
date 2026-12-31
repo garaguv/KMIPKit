@@ -172,16 +172,9 @@ impl Credentials {
             ));
         }
         let [serial, identifier, network, machine, media] = device;
-        let device = any.then_some(Credential::Device {
-            device_serial_number: serial,
-            password: password
+        let device = any.then_some(Credential::device(serial, password
                 .map(|value| text("device-password", value).map(Secret::new))
-                .transpose()?,
-            device_identifier: identifier,
-            network_identifier: network,
-            machine_identifier: machine,
-            media_identifier: media,
-        });
+                .transpose()?, identifier, network, machine, media));
         let identity = match (data.remove("tls.crt"), data.remove("tls.key")) {
             (Some(certificate), Some(key)) => Some((certificate.to_vec(), key)),
             (None, None) if data.contains_key("username") || any => None,
@@ -416,7 +409,7 @@ fn connect(
         builder = builder.vendor(product(text)?);
     }
     if let Some((username, password)) = who.user {
-        builder = builder.credential(Credential::UsernameAndPassword { username, password });
+        builder = builder.credential(Credential::username_and_password(username, password));
     }
     if let Some(device) = who.device {
         builder = builder.credential(device);

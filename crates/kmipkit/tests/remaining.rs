@@ -25,14 +25,7 @@ use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version, profiles, vendors};
 
 fn device(serial: &str) -> Credential {
-    Credential::Device {
-        device_serial_number: Some(serial.into()),
-        password: None,
-        device_identifier: None,
-        network_identifier: None,
-        machine_identifier: None,
-        media_identifier: None,
-    }
+    Credential::device(Some(serial.into()), None, None, None, None, None)
 }
 
 #[test]

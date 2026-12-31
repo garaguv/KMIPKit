@@ -7580,6 +7580,8 @@ func NewPingRequest() *PingRequest {
 // ---- PKCS11 ----
 
 // PKCS11Request is the request payload of *PKCS#11*.
+//
+// In `new`, a number written alone says its type: `Pkcs11Request::new(1_u32)`.
 type PKCS11Request struct {
 	_ struct{}
 

@@ -322,21 +322,21 @@ fn every_format_of_a_public_key() {
             KeyBlock::new(KeyFormatType::Pkcs1, rsa.public_key_to_der_pkcs1().unwrap()),
             transparent(
                 KeyFormatType::TransparentRsaPublicKey,
-                KeyMaterial::TransparentRsaPublicKey {
+                KeyMaterial::transparent_rsa_public_key(
                     // With the zero a Big Integer of KMIP has before it.
-                    modulus: [vec![0], rsa.n().to_vec()].concat(),
-                    public_exponent: rsa.e().to_vec(),
-                },
+                    [vec![0], rsa.n().to_vec()].concat(),
+                    rsa.e().to_vec(),
+                ),
             ),
         ],
         vec![
             KeyBlock::new(KeyFormatType::X509, p521_spki.clone()),
             transparent(
                 KeyFormatType::TransparentEcPublicKey,
-                KeyMaterial::TransparentEcPublicKey {
-                    recommended_curve: RecommendedCurve::P521.into(),
-                    q_string: p521_spki[p521_spki.len() - 133..].to_vec(),
-                },
+                KeyMaterial::transparent_ec_public_key(
+                    RecommendedCurve::P521,
+                    p521_spki[p521_spki.len() - 133..].to_vec(),
+                ),
             ),
         ],
         vec![
@@ -345,10 +345,10 @@ fn every_format_of_a_public_key() {
             // As Cosmian KMS 5.30.0 gives it, with a curve of its own.
             transparent(
                 KeyFormatType::TransparentEcPublicKey,
-                KeyMaterial::TransparentEcPublicKey {
-                    recommended_curve: Enumerated::Unknown(0x8000_0001),
-                    q_string: ed.raw_public_key().unwrap(),
-                },
+                KeyMaterial::transparent_ec_public_key(
+                    Enumerated::Unknown(0x8000_0001),
+                    ed.raw_public_key().unwrap(),
+                ),
             )
             .cryptographic_algorithm(A::Ed25519),
         ],

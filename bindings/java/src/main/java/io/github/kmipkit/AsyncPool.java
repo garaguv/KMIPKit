@@ -42,9 +42,10 @@ import java.util.function.ToLongFunction;
  * }
  * }</pre>
  *
- * <p>It has the operations of a {@link Client} ({@link AsyncOperations}) and
- * its shortcuts ({@link AsyncShortcuts}), whose {@code send()} returns the
- * future: {@code pool.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send()}.
+ * <p>A request that is made is sent with {@link #send(Request)}
+ * ({@link AsyncOperations}), which returns the future. It has the shortcuts of a
+ * {@link Client} too ({@link AsyncShortcuts}), whose {@code send()} returns
+ * one: {@code pool.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send()}.
  *
  * <p>The response is read on the library's thread, and the future is completed
  * on an executor (by default {@link ForkJoinPool#commonPool()}), so that what

@@ -3927,7 +3927,11 @@ export interface Pkcs11Fields {
   inputParameters?: Uint8Array | null | undefined;
 }
 
-/** The request payload of *PKCS#11*. */
+/**
+ * The request payload of *PKCS#11*.
+ *
+ * In `new`, a number written alone says its type: `Pkcs11Request::new(1_u32)`.
+ */
 export class Pkcs11Request extends Request<Pkcs11Response> {
   static override readonly SPECIFICATION = {
     operation: Operation.PKCS_11,

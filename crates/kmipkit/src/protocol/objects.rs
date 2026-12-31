@@ -315,6 +315,8 @@ impl Item for CertificateRequest {
 }
 
 /// *Opaque Object*.
+///
+/// In `new`, a number written alone says its type: `OpaqueObject::new(0x8000_0001_u32, data)`.
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpaqueObject {
@@ -732,11 +734,13 @@ pub enum KeyMaterial {
     /// vendor formats that are a Byte String.
     Bytes(Secret<Vec<u8>>),
     /// *Transparent Symmetric Key*.
+    #[non_exhaustive]
     TransparentSymmetricKey {
         /// *Key*.
         key: Secret<Vec<u8>>,
     },
     /// *Transparent DSA Private Key*.
+    #[non_exhaustive]
     TransparentDsaPrivateKey {
         /// *P*.
         p: Vec<u8>,
@@ -748,6 +752,7 @@ pub enum KeyMaterial {
         x: Secret<Vec<u8>>,
     },
     /// *Transparent DSA Public Key*.
+    #[non_exhaustive]
     TransparentDsaPublicKey {
         /// *P*.
         p: Vec<u8>,
@@ -759,6 +764,7 @@ pub enum KeyMaterial {
         y: Vec<u8>,
     },
     /// *Transparent RSA Private Key*.
+    #[non_exhaustive]
     TransparentRsaPrivateKey {
         /// *Modulus*.
         modulus: Vec<u8>,
@@ -778,6 +784,7 @@ pub enum KeyMaterial {
         crt_coefficient: Option<Secret<Vec<u8>>>,
     },
     /// *Transparent RSA Public Key*.
+    #[non_exhaustive]
     TransparentRsaPublicKey {
         /// *Modulus*.
         modulus: Vec<u8>,
@@ -785,6 +792,7 @@ pub enum KeyMaterial {
         public_exponent: Vec<u8>,
     },
     /// *Transparent DH Private Key*.
+    #[non_exhaustive]
     TransparentDhPrivateKey {
         /// *P*.
         p: Vec<u8>,
@@ -798,6 +806,7 @@ pub enum KeyMaterial {
         x: Secret<Vec<u8>>,
     },
     /// *Transparent DH Public Key*.
+    #[non_exhaustive]
     TransparentDhPublicKey {
         /// *P*.
         p: Vec<u8>,
@@ -811,6 +820,7 @@ pub enum KeyMaterial {
         y: Vec<u8>,
     },
     /// *Transparent EC Private Key*.
+    #[non_exhaustive]
     TransparentEcPrivateKey {
         /// *Recommended Curve*.
         recommended_curve: Enumerated<RecommendedCurve>,
@@ -818,6 +828,7 @@ pub enum KeyMaterial {
         d: Secret<Vec<u8>>,
     },
     /// *Transparent EC Public Key*.
+    #[non_exhaustive]
     TransparentEcPublicKey {
         /// *Recommended Curve*.
         recommended_curve: Enumerated<RecommendedCurve>,
@@ -826,6 +837,7 @@ pub enum KeyMaterial {
     },
     /// *Seed Private Key*: the seed a private key is derived from, the
     /// expanded key, or both. KMIP 3.0.
+    #[non_exhaustive]
     SeedPrivateKey {
         /// *Seed*.
         seed: Option<Secret<Vec<u8>>>,
@@ -837,7 +849,144 @@ pub enum KeyMaterial {
     Other(Vec<Ttlv>),
 }
 
+/// The material of each structure of KMIP. A later one may add a field to it: it is
+/// made with these, and a pattern of one ends in `..`.
 impl KeyMaterial {
+    /// *Transparent Symmetric Key*.
+    pub fn transparent_symmetric_key(key: impl Into<Secret<Vec<u8>>>) -> KeyMaterial {
+        KeyMaterial::TransparentSymmetricKey { key: key.into() }
+    }
+
+    /// *Transparent DSA Private Key*.
+    pub fn transparent_dsa_private_key(
+        p: impl Into<Vec<u8>>,
+        q: impl Into<Vec<u8>>,
+        g: impl Into<Vec<u8>>,
+        x: impl Into<Secret<Vec<u8>>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentDsaPrivateKey {
+            p: p.into(),
+            q: q.into(),
+            g: g.into(),
+            x: x.into(),
+        }
+    }
+
+    /// *Transparent DSA Public Key*.
+    pub fn transparent_dsa_public_key(
+        p: impl Into<Vec<u8>>,
+        q: impl Into<Vec<u8>>,
+        g: impl Into<Vec<u8>>,
+        y: impl Into<Vec<u8>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentDsaPublicKey {
+            p: p.into(),
+            q: q.into(),
+            g: g.into(),
+            y: y.into(),
+        }
+    }
+
+    /// *Transparent RSA Private Key*, in the order of KMIP. *P*, *Q* and the three that
+    /// come of them go together.
+    #[allow(clippy::too_many_arguments)] // The numbers of a key, which KMIP names so.
+    pub fn transparent_rsa_private_key(
+        modulus: impl Into<Vec<u8>>,
+        private_exponent: Option<Secret<Vec<u8>>>,
+        public_exponent: Option<Vec<u8>>,
+        p: Option<Secret<Vec<u8>>>,
+        q: Option<Secret<Vec<u8>>>,
+        prime_exponent_p: Option<Secret<Vec<u8>>>,
+        prime_exponent_q: Option<Secret<Vec<u8>>>,
+        crt_coefficient: Option<Secret<Vec<u8>>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentRsaPrivateKey {
+            modulus: modulus.into(),
+            private_exponent,
+            public_exponent,
+            p,
+            q,
+            prime_exponent_p,
+            prime_exponent_q,
+            crt_coefficient,
+        }
+    }
+
+    /// *Transparent RSA Public Key*.
+    pub fn transparent_rsa_public_key(
+        modulus: impl Into<Vec<u8>>,
+        public_exponent: impl Into<Vec<u8>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentRsaPublicKey {
+            modulus: modulus.into(),
+            public_exponent: public_exponent.into(),
+        }
+    }
+
+    /// *Transparent DH Private Key*.
+    pub fn transparent_dh_private_key(
+        p: impl Into<Vec<u8>>,
+        q: Option<Vec<u8>>,
+        g: impl Into<Vec<u8>>,
+        j: Option<Vec<u8>>,
+        x: impl Into<Secret<Vec<u8>>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentDhPrivateKey {
+            p: p.into(),
+            q,
+            g: g.into(),
+            j,
+            x: x.into(),
+        }
+    }
+
+    /// *Transparent DH Public Key*.
+    pub fn transparent_dh_public_key(
+        p: impl Into<Vec<u8>>,
+        q: Option<Vec<u8>>,
+        g: impl Into<Vec<u8>>,
+        j: Option<Vec<u8>>,
+        y: impl Into<Vec<u8>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentDhPublicKey {
+            p: p.into(),
+            q,
+            g: g.into(),
+            j,
+            y: y.into(),
+        }
+    }
+
+    /// *Transparent EC Private Key*.
+    pub fn transparent_ec_private_key(
+        recommended_curve: impl Into<Enumerated<RecommendedCurve>>,
+        d: impl Into<Secret<Vec<u8>>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentEcPrivateKey {
+            recommended_curve: recommended_curve.into(),
+            d: d.into(),
+        }
+    }
+
+    /// *Transparent EC Public Key*.
+    pub fn transparent_ec_public_key(
+        recommended_curve: impl Into<Enumerated<RecommendedCurve>>,
+        q_string: impl Into<Vec<u8>>,
+    ) -> KeyMaterial {
+        KeyMaterial::TransparentEcPublicKey {
+            recommended_curve: recommended_curve.into(),
+            q_string: q_string.into(),
+        }
+    }
+
+    /// *Seed Private Key*: KMIP asks for one of the two, or both.
+    pub fn seed_private_key(
+        seed: Option<Secret<Vec<u8>>>,
+        key: Option<Secret<Vec<u8>>>,
+    ) -> KeyMaterial {
+        KeyMaterial::SeedPrivateKey { seed, key }
+    }
+
     /// The *Key Format Type* this layout belongs to, if it is tied to one.
     pub fn format(&self) -> Option<KeyFormatType> {
         Some(match self {

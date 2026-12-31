@@ -950,10 +950,7 @@ mod docs_rust_connecting_14 {
 
         let mut client = Client::builder("kms.example.com")
             .tls(tls)
-            .credential(Credential::UsernameAndPassword {
-                username: "ana".into(),
-                password: Some("the password".into()),
-            })
+            .credential(Credential::username_and_password("ana", Some("the password".into())))
             .connect()?;
         Ok(())
     }
@@ -2136,9 +2133,9 @@ mod docs_rust_keys_11 {
             made.encryption_key_information = Some(KeyInformation::new(wrapping_key.clone()).with(|made| {
                 made.cryptographic_parameters = Some(CryptographicParameters::default().with(|made| {
                     made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
-                    made.block_cipher_mode = Some(BlockCipherMode::NISTKeyWrap.into());
+                    made.block_cipher_mode = Some(BlockCipherMode::NISTKeyWrap.into()); // RFC 3394
                 }));
-            })); // RFC 3394
+            }));
             // The key bytes alone, not a TTLV structure around them: what any
             // other implementation of RFC 3394 unwraps.
             made.encoding_option = Some(EncodingOption::NoEncoding.into());
@@ -6246,10 +6243,10 @@ mod docs_rust_operations_sign_2 {
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
                     .hashing_algorithm(HashingAlgorithm::Sha256)
-                    .salt_length(32)
+                    .salt_length(32) // that of the digest
                     .mask_generator(MaskGenerator::Mgf1)
                     .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-            ); // that of the digest
+            );
             made.digested_data = Some(hasher.finish().to_vec());
         });
         let signature = client.send(&request)?.signature_data.ok_or("no signature")?;
@@ -6310,10 +6307,10 @@ mod docs_rust_operations_signature_verify_2 {
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
                     .hashing_algorithm(HashingAlgorithm::Sha256)
-                    .salt_length(32)
+                    .salt_length(32) // that of the digest
                     .mask_generator(MaskGenerator::Mgf1)
                     .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-            ); // that of the digest
+            );
             made.digested_data = Some(digest.to_vec());
             made.signature_data = Some(std::fs::read("release.tar.gz.sig")?);
             made
@@ -7840,12 +7837,9 @@ mod docs_rust_vendors_4 {
         let item: Ttlv = todo!();
         use kmipkit::vendors::cosmian;
 
-        let subject = cosmian::CertificateAttributes {
-            subject_cn: "www.example.com".into(),
-            subject_o: "Example".into(),
-            subject_c: "ES".into(),
-            ..Default::default()
-        };
+        let mut subject = cosmian::CertificateAttributes::subject("www.example.com");
+        subject.subject_o = "Example".into();
+        subject.subject_c = "ES".into();
         // The structure converts into an attribute; `subject.to_ttlv()` is the
         // same item.
         client.certify(&public_key).attribute(subject).send()?;

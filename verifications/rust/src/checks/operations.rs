@@ -2471,13 +2471,10 @@ fn subject_attributes(common_name: &str) -> Vec<Attribute> {
 /// The same subject inside the structure Cosmian KMS reads, *Certificate
 /// Attributes*.
 fn cosmian_subject(common_name: &str) -> Attribute {
-    cosmian::CertificateAttributes {
-        subject_cn: common_name.into(),
-        subject_o: "KMIPKit interoperability".into(),
-        subject_c: "ES".into(),
-        ..Default::default()
-    }
-    .into()
+    let mut subject = cosmian::CertificateAttributes::subject(common_name);
+    subject.subject_o = "KMIPKit interoperability".into();
+    subject.subject_c = "ES".into();
+    subject.into()
 }
 
 /// *Certify* a new RSA public key, self-signed. The subject is given as the

@@ -826,7 +826,11 @@ export const certificateRequest = structure<CertificateRequest>('certificateRequ
   ['certificateRequestValue', 'certificate_request_value', 'bytes'],
 ]);
 
-/** *Opaque Object*. */
+/**
+ * *Opaque Object*.
+ *
+ * In `new`, a number written alone says its type: `OpaqueObject::new(0x8000_0001_u32, data)`.
+ */
 export interface OpaqueObject {
   /**
    * *Opaque Data Type*: the specification defines no values, only the

@@ -2281,10 +2281,10 @@ pub(crate) unsafe fn credentials_of(options: &kmip_options) -> Result<Vec<Creden
     let text = |pointer| unsafe { memory::text(pointer) };
     let mut credentials = Vec::new();
     match text(options.username)? {
-        Some(username) => credentials.push(Credential::UsernameAndPassword {
+        Some(username) => credentials.push(Credential::username_and_password(
             username,
-            password: text(options.password)?.map(Secret::new),
-        }),
+            text(options.password)?.map(Secret::new),
+        )),
         None if options.password.is_null() => {}
         None => return Err(Failure::argument("password needs username")),
     }

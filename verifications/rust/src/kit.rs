@@ -430,7 +430,7 @@ pub fn public_key_info(s: &mut Session, id: &Identifier) -> Checked<Vec<u8>> {
 pub fn block_bytes(block: &KeyBlock) -> Checked<Vec<u8>> {
     match block.key_material() {
         Some(KeyMaterial::Bytes(bytes)) => Ok(bytes.to_vec()),
-        Some(KeyMaterial::TransparentSymmetricKey { key }) => Ok(key.to_vec()),
+        Some(KeyMaterial::TransparentSymmetricKey { key, .. }) => Ok(key.to_vec()),
         other => Err(Fail::wrong(format!(
             "the key block ({}) has no byte-string key material: {}",
             block.key_format_type,

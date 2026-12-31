@@ -63,10 +63,10 @@ let request = {
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
             .padding_method(PaddingMethod::Pss)
             .hashing_algorithm(HashingAlgorithm::Sha256)
-            .salt_length(32)
+            .salt_length(32) // that of the digest
             .mask_generator(MaskGenerator::Mgf1)
             .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-    ); // that of the digest
+    );
     made.digested_data = Some(digest.to_vec());
     made.signature_data = Some(std::fs::read("release.tar.gz.sig")?);
     made

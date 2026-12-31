@@ -396,10 +396,10 @@ fn common_structure_where_an_item_is_asked() {
                 call.send().unwrap_err();
             }
             _ => {
-                client.add_credential(Credential::UsernameAndPassword {
-                    username: "user".into(),
-                    password: Some("pass".to_string().into()),
-                });
+                client.add_credential(Credential::username_and_password(
+                    "user",
+                    Some("pass".to_string().into()),
+                ));
                 client.get("a-key").send().unwrap_err();
             }
         });
@@ -582,10 +582,10 @@ fn common_message_with_its_header() {
     header.asynchronous_indicator = Some(AsynchronousIndicator::Optional.into());
     header.attestation_capable_indicator = Some(true);
     header.attestation_types = vec![AttestationType::TpmQuote.into()];
-    header.credentials = vec![Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("a-word".to_string().into()),
-    }];
+    header.credentials = vec![Credential::username_and_password(
+        "ana",
+        Some("a-word".to_string().into()),
+    )];
     header.batch_error_continuation_option = Some(BatchErrorContinuationOption::Continue.into());
     header.batch_order_option = Some(true);
     header.time_stamp = Some(1_700_000_000);
@@ -1082,10 +1082,7 @@ fn common_request_with_a_zero_in_a_text() {
 
 #[test]
 fn common_secrets_are_not_shown() {
-    let credential = Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("hunter2".into()),
-    };
+    let credential = Credential::username_and_password("ana", Some("hunter2".into()));
     let builder = Client::builder("localhost").credential(credential.clone());
     let secret = SecretData::new(
         SecretDataType::Password,
@@ -1869,18 +1866,15 @@ fn common_credentials_in_their_order() {
     let pool = Client::builder("127.0.0.1")
         .port(1)
         .version(Version::V2_1)
-        .credential(Credential::UsernameAndPassword {
-            username: "ana".into(),
-            password: None,
-        })
-        .credential(Credential::Device {
-            device_serial_number: Some("serial-1".into()),
-            password: None,
-            device_identifier: None,
-            network_identifier: None,
-            machine_identifier: None,
-            media_identifier: None,
-        })
+        .credential(Credential::username_and_password("ana", None))
+        .credential(Credential::device(
+            Some("serial-1".into()),
+            None,
+            None,
+            None,
+            None,
+            None,
+        ))
         .pool(1)
         .unwrap();
     let get = GetRequest::default().with(|made| made.unique_identifier = Some("a-key".into()));

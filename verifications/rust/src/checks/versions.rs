@@ -1463,10 +1463,10 @@ impl Known {
         let bytes = match (format, private) {
             // KMIP 3.0, 3.4: with both, more servers take it.
             (KeyFormatType::SeedPrivateKey, _) => {
-                let material = KeyMaterial::SeedPrivateKey {
-                    seed: Some(self.seed().to_vec().into()),
-                    key: Some(self.key().to_vec().into()),
-                };
+                let material = KeyMaterial::seed_private_key(
+                    Some(self.seed().to_vec().into()),
+                    Some(self.key().to_vec().into()),
+                );
                 return kit::transparent_block(material, self.algorithm(), self.bits(private));
             }
             (KeyFormatType::Raw, false) => &self.public[PUBLIC_HEADER..],
@@ -1485,7 +1485,7 @@ impl Known {
                 has(der, self.seed()) || has(der, self.key())
             }
             Some(KeyMaterial::Bytes(der)) => **der == *self.public,
-            Some(KeyMaterial::SeedPrivateKey { seed, key }) => {
+            Some(KeyMaterial::SeedPrivateKey { seed, key, .. }) => {
                 seed.as_ref().is_none_or(|seed| **seed == *self.seed())
                     && key.as_ref().is_none_or(|key| **key == *self.key())
             }
@@ -1697,7 +1697,7 @@ fn used(s: &mut Session, known: &Known, private: &Identifier) -> Checked {
 /// *Seed Private Key* (FIPS 203 and 204 say how long the seed is), a
 /// PrivateKeyInfo of the algorithm, or its SubjectPublicKeyInfo.
 fn is_that_key(block: &KeyBlock, kind: Kind, private: bool, seed_length: usize) -> Checked {
-    if let Some(KeyMaterial::SeedPrivateKey { seed, key }) = block.key_material() {
+    if let Some(KeyMaterial::SeedPrivateKey { seed, key, .. }) = block.key_material() {
         let right = match seed {
             Some(seed) => seed.len() == seed_length,
             None => key.as_ref().is_some_and(|key| !key.is_empty()),

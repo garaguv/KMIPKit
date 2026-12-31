@@ -139,10 +139,10 @@ Semantic Versioning, by **compatibility**, not by importance:
 ([profiles](profiles.md#profiles)). Nothing breaks, and an addition asks for a MINOR again after it.
 
 A new KMIP version that adds a field to a message reaches every package:
-the Rust crate, the C ABI and the bindings. In C and the bindings a program
-that does not use the field stays as it is, and that is a MINOR. In Rust, a
-program that writes a request with all its fields must add the new one to
-compile, so there it is a **MAJOR** of the crate, and only of the crate.
+the Rust crate, the C ABI and the bindings. A program that does not use the
+field stays as it is, and that is a MINOR. In Rust too, since 2.0.0: a program
+makes a request with `new` or `default()` and its fields, and not as a literal
+with all of them.
 
 **1.0.0 is when the interface is settled**: from it on, only a MAJOR breaks a
 program, though [a MINOR may be stricter](#where-a-minor-may-be-stricter), and what is

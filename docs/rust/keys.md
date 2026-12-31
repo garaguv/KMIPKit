@@ -418,9 +418,9 @@ let specification = KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(
     made.encryption_key_information = Some(KeyInformation::new(wrapping_key.clone()).with(|made| {
         made.cryptographic_parameters = Some(CryptographicParameters::default().with(|made| {
             made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
-            made.block_cipher_mode = Some(BlockCipherMode::NISTKeyWrap.into());
+            made.block_cipher_mode = Some(BlockCipherMode::NISTKeyWrap.into()); // RFC 3394
         }));
-    })); // RFC 3394
+    }));
     // The key bytes alone, not a TTLV structure around them: what any
     // other implementation of RFC 3394 unwraps.
     made.encoding_option = Some(EncodingOption::NoEncoding.into());

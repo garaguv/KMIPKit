@@ -841,10 +841,10 @@ async fn a_trace_shows_every_exchange_without_its_secrets() {
     let events = Arc::new(Mutex::new(Vec::new()));
     let log = Arc::clone(&events);
     let mut client = builder(&certificates, &server)
-        .credential(Credential::UsernameAndPassword {
-            username: "ana".into(),
-            password: Some("hunter2".into()),
-        })
+        .credential(Credential::username_and_password(
+            "ana",
+            Some("hunter2".into()),
+        ))
         .trace(move |event| log.lock().unwrap().push(event.clone()))
         .connect_async()
         .await
