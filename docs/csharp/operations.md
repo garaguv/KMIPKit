@@ -23,7 +23,7 @@ Console.WriteLine(created.UniqueIdentifier!.Text);
 Both throw a `KmipException` if something goes wrong ([errors](errors.md)).
 `AsyncPool` has the same methods (`IAsyncOperations`, suffixed with `Async`,
 such as `CreateAsync`, `QueryAsync`), each returning a `Task<TResponse>`, as
-well as the shortcuts (`IAsyncShortcuts`) whose `.Send()` returns
+well as the shortcuts, whose `.Send()` returns
 `Task<TResponse>`
 ([the asynchronous pool](concurrency.md#without-blocking-the-asynchronous-pool)).
 

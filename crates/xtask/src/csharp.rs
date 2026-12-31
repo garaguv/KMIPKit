@@ -2036,25 +2036,19 @@ fn operation_starts(operations: &[Operation]) -> Result<String, String> {
     Ok(out)
 }
 
-/// `OperationShortcuts`: the starts of the Rust client that `IShortcuts` does not
-/// have ([`starts`]). Extension methods, which are looked at last: a program that
-/// writes `client.Check(new() { ... })` goes on calling the method of the request.
+/// The starts of the Rust client that `Shortcuts.cs` does not have ([`starts`]), in
+/// `Client` and in `AsyncPool`.
 fn operation_shortcuts(operations: &[Operation]) -> Result<String, String> {
     let mut out = file_start(
         &["System.Collections.Generic", "System.Threading.Tasks"],
         NAMESPACE,
     );
     out.push_str(
-        "/// <summary>\n\
-         /// The shortcuts of the operations that <see cref=\"IShortcuts\"/> has no class for, on a <see cref=\"Client\"/> and on\n\
-         /// an <see cref=\"AsyncPool\"/>: each takes what the Rust client's call of the same name takes, and gives an\n\
-         /// <see cref=\"OperationCall{TRequest, TResult}\"/>, whose <c>With</c> sets any other field:\n\
-         /// <c>client.Check(id).With(request =&gt; request.LeaseTime = 60).Send()</c>. docs/csharp/shortcuts.md has the list. From\n\
-         /// 1.6.0 on.\n\
-         /// </summary>\n\
-         public static class OperationShortcuts\n{\n",
+        "// The shortcuts of the operations that Shortcuts.cs has no class for: each takes what the Rust client's call of the\n\
+         // same name takes, and gives an OperationCall, whose With sets any other field:\n\
+         // client.Check(id).With(request => request.LeaseTime = 60).Send(). docs/csharp/shortcuts.md has the list.\n",
     );
-    let mut first = true;
+    let (mut of_client, mut of_pool) = (Vec::new(), Vec::new());
     for operation in operations {
         let Some(start) = starts::of(&operation.snake)? else {
             continue;
@@ -2120,39 +2114,38 @@ fn operation_shortcuts(operations: &[Operation]) -> Result<String, String> {
             } else {
                 format!("new {class} {{ {} }}", sets.join(", "))
             };
-            for (owner, result, via) in [
+            for (methods, result, via) in [
+                (&mut of_client, operation.response_class(), "SyncVia"),
                 (
-                    "Client client",
-                    operation.response_class(),
-                    "client.SyncVia",
-                ),
-                (
-                    "AsyncPool pool",
+                    &mut of_pool,
                     format!("Task<{}>", operation.response_class()),
-                    "pool.AsyncVia",
+                    "AsyncVia",
                 ),
             ] {
                 let call = format!("OperationCall<{class}, {result}>");
-                let parameters: String = given
+                let parameters: Vec<String> = given
                     .iter()
-                    .map(|(parameter, cs, _)| format!(", {cs} {parameter}"))
+                    .map(|(parameter, cs, _)| format!("{cs} {parameter}"))
                     .collect();
-                if !std::mem::take(&mut first) {
-                    out.push('\n');
-                }
-                let _ = writeln!(
-                    out,
-                    "    /// <summary>Starts {}: <see cref=\"{class}\"/> with these fields.</summary>\n    \
-                     public static {call} {}(this {owner}{parameters}) =>\n        \
-                     new({request}, {via}<{class}, {}, {call}>());",
+                methods.push(format!(
+                    "    /// <summary>Starts {}: <see cref=\"{class}\"/> with these fields. From 1.6.0 on.</summary>\n    \
+                     public {call} {}({}) =>\n        \
+                     new({request}, {via}<{class}, {}, {call}>());\n",
                     xml_escape(&operation.title),
                     operation.method(),
+                    parameters.join(", "),
                     operation.response_class(),
-                );
+                ));
             }
         }
     }
-    out.push_str("}\n");
+    for (class, methods) in [
+        ("sealed partial class Client", of_client),
+        ("partial class AsyncPool", of_pool),
+    ] {
+        let _ = writeln!(out, "public {class}\n{{\n{}}}\n", methods.join("\n"));
+    }
+    out.truncate(out.trim_end().len() + 1);
     Ok(out)
 }
 

@@ -9,9 +9,9 @@ namespace KmipKit;
 
 /// <summary>
 /// A synchronous connection to a KMIP server (<c>kmip_client</c> in C), or a connection lent by a <see cref="Pool"/>.
-/// Implements every KMIP operation (<see cref="IOperations"/>) and every fluent shortcut (<see cref="IShortcuts"/>).
+/// Implements every KMIP operation (<see cref="IOperations"/>) and every fluent shortcut.
 /// </summary>
-public sealed partial class Client : IOperations, IShortcuts, IDisposable
+public sealed partial class Client : IOperations, IDisposable
 {
     private readonly HandleLock _lock;
     private readonly Pool? _pool;

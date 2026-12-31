@@ -56,7 +56,7 @@ first ([install](install.md#the-library-inside-the-package)); its file names
 | New `EventKind` value (`Call` and `PoolWaited` in 1.2.0) | Add a `default` / `_` arm when switching on `ev.Kind`: a trace receives every kind. |
 | New exception wording or hints | `Message`, `Hint`, and `Detail` are for humans: branch on exception type, `Kind`, and `ResultReason`. |
 | New `ClientOptions` / `Call` / `Settings` property | Additive; unset properties keep standard defaults. |
-| New operation or shortcut | Additive methods on `Client`, `AsyncPool`, `IOperations`, `IAsyncOperations`, `IShortcuts`, `IAsyncShortcuts`. |
+| New operation or shortcut | Additive methods on `Client`, `AsyncPool`, `IOperations`, `IAsyncOperations`. |
 
 ```csharp
 static string Advice(KmipException error) => error.Kind switch

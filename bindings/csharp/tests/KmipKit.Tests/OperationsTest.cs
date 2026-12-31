@@ -385,19 +385,12 @@ public sealed class OperationsTest
         using AsyncPool pool = AsyncPool.Open(options, 1);
         Item key = TypesTest.Build("SymmetricKey full").ToItem();
         int seen = 0;
-        foreach (MethodInfo method in typeof(IAsyncShortcuts).GetMethods())
+        foreach (MethodInfo method in ShortcutsTest.WrittenByHand(typeof(AsyncPool)))
         {
-            if (!method.ReturnType.Name.Contains("Call", StringComparison.Ordinal) || method.Name == "Retire")
-            {
-                continue;
-            }
             Type[] types = method.GetParameters().Select(each => each.ParameterType).ToArray();
             object[] arguments = method.Name == "Register" ? [key] : types.Select(Argument).ToArray();
-            MethodInfo ofClient = typeof(IShortcuts).GetMethod(method.Name, types)!;
+            MethodInfo ofClient = typeof(Client).GetMethod(method.Name, types)!;
             Assert.Equal(Made(Invoke(ofClient, client, arguments)), Made(Invoke(method, pool, arguments)));
-            // The class has each as its own too, not only as the interface.
-            MethodInfo own = typeof(AsyncPool).GetMethod(method.Name, types)!;
-            Assert.Equal(Made(Invoke(ofClient, client, arguments)), Made(Invoke(own, pool, arguments)));
             seen++;
         }
         Assert.True(seen >= 50, $"{seen} shortcuts");

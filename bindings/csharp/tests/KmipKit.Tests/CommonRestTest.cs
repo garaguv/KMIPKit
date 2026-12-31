@@ -466,11 +466,11 @@ public sealed class CommonRestTest
         using Client client = Client.Over(now, KmipVersion.V2_1);
         using AsyncPool pool = AsyncPool.Over(later, KmipVersion.V2_1);
         int shortcuts = 0;
-        foreach (MethodInfo ofPool in typeof(IAsyncShortcuts).GetMethods())
+        foreach (MethodInfo ofPool in ShortcutsTest.WrittenByHand(typeof(AsyncPool)))
         {
             Type[] takes = [.. ofPool.GetParameters().Select(parameter => parameter.ParameterType)];
             object[] arguments = [.. takes.Select(type => Argument(type, ofPool.Name))];
-            MethodInfo ofClient = typeof(IShortcuts).GetMethod(ofPool.Name, takes)!;
+            MethodInfo ofClient = typeof(Client).GetMethod(ofPool.Name, takes)!;
             foreach (var (from, method) in new (object, MethodInfo)[] { (client, ofClient), (pool, ofPool) })
             {
                 object call = method.Invoke(from, arguments)!;
@@ -557,27 +557,25 @@ public sealed class CommonRestTest
         OperationData earlier = OperationData.OutputOf(1);
         var later = new InMemory();
         using AsyncPool pool = AsyncPool.Over(later, KmipVersion.V2_1);
-        IShortcuts now = client;
-        IAsyncShortcuts waits = pool;
         void Both(Action send, Func<Task> wait, Request request)
         {
             Same(send, request);
             Assert.ThrowsAny<KmipException>(() => wait().GetAwaiter().GetResult());
             Assert.Equal(Convert.ToHexString(transport.Sent[^1]), Convert.ToHexString(later.Sent[^1]));
         }
-        Both(() => now.Encrypt("k", earlier).Send(), () => waits.Encrypt("k", earlier).Send(),
+        Both(() => client.Encrypt("k", earlier).Send(), () => pool.Encrypt("k", earlier).Send(),
             new EncryptRequest().WithUniqueIdentifier("k").WithData(earlier));
-        Both(() => now.Decrypt("k", earlier).Send(), () => waits.Decrypt("k", earlier).Send(),
+        Both(() => client.Decrypt("k", earlier).Send(), () => pool.Decrypt("k", earlier).Send(),
             new DecryptRequest().WithUniqueIdentifier("k").WithData(earlier));
-        Both(() => now.Sign("k", earlier).Send(), () => waits.Sign("k", earlier).Send(),
+        Both(() => client.Sign("k", earlier).Send(), () => pool.Sign("k", earlier).Send(),
             new SignRequest().WithUniqueIdentifier("k").WithData(earlier));
-        Both(() => now.SignatureVerify("k", earlier, some).Send(),
-            () => waits.SignatureVerify("k", earlier, some).Send(),
+        Both(() => client.SignatureVerify("k", earlier, some).Send(),
+            () => pool.SignatureVerify("k", earlier, some).Send(),
             new SignatureVerifyRequest().WithUniqueIdentifier("k").WithData(earlier).WithSignatureData(some));
-        Both(() => now.Mac("k", earlier).Send(), 
-            () => AsyncShortcutExtensions.Send(waits.Mac("k", earlier), CancellationToken.None),
+        Both(() => client.Mac("k", earlier).Send(), 
+            () => AsyncShortcutExtensions.Send(pool.Mac("k", earlier), CancellationToken.None),
             new MacRequest().WithUniqueIdentifier("k").WithData(earlier));
-        Both(() => now.MacVerify("k", earlier, some).Send(), () => waits.MacVerify("k", earlier, some).Send(),
+        Both(() => client.MacVerify("k", earlier, some).Send(), () => pool.MacVerify("k", earlier, some).Send(),
             new MacVerifyRequest().WithUniqueIdentifier("k").WithData(earlier).WithMacData(some));
 
         Same(() => client.Sign("k", some).NextPart([6]).LastPart().Send(),
