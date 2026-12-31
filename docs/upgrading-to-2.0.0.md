@@ -19,7 +19,8 @@ openssl s_client -connect HOST:5696 </dev/null | openssl x509 -noout -ext subjec
 
 If there is no name there, ask for another certificate. Until there is one, `allow_common_name` takes it, in every language
 and program ([its names](tls-recipes.md#the-name-of-the-server)). `require_subject_alt_name` is gone: it is what is always
-done. A listener that is told the names of its servers follows the same rule.
+done. A listener that is told the names of its servers follows the same rule, and so does a
+central server that is told those of its clients (`server_names`, `--client-name`).
 
 ## The version of the language
 
@@ -49,6 +50,13 @@ The program compiles, and does another thing. Look at these first.
 | C#: Ctrl-C or `SIGTERM` during a probe, if a handler that the program registered before the run cancels it | The probe stops and cleans up, and the program goes on. The probe went on too | Look at `Stopped` of the result |
 | C#: an extension method of the program with the name and the parameters of a shortcut | The shortcut is called, as it is a method now | Call it by its class, or give it another name |
 | A *Create Key Pair* with a *Seed* that is not as long as that of its algorithm (ML-DSA, ML-KEM, SLH-DSA) | An error of the kind `InvalidRequest`, and nothing is sent. It was sent | Give the 32 bytes of ML-DSA, the 64 of ML-KEM, or the 48, 72 or 96 of SLH-DSA |
+| Where the C library is looked for, when no package has it and no name is given | Only in the directories of the system: on Linux where its loader looks, on macOS in `/usr/local/lib`, on Windows beside the program and in `System32`. Not in `PATH`, `~/lib` or the directory of Homebrew. The one of crypto-agility, in the same places. On macOS, a program with more rights than who started it takes only what root alone may write. On Windows, the directory of the library is out of the search path of DLLs once it is loaded | Name the file: `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY`, or `load_library(path)` in the program; in Java, `kmipkit.library.path` and `kmipkit.agility.library.path`. Any other DLL of that directory, by its whole path |
+| Crypto-agility: a migration to Ed25519, Ed448, ML-DSA or SLH-DSA | The new pair signs, and the server verifies it, before it takes the name. If it cannot, the migration stops with the problem "not tried", and the old key stays in use | Let the program *Sign* and *Signature Verify*, or turn the trial off |
+| Wrapping a key for a cloud that stops half way | `is_connection_failure` is false, though the connection failed: to call again could leave two objects in the KMS. Its `step` begins with "while" | Ask `may_repeat`; what failed is in `during`, and what is in the KMS in `left`. Do not compare the text |
+| Wrapping a key for a cloud, with a KMS that does not let the program read the *Name*, the *Object Type* and the *State* of what it makes | Fails, and does not give the wrapped key: it destroys only what it has proved to be its own. What was made stays, told in `left` | Have the KMS let this client read the three, and destroy what is left |
+| A *Put* that replaces and does not say what; a *Seed Private Key* with neither *Seed* nor *Key* | Refused, written or read: KMIP says that they are there | Give it |
+| The answer of a handler to the *Query* of a server, with what only a server says (*Application Namespace*, *Defaults Information*, *Protection Storage Masks*, *Credential Information*) or with extensions whose tag is of KMIP | The server is told *General Failure* | Leave them out |
+| VS Code: `kmipkit.path` and `kmipkit.config` in a workspace | Are ignored | Put them in the settings of the user, or of the remote machine |
 
 ## What has another name
 
@@ -77,6 +85,8 @@ The program compiles, and does another thing. Look at these first.
 | C#: `OperationShortcuts.Check(client, id)`, `KeyShortcuts.CreateHmacKey(client, ...)` | `client.Check(id)`, `client.CreateHmacKey(...)` |
 | Java: `Abi.ABI_VERSION`; `NativeLibraries`, which was for the jars of KMIPKit | `Kmip.abiVersion()`; nothing |
 | `kmipkit.library.checkAbi` in Java, `load_library(check_abi=)` in Python, `loadLibrary(path, { checkAbi })` in Node.js | Nothing: a library of another binary interface is always refused. Use the one of the same release |
+| C, crypto-agility: `kmip_agility_inventory_with`, `kmip_agility_certificates_with`, and those of `_start` | The names without `_with`, which take the options, or null, in place of the size of the pages; `kmip_agility_inventory_start` takes a guard, or null, before them |
+| Rust: `Error::Byok { step, hint, error }` | `Error::Interrupted(of)`: `of.message`, `of.error`, `of.left`, and `error.hint()` |
 
 In Python and Node.js the error of an old name says the new one.
 
@@ -91,3 +101,8 @@ In Python and Node.js the error of an old name says the new one.
 | TypeScript: a structure in `EncryptFields`, `GetOptions` and the like | An `Item` or its own fields | A function that reads one looks at which it is |
 | C#: `client.Check(new() { ... })`, and the other operations whose shortcut was an extension method | Does not compile: it may be an `Id` | `client.Check(new CheckRequest { ... })` |
 | Java, C#, C++ and Node.js: the options of a transfer | Have to be given | |
+| Go: what `NewRegisterRequest`, `NewRevokeRequest`, `WithAttribute`, `AddCredential` and the like take | An `ItemSource`: an `*Item`, or a structure by its fields | Nothing in a call; the type of a variable or of an interface that keeps one of them |
+| Rust, crypto-agility: `SendAnswer::Failed`, `KeyError::Several`, `Asked::Migrate` | They have other fields | `SendAnswer::Failed(&SendFailure::from(&error))`; `KeyError::Several { message, .. }`; `options: MigrateOptions::default()` |
+| C, crypto-agility: `kmip_agility_steps_answer`; `kmip_agility_step` | Takes a `kmip_agility_failure`, or null, in place of the text and of whether the connection was lost; has `send_once` at its end | `kmip_agility_failure_of(error)` makes it. Give `send_once` to `kmip_call.send_once` |
+| Java, crypto-agility: `Step` | A record with `sendOnce` at its end | Write it too, if the program makes one or takes it apart |
+| C++: `Handler`; `AnyRequest` of crypto-agility | Has two members more; may be a `QueryRequest` | A structured binding has them too; a visitor has a case for it |
