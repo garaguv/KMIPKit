@@ -644,7 +644,7 @@ mod tests {
                 }
                 let tag = Tag::KeyBlock.value();
                 assert!(kmip_item_clone(outer).is_null());
-                assert!(kmip_item_describe(outer).is_null());
+                assert!(kmip_item_describe(outer, ptr::null()).is_null());
                 assert!(kmip_item_find(outer, tag).is_null());
                 assert!(kmip_item_find_mut(outer, tag).is_null());
                 assert_eq!(crate::structures::kmip_item_link_type(outer), 0);
@@ -664,7 +664,13 @@ mod tests {
                 assert!(item::required(outer).is_err());
                 let mut bytes = memory::kmip_buffer::EMPTY;
                 let status =
-                    kmip_item_encode(outer, KMIP_ENCODING_TTLV, &mut bytes, ptr::null_mut());
+                    kmip_item_encode(
+                        outer,
+                        KMIP_ENCODING_TTLV,
+                        ptr::null(),
+                        &mut bytes,
+                        ptr::null_mut(),
+                    );
                 assert_eq!(status, crate::status::KMIP_STATUS_INVALID_ARGUMENT);
                 assert!(!kmip_attributes_add_item(&mut list, outer));
             }

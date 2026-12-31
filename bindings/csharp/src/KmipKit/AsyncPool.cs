@@ -181,7 +181,7 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
             var given = (KmipOptions*)options.Write(arena, trace.User, hook.User);
             given->Trace = trace.User == 0 ? 0 : Upcalls.PoolTracePtr;
             given->RequestHook = hook.User == 0 ? 0 : Upcalls.PoolRequestHookPtr;
-            uint status = Native.kmip_async_pool_open((nint)given, (nuint)size, opening, outPtr, errPtr);
+            uint status = Native.kmip_async_pool_new((nint)given, (nuint)size, opening, outPtr, errPtr);
             KmipException.Check(status, errPtr);
             return new AsyncPool(*(nint*)outPtr, trace, hook);
         }

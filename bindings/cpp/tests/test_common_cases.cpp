@@ -357,12 +357,8 @@ int main() {
         {"common_item_read_within_limits", [] {
             for (const auto& row : rows("item_read_within_limits")) {
                 const auto read = [&] {
-                    (void)Item::decode_within(
-                        Encoding::Ttlv,
-                        unhex_bytes(row[0]),
-                        std::stoul(row[1]),
-                        std::stoul(row[2]),
-                        std::stoul(row[3]));
+                    (void)Item::decode(Encoding::Ttlv, unhex_bytes(row[0]),
+                        DecodeLimits{std::stoul(row[1]), std::stoul(row[2]), std::stoul(row[3])});
                 };
                 if (row[4] == "read") {
                     read();

@@ -676,7 +676,7 @@ function decodeAt(data: Pointer, length: number): Item {
   return withArena((arena) => {
     const out = arena.cell('p');
     attempt(arena, (error) =>
-      lib().kmip_item_decode(Encoding.TTLV, data, length, out.address, error),
+      lib().kmip_item_decode(Encoding.TTLV, data, length, null, out.address, error),
     );
     return Item.own(out.get('value'));
   });

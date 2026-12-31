@@ -435,7 +435,7 @@ static void not_now(void *user, const uint8_t *message, size_t length, kmip_verd
 {
     kmip_item *read = NULL;
     uint32_t operation = 0;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, length, NULL, &read, NULL) == KMIP_STATUS_OK);
     CHECK(kmip_item_get_enumeration(kmip_item_find(read, KMIP_TAG_OPERATION), &operation));
     if (user != NULL || operation == KMIP_OPERATION_RE_KEY) {
         kmip_verdict_refuse(verdict, "not now", NULL);
@@ -570,7 +570,7 @@ static kmip_async_pool *pool_of_the_server(const char *port)
     options.certificate_file = getenv("KMIP_TEST_CERT");
     options.key_file = getenv("KMIP_TEST_KEY");
     kmip_async_pool *pool = NULL;
-    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL) == KMIP_STATUS_OK);
     return pool;
 }
 
@@ -1086,7 +1086,7 @@ static kmip_buffer parameters_of(uint32_t mode)
     fields.random_iv = &random_iv;
     kmip_item *item = kmip_item_cryptographic_parameters(&fields);
     kmip_buffer encoded = KMIP_BUFFER_INIT;
-    CHECK(kmip_item_encode(item, KMIP_ENCODING_TTLV, &encoded, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_encode(item, KMIP_ENCODING_TTLV, NULL, &encoded, NULL) == KMIP_STATUS_OK);
     kmip_item_free(item);
     return encoded;
 }
@@ -1166,7 +1166,7 @@ static kmip_async_pool *pool_that_retries(const char *port)
     retry.also = (kmip_u32_list){also, 4};
     options.retry = &retry;
     kmip_async_pool *pool = NULL;
-    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL) == KMIP_STATUS_OK);
     return pool;
 }
 
@@ -1441,7 +1441,7 @@ static void common_agility_old_keys_of_a_reencryption(struct connected on)
     kmip_agility_created other = make(on, "dek", "c-common-another");
     kmip_buffer gcm = parameters_of(KMIP_BLOCK_CIPHER_MODE_GCM);
     kmip_item *parameters = NULL;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, &parameters, NULL)
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, NULL, &parameters, NULL)
           == KMIP_STATUS_OK);
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
     encrypt.unique_identifier = old.unique_identifier;
@@ -1566,7 +1566,7 @@ static void common_agility_task_a_request_at_a_time(struct connected on)
     kmip_agility_created old = make(on, "dek", name);
     kmip_buffer gcm = parameters_of(KMIP_BLOCK_CIPHER_MODE_GCM);
     kmip_item *parameters = NULL;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, &parameters, NULL)
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, NULL, &parameters, NULL)
           == KMIP_STATUS_OK);
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
     encrypt.unique_identifier = old.unique_identifier;

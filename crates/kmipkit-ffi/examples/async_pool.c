@@ -151,7 +151,7 @@ static kmip_status example(struct progress *progress, kmip_error **error)
     kmip_options options = common_options();
     options.retry = &retry;
     kmip_async_pool *pool = NULL;
-    kmip_status status = kmip_async_pool_new(&options, CONNECTIONS, &pool, error);
+    kmip_status status = kmip_async_pool_new(&options, CONNECTIONS, NULL, &pool, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }

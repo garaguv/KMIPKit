@@ -539,8 +539,7 @@ read with:
 | `kmip_item_get_integer`, `kmip_item_get_long_integer`, `kmip_item_get_enumeration`, `kmip_item_get_boolean`, `kmip_item_get_date_time`, `kmip_item_get_interval` | The value, through a pointer; `false`, and the pointer untouched, if the item is null or of another type |
 | `kmip_item_get_text`, `kmip_item_get_bytes` | The text or the bytes inside the item, as a `kmip_bytes` (no zero byte at the end of a text); `.data` null if the item has none |
 | `kmip_item_copy_text` | The text as C text, to free with `kmip_string_free`; null if it has a zero byte, which C text cannot hold |
-| `kmip_item_describe` | The whole item as text for a person, with what may be secret hidden; to free with `kmip_string_free` |
-| `kmip_item_describe_naming(item, names)` | The same, with the items and values of the products in the `vendors` of a `kmip_naming` by their names instead of their numbers ([vendors](vendors.md#json-and-xml)). From 1.4.0 on |
+| `kmip_item_describe(item, names)` | The whole item as text for a person, with what may be secret hidden; to free with `kmip_string_free`. With `names`, a `kmip_naming` or null, the items and values of the products in its `vendors` are written by their names instead of their numbers ([vendors](vendors.md#json-and-xml)) |
 
 Every one of them accepts a null item, so a path can be followed without
 checking each step:
@@ -572,11 +571,11 @@ connection: to store one, or to read a message captured elsewhere.
 ```c
 kmip_item *item = kmip_item_text(KMIP_TAG_OBJECT_GROUP, "payments");
 kmip_buffer json = KMIP_BUFFER_INIT;
-if (kmip_item_encode(item, KMIP_ENCODING_JSON, &json, &error) == KMIP_STATUS_OK) {
+if (kmip_item_encode(item, KMIP_ENCODING_JSON, NULL, &json, &error) == KMIP_STATUS_OK) {
     printf("%.*s\n", (int)json.len, (const char *)json.data);  /* no zero byte at its end */
 
     kmip_item *back = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_JSON, json.data, json.len, &back, &error) ==
+    if (kmip_item_decode(KMIP_ENCODING_JSON, json.data, json.len, NULL, &back, &error) ==
         KMIP_STATUS_OK) {
         kmip_item_free(back);
     }
@@ -586,27 +585,30 @@ kmip_item_free(item);
 ```
 
 `KMIP_ENCODING_TTLV`, `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML` are
-the three. `kmip_item_encode_naming` and `kmip_item_decode_naming` are the
-same with a vendor's names ([vendors](vendors.md#json-and-xml)).
+the three. The null is for a `kmip_naming`, a vendor's names
+([vendors](vendors.md#json-and-xml)), and in `kmip_item_decode` for a
+`kmip_reading`, which has them and the limits.
 
 `kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB,
-nested up to 64 levels. For bytes the program does not trust,
-`kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes,
-in the three encodings, and the deepest nesting. 0 is the default of each,
-16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is
+nested up to 64 levels, if it is given no `kmip_reading`. For bytes the program
+does not trust, give one: `max_message_size` is the most bytes, in the three
+encodings, `max_depth` the deepest nesting, and `max_message_items` the most
+items, counting each structure and each field. 0 is the default of each: 16 MiB,
+for TTLV too, 64 levels, and 262,144 items, or one for each 64 bytes of the first
+limit if that is more; the depth is at most 128. What is beyond a limit is
 `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read.
-`kmip_item_decode_within` (from 1.6.0 on) takes after them the most items,
-counting each structure and each field: 0 is 262,144, or one for each 64 bytes
-of the first limit if that is more.
 
 ```c
 kmip_item *written = kmip_item_text(KMIP_TAG_OBJECT_GROUP, "payments");
 kmip_buffer ttlv = KMIP_BUFFER_INIT;
 kmip_item *read = NULL;
 /* At most 64 KiB, nested 8 levels at most; no names of a vendor. */
-if (kmip_item_encode(written, KMIP_ENCODING_TTLV, &ttlv, &error) == KMIP_STATUS_OK &&
-    kmip_item_decode_with(KMIP_ENCODING_TTLV, ttlv.data, ttlv.len, NULL, 64 * 1024, 8, &read,
-                          &error) == KMIP_STATUS_OK) {
+kmip_reading how = KMIP_READING_INIT;
+how.max_message_size = 64 * 1024;
+how.max_depth = 8;
+if (kmip_item_encode(written, KMIP_ENCODING_TTLV, NULL, &ttlv, &error) == KMIP_STATUS_OK &&
+    kmip_item_decode(KMIP_ENCODING_TTLV, ttlv.data, ttlv.len, &how, &read, &error) ==
+        KMIP_STATUS_OK) {
     kmip_item_free(read);
 }
 kmip_buffer_free(&ttlv);

@@ -87,8 +87,8 @@ static kmip_status create_by_recipe(const kmip_async_pool *pool, const kmip_agil
     /* The recipe is of one object, so `attributes` is the whole list: an
      * Attributes structure in TTLV. */
     kmip_item *structure = NULL;
-    status = kmip_item_decode(KMIP_ENCODING_TTLV, made.attributes, made.attributes_len, &structure,
-                              error);
+    status = kmip_item_decode(KMIP_ENCODING_TTLV, made.attributes, made.attributes_len, NULL,
+                              &structure, error);
     kmip_attributes *attributes = kmip_attributes_new();
     for (size_t index = 0; index < kmip_item_count(structure); index++) {
         if (!kmip_attributes_add_item(attributes, kmip_item_clone(kmip_item_at(structure, index)))) {
@@ -236,7 +236,7 @@ int main(void)
     options.request_hook_user = guard;
     kmip_async_pool *pool = NULL;
     kmip_error *error = NULL;
-    kmip_status status = kmip_async_pool_new(&options, 2, &pool, &error);
+    kmip_status status = kmip_async_pool_new(&options, 2, NULL, &pool, &error);
     /* [/pool] */
     if (status == KMIP_STATUS_OK) {
         status = example(pool, guard, &answer, &error);

@@ -447,7 +447,7 @@ int main() {
             KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), before + 1);
 
             kmip_async_pool* pool = nullptr;
-            KMIP_CHECK_EQ(kmip_async_pool_new(&options, 2, &pool, nullptr), KMIP_STATUS_OK);
+            KMIP_CHECK_EQ(kmip_async_pool_new(&options, 2, NULL, &pool, nullptr), KMIP_STATUS_OK);
             kmip_otel_observation* observed = kmip_otel_observe_async_pool(in_use, "c", pool);
             KMIP_CHECK(observed != nullptr);
             export_to(*metrics, *meters);

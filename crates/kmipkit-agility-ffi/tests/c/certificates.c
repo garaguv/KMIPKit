@@ -176,7 +176,7 @@ static void renewed(kmip_client *client)
     kmip_item *structure = kmip_item_structure(KMIP_TAG_ATTRIBUTES);
     kmip_item_add(structure, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_CN, "other.example.com"));
     kmip_buffer encoded = KMIP_BUFFER_INIT;
-    CHECK(kmip_item_encode(structure, KMIP_ENCODING_TTLV, &encoded, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_encode(structure, KMIP_ENCODING_TTLV, NULL, &encoded, NULL) == KMIP_STATUS_OK);
     renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
     renewal.certificate.text = new_web;
     renewal.public_key = keys.public_key_unique_identifier;

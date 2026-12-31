@@ -55,15 +55,10 @@ NOT_WRAPPED = {
     "kmip_pool_close_and_wait": "Pool.close",
     "kmip_pool_is_closed": "Pool.closed",
     "kmip_async_pool_is_closed": "AsyncPool.closed",
-    "kmip_async_pool_new": "kmip_async_pool_open with a null opening",
-    "kmip_respond": "kmip_respond_within with neither a time nor limits",
-    "kmip_respond_with": "kmip_respond_within with 0 items",
     # An error is copied into the exception at once: nothing is lent to keep.
     "kmip_error_clone": "errors are copied into a KmipError",
     # The class of an error says it (test_origin_and_logs.py compares them).
     "kmip_error_origin": "KmipServerError and KmipLibraryError",
-    # The most items are given too, 0 or not.
-    "kmip_item_decode_with": "Item.decode calls kmip_item_decode_within",
     # kmip_item_get_text gives the same text without a copy to free.
     "kmip_item_copy_text": "Item.get_text reads it without a copy",
     # kmip_profile_find says the same and gives the profile found.

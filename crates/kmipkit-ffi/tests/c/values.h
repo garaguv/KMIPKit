@@ -110,7 +110,7 @@ static kmip_item *decoded(struct kept *kept, const char *hex)
 {
     kmip_bytes bytes = bytes_of(kept, hex);
     kmip_item *item = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, bytes.data, bytes.len, &item, NULL) !=
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, bytes.data, bytes.len, NULL, &item, NULL) !=
         KMIP_STATUS_OK) {
         fprintf(stderr, "not an item: %s\n", hex);
         exit(2);

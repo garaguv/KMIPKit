@@ -297,12 +297,12 @@ static const char *response_as_json(session *s, const kmip_batch_results *result
     }
     kmip_item *message = NULL;
     if (raw.data == NULL ||
-        kmip_item_decode(encoding, raw.data, raw.len, &message, NULL) != KMIP_STATUS_OK) {
+        kmip_item_decode(encoding, raw.data, raw.len, NULL, &message, NULL) != KMIP_STATUS_OK) {
         return NULL;
     }
     keep_item(s, message);
     kmip_buffer written = KMIP_BUFFER_INIT;
-    if (kmip_item_encode(message, KMIP_ENCODING_JSON, &written, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_encode(message, KMIP_ENCODING_JSON, NULL, &written, NULL) != KMIP_STATUS_OK) {
         return NULL;
     }
     kmip_bytes text = keep_buffer(s, written);

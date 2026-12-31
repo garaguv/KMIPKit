@@ -31,7 +31,7 @@ static uint32_t on_notify(void *user, const kmip_notify_request *notification,
     const char *id = notification->unique_identifier.text; /* null if it is not a text */
     printf("%s changed:\n", id != NULL ? id : "an object");
     for (size_t i = 0; i < kmip_attributes_count(notification->attributes); i++) {
-        char *text = kmip_item_describe(kmip_attributes_at(notification->attributes, i));
+        char *text = kmip_item_describe(kmip_attributes_at(notification->attributes, i), NULL);
         printf("  %s\n", text != NULL ? text : "?");
         kmip_string_free(text);
     }

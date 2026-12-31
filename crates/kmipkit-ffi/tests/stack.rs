@@ -454,7 +454,7 @@ fn without_waiting() {
         kmip_client_free(client);
         let (mut pool, mut error) = (null_mut(), null_mut());
         let status = measures.add("Async pool", || {
-            kmip_async_pool_new(&options, 2, &mut pool, &mut error)
+            kmip_async_pool_new(&options, 2, null(), &mut pool, &mut error)
         });
         ok(status, error);
         let (done, answers) = mpsc::channel();
@@ -581,12 +581,19 @@ fn nested_items() {
                 let mut item = null_mut();
                 unsafe {
                     let status = measures.add(&format!("Read {name}, {levels} levels"), || {
-                        kmip_item_decode(encoding, text.as_ptr(), text.len(), &mut item, &mut error)
+                        kmip_item_decode(
+                            encoding,
+                            text.as_ptr(),
+                            text.len(),
+                            null(),
+                            &mut item,
+                            &mut error,
+                        )
                     });
                     ok(status, error);
                     let mut out: kmip_buffer = init();
                     let status = measures.add(&format!("Write {name}, {levels} levels"), || {
-                        kmip_item_encode(item, encoding, &mut out, &mut error)
+                        kmip_item_encode(item, encoding, null(), &mut out, &mut error)
                     });
                     ok(status, error);
                     kmip_buffer_free(&mut out);
@@ -594,7 +601,7 @@ fn nested_items() {
                         let copy = measures
                             .add(&format!("Copy, {levels} levels"), || kmip_item_clone(item));
                         let text = measures.add(&format!("Describe, {levels} levels"), || {
-                            kmip_item_describe(item)
+                            kmip_item_describe(item, null())
                         });
                         kmip_string_free(text);
                         measures.add(&format!("Free, {levels} levels"), || kmip_item_free(copy));

@@ -386,7 +386,7 @@ static void on_created(void *user, kmip_status status, const void *response,
 static void what_is_lent(kmip_client *client, kmip_options options)
 {
     kmip_async_pool *async_pool = NULL;
-    CHECK(kmip_async_pool_new(&options, 1, &async_pool, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &async_pool, NULL) == KMIP_STATUS_OK);
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     kmip_attributes *attributes = kmip_attributes_new();
@@ -558,14 +558,14 @@ static void a_vendors_names(void)
 
     kmip_item *item = kmip_item_structure(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES);
     kmip_buffer json = KMIP_BUFFER_INIT;
-    if (kmip_item_encode_naming(item, KMIP_ENCODING_JSON, &names, &json, &error) ==
+    if (kmip_item_encode(item, KMIP_ENCODING_JSON, &names, &json, &error) ==
         KMIP_STATUS_OK) {
         printf("%.*s\n", (int)json.len, (const char *)json.data);
     }
     kmip_buffer_free(&json);
 
-    /* Without the names: what kmip_item_encode writes. */
-    if (kmip_item_encode(item, KMIP_ENCODING_JSON, &json, &error) == KMIP_STATUS_OK) {
+    /* Without the names. */
+    if (kmip_item_encode(item, KMIP_ENCODING_JSON, NULL, &json, &error) == KMIP_STATUS_OK) {
         printf("%.*s\n", (int)json.len, (const char *)json.data);
     }
     kmip_buffer_free(&json);
@@ -788,7 +788,7 @@ static void seeing_what_happens(kmip_options options)
     kmip_item *payload = NULL;
     if (kmip_send_raw(client, KMIP_OPERATION_GET, &get, NULL, &payload, &error) ==
         KMIP_STATUS_OK) {
-        char *described = kmip_item_describe(payload);
+        char *described = kmip_item_describe(payload, NULL);
         fputs(described, stdout);
         kmip_string_free(described);
         kmip_item_free(payload);
@@ -847,7 +847,7 @@ static void no_destroy(void *user, const uint8_t *message, size_t len, kmip_verd
 {
     (void)user;
     kmip_item *request = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &request, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, NULL, &request, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "the request could not be read", NULL);
         return;
     }
@@ -870,7 +870,7 @@ static void grouped(void *user, const uint8_t *message, size_t len, kmip_verdict
 {
     const char *group = user;
     kmip_item *request = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &request, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, NULL, &request, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "the request could not be read", NULL);
         return;
     }
@@ -891,7 +891,7 @@ static void grouped(void *user, const uint8_t *message, size_t len, kmip_verdict
     if (added) {
         kmip_buffer filled = KMIP_BUFFER_INIT;
         kmip_error *error = NULL;
-        if (kmip_item_encode(request, KMIP_ENCODING_TTLV, &filled, &error) == KMIP_STATUS_OK) {
+        if (kmip_item_encode(request, KMIP_ENCODING_TTLV, NULL, &filled, &error) == KMIP_STATUS_OK) {
             /* Read before this returns: the buffer is freed right after. */
             kmip_verdict_fill(verdict, filled.data, filled.len, NULL);
         } else {
@@ -1048,7 +1048,7 @@ static void without_waiting(kmip_options options)
     /* [async] */
     kmip_async_pool *async_pool = NULL;
     /* Opens the first of at most four connections, and starts the thread. */
-    if (kmip_async_pool_new(&options, 4, &async_pool, &error) == KMIP_STATUS_OK) {
+    if (kmip_async_pool_new(&options, 4, NULL, &async_pool, &error) == KMIP_STATUS_OK) {
         struct tally tally = {.pool = async_pool};
         pthread_mutex_init(&tally.lock, NULL);
         for (int i = 0; i < 20; i++) {

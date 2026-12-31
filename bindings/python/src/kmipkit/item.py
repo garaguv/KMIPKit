@@ -43,6 +43,7 @@ from ctypes import (
     c_uint16,
     c_uint32,
     c_void_p,
+    pointer,
     string_at,
 )
 from dataclasses import dataclass, field
@@ -773,12 +774,12 @@ class Item:
         raises `ValueError`."""
         if naming is None:
             with self._lock:
-                return _take_string(_lib().kmip_item_describe(self._handle)) or ""
+                return _take_string(_lib().kmip_item_describe(self._handle, None)) or ""
         keep: list[Any] = []
         names = naming._c(keep)
         with self._lock:
             described = _take_string(
-                _library.lib().kmip_item_describe_naming(self._handle, byref(names))
+                _library.lib().kmip_item_describe(self._handle, byref(names))
             )
         if described is None:
             raise ValueError("Naming.vendors: the library knows no product called so")
@@ -800,14 +801,13 @@ class Item:
         names = None if naming is None else naming._c(keep)
         try:
             with self._lock:
-                if names is None:
-                    status = _lib().kmip_item_encode(
-                        self._handle, encoding, byref(out), byref(error)
-                    )
-                else:
-                    status = _lib().kmip_item_encode_naming(
-                        self._handle, encoding, byref(names), byref(out), byref(error)
-                    )
+                status = _lib().kmip_item_encode(
+                    self._handle,
+                    encoding,
+                    None if names is None else byref(names),
+                    byref(out),
+                    byref(error),
+                )
             check(status, error)
             yield out
         finally:
@@ -1314,25 +1314,18 @@ def decode_memory(
     """Reads an item from memory of C, which is not copied into Python.
     `limits` are the most bytes, the deepest nesting and the most items, 0 for
     the default of each; without them, TTLV of any size."""
+    how = None
+    # The names are for text: none for TTLV, which is then of any size.
+    if limits is not None or (names is not None and encoding != Encoding.TTLV):
+        how = _ffi.kmip_reading()
+        how.size = _sizeof(_ffi.kmip_reading)
+        if names is not None:
+            how.names = pointer(names)
+        how.max_message_size, how.max_depth, how.max_message_items = limits or (0, 0, 0)
     error = c_void_p()
     with received(_lib().kmip_item_free) as out:
-        if limits is not None:
-            status = _library.lib().kmip_item_decode_within(
-                encoding,
-                given,
-                length,
-                None if names is None else byref(names),
-                limits[0],
-                limits[1],
-                limits[2],
-                byref(out),
-                byref(error),
-            )
-        elif names is None:
-            status = _lib().kmip_item_decode(encoding, given, length, byref(out), byref(error))
-        else:
-            status = _lib().kmip_item_decode_naming(
-                encoding, given, length, byref(names), byref(out), byref(error)
-            )
+        status = _library.lib().kmip_item_decode(
+            encoding, given, length, None if how is None else byref(how), byref(out), byref(error)
+        )
         check(status, error)
         return Item._own(taken(out))

@@ -374,18 +374,14 @@ export async function respond(
     const time = present(timeStamp)
       ? keep.cell('l').set('value', long(timeStamp, 'int64_t', 'timeStamp')).address
       : null;
-    const role = await serveWith<EndpointRole>(handler, (c, how, error) =>
-      off().kmip_respond_within(
-        c,
-        at.address,
-        time,
-        largest,
-        deepest,
-        items,
-        reply.address,
-        how,
-        error,
-      ),
+    const how = keep
+      .struct(ffi.kmip_responding)
+      .set('time_stamp', time)
+      .set('max_message_size', largest)
+      .set('max_depth', deepest)
+      .set('max_message_items', items);
+    const role = await serveWith<EndpointRole>(handler, (c, after, error) =>
+      off().kmip_respond(c, at.address, how.address, reply.address, after, error),
     );
     return { response: takeBuffer(reply), role };
   });

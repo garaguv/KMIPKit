@@ -408,18 +408,17 @@ def respond(
     role = c_uint32()
     error = c_void_p()
     try:
-        time = (
-            None
-            if time_stamp is None
-            else byref(c_int64(_convert._number(time_stamp, c_int64, "time_stamp")))
-        )
-        status = _library.lib().kmip_respond_within(
+        how = _ffi.kmip_responding()
+        how.size = sizeof(how)
+        if time_stamp is not None:
+            how.time_stamp = pointer(c_int64(_convert._number(time_stamp, c_int64, "time_stamp")))
+        how.max_message_size = _convert._number(max_message_size, c_size_t, "max_message_size")
+        how.max_depth = _convert._number(max_depth, c_size_t, "max_depth")
+        how.max_message_items = _convert._number(max_message_items, c_size_t, "max_message_items")
+        status = _library.lib().kmip_respond(
             byref(functions.c),
             given,
-            time,
-            _convert._number(max_message_size, c_size_t, "max_message_size"),
-            _convert._number(max_depth, c_size_t, "max_depth"),
-            _convert._number(max_message_items, c_size_t, "max_message_items"),
+            byref(how),
             byref(reply),
             byref(role),
             byref(error),

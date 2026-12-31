@@ -440,9 +440,15 @@ public static class Kmip
             nint rolePtr = arena.Alloc((nuint)sizeof(uint));
             nint errPtr = arena.AllocPointer();
             long time = timeStamp?.ToUnixTimeSeconds() ?? 0;
-            uint status = Native.kmip_respond_within(
-                handlerPtr, rawReq, timeStamp is null ? 0 : (nint)(&time), maxMessageSize, maxDepth, maxMessageItems,
-                (nint)replyBuf, rolePtr, errPtr);
+            KmipResponding how = new()
+            {
+                Size = (nuint)sizeof(KmipResponding),
+                TimeStamp = timeStamp is null ? 0 : (nint)(&time),
+                MaxMessageSize = maxMessageSize,
+                MaxDepth = maxDepth,
+                MaxMessageItems = maxMessageItems,
+            };
+            uint status = Native.kmip_respond(handlerPtr, rawReq, (nint)(&how), (nint)replyBuf, rolePtr, errPtr);
             try
             {
                 KmipException.Check(status, errPtr);

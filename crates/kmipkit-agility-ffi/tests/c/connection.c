@@ -78,7 +78,7 @@ static void device(struct given *given, const char *serial)
     given->items[0] = given->credential;
     kmip_item *all = kmip_item_structure(KMIP_TAG_AUTHENTICATION);
     if (!kmip_item_add(all, kmip_item_clone(given->credential))
-        || kmip_item_encode(all, KMIP_ENCODING_TTLV, &given->credentials, NULL)
+        || kmip_item_encode(all, KMIP_ENCODING_TTLV, NULL, &given->credentials, NULL)
                != KMIP_STATUS_OK) {
         stop("no authentication");
     }

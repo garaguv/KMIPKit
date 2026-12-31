@@ -31,6 +31,11 @@ The program compiles, and does another thing. Look at these first.
 | `pool.get()`, `pool.try_get()` (`tryGet`, `Get`, `TryGet`, `GetAsync`, `get_then`, `kmip_pool_get`, `kmip_pool_try_get`, `kmip_async_pool_get`), to take a connection; not Go | `pool.acquire()`, `pool.try_acquire()` (`tryAcquire`, `Acquire`, `TryAcquire`, `AcquireAsync`, `acquire_then`, `kmip_pool_acquire`, `kmip_pool_try_acquire`, `kmip_async_pool_acquire`) |
 | Rust and C: `pool.close()`, `kmip_pool_close`, `kmip_async_pool_close` | `pool.close_now()`, `kmip_pool_close_now`, `kmip_async_pool_close_now`, which do the same; or `close_and_wait`, which waits for the calls under way, but not in a function that one of them waits for |
 | C: `kmip_error_unread_answer_encoding` | `kmip_error_unread_encoding` |
+| C: `kmip_item_decode(e, data, len, out, error)`, and its `_naming`, `_with` and `_within` | `kmip_item_decode(e, data, len, how, out, error)`: `how` is null, or a `kmip_reading` with the names and the limits |
+| C: `kmip_item_encode(item, e, out, error)`, `kmip_item_encode_naming`; `kmip_item_describe(item)`, `kmip_item_describe_naming` | `kmip_item_encode(item, e, names, out, error)`; `kmip_item_describe(item, names)`; `names` may be null |
+| C: `kmip_respond(handler, request, reply, role, error)`, `kmip_respond_with`, `kmip_respond_within` | `kmip_respond(handler, request, how, reply, role, error)`: `how` is null, or a `kmip_responding` with the time and the limits |
+| C: `kmip_async_pool_new(options, size, pool, error)`, `kmip_async_pool_open` | `kmip_async_pool_new(options, size, opening, pool, error)`; `opening` may be null |
+| C++: `Item::decode_with`, `Item::decode_within` | `Item::decode(encoding, bytes, DecodeLimits{...})` |
 | C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |
 | C#: `OperationShortcuts.Check(client, id)`, `KeyShortcuts.CreateHmacKey(client, ...)` | `client.Check(id)`, `client.CreateHmacKey(...)` |
 | Java: `Abi.ABI_VERSION`; `NativeLibraries`, which was for the jars of KMIPKit | `Kmip.abiVersion()`; nothing |

@@ -230,7 +230,7 @@ static void both_sides(const row *row)
     talk(client, from.key, at.key);
 
     kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&options, 1, &pool, NULL));
+    OK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL));
     struct told later = {0}, end = {0};
     OK(kmip_async_encapsulate_aes_key(pool, &open, bits, info, len, 0, NULL, made, &later, NULL));
     OK(wait_for_it(&later));

@@ -854,7 +854,7 @@ static inline kmip_status kmip_agility_attributes_(
         return KMIP_STATUS_OK;
     }
     kmip_item *structure = NULL;
-    kmip_status status = kmip_item_decode(KMIP_ENCODING_TTLV, data, len, &structure, error);
+    kmip_status status = kmip_item_decode(KMIP_ENCODING_TTLV, data, len, NULL, &structure, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
@@ -1909,7 +1909,7 @@ static inline kmip_status kmip_agility_answer_(
     kmip_buffer answer = KMIP_BUFFER_INIT;
     const bool answered = status == KMIP_STATUS_OK;
     if (answered) {
-        status = kmip_item_encode(payload, KMIP_ENCODING_TTLV, &answer, why);
+        status = kmip_item_encode(payload, KMIP_ENCODING_TTLV, NULL, &answer, why);
     }
     kmip_agility_failure failure = kmip_agility_failure_of(*why);
     if (*why == NULL) {
@@ -1985,9 +1985,9 @@ static inline kmip_status kmip_agility_ask_(
          at = at->next) {
         kmip_item *items = NULL;
         kmip_item *fields = NULL;
-        status = kmip_item_decode(KMIP_ENCODING_TTLV, at->items, at->items_len, &items, why);
+        status = kmip_item_decode(KMIP_ENCODING_TTLV, at->items, at->items_len, NULL, &items, why);
         if (status == KMIP_STATUS_OK) {
-            status = kmip_item_decode(KMIP_ENCODING_TTLV, at->fields, at->fields_len, &fields, why);
+            status = kmip_item_decode(KMIP_ENCODING_TTLV, at->fields, at->fields_len, NULL, &fields, why);
         }
         if (status == KMIP_STATUS_OK) {
             status = kmip_agility_send_(way, at, items, fields, why);
@@ -2981,7 +2981,7 @@ static inline kmip_status kmip_agility_reencrypt_with_old_keys(
 {
     kmip_buffer encoded = KMIP_BUFFER_INIT;
     if (parameters != NULL) {
-        kmip_status status = kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &encoded, error);
+        kmip_status status = kmip_item_encode(parameters, KMIP_ENCODING_TTLV, NULL, &encoded, error);
         if (status != KMIP_STATUS_OK) {
             kmip_agility_empty_(reencrypted);
             return status;
@@ -3524,7 +3524,7 @@ static inline kmip_status kmip_agility_policy_check(
     kmip_status status =
         kmip_send_raw(client, KMIP_OPERATION_QUERY, &request, NULL, &payload, error);
     if (status == KMIP_STATUS_OK) {
-        status = kmip_item_encode(payload, KMIP_ENCODING_TTLV, &answer, error);
+        status = kmip_item_encode(payload, KMIP_ENCODING_TTLV, NULL, &answer, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kmip_agility_policy_report(policy, kmip_client_version(client), answer.data,

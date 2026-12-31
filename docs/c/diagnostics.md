@@ -261,7 +261,7 @@ kmip_response_free(&got);
 kmip_item *payload = NULL;
 if (kmip_send_raw(client, KMIP_OPERATION_GET, &get, NULL, &payload, &error) ==
     KMIP_STATUS_OK) {
-    char *described = kmip_item_describe(payload);
+    char *described = kmip_item_describe(payload, NULL);
     fputs(described, stdout);
     kmip_string_free(described);
     kmip_item_free(payload);
@@ -301,7 +301,7 @@ static void on_payload(void *user, kmip_status status, const void *response,
 {
     (void)user;
     if (status == KMIP_STATUS_OK) {
-        char *described = kmip_item_describe((const kmip_item *)response);
+        char *described = kmip_item_describe((const kmip_item *)response, NULL);
         fputs(described, stdout);
         kmip_string_free(described);
     } else {

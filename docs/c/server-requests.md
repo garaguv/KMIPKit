@@ -721,7 +721,7 @@ static kmip_status answer_one(const kmip_handler *handler, const uint8_t *messag
     kmip_bytes request = {message, len};   /* one whole request message, in TTLV */
     kmip_buffer reply = KMIP_BUFFER_INIT;
     uint32_t role = 0;                     /* KMIP_ENDPOINT_ROLE_* after this request */
-    kmip_status status = kmip_respond(handler, request, &reply, &role, error);
+    kmip_status status = kmip_respond(handler, request, NULL, &reply, &role, error);
     if (status == KMIP_STATUS_OK) {
         /* ... send reply.data, reply.len back to the server ... */
     }
@@ -733,13 +733,12 @@ static kmip_status answer_one(const kmip_handler *handler, const uint8_t *messag
 A request the library cannot read is still answered: the reply is then a
 KMIP error response for the server, and the call succeeds.
 
-`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds
-since 1970 (null: now), and the largest size and the deepest nesting of the
-request (0: 16 MiB and 64 levels). A request over them is answered with
-*Invalid Message*.
-The request may have 262,144 items, or one for each 64 bytes of
-`max_message_size` if that is more. `kmip_respond_within`, from 1.6.0 on, takes
-the most items too, in `max_message_items` (0: those). From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+The null is for a `kmip_responding`: `time_stamp` is the *Time Stamp* of the
+response, in seconds since 1970 (null: now), and `max_message_size`, `max_depth`
+and `max_message_items` the most bytes, the deepest nesting and the most items of
+the request (0: 16 MiB, 64 levels, and 262,144, or one for each 64 bytes of the
+first if that is more). A request over them is answered with *Invalid Message*.
+From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
 the request says, and at most `max_message_size`, or 64 KiB if that is more:
 what does not fit is refused with *Response Too Large*.
 
@@ -761,7 +760,7 @@ static kmip_status serve_by_hand(kmip_connection *connection, const kmip_handler
         }
         kmip_bytes message = {request.data, request.len};
         kmip_buffer reply = KMIP_BUFFER_INIT;
-        status = kmip_respond_with(handler, message, NULL, 0, 0, &reply, NULL, error);
+        status = kmip_respond(handler, message, NULL, &reply, NULL, error);
         if (status == KMIP_STATUS_OK) {
             kmip_bytes response = {reply.data, reply.len};
             status = kmip_connection_reply(connection, response, error);

@@ -297,8 +297,8 @@ otherwise, which is what the KMIP profiles say
 | `extension_names` | `KMIP_EXTENSION_NAMES_HEXADECIMAL` | `KMIP_EXTENSION_NAMES_BY_NAME` writes the items of the declared products by their names. |
 | `enumeration_names` | `KMIP_ENUMERATION_NAMES_BY_NAME` | `KMIP_ENUMERATION_NAMES_HEXADECIMAL` writes the enumeration values of KMIP itself as numbers, for a server that does not read every name. |
 
-For an item written or read outside a connection, `kmip_item_encode_naming`
-and `kmip_item_decode_naming` take the same three things in a
+For an item written or read outside a connection, `kmip_item_encode`, and
+`kmip_item_decode` in its `kmip_reading`, take the same three things in a
 `kmip_naming`:
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#naming -->
@@ -311,14 +311,14 @@ names.vendor_names = true;        /* and written, instead of hexadecimal */
 
 kmip_item *item = kmip_item_structure(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES);
 kmip_buffer json = KMIP_BUFFER_INIT;
-if (kmip_item_encode_naming(item, KMIP_ENCODING_JSON, &names, &json, &error) ==
+if (kmip_item_encode(item, KMIP_ENCODING_JSON, &names, &json, &error) ==
     KMIP_STATUS_OK) {
     printf("%.*s\n", (int)json.len, (const char *)json.data);
 }
 kmip_buffer_free(&json);
 
-/* Without the names: what kmip_item_encode writes. */
-if (kmip_item_encode(item, KMIP_ENCODING_JSON, &json, &error) == KMIP_STATUS_OK) {
+/* Without the names. */
+if (kmip_item_encode(item, KMIP_ENCODING_JSON, NULL, &json, &error) == KMIP_STATUS_OK) {
     printf("%.*s\n", (int)json.len, (const char *)json.data);
 }
 kmip_buffer_free(&json);

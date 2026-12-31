@@ -437,7 +437,7 @@ static kmip_async_pool *async_pool_of(session *s, size_t size)
 {
     kmip_async_pool *pool = NULL;
     if (!step(s, "connect",
-              kmip_async_pool_new(&options_of(s)->options, size, &pool, &s->error))) {
+              kmip_async_pool_new(&options_of(s)->options, size, NULL, &pool, &s->error))) {
         return NULL;
     }
     keep_other(s, pool, release_async_pool);
@@ -758,7 +758,7 @@ static void refuse_destroy(void *user, const uint8_t *message, size_t length,
 {
     (void)user;
     kmip_item *read = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, length, NULL, &read, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "a request that cannot be read", NULL);
         return;
     }
@@ -798,7 +798,7 @@ static void fill(void *user, const uint8_t *message, size_t length, kmip_verdict
     kmip_item *read = NULL;
     kmip_buffer filled = KMIP_BUFFER_INIT;
     bool readable =
-        kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) == KMIP_STATUS_OK;
+        kmip_item_decode(KMIP_ENCODING_TTLV, message, length, NULL, &read, NULL) == KMIP_STATUS_OK;
     for (size_t i = 0; readable && i < kmip_item_count(read); i++) {
         kmip_item *item = kmip_item_at_mut(read, i);
         if (child_enumeration(item, KMIP_TAG_OPERATION) != KMIP_OPERATION_CREATE) {
@@ -821,7 +821,7 @@ static void fill(void *user, const uint8_t *message, size_t length, kmip_verdict
         }
     }
     if (!readable ||
-        kmip_item_encode(read, KMIP_ENCODING_TTLV, &filled, NULL) != KMIP_STATUS_OK ||
+        kmip_item_encode(read, KMIP_ENCODING_TTLV, NULL, &filled, NULL) != KMIP_STATUS_OK ||
         kmip_verdict_fill(verdict, filled.data, filled.len, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "a Create that cannot be read", NULL);
     }
@@ -1086,7 +1086,7 @@ static bool already_encoded(session *s, const void *argument)
     kmip_item_add(message, asked);
     kmip_buffer bytes = KMIP_BUFFER_INIT, answered_bytes = KMIP_BUFFER_INIT;
     if (!step(s, "write the message",
-              kmip_item_encode(message, KMIP_ENCODING_TTLV, &bytes, &s->error))) {
+              kmip_item_encode(message, KMIP_ENCODING_TTLV, NULL, &bytes, &s->error))) {
         return false;
     }
     const kmip_bytes sent = keep_buffer(s, bytes);
@@ -1100,7 +1100,7 @@ static bool already_encoded(session *s, const void *argument)
     const kmip_bytes received = keep_buffer(s, answered_bytes);
     kmip_item *reply = NULL;
     if (!step(s, "read the answer",
-              kmip_item_decode(KMIP_ENCODING_TTLV, received.data, received.len, &reply,
+              kmip_item_decode(KMIP_ENCODING_TTLV, received.data, received.len, NULL, &reply,
                                &s->error))) {
         return false;
     }

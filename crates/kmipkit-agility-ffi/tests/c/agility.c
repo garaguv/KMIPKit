@@ -152,7 +152,7 @@ static void policies(void)
 static int64_t attribute(const uint8_t *list, size_t len, uint32_t tag)
 {
     kmip_item *item = NULL;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, list, len, &item, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, list, len, NULL, &item, NULL) == KMIP_STATUS_OK);
     const kmip_item *found = kmip_item_find(item, tag);
     int64_t number = -1;
     uint32_t value = 0;

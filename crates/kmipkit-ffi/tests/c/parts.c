@@ -372,7 +372,7 @@ static void without_blocking(void)
 {
     const kmip_options given = options();
     kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&given, 1, &pool, &error));
+    OK(kmip_async_pool_new(&given, 1, NULL, &pool, &error));
     for (int way = 0; way < 3; way++) {
         struct told told = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, NULL, ""};
         OK(kmip_async_pool_acquire(pool, got, &told, &error));

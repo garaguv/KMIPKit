@@ -153,7 +153,7 @@ func NewAsyncPoolContext(ctx context.Context, options *Options, size int) (*Asyn
 		C.kmip_async_opening_cancel(opening)
 		close(cancelled)
 	})
-	status := C.kmip_async_pool_open(c, cSize, opening, &pool, &failure)
+	status := C.kmip_async_pool_new(c, cSize, opening, &pool, &failure)
 	if !stop() {
 		<-cancelled
 	}

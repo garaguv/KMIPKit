@@ -700,7 +700,7 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size, std::s
     const std::stop_callback ending(
         std::move(stop), [&opening] { kmip_async_opening_cancel(opening.get()); });
     const kmip_status st =
-        kmip_async_pool_open(&c_opts, size, opening.get(), &state->handle, &err);
+        kmip_async_pool_new(&c_opts, size, opening.get(), &state->handle, &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }

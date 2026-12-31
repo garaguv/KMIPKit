@@ -418,7 +418,7 @@ static void what_one_gives(const row *row)
     OK(kmip_connect(&options, &client, NULL));
     gives_the_same(client, NULL, &data, count);
     kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&options, 1, &pool, NULL));
+    OK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL));
     struct told taken = {0};
     OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));
@@ -617,7 +617,7 @@ static void cancelled(const row *row)
 {
     const kmip_options options = to(row->field[0], "cancelled");
     kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&options, 1, &pool, NULL));
+    OK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL));
     struct told taken = {0}, told = {0}, asked = {0}, lost = {0};
     OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));
@@ -644,7 +644,7 @@ static void cancelled_on_its_way(void)
 {
     const kmip_options options = to("Streams,Hash:Silent", "cancelled");
     kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&options, 1, &pool, NULL));
+    OK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL));
     struct told taken = {0}, told = {0}, lost = {0};
     OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));
@@ -669,7 +669,7 @@ static void not_added(const row *row)
     kmip_client *client = NULL;
     OK(kmip_connect(&options, &client, NULL));
     kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&options, 1, &pool, NULL));
+    OK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL));
     struct told taken = {0}, told = {0};
     OK(kmip_async_pool_acquire(pool, got, &taken, NULL));
     OK(wait_for_it(&taken));

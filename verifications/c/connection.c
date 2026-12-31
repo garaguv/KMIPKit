@@ -368,7 +368,7 @@ found connection_look(void *client, setting what)
             text_add(&words, i > 0 ? "; " : "");
             add_in_words(&words, kmip_item_at(had, i));
         }
-        char *described = kmip_item_describe(had);
+        char *described = kmip_item_describe(had, NULL);
         seen = (found){FOUND_SOME, words.data, copy_text(described)};
         kmip_string_free(described);
     }

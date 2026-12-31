@@ -222,12 +222,16 @@ func RespondWith(h *Handler, request []byte, options *RespondOptions) (reply []b
 		out := newBuffer()
 		var after C.uint32_t
 		var failure *C.kmip_error
-		var now *C.int64_t
-		if !options.TimeStamp.IsZero() {
-			now = (*C.int64_t)(a.alloc(C.sizeof_int64_t))
-			*now = C.int64_t(options.TimeStamp.Unix())
+		how := (*C.kmip_responding)(a.alloc(C.sizeof_kmip_responding))
+		*how = C.kmip_responding{
+			size: C.sizeof_kmip_responding, max_message_size: largest, max_depth: deepest, max_message_items: items,
 		}
-		status := C.kmip_respond_within(handler, message, now, largest, deepest, items, &out, &after, &failure)
+		if !options.TimeStamp.IsZero() {
+			now := (*C.int64_t)(a.alloc(C.sizeof_int64_t))
+			*now = C.int64_t(options.TimeStamp.Unix())
+			how.time_stamp = now
+		}
+		status := C.kmip_respond(handler, message, how, &out, &after, &failure)
 		if status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}

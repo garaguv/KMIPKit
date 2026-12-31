@@ -302,7 +302,7 @@ std::string Item::describe() const {
         return {};
     }
     const detail::ItemPtr native = detail::to_c_item(*this);
-    return detail::take_text(kmip_item_describe(native.get()));
+    return detail::take_text(kmip_item_describe(native.get(), nullptr));
 }
 
 std::string Item::describe(const Naming& naming) const {
@@ -312,12 +312,28 @@ std::string Item::describe(const Naming& naming) const {
     detail::Arena arena;
     const kmip_naming* names = arena.naming(naming);
     const detail::ItemPtr native = detail::to_c_item(*this);
-    char* described = kmip_item_describe_naming(native.get(), names);
+    char* described = kmip_item_describe(native.get(), names);
     if (described == nullptr) {
         detail::throw_argument("Naming::vendors: the library knows no product called so");
     }
     return detail::take_text(described);
 }
+
+namespace {
+
+Item read_item(Encoding encoding, std::span<const std::uint8_t> bytes, const kmip_reading* how) {
+    kmip_item* out_item = nullptr;
+    kmip_error* err = nullptr;
+    const kmip_status st = kmip_item_decode(static_cast<std::uint32_t>(encoding),
+        detail::address(bytes), bytes.size(), how, &out_item, &err);
+    const detail::ItemPtr owned(out_item);
+    if (st != KMIP_STATUS_OK) {
+        detail::throw_error(st, err);
+    }
+    return detail::get_item(out_item);
+}
+
+} // namespace
 
 std::vector<std::uint8_t> Item::encode(Encoding encoding, const Naming* naming) const {
     if (empty_) {
@@ -327,10 +343,8 @@ std::vector<std::uint8_t> Item::encode(Encoding encoding, const Naming* naming) 
     const kmip_item* native = arena.item(*this);
     detail::Buffer buf;
     kmip_error* err = nullptr;
-    const kmip_status st = naming != nullptr
-        ? kmip_item_encode_naming(
-              native, static_cast<std::uint32_t>(encoding), arena.naming(*naming), &buf.value, &err)
-        : kmip_item_encode(native, static_cast<std::uint32_t>(encoding), &buf.value, &err);
+    const kmip_status st = kmip_item_encode(native, static_cast<std::uint32_t>(encoding),
+        naming != nullptr ? arena.naming(*naming) : nullptr, &buf.value, &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
@@ -338,64 +352,28 @@ std::vector<std::uint8_t> Item::encode(Encoding encoding, const Naming* naming) 
 }
 
 Item Item::decode(Encoding encoding, std::span<const std::uint8_t> bytes, const Naming* naming) {
-    detail::Arena arena;
-    kmip_item* out_item = nullptr;
-    kmip_error* err = nullptr;
-    const kmip_status st = naming != nullptr
-        ? kmip_item_decode_naming(
-              static_cast<std::uint32_t>(encoding),
-              detail::address(bytes),
-              bytes.size(),
-              arena.naming(*naming),
-              &out_item,
-              &err)
-        : kmip_item_decode(
-              static_cast<std::uint32_t>(encoding),
-              detail::address(bytes),
-              bytes.size(),
-              &out_item,
-              &err);
-    const detail::ItemPtr owned(out_item);
-    if (st != KMIP_STATUS_OK) {
-        detail::throw_error(st, err);
+    // Names are for text, and TTLV may have any size.
+    if (naming == nullptr || encoding == Encoding::Ttlv) {
+        return read_item(encoding, bytes, nullptr);
     }
-    return detail::get_item(out_item);
+    detail::Arena arena;
+    kmip_reading how = KMIP_READING_INIT;
+    how.names = arena.naming(*naming);
+    return read_item(encoding, bytes, &how);
 }
 
-Item Item::decode_with(
+Item Item::decode(
     Encoding encoding,
     std::span<const std::uint8_t> bytes,
-    std::size_t max_message_size,
-    std::size_t max_depth,
-    const Naming* naming) {
-    return decode_within(encoding, bytes, max_message_size, max_depth, 0, naming);
-}
-
-Item Item::decode_within(
-    Encoding encoding,
-    std::span<const std::uint8_t> bytes,
-    std::size_t max_message_size,
-    std::size_t max_depth,
-    std::size_t max_message_items,
+    const DecodeLimits& limits,
     const Naming* naming) {
     detail::Arena arena;
-    kmip_item* out_item = nullptr;
-    kmip_error* err = nullptr;
-    const kmip_status st = kmip_item_decode_within(
-        static_cast<std::uint32_t>(encoding),
-        detail::address(bytes),
-        bytes.size(),
-        naming != nullptr ? arena.naming(*naming) : nullptr,
-        max_message_size,
-        max_depth,
-        max_message_items,
-        &out_item,
-        &err);
-    const detail::ItemPtr owned(out_item);
-    if (st != KMIP_STATUS_OK) {
-        detail::throw_error(st, err);
-    }
-    return detail::get_item(out_item);
+    kmip_reading how = KMIP_READING_INIT;
+    how.names = naming != nullptr ? arena.naming(*naming) : nullptr;
+    how.max_message_size = limits.max_message_size;
+    how.max_depth = limits.max_depth;
+    how.max_message_items = limits.max_message_items;
+    return read_item(encoding, bytes, &how);
 }
 
 Item Item::decode(Encoding encoding, std::string_view text, const Naming* naming) {

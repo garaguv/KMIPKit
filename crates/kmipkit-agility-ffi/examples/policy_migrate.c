@@ -118,7 +118,7 @@ static kmip_status data(kmip_client *client, const kmip_agility_guard *guard, co
     kmip_status status = kmip_encrypt(client, &encrypt, &answer, error);
     kmip_buffer parameters = KMIP_BUFFER_INIT;
     if (status == KMIP_STATUS_OK) {
-        status = kmip_item_encode(gcm, KMIP_ENCODING_TTLV, &parameters, error);
+        status = kmip_item_encode(gcm, KMIP_ENCODING_TTLV, NULL, &parameters, error);
     }
     kmip_agility_encrypted kept = KMIP_AGILITY_ENCRYPTED_INIT;
     kept.unique_identifier = old;
@@ -214,7 +214,7 @@ static kmip_status signatures(kmip_client *client, const kmip_agility_guard *gua
     fields.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
     kmip_item *pss = kmip_item_cryptographic_parameters(&fields);
     kmip_buffer parameters = KMIP_BUFFER_INIT;
-    kmip_status status = kmip_item_encode(pss, KMIP_ENCODING_TTLV, &parameters, error);
+    kmip_status status = kmip_item_encode(pss, KMIP_ENCODING_TTLV, NULL, &parameters, error);
     kmip_item_free(pss);
     one.cryptographic_parameters = (kmip_bytes){parameters.data, parameters.len};
     kmip_agility_sign_with other = KMIP_AGILITY_SIGN_WITH_INIT;

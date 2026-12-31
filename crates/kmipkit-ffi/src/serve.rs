@@ -462,80 +462,44 @@ pub unsafe extern "C" fn kmip_client_serve(
     })
 }
 
+/// How a request of a server is answered (`kmip_respond`). A field that is 0 is
+/// its default. From 2.0.0 on.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_responding {
+    /// `sizeof(kmip_responding)`: set by `KMIP_RESPONDING_INIT`.
+    pub size: usize,
+    /// The *Time Stamp* of the response, in seconds since 1970. Null: the time of
+    /// the system.
+    pub time_stamp: *const i64,
+    /// The largest request read, in bytes. 0: 16 MiB. One over a limit is
+    /// answered with an *Invalid Message* failure.
+    pub max_message_size: usize,
+    /// The deepest nesting read. 0: 64 levels.
+    pub max_depth: usize,
+    /// The most items read, counting each structure and each field. 0: 262,144,
+    /// or one for each 64 bytes of `max_message_size` if that is more.
+    pub max_message_items: usize,
+}
+
+const NOTHING_SAID: kmip_responding = kmip_responding {
+    size: size_of::<kmip_responding>(),
+    time_stamp: std::ptr::null(),
+    max_message_size: 0,
+    max_depth: 0,
+    max_message_items: 0,
+};
+
 /// The answer to one request message of a server, for whoever carries the
-/// messages on its own: `request` is the message in TTLV, `reply` (from
-/// `KMIP_BUFFER_INIT`) receives the response (to free with
-/// `kmip_buffer_free`) and `role` (may be null) the role the client has
-/// after it, a `KMIP_ENDPOINT_ROLE_*`.
+/// messages on its own: `request` is the message in TTLV, `how` its time and its
+/// limits (null: the defaults), `reply` (from `KMIP_BUFFER_INIT`) receives the
+/// response (to free with `kmip_buffer_free`) and `role` (may be null) the role
+/// the client has after it, a `KMIP_ENDPOINT_ROLE_*`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_respond(
     handler_pointer: *const kmip_handler,
     request: kmip_bytes,
-    reply: *mut kmip_buffer,
-    role: *mut u32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    // SAFETY: the caller's promise, which is the same.
-    unsafe {
-        kmip_respond_with(
-            handler_pointer,
-            request,
-            std::ptr::null(),
-            0,
-            0,
-            reply,
-            role,
-            error,
-        )
-    }
-}
-
-/// `kmip_respond`, with a time and limits of the caller's own. `time_stamp` is
-/// the *Time Stamp* of the response, in seconds since 1970; null is the time
-/// of the system. `max_message_size`, in bytes, and `max_depth`, in levels, are
-/// the largest request and the deepest nesting read; 0 is the default, 16 MiB
-/// and 64 levels. The most items of the request is the default, 262,144, or one
-/// for each 64 bytes of `max_message_size` if that is more. A request over them
-/// is answered with an *Invalid Message* failure. From 1.5.0 on.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_respond_with(
-    handler_pointer: *const kmip_handler,
-    request: kmip_bytes,
-    time_stamp: *const i64,
-    max_message_size: usize,
-    max_depth: usize,
-    reply: *mut kmip_buffer,
-    role: *mut u32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    // SAFETY: the caller's promise, which is the same.
-    unsafe {
-        kmip_respond_within(
-            handler_pointer,
-            request,
-            time_stamp,
-            max_message_size,
-            max_depth,
-            0,
-            reply,
-            role,
-            error,
-        )
-    }
-}
-
-/// `kmip_respond_with`, with the most items of the request too:
-/// `max_message_items`, counting each structure and each field, as that of
-/// `kmip_listener_options`; 0 is the default. From 1.6.0 on.
-#[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
-pub unsafe extern "C" fn kmip_respond_within(
-    handler_pointer: *const kmip_handler,
-    request: kmip_bytes,
-    time_stamp: *const i64,
-    max_message_size: usize,
-    max_depth: usize,
-    max_message_items: usize,
+    how: *const kmip_responding,
     reply: *mut kmip_buffer,
     role: *mut u32,
     error: *mut *mut kmip_error,
@@ -554,10 +518,16 @@ pub unsafe extern "C" fn kmip_respond_within(
         // SAFETY: the caller gave a buffer (from KMIP_BUFFER_INIT).
         unsafe { memory::check_size(reply, size_of::<kmip_buffer>()) }
             .map_err(|failure| failure.at("reply"))?;
-        // SAFETY: null or a number of the caller (kmipkit.h).
-        let time_stamp = unsafe { time_stamp.as_ref() }.copied().unwrap_or_else(now);
-        let mut limits = client::limits(max_message_size, max_depth);
-        limits.max_message_items = max_message_items;
+        // SAFETY: null or a `kmip_responding` of the caller, which starts with its
+        // size, and its time null or a number (kmipkit.h).
+        let how = match how.is_null() {
+            true => NOTHING_SAID,
+            false => unsafe { memory::sized(how) }.map_err(|failure| failure.at("how"))?,
+        };
+        // SAFETY: as above.
+        let time_stamp = unsafe { how.time_stamp.as_ref() }.copied().unwrap_or_else(now);
+        let mut limits = client::limits(how.max_message_size, how.max_depth);
+        limits.max_message_items = how.max_message_items;
         let answered = s2c::respond_with(&mut handler, &request, time_stamp, &limits);
         // SAFETY: as above, and `role` is null or a place for a number.
         unsafe {
@@ -1401,7 +1371,7 @@ pub unsafe extern "C" fn kmip_connection_serve(
 }
 
 /// Waits for the next request of the server, for a program that answers them
-/// one by one instead of with `kmip_connection_serve`: with `kmip_respond_with`
+/// one by one instead of with `kmip_connection_serve`: with `kmip_respond`
 /// and `kmip_connection_reply`. `request` (from `KMIP_BUFFER_INIT`, to free with
 /// `kmip_buffer_free`) receives the message, in TTLV whatever the encoding of
 /// the connection; its `data` is null if the server closed the connection.
@@ -1439,7 +1409,7 @@ pub unsafe extern "C" fn kmip_connection_receive(
 
 /// Sends the response to the request `kmip_connection_receive` gave: `response`
 /// is the message in TTLV, written in the encoding of the connection. What
-/// `role` of `kmip_respond_with` says after it is for the program to follow:
+/// `role` of `kmip_respond` says after it is for the program to follow:
 /// with `KMIP_ENDPOINT_ROLE_CLIENT` the server sends no more. From 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_connection_reply(

@@ -1102,7 +1102,7 @@ static void on_request(void *user, const uint8_t *message, size_t len, kmip_verd
     struct program *program = user;
     atomic_fetch_add(&program->asked, 1);
     kmip_item *item = NULL;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &item, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, len, NULL, &item, NULL) == KMIP_STATUS_OK);
     const kmip_item *batch = kmip_item_child(item, KMIP_TAG_BATCH_ITEM);
     uint32_t operation = 0;
     kmip_item_get_enumeration(kmip_item_child(batch, KMIP_TAG_OPERATION), &operation);

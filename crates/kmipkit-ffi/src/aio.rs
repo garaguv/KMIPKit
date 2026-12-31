@@ -535,27 +535,10 @@ fn pool<'a>(pool: *const kmip_async_pool) -> Result<&'a kmip_async_pool, Failure
     unsafe { pool.as_ref() }.ok_or_else(|| Failure::argument("pool is required"))
 }
 
-/// An asynchronous pool of at most `size` connections, with its thread.
-/// The first connection is opened now, to agree with the server on the
-/// version of KMIP: if the server cannot be reached, this is what fails.
-///
-/// It returns when that is done. A program that must not wait calls it in
-/// another thread, and `kmip_async_pool_open` if it may have to end it.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_new(
-    options: *const kmip_options,
-    size: usize,
-    pool_out: *mut *mut kmip_async_pool,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    // SAFETY: the caller's promise, which is the same.
-    unsafe { kmip_async_pool_open(options, size, std::ptr::null(), pool_out, error) }
-}
-
-/// What ends a `kmip_async_pool_open` from another thread. From 1.6.0 on.
+/// What ends a `kmip_async_pool_new` from another thread. From 1.6.0 on.
 pub struct kmip_async_opening(tokio::sync::watch::Sender<bool>);
 
-/// What to give to `kmip_async_pool_open`, to free with
+/// What to give to `kmip_async_pool_new`, to free with
 /// `kmip_async_opening_free`. From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub extern "C" fn kmip_async_opening_new() -> *mut kmip_async_opening {
@@ -566,7 +549,7 @@ pub extern "C" fn kmip_async_opening_new() -> *mut kmip_async_opening {
     })
 }
 
-/// Ends the `kmip_async_pool_open` that was given `opening`, or that is given
+/// Ends the `kmip_async_pool_new` that was given `opening`, or that is given
 /// it later: it fails with `KMIP_STATUS_CANCELLED`, its connection closed. A
 /// pool already made is left as it is. It does not wait, and may be called from
 /// any thread, more than once. Null is accepted. From 1.6.0 on.
@@ -581,7 +564,7 @@ pub unsafe extern "C" fn kmip_async_opening_cancel(opening: *const kmip_async_op
 }
 
 /// Frees what `kmip_async_opening_new` gave, once the
-/// `kmip_async_pool_open` it was given to has returned. Null is accepted. From
+/// `kmip_async_pool_new` it was given to has returned. Null is accepted. From
 /// 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_opening_free(opening: *mut kmip_async_opening) {
@@ -593,12 +576,17 @@ pub unsafe extern "C" fn kmip_async_opening_free(opening: *mut kmip_async_openin
     })
 }
 
-/// `kmip_async_pool_new` that another thread can end with
-/// `kmip_async_opening_cancel`; `opening` may be null. While the system looks
-/// for the address of the host it returns once the system has answered, for
-/// that cannot be interrupted. From 1.6.0 on.
+/// An asynchronous pool of at most `size` connections, with its thread.
+/// The first connection is opened now, to agree with the server on the
+/// version of KMIP: if the server cannot be reached, this is what fails.
+///
+/// It returns when that is done. A program that must not wait calls it in
+/// another thread, and may end it from there with `kmip_async_opening_cancel`,
+/// if it gives an `opening`, which may be null. While the system looks for the
+/// address of the host it returns once the system has answered, for that cannot
+/// be interrupted.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_open(
+pub unsafe extern "C" fn kmip_async_pool_new(
     options: *const kmip_options,
     size: usize,
     opening: *const kmip_async_opening,
@@ -619,7 +607,7 @@ pub unsafe extern "C" fn kmip_async_pool_open(
         let made = start(async move {
             let open = async {
                 let connections = builder.pool_async(size).await?;
-                let version = connections.get().await?.version();
+                let version = connections.acquire().await?.version();
                 Ok((connections, version))
             };
             match cancelled {

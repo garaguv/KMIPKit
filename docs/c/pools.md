@@ -170,7 +170,7 @@ And the program that sends twenty requests and waits for them all:
 ```c
 kmip_async_pool *async_pool = NULL;
 /* Opens the first of at most four connections, and starts the thread. */
-if (kmip_async_pool_new(&options, 4, &async_pool, &error) == KMIP_STATUS_OK) {
+if (kmip_async_pool_new(&options, 4, NULL, &async_pool, &error) == KMIP_STATUS_OK) {
     struct tally tally = {.pool = async_pool};
     pthread_mutex_init(&tally.lock, NULL);
     for (int i = 0; i < 20; i++) {
@@ -223,8 +223,7 @@ The rules a completion function lives by:
 
 | Function | What it does |
 |---|---|
-| `kmip_async_pool_new` | Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails. It holds the thread that calls it until then: a program that must not wait calls it in another. |
-| `kmip_async_pool_open` | The same, and another thread can end it: it takes a `kmip_async_opening`, from `kmip_async_opening_new`. After `kmip_async_opening_cancel` it fails with `KMIP_STATUS_CANCELLED`, also if it is called later. While the system looks for the address of the host it returns once the system has answered. `kmip_async_opening_free` frees the opening, once `kmip_async_pool_open` has returned. From 1.6.0 on. |
+| `kmip_async_pool_new` | Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails. It holds the thread that calls it until then: a program that must not wait calls it in another. Another thread can end it, if it is given a `kmip_async_opening`, from `kmip_async_opening_new` (null: none): after `kmip_async_opening_cancel` it fails with `KMIP_STATUS_CANCELLED`, also if it is called later. While the system looks for the address of the host it returns once the system has answered. `kmip_async_opening_free` frees the opening, once `kmip_async_pool_new` has returned. |
 | `kmip_async_pool_over` | The same over [a transport of yours](#a-transport-of-your-own). |
 | `kmip_async_pool_free` | Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent. |
 | `kmip_async_pool_close_now` | Closes the pool and does not wait, from any thread, a completion function too. The requests under way end as they would. Those that wait for a connection, and every one given later, fail with `KMIP_STATUS_CONFIGURATION` and are not sent. The pool is still to be freed, and `kmip_async_pool_free` waits for the requests under way. From 1.6.0 on. |

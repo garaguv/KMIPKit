@@ -419,7 +419,7 @@ static void common_operations_in_every_form(void)
         OPEN(kmip_connect(&options, &forms.client, &error));
         OPEN(kmip_pool_new(&options, 1, &forms.pool, &error));
 #ifndef KMIP_NO_ASYNC
-        OPEN(kmip_async_pool_new(&options, 1, &forms.async, &error));
+        OPEN(kmip_async_pool_new(&options, 1, NULL, &forms.async, &error));
 #endif
         with_requests(forms.version, &forms, in_every_form);
 #ifndef KMIP_NO_ASYNC

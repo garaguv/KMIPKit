@@ -657,7 +657,7 @@ fields.mask_generator = KMIP_MASK_GENERATOR_MGF1;
 fields.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
 kmip_item *pss = kmip_item_cryptographic_parameters(&fields);
 kmip_buffer parameters = KMIP_BUFFER_INIT;
-kmip_status status = kmip_item_encode(pss, KMIP_ENCODING_TTLV, &parameters, error);
+kmip_status status = kmip_item_encode(pss, KMIP_ENCODING_TTLV, NULL, &parameters, error);
 kmip_item_free(pss);
 one.cryptographic_parameters = (kmip_bytes){parameters.data, parameters.len};
 kmip_agility_sign_with other = KMIP_AGILITY_SIGN_WITH_INIT;
@@ -1852,7 +1852,7 @@ options.request_hook = kmip_agility_hook;
 options.request_hook_user = guard;
 kmip_async_pool *pool = NULL;
 kmip_error *error = NULL;
-kmip_status status = kmip_async_pool_new(&options, 2, &pool, &error);
+kmip_status status = kmip_async_pool_new(&options, 2, NULL, &pool, &error);
 ```
 
 <!-- c-example: crates/kmipkit-agility-ffi/examples/policy_async.c#create -->
@@ -1874,8 +1874,8 @@ static kmip_status create_by_recipe(const kmip_async_pool *pool, const kmip_agil
     /* The recipe is of one object, so `attributes` is the whole list: an
      * Attributes structure in TTLV. */
     kmip_item *structure = NULL;
-    status = kmip_item_decode(KMIP_ENCODING_TTLV, made.attributes, made.attributes_len, &structure,
-                              error);
+    status = kmip_item_decode(KMIP_ENCODING_TTLV, made.attributes, made.attributes_len, NULL,
+                              &structure, error);
     kmip_attributes *attributes = kmip_attributes_new();
     for (size_t index = 0; index < kmip_item_count(structure); index++) {
         if (!kmip_attributes_add_item(attributes, kmip_item_clone(kmip_item_at(structure, index)))) {

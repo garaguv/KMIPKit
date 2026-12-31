@@ -484,7 +484,7 @@ export class AsyncPool extends Daily {
       try {
         await attemptOff(
           keep,
-          (error) => off().kmip_async_pool_open(address, count, opening, out.address, error),
+          (error) => off().kmip_async_pool_new(address, count, opening, out.address, error),
           () => signal?.reason as unknown,
         );
       } catch (error) {

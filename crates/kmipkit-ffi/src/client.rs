@@ -2103,7 +2103,7 @@ pub unsafe extern "C" fn kmip_profile_settings(
 }
 
 /// Fills `naming` with how a client with these settings writes and reads JSON
-/// and XML, for a codec (`kmip_item_encode_naming`...) or a listener
+/// and XML, for a codec (`kmip_item_encode`...) or a listener
 /// (`kmip_listener_options.naming`) that should do as it does: `settings` are
 /// those of the client (`kmip_client_settings`), and what they do not say is
 /// the standard's. All of `naming` is written but its `vendors`, which stay as

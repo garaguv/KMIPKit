@@ -729,7 +729,7 @@ class AsyncPool(_Changeable, AsyncOperations):
                 c.request_hook, c.request_hook_user = _that_answers(hooked.function)
                 count = number(size, c_size_t, "size")
                 opening = _opening.get()
-                status = _lib().kmip_async_pool_open(
+                status = _lib().kmip_async_pool_new(
                     byref(c), count, opening and opening.handle, byref(handle), byref(error)
                 )
             finally:

@@ -37,7 +37,7 @@ static void no_destroy(void *user, const uint8_t *message, size_t len, kmip_verd
 {
     (void)user;
     kmip_item *request = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &request, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, NULL, &request, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "the request could not be read", NULL);
         return;
     }
@@ -101,7 +101,7 @@ static void grouped(void *user, const uint8_t *message, size_t len, kmip_verdict
 {
     const char *group = user;
     kmip_item *request = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &request, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, NULL, &request, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "the request could not be read", NULL);
         return;
     }
@@ -122,7 +122,7 @@ static void grouped(void *user, const uint8_t *message, size_t len, kmip_verdict
     if (added) {
         kmip_buffer filled = KMIP_BUFFER_INIT;
         kmip_error *error = NULL;
-        if (kmip_item_encode(request, KMIP_ENCODING_TTLV, &filled, &error) == KMIP_STATUS_OK) {
+        if (kmip_item_encode(request, KMIP_ENCODING_TTLV, NULL, &filled, &error) == KMIP_STATUS_OK) {
             /* Read before this returns: the buffer is freed right after. */
             kmip_verdict_fill(verdict, filled.data, filled.len, NULL);
         } else {
@@ -237,7 +237,7 @@ static void policy(void *user, const uint8_t *message, size_t len, kmip_verdict 
 {
     (void)user;
     kmip_item *request = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &request, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, len, NULL, &request, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "a request this policy cannot read", NULL);
         return;
     }
@@ -279,7 +279,7 @@ static void policy(void *user, const uint8_t *message, size_t len, kmip_verdict 
     if (added && !refused) {
         kmip_buffer filled = KMIP_BUFFER_INIT;
         kmip_error *error = NULL;
-        if (kmip_item_encode(request, KMIP_ENCODING_TTLV, &filled, &error) == KMIP_STATUS_OK) {
+        if (kmip_item_encode(request, KMIP_ENCODING_TTLV, NULL, &filled, &error) == KMIP_STATUS_OK) {
             /* Read before this returns: the buffer can be freed right after. */
             kmip_verdict_fill(verdict, filled.data, filled.len, NULL);
         } else {

@@ -557,7 +557,7 @@ public final class Kmip {
      */
     public static Reply respond(Handler handler, byte[] request) {
         return respond(handler, request, (message, structure, reply, role, error) ->
-            Native.kmip_respond(structure, message, reply, role, error));
+            Native.kmip_respond(structure, message, MemorySegment.NULL, reply, role, error));
     }
 
     /**
@@ -608,8 +608,12 @@ public final class Kmip {
                     time = marshal.allocate(JAVA_LONG);
                     time.set(JAVA_LONG, 0, timeStamp.getEpochSecond());
                 }
-                return Native.kmip_respond_within(
-                    structure, message, time, size, depth, items, reply, role, error);
+                MemorySegment how = marshal.sized(Structs.KMIP_RESPONDING);
+                how.set(ADDRESS, Layouts.offset(Structs.KMIP_RESPONDING, "time_stamp"), time);
+                how.set(JAVA_LONG, Layouts.offset(Structs.KMIP_RESPONDING, "max_message_size"), size);
+                how.set(JAVA_LONG, Layouts.offset(Structs.KMIP_RESPONDING, "max_depth"), depth);
+                how.set(JAVA_LONG, Layouts.offset(Structs.KMIP_RESPONDING, "max_message_items"), items);
+                return Native.kmip_respond(structure, message, how, reply, role, error);
             }
         });
     }

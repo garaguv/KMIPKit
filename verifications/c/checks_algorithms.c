@@ -3039,7 +3039,8 @@ static bool expect_ttlv_key_value(session *s, kmip_bytes unwrapped, kmip_bytes k
 {
     kmip_item *decoded = NULL;
     kmip_error *error = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, unwrapped.data, unwrapped.len, &decoded, &error) !=
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, unwrapped.data, unwrapped.len, NULL, &decoded,
+                         &error) !=
         KMIP_STATUS_OK) {
         const char *why = keep_text(s, kmip_error_message(error));
         kmip_error_free(error);

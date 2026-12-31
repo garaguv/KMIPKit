@@ -515,24 +515,19 @@ export class Item {
       // First: what the program's object does may change the data.
       const names = naming === undefined ? null : namingToC(naming, arena);
       const at = arena.bytes(given);
-      attempt(arena, (error) => {
-        if (limits) {
-          return lib().kmip_item_decode_within(
-            as,
-            at,
-            given.length,
-            names,
-            size,
-            depth,
-            items,
-            out.address,
-            error,
-          );
-        }
-        return names === null
-          ? lib().kmip_item_decode(as, at, given.length, out.address, error)
-          : lib().kmip_item_decode_naming(as, at, given.length, names, out.address, error);
-      });
+      // The names are for text: none for TTLV, which is then of any size.
+      const how =
+        limits || (names !== null && as !== Encoding.TTLV)
+          ? arena
+              .struct(ffi.kmip_reading)
+              .set('names', names)
+              .set('max_message_size', size)
+              .set('max_depth', depth)
+              .set('max_message_items', items).address
+          : null;
+      attempt(arena, (error) =>
+        lib().kmip_item_decode(as, at, given.length, how, out.address, error),
+      );
       return Item.own(out.get('value'));
     });
   }
@@ -716,10 +711,10 @@ export class Item {
    * number; nothing else of it is looked at. A product the library
    * does not know is a `TypeError`. */
   describe(naming?: Naming): string {
-    if (naming === undefined) return takeText(lib().kmip_item_describe(this.handle)) ?? '';
+    if (naming === undefined) return takeText(lib().kmip_item_describe(this.handle, null)) ?? '';
     return withArena((arena) => {
       const names = namingToC(naming, arena);
-      const described = takeText(lib().kmip_item_describe_naming(this.handle, names));
+      const described = takeText(lib().kmip_item_describe(this.handle, names));
       if (described === null) {
         throw new TypeError('Naming.vendors: the library knows no product called so');
       }
@@ -733,11 +728,7 @@ export class Item {
     return withBuffer((out, arena) => {
       // Before the handle is read: the getters of `naming` may dispose of this.
       const names = naming === undefined ? null : namingToC(naming, arena);
-      attempt(arena, (error) =>
-        names === null
-          ? lib().kmip_item_encode(this.handle, as, out, error)
-          : lib().kmip_item_encode_naming(this.handle, as, names, out, error),
-      );
+      attempt(arena, (error) => lib().kmip_item_encode(this.handle, as, names, out, error));
     });
   }
 

@@ -1691,7 +1691,8 @@ static bool digest_is_right(session *s, const char *id, const kmip_item *digest,
         /* A structure: of its TTLV. */
         kmip_buffer ttlv = KMIP_BUFFER_INIT;
         if (!session_settle(s, "Get",
-                            kmip_item_encode(material, KMIP_ENCODING_TTLV, &ttlv, &s->error),
+                            kmip_item_encode(material, KMIP_ENCODING_TTLV, NULL, &ttlv,
+                                             &s->error),
                             NULL)) {
             return false;
         }

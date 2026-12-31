@@ -393,7 +393,7 @@ static void count_encrypts(void *user, const uint8_t *message, size_t length,
 {
     (void)verdict; /* it is sent as it is */
     kmip_item *read = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, length, NULL, &read, NULL) != KMIP_STATUS_OK) {
         return;
     }
     for (size_t i = 0; i < kmip_item_count(read); i++) {

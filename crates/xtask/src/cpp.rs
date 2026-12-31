@@ -1991,7 +1991,6 @@ fn generate_c_names_cpp(
         ("kmip_connection_close", "Connection::close"),
         ("kmip_connection_free", "~Connection"),
         ("kmip_respond", "respond"),
-        ("kmip_respond_with", "respond"),
         ("kmip_message_length", "message_length"),
         ("kmip_profile_find", "Profile::find"),
         ("kmip_profile_detect", "Client::detect_profile"),

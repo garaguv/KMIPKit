@@ -272,7 +272,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         try (Marshal marshal = new Marshal()) {
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_async_pool_open(
+            KmipException.check(Native.kmip_async_pool_new(
                 options.write(marshal, given.trace.user, given.hook.user),
                 Marshal.size(size, "size"), opening, out, error), error);
             return new AsyncPool(out.get(ADDRESS, 0), given, executor);

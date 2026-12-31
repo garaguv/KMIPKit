@@ -152,7 +152,7 @@ static void what_is_marked_as_once_is_not_sent_again(void)
     retry.also = (kmip_u32_list){also, 1};
     options.retry = &retry;
     kmip_async_pool *pool = NULL;
-    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL) == KMIP_STATUS_OK);
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_attributes_add_enumeration(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
                                     KMIP_CRYPTOGRAPHIC_ALGORITHM_AES);
@@ -209,7 +209,7 @@ static struct later asked(const char *script_of)
     options.retry = &retry;
     CHECK(kmip_connect(&options, &later.client, NULL) == KMIP_STATUS_OK);
     CHECK(kmip_pool_new(&options, 1, &later.pool, NULL) == KMIP_STATUS_OK);
-    CHECK(kmip_async_pool_new(&options, 1, &later.async, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &later.async, NULL) == KMIP_STATUS_OK);
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     kmip_attributes *attributes = kmip_attributes_new();

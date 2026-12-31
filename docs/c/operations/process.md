@@ -37,7 +37,7 @@ static kmip_status finish_now(kmip_client *client, kmip_bytes value, kmip_error 
         status = kmip_poll(client, &poll, &result, error);
     }
     for (size_t i = 0; i < result.fields.count; i++) {
-        char *text = kmip_item_describe(result.fields.items[i]);
+        char *text = kmip_item_describe(result.fields.items[i], NULL);
         printf("%s\n", text != NULL ? text : "?");
         kmip_string_free(text);
     }

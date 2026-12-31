@@ -29,7 +29,7 @@ if (kmip_get_constraints(client, &request, &answer, &error) == KMIP_STATUS_OK) {
     if (kmip_item_count(answer.constraints) == 0) { /* also if it is null */
         printf("no constraints\n");
     } else {
-        char *text = kmip_item_describe(answer.constraints);
+        char *text = kmip_item_describe(answer.constraints, NULL);
         printf("%s\n", text != NULL ? text : "?");
         kmip_string_free(text);
     }

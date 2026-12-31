@@ -446,7 +446,7 @@ call.header_fields = &fields;
 
 ## Names in JSON and XML: `kmip_naming`
 
-Given to `kmip_item_encode_naming` and `kmip_item_decode_naming`; null is
+Given to `kmip_item_encode`, and to `kmip_item_decode` in a `kmip_reading`; null is
 the names of the specification only ([vendors](vendors.md#json-and-xml)).
 
 | Field | Default | Meaning |

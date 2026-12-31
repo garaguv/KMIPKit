@@ -246,8 +246,8 @@ memory, and only the library knows how to release it.
 one:
 
 - `kmip_object_key_bytes`
-- `kmip_item_encode`, `kmip_item_encode_naming`
-- `kmip_respond`, `kmip_respond_with`, `kmip_connection_receive`,
+- `kmip_item_encode`
+- `kmip_respond`, `kmip_connection_receive`,
   `kmip_connection_peer_certificate`
 - `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`,
   `kmip_blind_index_new_key_for_any_column`, `kmip_blind_index_new_key`, `kmip_blind_index_bind_key`
@@ -257,7 +257,7 @@ one:
 **A `char *` is text.** It is freed with `kmip_string_free`. These functions
 return one:
 
-- `kmip_item_describe`, `kmip_item_describe_naming`, `kmip_item_copy_text`,
+- `kmip_item_describe`, `kmip_item_copy_text`,
   `kmip_item_copy_linked_object`, the text of `kmip_item_copy_linked_id`, `kmip_attributes_copy_name`,
   `kmip_mask_describe`
 - `kmip_request_preview`, `kmip_pool_request_preview`, `kmip_async_request_preview`
@@ -383,11 +383,11 @@ Every function that frees accepts null.
 |---|---|---|
 | `kmip_client` | `kmip_connect`, `kmip_client_over`, `kmip_pool_acquire`, `kmip_pool_try_acquire` | `kmip_client_free` (a client of a pool goes back to it) |
 | `kmip_pool` | `kmip_pool_new` | `kmip_pool_free`, which closes the clients it lent; each is still to be freed |
-| `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_open`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight |
-| `kmip_async_opening` | `kmip_async_opening_new` | `kmip_async_opening_free`, once the `kmip_async_pool_open` it was given to has returned |
+| `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight |
+| `kmip_async_opening` | `kmip_async_opening_new` | `kmip_async_opening_free`, once the `kmip_async_pool_new` it was given to has returned |
 | `kmip_async_reply` | The library, for each `exchange` of a `kmip_async_transport` | `kmip_async_reply_set`, `kmip_async_reply_fail`, `kmip_async_reply_fail_with` or `kmip_async_reply_fail_unsent`, also when the pool is gone |
 | `kmip_attributes` | `kmip_attributes_new` | `kmip_attributes_free` |
-| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`, `kmip_request_to_item`, `kmip_response_to_item` | `kmip_item_free`, unless it was added to a structure or a list |
+| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_send_raw`, `kmip_request_to_item`, `kmip_response_to_item` | `kmip_item_free`, unless it was added to a structure or a list |
 | A response (`kmip_*_response`) | Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`, `kmip_response_from_item` | `kmip_response_free` |
 | What a request read from an item points to (`kmip_owner`) | `kmip_request_from_item` | `kmip_owner_free` |
 | `kmip_error` | A call that fails; `kmip_error_clone` | `kmip_error_free` |
