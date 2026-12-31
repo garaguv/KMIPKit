@@ -298,7 +298,7 @@ fn a_transport_that_says_its_encoding_gets_hints_that_fit_it() {
     else {
         panic!("the refusal says how the request was written: {error:?}");
     };
-    assert_eq!(sent.encoding, Encoding::Ttlv);
+    assert_eq!(sent.encoding, Some(Encoding::Ttlv));
     let hint = error.hint().unwrap();
     assert!(hint.contains("check the values given"), "{hint}");
     assert!(!hint.contains("mask_names"), "{hint}");

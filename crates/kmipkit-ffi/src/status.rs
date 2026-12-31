@@ -16,6 +16,7 @@ use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 
 use crate::client::Sent;
 use crate::convert::{KeptId, kmip_id};
+use crate::item::KMIP_ENCODING_UNKNOWN;
 use crate::memory::{self, kmip_bytes, kmip_list};
 
 /// What a function returns: `0` if it worked, the number of an
@@ -1258,25 +1259,13 @@ pub unsafe extern "C" fn kmip_error_unread_answer_length(error: *const kmip_erro
 }
 
 /// The encoding the answer that could not be read arrived in
-/// (`KMIP_ENCODING_*`); 0, `KMIP_ENCODING_TTLV`, also if nothing was kept:
-/// `kmip_error_unread_encoding` says it then too.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_error_unread_answer_encoding(error: *const kmip_error) -> u32 {
-    guard_value(0, || match unread(error) {
-        // SAFETY: the same error.
-        Some(_) => unsafe { kmip_error_unread_encoding(error) },
-        None => crate::item::KMIP_ENCODING_TTLV,
-    })
-}
-
-/// The encoding the answer that could not be read arrived in
-/// (`KMIP_ENCODING_*`), kept or not. 0, `KMIP_ENCODING_TTLV`, also for an error
-/// of anything else: `kmip_error_has_unread_answer` tells it. From 1.6.0 on.
+/// (`KMIP_ENCODING_*`), kept or not. `KMIP_ENCODING_UNKNOWN` for an error of
+/// anything else. From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_error_unread_encoding(error: *const kmip_error) -> u32 {
-    guard_value(0, || {
+    guard_value(KMIP_ENCODING_UNKNOWN, || {
         let encoding = details(error).and_then(|error| error.unread_encoding);
-        encoding.unwrap_or(crate::item::KMIP_ENCODING_TTLV)
+        encoding.unwrap_or(KMIP_ENCODING_UNKNOWN)
     })
 }
 
@@ -1795,13 +1784,13 @@ mod tests {
                 kmip_error_unread_encoding(&nothing),
                 crate::item::KMIP_ENCODING_JSON
             );
-            // As in 1.5, whose programs may tell by it that nothing was kept.
-            assert_eq!(
-                kmip_error_unread_answer_encoding(&nothing),
-                crate::item::KMIP_ENCODING_TTLV
-            );
             let other = kmip_error::of(&Error::NotPerformed);
             assert!(!kmip_error_has_unread_answer(&other));
+            assert_eq!(kmip_error_unread_encoding(&other), KMIP_ENCODING_UNKNOWN);
+            assert_eq!(
+                kmip_error_unread_encoding(ptr::null()),
+                KMIP_ENCODING_UNKNOWN
+            );
             assert!(!kmip_error_has_unread_answer(ptr::null()));
         }
         let answer = b"{\"secret\":\"hunter2\"}";
@@ -1818,7 +1807,7 @@ mod tests {
             assert_eq!(std::slice::from_raw_parts(bytes.data, bytes.len), answer);
             assert_eq!(kmip_error_unread_answer_length(&details), answer.len());
             assert_eq!(
-                kmip_error_unread_answer_encoding(&details),
+                kmip_error_unread_encoding(&details),
                 crate::item::KMIP_ENCODING_JSON
             );
             let text = std::ffi::CStr::from_ptr(kmip_error_unread_answer_text(&details));

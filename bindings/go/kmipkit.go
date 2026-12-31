@@ -348,8 +348,8 @@ type LoadProblem struct {
 type Sent struct {
 	// Operation is the operation refused; 0 if it is not known.
 	Operation Operation
-	// Encoding is the encoding of the connection.
-	Encoding Encoding
+	// Encoding is the encoding of the connection; nil if it is not known.
+	Encoding *Encoding
 	// Settings are those that wrote the request: the call's, then the
 	// connection's, then its profile's. What none says is the standard's.
 	Settings Settings
@@ -368,13 +368,22 @@ func getProblems(failure *C.kmip_error) []LoadProblem {
 	return problems
 }
 
+// knownEncoding is nil for KMIP_ENCODING_UNKNOWN.
+func knownEncoding(number uint32) *Encoding {
+	if number == C.KMIP_ENCODING_UNKNOWN {
+		return nil
+	}
+	encoding := Encoding(number)
+	return &encoding
+}
+
 func getSent(failure *C.kmip_error) *Sent {
 	c := C.kmip_error_sent(failure)
 	if c == nil {
 		return nil
 	}
 	sent := &Sent{
-		Operation: Operation(c.operation), Encoding: Encoding(c.encoding), Settings: settingsFromC(c.settings),
+		Operation: Operation(c.operation), Encoding: knownEncoding(uint32(c.encoding)), Settings: settingsFromC(c.settings),
 	}
 	if c.profile != nil {
 		sent.Profile = profileOf(c.profile)
@@ -687,7 +696,7 @@ func getUnreadAnswer(failure *C.kmip_error) *UnreadAnswer {
 		return nil
 	}
 	return &UnreadAnswer{
-		encoding: Encoding(C.kmip_error_unread_answer_encoding(failure)),
+		encoding: Encoding(C.kmip_error_unread_encoding(failure)),
 		bytes:    Secret(getBytes(C.kmip_error_unread_answer(failure))),
 		length:   int(C.kmip_error_unread_answer_length(failure)),
 		text:     Secret(goBytes(unsafe.Pointer(text), C.strlen(text))),
@@ -769,6 +778,10 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 	default:
 		message = inGo(message)
 	}
+	isUnread, encoding := bool(C.kmip_error_has_unread_answer(failure)), Encoding(0)
+	if isUnread {
+		encoding = Encoding(C.kmip_error_unread_encoding(failure))
+	}
 	return &Error{
 		Kind:              kind,
 		Message:           message,
@@ -785,8 +798,8 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		Problems:          getProblems(failure),
 		Sent:              getSent(failure),
 		unread:            getUnreadAnswer(failure),
-		isUnread:          bool(C.kmip_error_has_unread_answer(failure)),
-		unreadEncoding:    Encoding(C.kmip_error_unread_encoding(failure)),
+		isUnread:          isUnread,
+		unreadEncoding:    encoding,
 		detail:            goText(C.kmip_error_detail(failure)),
 	}
 }

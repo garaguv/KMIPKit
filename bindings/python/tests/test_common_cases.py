@@ -1346,6 +1346,11 @@ def test_common_async_pool_opening_that_is_ended() -> None:
 
 
 def test_common_async_transport_with_a_time_of_its_own() -> None:
+def test_an_encoding_that_is_not_known() -> None:
+    assert kmipkit.errors._known(0xFFFFFFFF) is None
+    assert kmipkit.errors._known(0) is Encoding.TTLV
+
+
     async def main() -> None:
         told = Told()
         told.exchange_timeout_ms = 50

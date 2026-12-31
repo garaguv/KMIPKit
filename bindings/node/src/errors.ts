@@ -240,8 +240,8 @@ export interface LoadProblem {
 export interface SentRequest {
   /** The operation refused (`Operation`, or the number of a vendor's); null if it is not known. */
   readonly operation: number | null;
-  /** The encoding of the connection. */
-  readonly encoding: Encoding;
+  /** The encoding of the connection; null if it is not known. */
+  readonly encoding: Encoding | null;
   /** The settings that wrote the request: the call's, then the connection's, then its profile's. What
    * none says is the standard's. */
   readonly settings: Settings;
@@ -654,45 +654,6 @@ function writable(values: ErrorValues): ErrorValues {
   });
 }
 
-/** The values of a wait for a connection that the pool gave up, as the library gives them. */
-export function waitedValues(waitedMs: number): ErrorValues {
-  return writable({
-    requestedIdentifier: null,
-    answeredIdentifier: null,
-    unreadableAttributes: [],
-    serverVersions: [],
-    waitedMs,
-    itemName: null,
-    kmipVersion: null,
-    product: null,
-    productVersion: null,
-    productVersions: [],
-    tag: null,
-    parentTag: null,
-    expectedTag: null,
-    expectedType: null,
-    foundType: null,
-    ttlvProblem: null,
-    ttlvValue: 0n,
-    ttlvOffset: null,
-    itemPath: null,
-    problem: null,
-    step: null,
-    profileFile: null,
-    profileLine: 0,
-    profileColumn: 0,
-    profileKey: null,
-    missing: false,
-    unexpected: false,
-    setting: null,
-    interrupted: false,
-    during: null,
-    mayRepeat: false,
-    done: [],
-    left: [],
-  });
-}
-
 /** A copy of what the error knows as values. */
 function readValues(handle: Pointer): ErrorValues | null {
   const at = lib().kmip_error_get_values(handle);
@@ -826,7 +787,7 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
       answer === null
         ? null
         : new UnreadAnswer({
-            encoding: c.kmip_error_unread_answer_encoding(handle),
+            encoding: c.kmip_error_unread_encoding(handle),
             data: readValue(c.kmip_error_unread_answer(handle)) ?? Buffer.alloc(0),
             length: c.kmip_error_unread_answer_length(handle),
             text: answer,

@@ -1657,7 +1657,7 @@ fn common_refusal_says_how_it_was_sent() {
     };
     let sent = sent.unwrap();
     assert_eq!(sent.operation, Some(Operation::Get.into()));
-    assert_eq!(sent.encoding, Encoding::Json);
+    assert_eq!(sent.encoding, Some(Encoding::Json));
     assert_eq!(sent.settings, Settings::new().mask_names(MaskNames::Number));
     assert_eq!(sent.profile, None);
     let nobody = Client::builder("127.0.0.1").port(1).connect().unwrap_err();

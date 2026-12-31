@@ -217,14 +217,14 @@ class Sent:
     Attributes:
         operation: The operation refused (`Operation`, or the number of a
             vendor's); None if it is not known.
-        encoding: The encoding of the connection.
+        encoding: The encoding of the connection; None if it is not known.
         settings: The settings that wrote the request: the call's, then the
             connection's, then its profile's. What none says is the standard's.
         profile: The profile of the connection, or None if it has none.
     """
 
     operation: int | None
-    encoding: Encoding
+    encoding: Encoding | None
     settings: Settings
     profile: Profile | None
 
@@ -653,7 +653,7 @@ def _unread_answer(c: Any, handle: int) -> UnreadAnswer | None:
         return None
     data = c.kmip_error_unread_answer(handle)
     return UnreadAnswer(
-        encoding=Encoding(c.kmip_error_unread_answer_encoding(handle)),
+        encoding=Encoding(c.kmip_error_unread_encoding(handle)),
         data=string_at(data.data, data.len) if data.data else b"",
         length=c.kmip_error_unread_answer_length(handle),
         text=text.decode("utf-8", "replace"),
@@ -769,6 +769,11 @@ def _problems(c: Any, handle: int) -> tuple[LoadProblem, ...]:
     )
 
 
+def _known(encoding: int) -> Encoding | None:
+    """None for `KMIP_ENCODING_UNKNOWN`."""
+    return None if encoding == 0xFFFFFFFF else Encoding(encoding)
+
+
 def _sent(c: Any, handle: int) -> Sent | None:
     """A copy of how the request was written."""
     pointer = c.kmip_error_sent(handle)
@@ -785,7 +790,7 @@ def _sent(c: Any, handle: int) -> Sent | None:
         operation = sent.operation
     return Sent(
         operation=operation,
-        encoding=Encoding(sent.encoding),
+        encoding=_known(sent.encoding),
         settings=read_settings(sent.settings.contents),
         profile=_profile_of(sent.profile) if sent.profile else None,
     )

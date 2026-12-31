@@ -610,7 +610,6 @@ impl Core {
             }
         );
         if let (Some(version), Some(item)) = (another, response.batch_items.first()) {
-            let encoding = self.encoding.unwrap_or(Encoding::Ttlv);
             let only = match asked[..] {
                 [operation] => Some(operation),
                 _ => None,
@@ -622,8 +621,7 @@ impl Core {
                 sent: Some(Box::new(Sent {
                     operation: item.operation.or(only),
                     answered_in: Some(version),
-                    encoding_known: self.encoding.is_some(),
-                    ..Sent::new(encoding, settings.or(self.settings), self.profile)
+                    ..Sent::new(self.encoding, settings.or(self.settings), self.profile)
                 })),
             });
         }
@@ -1275,7 +1273,7 @@ mod tests {
         else {
             panic!("the client says how it wrote the request");
         };
-        assert_eq!(sent.encoding, Encoding::Json);
+        assert_eq!(sent.encoding, Some(Encoding::Json));
         assert!(sent.profile.is_some());
         // The call's settings, then the connection's.
         assert_eq!(

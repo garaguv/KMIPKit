@@ -1297,7 +1297,7 @@ class CommonCasesTest {
             Sent sent = fails(ErrorKind.SERVER, () -> client.send(
                 new GetRequest().uniqueIdentifier("nothing"), new Call().maskNames(MaskNames.NUMBER)))
                 .sent().orElseThrow();
-            assertEquals(new Sent(Operation.GET, Encoding.JSON, new Settings().maskNames(MaskNames.NUMBER),
+            assertEquals(new Sent(Operation.GET, Optional.of(Encoding.JSON), new Settings().maskNames(MaskNames.NUMBER),
                 Optional.empty()), sent);
         }
         assertTrue(fails(ErrorKind.CONNECTION,
@@ -1574,6 +1574,12 @@ class CommonCasesTest {
         told.limit = Duration.ofMillis(50);
         try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
             Instant started = Instant.now();
+    @Test
+    void anEncodingThatIsNotKnown() {
+        assertEquals(Optional.empty(), Encoding.known(0xFFFFFFFF));
+        assertEquals(Optional.of(Encoding.TTLV), Encoding.known(0));
+    }
+
             CompletionException failed = assertThrows(CompletionException.class,
                 () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
             assertEquals(ErrorKind.TIMEOUT, ((KmipException) failed.getCause()).kind());

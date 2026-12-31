@@ -1368,7 +1368,9 @@ func TestCommonRefusalSaysHowItWasSent(t *testing.T) {
 	if !errors.As(err, &refused) || refused.Kind != kmipkit.StatusServer || refused.Sent == nil {
 		t.Fatalf("not refused by the server: %v", err)
 	}
-	expect(t, *refused.Sent == kmipkit.Sent{Operation: kmipkit.OperationGet, Encoding: kmipkit.EncodingJSON,
+	expect(t, refused.Sent.Encoding != nil && *refused.Sent.Encoding == kmipkit.EncodingJSON, "the encoding")
+	refused.Sent.Encoding = nil
+	expect(t, *refused.Sent == kmipkit.Sent{Operation: kmipkit.OperationGet,
 		Settings: kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber}}, fmt.Sprintf("%+v", refused.Sent))
 	_, err = kmipkit.Connect(&kmipkit.Options{Host: "127.0.0.1", Port: 1})
 	expect(t, errors.As(err, &refused) && refused.Sent == nil, fmt.Sprint(err))

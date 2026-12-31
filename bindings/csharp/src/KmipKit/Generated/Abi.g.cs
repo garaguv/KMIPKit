@@ -178,6 +178,12 @@ public static class Abi
     public const uint EncodingXml = 2u;
 
     /// <summary>
+    /// The encoding is not known, or there was no message: only read, never given
+    /// to a function. From 2.0.0 on.
+    /// </summary>
+    public const uint EncodingUnknown = 0xFFFFFFFFu;
+
+    /// <summary>
     /// The version of the binary interface this header describes. It changes
     /// only when a program compiled against an older header could misbehave
     /// with this library: a function removed or with another signature, a
