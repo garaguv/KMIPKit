@@ -80,6 +80,15 @@ func TestAnObjectNamedByAReference(t *testing.T) {
 	}
 }
 
+// A key of any algorithm has the usage of the plan, one for HMAC codes too.
+func TestAKeyForHMAC(t *testing.T) {
+	kms := startFake(t)
+	c := kms.core(t, kms.tls)
+	state := c.make(symmetric, values{"name": "codes", "algorithm": "HMAC-SHA256", "length": 256,
+		"usage": []string{"MAC Generate", "MAC Verify"}})
+	c.destroy(symmetric, state)
+}
+
 // An identifier as text needs nothing kept: a state is as those of 1.5.1.
 func TestAStateOfAnEarlierVersion(t *testing.T) {
 	kms := startFake(t)

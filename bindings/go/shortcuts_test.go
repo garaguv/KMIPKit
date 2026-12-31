@@ -23,6 +23,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
@@ -690,4 +691,21 @@ func TestShortcutsOptionsAreTyped(t *testing.T) {
 	if !strings.Contains(string(out), "kmipkit.CipherOption does not implement kmipkit.GetOption (missing method applyGet)") {
 		t.Errorf("the compiler says something else than the guide shows:\n%s", out)
 	}
+}
+
+// TestAUsageOfBothKeysSaidAgain says it in the place where another was: the last
+// one said is that of the pair, whatever is after it in the list.
+func TestAUsageOfBothKeysSaidAgain(t *testing.T) {
+	const sign, verify = kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify
+	usage := func(bits kmipkit.CryptographicUsageMask) kmipkit.AttributeOption {
+		return kmipkit.WithAttribute(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, bits))
+	}
+	made := func(options ...kmipkit.CreateKeyPairOption) *kmipkit.CreateKeyPairRequest {
+		return must(kmipkit.NewRSAKeyPairRequest(2048, kmipkit.KeyPurposeSign, options...))
+	}
+	both := made(usage(sign), kmipkit.WithActive(), kmipkit.WithKeyPairUsage(sign, verify), usage(sign|verify))
+	expect(t, both.PrivateKeyAttributes == nil && both.PublicKeyAttributes == nil, "a key has a usage of its own")
+	date := kmipkit.WithAttribute(kmipkit.DateTime(kmipkit.TagActivationDate, time.Unix(1000, 0)))
+	own := made(kmipkit.WithActive(), usage(sign), kmipkit.WithKeyPairUsage(sign, verify), date)
+	expect(t, own.PrivateKeyAttributes != nil && own.PublicKeyAttributes != nil, "a date took the usage of the keys away")
 }

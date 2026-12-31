@@ -150,8 +150,9 @@ func (o AttributeOption) applyCertify(r *CertifyRequest)   { o.to(&r.Attributes)
 // each key has, which would win over it.
 func (o AttributeOption) applyCreateKeyPair(r *CreateKeyPairRequest) {
 	o.said(&r.CommonAttributes)
-	entries := r.CommonAttributes.entries
-	if len(entries) == 0 || !isUsage(entries[len(entries)-1]) {
+	given := NewAttributes()
+	o.to(&given)
+	if !slices.ContainsFunc(given.entries, isUsage) {
 		return
 	}
 	for _, own := range []**Attributes{&r.PrivateKeyAttributes, &r.PublicKeyAttributes} {
