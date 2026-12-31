@@ -405,6 +405,31 @@ fn opened_data_keys_are_kept_within_their_limits_only() {
 }
 
 #[test]
+fn common_envelope_stream_fails_with_another_call() {
+    struct Fails;
+    impl std::io::Write for Fails {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            let of_another = kmipkit::ttlv::decode(b"no").unwrap_err();
+            Err(std::io::Error::other(of_another))
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let (mut client, _shared) = connected();
+    for keeps in [false, true] {
+        let mut envelope = Envelope::new(kms_key(&mut client));
+        if keeps {
+            envelope = envelope.reuse_data_key(100, Duration::from_secs(3600));
+            envelope.seal(&mut client, b"first", b"").unwrap();
+        }
+        let failure = envelope.seal_stream(&mut client, &[1; 10][..], Fails, b"");
+        assert_eq!(failure.unwrap_err().nothing_was_sent(), keeps);
+    }
+}
+
+#[test]
 fn a_data_key_is_reused_up_to_its_bytes_only() {
     let (mut client, shared) = connected();
     let key = kms_key(&mut client);

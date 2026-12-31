@@ -392,6 +392,11 @@ public sealed unsafe class Envelope : IDisposable
                     {
                         if (status != 0 && *(nint*)error != 0)
                         {
+                            // It may be of another call, that sent nothing.
+                            if (streams.Failure is KmipException failure && !Native.kmip_error_nothing_was_sent(*(nint*)error))
+                            {
+                                failure.NothingWasSent = false;
+                            }
                             Native.kmip_error_free(*(nint*)error);
                         }
                         System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(streams.Failure);

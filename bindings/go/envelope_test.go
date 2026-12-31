@@ -229,6 +229,25 @@ type cutReader struct{}
 
 func (cutReader) Read(p []byte) (int, error) { return copy(p, "half"), io.ErrUnexpectedEOF }
 
+type failingWriter struct{ err error }
+
+func (w failingWriter) Write([]byte) (int, error) { return 0, w.err }
+
+func TestCommonEnvelopeStreamFailsWithAnotherCall(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	for _, keeps := range []bool{false, true} {
+		envelope := newEnvelope(t, kmsKey(t, client))
+		if keeps {
+			expect(t, envelope.ReuseDataKey(100, time.Hour) == nil, "a data key is kept")
+			must(envelope.Seal(client, envelopeData(5), nil))
+		}
+		failure := &kmipkit.Error{Kind: kmipkit.StatusInvalidArgument, Message: "of another call", NothingWasSent: true}
+		err := envelope.SealStream(client, bytes.NewReader(envelopeData(10)), failingWriter{failure}, nil)
+		expect(t, errors.Is(err, failure) && failure.NothingWasSent == keeps, fmt.Sprint(keeps, ": ", err))
+	}
+}
+
 func TestEnvelopeStreamsThatLoseDataFail(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, acmeOptions(s))

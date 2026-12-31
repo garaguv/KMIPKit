@@ -136,6 +136,27 @@ int main() {
             KMIP_CHECK_EQ(Envelope::info(rewrapped).key, rotated);
             KMIP_CHECK(same(strict.open(client, rewrapped, kContext), bytes(40)));
         }},
+        {"common_envelope_stream_fails_with_another_call", [&] {
+            struct Fails : std::streambuf {
+                int overflow(int) override { throw InvalidArgumentError("of another call"); }
+            };
+            auto client = Client::connect(options);
+            for (const bool keeps : {false, true}) {
+                Envelope envelope(kms_key(client));
+                if (keeps) {
+                    envelope.reuse_data_key(100, std::chrono::hours(1));
+                    (void)envelope.seal(client, bytes(5), kContext);
+                }
+                std::istringstream plain("ten bytes.");
+                Fails fails;
+                std::ostream sealed(&fails);
+                sealed.exceptions(std::ios::badbit);
+                const auto failure = error_of<InvalidArgumentError>(
+                    [&] { envelope.seal_stream(client, plain, sealed, kContext); },
+                    ErrorKind::InvalidArgument);
+                KMIP_CHECK_EQ(failure.nothing_was_sent(), keeps);
+            }
+        }},
         {"streams_and_files", [&] {
             auto client = Client::connect(options);
             Envelope envelope(kms_key(client));

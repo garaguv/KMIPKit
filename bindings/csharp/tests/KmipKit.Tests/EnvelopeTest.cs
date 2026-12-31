@@ -280,6 +280,28 @@ public sealed class EnvelopeTest
         }
     }
 
+    private sealed class Fails(Exception failure) : MemoryStream
+    {
+        public override void Write(ReadOnlySpan<byte> buffer) => throw failure;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CommonEnvelopeStreamFailsWithAnotherCall(bool keeps)
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client));
+        if (keeps)
+        {
+            envelope.WithReuseDataKey(100, TimeSpan.FromHours(1)).Seal(client, Bytes(5), Context);
+        }
+        var failure = new KmipException(ErrorKind.InvalidArgument, "of another call");
+        Assert.Same(failure, Assert.Throws<KmipException>(
+            () => envelope.SealStream(client, new MemoryStream(Bytes(10)), new Fails(failure), Context)));
+        Assert.Equal(keeps, failure.NothingWasSent);
+    }
+
     [Fact]
     public void StreamsAndFiles()
     {

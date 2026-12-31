@@ -21,6 +21,7 @@ from kmipkit import (
     ConfigurationError,
     Envelope,
     Integrity,
+    InvalidArgument,
     Options,
     Pool,
     RevocationReason,
@@ -130,6 +131,23 @@ def test_a_reader_cannot_write_outside_the_buffer(servers: Servers) -> None:
                 envelope.reuse_data_key(wrong, 60)  # type: ignore[arg-type]
         with pytest.raises(ValueError):
             envelope.segment_size(2**32 + 16)
+
+
+def test_common_envelope_stream_fails_with_another_call(servers: Servers) -> None:
+    class Fails(io.BytesIO):
+        def write(self, _: Any) -> int:
+            raise failure
+
+    with Client(options(servers)) as client:
+        for keeps in (False, True):
+            with Envelope(kms_key(client)) as envelope:
+                if keeps:
+                    envelope.reuse_data_key(100, 3600)
+                    envelope.seal(client, b"first", CONTEXT)
+                failure = InvalidArgument("of another call", nothing_was_sent=True)
+                with pytest.raises(InvalidArgument) as raised:
+                    envelope.seal_stream(client, io.BytesIO(data(10)), Fails(), CONTEXT)
+                assert raised.value is failure and failure.nothing_was_sent is keeps
 
 
 def test_streams_and_files(servers: Servers, tmp_path: Path) -> None:

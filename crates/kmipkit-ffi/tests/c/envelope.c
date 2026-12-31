@@ -224,6 +224,29 @@ static int32_t failing_write(void *context, const uint8_t *bytes, size_t length)
     return 7;
 }
 
+static void common_envelope_stream_fails_with_another_call(kmip_client *client, const char *key)
+{
+    for (int keeps = 0; keeps < 2; keeps++) {
+        kmip_envelope *envelope = NULL;
+        OK(kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error));
+        if (keeps) {
+            kmip_buffer sealed = KMIP_BUFFER_INIT;
+            OK(kmip_envelope_set_reuse_data_key(envelope, 100, 3600000, &error));
+            OK(kmip_envelope_seal(envelope, client, (const uint8_t *)"first", 5, CONTEXT, CONTEXT_LEN,
+                                  &sealed, &error));
+            kmip_buffer_free(&sealed);
+        }
+        /* The program says why itself, and this is of the whole call. */
+        struct memory plain = {.len = 10};
+        kmip_error *failure = NULL;
+        CHECK(kmip_envelope_seal_stream(envelope, client, read_memory, &plain, failing_write, NULL,
+                                        CONTEXT, CONTEXT_LEN, &failure) != KMIP_STATUS_OK);
+        CHECK(kmip_error_nothing_was_sent(failure) == (keeps == 1));
+        kmip_error_free(failure);
+        kmip_envelope_free(envelope);
+    }
+}
+
 static void test_streams(kmip_client *client, const char *key)
 {
     kmip_error *error = NULL;
@@ -944,6 +967,7 @@ int main(void)
     char *other = kms_key(client);
     test_bytes(client, key, other);
     test_streams(client, key);
+    common_envelope_stream_fails_with_another_call(client, key);
     test_files(client, key, other);
     test_rewrap_files(client, key, other);
     common_envelope_vectors();

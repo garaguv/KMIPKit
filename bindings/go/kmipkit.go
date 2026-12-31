@@ -814,6 +814,16 @@ func argumentError(format string, values ...any) *Error {
 	}
 }
 
+// afterSending is err, of a call that had sent something before: an *Error in it does not
+// say that nothing was sent.
+func afterSending(err error) error {
+	var failure *Error
+	if errors.As(err, &failure) {
+		failure.NothingWasSent = false
+	}
+	return err
+}
+
 // errClosed is the error of an object used after Close.
 func errClosed(what string) *Error {
 	err := argumentError("the %s is closed", what)

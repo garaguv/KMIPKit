@@ -11,6 +11,7 @@ package kmipkit
 import "C"
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"runtime"
@@ -431,10 +432,15 @@ func (e *Envelope) stream(seal bool, client *Client, reader io.Reader, writer io
 	if streams.panicked != nil {
 		panic(streams.panicked)
 	}
-	if streams.failure != nil {
-		return streams.failure
+	if streams.failure == nil {
+		return err
 	}
-	return err
+	// The failure of a stream may be of another call, that sent nothing.
+	var whole *Error
+	if errors.As(err, &whole) && !whole.NothingWasSent {
+		return afterSending(streams.failure)
+	}
+	return streams.failure
 }
 
 // SealStream seals what reader gives until its end to writer, a segment at

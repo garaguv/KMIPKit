@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -109,6 +110,27 @@ class EnvelopeTest {
                 byte[] rewrapped = accepting.rewrap(client, sealed, rotated);
                 assertEquals(rotated, Envelope.info(rewrapped).key());
                 assertArrayEquals(bytes(40), strict.open(client, rewrapped, CONTEXT));
+            }
+        }
+    }
+
+    @Test
+    void commonEnvelopeStreamFailsWithAnotherCall() {
+        for (boolean keeps : new boolean[] {false, true}) {
+            try (Client client = Client.connect(options()); Envelope envelope = new Envelope(kmsKey(client))) {
+                if (keeps) {
+                    envelope.reuseDataKey(100, Duration.ofHours(1)).seal(client, bytes(5), CONTEXT);
+                }
+                KmipException failure = new KmipException(ErrorKind.INVALID_ARGUMENT, "of another call");
+                OutputStream fails = new OutputStream() {
+                    @Override
+                    public void write(int b) {
+                        throw failure;
+                    }
+                };
+                assertSame(failure, assertThrows(KmipException.class,
+                    () -> envelope.sealStream(client, new ByteArrayInputStream(bytes(10)), fails, CONTEXT)));
+                assertEquals(keeps, failure.nothingWasSent());
             }
         }
     }

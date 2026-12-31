@@ -96,7 +96,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey ID) (*SigningKey, error) {
 	var length C.size_t
 	der := C.kmip_signing_key_public_key(read, &length)
 	if k.public, err = x509.ParsePKIXPublicKey(C.GoBytes(unsafe.Pointer(der), C.int(length))); err != nil {
-		return nil, signingRefused("crypto/x509 does not read the public key: " + err.Error())
+		return nil, afterSending(signingRefused("crypto/x509 does not read the public key: " + err.Error()))
 	}
 	return k, nil
 }

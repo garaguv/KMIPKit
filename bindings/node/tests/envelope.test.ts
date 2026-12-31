@@ -19,6 +19,7 @@ import {
   EncryptedString,
   Envelope,
   Integrity,
+  InvalidArgument,
   KmipError,
   Pool,
   RevocationReasonCode,
@@ -133,6 +134,27 @@ test('streams of Node.js and of the web, and iterables', async () => {
   await envelope.sealStream(client, [large], there, CONTEXT);
   await envelope.openStream(client, [there.data], back, CONTEXT);
   assert.ok(back.data.equals(large));
+});
+
+test('common_envelope_stream_fails_with_another_call', async () => {
+  for (const keeps of [false, true]) {
+    const envelope = closing(new Envelope(await kmsKey()));
+    if (keeps) {
+      await envelope.reuseDataKey(100, 3_600_000);
+      await envelope.seal(client, data(5), CONTEXT);
+    }
+    const failure = new InvalidArgument('of another call', { nothingWasSent: true });
+    const writer = new WritableStream<Uint8Array>({
+      write: () => {
+        throw failure;
+      },
+    });
+    await assert.rejects(
+      envelope.sealStream(client, [data(10)], writer, CONTEXT),
+      (error) => error === failure,
+    );
+    assert.equal(failure.nothingWasSent, keeps);
+  }
 });
 
 test('what a stream fails with is the error, as it is', async () => {
