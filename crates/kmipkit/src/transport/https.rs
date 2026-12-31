@@ -62,6 +62,8 @@ pub struct HttpsTransport {
     next_limit: Option<Option<Duration>>,
     /// [`Transport::open_until`].
     open_until: Option<Instant>,
+    /// [`Transport::keep_connection`].
+    keeps: bool,
 }
 
 impl HttpsTransport {
@@ -74,6 +76,7 @@ impl HttpsTransport {
             stream: Some(stream),
             next_limit: None,
             open_until: None,
+            keeps: false,
             host: host.to_string(),
             port,
             config: config.clone().opened_by(None),
@@ -187,6 +190,10 @@ impl Transport for HttpsTransport {
         self.open_until = Some(until);
     }
 
+    fn keep_connection(&mut self) {
+        self.keeps = true;
+    }
+
     fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, Error> {
         let received = self.exchange_keeping_text(request)?;
         drop(received.text.map(|(_, text)| Zeroizing::new(text)));
@@ -212,6 +219,7 @@ impl HttpsTransport {
             .take()
             .unwrap_or(self.config.time_for_exchange());
         let until = self.open_until.take();
+        let keeps = std::mem::take(&mut self.keeps);
         let names = naming.unwrap_or(&self.names);
         let limits = self.config.response_limits();
         let body = self.encoding.write(request, names)?;
@@ -223,6 +231,7 @@ impl HttpsTransport {
             .and_then(|mut kept| still_open(&mut kept, Encoding::Ttlv).then_some(kept));
         let mut stream = match kept {
             Some(stream) => stream,
+            None if keeps => return Err(crate::client::connection_lost()),
             None => {
                 let config = match until {
                     Some(_) => &self.config.clone().opened_by(until),

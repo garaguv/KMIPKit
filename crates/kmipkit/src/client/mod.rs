@@ -57,6 +57,7 @@ pub(crate) mod aio;
 mod batch;
 mod calls;
 mod core;
+mod flow;
 mod header;
 mod hook;
 mod identifiers;
@@ -74,11 +75,14 @@ pub use batch::Requests;
 pub use calls::Machine;
 pub use calls::{Call, InParts, Parts, PoolWaitFor, Retire, Unverified, WaitFor};
 // For the C library, whose batches are filled before there is a `Batch`.
+pub(crate) use core::connection_lost;
 #[doc(hidden)]
 pub use core::operation_numbered;
+pub(crate) use flow::Temporaries;
 pub use header::{HeaderFields, TimeStamp};
 pub use hook::Verdict;
 pub use interrupted::{Done, Interrupted, Left};
+pub(crate) use settings::Opens;
 // One rule of what may have been done, for the crates of this library.
 #[doc(hidden)]
 pub use interrupted::may_have_been_done;
@@ -1913,6 +1917,11 @@ impl Client {
         self.core.hook = None;
     }
 
+    /// Whether two requests may go on one connection.
+    pub(crate) fn keeps_connection(&self) -> bool {
+        self.core.connection != Connection::PerRequest
+    }
+
     /// The KMIP version this client speaks.
     pub fn version(&self) -> Version {
         self.core.version
@@ -2424,7 +2433,8 @@ impl Client {
                 Ok(received) => return Ok(received),
                 Err(failure) => failure,
             };
-            let may_repeat = self.connector.is_some() && (repeatable || !sent);
+            let may_repeat =
+                self.connector.is_some() && options.opens == Opens::Any && (repeatable || !sent);
             let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
             match again {
                 Some(pause) => {
@@ -2481,6 +2491,7 @@ impl Client {
         });
         let mut transport = match kept {
             Some(transport) => transport,
+            None if options.opens == Opens::Never => return Err((core::connection_lost(), false)),
             None => {
                 // A client over a transport somebody else opened closed it
                 // after a failure, and cannot open another.
@@ -2502,6 +2513,9 @@ impl Client {
         };
         if let Some(until) = options.until {
             transport.open_until(until);
+        }
+        if options.opens == Opens::Never {
+            transport.keep_connection();
         }
         if let Some(limit) = limit
             && !transport.limit_next_exchange(limit)

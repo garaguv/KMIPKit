@@ -385,6 +385,15 @@ impl FakeServer {
         Some((stored.attributes.clone(), stored.state, bytes))
     }
 
+    /// Changes the attributes and the state of the object `id`, as another program
+    /// would, or takes it away if `how` says so.
+    pub fn change(&mut self, id: &str, how: impl FnOnce(&mut Vec<Attribute>, &mut State) -> bool) {
+        let stored = self.objects.get_mut(id).expect("the object");
+        if !how(&mut stored.attributes, &mut stored.state) {
+            self.objects.remove(id);
+        }
+    }
+
     /// Every identifier it has.
     pub fn identifiers(&self) -> Vec<String> {
         self.objects.keys().cloned().collect()

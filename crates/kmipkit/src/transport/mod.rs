@@ -110,6 +110,11 @@ pub trait Transport: Send {
         let _ = until;
     }
 
+    /// The next exchange opens no connection: it goes on the one there is or does
+    /// not leave. For a transport that opens another inside an exchange.
+    #[doc(hidden)]
+    fn keep_connection(&mut self) {}
+
     /// The encoding the messages travel in on the connection, if the
     /// transport knows it. The client tells it with a refusal of the server
     /// ([`client::Sent`](crate::client::Sent)), for a hint that fits how
@@ -218,6 +223,10 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
 
     fn open_until(&mut self, until: Instant) {
         (**self).open_until(until);
+    }
+
+    fn keep_connection(&mut self) {
+        (**self).keep_connection();
     }
 
     fn encoding(&self) -> Option<Encoding> {

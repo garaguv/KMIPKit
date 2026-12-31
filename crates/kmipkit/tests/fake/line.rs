@@ -2,10 +2,12 @@
 //! these tests, and what travels is kept.
 
 use std::io::ErrorKind;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use kmipkit::Version;
+use kmipkit::client::Verdict;
 use kmipkit::protocol::message::{
     RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
@@ -28,6 +30,8 @@ pub struct Line {
     deferred: Arc<Mutex<Option<Deferred>>>,
     turns: Arc<Mutex<Vec<(usize, Turn)>>>,
     late: Arc<Mutex<Vec<Late>>>,
+    /// Whether the connection is to be closed, and is not yet ([`How::Closes`]).
+    pub closes: Arc<AtomicBool>,
 }
 
 /// A request that [`How::LateAfter`] keeps, done before the request number `at`.
@@ -78,6 +82,8 @@ pub enum How {
     Limited,
     /// The server refuses it with this reason, naming this operation, or none.
     Refuses(ResultReason, Option<Operation>),
+    /// The server does it and answers, and closes the connection after it.
+    Closes,
     /// The server does it, and its answer takes half a second.
     Holds,
     /// The server does it, and its answer is a success without a payload.
@@ -122,6 +128,7 @@ impl Line {
             deferred: Arc::default(),
             turns: Arc::default(),
             late: Arc::default(),
+            closes: Arc::default(),
         }
     }
 
@@ -144,6 +151,18 @@ impl Line {
     /// Nothing else that a test said by its number happens.
     pub fn heal(&self) {
         self.turns.lock().unwrap().clear();
+    }
+
+    /// A request hook that lets each request go once the connection that
+    /// [`How::Closes`] is closed: the client sees it always, and not only at times.
+    pub fn once_closed(&self) -> impl Fn(&RequestMessage) -> Verdict + Send + Sync + use<> {
+        let closes = Arc::clone(&self.closes);
+        move |_| {
+            while closes.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            Verdict::Send
+        }
     }
 
     /// The server does what [`How::LateAfter`] still keeps.
@@ -320,6 +339,7 @@ impl Transport for Line {
                 return Ok(ttlv::encode(&answer.encode().unwrap()).unwrap());
             }
             Some(How::Garbled) => return Ok(b"not a message of KMIP".to_vec()),
+            Some(How::Closes) => self.closes.store(true, Ordering::SeqCst),
             Some(_) => return Err(transport::Error::Io(ErrorKind::ConnectionReset.into())),
             None => {}
         }
