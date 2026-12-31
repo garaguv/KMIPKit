@@ -16,7 +16,7 @@ QueryResponse server = client.Query(new QueryRequest()
 Console.WriteLine(server.VendorIdentification);
 
 // A shortcut.
-CreateResponse created = client.CreateAesKey(256).WithName("backups").Send();
+CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("backups").Send();
 Console.WriteLine(created.UniqueIdentifier!.Text);
 ```
 
@@ -163,7 +163,7 @@ The client answers these ([how](server-requests.md)).
 
 | | How |
 |---|---|
-| A request started from what it always needs, as in Rust | `client.CreateAesKey(256)`, `client.Get(key)`... and `.Send()` ([shortcuts](shortcuts.md)) |
+| A request started from what it always needs, as in Rust | `client.CreateAesKey(256, KeyPurpose.Encrypt)`, `client.Get(key)`... and `.Send()` ([shortcuts](shortcuts.md)) |
 | Several requests in one message | `client.Batch()` ([batches](batches.md)) |
 | Taking an object out of use whatever its state | `client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless compromised), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object)) |
 | Any request, with a `Call` (asynchronous indicator, vendor fields, per-request settings) | `client.Send(request, call)` / `pool.SendAsync(request, call)` ([a call](requests.md#more-than-the-fields-a-call)) |

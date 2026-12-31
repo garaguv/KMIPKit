@@ -13,6 +13,7 @@ use kmipkit::codec::{json, xml};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{Operation, QueryFunction, RevocationReasonCode, State, Tag};
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{self, Ttlv, Value};
@@ -264,7 +265,9 @@ fn clients(s: &mut Session) {
 fn second_client(s: &mut Session, step: &str, attempt: Attempt) -> Checked {
     let name = s.name();
     let made = s.go("Create", |c| {
-        c.create_aes_key(256).name(&name).usage(kit::cipher_usage())
+        c.create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .name(&name)
     })?;
     let id = made.unique_identifier;
     s.track(&id);

@@ -64,10 +64,19 @@ public sealed class KmipKitOptions
     public string? CrlFile { get; set; }
 
     /// <summary>
-    /// Looks for the name of the server only in the <i>Subject Alternative Name</i> of its certificate. Default:
-    /// <c>false</c>, a certificate with no host name there is taken by its <i>Common Name</i>. From 1.6.0 on.
+    /// Takes the certificate of the server by its <i>Common Name</i>, if it has no host name in its <i>Subject
+    /// Alternative Name</i>. Default: <c>false</c>, the name is looked for only there. From 2.0.0 on.
     /// </summary>
-    public bool RequireSubjectAltName { get; set; }
+    public bool AllowCommonName { get; set; }
+
+    internal const string AltNameIsGone = "it is what is always done from 2.0.0 on: take it out; for a certificate with only a "
+        + "Common Name, KmipKit:AllowCommonName";
+
+    internal bool RequiresAltName { get; private set; }
+
+    /// <summary>Gone, and refused: the configuration would pass over a name it does not know.</summary>
+    [Obsolete(AltNameIsGone, error: true)]
+    public bool? RequireSubjectAltName { get => RequiresAltName ? true : null; set => RequiresAltName = value is not null; }
 
     /// <summary>
     /// Makes a whole TLS handshake for every connection. Default: <c>false</c>, a later connection offers the TLS session

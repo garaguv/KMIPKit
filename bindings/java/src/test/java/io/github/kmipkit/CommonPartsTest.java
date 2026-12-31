@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -173,9 +174,9 @@ class CommonPartsTest {
 
     private static void givesWhatOneRequestGives(Way way, Client client, byte[] data, int count) {
         List<byte[]> pieces = cut(data, count);
-        Id key = active(client, client.createAesKey(256).send().uniqueIdentifier());
+        Id key = active(client, client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier());
         Id macKey = active(client, client.createHmacKey(HashingAlgorithm.SHA_256, 256).send().uniqueIdentifier());
-        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048).send();
+        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN).send();
         Id secret = active(client, pair.privateKeyUniqueIdentifier());
         Id shared = active(client, pair.publicKeyUniqueIdentifier());
         EncryptResponse once = client.send(encrypt(key).data(data));
@@ -200,7 +201,7 @@ class CommonPartsTest {
         for (String[] row : rows("parts_give_what_one_request_gives")) {
             ClientOptions options = to(row[0]);
             try (Client client = Client.connect(options); AsyncPool pool = AsyncPool.open(options, 1);
-                 AsyncClient later = pool.get().join()) {
+                 AsyncClient later = pool.acquire().join()) {
                 for (Way way : List.of(new Blocking(client), new Later(later))) {
                     givesWhatOneRequestGives(way, client, unhex(row[2]), Integer.parseInt(row[1]));
                 }
@@ -246,7 +247,7 @@ class CommonPartsTest {
     void commonPartsDecryptedAreUnverified() {
         for (String[] row : rows("parts_decrypted_are_unverified")) {
             try (Client client = Client.connect(to(row[0]))) {
-                Id key = active(client, client.createAesKey(256).send().uniqueIdentifier());
+                Id key = active(client, client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier());
                 byte[] ciphertext = client.send(encrypt(key).data(unhex(row[1]))).data();
                 try (DecryptParts parts = client.decryptParts(decrypt(key, new byte[16]))) {
                     for (byte[] piece : cut(ciphertext, 2)) {
@@ -320,7 +321,7 @@ class CommonPartsTest {
     void commonPartsClosedByACancellation() throws Exception {
         for (String[] row : rows("parts_closed_by_a_cancellation")) {
             int port = script(row[0]);
-            try (AsyncPool pool = AsyncPool.open(to(port), 1); AsyncClient client = pool.get().join()) {
+            try (AsyncPool pool = AsyncPool.open(to(port), 1); AsyncClient client = pool.acquire().join()) {
                 AsyncParts<HashResponse> parts = begun(client);
                 parts.add(new byte[] {2}).join();
                 CompletableFuture<QueryResponse> asked = client.query(new QueryRequest());
@@ -339,7 +340,7 @@ class CommonPartsTest {
         for (String[] row : rows("parts_closed_by_what_was_not_added")) {
             int port = script(row[0]);
             try (Client client = Client.connect(to(port)); AsyncPool pool = AsyncPool.open(to(port), 1);
-                 AsyncClient later = pool.get().join()) {
+                 AsyncClient later = pool.acquire().join()) {
                 List<Consumer<Parts<HashResponse>>> wrong = List.of(
                     parts -> parts.file(Path.of("there-is-none")), parts -> parts.file(Path.of("there-is-none"), -1),
                     parts -> parts.file(null), parts -> parts.add(null));
@@ -363,13 +364,26 @@ class CommonPartsTest {
         }
     }
 
+    @Test
+    void commonAsyncPoolClosedWithPartsKept() throws Exception {
+        for (String[] row : Cases.rows("async_pool_closed_with_parts_kept")) {
+            AsyncPool pool = AsyncPool.open(to(row[0]), 1);
+            AsyncParts<HashResponse> parts = begun(pool.acquire().join());
+            CompletableFuture<QueryResponse> waiting = pool.query(new QueryRequest());
+            CompletableFuture.runAsync(pool::close).get(20, TimeUnit.SECONDS);
+            KmipException refused = (KmipException) assertThrows(CompletionException.class, waiting::join).getCause();
+            assertTrue(refused.kind() == ErrorKind.CONFIGURATION && refused.nothingWasSent());
+            parts.close();
+        }
+    }
+
     /**
      * The library had the part and the program is told that it was cancelled: adding it
      * again would put it twice. And to cancel a file cancels what is under way.
      */
     @Test
     void aPartCancelledOnceItWasAnswered() throws Exception {
-        try (AsyncPool pool = AsyncPool.open(to("Streams"), 1); AsyncClient client = pool.get().join()) {
+        try (AsyncPool pool = AsyncPool.open(to("Streams"), 1); AsyncClient client = pool.acquire().join()) {
             for (int turn = 0; turn < 60; turn++) {
                 AsyncParts<HashResponse> parts = begun(client);
                 CompletableFuture<?> lost = turn % 3 == 0
@@ -386,7 +400,7 @@ class CommonPartsTest {
     /** Who sees that it was cancelled, on whichever thread, sees the parts closed. */
     @Test
     void thePartsAreClosedBeforeTheCancellationIsSeen() {
-        try (AsyncPool pool = AsyncPool.open(to("Streams"), 1); AsyncClient client = pool.get().join()) {
+        try (AsyncPool pool = AsyncPool.open(to("Streams"), 1); AsyncClient client = pool.acquire().join()) {
             for (boolean file : new boolean[] {false, true}) {
                 AsyncParts<HashResponse> parts = begun(client);
                 CompletableFuture<?> lost = file ? parts.file(Path.of("pom.xml"), 16) : parts.add(new byte[] {2});
@@ -428,14 +442,14 @@ class CommonPartsTest {
     }
 
     private static void lose(Pool pool) {
-        Parts<HashResponse> parts = pool.get().hashParts(new HashRequest().cryptographicParameters(SHA256));
+        Parts<HashResponse> parts = pool.acquire().hashParts(new HashRequest().cryptographicParameters(SHA256));
         parts.add(new byte[] {1});
         parts.add(new byte[] {2});
     }
 
     private static void lose(AsyncPool pool) {
         AsyncParts<HashResponse> parts =
-            pool.get().join().hashParts(new HashRequest().cryptographicParameters(SHA256));
+            pool.acquire().join().hashParts(new HashRequest().cryptographicParameters(SHA256));
         parts.add(new byte[] {1}).join();
         parts.add(new byte[] {2}).join();
     }

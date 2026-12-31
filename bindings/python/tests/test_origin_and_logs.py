@@ -31,7 +31,13 @@ from kmipkit import (
     _logs,
     errors,
 )
-from kmipkit.constants import CryptographicUsageMask, ResultReason, RevocationReasonCode, Status
+from kmipkit.constants import (
+    CryptographicUsageMask,
+    KeyPurpose,
+    ResultReason,
+    RevocationReasonCode,
+    Status,
+)
 
 from .conftest import Servers
 
@@ -46,7 +52,7 @@ def options(servers: Servers, **changes: object) -> Options:
         "ca_file": str(servers.ca),
         "certificate_file": str(servers.certificate),
         "key_file": str(servers.key),
-        "timeout_ms": 10_000,
+        "timeout": 10,
     }
     return Options(**{**given, **changes})  # type: ignore[arg-type]
 
@@ -54,7 +60,7 @@ def options(servers: Servers, **changes: object) -> Options:
 def lifecycle(client: Client) -> bytes:
     """A key's whole life, and a Get the server refuses; the key's bytes."""
     usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-    key = str(client.create_aes_key(256, usage=usage).unique_identifier)
+    key = str(client.create_aes_key(256, KeyPurpose.ENCRYPT, usage=usage).unique_identifier)
     client.activate(key)
     client.encrypt(key, PLAINTEXT)
     material = client.get(key).object.key_bytes(client.version)
@@ -192,7 +198,7 @@ def test_the_logs_are_off_until_turned_on_and_carry_no_secret(
 
     def work(pool: Pool) -> None:
         try:
-            with pool.get() as client:
+            with pool.acquire() as client:
                 keys.append(lifecycle(client))
         except BaseException as failure:  # noqa: BLE001 - reported below
             failures.append(failure)
@@ -413,8 +419,7 @@ def work():
         while True:
             client.locate()
     except Exception:
-        # Closed at the exit. A thread that prints its error then is what
-        # Python 3.10 aborts for, whatever the library does.
+        # Closed at the exit.
         pass
 threading.Thread(target=work, daemon=True).start()
 time.sleep(0.3)

@@ -70,7 +70,7 @@ settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
 | `key_passphrase` | Null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | `TlsConfig::key_passphrase` |
 | `server_name` | `host`, an IPv6 address without its zone | `TlsConfig::server_name` |
 | `insecure_skip_verification` | `false`: verify | `TlsConfig::insecure_skip_verification` |
-| `require_subject_alt_name` | `false`: the *Common Name* too, if there is no host name there | `TlsConfig::require_subject_alt_name` |
+| `allow_common_name` | `false`: the name of the server is looked for only in the *Subject Alternative Name* | `TlsConfig::allow_common_name` |
 | `username` and `password` | No credential | `.credential`, for a user name and password |
 | `credentials` | None | `.credential`, for any other: *Credential* items, sent after that of `username`; from 1.4.0 on ([how](connecting.md#user-names-passwords-and-other-credentials)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT` |
 
@@ -446,7 +446,7 @@ call.header_fields = &fields;
 
 ## Names in JSON and XML: `kmip_naming`
 
-Given to `kmip_item_encode_naming` and `kmip_item_decode_naming`; null is
+Given to `kmip_item_encode`, and to `kmip_item_decode` in a `kmip_reading`; null is
 the names of the specification only ([vendors](vendors.md#json-and-xml)).
 
 | Field | Default | Meaning |

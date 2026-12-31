@@ -11,6 +11,7 @@
 //!
 //! ```no_run
 //! # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+//! use kmipkit::protocol::operations::KeyPurpose;
 //! use kmipkit::spec::CryptographicUsageMask;
 //! use kmipkit::tape::{self, TapeFormat};
 //!
@@ -18,7 +19,7 @@
 //! let kad = b"backup-00042";
 //! let attributes = tape::attributes_to_create(TapeFormat::Lto6, kad, &[], "XXA012L6")?;
 //! let key = client
-//!     .create_aes_key(256)
+//!     .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
 //!     .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
 //!     .with(|create| create.attributes.extend(attributes))
 //!     .send()?;

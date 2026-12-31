@@ -439,9 +439,9 @@ func (s *server) destroy(ctx context.Context, id kmipkit.ID) error {
 	}
 	defer client.Close()
 	id = asSent(client, id)
-	_, err = client.Retire(ctx, id, reason.Item())
+	_, err = client.Retire(ctx, id, reason)
 	if gone(err) && ofUnknownKind(client, id) {
-		_, err = client.Retire(ctx, kmipkit.ReferenceID(id.Text), reason.Item())
+		_, err = client.Retire(ctx, kmipkit.ReferenceID(id.Text), reason)
 	}
 	if gone(err) {
 		return nil
@@ -495,7 +495,7 @@ var arguments = strings.NewReplacer(
 	"`Options.HTTPSPath`", "`https_path`", "`Options.Connection`", "`connection`",
 	"`Options.ConnectTimeout`", "`connect_timeout`", "`Options.ExchangeTimeout`", "`exchange_timeout`",
 	"`Options.Timeout`", "`timeout`", "`Options.InsecureSkipVerification`", "`insecure`",
-	"`Options.RequireSubjectAltName`", "`require_subject_alt_name`",
+	"`Options.AllowCommonName`", "`allow_common_name`",
 	"`Options.DisableTLSSessionReuse`", "`disable_tls_session_reuse`",
 )
 

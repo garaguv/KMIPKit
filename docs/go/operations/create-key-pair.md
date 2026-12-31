@@ -28,8 +28,11 @@ verifies.
 
 ```go
 func createSigningPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 3072,
-		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 3072, kmipkit.KeyPurposeSign)
+	if err != nil {
+		return kmipkit.ID{}, kmipkit.ID{}, err
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
 	}
@@ -53,11 +56,14 @@ belongs to one object. Both keys are activated, so that they can be used.
 func createP256Pair(
 	ctx context.Context, client *kmipkit.Client, name string,
 ) (private, public kmipkit.ID, err error) {
-	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmECDSA, 256,
+	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmECDSA, 256, kmipkit.KeyPurposeSign,
 		kmipkit.WithAttribute(curve),
-		kmipkit.WithKeyPairName(name+"-private", name+"-public"),
-		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+		kmipkit.WithKeyPairName(name+"-private", name+"-public"))
+	if err != nil {
+		return kmipkit.ID{}, kmipkit.ID{}, err
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
 	}

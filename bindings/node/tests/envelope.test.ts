@@ -19,10 +19,12 @@ import {
   EncryptedString,
   Envelope,
   Integrity,
+  InvalidArgument,
+  KeyPurpose,
   KmipError,
   Pool,
-  RevocationReasonCode,
   revocationReason,
+  RevocationReasonCode,
   ServerError,
 } from '../src/index.ts';
 
@@ -45,7 +47,7 @@ after(async () => {
 
 async function kmsKey(): Promise<string> {
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage });
   await client.activate(uniqueIdentifier);
   return String(uniqueIdentifier);
 }
@@ -133,6 +135,30 @@ test('streams of Node.js and of the web, and iterables', async () => {
   await envelope.sealStream(client, [large], there, CONTEXT);
   await envelope.openStream(client, [there.data], back, CONTEXT);
   assert.ok(back.data.equals(large));
+});
+
+test('common_envelope_stream_fails_with_another_call', async () => {
+  for (const keeps of [false, true]) {
+    const envelope = closing(new Envelope(await kmsKey()));
+    if (keeps) {
+      await envelope.reuseDataKey(100, 3_600_000);
+      await envelope.seal(client, data(5), CONTEXT);
+    }
+    const failure = new InvalidArgument('of another call', { nothingWasSent: !keeps });
+    Object.freeze(failure);
+    const writer = new WritableStream<Uint8Array>({
+      write: () => {
+        throw failure;
+      },
+    });
+    await assert.rejects(
+      envelope.sealStream(client, [data(10)], writer, CONTEXT),
+      (error) =>
+        error instanceof ConfigurationError &&
+        error.nothingWasSent === keeps &&
+        error.cause === failure,
+    );
+  }
 });
 
 test('what a stream fails with is the error, as it is', async () => {

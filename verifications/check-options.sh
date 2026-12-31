@@ -31,7 +31,7 @@ done
 for yes in 1 true YES on; do
     try 0 "Usage:" env KMIPKIT_INTEROP_HELP="$yes" "$@"
 done
-for switch in HELP INSECURE VERBOSE; do
+for switch in HELP INSECURE ALLOW_COMMON_NAME VERBOSE; do
     try 1 "KMIPKIT_INTEROP_$switch is \"nope\"" \
         env "KMIPKIT_INTEROP_$switch=nope" "$@" --host 127.0.0.1 --tls-port 1
 done

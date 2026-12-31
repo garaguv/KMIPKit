@@ -1264,14 +1264,15 @@ fn posted(
 #[test]
 fn common_listener_that_knows_its_servers() {
     let certificates = Certificates::new();
-    let listening = |names: &[&str]| {
-        let config = names
+    let config = |names: &[&str]| {
+        names
             .iter()
             .fold(listener_config(&certificates).https(), |config, name| {
                 config.server_name(*name)
-            });
-        Listener::bind("127.0.0.1:0", &config)
+            })
     };
+    let listening =
+        |names: &[&str]| Listener::bind("127.0.0.1:0", &config(names).allow_common_name());
     // The client has a Common Name and no host name. Any of the names is enough.
     for names in [&[][..], &["client"], &["kms.example.com", "client"]] {
         let (answer, failure) = posted(&certificates, &listening(names).unwrap(), "once");
@@ -1285,6 +1286,17 @@ fn common_listener_that_knows_its_servers() {
             if why.to_lowercase().contains("hostname mismatch")),
         "{failure:?}"
     );
+    // An address is never looked for in it, so the way out is not to allow it.
+    let listener = Listener::bind("127.0.0.1:0", &config(&["192.0.2.1"])).unwrap();
+    let (_, failure) = posted(&certificates, &listener, "once");
+    let failure = failure.expect("it is not accepted").to_string();
+    assert!(!failure.contains("Subject Alternative Name"), "{failure}");
+    // Unless it is allowed, the Common Name does not count.
+    let listener = Listener::bind("127.0.0.1:0", &config(&["client"])).unwrap();
+    let (answer, failure) = posted(&certificates, &listener, "once");
+    assert_eq!(answer, "closed");
+    let failure = failure.expect("it is not accepted").to_string();
+    assert!(failure.contains("Subject Alternative Name"), "{failure}");
     // The host names of a certificate, and not its Common Name beside them.
     let named = |name: &str| Certificates {
         client: certificates::identity("client", Some(&certificates.authority), Some(name)),

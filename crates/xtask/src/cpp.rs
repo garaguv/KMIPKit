@@ -1000,7 +1000,7 @@ pub(crate) fn member(name: &str) -> &str {
 /// A method for each member of the structure `name`, to give them in a chain.
 fn setters(out: &mut String, name: &str, members: &[(String, &str)]) {
     if !members.is_empty() {
-        out.push_str("\n    // Each gives the member of its name, and returns the structure. From 1.7.0 on.\n");
+        out.push_str("\n    // Each gives the member of its name, and returns the structure. From 2.0.0 on.\n");
     }
     for (member, cpp_type) in members {
         let _ = writeln!(
@@ -1907,8 +1907,8 @@ fn generate_c_names_cpp(
         ("kmip_request_preview", "Client::preview_request"),
         ("kmip_pool_new", "Pool::open"),
         ("kmip_pool_free", "~Pool"),
-        ("kmip_pool_get", "Pool::get"),
-        ("kmip_pool_try_get", "Pool::try_get"),
+        ("kmip_pool_acquire", "Pool::acquire"),
+        ("kmip_pool_try_acquire", "Pool::try_acquire"),
         ("kmip_pool_return", "~PooledClient"),
         ("kmip_async_pool_new", "AsyncPool::open"),
         ("kmip_async_pool_free", "~AsyncPool"),
@@ -1939,7 +1939,7 @@ fn generate_c_names_cpp(
         ("kmip_async_send_raw", "AsyncPool::send_raw"),
         ("kmip_async_send_operation", "AsyncPool::send_operation"),
         ("kmip_async_exchange", "AsyncPool::exchange"),
-        ("kmip_async_pool_get", "AsyncPool::get"),
+        ("kmip_async_pool_acquire", "AsyncPool::acquire"),
         ("kmip_async_client", "AsyncClient"),
         ("kmip_async_client_pool", "AsyncClient"),
         ("kmip_async_client_free", "~AsyncClient"),
@@ -1991,7 +1991,6 @@ fn generate_c_names_cpp(
         ("kmip_connection_close", "Connection::close"),
         ("kmip_connection_free", "~Connection"),
         ("kmip_respond", "respond"),
-        ("kmip_respond_with", "respond"),
         ("kmip_message_length", "message_length"),
         ("kmip_profile_find", "Profile::find"),
         ("kmip_profile_detect", "Client::detect_profile"),
@@ -2179,6 +2178,9 @@ fn generate_c_names_cpp(
         ("KMIP_DATA_BYTES", "DataKind::Bytes"),
         ("KMIP_DATA_OUTPUT_OF", "DataKind::OutputOf"),
         ("KMIP_DATA_INDEX", "DataKind::Index"),
+        ("KMIP_WRAP_MODE_PADDED", "WrapMode::Padded"),
+        ("KMIP_WRAP_MODE_UNPADDED", "WrapMode::Unpadded"),
+        ("KMIP_WRAP_MODE_OF_THE_KEY", "WrapMode::OfTheKey"),
         ("KMIP_KEY_PURPOSE_ENCRYPT", "KeyPurpose::Encrypt"),
         ("KMIP_KEY_PURPOSE_WRAP", "KeyPurpose::Wrap"),
         ("KMIP_KEY_PURPOSE_SIGN", "KeyPurpose::Sign"),

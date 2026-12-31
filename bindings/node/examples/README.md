@@ -133,7 +133,7 @@ example.
 - Every operation is a method that returns a promise; the fields go by name,
   as the specification calls them, in the last argument; the calls of the Rust
   client are there with their names and their arguments in the same order
-  (`client.createAesKey(256, { name, usage })`, `client.encrypt(key, data, {
+  (`client.createAesKey(256, KeyPurpose.ENCRYPT, { name, usage })`, `client.encrypt(key, data, {
   cryptographicParameters })`: [shortcuts](../../../docs/node/shortcuts.md)).
   Its answer is an object with the fields (`EncryptResponse`). The request
   classes (`EncryptRequest`), the request form, are there to build a request

@@ -52,7 +52,7 @@ static void *work(void *argument)
         encrypt.data.len = (size_t)length;
         kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
         /* The pool takes a connection for one request and has it back at the
-         * end: kmip_pool_get is for several in a row. Waits here if the three
+         * end: kmip_pool_acquire is for several in a row. Waits here if the three
          * connections are in use. */
         worker->status = kmip_pool_send_with(worker->pool, KMIP_OPERATION_ENCRYPT, &encrypt, NULL,
                                              &encrypted, &worker->error);
@@ -92,7 +92,7 @@ static kmip_status example(kmip_error **error)
     common_unique_name(name, sizeof name, "pool");
     kmip_id key = {0};
     kmip_client *client = NULL;
-    status = kmip_pool_get(pool, &client, error);
+    status = kmip_pool_acquire(pool, &client, error);
     if (status != KMIP_STATUS_OK) {
         goto done;
     }
@@ -132,7 +132,7 @@ static kmip_status example(kmip_error **error)
     }
 
     /* Remove the key, whatever happened. */
-    if (key.text != NULL && kmip_pool_get(pool, &client, NULL) == KMIP_STATUS_OK) {
+    if (key.text != NULL && kmip_pool_acquire(pool, &client, NULL) == KMIP_STATUS_OK) {
         common_retire(client, key);
         kmip_client_free(client);
     }

@@ -616,11 +616,11 @@ func policyRules(s *session) {
 	//     <Attributes>
 	//       <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//       <CryptographicLength type="Integer" value="256"/>
+	//       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//       <Name>
 	//         <NameValue type="TextString" value="$NAME_0"/>
 	//         <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//       </Name>
-	//       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
 	//       <ApplicationSpecificInformation>
 	//         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
@@ -642,11 +642,11 @@ func policyRules(s *session) {
 	//     <Attributes>
 	//       <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//       <CryptographicLength type="Integer" value="256"/>
+	//       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//       <Name>
 	//         <NameValue type="TextString" value="$NAME_0"/>
 	//         <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//       </Name>
-	//       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//     </Attributes>
 	//   </RequestPayload>
 	s.ours(areaPolicies, "Policy: warn mode sends and reports", "a field it would fill in",

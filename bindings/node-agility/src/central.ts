@@ -5,6 +5,7 @@ import type { Arena, Pointer } from 'kmipkit/internal';
 import {
   addon,
   fields,
+  flag,
   hold,
   Life,
   list,
@@ -137,6 +138,9 @@ export interface CentralOptions {
   /** Lets in only the clients whose certificate is for one of these names, a host name or an IP
    * address; none: any that the authorities signed. */
   serverNames?: readonly string[] | null | undefined;
+  /** Looks for the `serverNames` in the *Common Name* too, of a certificate that has no host name in its
+   * *Subject Alternative Name*. Not given, it does not count. From 2.0.0 on. */
+  allowCommonName?: boolean | null | undefined;
   /** The most items of a message of a client, counting each structure and each field; 0: 16,384. */
   maxMessageItems?: number | null | undefined;
 }
@@ -175,6 +179,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'crlFiles',
   'crlPem',
   'serverNames',
+  'allowCommonName',
   'maxMessageItems',
 ]);
 
@@ -197,6 +202,7 @@ function optionsToC(options: CentralOptions, arena: Arena) {
   c.set('crl_file', optional(given.crlFile, arena, 'crlFile'))
     .set('server_names', arena.array('p', names))
     .set('server_names_count', names.length)
+    .set('allow_common_name', flag(given.allowCommonName ?? false, 'allowCommonName'))
     .set('ca_files', arena.array('p', caFiles))
     .set('ca_files_count', caFiles.length)
     .set('crl_files', arena.array('p', crlFiles))

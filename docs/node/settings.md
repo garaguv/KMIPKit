@@ -41,7 +41,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `keyPassphrase` | none: an encrypted key is a `ConfigurationError` | The passphrase of the PEM private key |
 | `serverName` | `host` | The name the server's certificate must have |
 | `insecureSkipVerification` | `false` | Do not verify the server's certificate. For tests only. |
-| `requireSubjectAltName` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `allowCommonName` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0095](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 | `minimumTlsVersion` | TLS 1.2 | `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3` |
 | `maximumTlsVersion` | the newest | The newest TLS offered |
 | `cipherList`, `cipherSuites` | OpenSSL's | The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax |
@@ -62,7 +62,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `versions` | the one the server prefers | The KMIP versions to accept. The server is asked also if there is one. |
 | `version` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `username`, `password` | none | A credential sent with every request |
-| `credentials` | none | More credentials, of any type: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
+| `credentials` | none | More credentials, of any type: each is a `CredentialSource`, the fields of the credential or a *Credential* item ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`) |
 
 ### Timeouts
@@ -223,10 +223,9 @@ What one request is sent with, in the field `call` of any operation:
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 
 ```ts
-import { CryptographicUsageMask, MaskNames } from 'kmipkit';
+import { KeyPurpose, MaskNames } from 'kmipkit';
 
-await client.createAesKey(256, {
-  usage: CryptographicUsageMask.ENCRYPT,
+await client.createAesKey(256, KeyPurpose.ENCRYPT, {
   call: { maskNames: MaskNames.NUMBER, clientCorrelationValue: 'order 4711' },
 });
 ```
@@ -234,7 +233,7 @@ await client.createAesKey(256, {
 ## Batch
 
 `client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and
-`signal` (which `asyncPool.sendBatch` takes), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the
+`signal` (which `batch.send` takes, of an asynchronous pool), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
 `CONTINUE` or `UNDO`; KMIP's default is to stop); `anyOrder`, which lets it
 perform the requests in any order; and `keepPayloads` (`false`), which makes

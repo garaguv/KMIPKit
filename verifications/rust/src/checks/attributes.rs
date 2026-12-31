@@ -10,7 +10,9 @@ use kmipkit::protocol::attributes::{
     UsageLimits, VendorAttribute,
 };
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, OpaqueObject};
-use kmipkit::protocol::operations::{AttributeReference, GetAttributesRequest, GetRequest};
+use kmipkit::protocol::operations::{
+    AttributeReference, GetAttributesRequest, GetRequest, KeyPurpose,
+};
 use kmipkit::spec::{
     AlternativeNameType, BlockCipherMode, CertificateType, CryptographicAlgorithm,
     CryptographicUsageMask, Enumeration, KeyFormatType, KeyValueLocationType, LinkType, Mask,
@@ -429,8 +431,8 @@ fn set_by_the_client(s: &mut Session) {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
-        //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         //     </Attributes>
         //   </RequestPayload>
         s.check(
@@ -592,8 +594,8 @@ fn create_with(s: &mut Session, attribute: &Attribute) -> Checked<Identifier> {
         let masks = each.into_iter().filter(|mask| *asked & *mask == *mask);
         let masks = Some(masks.collect());
         let created = s.go("Create", |c| {
-            c.create_aes_key(256)
-                .usage(cipher_usage())
+            c.create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
                 .with(|request| request.protection_storage_masks = masks)
         })?;
         s.track(&created.unique_identifier);
@@ -604,7 +606,10 @@ fn create_with(s: &mut Session, attribute: &Attribute) -> Checked<Identifier> {
         _ => Some(cipher_usage()),
     };
     let created = s.go("Create", |c| {
-        let call = c.create_aes_key(256).attribute(attribute.clone());
+        let call = c
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .attribute(attribute.clone());
         match usage {
             Some(usage) => call.usage(usage),
             None => call,
@@ -1114,8 +1119,8 @@ fn special_cases(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
-    //       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
     //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check(
@@ -1242,8 +1247,8 @@ fn special_cases(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
-    //       <Sensitive type="Boolean" value="true"/>
     //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Sensitive type="Boolean" value="true"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check(
@@ -1289,8 +1294,8 @@ fn special_cases(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
-    //       <Extractable type="Boolean" value="false"/>
     //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Extractable type="Boolean" value="false"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check(
@@ -1359,11 +1364,11 @@ fn special_cases(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <UsageLimits>
     //         <UsageLimitsTotal type="LongInteger" value="2"/>
     //         <UsageLimitsUnit type="Enumeration" value="Object"/>
     //       </UsageLimits>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check(
@@ -1423,8 +1428,8 @@ fn special_cases(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
-    //       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
     //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check(

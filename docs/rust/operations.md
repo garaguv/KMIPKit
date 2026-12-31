@@ -6,7 +6,9 @@ Part of the [Rust guide](../rust.md). Each KMIP operation is a method of
 response.
 
 ```rust
-let created = client.create_aes_key(256).name("backups").send()?;
+use kmipkit::protocol::operations::KeyPurpose;
+
+let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()?;
 println!("created {}", created.unique_identifier);
 ```
 
@@ -175,16 +177,16 @@ use kmipkit::spec::{
 };
 
 client.create(ObjectType::SymmetricKey);                          // Create
-client.create_symmetric_key(CryptographicAlgorithm::Aes, 256);    // Create, a symmetric key
-client.create_aes_key(256);                                       // Create, an AES key
-client.create_key_pair(CryptographicAlgorithm::Rsa, 2048);        // Create Key Pair
-client.create_aes_key_for(256, KeyPurpose::Encrypt)?;               // Create, with its usage
+client.create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)?;    // Create, a symmetric key
+client.create_aes_key(256, KeyPurpose::Encrypt)?;                                       // Create, an AES key
+client.create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)?;        // Create Key Pair
+client.create_aes_key(256, KeyPurpose::Encrypt)?;               // Create, with its usage
 client.create_hmac_key(HashingAlgorithm::Sha256, 256)?;             // Create, with its usage
 client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
 client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage
 client.create_key_pair_of(CryptographicAlgorithm::MlDsa65)?;        // Create Key Pair, with its usage
+client.register_symmetric_key(CryptographicAlgorithm::Aes, std::fs::read("aes.key")?, CryptographicUsageMask::ENCRYPT)?; // Register, of the bytes of a key
 let (pem, mask) = (std::fs::read("key.pem")?, CryptographicUsageMask::SIGN);
-client.register_symmetric_key(CryptographicAlgorithm::Aes, [0; 32], mask)?; // Register, of the bytes of a key
 client.register_private_key(&pem, mask, None)?;  // Register, of what a file has
 client.register_public_key(&pem, mask)?;         // Register, of what a file has
 client.register_certificate(&pem, mask)?;        // Register, of what a file has
@@ -261,6 +263,45 @@ client.decapsulate(&private_key, data);                           // Decapsulate
 ```
 
 Guide: [Cryptography on the server](cryptography.md).
+
+### What programs use most
+
+```rust
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+let (aes, mask) = (CryptographicAlgorithm::Aes, CryptographicUsageMask::ENCRYPT);
+let encrypted = client.encrypt_aes_gcm(&key, b"text").send()?;           // Encrypt
+client.decrypt_aes_gcm(&encrypted)?;                                     // Decrypt
+let encrypted = client.encrypt_chacha20_poly1305(&key, b"text").send()?; // Encrypt
+client.decrypt_chacha20_poly1305(&encrypted)?;                           // Decrypt
+client.find_by_name("cards");                                            // Locate
+client.derive_aes_key_hkdf(&key, 256, KeyPurpose::Encrypt, b"", b"what for", None)?;    // Derive Key
+let salt = client.rng_retrieve(16).send()?.data.to_vec();                // RNG Retrieve: keep it
+client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, salt, None, None)?;        // Derive Key
+let wrapped = client.get_wrapped_key(&key, &id, None).send()?;           // Get
+client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask, None)?; // Register
+client.import_wrapped_key("new", aes, 256, wrapped, &id, mask, None)?;   // Import
+client.certify_csr(&std::fs::read("request.pem")?)?;                     // Certify
+client.post_quantum_readiness()?;                                        // Query
+```
+
+Guide: [Shortcuts](../shortcuts.md#what-programs-use-most).
+
+### Post-quantum keys
+
+```rust
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+let (algorithm, mask) = (CryptographicAlgorithm::MlDsa65, CryptographicUsageMask::SIGN);
+let seed = std::fs::read("seed.bin")?; // it is the private key
+client.register_private_key_seed(algorithm, seed.clone(), mask)?;    // Register (3.0)
+client.import_private_key_seed("new", algorithm, seed, mask)?;       // Import (3.0)
+client.get_private_key_seed(&private_key);                           // Get (3.0)
+client.get_protection(&key);                                         // Get Attributes
+```
+
+Guide: [Post-quantum keys](../post-quantum.md).
 
 ### The server, sessions and asynchronous requests
 

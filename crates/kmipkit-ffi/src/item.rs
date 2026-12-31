@@ -697,24 +697,6 @@ pub unsafe extern "C" fn kmip_item_get_bytes(item: *const kmip_item) -> kmip_byt
     })
 }
 
-/// The item as text for a person: names instead of numbers, one item per
-/// line (a line break in a text is written `\n`, a backslash `\\`), the
-/// bytes of a Byte String or a Big Integer hidden, and so is a password or
-/// what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
-/// does not say what it is: the value of a vendor's attribute, and what is under
-/// a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
-/// many items are not shown whole. For the caller to free with
-/// `kmip_string_free`. Null if `item` is null, or nested deeper than 128
-/// levels.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_item_describe(item: *const kmip_item) -> *mut c_char {
-    guard_pointer(|| {
-        Some(memory::owned_text(&codec::describe(
-            to_look_at(item).ok()??,
-        )))
-    })
-}
-
 /// TTLV, the binary encoding of the specification.
 pub const KMIP_ENCODING_TTLV: u32 = 0;
 /// JSON, as the KMIP profiles define it.
@@ -753,72 +735,6 @@ fn unknown_encoding() -> Failure {
 
 fn codec_failure(error: impl Details) -> Failure {
     Failure::detailed(&error)
-}
-
-/// Writes an item in one of the three encodings: the bytes of TTLV, or the
-/// UTF-8 text of JSON or XML (with no zero byte at the end). `out`, from
-/// `KMIP_BUFFER_INIT`, is for the caller to free with `kmip_buffer_free`.
-///
-/// # Safety
-/// `out` points to a `kmip_buffer` with at least `size` bytes; `error` is
-/// null or a place for a pointer.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_item_encode(
-    item: *const kmip_item,
-    encoding_number: u32,
-    out: *mut kmip_buffer,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        let item = required(item)?;
-        // Before there is anything to erase.
-        if out.is_null() {
-            return Err(Failure::argument("out is required"));
-        }
-        let bytes = match encoding(encoding_number)? {
-            Encoding::Ttlv => ttlv::encode(item).map_err(codec_failure)?,
-            Encoding::Json => json::encode(item).map_err(codec_failure)?.into_bytes(),
-            Encoding::Xml => xml::encode(item).map_err(codec_failure)?.into_bytes(),
-            _ => return Err(unknown_encoding()),
-        };
-        // SAFETY: the caller gave a buffer (from KMIP_BUFFER_INIT).
-        unsafe { kmip_buffer::give(out, bytes) }
-    })
-}
-
-/// Reads an item from one of the three encodings. `out` receives an item
-/// for the caller to free. TTLV may have any size, and JSON and XML up to
-/// 16 MiB.
-///
-/// # Safety
-/// `data` points to `len` bytes; `out` to a place for a pointer; `error` is
-/// null or a place for a pointer.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_item_decode(
-    encoding_number: u32,
-    data: *const u8,
-    len: usize,
-    out: *mut *mut kmip_item,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        // SAFETY: the caller's promise.
-        let bytes = unsafe { (kmip_bytes { data, len }).lent() }?
-            .ok_or_else(|| Failure::argument("data is required"))?;
-        let text = || std::str::from_utf8(bytes).map_err(codec_failure);
-        let item = match encoding(encoding_number)? {
-            Encoding::Ttlv => ttlv::decode(bytes).map_err(codec_failure)?,
-            Encoding::Json => json::decode(text()?).map_err(codec_failure)?,
-            Encoding::Xml => xml::decode(text()?).map_err(codec_failure)?,
-            _ => return Err(unknown_encoding()),
-        };
-        if out.is_null() {
-            return Err(Failure::argument("out is required"));
-        }
-        // SAFETY: the caller gave a place for a pointer.
-        unsafe { out.write(Box::into_raw(Box::new(item))) };
-        Ok(())
-    })
 }
 
 /// How names are written and read in JSON and XML, besides the names of
@@ -879,6 +795,124 @@ impl kmip_naming {
     }
 }
 
+/// Writes an item in one of the three encodings: the bytes of TTLV, or the
+/// UTF-8 text of JSON or XML (with no zero byte at the end), with the names
+/// said by `names` (null: those of the specification only), which TTLV does
+/// not use. `out`, from `KMIP_BUFFER_INIT`, is for the caller to free with
+/// `kmip_buffer_free`.
+///
+/// # Safety
+/// `names` is null or a `kmip_naming`; `out` points to a `kmip_buffer` with at
+/// least `size` bytes; `error` is null or a place for a pointer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_encode(
+    item: *const kmip_item,
+    encoding_number: u32,
+    names: *const kmip_naming,
+    out: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let item = required(item)?;
+        // Before there is anything to erase.
+        if out.is_null() {
+            return Err(Failure::argument("out is required"));
+        }
+        // SAFETY: the caller's promise.
+        let names = unsafe { naming(names) }?;
+        let bytes = match encoding(encoding_number)? {
+            Encoding::Ttlv => ttlv::encode(item).map_err(codec_failure)?,
+            Encoding::Json => json::encode_naming(item, &names)
+                .map_err(codec_failure)?
+                .into_bytes(),
+            Encoding::Xml => xml::encode_naming(item, &names)
+                .map_err(codec_failure)?
+                .into_bytes(),
+            _ => return Err(unknown_encoding()),
+        };
+        // SAFETY: the caller gave a buffer (from KMIP_BUFFER_INIT).
+        unsafe { kmip_buffer::give(out, bytes) }
+    })
+}
+
+/// How an item is read (`kmip_item_decode`). A field that is 0 is its default.
+///
+/// To give one is to read what the program does not trust. With
+/// `KMIP_READING_INIT` as it is, TTLV has at most 16 MiB; with null in place of a
+/// `kmip_reading` it may have any size; and one that is `{0}` is an error, for its
+/// `size` is not set. From 2.0.0 on.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_reading {
+    /// `sizeof(kmip_reading)`: set by `KMIP_READING_INIT`.
+    pub size: usize,
+    /// The names understood in JSON and XML. Null: those of the specification.
+    pub names: *const kmip_naming,
+    /// The most bytes, in the three encodings. 0: 16 MiB.
+    pub max_message_size: usize,
+    /// The deepest nesting. 0: 64 levels. At most 128: more is taken as 128.
+    pub max_depth: usize,
+    /// The most items, counting each structure and each field. 0: 262,144, or
+    /// one for each 64 bytes of `max_message_size` if that is more.
+    pub max_message_items: usize,
+}
+
+/// Reads an item from one of the three encodings. `out` receives an item
+/// for the caller to free. `how` says the names and the limits; with null they
+/// are the names of the specification, and TTLV may have any size, and JSON and
+/// XML up to 16 MiB.
+///
+/// # Safety
+/// `data` points to `len` bytes; `how` is null or a `kmip_reading`; `out`
+/// points to a place for a pointer; `error` is null or a place for a pointer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_decode(
+    encoding_number: u32,
+    data: *const u8,
+    len: usize,
+    how: *const kmip_reading,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: the caller's promise.
+        let bytes = unsafe { (kmip_bytes { data, len }).lent() }?
+            .ok_or_else(|| Failure::argument("data is required"))?;
+        let (names, limits) = if how.is_null() {
+            (Naming::default(), None)
+        } else {
+            // SAFETY: the caller's promise; the structure starts with its size.
+            let how: kmip_reading =
+                unsafe { memory::sized(how) }.map_err(|failure| failure.at("how"))?;
+            let mut limits = crate::client::limits(how.max_message_size, how.max_depth);
+            limits.max_message_items = how.max_message_items;
+            // SAFETY: the caller's promise.
+            (unsafe { naming(how.names) }?, Some(limits))
+        };
+        let text = || std::str::from_utf8(bytes).map_err(codec_failure);
+        let of_text = limits.unwrap_or_default();
+        let item = match (encoding(encoding_number)?, limits) {
+            (Encoding::Ttlv, None) => ttlv::decode(bytes).map_err(codec_failure)?,
+            (Encoding::Ttlv, Some(limits)) => {
+                ttlv::decode_with(bytes, &limits).map_err(codec_failure)?
+            }
+            (Encoding::Json, _) => {
+                json::decode_naming(text()?, &of_text, &names).map_err(codec_failure)?
+            }
+            (Encoding::Xml, _) => {
+                xml::decode_naming(text()?, &of_text, &names).map_err(codec_failure)?
+            }
+            _ => return Err(unknown_encoding()),
+        };
+        if out.is_null() {
+            return Err(Failure::argument("out is required"));
+        }
+        // SAFETY: the caller gave a place for a pointer.
+        unsafe { out.write(Box::into_raw(Box::new(item))) };
+        Ok(())
+    })
+}
+
 /// # Safety
 /// `naming` is null or points to a `kmip_naming` the caller initialised.
 pub(crate) unsafe fn naming(naming: *const kmip_naming) -> Result<Naming, Failure> {
@@ -908,42 +942,6 @@ pub(crate) unsafe fn naming(naming: *const kmip_naming) -> Result<Naming, Failur
     names.xml_namespace = naming.xml_namespace;
     names.strict_reading = naming.strict_reading;
     Ok(names)
-}
-
-/// `kmip_item_encode` with the names said by `names` (null: those of the
-/// specification only), which TTLV does not use.
-///
-/// # Safety
-/// As `kmip_item_encode`; `names` is null or a `kmip_naming`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_item_encode_naming(
-    item: *const kmip_item,
-    encoding_number: u32,
-    names: *const kmip_naming,
-    out: *mut kmip_buffer,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        let item = required(item)?;
-        // Before there is anything to erase.
-        if out.is_null() {
-            return Err(Failure::argument("out is required"));
-        }
-        // SAFETY: the caller's promise.
-        let names = unsafe { naming(names) }?;
-        let bytes = match encoding(encoding_number)? {
-            Encoding::Ttlv => ttlv::encode(item).map_err(codec_failure)?,
-            Encoding::Json => json::encode_naming(item, &names)
-                .map_err(codec_failure)?
-                .into_bytes(),
-            Encoding::Xml => xml::encode_naming(item, &names)
-                .map_err(codec_failure)?
-                .into_bytes(),
-            _ => return Err(unknown_encoding()),
-        };
-        // SAFETY: the caller gave a buffer (from KMIP_BUFFER_INIT).
-        unsafe { kmip_buffer::give(out, bytes) }
-    })
 }
 
 /// The size in bytes, header included, of the TTLV message that starts with
@@ -983,140 +981,22 @@ pub unsafe extern "C" fn kmip_message_length(
     })
 }
 
-/// `kmip_item_decode` with the names said by `names` (null: those of the
-/// specification only), which TTLV does not use.
+/// The item as text for a person: names instead of numbers, one item per
+/// line (a line break in a text is written `\n`, a backslash `\\`), the
+/// bytes of a Byte String or a Big Integer hidden, and so is a password or
+/// what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+/// does not say what it is: the value of a vendor's attribute, and what is under
+/// a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+/// many items are not shown whole. For the caller to free with
+/// `kmip_string_free`. With `names`, the items and values of the products in its
+/// `vendors` are written by their names instead of their numbers. Null if `item`
+/// is null, or nested deeper than 128 levels, or if `names` has a product the
+/// library does not know.
 ///
 /// # Safety
-/// As `kmip_item_decode`; `names` is null or a `kmip_naming`.
+/// `names` is null or a `kmip_naming`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_item_decode_naming(
-    encoding_number: u32,
-    data: *const u8,
-    len: usize,
-    names: *const kmip_naming,
-    out: *mut *mut kmip_item,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        // SAFETY: the caller's promises.
-        let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent()?, naming(names)?) };
-        let bytes = bytes.ok_or_else(|| Failure::argument("data is required"))?;
-        let text = || std::str::from_utf8(bytes).map_err(codec_failure);
-        let limits = Limits::default();
-        let item = match encoding(encoding_number)? {
-            Encoding::Ttlv => ttlv::decode(bytes).map_err(codec_failure)?,
-            Encoding::Json => {
-                json::decode_naming(text()?, &limits, &names).map_err(codec_failure)?
-            }
-            Encoding::Xml => xml::decode_naming(text()?, &limits, &names).map_err(codec_failure)?,
-            _ => return Err(unknown_encoding()),
-        };
-        if out.is_null() {
-            return Err(Failure::argument("out is required"));
-        }
-        // SAFETY: the caller gave a place for a pointer.
-        unsafe { out.write(Box::into_raw(Box::new(item))) };
-        Ok(())
-    })
-}
-
-/// `kmip_item_decode_naming` within limits: the bytes are refused if they
-/// are more than `max_message_size` (0: the default, 16 MiB; TTLV too,
-/// which `kmip_item_decode` reads whatever its size) or if structures are
-/// nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
-/// more is taken as 128). For bytes that come from somewhere the program
-/// does not trust. `names` may be null. The items have their default limit:
-/// `kmip_item_decode_within`.
-///
-/// # Safety
-/// As `kmip_item_decode_naming`.
-#[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)] // the bytes, how they are read and where the item goes
-pub unsafe extern "C" fn kmip_item_decode_with(
-    encoding_number: u32,
-    data: *const u8,
-    len: usize,
-    names: *const kmip_naming,
-    max_message_size: usize,
-    max_depth: usize,
-    out: *mut *mut kmip_item,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    // SAFETY: the caller's promises.
-    unsafe {
-        kmip_item_decode_within(
-            encoding_number,
-            data,
-            len,
-            names,
-            max_message_size,
-            max_depth,
-            0,
-            out,
-            error,
-        )
-    }
-}
-
-/// `kmip_item_decode_with`, refusing also what has more items than
-/// `max_message_items`, counting each structure and each field (0: the
-/// default, 262,144, or one for each 64 bytes of `max_message_size` if that is
-/// more). From 1.6.0 on.
-///
-/// # Safety
-/// As `kmip_item_decode_naming`.
-#[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)] // the bytes, how they are read and where the item goes
-pub unsafe extern "C" fn kmip_item_decode_within(
-    encoding_number: u32,
-    data: *const u8,
-    len: usize,
-    names: *const kmip_naming,
-    max_message_size: usize,
-    max_depth: usize,
-    max_message_items: usize,
-    out: *mut *mut kmip_item,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        // SAFETY: the caller's promises.
-        let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent()?, naming(names)?) };
-        let bytes = bytes.ok_or_else(|| Failure::argument("data is required"))?;
-        let text = || std::str::from_utf8(bytes).map_err(codec_failure);
-        let mut limits = Limits::default();
-        if max_message_size != 0 {
-            limits.max_message_size = max_message_size;
-        }
-        if max_depth != 0 {
-            limits.max_depth = max_depth;
-        }
-        limits.max_message_items = max_message_items;
-        let item = match encoding(encoding_number)? {
-            Encoding::Ttlv => ttlv::decode_with(bytes, &limits).map_err(codec_failure)?,
-            Encoding::Json => {
-                json::decode_naming(text()?, &limits, &names).map_err(codec_failure)?
-            }
-            Encoding::Xml => xml::decode_naming(text()?, &limits, &names).map_err(codec_failure)?,
-            _ => return Err(unknown_encoding()),
-        };
-        if out.is_null() {
-            return Err(Failure::argument("out is required"));
-        }
-        // SAFETY: the caller gave a place for a pointer.
-        unsafe { out.write(Box::into_raw(Box::new(item))) };
-        Ok(())
-    })
-}
-
-/// `kmip_item_describe` with the items and values of the products in
-/// `names` (its `vendors`) by their names instead of their numbers. Null `names` is `kmip_item_describe`. For the
-/// caller to free with `kmip_string_free`. Null also if `names` has a product
-/// the library does not know.
-///
-/// # Safety
-/// `item` is null or an item; `names` is null or a `kmip_naming`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_item_describe_naming(
+pub unsafe extern "C" fn kmip_item_describe(
     item: *const kmip_item,
     names: *const kmip_naming,
 ) -> *mut c_char {
@@ -1124,7 +1004,7 @@ pub unsafe extern "C" fn kmip_item_describe_naming(
         // SAFETY: the caller's promise.
         let names = unsafe { naming(names) }.ok()?;
         Some(memory::owned_text(&codec::describe_naming(
-            given(item).ok()??,
+            to_look_at(item).ok()??,
             &names,
         )))
     })

@@ -41,7 +41,7 @@ Where the program runs:
 
 | | Version | For |
 |---|---|---|
-| A Java runtime | 22 or later | The Foreign Function & Memory API (`java.lang.foreign`) is final from Java 22. Java 21 and earlier cannot load the classes: they are compiled for 22. |
+| A Java runtime | 25 or later | The oldest with security fixes ([the rule](stability.md#the-jvm)). An earlier one cannot load the classes: they are compiled for 25. |
 | OpenSSL | 3.0 or later, or none | From 1.1.0 on, nothing to install: on Linux the jar's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](#the-library-inside-the-jar)). A library of your own built from source, or from a Linux archive of a C release, needs the system's. |
 
 To build the jar and the library from source, also:
@@ -70,9 +70,7 @@ Javadoc, each with a GPG signature (`.asc`) made with the project's
 release key ([a signature from Maven
 Central](../releases.md#a-signature-from-maven-central)). The jar of Maven
 Central is the jar of the GitHub release, with the C library inside from
-1.1.0 on ([the library inside the jar](#the-library-inside-the-jar)). The group id is
-expected to move to a domain of the project's own in a future MAJOR
-version ([stability](stability.md#the-maven-coordinates)).
+1.1.0 on ([the library inside the jar](#the-library-inside-the-jar)).
 
 Maven:
 
@@ -84,7 +82,7 @@ Maven:
 </dependency>
 ```
 
-with `<maven.compiler.release>22</maven.compiler.release>` or later, and for
+with `<maven.compiler.release>25</maven.compiler.release>` or later, and for
 the tests, the flag of [native access](#native-access) in the `argLine` of
 the Surefire plugin (with 1.0.0, or a library of your own, also
 `-Dkmipkit.library.path=/path/to/libkmipkit_c.so`):
@@ -253,7 +251,7 @@ java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.6.1.jar:app.jar app.Main
 to this jar: the class path has no finer grain. The module path has, and
 names this library alone.
 
-**Without the flag** Java 22 to 25 still run the program, and print this on
+**Without the flag** Java 25 still runs the program, and print this on
 standard error the first time the library is used:
 
 ```text
@@ -401,7 +399,7 @@ java --module-path kmipkit-1.6.1.jar:app.jar \
 ```
 
 Loading the automatic module this way, with the flag naming it, was run by
-hand on Java 22 and 25. The tests of the project use the class path. A
+hand on Java 25. The tests of the project use the class path. A
 runtime image made with `jlink` was not tried: `jlink` does not take
 automatic modules.
 
@@ -421,16 +419,11 @@ A build for musl (Alpine) is not tested.
 
 On every change, and every week, `.github/workflows/java.yml` builds the
 native library and runs the whole test suite of the binding (`mvn install`)
-on six combinations:
+with Java 25 on Linux x86-64 (`ubuntu-latest`), macOS arm64 (`macos-latest`)
+and Windows x86-64 (`windows-latest`).
 
-| | Java 22 | Java 25 |
-|---|:---:|:---:|
-| Linux x86-64 (`ubuntu-latest`) | yes | yes |
-| macOS arm64 (`macos-latest`) | yes | yes |
-| Windows x86-64 (`windows-latest`) | yes | yes |
-
-The JDK is Eclipse Temurin. 22 is the oldest Java the binding runs on; 25 is
-the long-term-support release current when this was written. Other JDK
-builds and the versions between are not tested. What no job covers (Linux on
+The JDK is Eclipse Temurin. 25 is the oldest Java the binding runs on, and the
+long-term-support release current when this was written. Other JDK builds are
+not tested. What no job covers (Linux on
 arm64, musl, 32-bit systems) is in
 [platforms.md](../platforms.md#what-is-not-tested).

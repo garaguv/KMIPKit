@@ -31,15 +31,16 @@ import logging
 import threading
 import weakref
 from collections.abc import Sequence
-from ctypes import byref, c_int64, c_size_t, c_uint32, c_void_p, sizeof, string_at
+from ctypes import byref, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
-from . import _convert, _ffi, _library
+from . import _convert, _ffi, _library, daily
 from . import kem as _kem
 from ._core import Bytes, Call, Id, Request, Response
 from ._life import Life, closed_meanwhile, received, taken
 from ._logs import in_a_line
-from ._values import buffer, number, spoken, wipe
+from ._removed import Removed
+from ._values import Time, buffer, milliseconds, number, seconds, spoken, wipe
 from .client import (
     Refuse,
     TlsDetails,
@@ -49,12 +50,14 @@ from .client import (
     _that_answers,
     _trace_function,
     fail_reply,
+    in_time,
     options_to_c,
     pool_wait,
     say_carried,
     say_tls,
 )
 from .constants import Version
+from .daily import EncryptedData, Found, PostQuantumReadiness, Protection
 from .errors import ClosedError, KmipError, check, error_from
 from .item import Item, _take_string
 from .kem import SharedKey
@@ -66,7 +69,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
     from ._convert import Structure
-    from .batch import Batch, BatchResults
+    from .batch import AsyncBatch
     from .client import DetectedProfile, Event, Options, RequestHook, Trace, Verdict
     from .operations import PollResponse
 
@@ -211,6 +214,7 @@ _MESSAGE = object()
 _PIECE = object()
 # What a detection waits for: the `kmip_detected` lent to the completion.
 _DETECTED = object()
+_READINESS = object()
 
 
 def _on_completion(user: int | None, status: int, response: int | None, error: int | None) -> None:
@@ -232,6 +236,9 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
             from .client import _read_detected
 
             return _read_detected(response or 0)
+        if response_class is _READINESS:
+            # Lent for this call too.
+            return daily._read_readiness(response or 0)
         c_response = response_class._C.from_address(response)
         if response_class in (PurgePlan, Purged, SharedKey):
             return response_class._read(c_response)
@@ -450,16 +457,16 @@ class AsyncTransport(Protocol):
       it returns is read as it: the library translates. - `tls_details`, a
       `TlsDetails`: what TLS agreed on for the connection the messages travel
       on, for `AsyncPool.tls_details`: read each time that is, on its thread.
-      None: not TLS, or not said. - `limit_next_exchange(timeout_ms)`, not a
+      None: not TLS, or not said. - `limit_exchange(seconds: float)`, not a
       coroutine, from 1.5.0 on: called before `exchange` for a call with an
-      `exchange_timeout_ms` of its own, with what that exchange may take
+      `exchange_timeout` of its own, with what that exchange may take
       (negative: no limit). For a transport that passes it on: the pool ends the
       exchange by itself. It runs on a thread of the pool and must not block. -
-      `exchange_timeout_ms`, from 1.6.0 on: how long an exchange may take if its
-      call does not say, in milliseconds; 0, or without it, 120 seconds; negative,
-      no limit. Read once, by `AsyncPool.over`. - `pool_wait_ms`, from 2.0.0 on: how
+      `exchange_timeout`, from 1.6.0 on: how long an exchange may take if its
+      call does not say, in seconds or a `timedelta`; 0, or without it, 120 seconds; negative,
+      no limit. Read once, by `AsyncPool.over`. - `pool_wait`, from 2.0.0 on: how
       long a request waits for the transport while another has it, as
-      `Options.pool_wait_ms`. Read once too.
+      `Options.pool_wait`. Read once too.
 
     `exchange` and `close` run on the event loop `AsyncPool.over` was awaited on. If that loop
     is closed, every exchange fails, and `close` runs on the thread that
@@ -469,7 +476,7 @@ class AsyncTransport(Protocol):
         """Sends one request message (TTLV, or `encoding`) and returns the
         response message, in the same. An exception says there is none; its
         text is the reason. One runs at a time. One that runs out of time (120
-        seconds, or the `exchange_timeout_ms` of the transport or of its `Call`)
+        seconds, or the `exchange_timeout` of the transport or of its `Call`)
         is cancelled.
 
         The library sees the size of the response when it is whole. A transport
@@ -591,15 +598,12 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     of its requests, holds the carrier."""
     reference = weakref.ref(carrier)
     say_carried(c := _ffi.kmip_async_transport(), carrier.transport)
-    limited = callable(getattr(carrier.transport, "limit_next_exchange", None))
-    timeout_ms = number(
-        getattr(carrier.transport, "exchange_timeout_ms", 0),
-        c_int64,
-        "AsyncTransport.exchange_timeout_ms",
+    in_time(carrier.transport)
+    limited = callable(getattr(carrier.transport, "limit_exchange", None))
+    timeout_ms = milliseconds(
+        getattr(carrier.transport, "exchange_timeout", 0), "AsyncTransport.exchange_timeout"
     )
-    wait_ms = pool_wait(
-        getattr(carrier.transport, "pool_wait_ms", None), "AsyncTransport.pool_wait_ms"
-    )
+    wait_ms = pool_wait(getattr(carrier.transport, "pool_wait", None), "AsyncTransport.pool_wait")
     del carrier
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_async_transport._fields_}
 
@@ -626,7 +630,9 @@ def _carrier_functions(carrier: _Carrier) -> Any:
         del user
         carrier = reference()
         if carrier is not None:
-            say_tls(carrier.transport, out)
+            # On the thread of who asks, for whom the closing of the pool waits.
+            with _as_the_pool():
+                say_tls(carrier.transport, out)
 
     def limit(user: int | None, timeout_ms: int) -> None:
         del user
@@ -637,9 +643,9 @@ def _carrier_functions(carrier: _Carrier) -> Any:
         _on_pool_thread.active = True
         try:
             transport: Any = carrier.transport
-            transport.limit_next_exchange(timeout_ms)
+            transport.limit_exchange(seconds(timeout_ms))
         except BaseException as error:  # noqa: BLE001 - it is only told
-            _log.error("limit_next_exchange of a transport failed", exc_info=error)
+            _log.error("limit_exchange of a transport failed", exc_info=error)
         finally:
             _on_pool_thread.active = previous
 
@@ -700,6 +706,8 @@ class AsyncPool(_Changeable, AsyncOperations):
     that go over the same one (`AsyncClient`).
     """
 
+    send_batch = Removed("write batch.send()")
+
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_async_pool_add_credential",
         "remove_credential": "kmip_async_pool_remove_credential",
@@ -724,7 +732,7 @@ class AsyncPool(_Changeable, AsyncOperations):
                 c.request_hook, c.request_hook_user = _that_answers(hooked.function)
                 count = number(size, c_size_t, "size")
                 opening = _opening.get()
-                status = _lib().kmip_async_pool_open(
+                status = _lib().kmip_async_pool_new(
                     byref(c), count, opening and opening.handle, byref(handle), byref(error)
                 )
             finally:
@@ -768,6 +776,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         self._life = life
         with life.call() as handle:
             self._version = Version(_lib().kmip_async_pool_version(handle))
+            self._size: int = _lib().kmip_async_pool_size(handle)
         self._finalizer = weakref.finalize(self, finalizer, life, self._held)
 
     @classmethod
@@ -840,10 +849,11 @@ class AsyncPool(_Changeable, AsyncOperations):
         requests under way end as they would, and what the pool has is freed
         then, on another thread; those that wait for a connection raise
         `ConfigurationError`, and are not sent; those made from now on raise
-        `ClosedError`. `close` or `aclose` after it wait. From 1.6.0 on."""
-        self._life.stop_with(_lib().kmip_async_pool_close)
+        `ClosedError`. `close` or `aclose` after it wait. From anywhere, a function
+        the pool calls too. From 1.6.0 on."""
+        self._life.stop_with(_lib().kmip_async_pool_close_now)
         for client in self._taken_from_it():
-            client.close()
+            client._life.stop_with(lambda _: None)
         closed_meanwhile(self.close)
 
     def _taken_from_it(self) -> list[AsyncClient]:
@@ -927,36 +937,29 @@ class AsyncPool(_Changeable, AsyncOperations):
         handed over (the coroutine that awaits it is resumed during that
         hand-over), so it may still count for a moment after the `await`
         returned. For a gauge of the load, not for synchronising: `aclose`
-        is what waits for every request."""
-        with self._life.call() as handle:
-            count: int = _lib().kmip_async_pool_in_flight(handle)
-        return count
+        is what waits for every request. 0 once the pool is closed."""
+        return self._life.count(_lib().kmip_async_pool_in_flight)
 
     @property
     def size(self) -> int:
-        """How many connections the pool may have open at once."""
-        with self._life.call() as handle:
-            size: int = _lib().kmip_async_pool_size(handle)
-        return size
+        """How many connections the pool may have open at once, also once it is
+        closed."""
+        return self._size
 
     @property
     def idle(self) -> int:
         """How many connections nobody is using.
 
         One that was closed, after a failure, a cancelled request or each
-        request, counts too: its next request opens it again.
+        request, counts too: its next request opens it again. 0 once it is closed.
         """
-        with self._life.call() as handle:
-            idle: int = _lib().kmip_async_pool_idle(handle)
-        return idle
+        return self._life.count(_lib().kmip_async_pool_idle)
 
     @property
     def in_use(self) -> int:
-        """How many connections are lent to requests running now. From 1.2.0
-        on."""
-        with self._life.call() as handle:
-            in_use: int = _lib().kmip_async_pool_in_use(handle)
-        return in_use
+        """How many connections are lent to requests running now: 0 once the
+        pool is closed. From 1.2.0 on."""
+        return self._life.count(_lib().kmip_async_pool_in_use)
 
     # ---- Changing it -----------------------------------------------------
 
@@ -1165,7 +1168,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             async with await pool.acquire() as client:
                 await client.query(...)
 
-        If all are in use it waits for one, as long as `Options.pool_wait_ms`
+        If all are in use it waits for one, as long as `Options.pool_wait`
         says. A wait that is cancelled loses no connection: a client that was
         on its way goes back. `get` is the operation *Get* of KMIP. From an
         `AsyncClient` itself it is an `InvalidArgument`. From 1.5.0 on."""
@@ -1174,7 +1177,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         traced, hooked = self._traced, self._hooked
         future = self._submit(
             lambda client: AsyncClient._taken(self, client, traced, hooked),
-            lambda pool, ticket, error: library.kmip_async_pool_get(
+            lambda pool, ticket, error: library.kmip_async_pool_acquire(
                 pool, _CLIENT_COMPLETION, ticket, error
             ),
         )
@@ -1185,6 +1188,97 @@ class AsyncPool(_Changeable, AsyncOperations):
                 future.result().close()  # The task was cancelled as it came.
             raise
         return client
+
+    # ---- What programs use most -------------------------------------------
+
+    async def encrypt_aes_gcm(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """`Client.encrypt_aes_gcm` without blocking."""
+        request = daily._encrypt(daily._AES_GCM, key, data, additional_data)
+        return daily._encrypted(key, data, await self.send(request, call))
+
+    async def decrypt_aes_gcm(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """`Client.decrypt_aes_gcm` without blocking."""
+        request = daily._decrypt(daily._AES_GCM, encrypted, additional_data)
+        return daily._decrypted(encrypted, await self.send(request, call))
+
+    async def encrypt_chacha20_poly1305(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """`Client.encrypt_chacha20_poly1305` without blocking."""
+        request = daily._encrypt(daily._CHACHA20_POLY1305, key, data, additional_data)
+        return daily._encrypted(key, data, await self.send(request, call))
+
+    async def decrypt_chacha20_poly1305(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """`Client.decrypt_chacha20_poly1305` without blocking."""
+        request = daily._decrypt(daily._CHACHA20_POLY1305, encrypted, additional_data)
+        return daily._decrypted(encrypted, await self.send(request, call))
+
+    async def find_by_name(self, name: str, *, call: Call | None = None) -> Found:
+        """`Client.find_by_name` without blocking."""
+        return daily._found(await self.send(daily._by_name(name), call))
+
+    async def get_wrapped_key(
+        self,
+        key: str | Id,
+        wrapping_key: str | Id,
+        *,
+        how: int | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """`Client.get_wrapped_key` without blocking."""
+        request = daily._wrapped(key, wrapping_key, how)
+        return daily._wrapped_key(wrapping_key, how, await self.send(request, call))
+
+    async def get_private_key_seed(
+        self, key: str | Id, *, call: Call | None = None
+    ) -> bytes | None:
+        """`Client.get_private_key_seed` without blocking."""
+        return daily._seed(await self.send(daily._seed_of(key), call))
+
+    async def get_protection(
+        self, unique_identifier: str | Id, *, call: Call | None = None
+    ) -> Protection:
+        """`Client.get_protection` without blocking."""
+        return daily._protection(
+            await self.send(daily._protection_of(unique_identifier), daily._keeping(call))
+        )
+
+    async def post_quantum_readiness(self) -> PostQuantumReadiness:
+        """`Client.post_quantum_readiness` without blocking, for the connection of the pool
+        that is used."""
+        readiness: PostQuantumReadiness = await _waited(
+            self._submit(
+                _READINESS,
+                lambda pool, ticket, error: _lib().kmip_async_post_quantum_readiness(
+                    pool, _COMPLETION, ticket, error
+                ),
+            )
+        )
+        return readiness
 
     async def retire(
         self, unique_identifier: str | Id, reason: Item | Structure, state: int | None = None
@@ -1311,9 +1405,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         self,
         value: bytes,
         *,
-        seconds: float | None,
-        every: float | None = None,
-        silence: float | None = 60,
+        seconds: Time | None,
+        every: Time | None = None,
+        silence: Time | None = 60,
         call: Call | None = None,
     ) -> PollResponse:
         """`Client.wait_for` without blocking: each *Poll* takes a connection of
@@ -1334,37 +1428,17 @@ class AsyncPool(_Changeable, AsyncOperations):
         response: PollResponse = await _waited(future)
         return response
 
-    def batch(self) -> Batch:
-        """An empty batch, to send with `send_batch`: several requests in one
-        message. `Batch(pool, ...)` makes one with its options."""
-        from .batch import Batch
+    def batch(self) -> AsyncBatch:
+        """An empty batch, to send with its `send`: several requests in one
+        message. `AsyncBatch(pool, ...)` makes one with its options."""
+        from .batch import AsyncBatch
 
-        return Batch(self)
+        return AsyncBatch(self)
 
-    def _new_batch(self) -> int:
+    def _new_async_batch(self) -> int:
         with self._life.call() as handle:
             batch: int = _lib().kmip_async_batch_new(handle)
             return batch
-
-    async def send_batch(self, batch: Batch) -> BatchResults:
-        """Sends a batch without blocking and waits for its results."""
-        results: BatchResults = await _waited(self._answer_batch(batch))
-        return results
-
-    def _answer_batch(self, batch: Batch) -> _Answer:
-        from .batch import Batch, _write_options
-
-        if not isinstance(batch, Batch):
-            raise TypeError(f"expected a Batch, not {type(batch).__name__}")
-        c = _lib()
-        with batch._life.call() as handle:
-            _write_options(batch, handle)
-            return self._submit(
-                batch._to_send(),
-                lambda pool, ticket, error: c.kmip_async_batch_send(
-                    pool, handle, _BATCH_COMPLETION, ticket, error
-                ),
-            )
 
     async def detect_profile(self) -> DetectedProfile:
         """Asks the server what it is and which profile there is for it, as

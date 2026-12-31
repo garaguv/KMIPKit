@@ -251,7 +251,7 @@ profile file ([loading a profile](connecting.md#loading-a-profile-from-a-file)).
 ## The pool has no free connection
 
 `ErrorKind.PoolTimeout` means all `Pool` connections stayed borrowed past
-`ClientOptions.PoolWait`. Ensure every `pool.Get()` is inside a `using` block
+`ClientOptions.PoolWait`. Ensure every `pool.Acquire()` is inside a `using` block
 and never held across unrelated I/O, increase pool size, or switch to
 `AsyncPool` for `async`/`await` workloads.
 

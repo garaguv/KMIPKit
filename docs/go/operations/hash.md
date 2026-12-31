@@ -26,12 +26,11 @@ The SHA-256 of some data.
 
 ```go
 func hash(ctx context.Context, client *kmipkit.Client, data []byte) ([]byte, error) {
-	hashed, err := client.Hash(ctx, &kmipkit.HashRequest{
-		CryptographicParameters: kmipkit.CryptographicParameters{
-			HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-		}.Item(),
+	hashed, err := client.Hash(ctx, (&kmipkit.HashRequest{
 		Data: kmipkit.DataBytes(data),
-	})
+	}).WithCryptographicParameters(kmipkit.CryptographicParameters{
+			HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+		}))
 	if err != nil {
 		return nil, err
 	}
@@ -54,12 +53,11 @@ func hashFile(ctx context.Context, client *kmipkit.Client, path string) ([]byte,
 	defer file.Close()
 
 	yes := true
-	request := &kmipkit.HashRequest{
+	request := (&kmipkit.HashRequest{
 		InitIndicator: &yes,
-		CryptographicParameters: kmipkit.CryptographicParameters{
+	}).WithCryptographicParameters(kmipkit.CryptographicParameters{
 			HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-		}.Item(),
-	}
+		})
 	part := make([]byte, 1<<20)
 	for {
 		n, err := io.ReadFull(file, part)

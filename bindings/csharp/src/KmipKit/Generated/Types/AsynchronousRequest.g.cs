@@ -32,7 +32,7 @@ public sealed class AsynchronousRequest : KmipStructure
     /// </summary>
     public byte[] AsynchronousCorrelationValue { get; set; } = null!;
 
-    /// <summary>Sets <see cref="AsynchronousCorrelationValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AsynchronousCorrelationValue"/>, and returns the structure. From 2.0.0 on.</summary>
     public AsynchronousRequest WithAsynchronousCorrelationValue(byte[] value)
     {
         AsynchronousCorrelationValue = value;
@@ -46,7 +46,7 @@ public sealed class AsynchronousRequest : KmipStructure
     /// </summary>
     public uint Operation { get; set; }
 
-    /// <summary>Sets <see cref="Operation"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Operation"/>, and returns the structure. From 2.0.0 on.</summary>
     public AsynchronousRequest WithOperation(uint value)
     {
         Operation = value;
@@ -59,7 +59,7 @@ public sealed class AsynchronousRequest : KmipStructure
     /// </summary>
     public long SubmissionDate { get; set; }
 
-    /// <summary>Sets <see cref="SubmissionDate"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SubmissionDate"/>, and returns the structure. From 2.0.0 on.</summary>
     public AsynchronousRequest WithSubmissionDate(long value)
     {
         SubmissionDate = value;
@@ -73,7 +73,7 @@ public sealed class AsynchronousRequest : KmipStructure
     /// </summary>
     public uint ProcessingStage { get; set; }
 
-    /// <summary>Sets <see cref="ProcessingStage"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ProcessingStage"/>, and returns the structure. From 2.0.0 on.</summary>
     public AsynchronousRequest WithProcessingStage(uint value)
     {
         ProcessingStage = value;

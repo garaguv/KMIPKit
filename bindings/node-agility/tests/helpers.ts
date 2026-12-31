@@ -162,12 +162,13 @@ export class Between {
   }
 
   batch(): Batch {
-    return this.#client.batch();
-  }
-
-  async sendBatch(batch: Batch): Promise<BatchResults> {
-    for (const request of batch.requests) await this.#ask(request);
-    return await this.#client.sendBatch(batch);
+    const batch = this.#client.batch();
+    const send = batch.send.bind(batch);
+    batch.send = async (): Promise<BatchResults> => {
+      for (const request of batch.requests) await this.#ask(request);
+      return await send();
+    };
+    return batch;
   }
 }
 
@@ -256,7 +257,7 @@ export async function byHand<T>(steps: Steps<T>, client: Client): Promise<T> {
       if (ephemeral) batch.ephemeral(receipt);
       return receipt;
     });
-    const results = await client.sendBatch(batch);
+    const results = await batch.send();
     for (const receipt of receipts) steps.answer(results.get(receipt));
   }
   return await steps.result();

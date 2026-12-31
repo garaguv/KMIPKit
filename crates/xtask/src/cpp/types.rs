@@ -184,7 +184,7 @@ fn structure(out: &mut String, each: &Type, names: &Names) -> Result<(), String>
         "\n    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or\n    \
          /// `InvalidRequestError` if the fields cannot go together.\n    \
          [[nodiscard]] Item to_item() const;\n    \
-         /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.\n    \
+         /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.\n    \
          [[nodiscard]] operator Item() const {{ return to_item(); }}\n    \
          /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another\n    \
          /// structure, lacks a required field or has one this one has no place for.\n    \

@@ -96,7 +96,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey ID) (*SigningKey, error) {
 	var length C.size_t
 	der := C.kmip_signing_key_public_key(read, &length)
 	if k.public, err = x509.ParsePKIXPublicKey(C.GoBytes(unsafe.Pointer(der), C.int(length))); err != nil {
-		return nil, signingRefused("crypto/x509 does not read the public key: " + err.Error())
+		return nil, afterSending(signingRefused("crypto/x509 does not read the public key: " + err.Error()))
 	}
 	return k, nil
 }
@@ -233,11 +233,8 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	}
 	var plain []byte
 	err := d.key.with(func(client *Client) error {
-		answer, err := client.Decrypt(nil, &DecryptRequest{
-			UniqueIdentifier:        d.key.privateKey,
-			CryptographicParameters: parameters.Item(),
-			Data:                    DataBytes(nonNil(ciphertext)), // nil would send no Data.
-		})
+		// nil would send no Data.
+		answer, err := client.Decrypt(nil, NewDecryptRequest(d.key.privateKey, nonNil(ciphertext), parameters))
 		if err != nil {
 			return err
 		}
@@ -283,7 +280,8 @@ func kmipHash(hash crypto.Hash) (HashingAlgorithm, bool) {
 
 func signingRefused(what string) *Error {
 	return &Error{
-		Kind:    StatusConfiguration,
-		Message: libraryPrefix + what,
+		Kind:           StatusConfiguration,
+		Message:        libraryPrefix + what,
+		NothingWasSent: true,
 	}
 }

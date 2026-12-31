@@ -176,7 +176,26 @@ public sealed class ProcessTest
     }
 
     [Fact]
-    public async Task ASignalTheProgramCancelsDoesNotStopItsProbe()
+    public void ASecondSignalDuringTheCleanupChangesNothing()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+        using var server = TestServer.Start();
+        using var probe = ProbeWithAnObject(server, "default");
+        Signal(probe, "TERM");
+        Signal(probe, "TERM", mayHaveEnded: true);
+        Assert.True(probe.WaitForExit(60_000), "the probe did not end");
+        Assert.Equal(143, probe.ExitCode);
+        Assert.Equal(0, server.Stored());
+    }
+
+    /// <summary>With SIGTERM, what a Generic Host does.</summary>
+    [Theory]
+    [InlineData("INT")]
+    [InlineData("TERM")]
+    public async Task ASignalTheProgramCancelsStopsItsProbeAndNotTheProgram(string signal)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -184,14 +203,15 @@ public sealed class ProcessTest
         }
         using var server = TestServer.Start();
         using var probe = ProbeWithAnObject(server, "own");
-        Signal(probe, "INT");
+        Signal(probe, signal);
         Task<string> output = probe.StandardOutput.ReadToEndAsync();
         if (!probe.WaitForExit(60_000))
         {
             probe.Kill();
             Assert.Fail("the probe did not end");
         }
-        Assert.Equal("own handler\nstopped False\n", await output);
+        string[] said = (await output).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(["own handler", "stopped True"], said.Order());
         Assert.Equal(0, probe.ExitCode);
         Assert.Equal(0, server.Stored());
     }
@@ -217,11 +237,11 @@ public sealed class ProcessTest
         return probe;
     }
 
-    private static void Signal(Process process, string signal)
+    private static void Signal(Process process, string signal, bool mayHaveEnded = false)
     {
         using var kill = Process.Start("kill", ["-" + signal, process.Id.ToString(CultureInfo.InvariantCulture)]);
         kill.WaitForExit();
-        Assert.Equal(0, kill.ExitCode);
+        Assert.True(kill.ExitCode == 0 || mayHaveEnded, $"kill: {kill.ExitCode}");
     }
 
     [Fact]

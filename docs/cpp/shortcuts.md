@@ -16,10 +16,8 @@ also if the client has moved since; if that was closed or destroyed, it throws
 `LibraryError` and sends nothing.
 
 ```cpp
-auto key = client.create_aes_key(256)
+auto key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
     .name("billing")
-    .usage(kmipkit::spec::CryptographicUsageMask::Encrypt
-         | kmipkit::spec::CryptographicUsageMask::Decrypt)
     .send()
     .unique_identifier;
 
@@ -37,10 +35,9 @@ auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 | Shortcut | Operation | Example |
 |---|---|---|
 | `create(object_type)` | Create | `client.create(spec::ObjectType::SymmetricKey).send()` |
-| `create_symmetric_key(alg, bits)` | Create | `client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256).send()` |
-| `create_aes_key(bits)` | Create | `client.create_aes_key(256).name("k").send()` |
-| `create_key_pair(alg, bits)` | Create Key Pair | `client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048).send()` |
-| `create_aes_key_for(length, purpose)` | Create | `client.create_aes_key_for(length, purpose).send()` |
+| `create_symmetric_key(alg, bits, purpose)` | Create | `client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256, kmipkit::KeyPurpose::Encrypt).send()` |
+| `create_aes_key(bits, purpose)` | Create | `client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("k").send()` |
+| `create_key_pair(alg, bits, purpose)` | Create Key Pair | `client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign).send()` |
 | `create_hmac_key(hashing_algorithm, length)` | Create | `client.create_hmac_key(hashing_algorithm, length).send()` |
 | `create_rsa_key_pair(length, purpose)` | Create Key Pair | `client.create_rsa_key_pair(length, purpose).send()` |
 | `create_ec_key_pair(curve, purpose)` | Create Key Pair | `client.create_ec_key_pair(curve, purpose).send()` |
@@ -159,6 +156,85 @@ The *Object Type* of `import_object` is read from the object, that of
 `create_split_key` is *Split Key*, and the *Put Function* of `put` is *New*. The
 first argument has its type written: what is only between braces,
 `client.check({...})`, is the request.
+
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `client.encrypt_aes_gcm(key, data)` |
+| Decrypt it | `client.decrypt_aes_gcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `client.encrypt_chacha20_poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `client.decrypt_chacha20_poly1305(encrypted)` |
+| An object by its name | `client.find_by_name(name)` |
+| An AES key by HKDF | `client.derive_aes_key_hkdf(key, length, purpose, salt, info)` |
+| An AES key by PBKDF2 | `client.derive_aes_key_pbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `client.get_wrapped_key(key, wrapping_key)` |
+| The same, registered | `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` |
+| The same, imported | `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` |
+| A certificate for a CSR | `client.certify_csr(csr)` |
+| Is the server ready for post-quantum | `client.post_quantum_readiness()` |
+
+`encrypt_aes_gcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`find_by_name` a `Found` (`one`, `all`); and `post_quantum_readiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where `std::nullopt` is *not
+known*. But for the last one, `.send()` sends them. The derived key is a `DeriveKeyCall` and the
+imported one an `ImportCall`, with `.name(text)`, `.attribute(item)` and `.active()`. An `AsyncPool`
+has them too.
+
+How a key is wrapped is a `WrapMode`, the last argument of the three: `Padded` without it, `Unpadded`
+or `OfTheKey`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `.active()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says.
+
+```cpp
+namespace spec = kmipkit::spec;
+using kmipkit::KeyPurpose;
+using Bytes = std::vector<std::uint8_t>;
+
+// The password, stored in the server; and an AES key derived from it. The salt, of 16 bytes at
+// random, is kept to derive the same key again.
+const Bytes password{'c', 'o', 'r', 'r', 'e', 'c', 't', ' ', 'h', 'o', 'r', 's', 'e'};
+const auto secret = kmipkit::Structures::secret_data(
+    spec::SecretDataType::Password,
+    kmipkit::Structures::key_block(spec::KeyFormatType::Opaque, password));
+const auto stored = client.register_object(secret)
+                        .usage(spec::CryptographicUsageMask::DeriveKey).active().send().unique_identifier;
+const Bytes salt = client.rng_retrieve(16).send().data.bytes();
+const auto of_password =
+    client.derive_aes_key_pbkdf2(stored, 256, KeyPurpose::Encrypt, salt).active().send().unique_identifier;
+
+// A key to derive others from, and one of them.
+const auto parent = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
+                        .usage(spec::CryptographicUsageMask::DeriveKey).active().send().unique_identifier;
+const Bytes info{'i', 'n', 'v', 'o', 'i', 'c', 'e', 's'};
+const auto for_invoices =
+    client.derive_aes_key_hkdf(parent, 256, KeyPurpose::Encrypt, {}, info).active().send().unique_identifier;
+
+// A key to wrap others with; and one of them, read wrapped with it and stored again.
+const auto wrapping_key =
+    client.create_aes_key(256, KeyPurpose::Wrap).active().send().unique_identifier;
+const Bytes wrapped = client.get_wrapped_key(for_invoices, wrapping_key).send();
+const auto usage = spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt;
+const auto copied =
+    client.register_wrapped_key(spec::CryptographicAlgorithm::AES, 256, wrapped, wrapping_key, usage)
+        .active().send().unique_identifier;
+
+// A certificate for the request, the bytes of a file, signed by an authority of the server.
+const Bytes csr;
+const auto certificate =
+    client.certify_csr(csr)
+        .attribute(kmipkit::Structures::link(
+            spec::LinkType::CertificateLink, "the authority", client.version()))
+        .send().unique_identifier;
+```
 
 ## Retiring an object
 

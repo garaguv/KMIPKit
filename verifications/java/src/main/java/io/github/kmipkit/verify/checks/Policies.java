@@ -606,11 +606,11 @@ public final class Policies {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
         //       </Name>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
         //       <ApplicationSpecificInformation>
         //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
@@ -632,11 +632,11 @@ public final class Policies {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
         //       </Name>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         ours(s, Area.POLICIES, "Policy: warn mode sends and reports", "a field it would fill in",
@@ -1041,7 +1041,7 @@ public final class Policies {
         byte[] wrong = first.signature().clone();
         wrong[0] ^= 1;
         List<KeySignature> altered =
-            List.of(new KeySignature(first.publicKey(), wrong, first.cryptographicParameters()), signed.get(1));
+            List.of(new KeySignature(first.id(), wrong, first.cryptographicParameters()), signed.get(1));
         boolean taken = step(s, "verifying one altered", c -> {
             try {
                 guard.verifyDual(c, PLAINTEXT, altered);

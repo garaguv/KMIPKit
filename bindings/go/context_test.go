@@ -104,16 +104,16 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 		return err
 	}
 	together := func(client *kmipkit.Client, ctx context.Context) error {
-		_, err := client.SendBatch(ctx, batch(client))
+		_, err := batch(client).Send(ctx)
 		return err
 	}
 	retired := func(client *kmipkit.Client, ctx context.Context) error {
-		made, err := client.CreateAESKey(ctx, 256)
+		made, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 		if err != nil {
 			return err
 		}
 		reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
-		_, err = client.Retire(ctx, made.UniqueIdentifier, reason.Item())
+		_, err = client.Retire(ctx, made.UniqueIdentifier, reason)
 		return err
 	}
 	for name, call := range map[string]func(*kmipkit.Client, context.Context) error{

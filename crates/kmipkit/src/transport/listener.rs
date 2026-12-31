@@ -111,6 +111,7 @@ pub struct ListenerConfig {
     key_passphrase: Option<Zeroizing<String>>,
     authorities: Vec<Pem>,
     server_names: Vec<String>,
+    allow_common_name: bool,
     revocation_lists: Vec<Pem>,
     verify: bool,
     framing: Framing,
@@ -146,6 +147,7 @@ impl ListenerConfig {
             key_passphrase: None,
             authorities: Vec::new(),
             server_names: Vec::new(),
+            allow_common_name: false,
             revocation_lists: Vec::new(),
             verify: true,
             framing: Framing::Tls(Encoding::Ttlv),
@@ -234,9 +236,9 @@ impl ListenerConfig {
 
     /// Accepts only servers whose certificate is for this name: a host name or
     /// an IP address, looked for as a client looks for the name of its server (in
-    /// the *Subject Alternative Name*, or in the *Common Name* of a certificate
-    /// that has no host name there). May be called several times: any of the names
-    /// is enough. Whose certificate has none of them is not accepted, although an
+    /// the *Subject Alternative Name*, unless
+    /// [`allow_common_name`](ListenerConfig::allow_common_name) says otherwise).
+    /// May be called several times: any of the names is enough. Whose certificate has none of them is not accepted, although an
     /// authority signed it ([`Error::Handshake`]).
     ///
     /// By default no name is looked for, and every certificate of the authorities
@@ -254,6 +256,16 @@ impl ListenerConfig {
     /// ```
     pub fn server_name(mut self, name: impl Into<String>) -> ListenerConfig {
         self.server_names.push(name.into());
+        self
+    }
+
+    /// Looks for the names of [`server_name`](ListenerConfig::server_name) in the
+    /// *Common Name* too, of a certificate that has no host name in its *Subject
+    /// Alternative Name*, as
+    /// [`TlsConfig::allow_common_name`](super::tls::TlsConfig::allow_common_name).
+    /// By default it does not count. From 2.0.0 on.
+    pub fn allow_common_name(mut self) -> ListenerConfig {
+        self.allow_common_name = true;
         self
     }
 
@@ -580,17 +592,20 @@ impl ListenerConfig {
             }
             builder.set_cert_store(trust_store(&self.authorities, &self.revocation_lists)?);
             let names = self.server_names.clone();
+            let allowed = self.allow_common_name;
             builder.set_verify_callback(
                 SslVerifyMode::PEER | SslVerifyMode::FAIL_IF_NO_PEER_CERT,
                 move |accepted, chain| {
-                    let named =
-                        |certificate| names.iter().any(|it| module::is_for(certificate, it));
+                    let named = |certificate| {
+                        (names.iter()).any(|it| module::is_for(certificate, it, allowed))
+                    };
                     // The certificate of who connected is the first of the chain.
                     let expected = names.is_empty()
                         || chain.error_depth() > 0
                         || chain.current_cert().is_some_and(named);
                     if accepted && !expected {
-                        chain.set_error(module::of_another_name());
+                        let why = module::of_another_name(chain.current_cert(), &names, allowed);
+                        chain.set_error(why);
                     }
                     accepted && expected
                 },
@@ -616,6 +631,7 @@ impl fmt::Debug for ListenerConfig {
             .field("key_passphrase", &self.key_passphrase.is_some())
             .field("authorities", &self.authorities.len())
             .field("server_names", &self.server_names)
+            .field("allow_common_name", &self.allow_common_name)
             .field("revocation_lists", &self.revocation_lists.len())
             .field("verify", &self.verify)
             .field("timeout", &self.timeout)

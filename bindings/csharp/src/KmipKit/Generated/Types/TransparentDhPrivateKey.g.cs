@@ -33,7 +33,7 @@ public sealed class TransparentDhPrivateKey : KmipStructure
     /// </summary>
     public byte[] P { get; set; } = null!;
 
-    /// <summary>Sets <see cref="P"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="P"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDhPrivateKey WithP(byte[] value)
     {
         P = value;
@@ -46,7 +46,7 @@ public sealed class TransparentDhPrivateKey : KmipStructure
     /// </summary>
     public byte[]? Q { get; set; }
 
-    /// <summary>Sets <see cref="Q"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Q"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDhPrivateKey WithQ(byte[]? value)
     {
         Q = value;
@@ -59,7 +59,7 @@ public sealed class TransparentDhPrivateKey : KmipStructure
     /// </summary>
     public byte[] G { get; set; } = null!;
 
-    /// <summary>Sets <see cref="G"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="G"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDhPrivateKey WithG(byte[] value)
     {
         G = value;
@@ -72,7 +72,7 @@ public sealed class TransparentDhPrivateKey : KmipStructure
     /// </summary>
     public byte[]? J { get; set; }
 
-    /// <summary>Sets <see cref="J"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="J"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDhPrivateKey WithJ(byte[]? value)
     {
         J = value;
@@ -85,7 +85,7 @@ public sealed class TransparentDhPrivateKey : KmipStructure
     /// </summary>
     public byte[] X { get; set; } = null!;
 
-    /// <summary>Sets <see cref="X"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="X"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentDhPrivateKey WithX(byte[] value)
     {
         X = value;

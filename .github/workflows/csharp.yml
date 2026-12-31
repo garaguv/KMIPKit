@@ -1,6 +1,6 @@
 name: C#
 
-# The C# (.NET 8) binding (bindings/csharp), its package of crypto-agility
+# The C# (.NET 10) binding (bindings/csharp), its package of crypto-agility
 # (bindings/csharp-agility), its package for ASP.NET Core
 # (bindings/csharp-aspnetcore) and the verification battery written with them
 # (verifications/csharp). docs/csharp.md says how they are
@@ -53,7 +53,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        dotnet: ['8.0.x']
+        dotnet: ['10.0.x']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,23 +98,6 @@ jobs:
           dotnet build bindings/csharp-aspnetcore/KmipKit.AspNetCore.sln
           dotnet test bindings/csharp-aspnetcore/KmipKit.AspNetCore.sln --no-build --logger "console;verbosity=normal"
           dotnet pack bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj -c Release -o bindings/csharp-aspnetcore/nupkg
-      # The package names EF Core 8 and is of .NET 8: the encrypted columns
-      # with the versions a program may bring instead (docs/csharp/field-encryption.md).
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: runner.os == 'Linux'
-        with:
-          dotnet-version: '10.0.x'
-      - name: Encrypted columns with EF Core 9 and 10
-        if: runner.os == 'Linux'
-        run: |
-          set -euo pipefail
-          cd bindings/csharp-aspnetcore/tests/KmipKit.AspNetCore.Tests
-          dotnet test -p:EfCoreVersion=9.0.23 --filter FieldEncryptionTest
-          dotnet test -p:TestFramework=net10.0 -p:EfCoreVersion=10.0.16 --filter FieldEncryptionTest
-      # .NET 8 cannot write a request of an Ed25519 key (docs/csharp/platform-keys.md).
-      - name: The keys of the KMS with .NET 10
-        if: runner.os == 'Linux'
-        run: dotnet test bindings/csharp/tests/KmipKit.Tests -p:TestFramework=net10.0 --filter SigningKeyTest
 
   verifier:
     name: battery (C#) / Linux
@@ -125,7 +108,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
       - name: Install Rust
         run: |
           rustup toolchain install stable --profile minimal
@@ -140,18 +123,18 @@ jobs:
           export KMIPKIT_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so"
           export KMIPKIT_AGILITY_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so"
           run() {
-            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll "$@"
+            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll "$@"
           }
           run --help
           if run --host 127.0.0.1 --tls-port 1 --claims verifications/claims/cosmian-kms-5.30.0.claims; then
             echo "the battery says it ran without a server" >&2
             exit 1
           fi
-          verifications/check-options.sh dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll
+          verifications/check-options.sh dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
           verifications/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
-            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll
+            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
           verifications/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
-            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll
+            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
 
   passed:
     name: C# passed

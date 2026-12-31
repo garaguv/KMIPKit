@@ -18,6 +18,7 @@ use k8s_openapi::api::core::v1::Secret;
 use kmipkit::Version;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, State, Tag};
 use kmipkit_kubernetes::api::{KmipConnection, KmipObject, KmipSyncedSecret};
 use kmipkit_kubernetes::bounds::Bounds;
@@ -308,10 +309,12 @@ async fn the_settings_of_tls_reach_the_connection() {
     // Its name is in the Common Name alone.
     let named = servers::serve(&of.with_only_a_common_name(), 0);
     let spec = json!({"port": named.port, "serverName": "kms.example.com"});
-    tried(spec, "Connected", "").await;
-    let required = json!({"requireSubjectAltName": true});
-    tried(required, "KmipTls", "Subject Alternative Name").await;
-    let back = json!({"port": lab.kms.port, "serverName": null, "requireSubjectAltName": null});
+    tried(spec, "KmipTls", "Subject Alternative Name").await;
+    tried(json!({"allowCommonName": true}), "Connected", "").await;
+    let gone = json!({"requireSubjectAltName": true});
+    tried(gone, "InvalidSpec", "allowCommonName: true").await;
+    tried(json!({"requireSubjectAltName": null}), "Connected", "").await;
+    let back = json!({"port": lab.kms.port, "serverName": null, "allowCommonName": null});
     tried(back, "Connected", "").await;
     let good = json!({"minimumTlsVersion": "1.3", "cipherSuites": "TLS_AES_128_GCM_SHA256", "groups": "secp384r1",
         "signatureAlgorithms": "ecdsa_secp256r1_sha256", "disableTlsSessionReuse": true, "crl": text(list(&[]))});
@@ -392,6 +395,17 @@ async fn a_key_is_made_once_and_kept() {
     lab.object("payments").await;
     assert_eq!(lab.ready("kmipobjects", "payments").1, "Found");
     assert_eq!(lab.id("payments"), id);
+}
+
+/// A key of any algorithm has the usage declared, one for HMAC codes too.
+#[tokio::test]
+async fn a_key_for_hmac() {
+    let lab = Lab::new();
+    lab.declare(json!({"symmetricKey": {
+        "algorithm": "HMAC-SHA256", "length": 256, "usage": ["MAC Generate", "MAC Verify"],
+    }}));
+    lab.object("payments").await;
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "Created");
 }
 
 #[tokio::test]
@@ -484,7 +498,8 @@ async fn an_object_that_is_not_the_one_declared() {
         CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT,
     );
     let theirs = admin
-        .create_aes_key(128)
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
         .name("payments")
         .attribute(usage)
         .send()
@@ -514,7 +529,8 @@ async fn two_objects_of_one_name() {
     lab.kms.state.lock().unwrap().repeats_names = true;
     for _ in 0..2 {
         lab.admin()
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .name("payments")
             .send()
             .unwrap();
@@ -531,7 +547,8 @@ async fn two_objects_of_one_name() {
 async fn attributes_that_cannot_be_read() {
     let lab = Lab::new();
     lab.admin()
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name("payments")
         .send()
         .unwrap();
@@ -559,7 +576,12 @@ async fn an_object_is_found_on_any_page() {
     let lab = Lab::new();
     for number in 0..7 {
         let name = format!("other-{number}");
-        lab.admin().create_aes_key(256).name(name).send().unwrap();
+        lab.admin()
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .name(name)
+            .send()
+            .unwrap();
     }
     let password = lab.password("database", b"hunter2");
     lab.declare(json!({}));

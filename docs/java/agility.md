@@ -45,7 +45,7 @@ libraries of its own).
 
 ## Building and running
 
-From the root of the repository (Rust, Java 22 or later, Maven 3.9 or
+From the root of the repository (Rust, Java 25 or later, Maven 3.9 or
 later):
 
 ```sh
@@ -798,7 +798,7 @@ System.out.println("made " + key + " as the recipe payments-dek says");
 try {
     // Another request, on any connection of the pool: the same
     // policy refuses a DES key, and nothing is sent.
-    Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64).send()
+    Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64, KeyPurpose.ENCRYPT).send()
         .join().uniqueIdentifier();
     throw new IllegalStateException("the policy did not refuse " + made);
 } catch (CompletionException failed) {
@@ -1196,6 +1196,7 @@ and numbers above:
 | `maxConnectionsPerClient(long)` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `crlFile(Path)`, `crlFiles(Path...)`, `crlPem(byte[])` | none: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
 | `serverNames(List)` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
+| `allowCommonName(boolean)` | false: it does not count | Looks for those names in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on. |
 | `maxMessageItems(long)` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `messageTimeout(Duration)` | null: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
 

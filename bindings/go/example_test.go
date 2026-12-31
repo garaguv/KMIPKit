@@ -33,7 +33,7 @@ func ExampleConnect() {
 	}
 	defer client.Close()
 
-	created, err := client.CreateAESKey(context.Background(), 256)
+	created, err := client.CreateAESKey(context.Background(), 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func ExampleConnect() {
 
 // The request form: every field of the request, for what no shortcut
 // covers (here, ProtectionStorageMasks). Without that field, this request
-// is the one CreateAESKey(ctx, 256, WithName("backups")) sends.
+// is the one CreateAESKey(ctx, 256, KeyPurposeEncrypt, WithName("backups")) sends.
 func ExampleClient_Create() {
 	client, err := kmipkit.Connect(&kmipkit.Options{Host: "kms.example.com", CAFile: "ca.pem"})
 	if err != nil {
@@ -64,16 +64,15 @@ func ExampleClient_Create() {
 }
 
 // A key with a name and what it may be used for: Rust's
-// client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).
+// client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").
 func ExampleClient_CreateAESKey() {
 	client, err := kmipkit.Connect(&kmipkit.Options{Host: "kms.example.com", CAFile: "ca.pem"})
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer client.Close()
-	created, err := client.CreateAESKey(context.Background(), 256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(context.Background(), 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName("backups"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -85,17 +84,18 @@ func ExampleClient_CreateAESKey() {
 // The algorithm and the length come first, then the options in their
 // order.
 func ExampleNewAESKeyRequest() {
-	request := kmipkit.NewAESKeyRequest(256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		log.Fatal(err)
+	}
 	fmt.Println(request.ObjectType)
 	fmt.Println(request.Attributes)
 	// Output:
 	// Symmetric Key
 	// CryptographicAlgorithm: AES
 	// CryptographicLength: 256
-	// Name: backups
 	// CryptographicUsageMask: Encrypt Decrypt
+	// Name: backups
 }
 
 // A key pair whose private key signs and whose public key verifies; then a
@@ -107,9 +107,12 @@ func ExampleNewCreateKeyPairRequest() {
 	}
 	defer client.Close()
 	ctx := context.Background()
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithKeyPairName("signer", "signer-public"),
-		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign,
+		kmipkit.WithKeyPairName("signer", "signer-public"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -120,7 +123,7 @@ func ExampleNewCreateKeyPairRequest() {
 		SaltLength:                    &saltLength,
 		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-	}.Item())
+	})
 	document := []byte("the contract")
 	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(pair.PrivateKeyUniqueIdentifier, document, pss))
 	if err != nil {
@@ -166,7 +169,7 @@ func ExampleClient_Encrypt() {
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
-	}.Item())
+	})
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("the invoice of March"), gcm))
 	if err != nil {
 		log.Fatal(err)
@@ -234,7 +237,11 @@ func ExampleBatch() {
 	defer client.Close()
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)
+	if err != nil {
+		log.Fatal(err)
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -242,7 +249,7 @@ func ExampleBatch() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	results, err := client.SendBatch(context.Background(), batch)
+	results, err := batch.Send(context.Background())
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -304,7 +311,8 @@ func ExampleStructure() {
 		kmipkit.Enumeration(kmipkit.TagBlockCipherMode, kmipkit.BlockCipherModeGCM),
 		kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES),
 		kmipkit.Integer(kmipkit.TagTagLength, 16))
-	fmt.Println(parameters)
+	item, _ := parameters.ToItem()
+	fmt.Println(item)
 
 	key := kmipkit.Bytes(kmipkit.TagKeyMaterial, []byte{1, 2, 3, 4})
 	fmt.Println(key)
@@ -324,8 +332,9 @@ func ExampleCryptographicParameters() {
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		TagLength:              &tagLength,
-	}.Item()
-	fmt.Println(parameters)
+	}
+	item, _ := parameters.ToItem()
+	fmt.Println(item)
 	// Output:
 	// CryptographicParameters
 	//   BlockCipherMode: GCM
@@ -341,8 +350,9 @@ func ExampleSymmetricKey() {
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
-	}}.Item()
-	fmt.Println(key)
+	}}
+	item, _ := key.ToItem()
+	fmt.Println(item)
 	// Output:
 	// SymmetricKey
 	//   KeyBlock

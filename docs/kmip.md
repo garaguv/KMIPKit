@@ -90,7 +90,7 @@ A client library does that part once:
 
 - it writes and reads the messages, in whichever version, encoding and
   transport the server has;
-- it offers the operations as calls with names (`create_aes_key(256)`),
+- it offers the operations as calls with names (`create_aes_key(256, KeyPurpose::Encrypt)`),
   so that an application never sees a tag;
 - it handles what happens around a request: the TLS connection and its
   certificates, a connection that drops, several threads, timeouts;

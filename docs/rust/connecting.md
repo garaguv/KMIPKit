@@ -288,6 +288,8 @@ A server that reads JSON or XML but not every form KMIP allows is talked to
 with its profile, or with the setting it needs:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 use kmipkit::client::MaskNames;
 use kmipkit::profiles;
 use kmipkit::transport::Encoding;
@@ -303,7 +305,7 @@ let mut client = Client::builder("kms.example.com")
 
 // A setting of the builder comes before the profile, and one of a call
 // before the builder.
-let key = client.create_aes_key(256).mask_names(MaskNames::Number).send()?;
+let key = client.create_aes_key(256, KeyPurpose::Encrypt)?.mask_names(MaskNames::Number).send()?;
 ```
 
 A version the profile was not prepared for is an error that names those it
@@ -368,7 +370,8 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::client::{ClientBuilder, UnreadableAttributes};
-use kmipkit::spec::{CryptographicUsageMask, KeyFormatType};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::KeyFormatType;
 use kmipkit::transport::Encoding;
 use kmipkit::{Client, Error, profiles};
 
@@ -425,9 +428,8 @@ fn servers() -> Result<Vec<(String, ClientBuilder)>, profiles::Error> {
 /// it.
 fn example(client: &mut Client) -> Result<(), Error> {
     let key = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .name(common::unique_name("profiles"))
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?
         .unique_identifier;
     // One request may say more than its connection: this one keeps apart
@@ -614,7 +616,9 @@ its answer was lost, the program finds out whether it was done; a key
 given a name, for example, is found by that name:
 
 ```rust
-match client.create_aes_key(256).name("backups").send() {
+use kmipkit::protocol::operations::KeyPurpose;
+
+match client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send() {
     Err(error) if error.is_connection_failure() => {
         // Was it created? The name tells.
         let found = client.locate().name("backups").send()?;

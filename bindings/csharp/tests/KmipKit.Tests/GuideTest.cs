@@ -110,7 +110,7 @@ public sealed class GuideTest
             File.WriteAllText(Path.Combine(directory, "Guide.csproj"), $"""
                 <Project Sdk="Microsoft.NET.Sdk">
                   <PropertyGroup>
-                    <TargetFramework>net8.0</TargetFramework>
+                    <TargetFramework>net10.0</TargetFramework>
                     <LangVersion>12</LangVersion>
                     <Nullable>enable</Nullable>
                     <WarningsAsErrors>nullable</WarningsAsErrors>

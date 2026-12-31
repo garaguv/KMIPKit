@@ -9,9 +9,8 @@ works from any language of the JVM that calls Java (Kotlin, Scala).
 ```java
 static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
     try (Client client = Client.connect(options)) {
-        Id key = client.createAesKey(256)
+        Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
             .name("backups")
-            .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
             .send()
             .uniqueIdentifier();
         client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
@@ -30,12 +29,12 @@ static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](java/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256).name("k").send()` ([shortcuts](java/shortcuts.md)). The server-to-client ones are answered ([guide](java/server-requests.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](java/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256, KeyPurpose.ENCRYPT).name("k").send()` ([shortcuts](java/shortcuts.md)). The server-to-client ones are answered ([guide](java/server-requests.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the JDK. |
 | **Shape** | A blocking `Client`, closed with try-with-resources. A `Pool` for threads. An `AsyncPool` whose methods return `CompletableFuture`s. |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through the Foreign Function & Memory API (`java.lang.foreign`). No JNI, and no C code of the binding's own. |
-| **Needs** | Java 22 or later. The native library `kmipkit_c`: inside the jar from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)). The JVM started with `--enable-native-access` ([why](java/install.md#native-access)). |
-| **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 22 and Java 25, on every change ([where it is tested](java/install.md#where-it-is-tested)). |
+| **Needs** | Java 25 or later. The native library `kmipkit_c`: inside the jar from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)). The JVM started with `--enable-native-access` ([why](java/install.md#native-access)). |
+| **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 25, on every change ([where it is tested](java/install.md#where-it-is-tested)). |
 | **Brings in** | No Java dependency: the jar uses the module `java.base`. Only [`Telemetry`](java/telemetry.md#opentelemetry) needs the OpenTelemetry API, which the program that uses it adds. One native library: the jar's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations are the server's. The one provider of the JCA, [`KmipProvider`](java/platform-keys.md), signs, and decrypts RSA with OAEP, with keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](java/envelope.md), and the hash of a long message to sign. A KMIP server. |
 | **State** | Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](../bindings/java/CHANGELOG.md). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](releases.md)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against five servers so far ([what was tested](interop.md)). See [stability](java/stability.md). |
@@ -108,6 +107,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.GetResponse;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.spec.CryptographicUsageMask;
@@ -184,8 +184,7 @@ public final class Quickstart {
             // The server makes a 256-bit AES key and answers with its
             // identifier. A shortcut starts the request, its methods add to
             // it, send() sends it: the same names as Rust's.
-            Id id = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
+            Id id = client.createAesKey(256, KeyPurpose.ENCRYPT)
                 .send()
                 .uniqueIdentifier();
             System.out.println("created " + id);
@@ -307,7 +306,7 @@ A request is started with a shortcut, refined, and sent:
 static Id newKey(ClientOptions options) {
     try (Client client = Client.connect(options)) {       // a `Client`: one connection
         CreateResponse response = client
-            .createAesKey(256)                            // a shortcut starts the request...
+            .createAesKey(256, KeyPurpose.ENCRYPT)                            // a shortcut starts the request...
             .name("backups")                              // ...its methods add to it...
             .send();                                      // ...send() exchanges it...
         return response.uniqueIdentifier();               // ...and returns a response record.

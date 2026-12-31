@@ -13,7 +13,7 @@ import threading
 import time
 import traceback
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import partial
 from typing import Any
 
@@ -47,6 +47,7 @@ from kmipkit import (
     Refused,
     Retry,
     SecretData,
+    Send,
     TlsDetails,
     byok,
     parameters,
@@ -382,7 +383,7 @@ def test_common_vendor_attribute_by_its_name() -> None:
         "text": lambda value: unhex(value).decode(),
         "integer": int,
         "boolean": lambda value: value == "true",
-        "date": lambda value: datetime.fromtimestamp(int(value), timezone.utc),
+        "date": lambda value: datetime.fromtimestamp(int(value), UTC),
         "bytes": unhex,
         "long": lambda value: Item.long_integer(Tag.ATTRIBUTE_VALUE, int(value)),
     }
@@ -410,6 +411,7 @@ def test_common_vendor_attribute_by_its_name() -> None:
             client.create_symmetric_key(
                 CryptographicAlgorithm.AES,
                 256,
+                KeyPurpose.ENCRYPT,
                 attributes=Attributes().add_vendor_attribute(name, 365),
             )
         with pytest.raises(KmipError):
@@ -461,7 +463,7 @@ def test_common_message_extensions() -> None:
             batch.message_extensions(batch.add(request), [gold, seven])
             # The answer has one item: only what was sent matters.
             with contextlib.suppress(KmipError):
-                client.send_batch(batch)
+                batch.send()
         assert len(transport.sent) == 2
         for message in transport.sent:
             assert message.endswith(written["request"])
@@ -497,7 +499,7 @@ def test_common_structure_where_an_item_is_asked() -> None:
             client.add_attribute("a-key", Name("b-key"))
         with contextlib.suppress(KmipError):
             attributes = Attributes(Name("b-key"))
-            client.create_aes_key_for(128, KeyPurpose.ENCRYPT, attributes=attributes)
+            client.create_aes_key(128, KeyPurpose.ENCRYPT, attributes=attributes)
         with contextlib.suppress(KmipError):
             client.validate(certificates=[Certificate(CertificateType.X_509, b"\1\2")])
         client.add_credential(user)
@@ -546,7 +548,7 @@ def test_common_refusal_in_another_version() -> None:
         with Client.over(Canned(unhex(data)), Version.V2_1) as client:
             batch = client.batch()
             batch.add(request)
-            for ask in (partial(client.send, request), partial(client.send_batch, batch)):
+            for ask in (partial(client.send, request), batch.send):
                 if kind == "done":
                     with pytest.raises(InvalidResponse):
                         ask()
@@ -639,7 +641,7 @@ def test_common_request_with_an_empty_identifier() -> None:
     batch.add(DestroyRequest(unique_identifier=""))
     batch.add(DestroyRequest())
     with client:
-        client.send_batch(batch)
+        batch.send()
     assert identifiers(sent[0]) == ["", None]
 
 
@@ -662,7 +664,7 @@ def test_common_request_with_limits_of_zero() -> None:
     client, sent = in_memory()
     size = HeaderFields(maximum_response_size=0)
     with client:
-        for call in (Call(header_fields=size), Call(exchange_timeout_ms=0)):
+        for call in (Call(header_fields=size), Call(exchange_timeout=0)):
             with pytest.raises(ValueError):
                 client.destroy("a-key", call=call)
     assert not sent
@@ -848,8 +850,12 @@ def _make_the_key(client: Client, kind: str, args: list[str]) -> None:
     if kind == "register":
         block = KeyBlock(KeyFormatType.RAW, bytes(16), CryptographicAlgorithm.AES, 128)
         client.register(SymmetricKey(block).to_item(), active=True)
-    elif kind == "aes_key_for":
-        client.create_aes_key_for(*given, active=True)
+    elif kind == "aes_key":
+        client.create_aes_key(*given, active=True)
+    elif kind == "symmetric_key":
+        client.create_symmetric_key(*given, active=True)
+    elif kind == "algorithm":
+        client.create_key_pair(*given, active=True)
     elif kind == "hmac_key":
         client.create_hmac_key(*given, active=True)
     elif kind == "rsa":
@@ -930,11 +936,15 @@ def test_common_usage_and_date_said_again() -> None:
     dates.add_date_time(Tag.ACTIVATION_DATE, 2000)
     with client:
         with pytest.raises(kmipkit.KmipError):
-            client.create_aes_key_for(256, KeyPurpose.ENCRYPT, active=True, attributes=said)
+            client.create_aes_key(256, KeyPurpose.ENCRYPT, active=True, attributes=said)
         with pytest.raises(kmipkit.KmipError):
             client.create_rsa_key_pair(3072, KeyPurpose.SIGN, private_key_attributes=signs)
         with pytest.raises(kmipkit.KmipError):
             client.locate(attributes=dates)
+        batch = client.batch()
+        both = Attributes().add_usage(mask.SIGN | mask.VERIFY)
+        batch.create_rsa_key_pair(3072, KeyPurpose.SIGN, common_attributes=both)
+        batch.send()
 
     def values(at: int, attributes: int, tag: int) -> list[Any]:
         item: Item | None = sent[at]
@@ -949,6 +959,12 @@ def test_common_usage_and_date_said_again() -> None:
     assert values(1, Tag.PRIVATE_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [4097]
     assert values(1, Tag.PUBLIC_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [2]
     assert values(2, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE) == [1000, 2000]
+    assert values(3, Tag.COMMON_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [3]
+    item = sent[3].child(Tag.BATCH_ITEM)
+    payload = None if item is None else item.child(Tag.REQUEST_PAYLOAD)
+    assert payload is not None
+    assert payload.child(Tag.PRIVATE_KEY_ATTRIBUTES) is None
+    assert payload.child(Tag.PUBLIC_KEY_ATTRIBUTES) is None
 
 
 # Functions of the program.
@@ -1008,7 +1024,7 @@ def failure_of(kind: str) -> KmipError:
         (row[0], error)
         for row in rows("transport_that_says_its_error")
         for error in (
-            [TimeoutError(GONE), asyncio.TimeoutError(GONE)]
+            [TimeoutError(GONE), TimeoutError(GONE)]
             if row[1:] == ["platform"]
             else [failure_of(row[0])]
         )
@@ -1038,7 +1054,7 @@ def test_common_transport_that_says_its_error(kind: str, error: Exception) -> No
 
 def test_common_retry_without_a_wait() -> None:
     kinds: list[int] = []
-    retry = Retry(attempts=3, delay_ms=60_000, max_delay_ms=0)
+    retry = Retry(attempts=3, delay=60, max_delay=0)
     started = time.monotonic()
     with pytest.raises(ConnectionFailure):
         Client(
@@ -1051,7 +1067,7 @@ def test_common_retry_without_a_wait() -> None:
         )
     assert kinds.count(EventKind.RETRYING) == 3
     assert time.monotonic() - started < 30
-    never = Retry(attempts=0, delay_ms=0, backoff=2, max_delay_ms=30_000)
+    never = Retry(attempts=0, delay=0, backoff=2, max_delay=30)
     with pytest.raises(ConnectionFailure):
         Client(
             Options(
@@ -1160,13 +1176,13 @@ def test_common_batch_setting_taken_back() -> None:
     with client:
         client.set_request_hook(lambda message: Refuse("not now"))
         with pytest.raises(Refused) as refused:
-            client.send_batch(batch)
+            batch.send()
         assert refused.value.nothing_was_sent and not sent
         client.set_request_hook(None)
         batch.error_continuation = 0
         batch.client_correlation_value = None
         batch.any_order = False
-        client.send_batch(batch)
+        batch.send()
     for tag in (
         Tag.CLIENT_CORRELATION_VALUE,
         Tag.BATCH_ERROR_CONTINUATION_OPTION,
@@ -1188,7 +1204,7 @@ def test_common_batch_answer_that_cannot_be_read() -> None:
         batch = client.batch()
         asked = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
         versions = batch.discover_versions()
-        results = client.send_batch(batch)
+        results = batch.send()
     with pytest.raises(InvalidResponse):
         results.get(asked)
     payload = results.payload(asked)
@@ -1204,7 +1220,7 @@ def test_common_batch_with_the_request_as_it_was_added() -> None:
     request.unique_identifier = "second"
     batch.add(request)
     with client:
-        client.send_batch(batch)
+        batch.send()
     assert identifiers(sent[0]) == ["first", "second"]
 
 
@@ -1214,8 +1230,8 @@ def test_common_batch_with_the_receipt_of_another() -> None:
     receipt = one.discover_versions()
     other.discover_versions()
     with client:
-        client.send_batch(one)
-        results = client.send_batch(other)
+        one.send()
+        results = other.send()
     with pytest.raises((InvalidArgument, ValueError)):
         results.get(receipt)
 
@@ -1225,9 +1241,9 @@ def test_common_batch_is_sent_once() -> None:
     batch = client.batch()
     receipt = batch.discover_versions()
     with client:
-        client.send_batch(batch)
+        batch.send()
         with pytest.raises(InvalidRequest):
-            client.send_batch(batch)
+            batch.send()
         with pytest.raises(InvalidRequest):
             batch.extensions(receipt, [])
     assert len(sent) == 1
@@ -1236,7 +1252,7 @@ def test_common_batch_is_sent_once() -> None:
 def test_common_batch_that_is_empty() -> None:
     client, sent = in_memory()
     with client, pytest.raises((KmipError, ValueError)):
-        client.send_batch(client.batch())
+        client.batch().send()
     assert not sent
 
 
@@ -1256,6 +1272,26 @@ def test_common_pool_of_size_zero() -> None:
             await AsyncPool.connect(nobody(), 0)
 
     asyncio.run(asynchronous())
+
+
+def test_common_pool_counts_after_closing() -> None:
+    pool = Pool(nobody(), 3)
+
+    async def asynchronous() -> AsyncPool:
+        class Unused:
+            async def exchange(self, request: bytes) -> bytes:
+                raise OSError("nothing is asked")
+
+        other = await AsyncPool.over(Unused(), Version.V2_1)
+        assert other.size == 1
+        await other.aclose()
+        return other
+
+    assert pool.size == 3
+    pool.close()
+    other = asyncio.run(asynchronous())
+    assert (pool.size, pool.idle, pool.in_use) == (3, 0, 0)
+    assert (other.size, other.idle, other.in_use, other.in_flight) == (1, 0, 0, 0)
 
 
 def test_common_credentials_in_their_order() -> None:
@@ -1293,8 +1329,8 @@ def test_common_async_pool_says_its_version() -> None:
 class Told:
     """A transport of the program that answers when it is told to."""
 
-    exchange_timeout_ms = 0
-    pool_wait_ms: int | None = None
+    exchange_timeout: float = 0
+    pool_wait: float | None = None
 
     def __init__(self) -> None:
         self.asked = asyncio.Semaphore(0)
@@ -1346,10 +1382,49 @@ def test_common_async_pool_closed_at_once(waits: bool) -> None:
     asyncio.run(main())
 
 
+def test_common_async_pool_closed_by_its_hook() -> None:
+    async def main() -> None:
+        pool = await AsyncPool.over(Told(), Version.V2_1)
+
+        def closes(_: Any) -> Send:
+            pool.close_now()
+            return Send()
+
+        pool.set_request_hook(closes)
+        await pool.validate_request(QueryRequest())
+        assert pool.closed
+        await pool.aclose()
+
+        for lent in (False, True):
+            pool = await AsyncPool.over(Told(), Version.V2_1)
+            on = await pool.acquire() if lent else pool
+            asked, told = threading.Event(), threading.Event()
+
+            def waits(_: Any, asked: Any = asked, told: Any = told) -> Send:
+                asked.set()
+                assert told.wait(30)
+                return Send()
+
+            on.set_request_hook(waits)
+            request = QueryRequest()
+            check = asyncio.create_task(
+                asyncio.to_thread(asyncio.run, on.validate_request(request))
+            )
+            await asyncio.to_thread(asked.wait, 30)
+            started = time.monotonic()
+            pool.close_now()
+            assert time.monotonic() - started < 20
+            assert pool.closed and on.closed and not check.done()
+            told.set()
+            await check
+            await pool.aclose()
+
+    asyncio.run(main())
+
+
 def test_common_async_pool_opening_that_is_ended() -> None:
     async def main(port: int) -> None:
-        minute = 60_000
-        silent = Options(host="127.0.0.1", port=port, timeout_ms=minute, connect_timeout_ms=minute)
+        silent = Options(host="127.0.0.1", port=port, timeout=60, connect_timeout=60)
         opening = asyncio.create_task(AsyncPool.connect(silent, 1))
         await asyncio.sleep(0.2)
         opening.cancel()
@@ -1371,7 +1446,7 @@ def test_an_encoding_that_is_not_known() -> None:
 def test_common_async_transport_with_a_time_of_its_own() -> None:
     async def main() -> None:
         told = Told()
-        told.exchange_timeout_ms = 50
+        told.exchange_timeout = 0.05
         async with await AsyncPool.over(told, Version.V2_1) as pool:
             await pool.discover_versions()
 
@@ -1384,7 +1459,7 @@ def test_common_async_transport_with_a_time_of_its_own() -> None:
 def test_common_async_transport_with_a_wait_of_its_own() -> None:
     async def main() -> None:
         told = Told()
-        told.pool_wait_ms = 50
+        told.pool_wait = 0.05
         async with await AsyncPool.over(told, Version.V2_1) as pool:
             first = asyncio.ensure_future(pool.discover_versions())
             await told.asked.acquire()
@@ -1418,7 +1493,7 @@ def test_refusal_in_another_version_through_the_async_pool() -> None:
                 one = await pool.acquire() if taken else pool
                 batch = one.batch()
                 batch.add(request)
-                for ask in (partial(one.send, request), partial(one.send_batch, batch)):
+                for ask in (partial(one.send, request), batch.send):
                     if kind == "done":
                         with pytest.raises(InvalidResponse):
                             await ask()

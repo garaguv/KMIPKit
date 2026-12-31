@@ -80,7 +80,8 @@ impl JwsKey {
         public_key: impl Into<Identifier>,
         algorithm: Option<&str>,
     ) -> Result<JwsKey, Error> {
-        Self::of(PublicKey::read(client, &public_key.into())?, algorithm)
+        client
+            .whole_call(|client| Self::of(PublicKey::read(client, &public_key.into())?, algorithm))
     }
 
     fn of(key: PublicKey, algorithm: Option<&str>) -> Result<JwsKey, Error> {
@@ -89,6 +90,10 @@ impl JwsKey {
         };
         let bytes = base64url(&key.der[plain.prefix.len()..]);
         let name = plain.name;
+        // ML-KEM does not sign, and JOSE has no algorithm for SLH-DSA.
+        if !name.starts_with("ML-DSA") && !name.starts_with("Ed") {
+            return Err(no_algorithm());
+        }
         let (default, members) = if name.starts_with("ML-DSA") {
             (
                 name,
@@ -162,10 +167,13 @@ impl JwsKey {
         let Some((algorithm, scheme)) = choices.iter().find(|(name, _)| *name == wanted) else {
             let mut names: Vec<_> = choices.iter().map(|(name, _)| *name).collect();
             names.dedup();
-            return Err(Error::Key(format!(
-                "the key is of {kind}, which signs with {}, not with `{wanted}`",
-                names.join(", ")
-            )));
+            return Err(Error::Key(
+                format!(
+                    "the key is of {kind}, which signs with {}, not with `{wanted}`",
+                    names.join(", ")
+                )
+                .into(),
+            ));
         };
         let digest = hash(MessageDigest::sha256(), format!("{{{members}}}").as_bytes())
             .map_err(|error| crypto(&error))?;
@@ -220,14 +228,16 @@ impl JwsKey {
         private_key: impl Into<Identifier>,
         signing_input: &[u8],
     ) -> Result<Vec<u8>, Error> {
-        let input = Input::Message(signing_input);
-        self.key.sign(
-            client,
-            &private_key.into(),
-            self.scheme,
-            input,
-            self.algorithm,
-        )
+        client.whole_call(|client| {
+            let input = Input::Message(signing_input);
+            self.key.sign(
+                client,
+                &private_key.into(),
+                self.scheme,
+                input,
+                self.algorithm,
+            )
+        })
     }
 }
 

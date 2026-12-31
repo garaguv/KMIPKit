@@ -46,8 +46,8 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <!-- The Foreign Function & Memory API is final from Java 22. -->
-    <maven.compiler.release>22</maven.compiler.release>
+    <!-- The oldest with support (docs/java/stability.md). -->
+    <maven.compiler.release>25</maven.compiler.release>
     <!-- Reproducible jars. -->
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     <!-- The C libraries the jar carries (the release names them): none here. -->
@@ -162,7 +162,7 @@
             <configuration>
               <rules>
                 <requireJavaVersion>
-                  <version>[22,)</version>
+                  <version>[25,)</version>
                 </requireJavaVersion>
                 <requireMavenVersion>
                   <version>[3.9,)</version>

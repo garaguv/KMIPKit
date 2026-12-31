@@ -761,6 +761,7 @@ fn node_name(c: &str, python: &str) -> String {
         "kmip_incoming_socket" => return "Incoming.socket".into(),
         "kmip_pool_new" => return "Pool.connect".into(),
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
+        "kmip_async_batch_send" => return "Batch.send".into(),
         "kmip_blind_index_open" => return "BlindIndex.open".into(),
         "kmip_jws_key_read" => return "JwsKey.read".into(),
         // `fileno` is of the files of Python.
@@ -768,10 +769,15 @@ fn node_name(c: &str, python: &str) -> String {
         _ if c.starts_with("KMIP_") => return python.into(),
         _ => {}
     }
-    let python = python
+    // A time is of milliseconds here, and of seconds there.
+    let milliseconds = match c.ends_with("_ms") && !python.ends_with("_ms") {
+        true => format!("{python}_ms"),
+        false => python.to_string(),
+    };
+    let python = milliseconds
         .strip_prefix("kmipkit.vendors.")
-        .or_else(|| python.strip_prefix("kmipkit."))
-        .unwrap_or(python);
+        .or_else(|| milliseconds.strip_prefix("kmipkit."))
+        .unwrap_or(&milliseconds);
     // A structure of KMIP: the pair of functions, or a field of its interface.
     if let Some(structure) = python.strip_prefix("structures.") {
         return match structure.split_once('.') {
@@ -1184,6 +1190,23 @@ fn structure_of(field: &PayloadField) -> Option<(&str, bool)> {
     (ffi::is_type(name) && name != "ProtocolVersion").then_some((name, many))
 }
 
+/// The same of a field where several structures may be, each by its name: the type
+/// of `named.ts` that one is given as, and what makes its item.
+fn named_of(field: &PayloadField) -> Option<(&'static str, &'static str)> {
+    match field.crossing.as_str() {
+        "object" => Some(("ManagedObject", "managedObject")),
+        "attribute" | "optional_attribute" => Some(("AttributeSource", "attributeSource")),
+        _ => None,
+    }
+}
+
+/// What makes the item of a structure given for a field, if one may be.
+fn maker_of(field: &PayloadField) -> Option<String> {
+    let of_types = |(name, _)| format!("types.{}", types::lower_first(name));
+    let named = || named_of(field).map(|(_, maker)| maker.to_string());
+    structure_of(field).map(of_types).or_else(named)
+}
+
 /// The type of what a program gives for a field, without what says that it may be
 /// absent, and whether it may be: a structure by its fields too.
 fn given_type(field: &PayloadField) -> Result<(String, bool), String> {
@@ -1191,7 +1214,10 @@ fn given_type(field: &PayloadField) -> Result<(String, bool), String> {
     Ok(match structure_of(field) {
         Some((name, false)) => (format!("Item | Given<types.{name}>"), absent),
         Some((name, true)) => (format!("readonly (Item | Given<types.{name}>)[]"), absent),
-        None => (kind, absent),
+        None => match named_of(field) {
+            Some((name, _)) => (format!("Item | {name}"), absent),
+            None => (kind, absent),
+        },
     })
 }
 
@@ -1217,53 +1243,69 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.attributes(attributes, name=name, usage=usage, active=active)" => {
             "shortcuts.attributes(attributes, { name, usage, active })"
         }
-        "_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active)" => {
-            "shortcuts.attributes(attributes, { algorithm, length, name, usage, active })"
+        "_shortcuts.key(\"aes_key\", (length, purpose), attributes, name=name, usage=usage, active=active)" => {
+            "shortcuts.key('aes_key', [length, purpose], attributes, { name, usage, active })"
         }
-        "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active)" => {
-            "shortcuts.attributes(attributes, {\n      algorithm: CryptographicAlgorithm.AES,\n      length,\n      name,\n      usage,\n      active,\n    })"
+        "_shortcuts.key(\"symmetric_key\", (algorithm, length, purpose), attributes, name=name, usage=usage, active=active)" => {
+            "shortcuts.key('symmetric_key', [algorithm, length, purpose], attributes, { name, usage, active })"
         }
-        "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active)" => {
-            "shortcuts.attributes(commonAttributes, { algorithm, length, active })"
-        }
-        "_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))" => {
-            "shortcuts.attributes(privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n    })"
-        }
-        "_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))" => {
-            "shortcuts.attributes(publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n    })"
-        }
-        "_shortcuts.key(\"aes_key_for\", (length, purpose), attributes, name=name, active=active)" => {
-            "shortcuts.key('aes_key_for', [length, purpose], attributes, { name, active })"
-        }
-        "_shortcuts.key(\"hmac_key\", (hashing_algorithm, length), attributes, name=name, active=active)" => {
-            "shortcuts.key('hmac_key', [hashingAlgorithm, length], attributes, { name, active })"
+        "_shortcuts.key(\"hmac_key\", (hashing_algorithm, length), attributes, name=name, usage=usage, active=active)" => {
+            "shortcuts.key('hmac_key', [hashingAlgorithm, length], attributes, { name, usage, active })"
         }
         "_shortcuts.pair(\"rsa\", (length, purpose), 0, common_attributes, active=active)" => {
             "shortcuts.pair('rsa', [length, purpose], 0, commonAttributes, { active })"
         }
-        "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))" => {
-            "shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n    })"
+        "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
         }
-        "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))" => {
-            "shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n    })"
+        "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
         }
         "_shortcuts.pair(\"ec\", (curve, purpose), 0, common_attributes, active=active)" => {
             "shortcuts.pair('ec', [curve, purpose], 0, commonAttributes, { active })"
         }
-        "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))" => {
-            "shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n    })"
+        "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
         }
-        "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))" => {
-            "shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n    })"
+        "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
+        }
+        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 0, common_attributes, active=active)" => {
+            "shortcuts.pair('algorithm', [algorithm, length, purpose], 0, commonAttributes, { active })"
+        }
+        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('algorithm', [algorithm, length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
+        }
+        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('algorithm', [algorithm, length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
         }
         "_shortcuts.pair(\"algorithm_of\", (algorithm,), 0, common_attributes, active=active)" => {
             "shortcuts.pair('algorithm_of', [algorithm], 0, commonAttributes, { active })"
         }
-        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))" => {
-            "shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n    })"
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)" => {
+            "shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n      common: commonAttributes,\n    })"
         }
-        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))" => {
-            "shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n    })"
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)" => {
+            "shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n      common: commonAttributes,\n    })"
+        }
+        "_shortcuts.csr(csr, attributes, name=name)" => "shortcuts.csr(csr, attributes, { name })",
+        "_shortcuts.derived(\"hkdf\", (key, length, purpose, salt, info, hash), attributes, name=name, active=active)" => {
+            "shortcuts.derived(\n      { from: key, length, purpose, salt, info, hash },\n      attributes,\n      { name, active },\n    )"
+        }
+        "_shortcuts.derived(\"pbkdf2\", (password, length, purpose, salt, iterations, hash), attributes, name=name, active=active)" => {
+            "shortcuts.derived(\n      { from: password, length, purpose, salt, iterations, hash },\n      attributes,\n      { name, active },\n    )"
+        }
+        "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
+            "shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage, how }, attributes, {\n      name,\n      active,\n    })"
+        }
+        "_shortcuts.registered(\"register_private_key_seed\", (algorithm, seed, usage), attributes, name=name, active=active)" => {
+            "shortcuts.registered({ algorithm, seed, usage }, attributes, { name, active })"
+        }
+        "_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active)" => {
+            "shortcuts.importedSeed(newIdentifier, { algorithm, seed, usage }, attributes, {\n      name,\n      active,\n    })"
+        }
+        "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
+            "shortcuts.imported(\n      newIdentifier,\n      { algorithm, length, wrapped, wrappingKey, usage, how },\n      attributes,\n      { name, active },\n    )"
         }
         "_shortcuts.object_type(object_type, object)" => "shortcuts.objectType(objectType, object)",
         "_shortcuts.references(attribute_references)" => {
@@ -1281,6 +1323,7 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
         "int" => "number",
         "Bytes" => "Uint8Array",
         "bool" => "boolean",
+        "str | Id" => "Identifier",
         "tuple[int, int] | None" => "readonly [number, number] | null",
         "tuple[str, str] | None" => "readonly [string, string] | null",
         "Sequence[Item | int | tuple[str, str]] | None" => {
@@ -1292,9 +1335,7 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
 }
 
 fn operations_module(operations: &[Operation]) -> Result<String, String> {
-    let mut tables: BTreeSet<String> = ["CryptographicAlgorithm", "ObjectType", "Operation"]
-        .map(String::from)
-        .into();
+    let mut tables: BTreeSet<String> = ["ObjectType", "Operation"].map(String::from).into();
     let mut body = String::new();
     let mut methods = String::new();
     let mut functions = String::new();
@@ -1357,6 +1398,8 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
          import type {{ Item, VendorAttributeName }} from './item.ts';\n\
+         import type {{ AttributeSource, ManagedObject }} from './named.ts';\n\
+         import {{ attributeSource, managedObject }} from './named.ts';\n\
          import * as shortcuts from './shortcuts.ts';\n\
          import type {{ Given }} from './structure.ts';\n\
          import {{ structured }} from './structure.ts';\n\
@@ -1419,21 +1462,17 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     let _ = writeln!(
         out,
         "/** What `{v}Request` is made with: its fields{}. */\nexport interface {v}Fields {{",
-        match payload
-            .fields
-            .iter()
-            .any(|field| structure_of(field).is_some())
-        {
+        match payload.fields.iter().any(|field| maker_of(field).is_some()) {
             true => ", where a structure is an item or its own fields",
             false => "",
         }
     );
     members(out, payload, false)?;
     out.push_str("}\n\n");
-    let structures: Vec<(&PayloadField, &str, bool)> = payload
+    let structures: Vec<(&PayloadField, String)> = payload
         .fields
         .iter()
-        .filter_map(|field| structure_of(field).map(|(name, many)| (field, name, many)))
+        .filter_map(|field| maker_of(field).map(|maker| (field, maker)))
         .collect();
     comment(out, "", &payload.docs);
     let _ = writeln!(
@@ -1452,9 +1491,7 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
             false => {
                 let each: Vec<String> = structures
                     .iter()
-                    .map(|(field, name, _)| {
-                        format!("{}: types.{}", camel(&field.name), types::lower_first(name))
-                    })
+                    .map(|(field, maker)| format!("{}: {maker}", camel(&field.name)))
                     .collect();
                 format!("structured(fields, {{ {} }})", each.join(", "))
             }
@@ -1736,6 +1773,15 @@ fn node_doc(line: &str) -> String {
     line.replace("`usage=(private, public)`", "`usage: [private, public]`")
         .replace("`name=(private, public)`", "`name: [private, public]`")
         .replace("`active=True`", "`active: true`")
+        .replace(
+            "`Attributes().add_boolean(Tag.SENSITIVE, True)`",
+            "`new Attributes().addBoolean(Tag.SENSITIVE, true)`",
+        )
+        .replace(
+            "`add_boolean(Tag.EXTRACTABLE, False)`",
+            "`addBoolean(Tag.EXTRACTABLE, false)`",
+        )
+        .replace("`Item.to_pem`", "`Item.toPem`")
         .split('`')
         .enumerate()
         .map(|(index, part)| {

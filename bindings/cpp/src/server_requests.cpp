@@ -467,9 +467,13 @@ RespondResult respond(
         time = std::chrono::floor<std::chrono::seconds>(options.time_stamp->time_since_epoch())
                    .count();
     }
-    const kmip_status st = kmip_respond_within(&c_handler, in,
-        options.time_stamp ? &time : nullptr, options.max_message_size, options.max_depth,
-        options.max_message_items, &out_buf.value, &role, &err);
+    kmip_responding how = KMIP_RESPONDING_INIT;
+    how.time_stamp = options.time_stamp ? &time : nullptr;
+    how.max_message_size = options.max_message_size;
+    how.max_depth = options.max_depth;
+    how.max_message_items = options.max_message_items;
+    const kmip_status st =
+        kmip_respond(&c_handler, in, &how, &out_buf.value, &role, &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }

@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use certificates::Certificates;
 use kmipkit::client::Event;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::telemetry::Telemetry;
 use kmipkit::{Client, ErrorKind, Version};
 use opentelemetry::global;
@@ -93,8 +94,12 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
         .unwrap();
     telemetry.observe_pool("kms", &pool);
 
-    let mut client = pool.get().unwrap();
-    let created = client.create_aes_key(256).send().unwrap();
+    let mut client = pool.acquire().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.get(&created.unique_identifier).send().unwrap();
     client.get("no such object").send().unwrap_err();
 
@@ -186,7 +191,7 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
     // One that is closed says nothing.
     let closed = Client::builder("localhost").pool(3).unwrap();
     telemetry.observe_pool("closed", &closed);
-    closed.close();
+    closed.close_now();
     metrics.reset();
     meters.force_flush().unwrap();
     let finished = metrics.get_finished_metrics().unwrap();

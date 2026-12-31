@@ -149,7 +149,7 @@ static void common_agility_inventory_as_it_is_now(struct connected on)
 {
     kmip_agility_created key = make(on, "dek", "c-common-inventory");
     char *json = NULL;
-    CHECK(kmip_agility_inventory(on.client, on.guard, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_inventory(on.client, on.guard, NULL, &json, NULL, NULL) == KMIP_STATUS_OK);
     inventory_of_one = json == NULL ? "" : json;
     rows("agility_inventory_as_it_is_now", as_it_is_now);
     kmip_agility_string_free(json);
@@ -424,7 +424,7 @@ static void common_agility_page_of_size_zero(struct connected on)
 {
     kmip_agility_created key = make(on, "dek", "c-common-page");
     char *json = NULL;
-    CHECK(kmip_agility_inventory(on.client, on.guard, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_inventory(on.client, on.guard, NULL, &json, NULL, NULL) == KMIP_STATUS_OK);
     CHECK(json != NULL && strstr(json, key.unique_identifier.text) != NULL);
     kmip_agility_string_free(json);
     kmip_agility_created_free(&key);
@@ -435,7 +435,7 @@ static void not_now(void *user, const uint8_t *message, size_t length, kmip_verd
 {
     kmip_item *read = NULL;
     uint32_t operation = 0;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, length, NULL, &read, NULL) == KMIP_STATUS_OK);
     CHECK(kmip_item_get_enumeration(kmip_item_find(read, KMIP_TAG_OPERATION), &operation));
     if (user != NULL || operation == KMIP_OPERATION_RE_KEY) {
         kmip_verdict_refuse(verdict, "not now", NULL);
@@ -490,12 +490,12 @@ static void common_agility_inventory_ends_in_time(void)
         char *json = NULL;
         kmip_agility_error *error = NULL;
         kmip_status status =
-            kmip_agility_inventory_with(on.client, guards[index], &options, &json, &error, NULL);
+            kmip_agility_inventory(on.client, guards[index], &options, &json, &error, NULL);
         ends_in_time(status, json, error);
     }
     char *json = NULL;
     kmip_agility_error *error = NULL;
-    kmip_status status = kmip_agility_certificates_with(on.client, 0, &options, &json, &error, NULL);
+    kmip_status status = kmip_agility_certificates(on.client, 0, &options, &json, &error, NULL);
     ends_in_time(status, json, error);
     disconnect(on);
 
@@ -504,13 +504,13 @@ static void common_agility_inventory_ends_in_time(void)
     options.time_limit_ms = -1;
     const kmip_agility_inventory_options *given[] = {NULL, &options};
     for (size_t index = 0; index < 2; index++) {
-        CHECK(kmip_agility_inventory_with(on.client, NULL, given[index], &json, NULL, NULL)
+        CHECK(kmip_agility_inventory(on.client, NULL, given[index], &json, NULL, NULL)
               == KMIP_STATUS_OK);
         CHECK(json != NULL && strstr(json, "\"complete\":true") != NULL);
         kmip_agility_string_free(json);
         json = NULL;
     }
-    CHECK(kmip_agility_inventory_with(on.client, NULL, NULL, NULL, NULL, NULL)
+    CHECK(kmip_agility_inventory(on.client, NULL, NULL, NULL, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
     disconnect(on);
 }
@@ -570,7 +570,7 @@ static kmip_async_pool *pool_of_the_server(const char *port)
     options.certificate_file = getenv("KMIP_TEST_CERT");
     options.key_file = getenv("KMIP_TEST_KEY");
     kmip_async_pool *pool = NULL;
-    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL) == KMIP_STATUS_OK);
     return pool;
 }
 
@@ -594,7 +594,7 @@ static void tasks_over_the_asynchronous_pool(struct connected on)
     kmip_agility_step_free(&to.done);
 
     to.over = false;
-    CHECK(kmip_agility_certificates(on.client, 0, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_certificates(on.client, 0, NULL, &json, NULL, NULL) == KMIP_STATUS_OK);
     wait_for(kmip_agility_certificates_async(pool, 0, NULL, &async, NULL), &to);
     CHECK(to.status == KMIP_STATUS_OK && to.done.json != NULL && json != NULL &&
           strcmp(to.done.json, json) == 0);
@@ -1086,7 +1086,7 @@ static kmip_buffer parameters_of(uint32_t mode)
     fields.random_iv = &random_iv;
     kmip_item *item = kmip_item_cryptographic_parameters(&fields);
     kmip_buffer encoded = KMIP_BUFFER_INIT;
-    CHECK(kmip_item_encode(item, KMIP_ENCODING_TTLV, &encoded, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_encode(item, KMIP_ENCODING_TTLV, NULL, &encoded, NULL) == KMIP_STATUS_OK);
     kmip_item_free(item);
     return encoded;
 }
@@ -1166,7 +1166,7 @@ static kmip_async_pool *pool_that_retries(const char *port)
     retry.also = (kmip_u32_list){also, 4};
     options.retry = &retry;
     kmip_async_pool *pool = NULL;
-    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL) == KMIP_STATUS_OK);
     return pool;
 }
 
@@ -1441,7 +1441,7 @@ static void common_agility_old_keys_of_a_reencryption(struct connected on)
     kmip_agility_created other = make(on, "dek", "c-common-another");
     kmip_buffer gcm = parameters_of(KMIP_BLOCK_CIPHER_MODE_GCM);
     kmip_item *parameters = NULL;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, &parameters, NULL)
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, NULL, &parameters, NULL)
           == KMIP_STATUS_OK);
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
     encrypt.unique_identifier = old.unique_identifier;
@@ -1566,7 +1566,7 @@ static void common_agility_task_a_request_at_a_time(struct connected on)
     kmip_agility_created old = make(on, "dek", name);
     kmip_buffer gcm = parameters_of(KMIP_BLOCK_CIPHER_MODE_GCM);
     kmip_item *parameters = NULL;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, &parameters, NULL)
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, NULL, &parameters, NULL)
           == KMIP_STATUS_OK);
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
     encrypt.unique_identifier = old.unique_identifier;
@@ -1612,7 +1612,7 @@ static void common_agility_task_a_request_at_a_time(struct connected on)
 
     kmip_agility_failure not_today = KMIP_AGILITY_FAILURE_INIT;
     not_today.message = "not today";
-    CHECK(kmip_agility_inventory_start(0, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_inventory_start(NULL, NULL, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
     while (step.operation != 0 && step.operation != KMIP_OPERATION_GET_ATTRIBUTES) {
         kmip_error *error = NULL;

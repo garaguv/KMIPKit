@@ -25,7 +25,7 @@ var pss = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 	MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
-}.Item())
+})
 
 // verify says whether signature is the signature of data, as the server says.
 func verify(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID, data string, signature []byte) (bool, error) {
@@ -75,8 +75,11 @@ func withKeyPair(ctx context.Context, client *kmipkit.Client) error {
 	// verifies. Each gets its own usage mask (WithKeyPairUsage, the private
 	// key's first); the algorithm and the length go in the common
 	// attributes, which both share.
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign)
+	if err != nil {
+		return err
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		return err
 	}

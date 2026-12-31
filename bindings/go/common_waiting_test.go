@@ -53,7 +53,7 @@ func (s *testServer) later(t *testing.T, script string) (value []byte, waiters [
 	t.Cleanup(func() { _ = pool.Close() })
 	async := must(kmipkit.NewAsyncPool(options, 1))
 	t.Cleanup(func() { _ = async.Close() })
-	err := client.SendWith(t.Context(), kmipkit.NewAESKeyRequest(256), nil,
+	err := client.SendWith(t.Context(), must(kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)), nil,
 		&kmipkit.CallOptions{Asynchronous: kmipkit.AsynchronousIndicatorOptional})
 	var pending *kmipkit.Error
 	if !errors.As(err, &pending) || pending.Kind != kmipkit.StatusPending {
@@ -174,7 +174,7 @@ func TestCommonInterruptedSaysWhatIsLeft(t *testing.T) {
 	for _, row := range commonRows(t, "interrupted_says_what_is_left") {
 		client := s.connect(t, s.scripted(t, row[0]))
 		public := must(os.ReadFile(s.file("wrapping-key.pem")))
-		key := must(client.CreateAESKey(t.Context(), 256)).UniqueIdentifier
+		key := must(client.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt)).UniqueIdentifier
 		_, err := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, public, "")
 		var failed *kmipkit.Error
 		if !errors.As(err, &failed) || failed.Values == nil || len(failed.Values.Left) != 1 {
@@ -202,7 +202,7 @@ func TestWhatIsMarkedAsOnceIsNotSentAgain(t *testing.T) {
 	batch := pool.NewBatch()
 	must(batch.Add(locate, nil))
 	kmipkit.BatchOnce(batch)
-	_, err = pool.SendBatch(t.Context(), batch)
+	_, err = batch.Send(t.Context())
 	expect(t, err != nil, "the batch is lost")
 	expect(t, sent() == "sent 2", sent())
 	expect(t, pool.Send(t.Context(), locate, &kmipkit.LocateResponse{}) == nil, "it is asked again")

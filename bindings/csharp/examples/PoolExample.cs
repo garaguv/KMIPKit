@@ -68,7 +68,7 @@ internal static class PoolExample
         Id? key = null;
         try
         {
-            using (var client = pool.Get())
+            using (var client = pool.Acquire())
             {
                 key = Common.CreateAesKey(client, Common.UniqueName("pool"),
                     CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt);
@@ -90,7 +90,7 @@ internal static class PoolExample
             // Remove the key, whatever happened.
             if (key is not null)
             {
-                using var client = pool.Get();
+                using var client = pool.Acquire();
                 Common.Remove(client, key);
             }
         }

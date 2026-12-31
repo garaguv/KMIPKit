@@ -3,7 +3,7 @@
 //!
 //! An envelope is made with the identifier of the KMS key, set up with the
 //! `kmip_envelope_set_*` functions, and then used by any number of threads
-//! at once, each with its own client (`kmip_pool_get` gives them). It is
+//! at once, each with its own client (`kmip_pool_acquire` gives them). It is
 //! synchronous only. Its settings must not change while another thread
 //! uses it.
 

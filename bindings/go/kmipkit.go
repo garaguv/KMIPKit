@@ -32,7 +32,7 @@
 // methods CreateAESKey and CreateSymmetricKey of a Client, a Pool and an
 // AsyncPool, which send at once:
 //
-//	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName("backups"))
+//	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
 //	got, err := client.Get(ctx, kmipkit.NewGetRequest(created.UniqueIdentifier))
 //
 // Retire, a method of the three too, is Rust's client.retire: it revokes an
@@ -812,6 +812,12 @@ func argumentError(format string, values ...any) *Error {
 		Message:        libraryPrefix + fmt.Sprintf(format, values...),
 		NothingWasSent: true,
 	}
+}
+
+// afterSending is err, that Go just made, of a call that had sent something before.
+func afterSending(err *Error) *Error {
+	err.NothingWasSent = false
+	return err
 }
 
 // errClosed is the error of an object used after Close.

@@ -244,7 +244,7 @@ console.log(parameters.describe());
 console.log(revocationReason(RevocationReasonCode.KEY_COMPROMISE, 'laptop lost'));
 const key = symmetricKey({
   keyFormatType: KeyFormatType.RAW,
-  keyMaterial: Buffer.alloc(32),
+  keyMaterial: randomBytes(32),
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
   cryptographicLength: 256,
 });
@@ -304,14 +304,16 @@ console.log(keyBlock.wrappedKeyValue?.length, keyBlock.keyWrappingData?.wrapping
 const limits = types.usageLimits.toItem({ total: 1000, unit: UsageLimitsUnit.OBJECT });
 ```
 
-From 1.7.0 on the fields of a structure can be given where its item is asked for, in a
-request or in a shortcut, with no `toItem`. A managed object, an attribute and a
-credential are still given as an item, because their fields do not say which they are:
+From 2.0.0 on the fields of a structure can be given where its item is asked for, in a
+request or in a shortcut, with no `toItem`. The fields of a managed object, of an
+attribute and of a credential do not say which it is, so each is given by its name in
+`types`, from 2.0.0 on:
 
 ```ts
-import { RevocationReasonCode } from 'kmipkit';
+import { RevocationReasonCode, UsageLimitsUnit } from 'kmipkit';
 
 await client.revoke(key, { code: RevocationReasonCode.SUPERSEDED, message: 'a newer one' });
+await client.addAttribute(key, { usageLimits: { total: 1000, unit: UsageLimitsUnit.OBJECT } });
 ```
 
 What is read from a request is the `Item`.

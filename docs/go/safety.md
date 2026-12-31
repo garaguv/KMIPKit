@@ -76,8 +76,7 @@ with `StatusListenerClosed`, the end of accepting. The `Closed()` of an
 `Incoming`, from 1.4.0 on, is true also once its handshake was made.
 
 **A value that is never closed** is closed when the garbage collector
-finds it unreachable (`runtime.AddCleanup`, the reason Go 1.24 is the
-oldest supported), **unless a function it calls uses it**: a trace, a request
+finds it unreachable (`runtime.AddCleanup`), **unless a function it calls uses it**: a trace, a request
 hook or a transport that captures its own `Client`, `Pool` or `AsyncPool`
 keeps it reachable for ever, with its connections and its thread, so such an
 object must be closed. That is a safety net, not a plan: the collector may run

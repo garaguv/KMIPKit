@@ -78,7 +78,7 @@ func Retire(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) {
 	if id.IsZero() {
 		return
 	}
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	if _, err := client.Retire(ctx, id, reason); err != nil {
 		fmt.Fprintf(os.Stderr, "could not destroy %s: %v\n", id, err)
 	}

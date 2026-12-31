@@ -58,7 +58,7 @@ that is evidence, not a certificate: OASIS certifies no product.
 - **Your platform is not among the tested ones** and you cannot test it
   yourself ([platforms](../platforms.md#what-is-not-tested)).
 - **Your Java is older than 22**, your .NET older than 8, your C++ compiler
-  without C++20, your Python older than 3.10, your Go older than 1.24 or your Node.js
+  without C++20, your Python older than 3.11, your Go older than 1.26 or your Node.js
   older than 22.13.
 - **You only need to read one key once.** A dependency with a native
   library is a lot for that; your server's command-line tool may do.
@@ -113,7 +113,7 @@ on the machine where it runs.
 ## What it costs to learn
 
 - **One shape.** Every operation is a call that takes what the operation
-  needs and is sent: in Rust, `client.create_aes_key(256).name("k").send()`.
+  needs and is sent: in Rust, `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k").send()`.
   The other languages have a request and a response per operation, with the
   same names.
 - **One page to start** in each language, from a program that runs, and a
@@ -136,6 +136,7 @@ Declare those in your own words and let one type be the only place that
 names KMIPKit:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::{Client, Error};
 
 /// What this application needs from a key manager.
@@ -171,7 +172,7 @@ struct KmipKeys(Client);
 
 impl KeyService for KmipKeys {
     fn new_key(&mut self, name: &str) -> Result<String, ServiceError> {
-        let created = self.0.create_aes_key(256).name(name).send()?;
+        let created = self.0.create_aes_key(256, KeyPurpose::Encrypt)?.name(name).send()?;
         Ok(created.unique_identifier.to_string())
     }
 

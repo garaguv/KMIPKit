@@ -75,6 +75,7 @@ from kmipkit.constants import (
     HashingAlgorithm,
     ItemType,
     KeyFormatType,
+    KeyPurpose,
     MaskGenerator,
     MaskNames,
     ObjectType,
@@ -221,7 +222,7 @@ def _structures() -> None:
     print(parameters.to_item().describe())
     reason = RevocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost")
     print(reason.to_item().describe())
-    block = KeyBlock(KeyFormatType.RAW, bytes(32), CryptographicAlgorithm.AES, 256)
+    block = KeyBlock(KeyFormatType.RAW, os.urandom(32), CryptographicAlgorithm.AES, 256)
     print(block)  # the key material is left out
     print(SymmetricKey(block).to_item().describe())  # and a Byte String shows its size
     # [/structures]
@@ -485,7 +486,7 @@ def _two_servers() -> None:
     }
     for name, settings in servers.items():
         with Client(settings) as client:
-            created = client.create_aes_key(256)
+            created = client.create_aes_key(256, KeyPurpose.ENCRYPT)
             client.destroy(created.unique_identifier)
             print(f"{name}: a key made and destroyed")
     # [/two-servers]
@@ -498,7 +499,9 @@ def _call_settings() -> None:
     with Client(settings) as client:
         # [call-settings]
         # This request writes its masks as numbers; the connection's others stay.
-        created = client.create_aes_key(256, usage=usage, call=Call(mask_names=MaskNames.NUMBER))
+        created = client.create_aes_key(
+            256, KeyPurpose.ENCRYPT, usage=usage, call=Call(mask_names=MaskNames.NUMBER)
+        )
         # [/call-settings]
         client.destroy(created.unique_identifier)
         print("a key made with its mask as a number")
@@ -620,7 +623,7 @@ def _repr() -> None:
     print(settings)
     # [/repr]
     with Client(options) as client:
-        identifier = client.create_aes_key(256).unique_identifier
+        identifier = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
         print("[repr-response]")
         # [repr-response]
         got = client.get(identifier, key_format_type=KeyFormatType.RAW)
@@ -759,12 +762,8 @@ def _hook_refused() -> None:
 def _shortcuts() -> None:
     with Client(options) as client:
         # [shortcuts]
-        # Rust: client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()
-        created = client.create_aes_key(
-            256,
-            name="backups",
-            usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-        )
+        # Rust: client.create_aes_key(256, KeyPurpose.ENCRYPT).name("backups").send()
+        created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups")
         key = created.unique_identifier
         # Rust: client.get(&key).key_format(KeyFormatType::Raw).send()
         got = client.get(key, key_format_type=KeyFormatType.RAW)
@@ -772,7 +771,7 @@ def _shortcuts() -> None:
 
         # The request a shortcut builds, without sending it (Rust:
         # .into_request()), checked and shown (Rust: .validate(), .preview()).
-        request = operations.create_aes_key_request(256, name="backups")
+        request = operations.create_aes_key_request(256, KeyPurpose.ENCRYPT, name="backups")
         client.validate_request(request)
         print(client.preview_request(request))
         client.destroy(key)
@@ -822,11 +821,11 @@ def _not_in_version() -> None:
 @part
 def _pool() -> None:
     # [pool]
-    with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
+    with Pool(dataclasses.replace(options, pool_wait=5), 2) as pool:
 
         def work() -> None:
-            with pool.get() as client:  # waits for a free connection
-                key = client.create_aes_key(256)
+            with pool.acquire() as client:  # waits for a free connection
+                key = client.create_aes_key(256, KeyPurpose.ENCRYPT)
                 client.destroy(key.unique_identifier)
             # the connection went back to the pool with the end of `with`
 
@@ -844,7 +843,9 @@ def _pool() -> None:
 def _asyncio() -> None:
     # [asyncio]
     async def create_and_destroy(pool: AsyncPool) -> None:
-        created = await pool.create_aes_key(256)  # the methods of Client, as coroutines
+        created = await pool.create_aes_key(
+            256, KeyPurpose.ENCRYPT
+        )  # the methods of Client, as coroutines
         await pool.destroy(created.unique_identifier)
 
     async def main() -> None:
@@ -888,7 +889,7 @@ def _handler() -> None:
     # The server's side of it, in this process: a client whose messages
     # `respond` answers with the handler.
     handler = Keys()
-    block = KeyBlock(KeyFormatType.RAW, bytes(32), CryptographicAlgorithm.AES, 256)
+    block = KeyBlock(KeyFormatType.RAW, os.urandom(32), CryptographicAlgorithm.AES, 256)
     key = SymmetricKey(block).to_item()
     with Client.over(LoopBack(handler), Version.V2_1) as server:
         server.put(unique_identifier="key-1", put_function=PutFunction.NEW, object=key)
@@ -987,7 +988,7 @@ def _refused() -> None:
 @part
 def _tls_to_https() -> None:
     try:
-        Client(dataclasses.replace(options, port=https_port, timeout_ms=500))
+        Client(dataclasses.replace(options, port=https_port, timeout=0.5))
     except KmipError as error:
         failed(error)
 
@@ -995,7 +996,7 @@ def _tls_to_https() -> None:
 @part
 def _https_to_tls() -> None:
     try:
-        Client(dataclasses.replace(options, https=True, timeout_ms=2_000))
+        Client(dataclasses.replace(options, https=True, timeout=2))
     except KmipError as error:
         failed(error)
 
@@ -1071,9 +1072,9 @@ def _unknown_profile() -> None:
 
 @part
 def _pool_timeout() -> None:
-    with Pool(dataclasses.replace(options, pool_wait_ms=1), 1) as pool, pool.get():
+    with Pool(dataclasses.replace(options, pool_wait=0.001), 1) as pool, pool.acquire():
         try:
-            pool.get()
+            pool.acquire()
         except KmipError as error:
             failed(error)
 
@@ -1083,9 +1084,11 @@ def _batch_placeholder() -> None:
     with Client(options) as client:
         # [batch]
         batch = client.batch()
-        created = batch.create_aes_key(256, name="backups")  # adds the request, gives a receipt
+        created = batch.create_aes_key(
+            256, KeyPurpose.ENCRYPT, name="backups"
+        )  # adds the request, gives a receipt
         destroyed = batch.destroy(Id.placeholder())  # the key just made
-        results = client.send_batch(batch)
+        results = batch.send()
         print(results.get(created).unique_identifier, results.get(destroyed).unique_identifier)
         print(len(results), "results;", len(results.raw_ttlv or b""), "bytes of TTLV")
         # [/batch]
@@ -1113,7 +1116,7 @@ def main() -> None:
         ca_file=directory / "ca.pem",
         certificate_file=directory / "client.pem",
         key_file=directory / "client.key",
-        timeout_ms=10_000,
+        timeout=10,
     )
     only = set(sys.argv[4:])
     for name, run in PARTS:

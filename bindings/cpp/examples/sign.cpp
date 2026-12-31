@@ -46,8 +46,7 @@ bool verify(
 void example(Client& client) {
     // A key pair is two objects: the private key signs, the public key verifies. The algorithm and
     // the length are for both; each key gets its own usage mask.
-    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
-                          .usage(Mask::Sign, Mask::Verify)
+    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign)
                           .send();
     const Made public_key(client, pair.public_key_unique_identifier);
     const Made private_key(client, pair.private_key_unique_identifier);

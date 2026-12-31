@@ -57,11 +57,15 @@ func (r *symmetricKey) Create(ctx context.Context, request resource.CreateReques
 		return
 	}
 	algorithm, _ := valueOf(kmipkit.TagCryptographicAlgorithm, plan.Algorithm.ValueString())
-	options := []kmipkit.CreateOption{kmipkit.WithName(plan.Name.ValueString()), kmipkit.WithUsage(usage)}
+	options := []kmipkit.CreateOption{
+		kmipkit.WithAttribute(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithm(algorithm))),
+		kmipkit.WithAttribute(kmipkit.Integer(kmipkit.TagCryptographicLength, plan.Length.ValueInt32())),
+		kmipkit.WithUsage(usage), kmipkit.WithName(plan.Name.ValueString()),
+	}
 	for key, value := range custom {
 		options = append(options, kmipkit.WithAttribute(customAttribute(key, value)))
 	}
-	created, err := r.kms.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithm(algorithm), plan.Length.ValueInt32(), options...)
+	created, err := r.kms.Create(ctx, kmipkit.NewCreateRequest(kmipkit.ObjectTypeSymmetricKey, options...))
 	if err != nil {
 		failMaking(&response.Diagnostics, "The key was not made", err)
 		return

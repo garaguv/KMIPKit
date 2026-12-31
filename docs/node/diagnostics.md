@@ -19,7 +19,7 @@ Strings and not their value, and `(hidden)` in the place of a password:
 
 <!-- node-example: bindings/node/tests/guide.ts#preview -->
 ```ts
-const request = createAesKeyRequest(256, { name: 'backups' });
+const request = createAesKeyRequest(256, KeyPurpose.ENCRYPT, { name: 'backups' });
 await client.validateRequest(request); // fails as send would, and sends nothing
 console.log(await client.previewRequest(request));
 ```
@@ -39,6 +39,7 @@ RequestMessage
       Attributes
         CryptographicAlgorithm: AES
         CryptographicLength: 256
+        CryptographicUsageMask: Encrypt Decrypt
         Name
           NameValue: backups
           NameType: UninterpretedTextString

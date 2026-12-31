@@ -16,8 +16,8 @@ import {
   Attributes,
   CryptographicAlgorithm,
   cryptographicDomainParameters,
-  CryptographicUsageMask,
   HashingAlgorithm,
+  KeyPurpose,
   KmipKey,
   Pool,
   RecommendedCurve,
@@ -29,9 +29,8 @@ async function example(pool: Pool, made: Identifier[]): Promise<void> {
   // A real program has the identifiers of its key in its settings.
   const [privateKey, publicKey] = await pool.use(async (client) => {
     const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
-    const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
+    const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN, {
       commonAttributes: new Attributes(curve),
-      usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
     });
     made.push(pair.privateKeyUniqueIdentifier, pair.publicKeyUniqueIdentifier);
     await client.activate(made[0]!);

@@ -8,7 +8,7 @@ nothing.
 ## A key pair
 
 The algorithm fixes the sizes, so the request has no length and
-`NewCreateKeyPairRequest(algorithm, length)` is not used:
+`NewCreateKeyPairRequest(algorithm, length, purpose)` is not used:
 
 ```go
 func signingPair(ctx context.Context, client *kmipkit.Client) (*kmipkit.CreateKeyPairResponse, error) {
@@ -54,19 +54,18 @@ func signAndVerify(ctx context.Context, client *kmipkit.Client,
 // receiver's.
 func share(ctx context.Context, client *kmipkit.Client,
 	privateKey, publicKey kmipkit.ID) (sender, receiver kmipkit.ID, err error) {
-	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}.Item()
+	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}
 	toDerive := kmipkit.NewAttributes().Add(kmipkit.Mask(
 		kmipkit.TagCryptographicUsageMask, kmipkit.CryptographicUsageMaskDeriveKey))
-	sent, err := client.Encapsulate(ctx, &kmipkit.EncapsulateRequest{
-		UniqueIdentifier: publicKey, CryptographicParameters: kem, Attributes: toDerive})
+	sent, err := client.Encapsulate(ctx, (&kmipkit.EncapsulateRequest{
+		UniqueIdentifier: publicKey, Attributes: toDerive}).WithCryptographicParameters(kem))
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
 	}
 
 	// sent.Data goes to the receiver, who has the private key.
-	received, err := client.Decapsulate(ctx, &kmipkit.DecapsulateRequest{
-		UniqueIdentifier: privateKey, CryptographicParameters: kem,
-		Data: sent.Data, Attributes: toDerive})
+	received, err := client.Decapsulate(ctx, (&kmipkit.DecapsulateRequest{
+		UniqueIdentifier: privateKey, Data: sent.Data, Attributes: toDerive}).WithCryptographicParameters(kem))
 	if err != nil {
 		return sent.UniqueIdentifier, kmipkit.ID{}, err
 	}
@@ -127,6 +126,20 @@ func shareKey(ctx context.Context, client *kmipkit.Client,
 - The key is not *Extractable*, and has a random name that starts with `kmipkit-kem-`. They give a
   `SharedKey`, take a `SharedKeyOptions`, and an asynchronous pool has them too
   (`AsyncPool.EncapsulateAESKey` and `AsyncPool.DecapsulateAESKey`).
+
+## A seed, and how long a key protects
+
+From 2.0.0 on. What they are, and the warning that goes with a seed, is in
+[post-quantum keys](../post-quantum.md#the-seed-of-a-private-key).
+
+| What | How |
+|---|---|
+| A pair from its seed | `CreateKeyPairOf(ctx, algorithm, WithSeed(seed))` |
+| A private key given as its seed | `RegisterPrivateKeySeed(ctx, algorithm, seed, usage)`, or `NewPrivateKeySeedRegisterRequest` |
+| The same, with its identifier | `ImportPrivateKeySeed(ctx, id, algorithm, seed, usage)`, or `NewPrivateKeySeedImportRequest` |
+| The seed of a key of the server | `GetPrivateKeySeed(ctx, key)`, nil if the server gives none |
+| For how many years a new key has to protect | `WithProtection(years, ProtectionLevelHigh)` (a `ProtectionOption`), or `AddProtection` of `Attributes` |
+| What the server kept of it | `GetProtection(ctx, id)`: a `Protection` (`Period`, `Level`, `QuantumSafe`, `Unread`) |
 
 ## The whole of it
 

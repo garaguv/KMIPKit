@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using KmipKit.Spec;
 
@@ -140,12 +141,20 @@ internal static class ChildProgram
     private static int RunProbe(string[] arguments)
     {
         bool own = arguments[3] == "own";
+        using var said = new ManualResetEventSlim();
+        using var terminate = !own ? null : PosixSignalRegistration.Create(PosixSignal.SIGTERM, signal =>
+        {
+            signal.Cancel = true;
+            Console.WriteLine("own handler");
+            said.Set();
+        });
         if (own)
         {
             Console.CancelKeyPress += (_, e) =>
             {
                 e.Cancel = true;
                 Console.WriteLine("own handler");
+                said.Set();
             };
         }
         ClientOptions connection = Options(arguments);
@@ -159,6 +168,10 @@ internal static class ChildProgram
             .WithProductVendor("Test")
             .WithProgress((_, _) => Thread.Sleep(10)));
         Console.WriteLine($"stopped {result.Stopped}");
+        if (own)
+        {
+            said.Wait(20_000);
+        }
         // A signal that was not cancelled ends the program here, not its return.
         if (!own)
         {
@@ -178,7 +191,7 @@ internal static class ChildProgram
                 try
                 {
                     using var client = Client.Connect(options.WithHttps().WithEncoding(encoding));
-                    Id id = client.CreateAesKey(256).Send().UniqueIdentifier!;
+                    Id id = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
                     Item deep = client.Get(new GetRequest().WithUniqueIdentifier(id)).Extensions[0];
                     int levels = 0;
                     for (Item? at = deep; at is not null; at = at.Children.Count > 0 ? at.Children[0] : null)

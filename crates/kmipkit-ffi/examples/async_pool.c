@@ -151,7 +151,7 @@ static kmip_status example(struct progress *progress, kmip_error **error)
     kmip_options options = common_options();
     options.retry = &retry;
     kmip_async_pool *pool = NULL;
-    kmip_status status = kmip_async_pool_new(&options, CONNECTIONS, &pool, error);
+    kmip_status status = kmip_async_pool_new(&options, CONNECTIONS, NULL, &pool, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
@@ -174,13 +174,11 @@ static kmip_status example(struct progress *progress, kmip_error **error)
     common_unique_name(name, sizeof name, "async");
     struct created created = {.progress = progress};
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    status = kmip_create_request_set_aes_key(&create, attributes, 256, error);
+    status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     if (status != KMIP_STATUS_OK) {
         goto done;
     }
     kmip_attributes_add_name(attributes, name, 0);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
     status = kmip_async_create(pool, &create, on_created, &created, error);
     if (status != KMIP_STATUS_OK) {
         goto done;

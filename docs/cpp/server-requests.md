@@ -142,11 +142,11 @@ All of it is from 1.5.0 on.
 
 *Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
 *Credential Information* are only in the answer of a server, as KMIP says. With one of
-them in yours the server is told *General Failure*, from 1.7.0 on.
+them in yours the server is told *General Failure*, from 2.0.0 on.
 
 ### Answering Discover Versions and Set Endpoint Role
 
-From 1.7.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
+From 2.0.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
 *Set Endpoint Role*, as `on_query` answers *Query*.
 
 The first starts from the versions of the library that the server lists, or all if it
@@ -264,8 +264,8 @@ void only_the_kms(kmipkit::ListenerOptions& options) {
 
 `server_names` takes host names and IP addresses, and a certificate for any of them is
 enough. They are looked for as a client looks for the name of its server: in the
-*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
-host name there.
+*Subject Alternative Name* of the certificate or, with `allow_common_name`, in its *Common Name*
+if it has no host name there.
 
 `crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities
 of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose

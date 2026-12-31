@@ -111,7 +111,7 @@ public final class KmipFieldEncryption {
             return index;
         }
         // Not inside of the map, where the other threads would wait for this one with no limit.
-        try (Client client = now.pool.get()) {
+        try (Client client = now.pool.acquire()) {
             byte[] name = context.getBytes(StandardCharsets.UTF_8);
             index = own != null ? BlindIndex.openBound(now.envelope, client, keys.get(key), name)
                 : new BlindIndex(now.envelope, client, keys.get(key), name);
@@ -149,14 +149,14 @@ public final class KmipFieldEncryption {
 
     static byte[] seal(byte[] value, byte[] context) {
         Setting now = setting();
-        try (Client client = now.pool.get()) {
+        try (Client client = now.pool.acquire()) {
             return now.envelope.seal(client, value, context);
         }
     }
 
     static byte[] open(byte[] sealed, byte[] context) {
         Setting now = setting();
-        try (Client client = now.pool.get()) {
+        try (Client client = now.pool.acquire()) {
             return now.envelope.open(client, sealed, context);
         }
     }

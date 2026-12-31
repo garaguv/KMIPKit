@@ -16,6 +16,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.JwsKey;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Structures;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
@@ -70,9 +71,9 @@ public final class JwtExample {
 
     /** A new P-256 pair. A real program has the identifiers of its keys in its settings. */
     static KmsSigner newSigner(Client client) {
-        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
             .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
-            .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+            .send();
         Id privateKey = pair.privateKeyUniqueIdentifier();
         Id publicKey = pair.publicKeyUniqueIdentifier();
         MADE.push(privateKey);

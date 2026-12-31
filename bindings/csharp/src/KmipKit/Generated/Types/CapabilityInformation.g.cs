@@ -38,7 +38,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? StreamingCapability { get; set; }
 
-    /// <summary>Sets <see cref="StreamingCapability"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="StreamingCapability"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithStreamingCapability(bool? value)
     {
         StreamingCapability = value;
@@ -51,7 +51,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? AsynchronousCapability { get; set; }
 
-    /// <summary>Sets <see cref="AsynchronousCapability"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AsynchronousCapability"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithAsynchronousCapability(bool? value)
     {
         AsynchronousCapability = value;
@@ -64,7 +64,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? AttestationCapability { get; set; }
 
-    /// <summary>Sets <see cref="AttestationCapability"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AttestationCapability"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithAttestationCapability(bool? value)
     {
         AttestationCapability = value;
@@ -77,7 +77,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? BatchUndoCapability { get; set; }
 
-    /// <summary>Sets <see cref="BatchUndoCapability"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="BatchUndoCapability"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithBatchUndoCapability(bool? value)
     {
         BatchUndoCapability = value;
@@ -90,7 +90,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? BatchContinueCapability { get; set; }
 
-    /// <summary>Sets <see cref="BatchContinueCapability"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="BatchContinueCapability"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithBatchContinueCapability(bool? value)
     {
         BatchContinueCapability = value;
@@ -104,7 +104,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public uint UnwrapMode { get; set; }
 
-    /// <summary>Sets <see cref="UnwrapMode"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="UnwrapMode"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithUnwrapMode(uint value)
     {
         UnwrapMode = value;
@@ -118,7 +118,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public uint DestroyAction { get; set; }
 
-    /// <summary>Sets <see cref="DestroyAction"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DestroyAction"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithDestroyAction(uint value)
     {
         DestroyAction = value;
@@ -132,7 +132,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public uint ShreddingAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="ShreddingAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ShreddingAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithShreddingAlgorithm(uint value)
     {
         ShreddingAlgorithm = value;
@@ -146,7 +146,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public uint RngMode { get; set; }
 
-    /// <summary>Sets <see cref="RngMode"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="RngMode"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithRngMode(uint value)
     {
         RngMode = value;
@@ -159,7 +159,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? QuantumSafeCapability { get; set; }
 
-    /// <summary>Sets <see cref="QuantumSafeCapability"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="QuantumSafeCapability"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithQuantumSafeCapability(bool? value)
     {
         QuantumSafeCapability = value;
@@ -172,7 +172,7 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? PerformsCrlChecks { get; set; }
 
-    /// <summary>Sets <see cref="PerformsCrlChecks"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="PerformsCrlChecks"/>, and returns the structure. From 2.0.0 on.</summary>
     public CapabilityInformation WithPerformsCrlChecks(bool? value)
     {
         PerformsCrlChecks = value;

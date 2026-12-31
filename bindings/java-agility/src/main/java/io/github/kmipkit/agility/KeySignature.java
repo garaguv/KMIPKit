@@ -24,17 +24,6 @@ public record KeySignature(String publicKey, byte[] signature, Item cryptographi
     }
 
     /**
-     * With the identifier of a public key, as before 1.4.0.
-     *
-     * @param publicKey the identifier of the public key
-     * @param signature the signature
-     * @param cryptographicParameters those it was made with, or null
-     */
-    public KeySignature(String publicKey, byte[] signature, Item cryptographicParameters) {
-        this(publicKey, signature, cryptographicParameters, false);
-    }
-
-    /**
      * With a public key that may be a reference. From 1.4.0 on.
      *
      * @param publicKey {@link Id#of} or {@link Id#reference}

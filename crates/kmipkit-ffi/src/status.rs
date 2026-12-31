@@ -853,7 +853,7 @@ impl kmip_error {
 
 /// What the library's hints call by its Rust name, and what the header
 /// calls it. The longer names come first: one may contain another.
-const NAMES_IN_C: [(&str, &str); 52] = [
+const NAMES_IN_C: [(&str, &str); 54] = [
     ("`Envelope::accept`", "`kmip_envelope_accept`"),
     (
         "`.keep_unread_answer(bytes)`",
@@ -929,6 +929,14 @@ const NAMES_IN_C: [(&str, &str); 52] = [
     (
         "`TlsConfig::key_passphrase`",
         "`kmip_options.key_passphrase`",
+    ),
+    (
+        "`TlsConfig::allow_common_name`",
+        "`kmip_options.allow_common_name`",
+    ),
+    (
+        "`ListenerConfig::allow_common_name`",
+        "`kmip_listener_options.allow_common_name`",
     ),
     (
         "`ListenerConfig::key_passphrase`",

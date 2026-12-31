@@ -11,9 +11,8 @@ use kmipkit::envelope::Envelope;
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{CryptographicParameters, RevocationReason};
-use kmipkit::spec::{
-    BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, RevocationReasonCode,
-};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, RevocationReasonCode};
 use kmipkit::transport::Encoding;
 use kmipkit::transport::tls::TlsConfig;
 use kmipkit::{Client, Version};
@@ -167,9 +166,9 @@ fn make_key(client: &mut Client) -> Result<Identifier, String> {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_secs());
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .map_err(text)?
         .name(format!("kmipkit-bench-{}-{since}", std::process::id()))
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()
         .map_err(text)?;
     client
@@ -483,8 +482,8 @@ fn create(target: &Target, plan: &Plan, wire: Wire) -> Result<Measured, String> 
         let made = Arc::clone(&made);
         Ok(move || {
             let created = client
-                .create_aes_key(256)
-                .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .map_err(text)?
                 .send()
                 .map_err(text)?;
             made.lock().unwrap().push(created.unique_identifier);
@@ -543,7 +542,7 @@ fn pooled(
     harness::threads(plan, workers, 1, |_| {
         let (pool, key) = (pool.clone(), key.clone());
         Ok(move || {
-            let mut client = pool.get().map_err(text)?;
+            let mut client = pool.acquire().map_err(text)?;
             client.get(&key).send().map(drop).map_err(text)
         })
     })
@@ -570,7 +569,7 @@ fn pooled_async(
                     harness::task(window, || {
                         let (pool, key) = (pool.clone(), key.clone());
                         async move {
-                            let mut client = pool.get().await.map_err(text)?;
+                            let mut client = pool.acquire().await.map_err(text)?;
                             client.get(&key).send().await.map(drop).map_err(text)
                         }
                     })

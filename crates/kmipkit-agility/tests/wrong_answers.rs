@@ -15,7 +15,7 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, Link, Name};
 use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
-use kmipkit::protocol::operations::{AddAttributeRequest, RegisterRequest};
+use kmipkit::protocol::operations::{AddAttributeRequest, KeyPurpose, RegisterRequest};
 use kmipkit::spec::{
     BlockCipherMode, CertificateType, CryptographicAlgorithm, Enumeration, LinkType, ObjectType,
     Operation, State, Tag,
@@ -82,7 +82,8 @@ fn renew(
 /// The public key of a new pair.
 fn new_pair(client: &mut Client) -> Identifier {
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Ec, 256)
+        .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)
+        .unwrap()
         .send();
     let public = pair.unwrap().public_key_unique_identifier;
     client.activate(&public).send().unwrap();
@@ -499,7 +500,12 @@ fn a_policy_of_yaml_that_is_more_than_yaml_needs_is_refused() {
 fn a_store_reads_opaque_objects_and_no_other() {
     let shared = Shared::new(&[V]);
     let mut client = Client::over(shared.clone(), V);
-    let key = client.create_aes_key(128).name("orders").send().unwrap();
+    let key = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("orders")
+        .send()
+        .unwrap();
     // It does not look at the type that it is asked for.
     shared.0.lock().unwrap().ignores_types = true;
     let connect = move || Ok(Client::over(shared.clone(), V));

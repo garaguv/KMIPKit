@@ -17,6 +17,7 @@ import io.github.kmipkit.IdentifierCheck;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.JsonDateTimes;
 import io.github.kmipkit.JsonNumbers;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.Negotiation;
@@ -88,7 +89,7 @@ class ConnectionTest {
             case "key_passphrase" -> options.keyPassphrase(PASSPHRASE);
             case "server_name" -> options.serverName(value);
             case "insecure_skip_verification" -> options.insecureSkipVerification(true);
-            case "require_subject_alt_name" -> options.requireSubjectAltName(true);
+            case "allow_common_name" -> options.allowCommonName(true);
             case "cipher_list" -> options.cipherList(value);
             case "cipher_suites" -> options.cipherSuites(value);
             case "groups" -> options.groups(value);
@@ -200,7 +201,7 @@ class ConnectionTest {
         try (Client client = Client.connect(TestServer.get().options().port(port).version(KmipVersion.V3_0))) {
             InventoryCertificate web = Certificates.list(client, Duration.ZERO).certificates().stream()
                 .filter(one -> one.names().contains("web")).findFirst().orElseThrow();
-            Id key = client.createKeyPair(CryptographicAlgorithm.EC, 256).send().publicKeyUniqueIdentifier();
+            Id key = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN).send().publicKeyUniqueIdentifier();
             client.activate(key).send();
             assertEquals(IdKind.REFERENCE, key.kind());
             RenewOptions asText = new RenewOptions().publicKey(key.text());

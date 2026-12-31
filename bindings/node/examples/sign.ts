@@ -7,8 +7,8 @@ import type { Client, Identifier } from 'kmipkit';
 import {
   CryptographicAlgorithm,
   cryptographicParameters,
-  CryptographicUsageMask,
   HashingAlgorithm,
+  KeyPurpose,
   MaskGenerator,
   PaddingMethod,
   ValidityIndicator,
@@ -55,9 +55,7 @@ await run(async (client) => {
   // A key pair is two objects: the private key signs, the public key verifies.
   // The algorithm and the length are for both; each key gets its own usage
   // mask, `usage: [private, public]`.
-  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048, {
-    usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
-  });
+  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN);
   const { privateKeyUniqueIdentifier, publicKeyUniqueIdentifier } = pair;
   try {
     await example(client, privateKeyUniqueIdentifier, publicKeyUniqueIdentifier);

@@ -718,8 +718,8 @@ static void set_by_the_client(session *s)
          *     <Attributes>
          *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
          *       <CryptographicLength type="Integer" value="256"/>
-         *       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
          *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+         *       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
          *     </Attributes>
          *   </RequestPayload> */
         check(s, AREA, attribute->row, "set with Create and read back", sent, set_with_create,
@@ -1480,8 +1480,8 @@ static void special_cases(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
-     *       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
      *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+     *       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
      *     </Attributes>
      *   </RequestPayload> */
     check(s, AREA, "Rotate Name", "written as a Text String, as KMIP 3.0 writes it",
@@ -1546,8 +1546,8 @@ static void special_cases(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
-     *       <Sensitive type="Boolean" value="true"/>
      *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+     *       <Sensitive type="Boolean" value="true"/>
      *     </Attributes>
      *   </RequestPayload> */
     check(s, AREA, "Sensitive", "a sensitive key is not returned in the clear",
@@ -1577,8 +1577,8 @@ static void special_cases(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
-     *       <Extractable type="Boolean" value="false"/>
      *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+     *       <Extractable type="Boolean" value="false"/>
      *     </Attributes>
      *   </RequestPayload> */
     check(s, AREA, "Extractable", "a key that is not extractable is not returned",
@@ -1620,11 +1620,11 @@ static void special_cases(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *       <UsageLimits>
      *         <UsageLimitsTotal type="LongInteger" value="2"/>
      *         <UsageLimitsUnit type="Enumeration" value="Object"/>
      *       </UsageLimits>
-     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *     </Attributes>
      *   </RequestPayload> */
     check(s, AREA, "Usage Limits", "the count goes down with use",
@@ -1641,8 +1641,8 @@ static void special_cases(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
-     *       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
      *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+     *       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
      *     </Attributes>
      *   </RequestPayload> */
     check(s, AREA, "Activation Date", "a date in the past at Create makes the key Active",
@@ -1691,7 +1691,8 @@ static bool digest_is_right(session *s, const char *id, const kmip_item *digest,
         /* A structure: of its TTLV. */
         kmip_buffer ttlv = KMIP_BUFFER_INIT;
         if (!session_settle(s, "Get",
-                            kmip_item_encode(material, KMIP_ENCODING_TTLV, &ttlv, &s->error),
+                            kmip_item_encode(material, KMIP_ENCODING_TTLV, NULL, &ttlv,
+                                             &s->error),
                             NULL)) {
             return false;
         }

@@ -27,19 +27,7 @@ public record RenewOptions(Duration offset, String publicKey, byte[] certificate
         boolean reference) {
     /** The same key, at once. */
     public RenewOptions() {
-        this(null, null, null, List.of());
-    }
-
-    /**
-     * With the identifier of a public key, as before 1.4.0.
-     *
-     * @param offset after how long it is <em>Active</em>, or null
-     * @param publicKey the identifier of the public key, or null
-     * @param certificateRequest the PKCS#10 request, or null
-     * @param attributes the attributes
-     */
-    public RenewOptions(Duration offset, String publicKey, byte[] certificateRequest, List<Item> attributes) {
-        this(offset, publicKey, certificateRequest, attributes, false);
+        this(null, null, null, List.of(), false);
     }
 
     /**
@@ -59,7 +47,7 @@ public record RenewOptions(Duration offset, String publicKey, byte[] certificate
      * @return the options
      */
     public RenewOptions publicKey(String publicKey) {
-        return new RenewOptions(offset, publicKey, certificateRequest, attributes);
+        return new RenewOptions(offset, publicKey, certificateRequest, attributes, false);
     }
 
     /**

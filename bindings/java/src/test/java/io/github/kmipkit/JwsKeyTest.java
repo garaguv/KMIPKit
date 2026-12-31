@@ -92,8 +92,8 @@ class JwsKeyTest {
         byte[] data = "data".getBytes(StandardCharsets.UTF_8);
         String tooLong = "a".repeat(1025);
         try (Client client = client()) {
-            Id key = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+                .send().uniqueIdentifier();
             client.activate(key).send();
             KmipException read = assertThrows(KmipException.class, () -> JwsKey.read(client, key));
             KmipException wrapped = assertThrows(KmipException.class,
@@ -101,7 +101,7 @@ class JwsKeyTest {
             assertEquals(ErrorKind.CONFIGURATION, read.kind());
             assertEquals(ErrorKind.CONFIGURATION, wrapped.kind());
             assertFalse(read.nothingWasSent(), read.toString());
-            assertFalse(wrapped.nothingWasSent(), wrapped.toString());
+            assertTrue(wrapped.nothingWasSent(), wrapped.toString());
             try (Envelope envelope = new Envelope(key); Envelope none = new Envelope(tooLong)) {
                 byte[] sealed = envelope.seal(client, data, new byte[0]);
                 KmipException rewrapped = assertThrows(KmipException.class,
@@ -111,7 +111,7 @@ class JwsKeyTest {
                 assertEquals(ErrorKind.CONFIGURATION, rewrapped.kind());
                 assertEquals(ErrorKind.CONFIGURATION, unsealed.kind());
                 assertFalse(rewrapped.nothingWasSent(), rewrapped.toString());
-                assertFalse(unsealed.nothingWasSent(), unsealed.toString());
+                assertTrue(unsealed.nothingWasSent(), unsealed.toString());
             }
         }
     }
@@ -119,8 +119,8 @@ class JwsKeyTest {
     @Test
     void commonLaterRequestRefused() {
         try (Client client = client()) {
-            Id key = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+                .send().uniqueIdentifier();
             client.activate(key).send();
             try (Envelope envelope = new Envelope(key)) {
                 byte[] sealed = envelope.seal(client, "data".getBytes(StandardCharsets.UTF_8), new byte[0]);
@@ -217,13 +217,13 @@ class JwsKeyTest {
         try (Pool pool = Pool.open(options, 1); AsyncPool async = AsyncPool.open(options, 1)) {
             CreateKeyPairResponse pair;
             Id key;
-            try (Client client = pool.get()) {
-                pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
-                    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+            try (Client client = pool.acquire()) {
+                pair = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
+                    .send();
                 assertEquals(IdKind.REFERENCE, pair.privateKeyUniqueIdentifier().kind());
                 client.activate(pair.privateKeyUniqueIdentifier()).send();
-                key = client.createAesKey(256)
-                    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+                key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+                    .send().uniqueIdentifier();
                 client.activate(key).send();
                 JwsKey.read(client, pair.publicKeyUniqueIdentifier())
                     .sign(client, pair.privateKeyUniqueIdentifier(), new byte[] {1});
@@ -235,7 +235,7 @@ class JwsKeyTest {
             }
             KmipKey signing = KmipKey.read(pool, pair.privateKeyUniqueIdentifier(), pair.publicKeyUniqueIdentifier());
             assertEquals(pair.privateKeyUniqueIdentifier(), signing.privateKeyId());
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 assertEquals(key, client.retire(key, reason).send().uniqueIdentifier());
             }
             assertEquals(pair.privateKeyUniqueIdentifier(),

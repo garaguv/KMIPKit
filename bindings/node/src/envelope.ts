@@ -9,8 +9,7 @@ import { Client } from './client.ts';
 import type { Keep } from './convert.ts';
 import { identifier, idPointer, keeping, keepingNow } from './convert.ts';
 import type { Id } from './core.ts';
-import type { KmipError } from './errors.ts';
-import { attempt, attemptOff, errorFrom } from './errors.ts';
+import { attempt, attemptOff, errorFrom, KmipError } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { takeBuffer } from './item.ts';
 import { Life } from './life.ts';
@@ -447,6 +446,11 @@ export class Envelope {
       });
     } catch (error) {
       if (failure === undefined) throw error;
+      // One of the library is of another call: what was sent, the envelope says.
+      if (error instanceof KmipError && failure.error instanceof KmipError) {
+        const cause = { value: failure.error, configurable: true, writable: true };
+        throw Object.defineProperty(error, 'cause', cause);
+      }
     } finally {
       called.release();
       writer.release();

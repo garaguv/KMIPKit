@@ -1121,70 +1121,36 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ITEM_DESCRIBE =
-        Library.function("kmip_item_describe", FunctionDescriptor.of(ADDRESS, ADDRESS));
-
-    /**
-     * The item as text for a person: names instead of numbers, one item per
-     * line (a line break in a text is written {@code \n}, a backslash {@code \\}), the
-     * bytes of a Byte String or a Big Integer hidden, and so is a password or
-     * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
-     * does not say what it is: the value of a vendor's attribute, and what is under
-     * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
-     * many items are not shown whole. For the caller to free with
-     * {@code kmip_string_free}. Null if {@code item} is null, or nested deeper than 128
-     * levels.
-     */
-    static MemorySegment kmip_item_describe(MemorySegment item) {
-        try {
-            return (MemorySegment) KMIP_ITEM_DESCRIBE.invokeExact(item);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_ITEM_ENCODE =
-        Library.function("kmip_item_encode", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        Library.function("kmip_item_encode", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Writes an item in one of the three encodings: the bytes of TTLV, or the
-     * UTF-8 text of JSON or XML (with no zero byte at the end). {@code out}, from
-     * {@code KMIP_BUFFER_INIT}, is for the caller to free with {@code kmip_buffer_free}.
+     * UTF-8 text of JSON or XML (with no zero byte at the end), with the names
+     * said by {@code names} (null: those of the specification only), which TTLV does
+     * not use. {@code out}, from {@code KMIP_BUFFER_INIT}, is for the caller to free with
+     * {@code kmip_buffer_free}.
      */
-    static int kmip_item_encode(MemorySegment item, int encodingNumber, MemorySegment out, MemorySegment error) {
+    static int kmip_item_encode(MemorySegment item, int encodingNumber, MemorySegment names, MemorySegment out, MemorySegment error) {
         try {
-            return (int) KMIP_ITEM_ENCODE.invokeExact(item, encodingNumber, out, error);
+            return (int) KMIP_ITEM_ENCODE.invokeExact(item, encodingNumber, names, out, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
     private static final MethodHandle KMIP_ITEM_DECODE =
-        Library.function("kmip_item_decode", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+        Library.function("kmip_item_decode", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Reads an item from one of the three encodings. {@code out} receives an item
-     * for the caller to free. TTLV may have any size, and JSON and XML up to
-     * 16 MiB.
+     * for the caller to free. {@code how} says the names and the limits; with null they
+     * are the names of the specification, and TTLV may have any size, and JSON and
+     * XML up to 16 MiB.
      */
-    static int kmip_item_decode(int encodingNumber, MemorySegment data, long len, MemorySegment out, MemorySegment error) {
+    static int kmip_item_decode(int encodingNumber, MemorySegment data, long len, MemorySegment how, MemorySegment out, MemorySegment error) {
         try {
-            return (int) KMIP_ITEM_DECODE.invokeExact(encodingNumber, data, len, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_ENCODE_NAMING =
-        Library.function("kmip_item_encode_naming", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_encode} with the names said by {@code names} (null: those of the
-     * specification only), which TTLV does not use.
-     */
-    static int kmip_item_encode_naming(MemorySegment item, int encodingNumber, MemorySegment names, MemorySegment out, MemorySegment error) {
-        try {
-            return (int) KMIP_ITEM_ENCODE_NAMING.invokeExact(item, encodingNumber, names, out, error);
+            return (int) KMIP_ITEM_DECODE.invokeExact(encodingNumber, data, len, how, out, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -1209,70 +1175,25 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ITEM_DECODE_NAMING =
-        Library.function("kmip_item_decode_naming", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_ITEM_DESCRIBE =
+        Library.function("kmip_item_describe", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_item_decode} with the names said by {@code names} (null: those of the
-     * specification only), which TTLV does not use.
+     * The item as text for a person: names instead of numbers, one item per
+     * line (a line break in a text is written {@code \n}, a backslash {@code \\}), the
+     * bytes of a Byte String or a Big Integer hidden, and so is a password or
+     * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+     * does not say what it is: the value of a vendor's attribute, and what is under
+     * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+     * many items are not shown whole. For the caller to free with
+     * {@code kmip_string_free}. With {@code names}, the items and values of the products in its
+     * {@code vendors} are written by their names instead of their numbers. Null if {@code item}
+     * is null, or nested deeper than 128 levels, or if {@code names} has a product the
+     * library does not know.
      */
-    static int kmip_item_decode_naming(int encodingNumber, MemorySegment data, long len, MemorySegment names, MemorySegment out, MemorySegment error) {
+    static MemorySegment kmip_item_describe(MemorySegment item, MemorySegment names) {
         try {
-            return (int) KMIP_ITEM_DECODE_NAMING.invokeExact(encodingNumber, data, len, names, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_DECODE_WITH =
-        Library.function("kmip_item_decode_with", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_decode_naming} within limits: the bytes are refused if they
-     * are more than {@code max_message_size} (0: the default, 16 MiB; TTLV too,
-     * which {@code kmip_item_decode} reads whatever its size) or if structures are
-     * nested deeper than {@code max_depth} (0: the default, 64 levels; at most 128,
-     * more is taken as 128). For bytes that come from somewhere the program
-     * does not trust. {@code names} may be null. The items have their default limit:
-     * {@code kmip_item_decode_within}.
-     */
-    static int kmip_item_decode_with(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, MemorySegment out, MemorySegment error) {
-        try {
-            return (int) KMIP_ITEM_DECODE_WITH.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_DECODE_WITHIN =
-        Library.function("kmip_item_decode_within", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_decode_with}, refusing also what has more items than
-     * {@code max_message_items}, counting each structure and each field (0: the
-     * default, 262,144, or one for each 64 bytes of {@code max_message_size} if that is
-     * more). From 1.6.0 on.
-     */
-    static int kmip_item_decode_within(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, long maxMessageItems, MemorySegment out, MemorySegment error) {
-        try {
-            return (int) KMIP_ITEM_DECODE_WITHIN.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, maxMessageItems, out, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_ITEM_DESCRIBE_NAMING =
-        Library.function("kmip_item_describe_naming", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_item_describe} with the items and values of the products in
-     * {@code names} (its {@code vendors}) by their names instead of their numbers. Null {@code names} is {@code kmip_item_describe}. For the
-     * caller to free with {@code kmip_string_free}. Null also if {@code names} has a product
-     * the library does not know.
-     */
-    static MemorySegment kmip_item_describe_naming(MemorySegment item, MemorySegment names) {
-        try {
-            return (MemorySegment) KMIP_ITEM_DESCRIBE_NAMING.invokeExact(item, names);
+            return (MemorySegment) KMIP_ITEM_DESCRIBE.invokeExact(item, names);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -2432,7 +2353,8 @@ final class Native {
     /**
      * Adds an attribute whose value is a bit mask (<em>Cryptographic Usage Mask</em>
      * with {@code KMIP_CRYPTOGRAPHIC_USAGE_MASK_*}...): an Integer, given unsigned
-     * as the constants of the header are.
+     * as the constants of the header are. A <em>Cryptographic Usage Mask</em> takes the
+     * place of that of the purpose of a key, as every other way to add one.
      */
     static boolean kmip_attributes_add_mask(MemorySegment attributes, int tag, int bits) {
         try {
@@ -2452,7 +2374,7 @@ final class Native {
      * of a call (docs/shortcuts.md). False only if the list is null.
      *
      * An object has only one: it takes the place of the one that is in the list
-     * already, as after {@code kmip_create_request_set_aes_key_for}.
+     * already, as after {@code kmip_create_request_set_aes_key}.
      */
     static boolean kmip_attributes_add_usage(MemorySegment attributes, int bits) {
         try {
@@ -3083,7 +3005,7 @@ final class Native {
 
     /**
      * Fills {@code naming} with how a client with these settings writes and reads JSON
-     * and XML, for a codec ({@code kmip_item_encode_naming}...) or a listener
+     * and XML, for a codec ({@code kmip_item_encode}...) or a listener
      * ({@code kmip_listener_options.naming}) that should do as it does: {@code settings} are
      * those of the client ({@code kmip_client_settings}), and what they do not say is
      * the standard's. All of {@code naming} is written but its {@code vendors}, which stay as
@@ -3293,7 +3215,7 @@ final class Native {
      * start after this returns, and to the connections the client opens again.
      *
      * Like every function that takes a client, not while another thread uses
-     * it. On a client of a pool ({@code kmip_pool_get}) they last until it is freed:
+     * it. On a client of a pool ({@code kmip_pool_acquire}) they last until it is freed:
      * the pool lends the connection again with its own options. A {@code kmip_pool}
      * has no settings to change once made: its threads share them; a request
      * that needs others says so in its {@code kmip_call}. Those of an asynchronous
@@ -3367,32 +3289,32 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_POOL_GET =
-        Library.function("kmip_pool_get", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_POOL_ACQUIRE =
+        Library.function("kmip_pool_acquire", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Takes a connection of the pool, waiting for one if all are in use (as
      * long as {@code pool_wait_ms} says). It is a client like any other; freeing it
      * gives it back.
      */
-    static int kmip_pool_get(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
+    static int kmip_pool_acquire(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
         try {
-            return (int) KMIP_POOL_GET.invokeExact(poolPointer, client, error);
+            return (int) KMIP_POOL_ACQUIRE.invokeExact(poolPointer, client, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
-    private static final MethodHandle KMIP_POOL_TRY_GET =
-        Library.function("kmip_pool_try_get", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_POOL_TRY_ACQUIRE =
+        Library.function("kmip_pool_try_acquire", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * The same without waiting: if every connection is in use, {@code client}
      * receives null and the call succeeds.
      */
-    static int kmip_pool_try_get(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
+    static int kmip_pool_try_acquire(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
         try {
-            return (int) KMIP_POOL_TRY_GET.invokeExact(poolPointer, client, error);
+            return (int) KMIP_POOL_TRY_ACQUIRE.invokeExact(poolPointer, client, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3402,7 +3324,7 @@ final class Native {
         Library.function("kmip_pool_turn_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_pool_get} in two parts, for a program with a loop of its own, which must not
+     * {@code kmip_pool_acquire} in two parts, for a program with a loop of its own, which must not
      * wait in a thread: this takes a turn, in the same queue as every other call, and does
      * not wait. When {@code kmip_pool_turn_left_ms} gives 0, {@code kmip_pool_turn_take} has a connection
      * for it, or its error. Ask it at once, and when {@code told} is called or that time passes.
@@ -3438,7 +3360,7 @@ final class Native {
         Library.function("kmip_pool_turn_take", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * The connection of the turn, as {@code kmip_pool_get} gives it, which may have to open it;
+     * The connection of the turn, as {@code kmip_pool_acquire} gives it, which may have to open it;
      * or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
      * returns.
      */
@@ -3508,23 +3430,23 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_POOL_CLOSE =
-        Library.function("kmip_pool_close", FunctionDescriptor.ofVoid(ADDRESS));
+    private static final MethodHandle KMIP_POOL_CLOSE_NOW =
+        Library.function("kmip_pool_close_now", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
      * Closes the pool and the clients it lent, each after the call it is in,
      * which ends as it would have. May be called from any thread.
      *
-     * Then {@code kmip_pool_get}, one that waits for a connection too, and every call
+     * Then {@code kmip_pool_acquire}, one that waits for a connection too, and every call
      * of a client lent before fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing
      * is sent. The connections nobody uses are closed now, and that of each
      * client lent when it is freed. The clients and the pool are still to be
      * freed. Closing twice does nothing. Null is accepted. It does not wait for
      * the calls under way: {@code kmip_pool_close_and_wait} does. From 1.5.0 on.
      */
-    static void kmip_pool_close(MemorySegment poolPointer) {
+    static void kmip_pool_close_now(MemorySegment poolPointer) {
         try {
-            KMIP_POOL_CLOSE.invokeExact(poolPointer);
+            KMIP_POOL_CLOSE_NOW.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3534,7 +3456,7 @@ final class Native {
         Library.function("kmip_pool_close_and_wait", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * {@code kmip_pool_close}, and waits until no request of the clients it lent is
+     * {@code kmip_pool_close_now}, and waits until no request of the clients it lent is
      * under way. It does not wait for those clients to be freed. Not to be called
      * from a function that a request waits for (a trace, a request hook, a
      * {@code kmip_transport}): it would wait for itself. Null is accepted. From 1.6.0 on.
@@ -3551,7 +3473,7 @@ final class Native {
         Library.function("kmip_pool_is_closed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
     /**
-     * Whether the pool was closed ({@code kmip_pool_close}, {@code kmip_pool_close_and_wait}).
+     * Whether the pool was closed ({@code kmip_pool_close_now}, {@code kmip_pool_close_and_wait}).
      * True if {@code pool} is null. From 1.6.0 on.
      */
     static boolean kmip_pool_is_closed(MemorySegment poolPointer) {
@@ -3566,8 +3488,8 @@ final class Native {
         Library.function("kmip_pool_free", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Closes the pool, as {@code kmip_pool_close} does, and frees it. No other call may
-     * be using the pool: where another thread may be, call {@code kmip_pool_close} first,
+     * Closes the pool, as {@code kmip_pool_close_now} does, and frees it. No other call may
+     * be using the pool: where another thread may be, call {@code kmip_pool_close_now} first,
      * and this once that thread is done. A client it lent may be freed before or
      * after; until then its calls fail with {@code KMIP_STATUS_CONFIGURATION}. Null is
      * accepted.
@@ -3933,7 +3855,7 @@ final class Native {
 
     /**
      * {@code kmip_send_with} through a client of the pool, taken for this request as
-     * {@code kmip_pool_get} takes one and given back at the end. Several threads may
+     * {@code kmip_pool_acquire} takes one and given back at the end. Several threads may
      * call it at once. {@code call} may be null. From 1.5.0 on.
      */
     static int kmip_pool_send_with(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment response, MemorySegment error) {
@@ -4842,32 +4764,11 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_NEW =
-        Library.function("kmip_async_pool_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
-
-    /**
-     * An asynchronous pool of at most {@code size} connections, with its thread.
-     * The first connection is opened now, to agree with the server on the
-     * version of KMIP: if the server cannot be reached, this is what fails.
-     *
-     * It returns when that is done. A program that must not wait calls it in
-     * another thread, and {@code kmip_async_pool_open} if it may have to end it.
-     *
-     * Only in a library built with its feature {@code async} (the default).
-     */
-    static int kmip_async_pool_new(MemorySegment options, long size, MemorySegment poolOut, MemorySegment error) {
-        try {
-            return (int) KMIP_ASYNC_POOL_NEW.invokeExact(options, size, poolOut, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_ASYNC_OPENING_NEW =
         Library.function("kmip_async_opening_new", FunctionDescriptor.of(ADDRESS));
 
     /**
-     * What to give to {@code kmip_async_pool_open}, to free with
+     * What to give to {@code kmip_async_pool_new}, to free with
      * {@code kmip_async_opening_free}. From 1.6.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -4884,7 +4785,7 @@ final class Native {
         Library.function("kmip_async_opening_cancel", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Ends the {@code kmip_async_pool_open} that was given {@code opening}, or that is given
+     * Ends the {@code kmip_async_pool_new} that was given {@code opening}, or that is given
      * it later: it fails with {@code KMIP_STATUS_CANCELLED}, its connection closed. A
      * pool already made is left as it is. It does not wait, and may be called from
      * any thread, more than once. Null is accepted. From 1.6.0 on.
@@ -4904,7 +4805,7 @@ final class Native {
 
     /**
      * Frees what {@code kmip_async_opening_new} gave, once the
-     * {@code kmip_async_pool_open} it was given to has returned. Null is accepted. From
+     * {@code kmip_async_pool_new} it was given to has returned. Null is accepted. From
      * 1.6.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -4917,20 +4818,25 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_OPEN =
-        Library.function("kmip_async_pool_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_ASYNC_POOL_NEW =
+        Library.function("kmip_async_pool_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_async_pool_new} that another thread can end with
-     * {@code kmip_async_opening_cancel}; {@code opening} may be null. While the system looks
-     * for the address of the host it returns once the system has answered, for
-     * that cannot be interrupted. From 1.6.0 on.
+     * An asynchronous pool of at most {@code size} connections, with its thread.
+     * The first connection is opened now, to agree with the server on the
+     * version of KMIP: if the server cannot be reached, this is what fails.
+     *
+     * It returns when that is done. A program that must not wait calls it in
+     * another thread, and may end it from there with {@code kmip_async_opening_cancel},
+     * if it gives an {@code opening}, which may be null. While the system looks for the
+     * address of the host it returns once the system has answered, for that cannot
+     * be interrupted.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
-    static int kmip_async_pool_open(MemorySegment options, long size, MemorySegment opening, MemorySegment poolOut, MemorySegment error) {
+    static int kmip_async_pool_new(MemorySegment options, long size, MemorySegment opening, MemorySegment poolOut, MemorySegment error) {
         try {
-            return (int) KMIP_ASYNC_POOL_OPEN.invokeExact(options, size, opening, poolOut, error);
+            return (int) KMIP_ASYNC_POOL_NEW.invokeExact(options, size, opening, poolOut, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5010,8 +4916,8 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_CLOSE =
-        Library.function("kmip_async_pool_close", FunctionDescriptor.ofVoid(ADDRESS));
+    private static final MethodHandle KMIP_ASYNC_POOL_CLOSE_NOW =
+        Library.function("kmip_async_pool_close_now", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
      * Closes the pool without waiting, and may be called from any thread, a
@@ -5027,9 +4933,9 @@ final class Native {
      *
      * Only in a library built with its feature {@code async} (the default).
      */
-    static void kmip_async_pool_close(MemorySegment poolPointer) {
+    static void kmip_async_pool_close_now(MemorySegment poolPointer) {
         try {
-            KMIP_ASYNC_POOL_CLOSE.invokeExact(poolPointer);
+            KMIP_ASYNC_POOL_CLOSE_NOW.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5039,7 +4945,7 @@ final class Native {
         Library.function("kmip_async_pool_is_closed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
     /**
-     * Whether the pool was closed ({@code kmip_async_pool_close}), or is null; false for
+     * Whether the pool was closed ({@code kmip_async_pool_close_now}), or is null; false for
      * the pool of a client ({@code kmip_async_client_pool}). From 1.6.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -5229,7 +5135,7 @@ final class Native {
      * Sets the function told what the requests that take a connection from now
      * on do, instead of the one the pool had ({@code kmip_options.trace}, or an
      * earlier call of this). Null: nobody is told. It is called on the thread
-     * of the pool. A client taken from the pool ({@code kmip_async_pool_get}) keeps the
+     * of the pool. A client taken from the pool ({@code kmip_async_pool_acquire}) keeps the
      * one it had until it is given back.
      *
      * This returns without waiting, so the requests sent before it returned
@@ -5289,16 +5195,21 @@ final class Native {
      * Waits until every request given has been answered and its function has
      * returned, closes the connections and stops the thread. Not to be called
      * on the thread of the pool: from a completion function, a trace function,
-     * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
+     * a request hook or a function of a {@code kmip_async_transport}; nor from the {@code close} or
+     * the {@code tls_details} of one on any other thread. It would wait for itself for ever.
+     * Null is accepted.
      * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for, and
-     * {@code kmip_async_pool_close}, called before, what waits for a connection.
+     * {@code kmip_async_pool_close_now}, called before, what waits for a connection.
      *
-     * The clients taken from the pool ({@code kmip_async_pool_get}) are closed too: from
+     * The clients taken from the pool ({@code kmip_async_pool_acquire}) are closed too: from
      * then on their calls fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
      * sent; so does data in parts. It does not wait for them to be freed: their
      * connections are closed before this returns (so the {@code close} of a
      * {@code kmip_async_transport} was called), and the thread ends when the last of them
      * is. Give them back before, for nothing of the pool to be left when this returns.
+     * It waits for another thread that is giving one back, or asking what TLS agreed on
+     * ({@code kmip_async_pool_copy_tls_details} of the pool of a client): call it with no lock held
+     * that the {@code close} or the {@code tls_details} of a {@code kmip_async_transport} waits for.
      * While they are all its connections, a request that waits for one fails with
      * {@code KMIP_STATUS_CONFIGURATION}, and is not sent.
      *
@@ -5317,8 +5228,8 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_GET =
-        Library.function("kmip_async_pool_get", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_ASYNC_POOL_ACQUIRE =
+        Library.function("kmip_async_pool_acquire", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Takes a connection of the pool, for several calls that go over the same one:
@@ -5340,9 +5251,9 @@ final class Native {
      *
      * Only in a library built with its feature {@code async} (the default).
      */
-    static int kmip_async_pool_get(MemorySegment poolPointer, MemorySegment completion, MemorySegment user, MemorySegment error) {
+    static int kmip_async_pool_acquire(MemorySegment poolPointer, MemorySegment completion, MemorySegment user, MemorySegment error) {
         try {
-            return (int) KMIP_ASYNC_POOL_GET.invokeExact(poolPointer, completion, user, error);
+            return (int) KMIP_ASYNC_POOL_ACQUIRE.invokeExact(poolPointer, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5369,7 +5280,7 @@ final class Native {
      *   {@code kmip_async_pool_in_use} 0 while no call of it runs, and the opposite while
      *   one does. {@code kmip_async_pool_in_flight} and {@code kmip_async_pool_cancel} are of the
      *   whole pool, its clients included.
-     * - {@code kmip_async_pool_get} refuses it, and {@code kmip_async_pool_free} does nothing
+     * - {@code kmip_async_pool_acquire} refuses it, and {@code kmip_async_pool_free} does nothing
      *   with it: the client is given back with {@code kmip_async_client_free}.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -5749,7 +5660,7 @@ final class Native {
         Library.function("kmip_async_parts_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_parts_new} without blocking, over a client of the pool ({@code kmip_async_pool_get}),
+     * {@code kmip_parts_new} without blocking, over a client of the pool ({@code kmip_async_pool_acquire}),
      * so that every part goes through one connection. Nothing is sent yet.
      * {@code kmip_async_encrypt_parts} and the like are this with the types of each.
      *
@@ -5950,6 +5861,29 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ASYNC_POST_QUANTUM_READINESS =
+        Library.function("kmip_async_post_quantum_readiness", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_post_quantum_readiness} without waiting, through a connection of the pool. It
+     * returns at once, and {@code completion} is called with {@code user} on the thread of the pool: if
+     * it went well, its {@code response} is a {@code const kmip_readiness *}, lent for the call as a
+     * response structure is, which {@code kmip_readiness_answer} and
+     * {@code kmip_readiness_explanation} read. From 2.0.0 on.
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, nothing is sent and {@code completion} is never
+     * called, if {@code pool} or {@code completion} is null.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_post_quantum_readiness(MemorySegment poolPointer, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_POST_QUANTUM_READINESS.invokeExact(poolPointer, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ASYNC_BATCH_NEW =
         Library.function("kmip_async_batch_new", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -6031,8 +5965,8 @@ final class Native {
      * the header, and it does not know the last functions. For a program that may
      * run with a library older than its header, before it sets {@code on_discover_versions}
      * or {@code on_set_endpoint_role}: kmipkit_c 1.6.1 and before do not have this function,
-     * and leave those two without a word. From 1.7.0 on the library refuses a
-     * function that it does not know. From 1.7.0 on.
+     * and leave those two without a word. From 2.0.0 on the library refuses a
+     * function that it does not know. From 2.0.0 on.
      */
     static long kmip_handler_size() {
         try {
@@ -6059,54 +5993,18 @@ final class Native {
     }
 
     private static final MethodHandle KMIP_RESPOND =
-        Library.function("kmip_respond", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, ADDRESS, ADDRESS));
+        Library.function("kmip_respond", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * The answer to one request message of a server, for whoever carries the
-     * messages on its own: {@code request} is the message in TTLV, {@code reply} (from
-     * {@code KMIP_BUFFER_INIT}) receives the response (to free with
-     * {@code kmip_buffer_free}) and {@code role} (may be null) the role the client has
-     * after it, a {@code KMIP_ENDPOINT_ROLE_*}.
+     * messages on its own: {@code request} is the message in TTLV, {@code how} its time and its
+     * limits (null: the defaults), {@code reply} (from {@code KMIP_BUFFER_INIT}) receives the
+     * response (to free with {@code kmip_buffer_free}) and {@code role} (may be null) the role
+     * the client has after it, a {@code KMIP_ENDPOINT_ROLE_*}.
      */
-    static int kmip_respond(MemorySegment handlerPointer, MemorySegment request, MemorySegment reply, MemorySegment role, MemorySegment error) {
+    static int kmip_respond(MemorySegment handlerPointer, MemorySegment request, MemorySegment how, MemorySegment reply, MemorySegment role, MemorySegment error) {
         try {
-            return (int) KMIP_RESPOND.invokeExact(handlerPointer, request, reply, role, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_RESPOND_WITH =
-        Library.function("kmip_respond_with", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_respond}, with a time and limits of the caller's own. {@code time_stamp} is
-     * the <em>Time Stamp</em> of the response, in seconds since 1970; null is the time
-     * of the system. {@code max_message_size}, in bytes, and {@code max_depth}, in levels, are
-     * the largest request and the deepest nesting read; 0 is the default, 16 MiB
-     * and 64 levels. The most items of the request is the default, 262,144, or one
-     * for each 64 bytes of {@code max_message_size} if that is more. A request over them
-     * is answered with an <em>Invalid Message</em> failure. From 1.5.0 on.
-     */
-    static int kmip_respond_with(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, MemorySegment reply, MemorySegment role, MemorySegment error) {
-        try {
-            return (int) KMIP_RESPOND_WITH.invokeExact(handlerPointer, request, timeStamp, maxMessageSize, maxDepth, reply, role, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_RESPOND_WITHIN =
-        Library.function("kmip_respond_within", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_respond_with}, with the most items of the request too:
-     * {@code max_message_items}, counting each structure and each field, as that of
-     * {@code kmip_listener_options}; 0 is the default. From 1.6.0 on.
-     */
-    static int kmip_respond_within(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, long maxMessageItems, MemorySegment reply, MemorySegment role, MemorySegment error) {
-        try {
-            return (int) KMIP_RESPOND_WITHIN.invokeExact(handlerPointer, request, timeStamp, maxMessageSize, maxDepth, maxMessageItems, reply, role, error);
+            return (int) KMIP_RESPOND.invokeExact(handlerPointer, request, how, reply, role, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6470,7 +6368,7 @@ final class Native {
 
     /**
      * Waits for the next request of the server, for a program that answers them
-     * one by one instead of with {@code kmip_connection_serve}: with {@code kmip_respond_with}
+     * one by one instead of with {@code kmip_connection_serve}: with {@code kmip_respond}
      * and {@code kmip_connection_reply}. {@code request} (from {@code KMIP_BUFFER_INIT}, to free with
      * {@code kmip_buffer_free}) receives the message, in TTLV whatever the encoding of
      * the connection; its {@code data} is null if the server closed the connection.
@@ -6496,7 +6394,7 @@ final class Native {
     /**
      * Sends the response to the request {@code kmip_connection_receive} gave: {@code response}
      * is the message in TTLV, written in the encoding of the connection. What
-     * {@code role} of {@code kmip_respond_with} says after it is for the program to follow:
+     * {@code role} of {@code kmip_respond} says after it is for the program to follow:
      * with {@code KMIP_ENDPOINT_ROLE_CLIENT} the server sends no more. From 1.5.0 on.
      */
     static int kmip_connection_reply(MemorySegment connectionPointer, MemorySegment response, MemorySegment error) {
@@ -6521,111 +6419,60 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_CREATE_REQUEST_SET_SYMMETRIC_KEY =
-        Library.function("kmip_create_request_set_symmetric_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
-
-    /**
-     * Fills {@code request} as Rust's {@code client.create_symmetric_key(algorithm,}
-     * length){@code : a *Create* of a *Symmetric Key* (}object_type{@code ), whose}
-     * attributes are those of {@code attributes} with, put first, <em>Cryptographic</em>
-     * Algorithm* {@code algorithm} ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}) and
-     * <em>Cryptographic Length</em> {@code length} in bits. {@code request-&gt;attributes} then
-     * points to {@code attributes}, which stays the program's: it adds the name and
-     * the usage ({@code kmip_attributes_add_name}, {@code kmip_attributes_add_usage}) and
-     * frees it after the request is sent.
-     *
-     * {@code request} comes from {@code KMIP_CREATE_REQUEST_INIT}. Fails with
-     * {@code KMIP_STATUS_INVALID_ARGUMENT} if it does not, or if {@code attributes} is
-     * null or {@code algorithm} 0.
-     */
-    static int kmip_create_request_set_symmetric_key(MemorySegment request, MemorySegment attributes, int algorithm, int length, MemorySegment error) {
-        try {
-            return (int) KMIP_CREATE_REQUEST_SET_SYMMETRIC_KEY.invokeExact(request, attributes, algorithm, length, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_CREATE_REQUEST_SET_AES_KEY =
-        Library.function("kmip_create_request_set_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
+        Library.function("kmip_create_request_set_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
 
     /**
-     * Fills {@code request} as Rust's {@code client.create_aes_key(length)}:
-     * {@code kmip_create_request_set_symmetric_key} with
-     * {@code KMIP_CRYPTOGRAPHIC_ALGORITHM_AES}. {@code length} is 128, 192 or 256.
+     * Fills {@code request} as Rust's {@code client.create_aes_key(length, purpose)}: a
+     * <em>Create</em> of a <em>Symmetric Key</em> ({@code object_type}) of AES, of 128, 192 or 256 bits,
+     * whose <em>Cryptographic Usage Mask</em> is the least that {@code purpose} needs,
+     * {@code KMIP_KEY_PURPOSE_ENCRYPT} or {@code KMIP_KEY_PURPOSE_WRAP}. Its attributes are those
+     * of {@code attributes} with, put first, the algorithm, the length and that mask.
+     * {@code request-&gt;attributes} then points to {@code attributes}, which stays the program's:
+     * it adds the rest ({@code kmip_attributes_add_name}), and frees it after the request
+     * is sent. {@code kmip_attributes_add_usage} puts another mask in the place of that one.
      *
      * <pre>{@code
      * kmip_attributes *attributes = kmip_attributes_new();
      * kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-     * kmip_create_request_set_aes_key(&create, attributes, 256, &error);
-     * kmip_attributes_add_name(attributes, "backups", 0);
-     * kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-     *                                       KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
-     * kmip_create(client, &create, &created, &error);
-     * kmip_attributes_free(attributes);
-     * }</pre>
-     */
-    static int kmip_create_request_set_aes_key(MemorySegment request, MemorySegment attributes, int length, MemorySegment error) {
-        try {
-            return (int) KMIP_CREATE_REQUEST_SET_AES_KEY.invokeExact(request, attributes, length, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_CREATE_KEY_PAIR_REQUEST_SET_ALGORITHM =
-        Library.function("kmip_create_key_pair_request_set_algorithm", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
-
-    /**
-     * Fills {@code request} as Rust's {@code client.create_key_pair(algorithm, length)}:
-     * a <em>Create Key Pair</em> whose common attributes (for both keys) are those of
-     * {@code common_attributes} with, put first, <em>Cryptographic Algorithm</em>
-     * {@code algorithm} ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA}...) and <em>Cryptographic</em>
-     * Length* {@code length}. {@code request-&gt;common_attributes} then points to
-     * {@code common_attributes}, which stays the program's. What each key may be
-     * used for goes in lists of their own, {@code private_key_attributes} and
-     * {@code public_key_attributes} ({@code kmip_attributes_add_usage}): Rust's
-     * {@code .usage(private, public)}.
-     *
-     * {@code request} comes from {@code KMIP_CREATE_KEY_PAIR_REQUEST_INIT}. Fails with
-     * {@code KMIP_STATUS_INVALID_ARGUMENT} if it does not, or if
-     * {@code common_attributes} is null or {@code algorithm} 0.
-     */
-    static int kmip_create_key_pair_request_set_algorithm(MemorySegment request, MemorySegment commonAttributes, int algorithm, int length, MemorySegment error) {
-        try {
-            return (int) KMIP_CREATE_KEY_PAIR_REQUEST_SET_ALGORITHM.invokeExact(request, commonAttributes, algorithm, length, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_CREATE_REQUEST_SET_AES_KEY_FOR =
-        Library.function("kmip_create_request_set_aes_key_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
-
-    /**
-     * Fills {@code request} as Rust's {@code client.create_aes_key_for(length, purpose)}: a
-     * <em>Create</em> of an AES key of 128, 192 or 256 bits whose <em>Cryptographic Usage</em>
-     * Mask* is the least that {@code purpose} needs, {@code KMIP_KEY_PURPOSE_ENCRYPT} or
-     * {@code KMIP_KEY_PURPOSE_WRAP}. The rest is as in
-     * {@code kmip_create_request_set_symmetric_key}, with that mask after the length.
-     *
-     * <pre>{@code
-     * kmip_attributes *attributes = kmip_attributes_new();
-     * kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-     * kmip_create_request_set_aes_key_for(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
+     * kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
      * kmip_attributes_add_active(attributes);
      * kmip_create(client, &create, &created, &error);
      * kmip_attributes_free(attributes);
      * }</pre>
      *
-     * This and the four below take a null {@code request} too, and then fill only the
+     * {@code request} comes from {@code KMIP_CREATE_REQUEST_INIT}. This and the six below take a
+     * null one too, and then fill only the
      * lists. They fail with {@code KMIP_STATUS_INVALID_ARGUMENT} if a list is null, or an
      * enumeration is not one of KMIP, and with {@code KMIP_STATUS_INVALID_REQUEST} if no
      * such key is made: another purpose or length. Nothing is then written.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
      */
-    static int kmip_create_request_set_aes_key_for(MemorySegment request, MemorySegment attributes, int length, int purpose, MemorySegment error) {
+    static int kmip_create_request_set_aes_key(MemorySegment request, MemorySegment attributes, int length, int purpose, MemorySegment error) {
         try {
-            return (int) KMIP_CREATE_REQUEST_SET_AES_KEY_FOR.invokeExact(request, attributes, length, purpose, error);
+            return (int) KMIP_CREATE_REQUEST_SET_AES_KEY.invokeExact(request, attributes, length, purpose, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CREATE_REQUEST_SET_SYMMETRIC_KEY =
+        Library.function("kmip_create_request_set_symmetric_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.create_symmetric_key(algorithm, length,}
+     * purpose){@code : a *Create* of a key of any symmetric algorithm}
+     * ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}), {@code length} bits long, to encrypt or to wrap,
+     * for what has no function of its own, as Camellia. Neither the length nor what
+     * the algorithm can do is checked: the server says it. The rest is as in
+     * {@code kmip_create_request_set_aes_key}.
+     */
+    static int kmip_create_request_set_symmetric_key(MemorySegment request, MemorySegment attributes, int algorithm, int length, int purpose, MemorySegment error) {
+        try {
+            return (int) KMIP_CREATE_REQUEST_SET_SYMMETRIC_KEY.invokeExact(request, attributes, algorithm, length, purpose, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6639,7 +6486,11 @@ final class Native {
      * length){@code : a *Create* of a key of }length{@code  bits, 112 or more in whole bytes,}
      * to make and verify HMAC codes with {@code hashing_algorithm}
      * ({@code KMIP_HASHING_ALGORITHM_*}). The rest is as in
-     * {@code kmip_create_request_set_aes_key_for}.
+     * {@code kmip_create_request_set_aes_key}.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
      */
     static int kmip_create_request_set_hmac_key(MemorySegment request, MemorySegment attributes, int hashingAlgorithm, int length, MemorySegment error) {
         try {
@@ -6661,7 +6512,11 @@ final class Native {
      * sent; {@code request} then points to them. What it adds is first in each.
      *
      * {@code request} is null or comes from {@code KMIP_CREATE_KEY_PAIR_REQUEST_INIT}. It fails
-     * as {@code kmip_create_request_set_aes_key_for} does.
+     * as {@code kmip_create_request_set_aes_key} does.
+     *
+     * The server decides whether the private key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)} lets
+     * it out only wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
      */
     static int kmip_create_key_pair_request_set_rsa(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int length, int purpose, MemorySegment error) {
         try {
@@ -6683,10 +6538,33 @@ final class Native {
      * {@code kmip_create_key_pair_request_set_algorithm_of}; in 2.x a pair of <em>ECDH</em> of
      * 256 bits with the curve is the way. The rest is as in
      * {@code kmip_create_key_pair_request_set_rsa}.
+     *
+     * The server decides whether the private key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)} lets
+     * it out only wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
      */
     static int kmip_create_key_pair_request_set_ec(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int curve, int purpose, MemorySegment error) {
         try {
             return (int) KMIP_CREATE_KEY_PAIR_REQUEST_SET_EC.invokeExact(request, commonAttributes, privateKeyAttributes, publicKeyAttributes, curve, purpose, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CREATE_KEY_PAIR_REQUEST_SET_ALGORITHM =
+        Library.function("kmip_create_key_pair_request_set_algorithm", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.create_key_pair(algorithm, length,}
+     * purpose){@code : a *Create Key Pair* of any algorithm}
+     * ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}), {@code length} bits long, each of whose keys can
+     * only do its part of {@code purpose}, for what has no function of its own, as DSA.
+     * Neither the length nor what the algorithm can do is checked: the server says
+     * it. The rest is as in {@code kmip_create_key_pair_request_set_rsa}.
+     */
+    static int kmip_create_key_pair_request_set_algorithm(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int algorithm, int length, int purpose, MemorySegment error) {
+        try {
+            return (int) KMIP_CREATE_KEY_PAIR_REQUEST_SET_ALGORITHM.invokeExact(request, commonAttributes, privateKeyAttributes, publicKeyAttributes, algorithm, length, purpose, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6703,6 +6581,10 @@ final class Native {
      * for the last, whose keys have <em>Key Agreement</em>. The post-quantum ones go
      * without a length, as KMIP 3.0 asks. Any other algorithm is refused. The rest
      * is as in {@code kmip_create_key_pair_request_set_rsa}.
+     *
+     * The server decides whether the private key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)} lets
+     * it out only wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
      */
     static int kmip_create_key_pair_request_set_algorithm_of(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int algorithm, MemorySegment error) {
         try {
@@ -6812,6 +6694,10 @@ final class Native {
      * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, fails with
      * {@code KMIP_STATUS_CONFIGURATION}, and no usage with
      * {@code KMIP_STATUS_INVALID_REQUEST}. Nothing is filled then.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
      */
     static int kmip_register_request_set_symmetric_key(MemorySegment request, MemorySegment attributes, MemorySegment object, int algorithm, MemorySegment key, long keyLen, int usage, MemorySegment error) {
         try {
@@ -6835,6 +6721,10 @@ final class Native {
      * encrypted key is an error, and nothing is asked for on the terminal. Bytes
      * with no private key, or with more than one, and a key whose algorithm is not
      * known here fail with {@code KMIP_STATUS_CONFIGURATION}.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
      */
     static int kmip_register_request_set_private_key(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment key, long keyLen, int usage, MemorySegment passphrase, MemorySegment error) {
         try {
@@ -6914,6 +6804,519 @@ final class Native {
     static int kmip_item_to_pem(MemorySegment object, MemorySegment out, MemorySegment error) {
         try {
             return (int) KMIP_ITEM_TO_PEM.invokeExact(object, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ENCRYPT_REQUEST_SET_AEAD =
+        Library.function("kmip_encrypt_request_set_aead", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.encrypt_aes_gcm(key, data)}, with {@code algorithm}
+     * {@code KMIP_CRYPTOGRAPHIC_ALGORITHM_AES}, or {@code client.encrypt_chacha20_poly1305(key,}
+     * data){@code , with }KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20POLY1305{@code : an *Encrypt* of the}
+     * {@code data_len} bytes of {@code data} with {@code key}, whose nonce the server makes. The
+     * {@code additional_len} bytes of {@code additional} go with the encrypted data without being
+     * encrypted, and are given again to decrypt it; null and 0 for none.
+     *
+     * {@code parameters} receives the <em>Cryptographic Parameters</em>, which the program frees
+     * with {@code kmip_item_free} after the request is sent. The request points to them, and to
+     * {@code key}, {@code data} and {@code additional}, which stay the program's until then. {@code request} comes
+     * from {@code KMIP_ENCRYPT_REQUEST_INIT}.
+     *
+     * The answer has all that decrypting needs ({@code unique_identifier}, {@code iv_counter_nonce},
+     * {@code data} and {@code authenticated_encryption_tag}), and {@code kmip_encrypted_check} says whether
+     * the server gave it all: ask it before the data is thrown away.
+     *
+     * The data goes to the server, so it is of what fits in a message, and a key is for
+     * less than 2^32 of them (NIST SP 800-38D). For more, for files and for what
+     * another program opens there is {@code kmip_envelope_seal}. From 2.0.0 on.
+     *
+     * <pre>{@code
+     * kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
+     * kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
+     * kmip_item *parameters = NULL;
+     * kmip_encrypt_request_set_aead(&encrypt, &parameters, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES,
+     *                               &key, data, data_len, NULL, 0, &error);
+     * kmip_encrypt(client, &encrypt, &encrypted, &error);
+     * kmip_encrypted_check(encrypted.iv_counter_nonce.len,
+     *                      encrypted.authenticated_encryption_tag.len,
+     *                      encrypted.data.len, data_len, &error);
+     * kmip_item_free(parameters);
+     * }</pre>
+     */
+    static int kmip_encrypt_request_set_aead(MemorySegment request, MemorySegment parameters, int algorithm, MemorySegment key, MemorySegment data, long dataLen, MemorySegment additional, long additionalLen, MemorySegment error) {
+        try {
+            return (int) KMIP_ENCRYPT_REQUEST_SET_AEAD.invokeExact(request, parameters, algorithm, key, data, dataLen, additional, additionalLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ENCRYPTED_CHECK =
+        Library.function("kmip_encrypted_check", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS));
+
+    /**
+     * Whether the answer to a request of {@code kmip_encrypt_request_set_aead} has all that
+     * decrypting needs, by the bytes of each part: a nonce of 12 ({@code iv_len}), a tag of 16
+     * ({@code tag_len}) and as many of encrypted data ({@code encrypted_len}) as were given to encrypt
+     * ({@code data_len}). If not, it fails with {@code KMIP_STATUS_INVALID_RESPONSE}, and the encrypted
+     * data could never be decrypted. From 2.0.0 on.
+     */
+    static int kmip_encrypted_check(long ivLen, long tagLen, long encryptedLen, long dataLen, MemorySegment error) {
+        try {
+            return (int) KMIP_ENCRYPTED_CHECK.invokeExact(ivLen, tagLen, encryptedLen, dataLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DECRYPT_REQUEST_SET_AEAD =
+        Library.function("kmip_decrypt_request_set_aead", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.decrypt_aes_gcm(&amp;encrypted)} or
+     * {@code client.decrypt_chacha20_poly1305(&amp;encrypted)}, by the {@code algorithm}: a <em>Decrypt</em> of
+     * what a request of {@code kmip_encrypt_request_set_aead} gave. {@code encrypted} is the answer to
+     * it, or one that the program fills from {@code KMIP_ENCRYPT_RESPONSE_INIT} with what it
+     * kept: {@code unique_identifier}, {@code iv_counter_nonce}, {@code data} and
+     * {@code authenticated_encryption_tag}. {@code additional} is what was given to encrypt it.
+     *
+     * If any of them is not the same, the server refuses, and nothing is decrypted.
+     * {@code kmip_decrypted_check} says whether the answer is whole. The rest is as in
+     * {@code kmip_encrypt_request_set_aead}; {@code encrypted} too stays the program's until the
+     * request is sent. A nonce that is not of 12 bytes, or a tag that is not of 16, fails
+     * with {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0 on.
+     */
+    static int kmip_decrypt_request_set_aead(MemorySegment request, MemorySegment parameters, int algorithm, MemorySegment encrypted, MemorySegment additional, long additionalLen, MemorySegment error) {
+        try {
+            return (int) KMIP_DECRYPT_REQUEST_SET_AEAD.invokeExact(request, parameters, algorithm, encrypted, additional, additionalLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DECRYPT_CHECK =
+        Library.function("kmip_decrypt_check", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG, ADDRESS));
+
+    /**
+     * Whether a nonce of {@code iv_len} bytes and a tag of {@code tag_len} are whole, 12 and 16, for
+     * who fills a <em>Decrypt</em> by hand. If not, it fails with
+     * {@code KMIP_STATUS_INVALID_REQUEST}: a server might take a shorter tag, which is easier
+     * to guess. {@code kmip_decrypt_request_set_aead} asks it. From 2.0.0 on.
+     */
+    static int kmip_decrypt_check(long ivLen, long tagLen, MemorySegment error) {
+        try {
+            return (int) KMIP_DECRYPT_CHECK.invokeExact(ivLen, tagLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DECRYPTED_CHECK =
+        Library.function("kmip_decrypted_check", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG, ADDRESS));
+
+    /**
+     * Whether an answer of {@code data_len} bytes to a request of
+     * {@code kmip_decrypt_request_set_aead} has all of the {@code encrypted_len} that were encrypted.
+     * If not, it fails with {@code KMIP_STATUS_INVALID_RESPONSE}. From 2.0.0 on.
+     */
+    static int kmip_decrypted_check(long dataLen, long encryptedLen, MemorySegment error) {
+        try {
+            return (int) KMIP_DECRYPTED_CHECK.invokeExact(dataLen, encryptedLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_LOCATE_REQUEST_SET_NAME =
+        Library.function("kmip_locate_request_set_name", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.find_by_name(name)}: a <em>Locate</em> of what is named
+     * {@code name}, of any type, on-line or archived. A certificate, or a key of a pair, may
+     * have the same name as a key. The name goes in {@code attributes}
+     * ({@code kmip_attributes_new}), which stays the program's, and which the request points to.
+     * {@code request} comes from {@code KMIP_LOCATE_REQUEST_INIT}.
+     *
+     * How many there are, {@code kmip_located_one} says. From 2.0.0 on.
+     *
+     * <pre>{@code
+     * kmip_locate_request_set_name(&locate, attributes, "backups", &error);
+     * kmip_locate(client, &locate, &located, &error);
+     * bool one = false;
+     * kmip_located_one(located.unique_identifiers.count, located.located_items, &one, &error);
+     * if (one) use(&located.unique_identifiers.items[0]);
+     * }</pre>
+     */
+    static int kmip_locate_request_set_name(MemorySegment request, MemorySegment attributes, MemorySegment name, MemorySegment error) {
+        try {
+            return (int) KMIP_LOCATE_REQUEST_SET_NAME.invokeExact(request, attributes, name, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_LOCATED_ONE =
+        Library.function("kmip_located_one", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Whether the {@code count} identifiers of an answer to <em>Locate</em> are the only object there
+     * is: {@code one} is true only if there is one and the <em>Located Items</em> of the answer, or
+     * null, do not say that there are more. False with a {@code count} of 0 is that there is
+     * none, and with another that there are several, among which the program chooses. An
+     * answer that says that it found some and gives none fails with
+     * {@code KMIP_STATUS_INVALID_RESPONSE}, and {@code one} is false. From 2.0.0 on.
+     */
+    static int kmip_located_one(long count, MemorySegment locatedItems, MemorySegment one, MemorySegment error) {
+        try {
+            return (int) KMIP_LOCATED_ONE.invokeExact(count, locatedItems, one, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DERIVE_KEY_REQUEST_SET_AES_HKDF =
+        Library.function("kmip_derive_key_request_set_aes_hkdf", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.derive_aes_key_hkdf(from, length, purpose, salt,}
+     * info, hash){@code : a *Derive Key* of an AES key of 128, 192 or 256 bits (}length{@code ) for}
+     * {@code purpose}, {@code KMIP_KEY_PURPOSE_ENCRYPT} or {@code KMIP_KEY_PURPOSE_WRAP}, with HKDF (RFC 5869)
+     * from {@code from}, a key or a secret of the server that is for <em>Derive Key</em>. {@code salt} and
+     * {@code info} may be null and 0; {@code info} says what this key is for, so that another gives
+     * another key. {@code hash} is a {@code KMIP_HASHING_ALGORITHM_*}, or 0 for SHA-256.
+     *
+     * What it says of the key goes first in {@code attributes} ({@code kmip_attributes_new}), to which
+     * the program adds the rest and which it frees. {@code parameters} receives the <em>Derivation</em>
+     * Parameters*, which it frees with {@code kmip_item_free}. The request points to both, and to
+     * {@code from}, until it is sent. It comes from {@code KMIP_DERIVE_KEY_REQUEST_INIT}, or is null:
+     * then only the two are filled, and {@code from} may be null.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
+     *
+     * Another length or purpose, SHA-1, and a hash that KMIP has no HMAC with fail with
+     * {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0 on.
+     */
+    static int kmip_derive_key_request_set_aes_hkdf(MemorySegment request, MemorySegment attributes, MemorySegment parameters, MemorySegment from, int length, int purpose, MemorySegment salt, long saltLen, MemorySegment info, long infoLen, int hash, MemorySegment error) {
+        try {
+            return (int) KMIP_DERIVE_KEY_REQUEST_SET_AES_HKDF.invokeExact(request, attributes, parameters, from, length, purpose, salt, saltLen, info, infoLen, hash, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DERIVE_KEY_REQUEST_SET_AES_PBKDF2 =
+        Library.function("kmip_derive_key_request_set_aes_pbkdf2", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.derive_aes_key_pbkdf2(password, length, purpose,}
+     * salt, iterations, hash){@code : a *Derive Key* of an AES key with PBKDF2 (RFC 8018) from a}
+     * password that the server has as the <em>Secret Data</em> {@code password}, for <em>Derive Key</em>: KMIP
+     * takes an object, and not the text. {@code salt} is of 16 bytes or more, at random, and is
+     * kept to derive the same key again. {@code iterations} is 0 for 600,000, and {@code hash} 0 for
+     * SHA-256. The rest is as in {@code kmip_derive_key_request_set_aes_hkdf}.
+     *
+     * WARNING: with fewer iterations than today's advice, 600,000 with SHA-256, a password
+     * is guessed sooner. Say another number only for a key that was derived with it.
+     *
+     * A shorter salt, and less than 1,000 iterations (NIST SP 800-132), fail with
+     * {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0 on.
+     */
+    static int kmip_derive_key_request_set_aes_pbkdf2(MemorySegment request, MemorySegment attributes, MemorySegment parameters, MemorySegment password, int length, int purpose, MemorySegment salt, long saltLen, int iterations, int hash, MemorySegment error) {
+        try {
+            return (int) KMIP_DERIVE_KEY_REQUEST_SET_AES_PBKDF2.invokeExact(request, attributes, parameters, password, length, purpose, salt, saltLen, iterations, hash, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_GET_REQUEST_SET_WRAPPED =
+        Library.function("kmip_get_request_set_wrapped", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.get_wrapped_key(key, wrapping_key, how)}: a <em>Get</em> of
+     * {@code key} wrapped with {@code wrapping_key}, both of the server, alone (<em>No Encoding</em>). {@code how} is
+     * {@code KMIP_WRAP_MODE_PADDED}, which is what a key made to wrap has, or another of
+     * {@code KMIP_WRAP_MODE_*}; a server refuses a way that the wrapping key does not say in its
+     * <em>Cryptographic Parameters</em>.
+     *
+     * {@code specification} receives the <em>Key Wrapping Specification</em>, which the program frees
+     * with {@code kmip_item_free} after the request is sent. {@code request} comes from
+     * {@code KMIP_GET_REQUEST_INIT}, or is null: then only that is filled, and {@code key} may be null.
+     *
+     * {@code kmip_object_wrapped_key} reads the answer: use it, since a server may give the key
+     * in clear. From 2.0.0 on.
+     */
+    static int kmip_get_request_set_wrapped(MemorySegment request, MemorySegment specification, MemorySegment key, MemorySegment wrappingKey, int how, MemorySegment error) {
+        try {
+            return (int) KMIP_GET_REQUEST_SET_WRAPPED.invokeExact(request, specification, key, wrappingKey, how, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_OBJECT_WRAPPED_KEY =
+        Library.function("kmip_object_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The bytes of a key that came wrapped alone with {@code wrapping_key}, from the {@code object} of
+     * the answer to a request of {@code kmip_get_request_set_wrapped}, with the same {@code how}. {@code out} is freed with
+     * {@code kmip_buffer_free}. If the key is in clear, or if the server says that it wrapped it
+     * another way or with another key, it fails with {@code KMIP_STATUS_INVALID_RESPONSE}. From
+     * 2.0.0 on.
+     */
+    static int kmip_object_wrapped_key(MemorySegment object, MemorySegment wrappingKey, int how, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_OBJECT_WRAPPED_KEY.invokeExact(object, wrappingKey, how, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REGISTER_REQUEST_SET_WRAPPED_KEY =
+        Library.function("kmip_register_request_set_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.register_wrapped_key(algorithm, length, wrapped,}
+     * wrapping_key, usage, how){@code : a *Register* of a symmetric key of }algorithm{@code }
+     * ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}) and {@code length} bits that came wrapped, alone, with
+     * {@code wrapping_key} of the server: what {@code kmip_object_wrapped_key} gives, or another
+     * program. {@code how} it was wrapped is one of {@code KMIP_WRAP_MODE_*}.
+     * The rest is as in {@code kmip_register_request_set_symmetric_key}.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
+     *
+     * Bytes that are not longer than the key, which may be in clear, an algorithm that is
+     * not of a symmetric key, and a length that it has not, fail with
+     * {@code KMIP_STATUS_CONFIGURATION}; no usage, with {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0
+     * on.
+     */
+    static int kmip_register_request_set_wrapped_key(MemorySegment request, MemorySegment attributes, MemorySegment object, int algorithm, int length, MemorySegment wrapped, long wrappedLen, MemorySegment wrappingKey, int usage, int how, MemorySegment error) {
+        try {
+            return (int) KMIP_REGISTER_REQUEST_SET_WRAPPED_KEY.invokeExact(request, attributes, object, algorithm, length, wrapped, wrappedLen, wrappingKey, usage, how, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_IMPORT_REQUEST_SET_WRAPPED_KEY =
+        Library.function("kmip_import_request_set_wrapped_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.import_wrapped_key(id, algorithm, length, wrapped,}
+     * wrapping_key, usage, how){@code : an *Import* of the key of}
+     * {@code kmip_register_request_set_wrapped_key}, with the identifier {@code id}, which the server
+     * has to unwrap before it stores it (<em>Key Wrap Type</em> <em>Not Wrapped</em>). {@code request} comes from
+     * {@code KMIP_IMPORT_REQUEST_INIT}, and is not null. The rest is as there. From 2.0.0 on.
+     */
+    static int kmip_import_request_set_wrapped_key(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment id, int algorithm, int length, MemorySegment wrapped, long wrappedLen, MemorySegment wrappingKey, int usage, int how, MemorySegment error) {
+        try {
+            return (int) KMIP_IMPORT_REQUEST_SET_WRAPPED_KEY.invokeExact(request, attributes, object, id, algorithm, length, wrapped, wrappedLen, wrappingKey, usage, how, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CERTIFY_REQUEST_SET_CSR =
+        Library.function("kmip_certify_request_set_csr", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.certify_csr(csr)}: a <em>Certify</em> of the certificate
+     * request (CSR, PKCS#10) that the {@code csr_len} bytes of {@code csr} have in PEM or DER, as a file
+     * has it. It is sent in DER, which {@code der} receives, to free with {@code kmip_buffer_free} after
+     * the request is sent. {@code request} comes from {@code KMIP_CERTIFY_REQUEST_INIT}, or is null: then
+     * only {@code der} is filled, and the request has the <em>Certificate Request Type</em>
+     * {@code KMIP_CERTIFICATE_REQUEST_TYPE_PKCS_10}.
+     *
+     * Bytes with no request, or with more than one, fail with {@code KMIP_STATUS_CONFIGURATION}.
+     * The answer has the identifier of the certificate, which {@code kmip_get} gives and
+     * {@code kmip_item_to_pem} writes. From 2.0.0 on.
+     */
+    static int kmip_certify_request_set_csr(MemorySegment request, MemorySegment der, MemorySegment csr, long csrLen, MemorySegment error) {
+        try {
+            return (int) KMIP_CERTIFY_REQUEST_SET_CSR.invokeExact(request, der, csr, csrLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POST_QUANTUM_READINESS =
+        Library.function("kmip_post_quantum_readiness", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Whether the server is ready for post-quantum cryptography, as Rust's
+     * {@code client.post_quantum_readiness()}: what it says in <em>Query</em>, and what TLS agreed on for
+     * this connection. What it does not say is not known, and the answer says so.
+     * {@code readiness} receives it, to free with {@code kmip_readiness_free}. A refusal of <em>Query</em> is
+     * the error of that call. From 2.0.0 on.
+     *
+     * <pre>{@code
+     * kmip_readiness *readiness = NULL;
+     * if (kmip_post_quantum_readiness(client, &readiness, &error) == KMIP_STATUS_OK) {
+     *     printf("%s\n", kmip_readiness_explanation(readiness));
+     * }
+     * kmip_readiness_free(readiness);
+     * }</pre>
+     */
+    static int kmip_post_quantum_readiness(MemorySegment client, MemorySegment readiness, MemorySegment error) {
+        try {
+            return (int) KMIP_POST_QUANTUM_READINESS.invokeExact(client, readiness, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_READINESS_ANSWER =
+        Library.function("kmip_readiness_answer", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /**
+     * One of the answers: {@code KMIP_READINESS_YES}, {@code _NO} or {@code _NOT_KNOWN}, for a
+     * {@code KMIP_READINESS_OF_*}. Not known if {@code readiness} is null or {@code of} is another number.
+     */
+    static int kmip_readiness_answer(MemorySegment readiness, int of) {
+        try {
+            return (int) KMIP_READINESS_ANSWER.invokeExact(readiness, of);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_READINESS_EXPLANATION =
+        Library.function("kmip_readiness_explanation", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The same in plain words, for people. Null if {@code readiness} is null. It lives as long as
+     * {@code readiness}.
+     */
+    static MemorySegment kmip_readiness_explanation(MemorySegment readiness) {
+        try {
+            return (MemorySegment) KMIP_READINESS_EXPLANATION.invokeExact(readiness);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_READINESS_FREE =
+        Library.function("kmip_readiness_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees what {@code kmip_post_quantum_readiness} gave. Null is accepted.
+     */
+    static void kmip_readiness_free(MemorySegment readiness) {
+        try {
+            KMIP_READINESS_FREE.invokeExact(readiness);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REGISTER_REQUEST_SET_PRIVATE_KEY_SEED =
+        Library.function("kmip_register_request_set_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.register_private_key_seed(algorithm, seed, usage)}: a
+     * <em>Register</em> of the private key of ML-DSA or ML-KEM that the {@code seed_len} bytes of {@code seed}
+     * make, in the format <em>Seed Private Key</em>. The seed is of 32
+     * bytes for ML-DSA, and of 64 for ML-KEM, <em>d</em> and then <em>z</em>, and is copied into {@code object}, which
+     * {@code kmip_item_free} erases. The rest is as in {@code kmip_register_request_set_symmetric_key}.
+     * KMIP 3.0.
+     *
+     * WARNING: the seed is the private key.
+     *
+     * The server decides whether the key may be taken out of it;
+     * {@code kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)} lets it out only
+     * wrapped, and {@code KMIP_TAG_EXTRACTABLE} with {@code false} never.
+     *
+     * Another algorithm, a seed of another size, and no usage fail with
+     * {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0 on.
+     */
+    static int kmip_register_request_set_private_key_seed(MemorySegment request, MemorySegment attributes, MemorySegment object, int algorithm, MemorySegment seed, long seedLen, int usage, MemorySegment error) {
+        try {
+            return (int) KMIP_REGISTER_REQUEST_SET_PRIVATE_KEY_SEED.invokeExact(request, attributes, object, algorithm, seed, seedLen, usage, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_IMPORT_REQUEST_SET_PRIVATE_KEY_SEED =
+        Library.function("kmip_import_request_set_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.import_private_key_seed(id, algorithm, seed, usage)}: an
+     * <em>Import</em> of the key of {@code kmip_register_request_set_private_key_seed}, with the identifier
+     * {@code id}, which the request takes as it is. {@code request} comes from {@code KMIP_IMPORT_REQUEST_INIT},
+     * and is not null. The rest is as there. From 2.0.0 on.
+     */
+    static int kmip_import_request_set_private_key_seed(MemorySegment request, MemorySegment attributes, MemorySegment object, MemorySegment id, int algorithm, MemorySegment seed, long seedLen, int usage, MemorySegment error) {
+        try {
+            return (int) KMIP_IMPORT_REQUEST_SET_PRIVATE_KEY_SEED.invokeExact(request, attributes, object, id, algorithm, seed, seedLen, usage, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_GET_REQUEST_SET_PRIVATE_KEY_SEED =
+        Library.function("kmip_get_request_set_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.get_private_key_seed(key)}: a <em>Get</em> of the private key
+     * {@code key} in the format that has its seed, <em>Seed Private Key</em>. {@code request} comes from
+     * {@code KMIP_GET_REQUEST_INIT}. {@code kmip_object_private_key_seed} reads the answer. KMIP 3.0.
+     *
+     * WARNING: the seed is the private key: once it is out, the server protects it no more.
+     * From 2.0.0 on.
+     */
+    static int kmip_get_request_set_private_key_seed(MemorySegment request, MemorySegment key, MemorySegment error) {
+        try {
+            return (int) KMIP_GET_REQUEST_SET_PRIVATE_KEY_SEED.invokeExact(request, key, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_OBJECT_PRIVATE_KEY_SEED =
+        Library.function("kmip_object_private_key_seed", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The seed of a private key, from the {@code object} of the answer to a request of
+     * {@code kmip_get_request_set_private_key_seed}: {@code seed} receives it, to free with
+     * {@code kmip_buffer_free}, which erases it. If the server gave the key without its seed, which
+     * KMIP lets it do, it goes well and {@code seed} stays empty ({@code data} null). An object in another
+     * format fails with {@code KMIP_STATUS_INVALID_RESPONSE}. From 2.0.0 on.
+     */
+    static int kmip_object_private_key_seed(MemorySegment object, MemorySegment seed, MemorySegment error) {
+        try {
+            return (int) KMIP_OBJECT_PRIVATE_KEY_SEED.invokeExact(object, seed, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ATTRIBUTES_ADD_PROTECTION =
+        Library.function("kmip_attributes_add_protection", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Adds what says that a key has to protect for {@code years}, 1 to 136, and how well ({@code level},
+     * {@code KMIP_PROTECTION_LEVEL_*}), also against a quantum computer: the attributes <em>Protection</em>
+     * Period*, <em>Protection Level</em> and <em>Quantum Safe</em>, as Rust's {@code .protected_for(years, level)}.
+     * Each takes the place of the one that is in the list. A year is of 365.25 days.
+     *
+     * KMIP does not say what the server does with them: it may refuse an algorithm that does
+     * not reach, or only keep them. The <em>NIST Security Category</em> of KMIP 3.0 is not among them:
+     * it is a fact of the algorithm, which the server may set. A program that has to say it
+     * writes {@code kmip_attributes_add_integer(attributes, KMIP_TAG_NIST_SECURITY_CATEGORY, 5)}.
+     *
+     * Another number of years fails with {@code KMIP_STATUS_INVALID_REQUEST}. From 2.0.0 on.
+     */
+    static int kmip_attributes_add_protection(MemorySegment attributes, int years, int level, MemorySegment error) {
+        try {
+            return (int) KMIP_ATTRIBUTES_ADD_PROTECTION.invokeExact(attributes, years, level, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -8925,7 +9328,8 @@ final class Native {
      * {@code const kmip_item *}, the payload, for {@code kmip_async_send_raw} and
      * {@code kmip_async_send_operation}; a {@code const kmip_bytes *}, the answer, for
      * {@code kmip_async_exchange}; a
-     * {@code const kmip_detected *} for {@code kmip_async_detect_profile}), and if not
+     * {@code const kmip_detected *} for {@code kmip_async_detect_profile}; a
+     * {@code const kmip_readiness *} for {@code kmip_async_post_quantum_readiness}), and if not
      * {@code error} has the details. Both live only during the call: what is
      * to be kept is copied ({@code kmip_item_clone} for a payload,
      * {@code kmip_error_clone} for the error), and nothing is freed. A response
@@ -8944,7 +9348,7 @@ final class Native {
         FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
 
     /**
-     * Called when there is a client for a {@code kmip_async_pool_get}, on the thread of
+     * Called when there is a client for a {@code kmip_async_pool_acquire}, on the thread of
      * the pool. Unlike what other completion functions are given, {@code client} is
      * <strong>the caller's from then on</strong>, to free with {@code kmip_async_client_free}, also
      * if nobody waits for it any more; null if there is none, and {@code error} says why.
@@ -9098,7 +9502,8 @@ final class Native {
      * when it fails after taking the transport. An answer that cannot be
      * read keeps the transport, and so does {@code kmip_async_reply_fail_unsent}.
      * It is called on the thread of the pool or on the one that frees or
-     * makes it. Not called when this structure is
+     * makes it, and must not wait for a lock that the thread in
+     * {@code kmip_async_pool_free} holds: that one waits for it. Not called when this structure is
      * refused (a {@code size} not set, no {@code exchange}). A reply not given yet is
      * still to be given after it. May be null.
      */
@@ -9108,7 +9513,8 @@ final class Native {
     /**
      * As the {@code tls_details} of {@code kmip_transport}: called each time
      * {@code kmip_async_pool_copy_tls_details} asks while no request is under way, on
-     * its thread, and once when the pool is made. From 1.5.0 on, as the field
+     * its thread, and once when the pool is made. As {@code close}, it must not wait for a
+     * lock that the thread in {@code kmip_async_pool_free} holds. From 1.5.0 on, as the field
      * that follows: an earlier library does not look at them.
      */
     static final FunctionDescriptor KMIP_ASYNC_TRANSPORT_TLS_DETAILS =
@@ -9183,7 +9589,7 @@ final class Native {
      * A <em>Discover Versions</em>: the server asks which versions of KMIP the client
      * speaks. As {@code on_query}; the response arrives with those of the library that
      * the server lists, or all if it lists none, and may have fewer, not others. From
-     * 1.7.0 on.
+     * 2.0.0 on.
      */
     static final FunctionDescriptor KMIP_HANDLER_ON_DISCOVER_VERSIONS =
         FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
@@ -9196,7 +9602,7 @@ final class Native {
      * {@code KMIP_ENDPOINT_ROLE_CLIENT}, this one does. A server that is done asks for
      * {@code KMIP_ENDPOINT_ROLE_CLIENT}; the response arrives with it: return 0, and the next
      * request is yours to send ({@code KMIP_SERVE_END_ROLES_RESTORED}). Refuse, and the
-     * next is still the server's. From 1.7.0 on.
+     * next is still the server's. From 2.0.0 on.
      */
     static final FunctionDescriptor KMIP_HANDLER_ON_SET_ENDPOINT_ROLE =
         FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
@@ -9300,15 +9706,10 @@ final class Native {
         "kmip_item_get_text",
         "kmip_item_copy_text",
         "kmip_item_get_bytes",
-        "kmip_item_describe",
         "kmip_item_encode",
         "kmip_item_decode",
-        "kmip_item_encode_naming",
         "kmip_message_length",
-        "kmip_item_decode_naming",
-        "kmip_item_decode_with",
-        "kmip_item_decode_within",
-        "kmip_item_describe_naming",
+        "kmip_item_describe",
         "kmip_mask_describe",
         "kmip_tag_name",
         "kmip_tag_wire_name",
@@ -9427,8 +9828,8 @@ final class Native {
         "kmip_client_set_trace",
         "kmip_client_set_request_hook",
         "kmip_pool_new",
-        "kmip_pool_get",
-        "kmip_pool_try_get",
+        "kmip_pool_acquire",
+        "kmip_pool_try_acquire",
         "kmip_pool_turn_new",
         "kmip_pool_turn_left_ms",
         "kmip_pool_turn_take",
@@ -9436,7 +9837,7 @@ final class Native {
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",
-        "kmip_pool_close",
+        "kmip_pool_close_now",
         "kmip_pool_close_and_wait",
         "kmip_pool_is_closed",
         "kmip_pool_free",
@@ -9504,15 +9905,14 @@ final class Native {
         "kmip_batch_results_count",
         "kmip_batch_results_raw",
         "kmip_batch_results_free",
-        "kmip_async_pool_new",
         "kmip_async_opening_new",
         "kmip_async_opening_cancel",
         "kmip_async_opening_free",
-        "kmip_async_pool_open",
+        "kmip_async_pool_new",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
         "kmip_async_pool_cancel",
-        "kmip_async_pool_close",
+        "kmip_async_pool_close_now",
         "kmip_async_pool_is_closed",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
@@ -9526,7 +9926,7 @@ final class Native {
         "kmip_async_pool_set_trace",
         "kmip_async_pool_set_request_hook",
         "kmip_async_pool_free",
-        "kmip_async_pool_get",
+        "kmip_async_pool_acquire",
         "kmip_async_client_pool",
         "kmip_async_client_free",
         "kmip_async_reply_set",
@@ -9555,6 +9955,7 @@ final class Native {
         "kmip_async_plan_purge",
         "kmip_async_purge",
         "kmip_async_detect_profile",
+        "kmip_async_post_quantum_readiness",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
         "kmip_refusal_accept",
@@ -9562,8 +9963,6 @@ final class Native {
         "kmip_handler_size",
         "kmip_client_serve",
         "kmip_respond",
-        "kmip_respond_with",
-        "kmip_respond_within",
         "kmip_incoming_socket",
         "kmip_listener_bind",
         "kmip_listener_port",
@@ -9586,13 +9985,12 @@ final class Native {
         "kmip_connection_receive",
         "kmip_connection_reply",
         "kmip_connection_free",
-        "kmip_create_request_set_symmetric_key",
         "kmip_create_request_set_aes_key",
-        "kmip_create_key_pair_request_set_algorithm",
-        "kmip_create_request_set_aes_key_for",
+        "kmip_create_request_set_symmetric_key",
         "kmip_create_request_set_hmac_key",
         "kmip_create_key_pair_request_set_rsa",
         "kmip_create_key_pair_request_set_ec",
+        "kmip_create_key_pair_request_set_algorithm",
         "kmip_create_key_pair_request_set_algorithm_of",
         "kmip_register_request_set_object",
         "kmip_retire",
@@ -9602,6 +10000,29 @@ final class Native {
         "kmip_register_request_set_certificate",
         "kmip_item_to_der",
         "kmip_item_to_pem",
+        "kmip_encrypt_request_set_aead",
+        "kmip_encrypted_check",
+        "kmip_decrypt_request_set_aead",
+        "kmip_decrypt_check",
+        "kmip_decrypted_check",
+        "kmip_locate_request_set_name",
+        "kmip_located_one",
+        "kmip_derive_key_request_set_aes_hkdf",
+        "kmip_derive_key_request_set_aes_pbkdf2",
+        "kmip_get_request_set_wrapped",
+        "kmip_object_wrapped_key",
+        "kmip_register_request_set_wrapped_key",
+        "kmip_import_request_set_wrapped_key",
+        "kmip_certify_request_set_csr",
+        "kmip_post_quantum_readiness",
+        "kmip_readiness_answer",
+        "kmip_readiness_explanation",
+        "kmip_readiness_free",
+        "kmip_register_request_set_private_key_seed",
+        "kmip_import_request_set_private_key_seed",
+        "kmip_get_request_set_private_key_seed",
+        "kmip_object_private_key_seed",
+        "kmip_attributes_add_protection",
         "kmip_wait_for",
         "kmip_pool_wait_for",
         "kmip_profile_detect",

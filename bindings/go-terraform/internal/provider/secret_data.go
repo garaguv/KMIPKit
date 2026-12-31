@@ -82,10 +82,11 @@ func (r *secretData) Create(ctx context.Context, request resource.CreateRequest,
 	secret := kmipkit.SecretData{
 		SecretDataType: kmipkit.SecretDataType(kind),
 		KeyBlock:       kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: material},
-	}.Item()
-	registered, err := r.kms.Register(ctx, kmipkit.NewRegisterRequest(secret, options...))
+	}
+	registration := kmipkit.NewRegisterRequest(secret, options...)
+	registered, err := r.kms.Register(ctx, registration)
 	material.Wipe()
-	secret.Wipe()
+	registration.Object.Wipe()
 	if err != nil {
 		failMaking(&response.Diagnostics, "The secret was not registered", err)
 		return

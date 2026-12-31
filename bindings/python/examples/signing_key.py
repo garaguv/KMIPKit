@@ -19,7 +19,11 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurvePrivateKey
 
 from kmipkit import Attributes, Client, CryptographicDomainParameters, Id, Pool
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    KeyPurpose,
+    RecommendedCurve,
+)
 from kmipkit.cryptography import private_key
 
 
@@ -40,7 +44,7 @@ def certify(web: EllipticCurvePrivateKey, authority: EllipticCurvePrivateKey) ->
     # The authority: its key is in the KMS too.
     if not request.is_signature_valid:
         raise ValueError("whoever sent the request does not have the key")
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     certificate = (
         x509.CertificateBuilder()
         .subject_name(request.subject)
@@ -67,8 +71,8 @@ def example(client: Client) -> None:
                 pair = client.create_key_pair(
                     CryptographicAlgorithm.EC,
                     256,
+                    KeyPurpose.SIGN,
                     common_attributes=Attributes(curve.to_item()),
-                    usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
                 )
                 private = pair.private_key_unique_identifier
                 public = pair.public_key_unique_identifier

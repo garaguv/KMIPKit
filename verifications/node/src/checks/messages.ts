@@ -122,12 +122,11 @@ function addCreate(
  * library cannot add fails as "Batch", as in C).
  */
 async function sendBatch(s: Session, step: string, batch: Batch): Promise<BatchResults | null> {
-  const client = await s.client();
-  if (client === null) {
+  if ((await s.client()) === null) {
     return null;
   }
   try {
-    return await client.sendBatch(batch);
+    return await batch.send();
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
     if (error.isConnectionFailure) {
@@ -472,11 +471,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -488,11 +487,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="128"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_1"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -538,11 +537,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -595,11 +594,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -651,11 +650,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -674,11 +673,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_1"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -716,11 +715,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -739,11 +738,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_1"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -780,11 +779,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -803,11 +802,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_1"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -843,11 +842,11 @@ async function batches(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //           <Name>
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
-  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -1019,11 +1018,11 @@ async function asynchronous(s: Session): Promise<void> {
     //         <Attributes>
     //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //           <CryptographicLength type="Integer" value="256"/>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //           <Name>
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
-    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>

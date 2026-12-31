@@ -9,17 +9,16 @@ program in one can be read by who knows another.
 
 <!-- node-example: bindings/node/tests/guide.ts#shortcuts -->
 ```ts
-// Rust: client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()
-const { uniqueIdentifier: key } = await client.createAesKey(256, {
+// Rust: client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()
+const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
   name: 'backups',
-  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
 });
 // Rust: client.get(&key).key_format(KeyFormatType::Raw).send()
 const got = await client.get(key, { keyFormatType: KeyFormatType.RAW });
 console.log(got.object.keyBytes(client.version).length, 'bytes');
 
-// Rust: client.create_aes_key(256).name("backups").into_request()
-const request = createAesKeyRequest(256, { name: 'backups' });
+// Rust: client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").into_request()
+const request = createAesKeyRequest(256, KeyPurpose.ENCRYPT, { name: 'backups' });
 await client.validateRequest(request);
 console.log(await client.previewRequest(request));
 ```
@@ -40,6 +39,7 @@ RequestMessage
       Attributes
         CryptographicAlgorithm: AES
         CryptographicLength: 256
+        CryptographicUsageMask: Encrypt Decrypt
         Name
           NameValue: backups
           NameType: UninterpretedTextString
@@ -54,10 +54,9 @@ them.
 | Rust | Node.js | Operation |
 |---|---|---|
 | `create(object_type)` | `create(objectType)` | *Create* |
-| `create_symmetric_key(algorithm, length)` | `createSymmetricKey(algorithm, length)` | *Create* of a *Symmetric Key* |
-| `create_aes_key(length)` | `createAesKey(length)` | the same, AES |
-| `create_key_pair(algorithm, length)` | `createKeyPair(algorithm, length)` | *Create Key Pair* |
-| `create_aes_key_for(length, purpose)` | `createAesKeyFor(length, purpose)` | *Create* |
+| `create_symmetric_key(algorithm, length, purpose)` | `createSymmetricKey(algorithm, length, purpose)` | *Create* of a *Symmetric Key* |
+| `create_aes_key(length, purpose)` | `createAesKey(length, purpose)` | the same, AES |
+| `create_key_pair(algorithm, length, purpose)` | `createKeyPair(algorithm, length, purpose)` | *Create Key Pair* |
 | `create_hmac_key(hashing_algorithm, length)` | `createHmacKey(hashingAlgorithm, length)` | *Create* |
 | `create_rsa_key_pair(length, purpose)` | `createRsaKeyPair(length, purpose)` | *Create Key Pair* |
 | `create_ec_key_pair(curve, purpose)` | `createEcKeyPair(curve, purpose)` | *Create Key Pair* |
@@ -106,7 +105,7 @@ The other operations take only the object with their fields:
 | `.first_part()`, `.next_part(value)`, `.last_part()` | the cryptographic ones | `initIndicator: true`, `correlationValue`, `finalIndicator: true` |
 | `.asynchronous(indicator)`, `.extension_field(item)`, a setting | every call | [`call: { asynchronous, extensions, maskNames }`](requests.md#more-than-the-fields-call) |
 | `.send()` | every call | the method itself |
-| `.into_request()` | every call | the function: `createAesKeyRequest(256, { name: 'k' })` |
+| `.into_request()` | every call | the function: `createAesKeyRequest(256, KeyPurpose.ENCRYPT, { name: 'k' })` |
 | `.validate()`, `.preview()` | every call | `client.validateRequest(request)`, `client.previewRequest(request)` |
 
 ## What a shortcut fills
@@ -131,18 +130,110 @@ It can be sent (`client.send`), checked, shown, kept or added to a batch
 (`batch.add`). In a batch:
 
 ```ts
-import { CryptographicUsageMask, Id } from 'kmipkit';
+import { CryptographicUsageMask, Id, KeyPurpose } from 'kmipkit';
 
 const batch = client.batch();
-const created = batch.createAesKey(256, {
+const created = batch.createAesKey(256, KeyPurpose.ENCRYPT, {
   name: 'backups',
   usage: CryptographicUsageMask.ENCRYPT,
 });
 const activated = batch.activate(Id.placeholder()); // the key the request before made
-const results = await client.sendBatch(batch);
+const results = await batch.send();
 const { uniqueIdentifier } = results.get(created);
 results.get(activated); // throws if it was refused
 console.log(uniqueIdentifier);
+```
+
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `await client.encryptAesGcm(key, data)` |
+| Decrypt it | `await client.decryptAesGcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `await client.encryptChaCha20Poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `await client.decryptChaCha20Poly1305(encrypted)` |
+| An object by its name | `await client.findByName(name)` |
+| An AES key by HKDF | `await client.deriveAesKeyHkdf(key, length, purpose, { info })` |
+| An AES key by PBKDF2 | `await client.deriveAesKeyPbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `await client.getWrappedKey(key, wrappingKey, { how })` |
+| The same, registered | `await client.registerWrappedKey(algorithm, length, wrapped, wrappingKey, usage)` |
+| The same, imported | `await client.importWrappedKey(newIdentifier, algorithm, length, wrapped, wrappingKey, usage)` |
+| A certificate for a CSR | `await client.certifyCsr(csr)` |
+| Is the server ready for post-quantum | `await client.postQuantumReadiness()` |
+
+`encryptAesGcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`findByName` a `Found` (`one`, `all`); and `postQuantumReadiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where null is *not known*. They
+are in `Client` and in `AsyncPool`; `AdditionalData` is what encrypting takes besides.
+
+`how` a key is wrapped is a `WrapMode`: `PADDED` if it is not said, `UNPADDED` or `OF_THE_KEY`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `active: true` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says.
+
+```ts
+import { randomBytes } from 'node:crypto';
+
+import {
+  Attributes,
+  type Client,
+  CryptographicAlgorithm,
+  CryptographicUsageMask,
+  type Identifier,
+  Item,
+  KeyFormatType,
+  KeyPurpose,
+  LinkType,
+  secretData,
+  SecretDataType,
+} from 'kmipkit';
+
+/** The password, stored in the server; and an AES key derived from it, with the salt, which is kept
+ * to derive the same key again. */
+export async function keyOfAPassword(client: Client, password: string) {
+  const stored = secretData(SecretDataType.PASSWORD, {
+    keyFormatType: KeyFormatType.OPAQUE,
+    keyMaterial: Buffer.from(password),
+  });
+  const of = { usage: CryptographicUsageMask.DERIVE_KEY, active: true };
+  const { uniqueIdentifier } = await client.register(stored, of);
+  const salt = randomBytes(16);
+  const key = await client.deriveAesKeyPbkdf2(uniqueIdentifier, 256, KeyPurpose.ENCRYPT, salt, {
+    active: true,
+  });
+  return { key: key.uniqueIdentifier, salt };
+}
+
+/** A key to derive others from, and one of them. */
+export async function keyForInvoices(client: Client) {
+  const of = { usage: CryptographicUsageMask.DERIVE_KEY, active: true };
+  const parent = await client.createAesKey(256, KeyPurpose.ENCRYPT, of);
+  const invoices = { info: Buffer.from('invoices'), active: true };
+  return await client.deriveAesKeyHkdf(parent.uniqueIdentifier, 256, KeyPurpose.ENCRYPT, invoices);
+}
+
+/** A key to wrap others with; and `key`, read wrapped with it and stored again. */
+export async function copied(client: Client, key: Identifier) {
+  const made = await client.createAesKey(256, KeyPurpose.WRAP, { active: true });
+  const wrapped = await client.getWrappedKey(key, made.uniqueIdentifier);
+  const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
+  const aes = CryptographicAlgorithm.AES;
+  const what = [aes, 256, wrapped, made.uniqueIdentifier, usage] as const;
+  return await client.registerWrappedKey(...what, { active: true });
+}
+
+/** A certificate for the request, signed by an authority of the server. */
+export async function signed(client: Client, csr: Buffer, authority: string) {
+  const link = Item.link(LinkType.CERTIFICATE_LINK, authority, client.version);
+  return await client.certifyCsr(csr, { attributes: new Attributes().addItem(link) });
+}
 ```
 
 ## Retiring an object

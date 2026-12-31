@@ -4,6 +4,7 @@ import type { Options, Version } from 'kmipkit';
 import { Client, Item, Tag } from 'kmipkit';
 import type { Arena, Callback, Pointer } from 'kmipkit/internal';
 import {
+  credentialOf,
   callback,
   fields,
   Life,
@@ -193,7 +194,7 @@ function connectionToC(connection: Given, arena: Arena): Pointer {
     // The credentials are items of the other library: this one takes them in TTLV.
     const { credentials, ...rest } = options ?? {};
     if (present(credentials) && credentials.length > 0) {
-      const all = Item.structure(Tag.AUTHENTICATION, ...credentials);
+      const all = Item.structure(Tag.AUTHENTICATION, ...credentials.map(credentialOf));
       try {
         lendItem(all, struct.get('credentials'), arena, 'credentials');
       } finally {
@@ -562,6 +563,7 @@ export class Store {
   /** Calls `listener` with every change from now on; null stops it. Nothing waits for it: it is told a
    * moment after, and may use its store. What it throws is a warning of the process. */
   onChange(listener: ((change: Change) => unknown) | null): void {
+    this.#life.outside();
     const store = this.#life.handle;
     this.#listening.set(listener, (given, user, error) =>
       lib().kmip_agility_store_on_change(store, given, user, error),

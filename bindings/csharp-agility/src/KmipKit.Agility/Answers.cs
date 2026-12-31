@@ -969,8 +969,8 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// </summary>
     public string? Json { get; init; }
 
-    /// <summary>Whether they have the same keys and are as complete, as before 1.2.0: <see cref="Json"/> says the same
-    /// again, and is not compared.</summary>
+    /// <summary>Whether they have the same keys and are as complete. <see cref="Json"/> is not compared: one made by the
+    /// program has none, and is equal to the one read that has its keys.</summary>
     public bool Equals(Inventory? other) =>
         other is not null && EqualityComparer<IReadOnlyList<InventoryKey>>.Default.Equals(Keys, other.Keys)
         && Complete == other.Complete;

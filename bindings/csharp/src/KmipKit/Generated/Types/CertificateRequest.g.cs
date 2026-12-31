@@ -30,7 +30,7 @@ public sealed class CertificateRequest : KmipStructure
     /// </summary>
     public uint CertificateRequestType { get; set; }
 
-    /// <summary>Sets <see cref="CertificateRequestType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CertificateRequestType"/>, and returns the structure. From 2.0.0 on.</summary>
     public CertificateRequest WithCertificateRequestType(uint value)
     {
         CertificateRequestType = value;
@@ -43,7 +43,7 @@ public sealed class CertificateRequest : KmipStructure
     /// </summary>
     public byte[] CertificateRequestValue { get; set; } = null!;
 
-    /// <summary>Sets <see cref="CertificateRequestValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CertificateRequestValue"/>, and returns the structure. From 2.0.0 on.</summary>
     public CertificateRequest WithCertificateRequestValue(byte[] value)
     {
         CertificateRequestValue = value;

@@ -50,21 +50,18 @@ wrapping key to open it.
 func readWrapped(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, wrappingKey string,
 ) ([]byte, error) {
-	// Inside a structure, an identifier has the type of the version.
-	wrapper, err := kmipkit.UniqueIdentifierItem(kmipkit.TagUniqueIdentifier, wrappingKey, client.Version())
-	if err != nil {
-		return nil, err
-	}
-	specification := kmipkit.Structure(kmipkit.TagKeyWrappingSpecification,
-		kmipkit.Enumeration(kmipkit.TagWrappingMethod, kmipkit.WrappingMethodEncrypt),
-		kmipkit.Structure(kmipkit.TagEncryptionKeyInformation,
-			wrapper,
-			kmipkit.CryptographicParameters{
+	specification := kmipkit.KeyWrappingSpecification{
+		WrappingMethod: kmipkit.WrappingMethodEncrypt,
+		EncryptionKeyInformation: &kmipkit.KeyInformation{
+			UniqueIdentifier: kmipkit.TextID(wrappingKey),
+			CryptographicParameters: &kmipkit.CryptographicParameters{
 				BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
 				CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-			}.Item()),
+			},
+		},
 		// Wrap the bytes of the key alone, as RFC 3394 does.
-		kmipkit.Enumeration(kmipkit.TagEncodingOption, kmipkit.EncodingOptionNoEncoding))
+		EncodingOption: kmipkit.EncodingOptionNoEncoding,
+	}
 
 	got, err := client.Get(ctx, kmipkit.NewGetRequest(key, kmipkit.WithWrapping(specification)))
 	if err != nil {

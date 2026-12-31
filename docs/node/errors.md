@@ -61,7 +61,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 
 | Error | `kind` | Means | Reached the server? |
 |---|---|---|---|
-| `ConfigurationError` | `CONFIGURATION` | A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is false, whenever it came (from 1.6.0 on). |
+| `ConfigurationError` | `CONFIGURATION` | A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is true only if it came before any request (from 2.0.0 on; false before). |
 | `ConnectionFailure` | `CONNECTION` | The server cannot be reached, or the connection broke | `nothingWasSent` says |
 | `TimeoutFailure` | `TIMEOUT` | The server did not answer in time. From `listener.accept()`: no server connected in time; accept again. | Maybe: `nothingWasSent` says |
 | `TlsError` | `TLS` | The TLS handshake failed: the server's certificate is not trusted, or is for another name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again. | No |
@@ -140,11 +140,11 @@ have done it. `nothingWasSent` is true only when it is certain that it did
 not:
 
 ```ts
-import { KmipError } from 'kmipkit';
+import { KeyPurpose, KmipError } from 'kmipkit';
 
 async function createOnce(name: string): Promise<string> {
   try {
-    return String((await client.createAesKey(256, { name })).uniqueIdentifier);
+    return String((await client.createAesKey(256, KeyPurpose.ENCRYPT, { name })).uniqueIdentifier);
   } catch (error) {
     if (!(error instanceof KmipError) || !error.isConnectionFailure) throw error;
     if (!error.nothingWasSent) {
@@ -205,7 +205,7 @@ the call goes on`, with what it threw.
 - A signature or a MAC that does not verify: `validityIndicator` is
   `ValidityIndicator.INVALID` ([cryptography](cryptography.md#sign-and-verify)).
 - *Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty.
-- A request of a batch that failed: `sendBatch` resolves, and
+- A request of a batch that failed: `batch.send()` resolves, and
   `results.get(receipt)` throws the error of that request
   ([batches](batches.md#each-request-has-its-own-outcome)).
 

@@ -14,7 +14,7 @@ use std::process::ExitCode;
 
 use kmipkit::byok::{self, Cloud};
 use kmipkit::protocol::Identifier;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
@@ -26,9 +26,9 @@ fn main() -> ExitCode {
         // The key to take to the cloud; yours is there already. The KMS lets it
         // out wrapped, and never in clear.
         let key = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .name(common::unique_name("byok"))
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
         let result = example(client, &key, &wrapping_key);

@@ -27,7 +27,7 @@ Tells the server under test that a test case begins, and that it ends.
 ```java
 client.interop(new InteropRequest()
     .interopFunction(InteropFunction.BEGIN).interopIdentifier("TC-CREATE-1"));
-Id created = client.createAesKey(256).send().uniqueIdentifier();
+Id created = client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier();
 System.out.println("the case made " + created.text());
 client.interop(new InteropRequest()
     .interopFunction(InteropFunction.END).interopIdentifier("TC-CREATE-1"));

@@ -46,6 +46,7 @@ mod readme_1 {
         let certificate: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
         let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::Client;
         use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
@@ -59,9 +60,8 @@ mod readme_1 {
         let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 
         let key = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name("payments")
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
         client.activate(&key).send()?;
@@ -87,6 +87,7 @@ mod crates_kmipkit_readme_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
         let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::Client;
         use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
@@ -100,8 +101,7 @@ mod crates_kmipkit_readme_1 {
 
         // The server makes the key and keeps it.
         let key = client
-            .create_aes_key(256)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .send()?
             .unique_identifier;
         client.activate(&key).send()?;
@@ -125,9 +125,11 @@ mod crates_kmipkit_readme_2 {
     async fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         // With the feature `tokio`: the same client, with `.await`.
         let mut client = Client::builder("kms.example.com").tls(tls).connect_async().await?;
-        let created = client.create_aes_key(256).send().await?;
+        let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.send().await?;
         Ok(())
     }
 }
@@ -233,6 +235,7 @@ mod docs_evaluating_adoption_1 {
         let new_key: kmipkit::protocol::Identifier = todo!();
         let object: kmipkit::protocol::objects::ManagedObject = todo!();
         let error: kmipkit::Error = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::{Client, Error};
 
         /// What this application needs from a key manager.
@@ -268,7 +271,7 @@ mod docs_evaluating_adoption_1 {
 
         impl KeyService for KmipKeys {
             fn new_key(&mut self, name: &str) -> Result<String, ServiceError> {
-                let created = self.0.create_aes_key(256).name(name).send()?;
+                let created = self.0.create_aes_key(256, KeyPurpose::Encrypt)?.name(name).send()?;
                 Ok(created.unique_identifier.to_string())
             }
 
@@ -336,6 +339,50 @@ mod docs_interop_3 {
     }
 }
 
+/// `docs/post-quantum.md`, example 1.
+#[rustfmt::skip]
+mod docs_post_quantum_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::client::WithAttributes;
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::ProtectionLevel;
+
+        let key = client
+            .create_aes_key(256, KeyPurpose::Encrypt)?
+            .protected_for(20, ProtectionLevel::High)?
+            .active()
+            .send()?
+            .unique_identifier;
+        let kept = client.get_protection(key).send()?;
+        if kept.quantum_safe != Some(true) {
+            println!("the server did not keep it: {kept:?}");
+        }
+        Ok(())
+    }
+}
+
+/// `docs/post-quantum.md`, example 2.
+#[rustfmt::skip]
+mod docs_post_quantum_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::spec::{CryptographicAlgorithm, ProtectionLevel};
+
+        let pair = client
+            .create_key_pair_of(CryptographicAlgorithm::MlDsa87)?
+            .protected_for(20, ProtectionLevel::High)?
+            .active()
+            .send()?;
+        Ok(())
+    }
+}
+
 /// `docs/profiles.md`, example 1.
 #[rustfmt::skip]
 mod docs_profiles_1 {
@@ -345,6 +392,7 @@ mod docs_profiles_1 {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         use kmipkit::client::{EnumerationNames, MaskNames};
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::{Client, profiles};
 
         let mut client = Client::builder("kms.example.com")
@@ -356,7 +404,7 @@ mod docs_profiles_1 {
             .connect()?;
         // ...and a call before the connection.
         client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .mask_names(MaskNames::ByName)
             .send()?;
         Ok(())
@@ -409,10 +457,12 @@ mod docs_rust_batches_1 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         use kmipkit::protocol::Identifier;
 
         // The calls build the requests as usual: `into_request` instead of `send`.
-        let create = client.create_aes_key(256).name("backups").into_request();
+        let create = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").into_request();
         let activate = client.activate(Identifier::placeholder()).into_request();
 
         let mut batch = client.batch();
@@ -498,11 +548,11 @@ mod docs_rust_batches_4 {
         let correlation_value: Vec<u8> = todo!();
         use std::time::Duration;
         use kmipkit::Error;
-        use kmipkit::protocol::operations::CreateResponse;
+        use kmipkit::protocol::operations::{CreateResponse, KeyPurpose};
         use kmipkit::spec::AsynchronousIndicator;
 
         let asked = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .asynchronous(AsynchronousIndicator::Optional)
             .send();
         let created: CreateResponse = match asked {
@@ -584,7 +634,7 @@ mod docs_rust_concurrency_1 {
         let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
         // In each thread, or for each request a service handles:
-        let mut client = pool.get()?;      // waits if the eight are in use
+        let mut client = pool.acquire()?;      // waits if the eight are in use
         client.encrypt(&key, data).send()?;
         // The connection goes back to the pool when `client` is dropped.
         Ok(())
@@ -599,11 +649,13 @@ mod docs_rust_concurrency_2 {
     async fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         let mut client = Client::builder("kms.example.com")
             .tls(tls)
             .connect_async()            // instead of connect()
             .await?;
-        let created = client.create_aes_key(256).name("backups").send().await?;
+        let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send().await?;
         Ok(())
     }
 }
@@ -639,10 +691,12 @@ mod docs_rust_concurrency_4 {
     async fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let pool: kmipkit::client::Pool = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         let pool = pool.clone();
         let created = tokio::task::spawn_blocking(move || {
-            let mut client = pool.get()?;
-            client.create_aes_key(256).send()
+            let mut client = pool.acquire()?;
+            client.create_aes_key(256, KeyPurpose::Encrypt)?.send()
         })
         .await
         .expect("the task ran")?;
@@ -867,6 +921,8 @@ mod docs_rust_connecting_13 {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         use kmipkit::client::MaskNames;
         use kmipkit::profiles;
         use kmipkit::transport::Encoding;
@@ -882,7 +938,7 @@ mod docs_rust_connecting_13 {
 
         // A setting of the builder comes before the profile, and one of a call
         // before the builder.
-        let key = client.create_aes_key(256).mask_names(MaskNames::Number).send()?;
+        let key = client.create_aes_key(256, KeyPurpose::Encrypt)?.mask_names(MaskNames::Number).send()?;
         Ok(())
     }
 }
@@ -1027,7 +1083,9 @@ mod docs_rust_connecting_22 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let error: kmipkit::Error = todo!();
-        match client.create_aes_key(256).name("backups").send() {
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        match client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send() {
             Err(error) if error.is_connection_failure() => {
                 // Was it created? The name tells.
                 let found = client.locate().name("backups").send()?;
@@ -1231,9 +1289,11 @@ mod docs_rust_diagnostics_1 {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let error: kmipkit::Error = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         use kmipkit::ErrorKind;
 
-        match client.create_aes_key(256).send() {
+        match client.create_aes_key(256, KeyPurpose::Encrypt)?.send() {
             Ok(created) => println!("{}", created.unique_identifier),
             // Nothing reached the server: asking again cannot make a second key.
             Err(error) if error.nothing_was_sent() => return Err(error.into()),
@@ -1270,7 +1330,9 @@ mod docs_rust_diagnostics_3 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
-        let call = client.create_aes_key(256).name("backups");
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        let call = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups");
         call.validate()?;                 // can it be sent on this connection?
         println!("{}", call.preview()?);  // the message, as it would travel
         call.send()?;
@@ -1363,7 +1425,7 @@ mod docs_rust_envelope_2 {
         use kmipkit::envelope::Envelope;
 
         let envelope = Envelope::new(&key);
-        let mut lent = pool.get()?;
+        let mut lent = pool.acquire()?;
         let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
         Ok(())
     }
@@ -1390,11 +1452,11 @@ mod docs_rust_envelope_3 {
 
         impl Column<'_> {
             fn seal(&self, value: &[u8]) -> Result<Vec<u8>, kmipkit::Error> {
-                self.envelope.seal(&mut *self.pool.get()?, value, self.context.as_bytes())
+                self.envelope.seal(&mut *self.pool.acquire()?, value, self.context.as_bytes())
             }
 
             fn open(&self, stored: &[u8]) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
-                self.envelope.open(&mut *self.pool.get()?, stored, self.context.as_bytes())
+                self.envelope.open(&mut *self.pool.acquire()?, stored, self.context.as_bytes())
             }
         }
         Ok(())
@@ -1599,7 +1661,9 @@ mod docs_rust_errors_3 {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let error: kmipkit::Error = todo!();
-        match client.create_aes_key(256).name("backups").send() {
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        match client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send() {
             Ok(created) => println!("{}", created.unique_identifier),
             // The request never left: asking again cannot make a second key.
             Err(error) if error.nothing_was_sent() => return Err(error.into()),
@@ -1675,7 +1739,9 @@ mod docs_rust_errors_6 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let error: kmipkit::Error = todo!();
-        match client.create_aes_key(256).send() {
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        match client.create_aes_key(256, KeyPurpose::Encrypt)?.send() {
             Err(error) if error.kind() == kmipkit::ErrorKind::Server => {
                 eprintln!("error: {error}");
                 if let Some(hint) = error.hint() {
@@ -1777,14 +1843,14 @@ mod docs_rust_keys_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
         use kmipkit::protocol::attributes::RevocationReason;
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::{CryptographicUsageMask, RevocationReasonCode};
 
         // Create. The server makes the key and answers with its identifier. The
         // usage mask says what the key may do; the server refuses the rest.
         let key = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name("backups-2026")
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
 
@@ -1840,18 +1906,17 @@ mod docs_rust_keys_3 {
         let object: kmipkit::protocol::objects::ManagedObject = todo!();
         use kmipkit::client::WithAttributes;
         use kmipkit::protocol::attributes::CryptographicDomainParameters;
-        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, ObjectType, RecommendedCurve};
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, ObjectType, RecommendedCurve};
 
         // Any symmetric algorithm.
         client
-            .create_symmetric_key(CryptographicAlgorithm::HmacSha256, 256)
-            .usage(CryptographicUsageMask::MAC_GENERATE | CryptographicUsageMask::MAC_VERIFY)
+            .create_hmac_key(HashingAlgorithm::Sha256, 256)?
             .send()?;
 
         // A key pair: two objects, each with its usage.
         let pair = client
-            .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
+            .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)?
             .send()?;
         let (private_key, public_key) = (
             pair.private_key_unique_identifier,
@@ -1860,12 +1925,11 @@ mod docs_rust_keys_3 {
 
         // An elliptic curve pair: the curve is an attribute of both keys.
         client
-            .create_key_pair(CryptographicAlgorithm::Ec, 256)
+            .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
             .cryptographic_domain_parameters(CryptographicDomainParameters {
                 recommended_curve: Some(RecommendedCurve::P256.into()),
                 ..CryptographicDomainParameters::default()
             })
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
             .send()?;
 
         // Anything else: the object type, and every attribute by its name.
@@ -1892,7 +1956,7 @@ mod docs_rust_keys_4 {
         use kmipkit::spec::{CryptographicAlgorithm, RecommendedCurve};
 
         let key = client
-            .create_aes_key_for(256, KeyPurpose::Encrypt)?
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name("payments")
             .active()
             .send()?;
@@ -1917,11 +1981,13 @@ mod docs_rust_keys_5 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         use kmipkit::client::WithAttributes;      // the methods named after attributes
         use kmipkit::protocol::attributes::Attribute;
 
         client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .attribute(Attribute::Sensitive(true))   // any attribute, as a value
             .sensitive(true)                         // the same, by its name
             .contact_information("ops@example.com")
@@ -1940,11 +2006,12 @@ mod docs_rust_keys_6 {
         let key: kmipkit::protocol::Identifier = todo!();
         let tag: Vec<u8> = todo!();
         use kmipkit::protocol::attributes::{Attribute, Link};
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::LinkType;
 
         let link = Link::new(LinkType::ParentLink, "the-parent-key");
         client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .attribute(link.to_attribute(client.version())?)
             .send()?;
 
@@ -2326,12 +2393,12 @@ mod docs_rust_operations_activate_2 {
         let key: kmipkit::protocol::Identifier = todo!();
         let object: kmipkit::protocol::objects::ManagedObject = todo!();
         use kmipkit::protocol::Identifier;
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::CryptographicUsageMask;
 
         let create = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name("backups")
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .into_request();
         // The placeholder is the object of the request before it in the batch.
         let activate = client.activate(Identifier::placeholder()).into_request();
@@ -2768,11 +2835,11 @@ mod docs_rust_operations_create_key_pair_1 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
 
         let pair = client
-            .create_key_pair(CryptographicAlgorithm::Rsa, 3072)
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
+            .create_key_pair(CryptographicAlgorithm::Rsa, 3072, KeyPurpose::Sign)?
             .send()?;
         println!("private key: {}", pair.private_key_unique_identifier);
         println!("public key:  {}", pair.public_key_unique_identifier);
@@ -2789,15 +2856,15 @@ mod docs_rust_operations_create_key_pair_2 {
         let mut client: Client = todo!();
         use kmipkit::client::WithAttributes;
         use kmipkit::protocol::attributes::CryptographicDomainParameters;
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
 
         let pair = client
-            .create_key_pair(CryptographicAlgorithm::Ec, 256)
+            .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
             .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
                 RecommendedCurve::P256,
             ))
             .name("orders-private", "orders-public")
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
             .send()?;
 
         // Both keys have to be Active before they are used.
@@ -2957,12 +3024,12 @@ mod docs_rust_operations_create_1 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::CryptographicUsageMask;
 
         let created = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name("backups")
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?;
         println!("created {}", created.unique_identifier);
         Ok(())
@@ -3877,6 +3944,7 @@ mod docs_rust_operations_get_constraints_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         use kmipkit::protocol::attributes::Attribute;
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
         let constraints = client.get_constraints().send()?.constraints.unwrap_or_default();
@@ -3902,7 +3970,7 @@ mod docs_rust_operations_get_constraints_2 {
                 }
             }
         }
-        let created = client.create_aes_key(bits).send()?;
+        let created = client.create_aes_key(bits, KeyPurpose::Encrypt)?.send()?;
         println!("created {} with {bits} bits", created.unique_identifier);
         Ok(())
     }
@@ -3936,12 +4004,12 @@ mod docs_rust_operations_get_usage_allocation_2 {
         use kmipkit::client::WithAttributes;
         use kmipkit::protocol::Enumerated;
         use kmipkit::protocol::attributes::UsageLimits;
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::{CryptographicUsageMask, ResultReason, UsageLimitsUnit};
 
         const BLOCK: i64 = 1_000_000;
         let key = client
-            .create_aes_key(256)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .usage_limits(UsageLimits {
                 total: 10 * BLOCK,
                 count: None,    // the server keeps it
@@ -4167,6 +4235,7 @@ mod docs_rust_operations_interop_2 {
         let mut client: Client = todo!();
         let error: kmipkit::Error = todo!();
         use kmipkit::Error;
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::InteropFunction;
 
         type Case = fn(&mut Client) -> Result<(), Error>;
@@ -4183,7 +4252,7 @@ mod docs_rust_operations_interop_2 {
 
         let cases: [(&str, Case); 2] = [
             ("TC-PING-1-21", |client| client.ping().send().map(|_| ())),
-            ("create-aes", |client| client.create_aes_key(256).send().map(|_| ())),
+            ("create-aes", |client| client.create_aes_key(256, KeyPurpose::Encrypt)?.send().map(|_| ())),
         ];
         for (name, case) in cases {
             match run(&mut client, name, case) {
@@ -4327,6 +4396,8 @@ mod docs_rust_operations_log_2 {
         let id: kmipkit::protocol::Identifier = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let error: kmipkit::Error = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         fn log(client: &mut Client, job: u32, text: &str) {
             if let Err(error) = client.log(format!("backup job {job}: {text}")).send() {
                 eprintln!("not in the log of the server: {error}");
@@ -4335,7 +4406,7 @@ mod docs_rust_operations_log_2 {
 
         let job = std::process::id();
         log(&mut client, job, "started");
-        let created = client.create_aes_key(256).name(format!("backup-{job}")).send()?;
+        let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name(format!("backup-{job}")).send()?;
         log(&mut client, job, &format!("uses key {}", created.unique_identifier));
         Ok(())
     }
@@ -4859,11 +4930,11 @@ mod docs_rust_operations_poll_1 {
         use std::time::Duration;
 
         use kmipkit::Error;
-        use kmipkit::protocol::operations::CreateResponse;
+        use kmipkit::protocol::operations::{CreateResponse, KeyPurpose};
         use kmipkit::spec::AsynchronousIndicator;
 
         let asked = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .asynchronous(AsynchronousIndicator::Optional)
             .send();
         let created: CreateResponse = match asked {
@@ -4895,11 +4966,11 @@ mod docs_rust_operations_poll_2 {
         use std::time::{Duration, Instant};
 
         use kmipkit::Error;
-        use kmipkit::protocol::operations::CreateKeyPairResponse;
+        use kmipkit::protocol::operations::{CreateKeyPairResponse, KeyPurpose};
         use kmipkit::spec::{AsynchronousIndicator, CryptographicAlgorithm};
 
         let asked = client
-            .create_key_pair(CryptographicAlgorithm::Rsa, 4096)
+            .create_key_pair(CryptographicAlgorithm::Rsa, 4096, KeyPurpose::Sign)?
             .asynchronous(AsynchronousIndicator::Mandatory)
             .send();
         let correlation_value = match asked {
@@ -6400,7 +6471,9 @@ mod docs_rust_operations_1 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
-        let created = client.create_aes_key(256).name("backups").send()?;
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()?;
         println!("created {}", created.unique_identifier);
         Ok(())
     }
@@ -6428,16 +6501,16 @@ mod docs_rust_operations_2 {
         };
 
         client.create(ObjectType::SymmetricKey);                          // Create
-        client.create_symmetric_key(CryptographicAlgorithm::Aes, 256);    // Create, a symmetric key
-        client.create_aes_key(256);                                       // Create, an AES key
-        client.create_key_pair(CryptographicAlgorithm::Rsa, 2048);        // Create Key Pair
-        client.create_aes_key_for(256, KeyPurpose::Encrypt)?;               // Create, with its usage
+        client.create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)?;    // Create, a symmetric key
+        client.create_aes_key(256, KeyPurpose::Encrypt)?;                                       // Create, an AES key
+        client.create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)?;        // Create Key Pair
+        client.create_aes_key(256, KeyPurpose::Encrypt)?;               // Create, with its usage
         client.create_hmac_key(HashingAlgorithm::Sha256, 256)?;             // Create, with its usage
         client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
         client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage
         client.create_key_pair_of(CryptographicAlgorithm::MlDsa65)?;        // Create Key Pair, with its usage
+        client.register_symmetric_key(CryptographicAlgorithm::Aes, std::fs::read("aes.key")?, CryptographicUsageMask::ENCRYPT)?; // Register, of the bytes of a key
         let (pem, mask) = (std::fs::read("key.pem")?, CryptographicUsageMask::SIGN);
-        client.register_symmetric_key(CryptographicAlgorithm::Aes, [0; 32], mask)?; // Register, of the bytes of a key
         client.register_private_key(&pem, mask, None)?;  // Register, of what a file has
         client.register_public_key(&pem, mask)?;         // Register, of what a file has
         client.register_certificate(&pem, mask)?;        // Register, of what a file has
@@ -6532,6 +6605,58 @@ mod docs_rust_operations_4 {
 /// `docs/rust/operations.md`, example 5.
 #[rustfmt::skip]
 mod docs_rust_operations_5 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let (aes, mask) = (CryptographicAlgorithm::Aes, CryptographicUsageMask::ENCRYPT);
+        let encrypted = client.encrypt_aes_gcm(&key, b"text").send()?;           // Encrypt
+        client.decrypt_aes_gcm(&encrypted)?;                                     // Decrypt
+        let encrypted = client.encrypt_chacha20_poly1305(&key, b"text").send()?; // Encrypt
+        client.decrypt_chacha20_poly1305(&encrypted)?;                           // Decrypt
+        client.find_by_name("cards");                                            // Locate
+        client.derive_aes_key_hkdf(&key, 256, KeyPurpose::Encrypt, b"", b"what for", None)?;    // Derive Key
+        let salt = client.rng_retrieve(16).send()?.data.to_vec();                // RNG Retrieve: keep it
+        client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, salt, None, None)?;        // Derive Key
+        let wrapped = client.get_wrapped_key(&key, &id, None).send()?;           // Get
+        client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask, None)?; // Register
+        client.import_wrapped_key("new", aes, 256, wrapped, &id, mask, None)?;   // Import
+        client.certify_csr(&std::fs::read("request.pem")?)?;                     // Certify
+        client.post_quantum_readiness()?;                                        // Query
+        Ok(())
+    }
+}
+
+/// `docs/rust/operations.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_operations_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let (algorithm, mask) = (CryptographicAlgorithm::MlDsa65, CryptographicUsageMask::SIGN);
+        let seed = std::fs::read("seed.bin")?; // it is the private key
+        client.register_private_key_seed(algorithm, seed.clone(), mask)?;    // Register (3.0)
+        client.import_private_key_seed("new", algorithm, seed, mask)?;       // Import (3.0)
+        client.get_private_key_seed(&private_key);                           // Get (3.0)
+        client.get_protection(&key);                                         // Get Attributes
+        Ok(())
+    }
+}
+
+/// `docs/rust/operations.md`, example 7.
+#[rustfmt::skip]
+mod docs_rust_operations_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6818,13 +6943,15 @@ mod docs_rust_request_hook_3 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         use kmipkit::client::Verdict;
 
         // Nothing leaves while the program is told to stop writing.
         client.set_request_hook(|_| Verdict::Refuse("this program is read-only for now".into()));
-        assert!(client.create_aes_key(256).send().is_err());
+        assert!(client.create_aes_key(256, KeyPurpose::Encrypt)?.send().is_err());
         client.clear_request_hook();
-        client.create_aes_key(256).send()?; // as written
+        client.create_aes_key(256, KeyPurpose::Encrypt)?.send()?; // as written
         Ok(())
     }
 }
@@ -7424,12 +7551,12 @@ mod docs_rust_shortcuts_1 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::CryptographicUsageMask;
 
         let created = client
-            .create_aes_key(256)                 // Create, Symmetric Key, AES, 256 bits
+            .create_aes_key(256, KeyPurpose::Encrypt)?                 // Create, Symmetric Key, AES, 256 bits
             .name("backups")                     // + Name
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?;
         Ok(())
     }
@@ -7460,6 +7587,7 @@ mod docs_rust_tape_1 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::CryptographicUsageMask;
         use kmipkit::tape::{self, TapeFormat};
 
@@ -7468,8 +7596,7 @@ mod docs_rust_tape_1 {
         let kad = b"backup-00042";
         let attributes = tape::attributes_to_create(TapeFormat::Lto6, kad, &[], "XXA012L6")?;
         let created = client
-            .create_aes_key(256)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .with(|create| create.attributes.extend(attributes))
             .send()?;
         Ok(())
@@ -7727,11 +7854,13 @@ mod docs_rust_vendors_1 {
         let tag: Vec<u8> = todo!();
         let fields: Vec<Ttlv> = todo!();
         let item: Ttlv = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         use kmipkit::vendors::cosmian;
 
         // A value the vendor adds to an enumeration of KMIP:
         client
-            .create_key_pair(cosmian::CryptographicAlgorithm::Covercrypt, 256)
+            .create_key_pair(cosmian::CryptographicAlgorithm::Covercrypt, 256, KeyPurpose::Sign)?
             .send()?;
 
         client
@@ -7957,13 +8086,13 @@ mod docs_rust_1 {
         let data: Vec<u8> = todo!();
         let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::protocol::operations::KeyPurpose;
         use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 
         let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
         let key = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name("backups")
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
         client.activate(&key).send()?; // a new key is Pre-Active: it encrypts nothing yet
@@ -7985,10 +8114,12 @@ mod docs_rust_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+
         use kmipkit::client::WithAttributes;
 
         let response = client             // a `Client`: one connection
-            .create_aes_key(256)          // a method per operation starts a call...
+            .create_aes_key(256, KeyPurpose::Encrypt)?          // a method per operation starts a call...
             .name("backups")              // ...more methods refine the request...
             .extractable(false)
             .send()?;                     // ...and `send` exchanges it.
@@ -8015,6 +8146,113 @@ mod docs_secrets_1 {
         let plaintext = client.decrypt(&id, ciphertext).send()?.data.unwrap();
         plaintext.len();                               // reads like a Vec<u8>
         let copy = plaintext.to_vec();                 // a copy: yours to erase
+        Ok(())
+    }
+}
+
+/// `docs/shortcuts.md`, example 1.
+#[rustfmt::skip]
+mod docs_shortcuts_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let iv: Vec<u8> = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::client::WithAttributes;
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        // A key that never leaves the server, not even wrapped.
+        let key = client
+            .create_aes_key(256, KeyPurpose::Encrypt)?
+            .name("cards")
+            .extractable(false)
+            .active()
+            .send()?
+            .unique_identifier;
+
+        let encrypted = client
+            .encrypt_aes_gcm(key, b"4111 1111 1111 1111")
+            .additional_data(b"customer 42")
+            .send()?;
+        // The program stores key, iv, data and tag, and makes it again from them.
+        let card = client
+            .decrypt_aes_gcm(&encrypted)?
+            .additional_data(b"customer 42")
+            .send()?;
+        Ok(())
+    }
+}
+
+/// `docs/shortcuts.md`, example 2.
+#[rustfmt::skip]
+mod docs_shortcuts_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let wrapping_key: kmipkit::protocol::Identifier = todo!();
+        let certificate: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        use kmipkit::client::WithAttributes;
+        use kmipkit::protocol::attributes::Link;
+        use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, LinkType, SecretDataType};
+
+        // The password, stored in the server; and an AES key derived from it. The salt, of 16 bytes at
+        // random, is kept to derive the same key again.
+        let block = KeyBlock::opaque(b"correct horse battery".to_vec());
+        let password = client
+            .register(ManagedObject::SecretData(SecretData::new(SecretDataType::Password, block)))
+            .usage(CryptographicUsageMask::DERIVE_KEY)
+            .active()
+            .send()?
+            .unique_identifier;
+        let salt = client.rng_retrieve(16).send()?.data.to_vec();
+        let of_password = client
+            .derive_aes_key_pbkdf2(password, 256, KeyPurpose::Encrypt, salt.clone(), None, None)?
+            .active()
+            .send()?
+            .unique_identifier;
+
+        // A key to derive others from, and one of them.
+        let parent = client
+            .create_aes_key(256, KeyPurpose::Encrypt)?
+            .usage(CryptographicUsageMask::DERIVE_KEY)
+            .active()
+            .send()?
+            .unique_identifier;
+        let for_invoices = client
+            .derive_aes_key_hkdf(parent, 256, KeyPurpose::Encrypt, b"", b"invoices", None)?
+            .active()
+            .send()?
+            .unique_identifier;
+
+        // A key to wrap others with; and one of them, read wrapped with it and stored again.
+        let wrapping_key = client
+            .create_aes_key(256, KeyPurpose::Wrap)?
+            .active()
+            .send()?
+            .unique_identifier;
+        let wrapped = client.get_wrapped_key(for_invoices, &wrapping_key, None).send()?;
+        let usage = CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT;
+        let copied = client
+            .register_wrapped_key(CryptographicAlgorithm::Aes, 256, wrapped, &wrapping_key, usage, None)?
+            .active()
+            .send()?
+            .unique_identifier;
+
+        // A certificate for the request, signed by an authority of the server.
+        let version = client.version();
+        let certificate = client
+            .certify_csr(&std::fs::read("request.pem")?)?
+            .attribute(Link::new(LinkType::CertificateLink, "the authority").to_attribute(version)?)
+            .send()?
+            .unique_identifier;
         Ok(())
     }
 }

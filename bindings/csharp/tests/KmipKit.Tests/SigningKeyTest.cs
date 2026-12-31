@@ -41,8 +41,8 @@ public sealed class SigningKeyTest : IDisposable
 
     private (string Private, string Public) Pair(uint algorithm, int length)
     {
-        using Client client = _pool.Get();
-        CreateKeyPairResponse pair = client.CreateKeyPair(algorithm, length)
+        using Client client = _pool.Acquire();
+        CreateKeyPairResponse pair = client.CreateKeyPair(algorithm, length, KeyPurpose.Sign)
             .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.Decrypt,
                 CryptographicUsageMask.Verify | CryptographicUsageMask.Encrypt).Send();
         client.Activate(pair.PrivateKeyUniqueIdentifier!).Send();
@@ -67,7 +67,7 @@ public sealed class SigningKeyTest : IDisposable
 
     private KmipEd25519 Ed25519(out string publicKey)
     {
-        using Client client = _pool.Get();
+        using Client client = _pool.Acquire();
         CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()
             .WithCommonAttributes(new Attributes()
                 .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Ed25519))
@@ -257,10 +257,10 @@ public sealed class SigningKeyTest : IDisposable
             Assert.Equal(0, written);
         }
         // The message the plaintext came in is not left behind.
-        using (Client client = _pool.Get())
+        using (Client client = _pool.Acquire())
         {
-            Id id = client.CreateAesKey(256)
-                .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+            Id id = client.CreateAesKey(256, KeyPurpose.Encrypt)
+                .Send().UniqueIdentifier!;
             client.Activate(id).Send();
             EncryptResponse sealedData = client.Encrypt(id, secret)
                 .With(r => r.IvCounterNonce = new byte[12]).Send();
@@ -386,7 +386,6 @@ public sealed class SigningKeyTest : IDisposable
         Assert.Throws<ArgumentNullException>(() => key.SignData(null!));
     }
 
-    /// <summary>Those of its own key, from .NET 10 on: CI runs these tests with it too.</summary>
     [Fact]
     public void Ed25519SignsRequestsCertificatesAndRevocationLists()
     {
@@ -408,18 +407,11 @@ public sealed class SigningKeyTest : IDisposable
         using KmipECDsa web = EC(256);
         Issue(new CertificateRequest("CN=web.example.com", web, hash));
 
-        if (Environment.Version.Major < 10)
-        {
-            Assert.Throws<NotSupportedException>(() => generator.PublicKey);
-        }
-        else
-        {
-            var own = new CertificateRequest(name, generator.PublicKey, hash);
-            var pkcs10 = new Org.BouncyCastle.Pkcs.Pkcs10CertificationRequest(own.CreateSigningRequest(generator));
-            Assert.True(pkcs10.Verify());
-            Assert.Equal(expected, pkcs10.GetPublicKey());
-            Assert.Equal(expected, Issue(own).GetPublicKey());
-        }
+        var own = new CertificateRequest(name, generator.PublicKey, hash);
+        var pkcs10 = new Org.BouncyCastle.Pkcs.Pkcs10CertificationRequest(own.CreateSigningRequest(generator));
+        Assert.True(pkcs10.Verify());
+        Assert.Equal(expected, pkcs10.GetPublicKey());
+        Assert.Equal(expected, Issue(own).GetPublicKey());
 
         var revoked = new CertificateRevocationListBuilder();
         revoked.AddEntry([2]);

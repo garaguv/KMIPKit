@@ -735,7 +735,8 @@ class CommonCasesTest {
         Path withClient = server.file("revoked.crl");
         String elsewhere = "kms.example.com";
         Map<CentralServer.Builder, Boolean> cases = new LinkedHashMap<>();
-        cases.put(central(folder, 1).crlFile(none).serverNames(List.of(elsewhere, "client")), true);
+        cases.put(central(folder, 1).crlFile(none).serverNames(List.of(elsewhere, "client")).allowCommonName(true), true);
+        cases.put(central(folder, 1).serverNames(List.of("client")), false);
         cases.put(central(folder, 1).serverNames(List.of(elsewhere)), false);
         cases.put(central(folder, 1).crlFile(withClient), false);
         cases.put(central(folder, 1).crlPem(Files.readAllBytes(none)), true);

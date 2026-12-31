@@ -52,22 +52,19 @@ read on the way. The answer is ready for [Import](import.md).
 func exportWrapped(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, wrappingKey string,
 ) (*kmipkit.ExportResponse, error) {
-	wrapper, err := kmipkit.UniqueIdentifierItem(kmipkit.TagUniqueIdentifier, wrappingKey, client.Version())
-	if err != nil {
-		return nil, err
+	specification := kmipkit.KeyWrappingSpecification{
+		WrappingMethod: kmipkit.WrappingMethodEncrypt,
+		EncryptionKeyInformation: &kmipkit.KeyInformation{
+			UniqueIdentifier: kmipkit.TextID(wrappingKey),
+			CryptographicParameters: &kmipkit.CryptographicParameters{
+				BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
+				CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+			},
+		},
+		EncodingOption: kmipkit.EncodingOptionNoEncoding,
 	}
-	exported, err := client.Export(ctx, &kmipkit.ExportRequest{
-		UniqueIdentifier: key,
-		KeyWrappingSpecification: kmipkit.Structure(kmipkit.TagKeyWrappingSpecification,
-			kmipkit.Enumeration(kmipkit.TagWrappingMethod, kmipkit.WrappingMethodEncrypt),
-			kmipkit.Structure(kmipkit.TagEncryptionKeyInformation,
-				wrapper,
-				kmipkit.CryptographicParameters{
-					BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
-					CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-				}.Item()),
-			kmipkit.Enumeration(kmipkit.TagEncodingOption, kmipkit.EncodingOptionNoEncoding)),
-	})
+	exported, err := client.Export(ctx, (&kmipkit.ExportRequest{UniqueIdentifier: key}).
+		WithKeyWrappingSpecification(specification))
 	if err != nil {
 		return nil, err
 	}

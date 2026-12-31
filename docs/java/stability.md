@@ -46,20 +46,8 @@ labels), since the jar in the local Maven repository does not carry it.
 `io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic
 module.
 
-**They are expected to move.** `io.github.kmipkit` is the namespace that the
-GitHub organisation `KMIPKit` gives on Maven Central, without a domain.
-When the project has a domain of its own, the group id and the Java package
-move to it:
-
-- in a **MAJOR** release of the Java binding (a program has to change its
-  imports and its dependency), announced in its
-  [changelog](../../bindings/java/CHANGELOG.md) before it is made;
-- with a **relocation pom** published under the old coordinates, so that
-  Maven and Gradle tell whoever asks for `io.github.kmipkit:kmipkit` where
-  the new artifact is.
-
-No domain has been chosen, and there is no date. Until then the
-coordinates and the package do not change.
+**They are final**, and so is the name of the Java package. `io.github.kmipkit` is the
+namespace that the GitHub organisation `KMIPKit` gives on Maven Central.
 
 ## What can change
 
@@ -127,9 +115,9 @@ static String advice(KmipException error) {
 | | |
 |---|---|
 | The Foreign Function & Memory API | Final since Java 22 (JEP 454): nothing of the binding uses a preview or incubator API. |
-| `--enable-native-access` | Without it, Java 22 to 25 warn. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](install.md#native-access)). |
+| `--enable-native-access` | Without it, Java 25 warns. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](install.md#native-access)). |
 | Virtual threads | A native call pins its virtual thread in every Java so far ([virtual threads](concurrency.md#virtual-threads)). If a later Java changes that, the binding needs no change to benefit. |
-| Raising the minimum | Not decided: there is no policy, such as "the last two long-term-support releases". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so. |
+| The oldest | Java 25. A version is left in a MINOR, once it has no more security fixes from who makes it, and never before ([decision 0094](../decisions/0094-the-oldest-version-of-each-language.md)). The changelog says it. |
 
 ## Upgrading from one release to another
 

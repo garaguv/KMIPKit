@@ -32,6 +32,7 @@ from kmipkit import (
 from kmipkit.constants import (
     CryptographicAlgorithm,
     ItemType,
+    KeyPurpose,
     ObjectType,
     Operation,
     RevocationReasonCode,
@@ -84,7 +85,7 @@ def test_the_hook_sees_each_request_without_credentials(servers: Servers) -> Non
 
     given = options(servers, username="ana", password="secret", request_hook=watch)
     with Client(given) as client:
-        key = client.create_aes_key(256).unique_identifier
+        key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
         client.destroy(key)
     assert [operations_of(message) for message in seen] == [
         [Operation.CREATE],
@@ -97,7 +98,7 @@ def test_the_hook_sees_each_request_without_credentials(servers: Servers) -> Non
 
 def test_a_refused_request_raises_and_is_not_sent(servers: Servers) -> None:
     with Client(options(servers, request_hook=no_destroy)) as client:
-        key = client.create_aes_key(128).unique_identifier
+        key = client.create_aes_key(128, KeyPurpose.ENCRYPT).unique_identifier
         with pytest.raises(kmipkit.Refused) as refused:
             client.destroy(key)
         error = refused.value
@@ -157,7 +158,7 @@ def test_a_hook_that_changes_what_was_written_or_fails_refuses(servers: Servers)
         ]:
             client.set_request_hook(hook)
             with pytest.raises(kmipkit.Refused, match=said):
-                client.create_aes_key(256)
+                client.create_aes_key(256, KeyPurpose.ENCRYPT)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no pthread_kill")
@@ -210,7 +211,7 @@ def test_a_hook_that_a_signal_ends_before_its_first_line_refuses(
             given = options(servers, request_hook=hook)
             given.port = listening.getsockname()[1]
             with Client(given) as client:
-                key = str(client.create_aes_key(256).unique_identifier)
+                key = str(client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier)
                 client.activate(key)
                 asked.clear()
                 armed.set()
@@ -237,13 +238,13 @@ def test_an_order_to_stop_in_the_hook_is_raised_by_the_call(servers: Servers) ->
         while orders:
             client.set_request_hook(stops)
             with pytest.raises(type(orders[0])) as raised:
-                client.create_aes_key(256)
+                client.create_aes_key(256, KeyPurpose.ENCRYPT)
             assert raised.value is orders.pop(0)
             assert isinstance(raised.value.__cause__, kmipkit.Refused)
         # Once: the next refusal is its own.
         client.set_request_hook(lambda message: Refuse("no more"))
         with pytest.raises(kmipkit.Refused, match="no more"):
-            client.create_aes_key(256)
+            client.create_aes_key(256, KeyPurpose.ENCRYPT)
 
 
 def test_a_hook_or_trace_replaced_is_not_kept(servers: Servers) -> None:
@@ -259,7 +260,7 @@ def test_a_hook_or_trace_replaced_is_not_kept(servers: Servers) -> None:
         client.set_request_hook(listener.hook)
         client.set_trace(listener.trace)
         del listener
-        client.destroy(client.create_aes_key(256).unique_identifier)
+        client.destroy(client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier)
         assert kept() is not None
         client.set_request_hook(None)
         client.set_trace(None)
@@ -272,8 +273,8 @@ def test_every_client_of_a_pool_asks_the_hook(servers: Servers) -> None:
 
     def work(pool: Pool) -> None:
         try:
-            with pool.get() as client:
-                key = client.create_aes_key(256).unique_identifier
+            with pool.acquire() as client:
+                key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
                 with pytest.raises(kmipkit.Refused):
                     client.destroy(key)
                 # Until the client is given back to the pool.
@@ -294,7 +295,7 @@ def test_every_client_of_a_pool_asks_the_hook(servers: Servers) -> None:
 def test_the_asynchronous_pool_asks_it_too(servers: Servers) -> None:
     async def run() -> None:
         async with await AsyncPool.connect(options(servers, request_hook=no_destroy), 1) as pool:
-            key = (await pool.create_aes_key(256)).unique_identifier
+            key = (await pool.create_aes_key(256, KeyPurpose.ENCRYPT)).unique_identifier
             with pytest.raises(kmipkit.Refused):
                 await pool.destroy(key)
         with Client(options(servers)) as client:
@@ -316,7 +317,7 @@ def test_a_hook_of_a_pool_cannot_close_it_and_does_not_keep_it(servers: Servers)
         pool = await AsyncPool.connect(options(servers, request_hook=closing), 1)
         box["pool"] = pool
         with pytest.raises(kmipkit.Refused, match="own thread"):
-            await pool.create_aes_key(256)
+            await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
         await pool.aclose()
         return weakref.ref(pool)
 

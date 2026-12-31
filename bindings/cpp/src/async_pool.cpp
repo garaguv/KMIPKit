@@ -178,8 +178,8 @@ void AsyncPool::exchange_then(
     std::function<void(std::exception_ptr)>) const {
     throw_no_async();
 }
-std::future<AsyncClient> AsyncPool::get(std::stop_token) const { throw_no_async(); }
-void AsyncPool::get_then(
+std::future<AsyncClient> AsyncPool::acquire(std::stop_token) const { throw_no_async(); }
+void AsyncPool::acquire_then(
     std::stop_token, std::function<void(AsyncClient)>, std::function<void(std::exception_ptr)>)
     const {
     throw_no_async();
@@ -192,6 +192,9 @@ std::string AsyncPool::preview_request_c(
     throw_no_async();
 }
 std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token) const {
+    throw_no_async();
+}
+std::future<PostQuantumReadiness> AsyncPool::post_quantum_readiness(std::stop_token) const {
     throw_no_async();
 }
 std::future<DestroyResponse> AsyncPool::retire(
@@ -650,7 +653,7 @@ void AsyncPool::close_now() {
         const detail::Share pool(state);
         state->closing = true;
         if (pool.handle() != nullptr) {
-            kmip_async_pool_close(pool.handle());
+            kmip_async_pool_close_now(pool.handle());
         }
     }
     // shortcut: as in `let_go`, a program that ends at once may end before that thread.
@@ -697,12 +700,13 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size, std::s
     const std::stop_callback ending(
         std::move(stop), [&opening] { kmip_async_opening_cancel(opening.get()); });
     const kmip_status st =
-        kmip_async_pool_open(&c_opts, size, opening.get(), &state->handle, &err);
+        kmip_async_pool_new(&c_opts, size, opening.get(), &state->handle, &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
     state->requests = state->handle;
     state->version = kmip_async_pool_version(state->handle);
+    state->size = kmip_async_pool_size(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -734,6 +738,7 @@ AsyncPool AsyncPool::over(
     }
     state->requests = state->handle;
     state->version = kmip_async_pool_version(state->handle);
+    state->size = kmip_async_pool_size(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -815,8 +820,7 @@ std::optional<TlsDetails> AsyncPool::tls_details() const {
 }
 
 std::size_t AsyncPool::size() const noexcept {
-    const detail::Share pool(state_);
-    return pool.handle() != nullptr ? kmip_async_pool_size(pool.handle()) : 0;
+    return state_ ? state_->size : 0;
 }
 
 std::size_t AsyncPool::idle() const noexcept {
@@ -974,17 +978,17 @@ void AsyncPool::exchange_then(
         });
 }
 
-std::future<AsyncClient> AsyncPool::get(std::stop_token stop) const {
+std::future<AsyncClient> AsyncPool::acquire(std::stop_token stop) const {
     return future_of<AsyncClient>([&](auto on_ok, auto on_err) {
-        get_then(stop, std::move(on_ok), std::move(on_err));
+        acquire_then(stop, std::move(on_ok), std::move(on_err));
     });
 }
 
-void AsyncPool::get_then(
+void AsyncPool::acquire_then(
     std::stop_token stop,
     std::function<void(AsyncClient)> on_ok,
     std::function<void(std::exception_ptr)> on_err) const {
-    detail::require_both("get_then", on_err, static_cast<bool>(on_ok));
+    detail::require_both("acquire_then", on_err, static_cast<bool>(on_ok));
     // Made before, so that nothing fails between having the client and owning it.
     auto taken = std::make_shared<detail::AsyncPoolState>();
     detail::PoolFunctions first;
@@ -1003,6 +1007,7 @@ void AsyncPool::get_then(
                 taken->client =
                     const_cast<kmip_async_client*>(static_cast<const kmip_async_client*>(raw));
                 taken->handle = const_cast<kmip_async_pool*>(kmip_async_client_pool(taken->client));
+                taken->size = kmip_async_pool_size(taken->handle);
                 auto& pool = *taken->from;
                 {
                     const std::lock_guard<std::mutex> functions(pool.functions_mutex);
@@ -1021,7 +1026,7 @@ void AsyncPool::get_then(
             on_err),
         on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
-            return kmip_async_pool_get(pool, &client_completion_trampoline, user, err);
+            return kmip_async_pool_acquire(pool, &client_completion_trampoline, user, err);
         });
 }
 
@@ -1071,6 +1076,18 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token stop) con
         },
         [](const kmip_async_pool* pool, void* user, kmip_error** err) {
             return kmip_async_detect_profile(pool, &completion_trampoline, user, err);
+        });
+}
+
+std::future<PostQuantumReadiness> AsyncPool::post_quantum_readiness(std::stop_token stop) const {
+    return launch_future<PostQuantumReadiness>(
+        state_,
+        stop,
+        [](const void* raw) {
+            return detail::readiness_from_c(static_cast<const kmip_readiness*>(raw));
+        },
+        [](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return kmip_async_post_quantum_readiness(pool, &completion_trampoline, user, err);
         });
 }
 

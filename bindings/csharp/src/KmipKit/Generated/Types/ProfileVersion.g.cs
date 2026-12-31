@@ -28,7 +28,7 @@ public sealed class ProfileVersion : KmipStructure
     /// </summary>
     public int Major { get; set; }
 
-    /// <summary>Sets <see cref="Major"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Major"/>, and returns the structure. From 2.0.0 on.</summary>
     public ProfileVersion WithMajor(int value)
     {
         Major = value;
@@ -40,7 +40,7 @@ public sealed class ProfileVersion : KmipStructure
     /// </summary>
     public int Minor { get; set; }
 
-    /// <summary>Sets <see cref="Minor"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Minor"/>, and returns the structure. From 2.0.0 on.</summary>
     public ProfileVersion WithMinor(int value)
     {
         Minor = value;

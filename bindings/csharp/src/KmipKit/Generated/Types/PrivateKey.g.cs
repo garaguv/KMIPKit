@@ -28,7 +28,7 @@ public sealed class PrivateKey : KmipStructure
     /// </summary>
     public KeyBlock KeyBlock { get; set; } = null!;
 
-    /// <summary>Sets <see cref="KeyBlock"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyBlock"/>, and returns the structure. From 2.0.0 on.</summary>
     public PrivateKey WithKeyBlock(KeyBlock value)
     {
         KeyBlock = value;

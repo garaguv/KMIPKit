@@ -30,7 +30,7 @@ public sealed class Constraint : KmipStructure
     /// </summary>
     public ObjectTypes? ObjectTypes { get; set; }
 
-    /// <summary>Sets <see cref="ObjectTypes"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ObjectTypes"/>, and returns the structure. From 2.0.0 on.</summary>
     public Constraint WithObjectTypes(ObjectTypes? value)
     {
         ObjectTypes = value;
@@ -43,7 +43,7 @@ public sealed class Constraint : KmipStructure
     /// </summary>
     public ObjectGroups? ObjectGroups { get; set; }
 
-    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 2.0.0 on.</summary>
     public Constraint WithObjectGroups(ObjectGroups? value)
     {
         ObjectGroups = value;
@@ -56,7 +56,7 @@ public sealed class Constraint : KmipStructure
     /// </summary>
     public Attributes? Attributes { get; set; }
 
-    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 2.0.0 on.</summary>
     public Constraint WithAttributes(Attributes? value)
     {
         Attributes = value;

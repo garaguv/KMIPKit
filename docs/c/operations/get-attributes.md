@@ -63,7 +63,7 @@ static kmip_status print_attributes(kmip_client *client, const char *id, kmip_er
     kmip_status status = kmip_get_attributes(client, &all, &read, error);
     for (size_t i = 0; i < kmip_attributes_count(read.attributes); i++) {
         /* Names instead of numbers, whatever the type of the attribute. */
-        char *text = kmip_item_describe(kmip_attributes_at(read.attributes, i));
+        char *text = kmip_item_describe(kmip_attributes_at(read.attributes, i), NULL);
         printf("%s\n", text != NULL ? text : "?");
         kmip_string_free(text);
     }

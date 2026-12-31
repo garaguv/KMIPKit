@@ -288,7 +288,7 @@ public abstract class AsyncPartsOf<TResponse> : IDisposable where TResponse : Re
 }
 
 /// <summary>
-/// <see cref="Parts{TResponse}"/> without blocking, of a client that <see cref="AsyncPool.GetAsync(CancellationToken)"/> gave: every part goes
+/// <see cref="Parts{TResponse}"/> without blocking, of a client that <see cref="AsyncPool.AcquireAsync(CancellationToken)"/> gave: every part goes
 /// over its connection. The next part is added when the one before has ended; before it, it is refused
 /// (<see cref="ErrorKind.InvalidArgument"/>). What was not added closes the parts: one that is refused or fails, and one that
 /// is cancelled at any moment. From 2.0.0 on.

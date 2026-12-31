@@ -329,7 +329,7 @@ func TestHandMadeRequestsBatchesAndPreviewsTakeTheSettings(t *testing.T) {
 	batch.MaskNames = kmipkit.MaskNamesNumber
 	batch.StructureTypes = kmipkit.StructureTypesWritten
 	receipt := added(batch.Add(createRequest(), nil))
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -337,7 +337,7 @@ func TestHandMadeRequestsBatchesAndPreviewsTakeTheSettings(t *testing.T) {
 	// A batch that says nothing writes as the connection does.
 	plain := client.NewBatch()
 	receipt = added(plain.Add(createRequest(), nil))
-	results, err = client.SendBatch(ctx, plain)
+	results, err = plain.Send(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -397,7 +397,7 @@ func TestTheReadingSettingsAreTakenAndAWrongValueRefused(t *testing.T) {
 	batch := client.NewBatch()
 	added(batch.Add(createRequest(), nil))
 	batch.UnreadableAttributes = 9
-	_, err := client.SendBatch(ctx, batch)
+	_, err := batch.Send(ctx)
 	invalid(err, "a batch")
 }
 

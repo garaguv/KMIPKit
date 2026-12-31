@@ -28,7 +28,7 @@ public sealed class TransparentSymmetricKey : KmipStructure
     /// </summary>
     public byte[] Key { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Key"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Key"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentSymmetricKey WithKey(byte[] value)
     {
         Key = value;

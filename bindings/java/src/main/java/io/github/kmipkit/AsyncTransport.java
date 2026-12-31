@@ -52,7 +52,8 @@ public interface AsyncTransport {
      * Called once: when an exchange has failed or run out of time, before the
      * future of its request completes, or else when the pool is closed. It
      * runs on the pool's thread, or on the one that closes the pool: it must
-     * not block, and must not close the pool. By default nothing.
+     * not block, and cannot close the pool, nor another {@link AsyncPool}. What it
+     * throws is logged, and the pool is closed all the same. By default nothing.
      */
     default void close() {}
 

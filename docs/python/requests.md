@@ -306,7 +306,7 @@ parameters = CryptographicParameters(
 print(parameters.to_item().describe())
 reason = RevocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost")
 print(reason.to_item().describe())
-block = KeyBlock(KeyFormatType.RAW, bytes(32), CryptographicAlgorithm.AES, 256)
+block = KeyBlock(KeyFormatType.RAW, os.urandom(32), CryptographicAlgorithm.AES, 256)
 print(block)  # the key material is left out
 print(SymmetricKey(block).to_item().describe())  # and a Byte String shows its size
 ```
@@ -397,7 +397,7 @@ KeyWrappingSpecification
 kek-1
 ```
 
-From 1.7.0 on a structure can be given where an item is asked for, in a request, a
+From 2.0.0 on a structure can be given where an item is asked for, in a request, a
 method or a list of attributes, with no `to_item()`:
 `client.revoke(key, RevocationReason(RevocationReasonCode.SUPERSEDED))`,
 `client.register(SymmetricKey(block))`. What is read from the request is the `Item`.
@@ -645,7 +645,7 @@ def destroy_later(vendor_field: Item) -> None:
 | `extensions` | none | Items with a vendor's tag, sent after the fields of the request ([vendors](vendors.md)). |
 | `values_as_given` | `False` | Send enumeration values as the numbers given, without checking that the KMIP version in use defines them. |
 | `tag_names` ... `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0` (`None` for `keep_unread_answer`): the connection's | How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](settings.md#call)): `Call(mask_names=MaskNames.NUMBER)`. |
-| `exchange_timeout_ms` | `None`: the connection's | The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](settings.md#call)). |
+| `exchange_timeout` | `None`: the connection's | The longest the exchange of this request may take, in seconds; negative: no limit ([settings](settings.md#call)). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](settings.md#call)). |
 | `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)). |
 
@@ -687,7 +687,7 @@ from kmipkit import Call, Client, Item
 
 
 def send_kept(client: Client, message: bytes) -> Item:
-    answer = client.exchange(message, Call(exchange_timeout_ms=10_000))
+    answer = client.exchange(message, Call(exchange_timeout=10))
     return Item.decode(answer)
 ```
 
@@ -695,7 +695,7 @@ def send_kept(client: Client, message: bytes) -> Item:
 own, or the server has to know the client by its certificate. The message is
 sent as it is, and the answer is not judged: a refusal of the server is an
 answer as any other, not an exception. What is of the connection holds: its
-limits of size, its time limits (`Call.exchange_timeout_ms` for this message),
+limits of size, its time limits (`Call.exchange_timeout` for this message),
 its encoding (a connection in JSON or XML translates the two), opening it again
 when it was lost, and the trace. A message that may have reached the server is
 never sent again. The [request hook](request-hook.md) is shown it, and lets it

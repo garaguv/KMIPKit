@@ -197,6 +197,9 @@ impl Settings {
                     .into(),
             ));
         }
+        if let Some(why) = server::gone_variable() {
+            return Err(Failure::Usage(why));
+        }
         let mut found = BTreeMap::new();
         for (name, variable_name) in SETTINGS {
             let given: Vec<&str> = args.every(name).collect();

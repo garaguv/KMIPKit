@@ -269,7 +269,7 @@ static bool has_the_bytes(const kmip_item *item, const struct sample *sample)
     struct kept kept = {0};
     kmip_buffer made = KMIP_BUFFER_INIT;
     const bool equal =
-        kmip_item_encode(item, KMIP_ENCODING_TTLV, &made, NULL) == KMIP_STATUS_OK &&
+        kmip_item_encode(item, KMIP_ENCODING_TTLV, NULL, &made, NULL) == KMIP_STATUS_OK &&
         same_bytes(bytes_of(&kept, sample->ttlv), (kmip_bytes){made.data, made.len});
     kmip_buffer_free(&made);
     let_go(&kept);

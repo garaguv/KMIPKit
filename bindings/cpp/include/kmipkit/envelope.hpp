@@ -136,7 +136,8 @@ public:
     }
 
     /// Seals what `in` gives until its end to `out`, a segment at a time. What a stream
-    /// throws, or a stream that fails (a file that did not open), makes this throw.
+    /// throws, or a stream that fails (a file that did not open), makes this throw. An `Error` of
+    /// a stream, which is of another call, is nested in the one this throws.
     void seal_stream(Client& client, std::istream& in, std::ostream& out,
         std::string_view context) const;
     /// Opens what `in` gives to `out`, a segment at a time. **Bytes are written to `out`

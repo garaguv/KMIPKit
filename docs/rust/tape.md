@@ -7,6 +7,7 @@ The module `tape` has three functions. They ask nothing of the KMS: they give at
 `with` adds to the call:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicUsageMask;
 use kmipkit::tape::{self, TapeFormat};
 
@@ -15,8 +16,7 @@ use kmipkit::tape::{self, TapeFormat};
 let kad = b"backup-00042";
 let attributes = tape::attributes_to_create(TapeFormat::Lto6, kad, &[], "XXA012L6")?;
 let created = client
-    .create_aes_key(256)
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .with(|create| create.attributes.extend(attributes))
     .send()?;
 ```

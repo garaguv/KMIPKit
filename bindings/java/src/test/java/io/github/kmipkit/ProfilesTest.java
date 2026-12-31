@@ -253,7 +253,7 @@ class ProfilesTest {
         }
 
         try (Pool pool = Pool.open(test.echoOptions(Encoding.JSON).maskNames(MaskNames.NUMBER), 1);
-             Client lent = pool.get()) {
+             Client lent = pool.acquire()) {
             contains(sent(lent, null), NUMBERS);
             contains(sent(lent, new Call().maskNames(MaskNames.BY_NAME)), NAMES);
         }
@@ -515,11 +515,11 @@ class ProfilesTest {
         }
         // On a client of a pool, until it goes back.
         try (Pool pool = Pool.open(test.echoOptions(Encoding.JSON), 1)) {
-            try (Client lent = pool.get()) {
+            try (Client lent = pool.acquire()) {
                 lent.setSettings(new Settings().maskNames(MaskNames.NUMBER));
                 contains(sent(lent, null), NUMBERS);
             }
-            try (Client lent = pool.get()) {
+            try (Client lent = pool.acquire()) {
                 assertEquals(null, lent.settings().maskNames());
                 contains(sent(lent, null), NAMES);
             }

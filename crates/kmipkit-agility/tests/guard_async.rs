@@ -17,6 +17,7 @@ use certificates::Certificates;
 use kmipkit::aio::{self, AsyncTransport, Exchange};
 use kmipkit::client::Retry;
 use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Enumeration, ObjectType, Operation};
 use kmipkit::{Client, ErrorKind, Version};
 use kmipkit_agility::{
@@ -81,7 +82,8 @@ async fn the_asynchronous_client_makes_keys_by_recipe_and_is_refused_the_same() 
     assert_eq!(asked.unwrap().batch_items[0].operation, Operation::Query);
 
     let error = client
-        .create_symmetric_key(CryptographicAlgorithm::Des, 64)
+        .create_symmetric_key(CryptographicAlgorithm::Des, 64, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .await
         .unwrap_err();

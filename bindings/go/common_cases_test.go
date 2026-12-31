@@ -523,7 +523,7 @@ func TestCommonVendorAttributeByItsName(t *testing.T) {
 		expect(t, list.VendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "other"}) == nil, "another name")
 	}
 	client, transport := commonInMemory(t)
-	_, err := client.Create(t.Context(), kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmAES, 256, kmipkit.WithVendorAttribute(name, 365)))
+	_, err := client.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithVendorAttribute(name, 365))
 	expect(t, err != nil && bytes.Contains(transport.last, written["integer"]), fmt.Sprint("create: ", err))
 	_, err = client.GetAttributes(t.Context(), kmipkit.NewGetAttributesRequest(kmipkit.TextID("key"), kmipkit.WithAttributeReference(name)))
 	expect(t, err != nil && bytes.Contains(transport.last, written["reference"]), fmt.Sprint("get attributes: ", err))
@@ -555,15 +555,15 @@ func TestCommonStructureWhereAnItemIsAsked(t *testing.T) {
 			WithEncryptionKeyInformation(new(kmipkit.KeyInformation).WithUniqueIdentifier(kmipkit.TextID("kek"))))
 	_, _ = client.Get(t.Context(), get)
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded, Message: "old"}
-	_, _ = client.Revoke(t.Context(), new(kmipkit.RevokeRequest).WithUniqueIdentifier(id).WithRevocationReason(reason))
-	_, _ = client.Retire(t.Context(), id, reason.Item(), kmipkit.WithState(kmipkit.StateActive))
+	_, _ = client.Revoke(t.Context(), kmipkit.NewRevokeRequest(id, reason))
+	_, _ = client.Retire(t.Context(), id, reason, kmipkit.WithState(kmipkit.StateActive))
 	name := new(kmipkit.ObjectName).WithValue("b-key").WithNameType(kmipkit.NameTypeUninterpretedTextString)
-	_, _ = client.AddAttribute(t.Context(), new(kmipkit.AddAttributeRequest).WithUniqueIdentifier(id).WithNewAttribute(name))
+	_, _ = client.AddAttribute(t.Context(), kmipkit.NewAddAttributeRequest(id, name))
 	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte{1, 2}}
-	_, _ = client.CreateAESKeyFor(t.Context(), 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(must(name.ToItem())))
+	_, _ = client.CreateAESKey(t.Context(), 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(name))
 	_, _ = client.Validate(t.Context(), new(kmipkit.ValidateRequest).WithCertificates(certificate))
 	password := kmipkit.SecretText("pass")
-	user := must(kmipkit.CredentialUsernameAndPassword{Username: "user", Password: &password}.ToItem())
+	user := kmipkit.CredentialUsernameAndPassword{Username: "user", Password: &password}
 	expect(t, client.AddCredential(user) == nil, "a credential")
 	_, _ = client.Get(t.Context(), get)
 	expect(t, must(client.RemoveCredential(user)), "a credential")
@@ -580,7 +580,7 @@ func TestCommonStructureWhereAnItemIsAsked(t *testing.T) {
 	_, _ = client.Get(t.Context(), kmipkit.NewGetRequest(id, kmipkit.WithKeyFormat(kmipkit.KeyFormatTypeRaw), specification))
 	expect(t, bytes.HasSuffix(transport.sent[last+1], commonHex(rows[0][1])), fmt.Sprintf("%x", transport.sent[last+1]))
 	gcm := kmipkit.AESGCMParameters(true)
-	expected := kmipkit.NewEncryptRequest(id, nil, kmipkit.WithParameters(gcm.Item())).CryptographicParameters
+	expected := kmipkit.NewEncryptRequest(id, nil, kmipkit.WithParameters(gcm)).CryptographicParameters
 	for name, given := range map[string]*kmipkit.Item{
 		"Encrypt":          kmipkit.NewEncryptRequest(id, nil, gcm).CryptographicParameters,
 		"Decrypt":          kmipkit.NewDecryptRequest(id, nil, gcm).CryptographicParameters,
@@ -628,7 +628,7 @@ func TestCommonStructureThatIsRegistered(t *testing.T) {
 		KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: key,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, CryptographicLength: &length,
 	}}
-	register := new(kmipkit.RegisterRequest).WithObject(object)
+	register := kmipkit.NewRegisterRequest(object)
 	_, _ = client.Register(t.Context(), register)
 	expect(t, len(transport.sent) == 1, fmt.Sprint(len(transport.sent)))
 	expected := commonHex(commonRows(t, "structure_that_is_registered")[0][0])
@@ -667,7 +667,7 @@ func TestCommonMessageExtensions(t *testing.T) {
 			t.Fatal(err)
 		}
 		// The answer has one item: only what was sent matters.
-		_, _ = client.SendBatch(t.Context(), batch)
+		_, _ = batch.Send(t.Context())
 		expect(t, len(transport.sent) == 2, fmt.Sprint(len(transport.sent)))
 		for _, message := range transport.sent {
 			expect(t, bytes.HasSuffix(message, written["request"]) && bytes.Count(message, written["request"]) == 1,
@@ -685,7 +685,7 @@ func TestCommonRefusalInAnotherVersion(t *testing.T) {
 		must(batch.Add(destroy, nil))
 		var answer kmipkit.DestroyResponse
 		alone := client.SendWith(t.Context(), destroy, &answer, nil)
-		_, together := client.SendBatch(t.Context(), batch)
+		_, together := batch.Send(t.Context())
 		for _, err := range []error{alone, together} {
 			var refused *kmipkit.Error
 			expect(t, errors.As(err, &refused), fmt.Sprint(err))
@@ -788,7 +788,7 @@ func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	batch := client.NewBatch()
 	must(batch.Add(kmipkit.NewDestroyRequest(kmipkit.TextID("")), nil))
 	must(batch.Add(&kmipkit.DestroyRequest{}, nil))
-	must(client.SendBatch(t.Context(), batch))
+	must(batch.Send(t.Context()))
 	sent := commonIdentifiers(transport.last)
 	expect(t, len(sent) == 2 && sent[0] != nil && sent[0].Text == "" && sent[1] == nil, fmt.Sprint(sent))
 }
@@ -817,8 +817,8 @@ func TestCommonRequestWithLimitsOfZero(t *testing.T) {
 
 func TestCommonRequestOfReProvision(t *testing.T) {
 	client, transport := commonInMemory(t)
-	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte("der")}.Item()
-	_, err := client.ReProvision(t.Context(), &kmipkit.ReProvisionRequest{Certificate: certificate})
+	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte("der")}
+	_, err := client.ReProvision(t.Context(), (&kmipkit.ReProvisionRequest{}).WithCertificate(certificate))
 	expect(t, kindOf(err) == kmipkit.StatusServer, fmt.Sprint(err))
 	sent := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
 	expect(t, sent.Find(kmipkit.TagOperation).Number == int64(kmipkit.OperationReProvision), "the operation")
@@ -831,7 +831,7 @@ func TestCommonHelpersTakeAReference(t *testing.T) {
 	envelope := must(kmipkit.NewEnvelope(key))
 	defer envelope.Close()
 	expect(t, envelope.Key() == key, "the key of the envelope")
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
 	for _, helper := range []func(*kmipkit.Client) error{
 		func(client *kmipkit.Client) error { _, err := client.Retire(t.Context(), key, reason); return err },
 		func(client *kmipkit.Client) error {
@@ -923,7 +923,7 @@ func TestCommonSecretsAreNotShown(t *testing.T) {
 	options := &kmipkit.Options{Host: "localhost", Username: "ana", Password: "hunter2", Version: kmipkit.Version21}
 	credential := kmipkit.CredentialUsernameAndPassword{Username: "ana", Password: &password}
 	request := kmipkit.NewRegisterRequest(kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword,
-		KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: secret}}.Item())
+		KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: secret}})
 	client, _ := commonInMemory(t)
 	if err := client.AddCredential(must(credential.ToItem())); err != nil {
 		t.Fatal(err)
@@ -1029,14 +1029,14 @@ func TestCommonParametersInARequest(t *testing.T) {
 		var err error
 		if row[1] == "aes_gcm" {
 			_, err = client.Encrypt(context.Background(), kmipkit.NewEncryptRequest(key, []byte("hello"),
-				kmipkit.WithParameters(kmipkit.AESGCMParameters(true).Item())))
+				kmipkit.WithParameters(kmipkit.AESGCMParameters(true))))
 		} else {
 			var said []byte
 			if row[1] == "ml_dsa" {
 				said = []byte("payments")
 			}
 			mlDSA := must(kmipkit.MLDSAParameters(kmipkit.CryptographicAlgorithmMLDSA65, said, false))
-			_, err = client.Sign(context.Background(), kmipkit.NewSignRequest(key, []byte("hello"), kmipkit.WithParameters(mlDSA.Item())))
+			_, err = client.Sign(context.Background(), kmipkit.NewSignRequest(key, []byte("hello"), kmipkit.WithParameters(mlDSA)))
 		}
 		client.Close()
 		if row[2] == "refused" {
@@ -1053,8 +1053,16 @@ func commonMakeTheKey(client *kmipkit.Client, kind string, args []string) (err e
 	ctx, active := context.Background(), kmipkit.WithActive()
 	number := func(at int) int32 { return int32(commonNumber(args[at])) }
 	switch kind {
-	case "aes_key_for":
-		_, err = client.CreateAESKeyFor(ctx, number(0), kmipkit.KeyPurpose(number(1)), active)
+	case "aes_key":
+		_, err = client.CreateAESKey(ctx, number(0), kmipkit.KeyPurpose(number(1)), active)
+	case "symmetric_key":
+		_, err = client.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithm(number(0)), number(1), kmipkit.KeyPurpose(number(2)), active)
+	case "algorithm":
+		var request *kmipkit.CreateKeyPairRequest
+		request, err = kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithm(number(0)), number(1), kmipkit.KeyPurpose(number(2)), active)
+		if err == nil {
+			_, err = client.CreateKeyPair(ctx, request)
+		}
 	case "hmac_key":
 		_, err = client.CreateHMACKey(ctx, kmipkit.HashingAlgorithm(number(0)), number(1), active)
 	case "rsa":
@@ -1066,7 +1074,7 @@ func commonMakeTheKey(client *kmipkit.Client, kind string, args []string) (err e
 	default:
 		block := kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: make([]byte, 16),
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, CryptographicLength: ptr(int32(128))}
-		_, err = client.Register(ctx, kmipkit.NewRegisterRequest(kmipkit.SymmetricKey{KeyBlock: block}.Item(), active))
+		_, err = client.Register(ctx, kmipkit.NewRegisterRequest(kmipkit.SymmetricKey{KeyBlock: block}, active))
 	}
 	return err
 }
@@ -1165,7 +1173,7 @@ func TestCommonUsageAndDateSaidAgain(t *testing.T) {
 		return strings.Join(values, " ")
 	}
 	const mask, activation = kmipkit.TagCryptographicUsageMask, kmipkit.TagActivationDate
-	client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(),
+	client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt), date(1000))
 	expect(t, said(kmipkit.TagAttributes, mask) == "0000000400000000", said(kmipkit.TagAttributes, mask))
 	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8", said(kmipkit.TagAttributes, activation))
@@ -1175,6 +1183,14 @@ func TestCommonUsageAndDateSaidAgain(t *testing.T) {
 	expect(t, said(kmipkit.TagPublicKeyAttributes, mask) == "0000000200000000", said(kmipkit.TagPublicKeyAttributes, mask))
 	client.Locate(ctx, kmipkit.NewLocateRequest(date(1000), date(2000)))
 	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8 00000000000007d0", said(kmipkit.TagAttributes, activation))
+	batch := client.NewBatch()
+	both := kmipkit.Mask(mask, kmipkit.CryptographicUsageMaskSign|kmipkit.CryptographicUsageMaskVerify)
+	must(batch.Add(must(kmipkit.NewRSAKeyPairRequest(3072, kmipkit.KeyPurposeSign, kmipkit.WithAttribute(both))), nil))
+	batch.Send(ctx)
+	expect(t, said(kmipkit.TagCommonAttributes, mask) == "0000000300000000", said(kmipkit.TagCommonAttributes, mask))
+	payload := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)).Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload)
+	expect(t, payload.Child(kmipkit.TagPrivateKeyAttributes) == nil && payload.Child(kmipkit.TagPublicKeyAttributes) == nil,
+		"a key of the pair has a list of its own")
 }
 
 // Functions of the program.
@@ -1422,13 +1438,13 @@ func TestCommonBatchSettingTakenBack(t *testing.T) {
 	if err := client.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict { return kmipkit.Refuse("not now") }); err != nil {
 		t.Fatal(err)
 	}
-	_, err := client.SendBatch(t.Context(), batch)
+	_, err := batch.Send(t.Context())
 	expect(t, kindOf(err) == kmipkit.StatusRefused && transport.exchanges == 0, fmt.Sprint(err))
 	if err := client.SetRequestHook(nil); err != nil {
 		t.Fatal(err)
 	}
 	batch.ClientCorrelationValue, batch.ErrorContinuation, batch.AnyOrder = "", 0, false
-	must(client.SendBatch(t.Context(), batch))
+	must(batch.Send(t.Context()))
 	header := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)).Child(kmipkit.TagRequestHeader)
 	for _, tag := range []kmipkit.Tag{kmipkit.TagClientCorrelationValue, kmipkit.TagBatchErrorContinuationOption, kmipkit.TagBatchOrderOption} {
 		expect(t, header.Child(tag) == nil, tag.String())
@@ -1441,7 +1457,7 @@ func TestCommonBatchAnswerThatCannotBeRead(t *testing.T) {
 	batch := client.NewBatch()
 	query := must(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, nil))
 	versions := must(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
-	results := must(client.SendBatch(t.Context(), batch))
+	results := must(batch.Send(t.Context()))
 	expect(t, kindOf(results.Err(query)) == kmipkit.StatusInvalidResponse, fmt.Sprint(results.Err(query)))
 	expect(t, must(results.Payload(query)).Child(kmipkit.TagOperation) != nil, "the payload")
 	expect(t, results.Err(versions) == nil, fmt.Sprint(results.Err(versions)))
@@ -1454,7 +1470,7 @@ func TestCommonBatchWithTheRequestAsItWasAdded(t *testing.T) {
 	must(batch.Add(request, nil))
 	request.UniqueIdentifier = kmipkit.TextID("second")
 	must(batch.Add(request, nil))
-	must(client.SendBatch(t.Context(), batch))
+	must(batch.Send(t.Context()))
 	ids := commonIdentifiers(transport.last)
 	expect(t, len(ids) == 2 && ids[0].Text == "first" && ids[1].Text == "second", fmt.Sprint(ids))
 }
@@ -1464,8 +1480,8 @@ func TestCommonBatchWithTheReceiptOfAnother(t *testing.T) {
 	one, other := client.NewBatch(), client.NewBatch()
 	receipt := must(one.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
 	must(other.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
-	must(client.SendBatch(t.Context(), one))
-	err := must(client.SendBatch(t.Context(), other)).Err(receipt)
+	must(one.Send(t.Context()))
+	err := must(other.Send(t.Context())).Err(receipt)
 	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
 }
 
@@ -1473,8 +1489,8 @@ func TestCommonBatchIsSentOnce(t *testing.T) {
 	client, transport := commonInMemory(t)
 	batch := client.NewBatch()
 	receipt := must(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
-	must(client.SendBatch(t.Context(), batch))
-	_, err := client.SendBatch(t.Context(), batch)
+	must(batch.Send(t.Context()))
+	_, err := batch.Send(t.Context())
 	expect(t, batch.Extensions(receipt, nil) != nil, "its extensions")
 	expect(t, err != nil && transport.exchanges == 1, fmt.Sprint(err))
 }
@@ -1503,7 +1519,7 @@ func TestCommonPoolChecksWithoutAConnection(t *testing.T) {
 
 func TestCommonBatchThatIsEmpty(t *testing.T) {
 	client, transport := commonInMemory(t)
-	_, err := client.SendBatch(t.Context(), client.NewBatch())
+	_, err := client.NewBatch().Send(t.Context())
 	expect(t, err != nil && transport.exchanges == 0, fmt.Sprint(err))
 }
 

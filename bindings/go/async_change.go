@@ -41,9 +41,10 @@ func (p *AsyncPool) change(f func(pool *C.kmip_async_pool, a *arena, failure **C
 
 // AddCredential is Client.AddCredential for the pool: the credential goes
 // with every request from now on.
-func (p *AsyncPool) AddCredential(credential *Item) error {
+func (p *AsyncPool) AddCredential(credential ItemSource) error {
+	given := itemOf(credential)
 	return p.change(func(pool *C.kmip_async_pool, a *arena, failure **C.kmip_error) C.kmip_status {
-		item := a.item(credential)
+		item := a.item(given)
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
@@ -55,10 +56,11 @@ func (p *AsyncPool) AddCredential(credential *Item) error {
 // added with AddCredential or given in Options is sent no more. It returns
 // whether there was one. To renew a ticket, add the new one first, so that
 // no request goes without.
-func (p *AsyncPool) RemoveCredential(credential *Item) (bool, error) {
+func (p *AsyncPool) RemoveCredential(credential ItemSource) (bool, error) {
 	var removed C.bool
+	given := itemOf(credential)
 	err := p.change(func(pool *C.kmip_async_pool, a *arena, failure **C.kmip_error) C.kmip_status {
-		item := a.item(credential)
+		item := a.item(given)
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
@@ -141,15 +143,14 @@ func (p *AsyncPool) SetRequestHook(hook RequestHook) error {
 // one that which says.
 func (p *AsyncPool) replace(handle cgo.Handle, which func(*asyncFunctions) **asyncFunction,
 	set func(*C.kmip_async_pool, **C.kmip_error) C.kmip_status) error {
-	// Alone, not shared as the other changes: a request reads
-	// held.functions, and a preview may be calling the old hook.
 	p = original(p.self, p)
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.over() {
+	if !p.enter() {
 		deleteHandle(handle)
 		return p.closed()
 	}
+	defer p.mu.RUnlock()
+	p.held.changing.Lock()
+	defer p.held.changing.Unlock()
 	var failure *C.kmip_error
 	current, given := which(&p.held.functions), newAsyncFunction(handle)
 	// Before the library has it: a client may be lent with it at once (lent).
@@ -170,10 +171,10 @@ type asyncFunctions struct {
 // asyncFunction is a trace or a request hook given to an asynchronous pool.
 //
 // A request may call the one the pool had when it was sent, and those given
-// since, until its completion function is called. So each refers to the one
-// that replaced it, and a Pending in flight to the first: a function that
-// was replaced goes with the last request that could call it, and no list
-// of them grows.
+// since, until its completion function is called; a preview, until it returns.
+// So each refers to the one that replaced it, and a Pending in flight to the
+// first: a function that was replaced goes with the last request that could
+// call it, and no list of them grows.
 type asyncFunction struct {
 	next atomic.Pointer[asyncFunction]
 	// handles are that of the function; and in a client taken from a pool, those

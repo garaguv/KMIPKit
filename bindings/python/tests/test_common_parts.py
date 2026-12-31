@@ -12,12 +12,22 @@ from typing import Any
 
 import pytest
 
-from kmipkit import AsyncPool, Client, InvalidArgument, KmipError, Options, Pool, Retry
+from kmipkit import (
+    AsyncPool,
+    Client,
+    ConfigurationError,
+    InvalidArgument,
+    KmipError,
+    Options,
+    Pool,
+    Retry,
+)
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
     DigitalSignatureAlgorithm,
     HashingAlgorithm,
+    KeyPurpose,
     Operation,
     PaddingMethod,
     ValidityIndicator,
@@ -71,9 +81,9 @@ def gives_what_one_request_gives(
     count: int,
 ) -> None:
     pieces = cut(data, count)
-    key = client.create_aes_key(256).unique_identifier
+    key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
     mac_key = client.create_hmac_key(HashingAlgorithm.SHA_256, 256).unique_identifier
-    pair = client.create_key_pair(CryptographicAlgorithm.RSA, 2048)
+    pair = client.create_key_pair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
     private, public = pair.private_key_unique_identifier, pair.public_key_unique_identifier
     for one in (key, mac_key, private, public):
         client.activate(one)
@@ -132,7 +142,7 @@ def test_common_parts_of_nothing(servers: Servers) -> None:
 def test_common_parts_closed_by_an_error(servers: Servers) -> None:
     for script, sent in rows("parts_closed_by_an_error"):
         given = to(servers, script)
-        given.retry = Retry(attempts=2, delay_ms=0, also=[Operation.HASH])
+        given.retry = Retry(attempts=2, delay=0, also=[Operation.HASH])
         with Client(given) as client, client.hash_parts(SHA256) as parts:
             parts.add(b"one")
             with pytest.raises(KmipError) as failed:
@@ -152,7 +162,7 @@ def test_common_parts_decrypted_are_unverified(servers: Servers) -> None:
     for script, data_hex in rows("parts_decrypted_are_unverified"):
         data = bytes.fromhex(data_hex)
         with Client(to(servers, script)) as client:
-            key = client.create_aes_key(256).unique_identifier
+            key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
             client.activate(key)
             once = client.encrypt(key, data, cryptographic_parameters=GCM, iv_counter_nonce=IV)
             assert once.data
@@ -239,6 +249,25 @@ def test_common_parts_closed_by_a_cancellation(servers: Servers) -> None:
         given = to(servers, script)
         asyncio.run(main(given))
         assert servers.sent(given.port or 0, "Hash") == int(sent)
+
+
+def test_common_async_pool_closed_with_parts_kept(servers: Servers) -> None:
+    async def main(given: Options) -> None:
+        pool = await AsyncPool.connect(given, 1)
+        client = await pool.acquire()
+        parts = client.hash_parts(SHA256)
+        await parts.add(b"one")
+        waiting = asyncio.create_task(pool.query())
+        while pool.in_flight < 1:
+            await asyncio.sleep(0)
+        await asyncio.wait_for(pool.aclose(), 20)
+        with pytest.raises(ConfigurationError) as refused:
+            await waiting
+        assert refused.value.nothing_was_sent
+        parts.close()
+
+    for (script,) in rows("async_pool_closed_with_parts_kept"):
+        asyncio.run(main(to(servers, script)))
 
 
 def test_common_parts_closed_by_what_was_not_added(servers: Servers) -> None:
@@ -348,7 +377,7 @@ def test_parts_and_client_both_left_to_the_collector(servers: Servers) -> None:
 
     with Pool(given, 1) as pool:
         for turn in range(10):
-            client = pool.get()
+            client = pool.acquire()
             parts = client.hash_parts(SHA256)
             parts.add(b"one")
             parts.add(b"two")

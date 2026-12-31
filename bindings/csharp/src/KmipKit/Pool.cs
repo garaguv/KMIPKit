@@ -7,7 +7,7 @@ namespace KmipKit;
 
 /// <summary>
 /// A thread-safe pool of synchronous KMIP connections (<c>kmip_pool</c> in C), opened on demand.
-/// Borrow a <see cref="Client"/> with <see cref="Get"/> or <see cref="TryGet"/> and dispose it to return it to the pool.
+/// Borrow a <see cref="Client"/> with <see cref="Acquire"/> or <see cref="TryAcquire"/> and dispose it to return it to the pool.
 /// </summary>
 public sealed class Pool : IDisposable
 {
@@ -22,6 +22,7 @@ public sealed class Pool : IDisposable
     {
         _trace = trace;
         _hook = hook;
+        Size = checked((int)Native.kmip_pool_size(handle));
         _lock = new HandleLock(handle, Free, "pool");
     }
 
@@ -94,28 +95,22 @@ public sealed class Pool : IDisposable
     /// <summary>Whether the pool has been closed.</summary>
     public bool IsClosed => _lock.IsClosed;
 
-    /// <summary>Maximum number of connections this pool may open.</summary>
-    public int Size => _lock.Use(h => checked((int)Native.kmip_pool_size(h)));
+    /// <summary>Maximum number of connections this pool may open, also once it is closed.</summary>
+    public int Size { get; }
 
     /// <summary>How many connections nobody is using. One that was closed, after a failure, a cancelled
-    /// request or each request, counts too: its next request opens it again.</summary>
-    public int Idle => _lock.Use(h => checked((int)Native.kmip_pool_idle(h)));
+    /// request or each request, counts too: its next request opens it again. 0 once the pool is closed.</summary>
+    public int Idle => _lock.Count(Native.kmip_pool_idle);
 
-    /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
-    public int InUse
-    {
-        get
-        {
-            return _lock.Use(h => checked((int)Native.kmip_pool_in_use(h)));
-        }
-    }
+    /// <summary>Number of connections lent and not given back yet: 0 once the pool is closed. From 1.2.0 on.</summary>
+    public int InUse => _lock.Count(Native.kmip_pool_in_use);
 
     /// <summary>
     /// Borrows a <see cref="Client"/> from the pool, waiting up to <see cref="ClientOptions.PoolWait"/>.
     /// Throws <see cref="InvalidOperationException"/> from a callback of a call on this thread with the pool or a
     /// client it lent: it could wait for the connection of that call.
     /// </summary>
-    public unsafe Client Get()
+    public unsafe Client Acquire()
     {
         RefuseInACall("take another connection and wait for it");
         return _lock.Use(h =>
@@ -123,21 +118,21 @@ public sealed class Pool : IDisposable
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_pool_get(h, outPtr, errPtr);
+            uint status = Native.kmip_pool_acquire(h, outPtr, errPtr);
             KmipException.Check(status, errPtr);
             return Lend(*(nint*)outPtr);
         });
     }
 
     /// <summary>Borrows a <see cref="Client"/> without waiting; returns null if all connections are busy.</summary>
-    public unsafe Client? TryGet()
+    public unsafe Client? TryAcquire()
     {
         return _lock.Use(h =>
         {
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_pool_try_get(h, outPtr, errPtr);
+            uint status = Native.kmip_pool_try_acquire(h, outPtr, errPtr);
             KmipException.Check(status, errPtr);
             nint clientPtr = *(nint*)outPtr;
             if (clientPtr == 0)
@@ -149,14 +144,14 @@ public sealed class Pool : IDisposable
     }
 
     /// <summary>
-    /// Sends a request through a client of the pool, taken for it with <see cref="Get"/> and given back at the end,
+    /// Sends a request through a client of the pool, taken for it with <see cref="Acquire"/> and given back at the end,
     /// as <see cref="Client.Send{TResponse}(Request{TResponse}, Call?)"/> sends it. For several requests one after
     /// another take a client. From 1.5.0 on.
     /// </summary>
     public TResponse Send<TResponse>(Request<TResponse> request, Call? call = null) where TResponse : Response
     {
         ArgumentNullException.ThrowIfNull(request);
-        using Client client = Get();
+        using Client client = Acquire();
         return client.Send(request, call);
     }
 
@@ -253,20 +248,20 @@ public sealed class Pool : IDisposable
     /// <summary>
     /// <see cref="Dispose"/> without waiting for the calls under way, which end as they would: what the pool has is freed
     /// then, on the thread pool. Every other call, of the clients it lent too, throws
-    /// <see cref="ObjectDisposedException"/> from now on, and a <see cref="Get"/> that waits for a connection a
+    /// <see cref="ObjectDisposedException"/> from now on, and a <see cref="Acquire"/> that waits for a connection a
     /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>. <see cref="Dispose"/> after it waits. Not
     /// from a callback of a call on this thread, as <see cref="Dispose"/>. From 1.6.0 on.
     /// </summary>
     public void CloseNow()
     {
         RefuseInACall("close the pool");
-        _lock.Stop(Native.kmip_pool_close);
+        _lock.Stop(Native.kmip_pool_close_now);
         _lent.All().ForEach(client => client.Stop());
         ThreadPool.UnsafeQueueUserWorkItem(static pool => pool.Dispose(), this, preferLocal: false);
     }
 
     /// <summary>
-    /// Closes the clients it lent, waiting for a call one of them is making, then the pool. A <see cref="Get"/> that
+    /// Closes the clients it lent, waiting for a call one of them is making, then the pool. A <see cref="Acquire"/> that
     /// waits in another thread throws <see cref="ObjectDisposedException"/>.
     /// Throws <see cref="InvalidOperationException"/> from a callback of a call on this thread
     /// with the pool or one of those clients. <see cref="CloseNow"/> does not wait.
@@ -281,21 +276,6 @@ public sealed class Pool : IDisposable
     /// <inheritdoc />
     public override string ToString()
     {
-        if (IsClosed)
-        {
-            return "Pool[closed]";
-        }
-        try
-        {
-            return $"Pool[size={Size}, idle={Idle}]";
-        }
-        catch (ObjectDisposedException)
-        {
-            return "Pool[closed]";
-        }
-        catch (InvalidOperationException)
-        {
-            return "Pool[in a call]";
-        }
+        return IsClosed ? "Pool[closed]" : $"Pool[size={Size}, idle={Idle}]";
     }
 }

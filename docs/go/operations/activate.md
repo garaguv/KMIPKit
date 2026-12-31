@@ -41,9 +41,12 @@ Pre-Active on the server.
 func createActive(ctx context.Context, client *kmipkit.Client, name string) (kmipkit.ID, error) {
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
-		kmipkit.WithName(name),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName(name))
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -54,7 +57,7 @@ func createActive(ctx context.Context, client *kmipkit.Client, name string) (kmi
 		return kmipkit.ID{}, err
 	}
 
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

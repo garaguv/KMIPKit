@@ -28,6 +28,7 @@ import {
   GetRequest,
   Item,
   KeyFormatType,
+  KeyPurpose,
   KmipError,
   Listener,
   loggingLevel,
@@ -122,7 +123,7 @@ const sharedByThreads = checked(async (s) => {
     const work = async (): Promise<void> => {
       for (let i = 0; i < 3; i += 1) {
         await pool.use(async (client) => {
-          const { uniqueIdentifier } = await client.createAesKey(256, { usage: kit.CIPHER_USAGE });
+          const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
           // Destroyed by its task, and by the check if that failed.
           s.track(uniqueIdentifier);
           made.push(uniqueIdentifier);
@@ -145,12 +146,12 @@ const sharedByThreads = checked(async (s) => {
 const closedWithOneLent = checked(async (s) => {
   const pool = await named(s, 'connect', Pool.connect(s.options(), 2));
   await using_(pool, async () => {
-    const client = await named(s, 'connect', pool.get());
+    const client = await named(s, 'connect', pool.acquire());
     try {
       // It ends when the client is back.
       const closing = pool.close();
       await closed(s, 'a request of the client that was lent', () => client.discoverVersions());
-      await closed(s, 'asking the pool for another', () => pool.get());
+      await closed(s, 'asking the pool for another', () => pool.acquire());
       await client.close();
       await closing;
     } finally {
@@ -201,7 +202,7 @@ function withAPool(size: number, work: (s: Session, pool: AsyncPool) => Promise<
 
 async function manyAtOnce(s: Session, pool: AsyncPool): Promise<void> {
   const create = async (): Promise<Identifier> => {
-    const { uniqueIdentifier } = await pool.createAesKey(256, { usage: kit.CIPHER_USAGE });
+    const { uniqueIdentifier } = await pool.createAesKey(256, KeyPurpose.ENCRYPT);
     // Before the failure of another ends the check.
     s.track(uniqueIdentifier);
     return uniqueIdentifier;
@@ -232,7 +233,7 @@ async function oneClientKept(s: Session, pool: AsyncPool): Promise<void> {
     const { uniqueIdentifier } = await named(
       s,
       'Create',
-      client.createAesKey(256, { usage: kit.CIPHER_USAGE }),
+      client.createAesKey(256, KeyPurpose.ENCRYPT),
     );
     s.track(uniqueIdentifier);
     await named(s, 'Get', client.get(uniqueIdentifier));
@@ -275,10 +276,10 @@ const eachItsAnswer = checked(async (s) => {
   const client = await s.client();
   if (client === null) return;
   const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.CONTINUE });
-  const first = batch.add(createAesKeyRequest(256, { usage: kit.CIPHER_USAGE }));
+  const first = batch.add(createAesKeyRequest(256, KeyPurpose.ENCRYPT));
   const none = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH }));
-  const last = batch.add(createAesKeyRequest(128, { usage: kit.CIPHER_USAGE }));
-  const results = await step(s, 'send the batch', (c) => c.sendBatch(batch));
+  const last = batch.add(createAesKeyRequest(128, KeyPurpose.ENCRYPT));
+  const results = await step(s, 'send the batch', () => batch.send());
   for (const receipt of [first, last]) {
     if (results.error(receipt) === null) s.track(results.get(receipt).uniqueIdentifier);
   }
@@ -419,11 +420,9 @@ const createOnce = through(async (s, relay, identifier) => {
   relay.cutRequest = true;
   // Not through the session, which would open another connection.
   const client = need(await s.client());
-  const create = client
-    .createAesKey(256, { usage: kit.CIPHER_USAGE })
-    .then(({ uniqueIdentifier }) => {
-      s.track(uniqueIdentifier);
-    });
+  const create = client.createAesKey(256, KeyPurpose.ENCRYPT).then(({ uniqueIdentifier }) => {
+    s.track(uniqueIdentifier);
+  });
   const error = await errorOf(s, create, 'the Create was sent again');
   ensure(
     s,
@@ -487,7 +486,7 @@ const hookFills = checked(async (s) => {
   );
   let identifier: Identifier;
   try {
-    const created = await named(s, 'Create', client.createAesKey(256, { usage: kit.CIPHER_USAGE }));
+    const created = await named(s, 'Create', client.createAesKey(256, KeyPurpose.ENCRYPT));
     identifier = created.uniqueIdentifier;
   } finally {
     await client.setRequestHook(null);
@@ -525,7 +524,7 @@ const anEventEach = checked(async (s) => {
     const { uniqueIdentifier } = await named(
       s,
       'Create',
-      client.createAesKey(256, { usage: kit.CIPHER_USAGE }),
+      client.createAesKey(256, KeyPurpose.ENCRYPT),
     );
     s.track(uniqueIdentifier);
     await named(s, 'Get', client.get(uniqueIdentifier));
@@ -613,7 +612,7 @@ const whatWasClosed = checked(async (s) => {
   }
   const none = Buffer.alloc(0);
   await closed(s, 'a request of the client', () => client.discoverVersions(), 'it');
-  await closed(s, 'asking the pool for a client', () => pool.get(), 'it');
+  await closed(s, 'asking the pool for a client', () => pool.acquire(), 'it');
   await closed(
     s,
     'a request of the asynchronous pool',
@@ -627,7 +626,7 @@ const whatWasClosed = checked(async (s) => {
 
 const shownIsSent = checked(async (s) => {
   await traced(s, EventKind.REQUEST, async (client, seen) => {
-    const request = createAesKeyRequest(256, { usage: kit.CIPHER_USAGE });
+    const request = createAesKeyRequest(256, KeyPurpose.ENCRYPT);
     await named(s, 'validate the request', client.validateRequest(request));
     const shown = await named(s, 'show the request', client.previewRequest(request));
     ensure(s, seen.length === 0, 'showing it sent it');
@@ -798,7 +797,7 @@ const keyWithTheProfile = checked(async (s) => {
     const { uniqueIdentifier } = await named(
       s,
       'Create',
-      client.createAesKey(256, { usage: kit.CIPHER_USAGE }),
+      client.createAesKey(256, KeyPurpose.ENCRYPT),
     );
     s.track(uniqueIdentifier);
     await named(s, 'Get', client.get(uniqueIdentifier));
@@ -999,11 +998,11 @@ export async function run(s: Session): Promise<void> {
   //     <Attributes>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //       <CryptographicLength type="Integer" value="256"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //       <Name>
   //         <NameValue type="TextString" value="$NAME_0"/>
   //         <NameType type="Enumeration" value="UninterpretedTextString"/>
   //       </Name>
-  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //     </Attributes>
   //   </RequestPayload>
   await s.check(
@@ -1025,11 +1024,11 @@ export async function run(s: Session): Promise<void> {
   //     <Attributes>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //       <CryptographicLength type="Integer" value="256"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //       <Name>
   //         <NameValue type="TextString" value="$NAME_0"/>
   //         <NameType type="Enumeration" value="UninterpretedTextString"/>
   //       </Name>
-  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //     </Attributes>
   //   </RequestPayload>
   await s.check(

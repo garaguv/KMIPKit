@@ -349,7 +349,7 @@ static bool in_ttlv(session *s, const kmip_item *item, kmip_bytes *encoded)
 {
     kmip_buffer buffer = KMIP_BUFFER_INIT;
     if (!session_settle(s, "Cryptographic Parameters",
-                        kmip_item_encode(item, KMIP_ENCODING_TTLV, &buffer, &s->error), NULL)) {
+                        kmip_item_encode(item, KMIP_ENCODING_TTLV, NULL, &buffer, &s->error), NULL)) {
         return false;
     }
     *encoded = keep_buffer(s, buffer);
@@ -730,7 +730,7 @@ static bool with_inventory(session *s, kmip_agility_guard *guard, const void *ar
     kmip_agility_error *said = NULL;
     char *inventory = NULL;
     const kmip_status status =
-        kmip_agility_inventory(s->client, guard, 0, &inventory, &said, &s->error);
+        kmip_agility_inventory(s->client, guard, NULL, &inventory, &said, &s->error);
     if (!agility_settle(s, "the inventory", status, said)) {
         return false;
     }
@@ -955,7 +955,7 @@ static kmip_status give_step(const kmip_async_pool *pool, const kmip_agility_ste
     const kmip_id id = step->unique_identifier;
     kmip_item *items = NULL;
     kmip_status status =
-        kmip_item_decode(KMIP_ENCODING_TTLV, step->items, step->items_len, &items, error);
+        kmip_item_decode(KMIP_ENCODING_TTLV, step->items, step->items_len, NULL, &items, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
@@ -1037,7 +1037,7 @@ static kmip_status exchange_step(const kmip_async_pool *pool, kmip_agility_steps
     }
     kmip_buffer answer = KMIP_BUFFER_INIT;
     if (status == KMIP_STATUS_OK) {
-        status = kmip_item_encode(to.payload, KMIP_ENCODING_TTLV, &answer, error);
+        status = kmip_item_encode(to.payload, KMIP_ENCODING_TTLV, NULL, &answer, error);
     }
     kmip_agility_failure failure = kmip_agility_failure_of(*error);
     if (*error == NULL) {
@@ -1108,7 +1108,7 @@ static bool rotated_over_the_pool(session *s, kmip_agility_guard *guard, const v
     how.options.request_hook = kmip_agility_hook;
     how.options.request_hook_user = guard;
     kmip_async_pool *pool = NULL;
-    const kmip_status status = kmip_async_pool_new(&how.options, 2, &pool, &s->error);
+    const kmip_status status = kmip_async_pool_new(&how.options, 2, NULL, &pool, &s->error);
     free(how.archive);
     if (!session_settle(s, "connect", status, NULL)) {
         return false;
@@ -1325,7 +1325,7 @@ static bool certificate_ends_soon(session *s, const void *argument)
     char *list = NULL;
     kmip_agility_error *said = NULL;
     const kmip_status status =
-        kmip_agility_certificates(s->client, 60 * 24 * 3600, 0, &list, &said, &s->error);
+        kmip_agility_certificates(s->client, 60 * 24 * 3600, NULL, &list, &said, &s->error);
     if (!agility_settle(s, "the certificates", status, said)) {
         return false;
     }
@@ -1460,7 +1460,7 @@ static bool inventory_without_policies(session *s, const void *argument)
     }
     keep_agility_string(s, keys);
     status =
-        kmip_agility_certificates(s->client, 60 * 24 * 3600, 0, &certificates, &said, &s->error);
+        kmip_agility_certificates(s->client, 60 * 24 * 3600, NULL, &certificates, &said, &s->error);
     if (!agility_settle(s, "the certificates", status, said)) {
         return false;
     }
@@ -1543,7 +1543,8 @@ static bool as_the_recipe_says(session *s, kmip_agility_guard *guard, const void
     kmip_item *attributes = NULL;
     if (says.attributes_len > 0) {
         const kmip_status status = kmip_item_decode(KMIP_ENCODING_TTLV, says.attributes,
-                                                    says.attributes_len, &attributes, &s->error);
+                                                    says.attributes_len, NULL, &attributes,
+                                                    &s->error);
         kmip_agility_key_request_free(&says);
         if (!session_settle(s, "the recipe", status, NULL)) {
             return false;
@@ -1823,11 +1824,11 @@ void checks_policies(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *       <Name>
      *         <NameValue type="TextString" value="$NAME_0"/>
      *         <NameType type="Enumeration" value="UninterpretedTextString"/>
      *       </Name>
-     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
      *       <ApplicationSpecificInformation>
      *         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
@@ -1850,11 +1851,11 @@ void checks_policies(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *       <Name>
      *         <NameValue type="TextString" value="$NAME_0"/>
      *         <NameType type="Enumeration" value="UninterpretedTextString"/>
      *       </Name>
-     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *     </Attributes>
      *   </RequestPayload> */
     ours(s, AREA_POLICIES, "Policy: warn mode sends and reports", "a field it would fill in",

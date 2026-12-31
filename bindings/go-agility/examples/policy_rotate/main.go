@@ -45,7 +45,7 @@ var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 	IVLength:               &ivLength,
 	TagLength:              &tagLength,
-}.Item())
+})
 
 // To encrypt, the server makes the IV, and returns it.
 var randomIV = true
@@ -55,7 +55,7 @@ var gcmRandomIV = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	IVLength:               &ivLength,
 	TagLength:              &tagLength,
 	RandomIV:               &randomIV,
-}.Item())
+})
 
 func shown(state *kmipkit.State) string {
 	if state == nil {

@@ -213,8 +213,8 @@ func (a *Attributes) String() string {
 	return text
 }
 
-// settled keeps one Cryptographic Usage Mask and one Activation Date, which an
-// object has only one of: if the last attribute is one of them, it takes the
+// settled keeps one Cryptographic Usage Mask, one Activation Date and one of what
+// says how it protects, which an object has only one of: if the last attribute is one of them, it takes the
 // place of the one that was there.
 func (l *Attributes) settled() *Attributes {
 	if l == nil || len(l.entries) == 0 {
@@ -222,7 +222,12 @@ func (l *Attributes) settled() *Attributes {
 	}
 	last := len(l.entries) - 1
 	item := l.entries[last].item
-	if item == nil || item.Tag != TagCryptographicUsageMask && item.Tag != TagActivationDate {
+	if item == nil {
+		return l
+	}
+	switch item.Tag {
+	case TagCryptographicUsageMask, TagActivationDate, TagProtectionPeriod, TagProtectionLevel, TagQuantumSafe:
+	default:
 		return l
 	}
 	for n := range last {

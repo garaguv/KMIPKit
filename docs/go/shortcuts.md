@@ -1,7 +1,7 @@
 # Shortcuts: the Rust calls in Go
 
 Part of the [Go guide](../go.md). The Rust client writes the requests
-programs send most in one line, `client.create_aes_key(256).name("backups")`;
+programs send most in one line, `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups")`;
 the Go binding has the same shortcuts, with Rust's names, in Go's way of
 writing them. What each one fills is the same in every language and is
 listed once, in [shortcuts.md](../shortcuts.md#what-the-shortcuts-fill);
@@ -9,9 +9,8 @@ this page is how Go spells them.
 
 ```go
 func backupKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName("backups"))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -20,7 +19,7 @@ func backupKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) 
 ```
 
 That is Rust's
-`client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()`,
+`client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()`,
 and the request it sends is the one the
 [request form](requests.md#requests-and-shortcuts) builds with
 its fields: *Create* of a *Symmetric Key* with the attributes
@@ -42,8 +41,8 @@ Go has no overloading, and the methods named after the operations
   `.name("backups")` is `kmipkit.WithName("backups")`. They are applied in
   the order given, and each adds to the request what Rust's method adds.
 - **Two shortcuts are also methods**, the two whose Rust name is free in
-  Go: `client.CreateAESKey(ctx, length, options...)` and
-  `client.CreateSymmetricKey(ctx, algorithm, length, options...)`, which
+  Go: `client.CreateAESKey(ctx, length, purpose, options...)` and
+  `client.CreateSymmetricKey(ctx, algorithm, length, purpose, options...)`, which
   send `NewAESKeyRequest` and `NewSymmetricKeyRequest` and wait for the
   answer. `Client`, `Pool` and `AsyncPool` have both.
 - **`Retire` is a method too**, and has no request: it is not a shortcut
@@ -51,7 +50,7 @@ Go has no overloading, and the methods named after the operations
   *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the
   reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](../shortcuts.md#retiring-an-object)).
   `Client`, `Pool` and `AsyncPool` have it:
-  `client.Retire(ctx, key, reason.Item())`, with
+  `client.Retire(ctx, key, reason)`, with
   `kmipkit.WithState(state)`, a `RetireOption`, for a state the program
   knows. `AsyncPool.Retire` waits for the answer as the pool's other
   methods do; the pool sends the requests one after the other on one of
@@ -93,10 +92,9 @@ Those of the other operations have no options ([below](#the-other-operations)).
 | Rust | Go | Options |
 |---|---|---|
 | `create(object_type)` | `kmipkit.NewCreateRequest(objectType, ...)` | `CreateOption` |
-| `create_symmetric_key(algorithm, length)` | `kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)` | `CreateOption` |
-| `create_aes_key(length)` | `kmipkit.NewAESKeyRequest(length, ...)`; sent at once: `client.CreateAESKey(ctx, length, ...)` | `CreateOption` |
-| `create_key_pair(algorithm, length)` | `kmipkit.NewCreateKeyPairRequest(algorithm, length, ...)` | `CreateKeyPairOption` |
-| `create_aes_key_for(length, purpose)` | `kmipkit.NewAESKeyForRequest(length, purpose, ...)`, or `client.CreateAESKeyFor(ctx, ...)` | `CreateOption` |
+| `create_symmetric_key(algorithm, length, purpose)` | `kmipkit.NewSymmetricKeyRequest(algorithm, length, purpose, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, purpose, ...)` | `CreateOption` |
+| `create_aes_key(length, purpose)` | `kmipkit.NewAESKeyRequest(length, purpose, ...)`; sent at once: `client.CreateAESKey(ctx, length, purpose, ...)` | `CreateOption` |
+| `create_key_pair(algorithm, length, purpose)` | `kmipkit.NewCreateKeyPairRequest(algorithm, length, purpose, ...)` | `CreateKeyPairOption` |
 | `create_hmac_key(hashing_algorithm, length)` | `kmipkit.NewHMACKeyRequest(hashingAlgorithm, length, ...)`, or `client.CreateHMACKey(ctx, ...)` | `CreateOption` |
 | `create_rsa_key_pair(length, purpose)` | `kmipkit.NewRSAKeyPairRequest(length, purpose, ...)`, or `client.CreateRSAKeyPair(ctx, ...)` | `CreateKeyPairOption` |
 | `create_ec_key_pair(curve, purpose)` | `kmipkit.NewECKeyPairRequest(curve, purpose, ...)`, or `client.CreateECKeyPair(ctx, ...)` | `CreateKeyPairOption` |
@@ -128,9 +126,9 @@ Those of the other operations have no options ([below](#the-other-operations)).
 
 The arguments have the types of the fields they fill: an `ID`, data and
 signatures as `[]byte`, an attribute, a reason, an object or a wrapping
-specification as an `*Item` (built with the typed structures:
-`RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`,
-`CryptographicParameters{...}.Item()`; [items](requests.md#items-any-structure-of-kmip)),
+specification as a structure by its fields (`RevocationReason{...}`,
+`SymmetricKey{...}`, `CryptographicParameters{...}`) or an `*Item`
+([items](requests.md#items-any-structure-of-kmip)),
 an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`.
 
 ## The other operations
@@ -189,6 +187,99 @@ returns.
 The *Object Type* of `NewImportRequest` is read from the object, that of
 `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of
 `NewPutRequest` is *New*.
+
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `client.EncryptAESGCM(ctx, key, data)` |
+| Decrypt it | `client.DecryptAESGCM(ctx, encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `client.EncryptChaCha20Poly1305(ctx, key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `client.DecryptChaCha20Poly1305(ctx, encrypted)` |
+| An object by its name | `client.FindByName(ctx, name)` |
+| An AES key by HKDF | `client.DeriveAESKeyHKDF(ctx, key, length, purpose, salt, info, hash)`, or `NewAESKeyHKDFRequest` |
+| An AES key by PBKDF2 | `client.DeriveAESKeyPBKDF2(ctx, password, length, purpose, salt, iterations, hash)`, or `NewAESKeyPBKDF2Request` |
+| A key wrapped with another, read | `client.GetWrappedKey(ctx, key, wrappingKey, how)` |
+| The same, registered | `client.RegisterWrappedKey(ctx, algorithm, length, wrapped, wrappingKey, usage, how)`, or `NewWrappedKeyRegisterRequest` |
+| The same, imported | `client.ImportWrappedKey(ctx, id, algorithm, length, wrapped, wrappingKey, usage, how)`, or `NewWrappedKeyImportRequest` |
+| A certificate for a CSR | `client.CertifyCSR(ctx, csr)`, or `NewCSRCertifyRequest` |
+| Is the server ready for post-quantum | `client.PostQuantumReadiness(ctx)` |
+
+`EncryptAESGCM` gives an `EncryptedData` (`Key`, `IV`, `Data`, `Tag`), which decrypting takes;
+`FindByName` a `Found` (`One`, `All`); and `PostQuantumReadiness` a `PostQuantumReadiness`
+(`Ready`, `Connection`, `Server`, `Encapsulation`, `Explanation`), where nil is *not known*. A
+`Client`, a `Pool` and an `AsyncPool` have them. The derived key takes `DeriveKeyOption` and the
+imported one `ImportOption`: `WithName`, `WithAttribute`, `WithActive`; the additional data is
+`WithAdditionalData`.
+
+`how` a key is wrapped is a `WrapMode`: `WrapModePadded`, `WrapModeUnpadded` or `WrapModeOfTheKey`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `WithActive()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says.
+
+```go
+// keyOfAPassword is the password, stored in the server, and an AES key derived from it. The
+// salt is of 16 bytes at random (crypto/rand), and is kept to derive the same key again.
+func keyOfAPassword(ctx context.Context, client *kmipkit.Client, password, salt []byte) (*kmipkit.DeriveKeyResponse, error) {
+	secret, err := kmipkit.SecretData{
+		SecretDataType: kmipkit.SecretDataTypePassword,
+		KeyBlock:       kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: password},
+	}.ToItem()
+	if err != nil {
+		return nil, err
+	}
+	stored, err := client.Register(ctx, kmipkit.NewRegisterRequest(secret,
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive()))
+	if err != nil {
+		return nil, err
+	}
+	return client.DeriveAESKeyPBKDF2(ctx, stored.UniqueIdentifier, 256, kmipkit.KeyPurposeEncrypt, salt, 0, 0,
+		kmipkit.WithActive())
+}
+
+// keyForInvoices is a key to derive others from, and one of them.
+func keyForInvoices(ctx context.Context, client *kmipkit.Client) (*kmipkit.DeriveKeyResponse, error) {
+	parent, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive())
+	if err != nil {
+		return nil, err
+	}
+	return client.DeriveAESKeyHKDF(ctx, parent.UniqueIdentifier, 256, kmipkit.KeyPurposeEncrypt, nil, []byte("invoices"), 0,
+		kmipkit.WithActive())
+}
+
+// copied is a key to wrap others with; and key, read wrapped with it and stored again.
+func copied(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) (*kmipkit.RegisterResponse, error) {
+	wrapping, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeWrap, kmipkit.WithActive())
+	if err != nil {
+		return nil, err
+	}
+	with, how := wrapping.UniqueIdentifier, kmipkit.WrapModePadded
+	wrapped, err := client.GetWrappedKey(ctx, key, with, how)
+	if err != nil {
+		return nil, err
+	}
+	usage := kmipkit.CryptographicUsageMaskEncrypt | kmipkit.CryptographicUsageMaskDecrypt
+	return client.RegisterWrappedKey(ctx, kmipkit.CryptographicAlgorithmAES, 256, wrapped, with, usage, how,
+		kmipkit.WithActive())
+}
+
+// signed is a certificate for the request, signed by an authority of the server.
+func signed(ctx context.Context, client *kmipkit.Client, csr []byte, authority string) (*kmipkit.CertifyResponse, error) {
+	link, err := kmipkit.LinkAttribute(kmipkit.LinkTypeCertificateLink, authority, client.Version())
+	if err != nil {
+		return nil, err
+	}
+	return client.CertifyCSR(ctx, csr, kmipkit.WithAttribute(link))
+}
+```
 
 ## Every refinement
 
@@ -287,8 +378,8 @@ Exactly what Rust's calls fill, listed in
   `WithKeyPairUsage(private, public)` adds one to `PrivateKeyAttributes`
   and one to `PublicKeyAttributes`.
 - `NewRegisterRequest(object)` reads `ObjectType` from the object: a
-  `SymmetricKey{...}.Item()` is `ObjectTypeSymmetricKey`, a
-  `Certificate{...}.Item()` `ObjectTypeCertificate`. An item that is not a
+  `SymmetricKey{...}` is `ObjectTypeSymmetricKey`, a
+  `Certificate{...}` `ObjectTypeCertificate`. An item that is not a
   managed object leaves it 0, and sending the request fails before
   anything is sent.
 - `NewDeleteAttributeRequest(id, attribute)` and
@@ -332,7 +423,11 @@ A constructor's request is a request: it goes wherever one goes.
 func createAndActivate(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -340,7 +435,7 @@ func createAndActivate(ctx context.Context, client *kmipkit.Client) (kmipkit.ID,
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -362,7 +457,10 @@ func manyAtOnce(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) erro
 }
 
 func checkFirst(client *kmipkit.Client) error {
-	request := kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups"))
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		return err
+	}
 	if err := client.ValidateRequest(request, nil); err != nil {
 		return err // what this connection cannot write, found without the server
 	}
@@ -378,7 +476,7 @@ func checkFirst(client *kmipkit.Client) error {
 `ValidateRequest` and `PreviewRequest` are methods of a `Pool` and of an
 `AsyncPool` too, with the same arguments: they need no connection, and none sends
 anything ([pools](concurrency.md#several-goroutines-a-pool)). An `AsyncPool` has
-the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, ...)`
+the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, ...)`
 waits for the answer while the pool's thread carries the request
 ([the asynchronous pool](concurrency.md#the-asynchronous-pool)).
 
@@ -430,7 +528,7 @@ func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 	if err != nil {
 		return nil, err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -438,7 +536,10 @@ func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 }
 
 func softwareProtectedKey(ctx context.Context, client *kmipkit.Client) (*kmipkit.CreateResponse, error) {
-	request := kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups"))
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		return nil, err
+	}
 	request.ProtectionStorageMasks = []kmipkit.ProtectionStorageMask{kmipkit.ProtectionStorageMaskSoftware}
 	return client.Create(ctx, request)
 }

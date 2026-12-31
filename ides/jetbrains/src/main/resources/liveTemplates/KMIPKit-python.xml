@@ -9,7 +9,7 @@
       <option name="Python" value="true" />
     </context>
   </template>
-  <template name="kmip-create-key" value="created = client.create_aes_key(&#10;    256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT&#10;)&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
+  <template name="kmip-create-key" value="created = client.create_aes_key(256, KeyPurpose.ENCRYPT)&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
     <context>
       <option name="Python" value="true" />
     </context>

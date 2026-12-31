@@ -38,7 +38,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ServerName { get; set; }
 
-    /// <summary>Sets <see cref="ServerName"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ServerName"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithServerName(string? value)
     {
         ServerName = value;
@@ -51,7 +51,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ServerSerialNumber { get; set; }
 
-    /// <summary>Sets <see cref="ServerSerialNumber"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ServerSerialNumber"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithServerSerialNumber(string? value)
     {
         ServerSerialNumber = value;
@@ -64,7 +64,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ServerVersion { get; set; }
 
-    /// <summary>Sets <see cref="ServerVersion"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ServerVersion"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithServerVersion(string? value)
     {
         ServerVersion = value;
@@ -77,7 +77,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ServerLoad { get; set; }
 
-    /// <summary>Sets <see cref="ServerLoad"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ServerLoad"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithServerLoad(string? value)
     {
         ServerLoad = value;
@@ -90,7 +90,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ProductName { get; set; }
 
-    /// <summary>Sets <see cref="ProductName"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ProductName"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithProductName(string? value)
     {
         ProductName = value;
@@ -103,7 +103,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? BuildLevel { get; set; }
 
-    /// <summary>Sets <see cref="BuildLevel"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="BuildLevel"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithBuildLevel(string? value)
     {
         BuildLevel = value;
@@ -116,7 +116,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? BuildDate { get; set; }
 
-    /// <summary>Sets <see cref="BuildDate"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="BuildDate"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithBuildDate(string? value)
     {
         BuildDate = value;
@@ -129,7 +129,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ClusterInfo { get; set; }
 
-    /// <summary>Sets <see cref="ClusterInfo"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ClusterInfo"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithClusterInfo(string? value)
     {
         ClusterInfo = value;
@@ -142,7 +142,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public IReadOnlyList<string> AlternateFailoverEndpoints { get; set; } = [];
 
-    /// <summary>Sets <see cref="AlternateFailoverEndpoints"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="AlternateFailoverEndpoints"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithAlternateFailoverEndpoints(IReadOnlyList<string> value)
     {
         AlternateFailoverEndpoints = value;
@@ -155,7 +155,7 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public IReadOnlyList<Item> VendorSpecific { get; set; } = [];
 
-    /// <summary>Sets <see cref="VendorSpecific"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="VendorSpecific"/>, and returns the structure. From 2.0.0 on.</summary>
     public ServerInformation WithVendorSpecific(IReadOnlyList<Item> value)
     {
         VendorSpecific = value;

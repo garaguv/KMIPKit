@@ -5,7 +5,7 @@ import { Encoding, Status, Version } from './constants.ts';
 import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
-import { Batch, batchOf, readBatch } from './batch.ts';
+import { Batch, readBatch } from './batch.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
@@ -34,13 +34,16 @@ import { BEGIN, inParts } from './in_parts.ts';
 import { type SharedKey, type SharedKeyOptions, sharedFromC, sharedToC } from './kem.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
+import type { CredentialSource } from './named.ts';
 import type { Arena, Callback, Layout, Pointer, Struct } from './native.ts';
 import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
-import { DestroyResponse, Operations, PollResponse } from './operations.ts';
+import { DestroyResponse, PollResponse } from './operations.ts';
 import type { Line, Made } from './parts.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import type { DetectedProfile } from './profiles.ts';
+import { Daily, takeReadiness } from './daily.ts';
+import type { PostQuantumReadiness } from './daily.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
@@ -284,26 +287,26 @@ export function closeTransport(transport: Transport): void {
 /**
  * A connection to a KMIP server.
  *
- * Made with `Client.connect(options)`, lent by a `Pool` (`pool.get()`), or over a transport of the
+ * Made with `Client.connect(options)`, lent by a `Pool` (`pool.acquire()`), or over a transport of the
  * caller's (`Client.over(transport)`). Closed with `close()`, or at the end of the block of an `await
  * using`:
  *
  *     const client = await Client.connect({ host: 'kms.example.com', caFile: 'ca.pem' });
  *     try {
- *       const { uniqueIdentifier } = await client.createAesKey(256);
+ *       const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
  *     } finally {
  *       await client.close();
  *     }
  *
  * Every operation is a method that takes the arguments of the Rust client's call first, for those it
- * has a shortcut for (`client.get(id)`, `client.createAesKey(256)`), and the other fields of its
+ * has a shortcut for (`client.get(id)`, `client.createAesKey(256, KeyPurpose.ENCRYPT)`), and the other fields of its
  * request in an object (`client.get(id, { keyFormatType })`); `send` sends any request object. Each
  * gives a promise of the response, or of a `KmipError`.
  *
  * It sends one request at a time: calls made while one is in progress wait for their turn. For
  * several at once, an `AsyncPool` or a `Pool`. Nothing waits on the thread of JavaScript.
  */
-export class Client extends inParts(Operations<'client'>) {
+export class Client extends inParts(Daily) {
   readonly #life: Life;
   readonly #turns = new Turns();
   readonly #version: Version;
@@ -532,10 +535,11 @@ export class Client extends inParts(Operations<'client'>) {
 
   // ---- Changing it -------------------------------------------------------
 
-  /** Adds a credential sent with every request from now on: a *Credential* structure. For one the
+  /** Adds a credential sent with every request from now on: a *Credential* structure, as an item or
+   * by its name in `types` (`{ credentialUsernameAndPassword: {...} }`). For one the
    * program gets once connected, such as the ticket of a *Login*; one it has from the start goes in
    * `Options.credentials`. */
-  async addCredential(credential: Item): Promise<void> {
+  async addCredential(credential: Item | CredentialSource): Promise<void> {
     const given = credentialOf(credential).clone();
     try {
       await this.#call((handle, keep) => {
@@ -549,7 +553,7 @@ export class Client extends inParts(Operations<'client'>) {
   /** Stops sending a credential added with `addCredential` or given in the options: every one equal
    * to `credential` is removed. Gives whether there was one. For the ticket of a *Login* after
    * *Logout*, or a credential that changed. */
-  async removeCredential(credential: Item): Promise<boolean> {
+  async removeCredential(credential: Item | CredentialSource): Promise<boolean> {
     const given = credentialOf(credential).clone();
     try {
       return await this.#call((handle, keep) => {
@@ -646,7 +650,7 @@ export class Client extends inParts(Operations<'client'>) {
 
   /** Sends a request and gives its response, or a `KmipError`. `call` says what it is sent with
    * besides its fields. */
-  send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+  override send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
     return Client.sending(request, call, (body) => this.#call(body));
   }
 
@@ -787,19 +791,17 @@ export class Client extends inParts(Operations<'client'>) {
     });
   }
 
-  /** An empty batch, for `sendBatch`: several requests in one message. */
+  /** An empty batch, to send with its `send`: several requests in one message. */
   batch(options?: BatchOptions): Batch {
     const c = lib().kmip_batch_new(this.#life.handle);
     if (c === null) throw new Error('no batch could be made for the client');
-    return new Batch(c, this, options);
+    return new Batch(c, (batch, signal) => this.#sendBatch(batch, signal), options);
   }
 
-  /** Sends the requests of a batch of this client in one message. Each result is read from what this
-   * gives. */
-  async sendBatch(batch: Batch): Promise<BatchResults> {
-    batchOf(batch);
-    return this.#call((_, keep) =>
-      Batch.send(batch, this, async (c, given) => {
+  async #sendBatch(batch: Batch, signal: Call['signal']): Promise<BatchResults> {
+    return this.#call((_, keep) => {
+      callToC({ signal }, keep); // Refuses it: nothing interrupts a request of a client.
+      return Batch.sending(batch, async (c, given) => {
         const results = keep.cell('p');
         await attemptOff(keep, (error) => off().kmip_batch_send(c, results.address, error));
         const answered = results.get('value')!;
@@ -808,8 +810,8 @@ export class Client extends inParts(Operations<'client'>) {
         } finally {
           lib().kmip_batch_results_free(answered);
         }
-      }),
-    );
+      });
+    });
   }
 
   /**
@@ -1065,6 +1067,21 @@ export class Client extends inParts(Operations<'client'>) {
     });
   }
 
+  /** Whether the server is ready for post-quantum cryptography: what it says in *Query*, and what TLS
+   * agreed on for this connection. What the server does not say is not known, and the answer says
+   * so. A refusal of *Query* is an error.
+   *
+   * Rust: `client.post_quantum_readiness()`. From 2.0.0 on. */
+  postQuantumReadiness(): Promise<PostQuantumReadiness> {
+    return this.#call(async (handle, keep) => {
+      const out = keep.cell('p');
+      await attemptOff(keep, (error) =>
+        off().kmip_post_quantum_readiness(handle, out.address, error),
+      );
+      return takeReadiness(out.get('value')!);
+    });
+  }
+
   /** Exchanges roles with the server (*Set Endpoint Role*) and answers what it sends with `handler`,
    * over this same connection, until it closes it or gives the roles back: which, is what this
    * gives. */
@@ -1075,6 +1092,7 @@ export class Client extends inParts(Operations<'client'>) {
   }
 }
 removed(Client.prototype, {
+  sendBatch: 'batch.send()',
   setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
 });
 

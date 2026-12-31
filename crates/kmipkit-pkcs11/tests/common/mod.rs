@@ -18,11 +18,13 @@ pub mod servers;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 use certificates::Certificates;
 use kmipkit::Client;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
-use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, RecommendedCurve};
 use servers::Server;
 
 /// The module: the one `KMIPKIT_PKCS11_MODULE` names, that of a release say, or
@@ -31,12 +33,17 @@ pub fn module() -> PathBuf {
     if let Some(given) = std::env::var_os("KMIPKIT_PKCS11_MODULE") {
         return given.into();
     }
-    let built = Command::new(env!("CARGO"))
-        .args(["build", "--package", "kmipkit-pkcs11", "--quiet"])
-        .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
-        .status()
-        .expect("cargo runs");
-    assert!(built.success(), "`cargo build -p kmipkit-pkcs11` failed");
+    // Once for all the tests: another build puts the file in place again, and a
+    // test that loads it at that moment does not find it.
+    static BUILT: OnceLock<()> = OnceLock::new();
+    BUILT.get_or_init(|| {
+        let built = Command::new(env!("CARGO"))
+            .args(["build", "--package", "kmipkit-pkcs11", "--quiet"])
+            .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
+            .status()
+            .expect("cargo runs");
+        assert!(built.success(), "`cargo build -p kmipkit-pkcs11` failed");
+    });
     let target = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .parent()
         .expect("the directory for tests is in the target directory");
@@ -175,10 +182,10 @@ impl Kms {
         };
         let mut client = self.client();
         let mut call = client
-            .create_key_pair(algorithm, bits)
+            .create_key_pair(algorithm, bits, KeyPurpose::Sign)
+            .unwrap()
             .private_key_attribute(Attribute::Name(Name::new(name)))
-            .public_key_attribute(Attribute::Name(Name::new(format!("{name}-public"))))
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY);
+            .public_key_attribute(Attribute::Name(Name::new(format!("{name}-public"))));
         if self.activates {
             call = call.attribute(Attribute::ActivationDate(0));
         }
@@ -200,9 +207,9 @@ impl Kms {
     pub fn aes(&self, name: &str, bits: i32) -> String {
         let mut client = self.client();
         let mut call = client
-            .create_aes_key(bits)
-            .name(name)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT);
+            .create_aes_key(bits, KeyPurpose::Encrypt)
+            .unwrap()
+            .name(name);
         if self.activates {
             call = call.attribute(Attribute::ActivationDate(0));
         }

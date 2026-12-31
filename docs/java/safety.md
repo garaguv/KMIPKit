@@ -79,7 +79,7 @@ native code, inside a call the program made or on a thread of the library:
 | A trace (`Consumer<Event>`) | Any request of the client or pool it was given to. |
 | A request hook (`RequestHook`) | Any request of the client or pool it was given to, before it is sent ([checking requests](request-hook.md)). |
 | `Transport.exchange` | Any request of the client made with `Client.over`. |
-| `AsyncTransport.exchange` and `close` | Any request of the pool made with `AsyncPool.over`. |
+| `AsyncTransport.exchange`, `close` and `tlsDetails` | Any request of the pool made with `AsyncPool.over`; closing it, and `tlsDetails()`. |
 | The functions of a `Handler` | `client.serve`, `connection.serve`, `Kmip.respond`. |
 | `ProbeOptions.Progress` | [`Probe.run`](probe.md#a-run). |
 | The `System.Logger` of the library's logs | Anything the library does, once its [logs](diagnostics.md#the-librarys-logs) are on. |
@@ -92,12 +92,15 @@ Rules for all of them:
   `peerCertificate()` are the exception, and `close()`: the connection ends
   when the function returns). Doing so throws
   `IllegalStateException` in the function, instead of freeing memory the
-  call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a
+  call still uses or waiting for itself (of a `Pool`, `acquire` and `close`). Other objects (another client, a
   queue, a logger) they may use. What a call of an `Envelope` calls, its streams
   among them, cannot close that envelope nor change its settings either: the same
   exception (up to 1.3.0, it waited for ever). Those of an `AsyncPool` may use the pool
   ([change it](concurrency.md#changing-the-asynchronous-pool), send a
   request) but not close it nor another `AsyncPool`, nor wait for an answer.
+  An `AsyncTransport` cannot close any `AsyncPool`, its own or another, on whatever
+  thread it is called: `close()` throws `IllegalStateException`, and `closeNow()`,
+  which does not wait, is allowed.
 - **Nothing they throw crosses into native code.** What a trace throws is
   dropped, and the request goes on. What a request hook throws refuses
   the request, with what it threw as the reason. What a `Transport` or an
@@ -105,7 +108,9 @@ Rules for all of them:
   request, as a `KmipException` with its message. What a handler's function
   throws refuses the server's request
   ([which way](server-requests.md#what-a-handlers-function-does)). What a
-  progress function or a logger throws is dropped. What a stream of an
+  progress function or a logger throws is dropped. What the `close` of an
+  `AsyncTransport` throws is [logged](diagnostics.md#the-librarys-logs), and the pool
+  is closed all the same. What a stream of an
   `Envelope` throws ends the call, and `sealStream` or `openStream` throws it. An
   `Error` (`OutOfMemoryError`, `StackOverflowError`) is caught the same way.
 - **They run on a thread the JVM knows**

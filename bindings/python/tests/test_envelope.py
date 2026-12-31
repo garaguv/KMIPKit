@@ -21,12 +21,13 @@ from kmipkit import (
     ConfigurationError,
     Envelope,
     Integrity,
+    InvalidArgument,
     Options,
     Pool,
     RevocationReason,
     ServerError,
 )
-from kmipkit.constants import CryptographicUsageMask, RevocationReasonCode
+from kmipkit.constants import KeyPurpose, RevocationReasonCode
 from kmipkit.envelope import SealedInfo
 
 from .conftest import Servers
@@ -48,9 +49,7 @@ def options(servers: Servers) -> Options:
 
 
 def kms_key(client: Client) -> str:
-    key = client.create_aes_key(
-        256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-    ).unique_identifier
+    key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
     client.activate(key)
     return str(key)
 
@@ -130,6 +129,25 @@ def test_a_reader_cannot_write_outside_the_buffer(servers: Servers) -> None:
                 envelope.reuse_data_key(wrong, 60)  # type: ignore[arg-type]
         with pytest.raises(ValueError):
             envelope.segment_size(2**32 + 16)
+
+
+def test_common_envelope_stream_fails_with_another_call(servers: Servers) -> None:
+    class Fails(io.BytesIO):
+        def write(self, _: Any) -> int:
+            raise failure
+
+    with Client(options(servers)) as client:
+        for keeps in (False, True):
+            with Envelope(kms_key(client)) as envelope:
+                if keeps:
+                    envelope.reuse_data_key(100, 3600)
+                    envelope.seal(client, b"first", CONTEXT)
+                failure = InvalidArgument("of another call", nothing_was_sent=not keeps)
+                with pytest.raises(ConfigurationError) as raised:
+                    envelope.seal_stream(client, io.BytesIO(data(10)), Fails(), CONTEXT)
+                assert raised.value.nothing_was_sent is keeps
+                assert raised.value.__cause__ is failure
+                assert failure.nothing_was_sent is not keeps
 
 
 def test_streams_and_files(servers: Servers, tmp_path: Path) -> None:
@@ -245,7 +263,7 @@ def test_a_time_under_a_millisecond_is_not_zero(servers: Servers) -> None:
         patch.setattr(kmipkit._library, "lib", Library)
         for seconds in (0, 0.0005, 1.5, float("inf")):
             envelope.reuse_data_key(1, seconds).cache_data_keys(1, seconds)
-        assert calls == [0, 0, 1, 1, 1500, 1500, 2**64 - 1, 2**64 - 1]
+        assert calls == [0, 0, 1, 1, 1500, 1500, 2**62, 2**62]
         with pytest.raises(ValueError, match="negative"):
             envelope.reuse_data_key(1, -0.0001)
 
@@ -404,7 +422,7 @@ def test_threads_share_an_envelope_and_a_pool(servers: Servers) -> None:
 
         def work(_: int) -> None:
             for i in range(10):
-                with pool.get() as lent:
+                with pool.acquire() as lent:
                     sealed = envelope.seal(lent, data(i), CONTEXT)
                     assert envelope.open(lent, sealed, CONTEXT) == data(i)
 
@@ -493,13 +511,13 @@ def test_common_envelope_cleared_while_calls_run(servers: Servers) -> None:
         envelope.reuse_data_key(100, 3600)
 
         def seal_on() -> None:
-            with pool.get() as lent:
+            with pool.acquire() as lent:
                 while not done.is_set():
                     envelope.seal(lent, data(10), CONTEXT)
 
         def seal_late() -> None:
             try:
-                with pool.get() as lent:
+                with pool.acquire() as lent:
                     envelope.seal_stream(lent, Late(data(10)), io.BytesIO(), CONTEXT)
             finally:
                 done.set()
@@ -521,7 +539,7 @@ def test_common_envelope_cleared_while_calls_run(servers: Servers) -> None:
 FORK = """
 import os
 from kmipkit import Client, Envelope, Options
-from kmipkit.constants import CryptographicUsageMask as Usage
+from kmipkit.constants import KeyPurpose
 
 def connect():
     return Client(Options(host=os.environ["KMIP_HOST"], port=int(os.environ["KMIP_PORT"]),
@@ -529,7 +547,7 @@ def connect():
         key_file=os.environ["KMIP_KEY"]))
 
 client = connect()
-key = client.create_aes_key(256, usage=Usage.ENCRYPT | Usage.DECRYPT).unique_identifier
+key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
 client.activate(key)
 envelope = Envelope(str(key)).reuse_data_key(100, 3600)
 

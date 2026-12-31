@@ -14,9 +14,8 @@ longer needed:
 ```cpp
 using namespace kmipkit;
 
-auto created = client.create_aes_key(256)
+auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
     .name("orders-key")
-    .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
     .send();
 auto key = created.unique_identifier;
 
@@ -41,7 +40,7 @@ of a pair that signs only verifies. The purpose is `KeyPurpose::Encrypt`,
 `KeyPurpose::Wrap`, `KeyPurpose::Sign` or `KeyPurpose::KeyAgreement`.
 
 ```cpp
-auto made = client.create_aes_key_for(256, kmipkit::KeyPurpose::Encrypt)
+auto made = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
     .name("payments")
     .active()
     .send();
@@ -55,11 +54,13 @@ auto of_tomorrow = client.create_key_pair_of(kmipkit::spec::CryptographicAlgorit
 
 | | |
 |---|---|
-| `create_aes_key_for(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `create_aes_key(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `create_hmac_key(hashing_algorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `create_rsa_key_pair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `create_ec_key_pair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `create_key_pair_of(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `create_symmetric_key(algorithm, length, purpose)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `create_key_pair(algorithm, length, purpose)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `create_key_pair` of *ECDH* and 256 bits,
@@ -70,8 +71,8 @@ Parameters*.
 
 What is not of the table is an error of the kind `InvalidRequest`, and nothing
 is sent: an RSA pair of 1024 bits, an AES key to sign, a curve whose name does
-not say its length. `create_symmetric_key` and `create_key_pair` make any other
-key, with the usage that the program says.
+not say its length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
 `.active()` makes the new object *Active*, ready to use, in the same request,
 so that no program finds it half made; it is of *Create*, *Create Key Pair*
@@ -123,7 +124,8 @@ Build managed objects using `Structures::key_block` +
 material from a *Get* response with `client.key_bytes(object)`:
 
 ```cpp
-kmipkit::Secret raw_key(std::vector<std::uint8_t>(32, 0x42));
+std::ifstream file("aes.key", std::ios::binary); // the key the program has: 32 bytes
+kmipkit::Secret raw_key(std::vector<std::uint8_t>(std::istreambuf_iterator<char>(file), {}));
 auto obj = kmipkit::Structures::symmetric_key(
     kmipkit::Structures::key_block(
         kmipkit::spec::KeyFormatType::Raw,
@@ -299,10 +301,8 @@ Register an X.509 certificate with `Structures::certificate` or ask a KMIP CA
 to certify a public key from a PKCS#10 CSR:
 
 ```cpp
-auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048)
+auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign)
     .name("tls-key", "tls-key-public")
-    .usage(kmipkit::spec::CryptographicUsageMask::Sign,
-           kmipkit::spec::CryptographicUsageMask::Verify)
     .send();
 
 auto certified = client.certify(pair.public_key_unique_identifier)

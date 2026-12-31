@@ -22,7 +22,7 @@ void all_back(const AsyncPool& pool) {
     KMIP_CHECK_EQ(pool.in_use(), std::size_t{0});
     std::vector<AsyncClient> all;
     for (std::size_t i = 0; i < pool.size(); ++i) {
-        all.push_back(pool.get().get());
+        all.push_back(pool.acquire().get());
     }
     KMIP_CHECK_EQ(pool.in_use(), pool.size());
 }
@@ -57,10 +57,8 @@ int main() {
             std::vector<std::future<CreateResponse>> futures;
             for (int i = 0; i < 6; ++i) {
                 futures.push_back(
-                    pool.create_aes_key(256)
+                    pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                         .name("async-key-" + std::to_string(i))
-                        .usage(spec::CryptographicUsageMask::Encrypt |
-                               spec::CryptographicUsageMask::Decrypt)
                         .send());
             }
 
@@ -211,7 +209,7 @@ int main() {
             auto options = server.tls_options();
             options.pool_wait = std::chrono::milliseconds(50);
             auto pool = AsyncPool::open(options, 1);
-            auto kept = pool.get().get();
+            auto kept = pool.acquire().get();
             KMIP_CHECK_EQ(pool.in_use(), std::size_t{1});
             KMIP_CHECK_EQ(kept.size(), std::size_t{1});
             KMIP_CHECK_EQ(kept.version(), pool.version());
@@ -234,8 +232,8 @@ int main() {
             KMIP_CHECK(traced > 0);
 
             // The only connection is taken, for the pool and for the client.
-            KMIP_CHECK_EQ(kind_of([&] { (void)pool.get().get(); }), ErrorKind::PoolTimeout);
-            KMIP_CHECK_EQ(kind_of([&] { (void)kept.get().get(); }), ErrorKind::InvalidArgument);
+            KMIP_CHECK_EQ(kind_of([&] { (void)pool.acquire().get(); }), ErrorKind::PoolTimeout);
+            KMIP_CHECK_EQ(kind_of([&] { (void)kept.acquire().get(); }), ErrorKind::InvalidArgument);
 
             kept.close();
             kept.close();
@@ -249,7 +247,7 @@ int main() {
             // From a function the library calls; and closing the pool closes those it lent.
             auto ended = std::make_shared<std::promise<void>>();
             auto wait = ended->get_future();
-            pool.get_then(
+            pool.acquire_then(
                 {},
                 [ended](AsyncClient client) {
                     client.close();
@@ -258,18 +256,18 @@ int main() {
                 [ended](std::exception_ptr why) { ended->set_exception(why); });
             wait.get();
             all_back(pool);
-            auto last = pool.get().get();
+            auto last = pool.acquire().get();
             auto under_way = last.query(q);
             pool.close();
             KMIP_CHECK(!last.is_open());
             KMIP_CHECK(!under_way.get().operations.empty());
-            (void)error_of<ClosedError>([&] { (void)pool.get().get(); });
+            (void)error_of<ClosedError>([&] { (void)pool.acquire().get(); });
         }},
         {"a_client_nobody_waits_for_goes_back", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 2);
             for (int turn = 0; turn < 200; ++turn) {
                 std::stop_source stop;
-                auto asked = pool.get(stop.get_token());
+                auto asked = pool.acquire(stop.get_token());
                 if (turn % 2 == 0) {
                     std::this_thread::sleep_for(std::chrono::microseconds(turn));
                 }
@@ -299,7 +297,7 @@ int main() {
             KMIP_CHECK(!detected.text.empty());
 
             auto batch = pool.batch();
-            auto r1 = batch.add(pool.create_aes_key(128).name("async-batch-key").into_request());
+            auto r1 = batch.add(pool.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).name("async-batch-key").into_request());
             auto r2 = batch.add_activate({.unique_identifier = Batch::id_placeholder()});
             auto results = batch.send_async().get();
             KMIP_CHECK_EQ(results.count(), std::size_t{2});
@@ -468,7 +466,7 @@ int main() {
             for (auto& sender : senders) {
                 sender.join();
             }
-            KMIP_CHECK_EQ(pool.size(), std::size_t{0});
+            KMIP_CHECK_EQ(pool.idle(), std::size_t{0});
         }},
     });
 }

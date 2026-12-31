@@ -1,6 +1,7 @@
 //! The common tests: one for each case of `tests/common/cases.txt`, under the
 //! same name in every language (docs/testing.md#the-common-tests).
 
+mod cases;
 mod certificates;
 mod fake;
 mod fips;
@@ -9,6 +10,7 @@ mod servers;
 use std::fs;
 use std::io;
 
+use cases::{hex, rows};
 use certificates::Certificates;
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
@@ -59,30 +61,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
-
-/// The fields of each `data` line of the case `name`.
-fn rows(name: &str) -> Vec<Vec<&'static str>> {
-    let list = include_str!("../../../tests/common/cases.txt");
-    let found: Vec<Vec<&str>> = list
-        .lines()
-        .skip_while(|line| *line != format!("case {name}"))
-        .skip(1)
-        .take_while(|line| !line.starts_with("case "))
-        .filter_map(|line| line.strip_prefix("data "))
-        .map(|line| line.split(' ').collect())
-        .collect();
-    assert!(!found.is_empty(), "no data of {name}");
-    found
-}
-
-/// The bytes a line has in hexadecimal; `-` is none.
-fn hex(text: &str) -> Vec<u8> {
-    let text = if text == "-" { "" } else { text };
-    (0..text.len())
-        .step_by(2)
-        .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
-        .collect()
-}
 
 /// A client in memory of KMIP 2.1, and the server it speaks to.
 fn in_memory() -> (Client, Shared) {
@@ -419,7 +397,7 @@ fn common_structure_where_an_item_is_asked() {
                 client.add_attribute("a-key", name).send().unwrap_err();
             }
             "create-aes-key-for" => {
-                let call = client.create_aes_key_for(128, KeyPurpose::Encrypt).unwrap();
+                let call = client.create_aes_key(128, KeyPurpose::Encrypt).unwrap();
                 let name = Attribute::Name(Name::new("b-key"));
                 call.attribute(name).send().unwrap_err();
             }
@@ -697,7 +675,8 @@ fn common_vendor_attribute_by_its_name() {
     }
     let (mut client, shared) = in_memory();
     let _ = client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .vendor_attribute(name, 365)
         .send();
     let _ = client.get_attributes("key").attribute(name).send();
@@ -1280,15 +1259,16 @@ fn make_the_key(client: &mut Client, kind: &str, args: &[&str]) -> Result<(), Er
         T::from_value(text.parse().unwrap()).unwrap()
     }
     let length = |at: usize| args[at].parse::<i32>().unwrap();
-    let purpose = || match args[1] {
+    let purpose_of = |text: &str| match text {
         "1" => KeyPurpose::Encrypt,
         "2" => KeyPurpose::Wrap,
         "3" => KeyPurpose::Sign,
         _ => KeyPurpose::KeyAgreement,
     };
+    let purpose = || purpose_of(args[1]);
     match kind {
-        "aes_key_for" => client
-            .create_aes_key_for(length(0), purpose())?
+        "aes_key" => client
+            .create_aes_key(length(0), purpose())?
             .active()
             .send()
             .map(drop),
@@ -1304,6 +1284,24 @@ fn make_the_key(client: &mut Client, kind: &str, args: &[&str]) -> Result<(), Er
             .map(drop),
         "ec" => client
             .create_ec_key_pair(of(args[0]), purpose())?
+            .active()
+            .send()
+            .map(drop),
+        "symmetric_key" => client
+            .create_symmetric_key(
+                Enumerated::from_value(args[0].parse().unwrap()),
+                length(1),
+                purpose_of(args[2]),
+            )?
+            .active()
+            .send()
+            .map(drop),
+        "algorithm" => client
+            .create_key_pair(
+                Enumerated::from_value(args[0].parse().unwrap()),
+                length(1),
+                purpose_of(args[2]),
+            )?
             .active()
             .send()
             .map(drop),
@@ -1416,7 +1414,7 @@ fn common_objects_as_files() {
         let (der, pem) = (object.to_der(), object.to_pem());
         if row[1] == "unreadable" {
             for error in [der.err(), pem.err()] {
-                let said = matches!(&error, Some(Error::Key(why)) if why.contains(row[2]));
+                let said = matches!(&error, Some(Error::Key(why)) if why.message.contains(row[2]));
                 assert!(said, "{row:?}: {error:?}");
             }
         } else {
@@ -1430,7 +1428,7 @@ fn common_objects_as_files() {
 fn common_usage_and_date_said_again() {
     use CryptographicUsageMask as U;
     let (mut client, shared) = in_memory();
-    let key = client.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+    let key = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     let _ = key.active().usage(U::ENCRYPT).activation_date(1000).send();
     let pair = client.create_rsa_key_pair(3072, KeyPurpose::Sign).unwrap();
     let _ = pair.usage(U::SIGN | U::CERTIFICATE_SIGN, U::VERIFY).send();
@@ -1439,6 +1437,12 @@ fn common_usage_and_date_said_again() {
         .activation_date(1000)
         .activation_date(2000)
         .send();
+    let pair = client.create_rsa_key_pair(3072, KeyPurpose::Sign).unwrap();
+    let both = pair.attribute(Attribute::CryptographicUsageMask(U::SIGN | U::VERIFY));
+    let both = both.into_request();
+    let mut batch = client.batch();
+    batch.add(&both).unwrap();
+    let _ = batch.send();
     let masks = |list: &Ttlv| -> Vec<_> {
         let all = list.children().iter();
         all.filter(|each| each.tag == Tag::CryptographicUsageMask)
@@ -1466,6 +1470,12 @@ fn common_usage_and_date_said_again() {
     assert_eq!(masks(&list(1, public)), [Value::Integer(2)]);
     let range = [Value::DateTime(1000), Value::DateTime(2000)];
     assert_eq!(dates(&list(2, Tag::Attributes)), range);
+    let common = list(3, Tag::CommonAttributes);
+    assert_eq!(masks(&common), [Value::Integer(3)]);
+    let message = sent[3].encode().unwrap();
+    let payload = message.child(Tag::BatchItem).unwrap();
+    let payload = payload.child(Tag::RequestPayload).unwrap();
+    assert!(payload.child(private).is_none() && payload.child(public).is_none());
 }
 
 // Functions of the program.
@@ -2147,7 +2157,7 @@ mod asynchronous {
                 if waits {
                     closing.close_and_wait().await;
                 } else {
-                    closing.close();
+                    closing.close_now();
                 }
             });
             while !pool.is_closed() {
@@ -2171,10 +2181,43 @@ mod asynchronous {
             assert_eq!(pool.in_flight(), 0);
         }
         let pool = Pool::over(Told::new(), Version::V2_1);
-        let mut client = pool.get().await.unwrap();
-        pool.close();
+        let mut client = pool.acquire().await.unwrap();
+        pool.close_now();
         let refused = client.send(&destroy("a-key")).await.unwrap_err();
         assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
+    }
+
+    #[tokio::test]
+    async fn common_async_pool_closed_by_its_hook() {
+        let pool = Pool::over(Told::new(), Version::V2_1);
+        let closing = pool.clone();
+        pool.set_request_hook(move |_| {
+            closing.close_now();
+            Verdict::Send
+        });
+        (pool.validate_request(&destroy("a-key"), &CallOptions::new())).unwrap();
+        assert!(pool.is_closed());
+        pool.close_and_wait().await;
+
+        let pool = Pool::over(Told::new(), Version::V2_1);
+        let (asked, waiting) = std::sync::mpsc::channel();
+        let (tell, told) = std::sync::mpsc::channel::<()>();
+        let told = std::sync::Mutex::new(told);
+        pool.set_request_hook(move |_| {
+            asked.send(()).unwrap();
+            told.lock().unwrap().recv().unwrap();
+            Verdict::Send
+        });
+        let checking = pool.clone();
+        let check = std::thread::spawn(move || {
+            checking.validate_request(&destroy("a-key"), &CallOptions::new())
+        });
+        waiting.recv().unwrap();
+        pool.close_now();
+        assert!(pool.is_closed() && !check.is_finished());
+        tell.send(()).unwrap();
+        check.join().unwrap().unwrap();
+        pool.close_and_wait().await;
     }
 
     /// An opening is ended as any other future: it is dropped.
@@ -2200,6 +2243,18 @@ mod asynchronous {
         fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
             panic!("it was asked")
         }
+    }
+
+    #[test]
+    fn common_pool_counts_after_closing() {
+        let pool = Client::builder("127.0.0.1").port(1).pool(3).unwrap();
+        let other = kmipkit::aio::Pool::over(NeverAsked, Version::V2_1);
+        assert_eq!((pool.size(), other.size()), (3, 1));
+        pool.close_now();
+        other.close_now();
+        assert_eq!((pool.size(), pool.idle(), pool.in_use()), (3, 0, 0));
+        assert_eq!((other.size(), other.idle(), other.in_use()), (1, 0, 0));
+        assert_eq!(other.in_flight(), 0);
     }
 
     #[test]
@@ -2249,8 +2304,8 @@ fn common_envelope_cleared_while_calls_run() {
     let (mut client, shared) = in_memory();
     shared.0.lock().unwrap().authenticates = true;
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     let key = created.unique_identifier;
@@ -2290,8 +2345,8 @@ fn common_envelope_time_under_a_millisecond() {
     let (mut client, shared) = in_memory();
     shared.0.lock().unwrap().authenticates = true;
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     let key = created.unique_identifier;

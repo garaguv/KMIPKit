@@ -264,15 +264,16 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` of `Listener` | The passphrase of the PEM private key, if it is encrypted. |
 | `ca_file`, `ca_files` (a list) or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. A revocation list in them is refused by `Listener`: nobody would look at it. |
 | `server_names` (a list) | empty: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on. |
+| `allow_common_name` | false | Whether those names are looked for in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on. |
 | `crl_file`, `crl_files` (a list), `crl_pem` | `None`: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on. |
 | `max_handshakes`, `max_handshakes_per_address` | `0`: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). From 1.6.0 on. |
 | `insecure_accept_anyone` | `False` | Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding.TTLV` | The encoding the servers speak. |
 | `https`, `https_path` | `False`, `/kmip` | Expect the messages in HTTPS POST requests, at that path. A path turns `https` on by itself. |
-| `timeout_ms` | the library's (30 s) | How long to wait for a server to speak; negative: forever. |
-| `accept_timeout_ms` | `None`: 5 minutes | How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. 0: it does not wait, and takes a server that has already connected. Negative: for as long as it takes. `listener.close()` interrupts the wait either way. |
-| `handshake_timeout_ms` | `None`: `timeout_ms`, and 30 seconds at most | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write, and then `accept` makes one handshake after another: a server that says nothing holds the rest. |
-| `message_timeout_ms` | `None`: 120 seconds, or `timeout_ms` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on. |
+| `timeout` | the library's (30 s) | How long to wait for a server to speak; negative: forever. |
+| `accept_timeout` | `None`: 5 minutes | How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. 0: it does not wait, and takes a server that has already connected. Negative: for as long as it takes. `listener.close()` interrupts the wait either way. |
+| `handshake_timeout` | `None`: `timeout`, and 30 seconds at most | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` for each read and write, and then `accept` makes one handshake after another: a server that says nothing holds the rest. |
+| `message_timeout` | `None`: 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on. |
 | `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on. |
 | `cipher_list`, `cipher_suites` | `None`: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `max_message_size`, `max_depth` | the library's (16 MiB, 64) | The largest and most deeply nested message accepted. The depth is at most 128. |
@@ -310,8 +311,8 @@ only_the_kms = ListenerOptions(
 
 `server_names` takes host names and IP addresses, and a certificate for any of them is
 enough. They are looked for as a client looks for the name of its server: in the
-*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
-host name there.
+*Subject Alternative Name* of the certificate or, with `allow_common_name`, in its *Common Name*
+if it has no host name there.
 
 `crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities
 of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
@@ -370,7 +371,7 @@ and `connection.peer_certificate` the certificate it presented, in DER. From
 once the connection is closed.
 
 A server that fails the handshake makes `accept` raise `TlsError`, and an
-accept timeout (5 minutes unless `accept_timeout_ms` says otherwise)
+accept timeout (5 minutes unless `accept_timeout` says otherwise)
 `TimeoutFailure`, whose hint says "accept again": the listener can go on
 accepting either way. Several threads may call `accept` on one listener,
 each serving what it got, to serve several servers at once:
@@ -472,7 +473,7 @@ def balanced(listener: Listener) -> Connection | None:
         incoming.close()
 ```
 
-The first of these reads starts the time of the handshake (`handshake_timeout_ms`),
+The first of these reads starts the time of the handshake (`handshake_timeout`),
 which is for all of them and the handshake together. Past it, the read fails
 with a
 `TimeoutFailure`; if the other end closes the connection before, with
@@ -483,7 +484,7 @@ can reach it writes there the address they want.
 
 **Stopping**: `listener.close()`, from any thread, interrupts an `accept`
 that waits within a few milliseconds (the library looks every 10 ms),
-whatever `accept_timeout_ms` says: that `accept` raises `ListenerClosed`,
+whatever `accept_timeout` says: that `accept` raises `ListenerClosed`,
 and so does every `accept` after it, which is where the loops above end.
 `close` waits for those calls to return, then releases the port; the
 connections already accepted are not touched:
@@ -523,7 +524,7 @@ requests: over HTTPS, with a connection per request
 `ConfigurationError` (`this transport cannot receive requests from the
 server`) before anything is sent. A server that takes another role than the one asked makes it
 raise `InvalidResponse`. Waiting for each request is subject to the client's
-timeout (30 seconds): connect with a negative `timeout_ms` to wait for as long as
+timeout (30 seconds): connect with a negative `timeout` to wait for as long as
 it takes.
 
 ## Customising the Query answer
@@ -548,11 +549,11 @@ class Described(Handler):
 
 *Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
 *Credential Information* are only in the answer of a server, as KMIP says. With one of
-them in yours the server is told *General Failure*, from 1.7.0 on.
+them in yours the server is told *General Failure*, from 2.0.0 on.
 
 ## Answering Discover Versions and Set Endpoint Role
 
-From 1.7.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
+From 2.0.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
 *Set Endpoint Role*, as `on_query` answers *Query*.
 
 The first starts from the versions of the library that the server lists, or all if it
@@ -639,7 +640,7 @@ class Keys(Handler):
 # The server's side of it, in this process: a client whose messages
 # `respond` answers with the handler.
 handler = Keys()
-block = KeyBlock(KeyFormatType.RAW, bytes(32), CryptographicAlgorithm.AES, 256)
+block = KeyBlock(KeyFormatType.RAW, os.urandom(32), CryptographicAlgorithm.AES, 256)
 key = SymmetricKey(block).to_item()
 with Client.over(LoopBack(handler), Version.V2_1) as server:
     server.put(unique_identifier="key-1", put_function=PutFunction.NEW, object=key)

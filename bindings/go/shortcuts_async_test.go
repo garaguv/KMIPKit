@@ -21,14 +21,14 @@ func TestShortcutsAsync(t *testing.T) {
 	}
 	defer pool.Close()
 
-	request := kmipkit.NewAESKeyRequest(256, kmipkit.WithName("go-shortcut-async"), kmipkit.WithUsage(encryptDecrypt))
+	request := must(kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("go-shortcut-async")))
 	expect(t, pool.ValidateRequest(request, nil) == nil, "validate")
 	preview, err := pool.PreviewRequest(request, nil)
 	expect(t, err == nil && strings.Contains(preview, "go-shortcut-async"), fmt.Sprint("preview: ", err))
 
-	created, err := pool.CreateAESKey(ctx, 256, kmipkit.WithName("go-shortcut-async"))
+	created, err := pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("go-shortcut-async"))
 	expect(t, err == nil, fmt.Sprint("CreateAESKey: ", err))
-	other, err := pool.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithmAES, 128)
+	other, err := pool.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithmAES, 128, kmipkit.KeyPurposeEncrypt)
 	expect(t, err == nil, fmt.Sprint("CreateSymmetricKey: ", err))
 	if created == nil || other == nil {
 		t.FailNow()
@@ -68,9 +68,9 @@ func TestRetireAsync(t *testing.T) {
 		t.Fatalf("asynchronous pool: %v", err)
 	}
 	defer pool.Close()
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 
-	active, err := pool.CreateAESKey(ctx, 128)
+	active, err := pool.CreateAESKey(ctx, 128, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		t.Fatalf("create: %v", err)
 	}

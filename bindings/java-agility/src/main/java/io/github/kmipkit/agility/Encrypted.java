@@ -32,22 +32,6 @@ public record Encrypted(String uniqueIdentifier, byte[] data, byte[] ivCounterNo
     }
 
     /**
-     * With the identifier of a key, as before 1.4.0.
-     *
-     * @param uniqueIdentifier the identifier of the key
-     * @param data the ciphertext
-     * @param ivCounterNonce its <em>IV/Counter/Nonce</em>, or null
-     * @param authenticatedEncryptionTag its <em>Authenticated Encryption Tag</em>, or null
-     * @param authenticatedEncryptionAdditionalData what was authenticated with it, or null
-     * @param cryptographicParameters those it was encrypted with, or null
-     */
-    public Encrypted(String uniqueIdentifier, byte[] data, byte[] ivCounterNonce, byte[] authenticatedEncryptionTag,
-            byte[] authenticatedEncryptionAdditionalData, Item cryptographicParameters) {
-        this(uniqueIdentifier, data, ivCounterNonce, authenticatedEncryptionTag,
-            authenticatedEncryptionAdditionalData, cryptographicParameters, false);
-    }
-
-    /**
      * With a key that may be a reference. From 1.4.0 on.
      *
      * @param uniqueIdentifier {@link Id#of} or {@link Id#reference}

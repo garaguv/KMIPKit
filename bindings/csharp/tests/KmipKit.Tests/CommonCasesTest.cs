@@ -430,7 +430,7 @@ public sealed class CommonCasesTest
         using (client)
         {
             Assert.ThrowsAny<KmipException>(() =>
-                client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 256).WithVendorAttribute(name, 365).Send());
+                client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 256, KeyPurpose.Encrypt).WithVendorAttribute(name, 365).Send());
             Assert.ThrowsAny<KmipException>(() => client.GetAttributes("key").WithAttribute(("example", "tier")).Send());
             Assert.ThrowsAny<KmipException>(() => client.DeleteAttribute("key", name).Send());
         }
@@ -469,7 +469,7 @@ public sealed class CommonCasesTest
             Assert.ThrowsAny<KmipException>(() => client.Retire("a-key", reason).WithState(State.Active).Send());
             Name name = new Name().WithValue("b-key").WithNameType(NameType.UninterpretedTextString);
             Assert.ThrowsAny<KmipException>(() => client.AddAttribute("a-key", name).Send());
-            Assert.ThrowsAny<KmipException>(() => client.CreateAesKeyFor(128, KeyPurpose.Encrypt).WithAttribute(name).Send());
+            Assert.ThrowsAny<KmipException>(() => client.CreateAesKey(128, KeyPurpose.Encrypt).WithAttribute(name).Send());
             Certificate certificate = new Certificate()
                 .WithCertificateType(CertificateType.X509).WithCertificateValue([1, 2]);
             Assert.ThrowsAny<KmipException>(() => client.Validate(new ValidateRequest().WithCertificates([certificate])));
@@ -983,10 +983,13 @@ public sealed class CommonCasesTest
     private static Response MakeTheKey(Client client, string kind, string[] args)
     {
         uint first = args[0] == "-" ? 0 : uint.Parse(args[0], CultureInfo.InvariantCulture);
-        uint second = args.Length == 2 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        uint second = args.Length > 1 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        var last = (KeyPurpose)uint.Parse(args[^1] == "-" ? "0" : args[^1], CultureInfo.InvariantCulture);
         return kind switch
         {
-            "aes_key_for" => client.CreateAesKeyFor((int)first, (KeyPurpose)second).WithActive().Send(),
+            "aes_key" => client.CreateAesKey((int)first, (KeyPurpose)second).WithActive().Send(),
+            "symmetric_key" => client.CreateSymmetricKey(first, (int)second, last).WithActive().Send(),
+            "algorithm" => client.CreateKeyPair(first, (int)second, last).WithActive().Send(),
             "hmac_key" => client.CreateHmacKey(first, (int)second).WithActive().Send(),
             "rsa" => client.CreateRsaKeyPair((int)first, (KeyPurpose)second).WithActive().Send(),
             "ec" => client.CreateEcKeyPair(first, (KeyPurpose)second).WithActive().Send(),
@@ -999,10 +1002,13 @@ public sealed class CommonCasesTest
     private static async Task MakeTheKey(AsyncPool pool, string kind, string[] args)
     {
         uint first = args[0] == "-" ? 0 : uint.Parse(args[0], CultureInfo.InvariantCulture);
-        uint second = args.Length == 2 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        uint second = args.Length > 1 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        var last = (KeyPurpose)uint.Parse(args[^1] == "-" ? "0" : args[^1], CultureInfo.InvariantCulture);
         Task sent = kind switch
         {
-            "aes_key_for" => pool.CreateAesKeyFor((int)first, (KeyPurpose)second).WithActive().Send(),
+            "aes_key" => pool.CreateAesKey((int)first, (KeyPurpose)second).WithActive().Send(),
+            "symmetric_key" => pool.CreateSymmetricKey(first, (int)second, last).WithActive().Send(),
+            "algorithm" => pool.CreateKeyPair(first, (int)second, last).WithActive().Send(),
             "hmac_key" => pool.CreateHmacKey(first, (int)second).WithActive().Send(),
             "rsa" => pool.CreateRsaKeyPair((int)first, (KeyPurpose)second).WithActive().Send(),
             "ec" => pool.CreateEcKeyPair(first, (KeyPurpose)second).WithActive().Send(),
@@ -1131,12 +1137,18 @@ public sealed class CommonCasesTest
         (Client client, List<Item> sent) = Connected();
         using Client open = client;
         static Item Date(long seconds) => Item.DateTime(Tag.ActivationDate, seconds);
-        Assert.ThrowsAny<KmipException>(() => client.CreateAesKeyFor(256, KeyPurpose.Encrypt).WithActive()
+        Assert.ThrowsAny<KmipException>(() => client.CreateAesKey(256, KeyPurpose.Encrypt).WithActive()
             .WithUsage(CryptographicUsageMask.Encrypt).WithAttribute(Date(1000)).Send());
         Assert.ThrowsAny<KmipException>(() => client.CreateRsaKeyPair(3072, KeyPurpose.Sign)
             .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.CertificateSign,
                 CryptographicUsageMask.Verify).Send());
         Assert.ThrowsAny<KmipException>(() => client.Locate().WithAttribute(Date(1000)).WithAttribute(Date(2000)).Send());
+        using (Batch batch = client.Batch())
+        {
+            batch.Add(client.CreateRsaKeyPair(3072, KeyPurpose.Sign).WithAttribute(Item.Integer(
+                Tag.CryptographicUsageMask, (int)(CryptographicUsageMask.Sign | CryptographicUsageMask.Verify))).Request);
+            batch.Send();
+        }
         Item List(int at, uint tag) => sent[at].Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!.Child(tag)!;
         static int?[] Masks(Item list) =>
             [.. list.ChildrenWith(Tag.CryptographicUsageMask).Select(each => each.IntegerValue)];
@@ -1146,6 +1158,9 @@ public sealed class CommonCasesTest
         Assert.Equal([4097], Masks(List(1, Tag.PrivateKeyAttributes)));
         Assert.Equal([2], Masks(List(1, Tag.PublicKeyAttributes)));
         Assert.Equal([1000, 2000], Dates(List(2, Tag.Attributes)));
+        Assert.Equal([3], Masks(List(3, Tag.CommonAttributes)));
+        Assert.Null(List(3, Tag.PrivateKeyAttributes));
+        Assert.Null(List(3, Tag.PublicKeyAttributes));
     }
 
     // Functions of the program.
@@ -1554,6 +1569,18 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonPoolCountsAfterClosing()
+    {
+        Pool pool = Pool.Open(Nobody(), 3);
+        AsyncPool other = AsyncPool.Over(new InMemory(), KmipVersion.V2_1);
+        Assert.Equal((3, 1), (pool.Size, other.Size));
+        pool.Dispose();
+        other.Dispose();
+        Assert.Equal((3, 0, 0), (pool.Size, pool.Idle, pool.InUse));
+        Assert.Equal((1, 0, 0, 0), (other.Size, other.Idle, other.InUse, other.InFlight));
+    }
+
+    [Fact]
     public void CommonCredentialsInTheirOrder()
     {
         Item device = new CredentialDevice { DeviceSerialNumber = "serial-1" }.ToItem();
@@ -1678,11 +1705,45 @@ public sealed class CommonCasesTest
         await pool.DisposeAsync();
 
         AsyncPool other = AsyncPool.Over(new Told(), KmipVersion.V2_1);
-        AsyncClient client = await other.GetAsync();
+        AsyncClient client = await other.AcquireAsync();
         other.CloseNow();
         Assert.True(client.IsClosed);
         await Assert.ThrowsAsync<ObjectDisposedException>(() => client.SendAsync(new DiscoverVersionsRequest()));
         await other.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task CommonAsyncPoolClosedByItsHook()
+    {
+        AsyncPool own = AsyncPool.Over(new Told(), KmipVersion.V2_1);
+        own.SetRequestHook(_ =>
+        {
+            own.CloseNow();
+            return Verdict.Send();
+        });
+        own.ValidateRequest(new DiscoverVersionsRequest());
+        Assert.True(own.IsClosed);
+        await own.DisposeAsync();
+        foreach (bool lent in new[] { false, true })
+        {
+            AsyncPool pool = AsyncPool.Over(new Told(), KmipVersion.V2_1);
+            AsyncPool on = lent ? await pool.AcquireAsync() : pool;
+            var asked = new TaskCompletionSource();
+            var told = new TaskCompletionSource();
+            on.SetRequestHook(_ =>
+            {
+                asked.SetResult();
+                told.Task.Wait();
+                return Verdict.Send();
+            });
+            Task check = Task.Run(() => on.ValidateRequest(new DiscoverVersionsRequest()));
+            await asked.Task;
+            await Task.Run(pool.CloseNow).WaitAsync(TimeSpan.FromSeconds(20));
+            Assert.True(pool.IsClosed && on.IsClosed && !check.IsCompleted);
+            told.SetResult();
+            await check;
+            await pool.DisposeAsync();
+        }
     }
 
     [Fact]
@@ -1760,7 +1821,7 @@ public sealed class CommonCasesTest
             await using AsyncPool pool = AsyncPool.Over(new Always(Unhex(row[1])), KmipVersion.V2_1);
             await Refuses(pool);
             // The one connection of the pool: nothing else is asked of the pool while it is out.
-            await using AsyncClient client = await pool.GetAsync();
+            await using AsyncClient client = await pool.AcquireAsync();
             await Refuses(client);
 
             async Task Refuses(AsyncPool one)

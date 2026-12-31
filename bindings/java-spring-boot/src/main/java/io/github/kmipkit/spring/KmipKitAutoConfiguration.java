@@ -104,7 +104,7 @@ public class KmipKitAutoConfiguration {
         Pool pool = Pool.open(options, size);
         if (properties.getPool().isConnectAtStart()) {
             try {
-                pool.get().close();
+                pool.acquire().close();
             } catch (RuntimeException failure) {
                 pool.close();
                 throw new IllegalStateException("kmipkit.pool.connect-at-start: cannot connect to "
@@ -445,7 +445,7 @@ public class KmipKitAutoConfiguration {
             .maximumTlsVersion(tlsVersion("kmipkit.maximum-tls-version", properties.getMaximumTlsVersion()))
             .cipherList(properties.getCipherList()).cipherSuites(properties.getCipherSuites())
             .groups(properties.getGroups()).signatureAlgorithms(properties.getSignatureAlgorithms())
-            .requireSubjectAltName(properties.isRequireSubjectAltName())
+            .allowCommonName(properties.isAllowCommonName())
             .disableTlsSessionReuse(properties.isDisableTlsSessionReuse());
         if (properties.getCrlFile() != null) {
             options.crlFile(properties.getCrlFile());

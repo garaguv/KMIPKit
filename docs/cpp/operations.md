@@ -16,7 +16,7 @@ query_req.query_functions = {kmipkit::spec::QueryFunction::QueryServerInformatio
 auto server = client.query(query_req);
 
 // A shortcut.
-auto created = client.create_aes_key(256).name("backups").send();
+auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("backups").send();
 ```
 
 Both throw `kmipkit::Error` on failure ([errors](errors.md)). `AsyncPool` has

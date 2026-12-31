@@ -9,20 +9,24 @@ use openssl::pkey::{HasPublic, Id, PKey, PKeyRef, Private};
 use openssl::rsa::Rsa;
 use openssl::x509::{X509, X509Req};
 
+use crate::client::unsent;
 use crate::protocol;
+use crate::protocol::Identifier;
 use crate::protocol::attributes::Attribute;
-use crate::protocol::objects::{Certificate, KeyBlock, KeyMaterial, ManagedObject};
-use crate::protocol::operations::RegisterRequest;
+use crate::protocol::objects::{
+    Certificate, KeyBlock, KeyInformation, KeyMaterial, KeyValue, KeyWrappingData, ManagedObject,
+};
+use crate::protocol::operations::{CertifyRequest, ImportRequest, RegisterRequest, WrapMode};
 use crate::signing::{PublicKey, transparent_ec_private};
 use crate::spec::{
     CertificateRequestType, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
-    Enumeration as _, KeyFormatType, Mask as _, Tag,
+    EncodingOption, Enumeration as _, KeyFormatType, KeyWrapType, Mask as _, Tag, WrappingMethod,
 };
 use crate::transport::tls::{ALGORITHM_NOT_THERE, lacks_an_algorithm};
 use crate::{Error, Secret};
 
 fn unreadable(what: &str) -> Error {
-    Error::Key(format!("no {what} can be read in the bytes given"))
+    Error::Key(format!("no {what} can be read in the bytes given").into())
 }
 
 /// Whether the bytes are PEM, which has only one block of a kind: whoever gives
@@ -42,9 +46,9 @@ fn is_pem(bytes: &[u8], kinds: &[&str], what: &str) -> Result<bool, Error> {
     match found {
         1 => Ok(true),
         0 => Err(unreadable(what)),
-        _ => Err(Error::Key(format!(
-            "the PEM has {found} of what is asked for, a {what}: give one"
-        ))),
+        _ => Err(Error::Key(
+            format!("the PEM has {found} of what is asked for, a {what}: give one").into(),
+        )),
     }
 }
 
@@ -70,9 +74,9 @@ fn inside(der: &[u8], tag: u8) -> Option<(&[u8], &[u8])> {
 fn whole<'a>(der: &'a [u8], what: &str) -> Result<&'a [u8], Error> {
     match inside(der, 0x30) {
         Some((_, [])) => Ok(der),
-        Some(_) => Err(Error::Key(format!(
-            "there are more bytes after the {what}: give it alone"
-        ))),
+        Some(_) => Err(Error::Key(
+            format!("there are more bytes after the {what}: give it alone").into(),
+        )),
         None => Err(unreadable(what)),
     }
 }
@@ -118,7 +122,7 @@ fn private_key(bytes: &[u8], passphrase: Option<&str>) -> Result<PKey<Private>, 
     read.map_err(|error| match (asked.get(), passphrase) {
         // One before a wrong passphrase, which is what it would look like.
         (true, Some(_)) if lacks_an_algorithm(&error) => {
-            Error::Key(format!("the encrypted private key {ALGORITHM_NOT_THERE}"))
+            Error::Key(format!("the encrypted private key {ALGORITHM_NOT_THERE}").into())
         }
         (true, None) => Error::Key("the private key is encrypted: its passphrase is needed".into()),
         (true, Some(_)) => {
@@ -158,7 +162,7 @@ fn described<T: HasPublic>(
     let length = match algorithm {
         A::Ed25519 => 256,
         A::Ed448 => 448,
-        // KMIP 3.0 has for ML-DSA the size of this key, not one of the pair.
+        // KMIP 3.0 has for the post-quantum ones the size of this key, not one of the pair.
         _ => bits(raw.ok_or_else(unknown)? as u32 * 8)?,
     };
     Ok((algorithm, length))
@@ -182,6 +186,35 @@ fn with_usage(
     })
 }
 
+/// Refuses an algorithm that is not of a symmetric key, or that has none of
+/// `size` bytes.
+fn symmetric(algorithm: CryptographicAlgorithm, size: usize) -> Result<(), Error> {
+    use CryptographicAlgorithm as A;
+    let fits = match algorithm {
+        A::Aes | A::Camellia | A::Aria => matches!(size, 16 | 24 | 32),
+        A::TripleDes => matches!(size, 16 | 24),
+        A::Sm4 => size == 16,
+        A::ChaCha20 | A::ChaCha20Poly1305 => size == 32,
+        other if other.name().starts_with("HMAC-") => (1..1 << 16).contains(&size),
+        other => {
+            return Err(Error::Key(
+                format!(
+                    "{} is not of the symmetric keys that are registered from their bytes: \
+                 register it as an object",
+                    other.name()
+                )
+                .into(),
+            ));
+        }
+    };
+    if !fits {
+        return Err(Error::Key(
+            format!("{} has no key of {size} bytes", algorithm.name()).into(),
+        ));
+    }
+    Ok(())
+}
+
 /// The *Register* of a key or of a certificate as a file has it, with all that
 /// KMIP requires of it.
 impl RegisterRequest {
@@ -197,32 +230,13 @@ impl RegisterRequest {
         key: impl Into<Secret<Vec<u8>>>,
         usage: CryptographicUsageMask,
     ) -> Result<RegisterRequest, Error> {
-        use CryptographicAlgorithm as A;
-        let key = key.into();
-        let fits = match algorithm {
-            A::Aes | A::Camellia | A::Aria => matches!(key.len(), 16 | 24 | 32),
-            A::TripleDes => matches!(key.len(), 16 | 24),
-            A::Sm4 => key.len() == 16,
-            A::ChaCha20 | A::ChaCha20Poly1305 => key.len() == 32,
-            other if other.name().starts_with("HMAC-") => (1..1 << 16).contains(&key.len()),
-            other => {
-                return Err(Error::Key(format!(
-                    "{} is not of the symmetric keys that are registered from their bytes: \
-                     register it as an object",
-                    other.name()
-                )));
-            }
-        };
-        if !fits {
-            return Err(Error::Key(format!(
-                "{} has no key of {} bytes",
-                algorithm.name(),
-                key.len()
-            )));
-        }
-        let bits = key.len() as i32 * 8;
-        let block = KeyBlock::raw(key, algorithm, bits);
-        with_usage(ManagedObject::SymmetricKey(block), usage)
+        unsent(|| {
+            let key = key.into();
+            symmetric(algorithm, key.len())?;
+            let bits = key.len() as i32 * 8;
+            let block = KeyBlock::raw(key, algorithm, bits);
+            with_usage(ManagedObject::SymmetricKey(block), usage)
+        })
     }
 
     /// A private key in PEM or DER, for `usage`: PKCS#8, PKCS#1 or SEC 1. It is
@@ -232,44 +246,49 @@ impl RegisterRequest {
     /// and nothing is asked for on the terminal. Fails also if the bytes have no
     /// private key, or more than one, if its algorithm is not known here (those
     /// known are RSA, elliptic curves, DSA, DH, Ed25519, Ed448, X25519, X448
-    /// and, with OpenSSL 3.5 or later, ML-DSA), or if `usage` is empty.
+    /// and, with OpenSSL 3.5 or later, ML-DSA, ML-KEM and SLH-DSA), or if `usage` is
+    /// empty.
     pub fn private_key(
         key: &[u8],
         usage: CryptographicUsageMask,
         passphrase: Option<&str>,
     ) -> Result<RegisterRequest, Error> {
-        let key = private_key(key, passphrase)?;
-        let raw = key.raw_private_key().ok().map(Secret::new);
-        let (algorithm, length) = described(&key, raw.map(|raw| raw.len()))?;
-        let der = key
-            .private_key_to_pkcs8()
-            .map_err(|_| unreadable("private key"))?;
-        let block = KeyBlock::new(KeyFormatType::Pkcs8, der)
-            .cryptographic_algorithm(algorithm)
-            .cryptographic_length(length);
-        with_usage(ManagedObject::PrivateKey(block), usage)
+        unsent(|| {
+            let key = private_key(key, passphrase)?;
+            let raw = key.raw_private_key().ok().map(Secret::new);
+            let (algorithm, length) = described(&key, raw.map(|raw| raw.len()))?;
+            let der = key
+                .private_key_to_pkcs8()
+                .map_err(|_| unreadable("private key"))?;
+            let block = KeyBlock::new(KeyFormatType::Pkcs8, der)
+                .cryptographic_algorithm(algorithm)
+                .cryptographic_length(length);
+            with_usage(ManagedObject::PrivateKey(block), usage)
+        })
     }
 
     /// A public key in PEM or DER, for `usage`: a SubjectPublicKeyInfo (`PUBLIC
     /// KEY`) or an RSA one of PKCS#1. It is sent in *X.509*, the format of KMIP
     /// for the first. Fails as [`private_key`](Self::private_key) does.
     pub fn public_key(key: &[u8], usage: CryptographicUsageMask) -> Result<RegisterRequest, Error> {
-        let what = "public key";
-        let read = if is_pem(key, &["PUBLIC KEY", "RSA PUBLIC KEY"], what)? {
-            PKey::public_key_from_pem(key)
-        } else {
-            let key = whole(key, what)?;
-            PKey::public_key_from_der(key)
-                .or_else(|_| Rsa::public_key_from_der_pkcs1(key).and_then(PKey::from_rsa))
-        };
-        let key = read.map_err(|_| unreadable(what))?;
-        let raw = key.raw_public_key().ok().map(|raw| raw.len());
-        let (algorithm, length) = described(&key, raw)?;
-        let der = key.public_key_to_der().map_err(|_| unreadable(what))?;
-        let block = KeyBlock::new(KeyFormatType::X509, der)
-            .cryptographic_algorithm(algorithm)
-            .cryptographic_length(length);
-        with_usage(ManagedObject::PublicKey(block), usage)
+        unsent(|| {
+            let what = "public key";
+            let read = if is_pem(key, &["PUBLIC KEY", "RSA PUBLIC KEY"], what)? {
+                PKey::public_key_from_pem(key)
+            } else {
+                let key = whole(key, what)?;
+                PKey::public_key_from_der(key)
+                    .or_else(|_| Rsa::public_key_from_der_pkcs1(key).and_then(PKey::from_rsa))
+            };
+            let key = read.map_err(|_| unreadable(what))?;
+            let raw = key.raw_public_key().ok().map(|raw| raw.len());
+            let (algorithm, length) = described(&key, raw)?;
+            let der = key.public_key_to_der().map_err(|_| unreadable(what))?;
+            let block = KeyBlock::new(KeyFormatType::X509, der)
+                .cryptographic_algorithm(algorithm)
+                .cryptographic_length(length);
+            with_usage(ManagedObject::PublicKey(block), usage)
+        })
     }
 
     /// An X.509 certificate in PEM or DER, whose key is for `usage`: *Verify*,
@@ -284,27 +303,29 @@ impl RegisterRequest {
         certificate: &[u8],
         usage: CryptographicUsageMask,
     ) -> Result<RegisterRequest, Error> {
-        let what = "certificate";
-        let read = if is_pem(certificate, &["CERTIFICATE"], what)? {
-            X509::from_pem(certificate)
-        } else {
-            X509::from_der(whole(certificate, what)?)
-        };
-        let read = read.map_err(|_| unreadable(what))?;
-        let der = read.to_der().map_err(|_| unreadable(what))?;
-        let key = read.public_key().map_err(|_| unreadable(what))?;
-        let raw = key.raw_public_key().ok().map(|raw| raw.len());
-        let (algorithm, length) = described(&key, raw)?;
-        let size = i32::try_from(der.len()).map_err(|_| unreadable(what))?;
-        let object = ManagedObject::Certificate(Certificate::new(CertificateType::X509, der));
-        let mut request = with_usage(object, usage)?;
-        request.attributes.extend([
-            Attribute::CertificateType(CertificateType::X509.into()),
-            Attribute::CertificateLength(size),
-            Attribute::CryptographicAlgorithm(algorithm.into()),
-            Attribute::CryptographicLength(length),
-        ]);
-        Ok(request)
+        unsent(|| {
+            let what = "certificate";
+            let read = if is_pem(certificate, &["CERTIFICATE"], what)? {
+                X509::from_pem(certificate)
+            } else {
+                X509::from_der(whole(certificate, what)?)
+            };
+            let read = read.map_err(|_| unreadable(what))?;
+            let der = read.to_der().map_err(|_| unreadable(what))?;
+            let key = read.public_key().map_err(|_| unreadable(what))?;
+            let raw = key.raw_public_key().ok().map(|raw| raw.len());
+            let (algorithm, length) = described(&key, raw)?;
+            let size = i32::try_from(der.len()).map_err(|_| unreadable(what))?;
+            let object = ManagedObject::Certificate(Certificate::new(CertificateType::X509, der));
+            let mut request = with_usage(object, usage)?;
+            request.attributes.extend([
+                Attribute::CertificateType(CertificateType::X509.into()),
+                Attribute::CertificateLength(size),
+                Attribute::CryptographicAlgorithm(algorithm.into()),
+                Attribute::CryptographicLength(length),
+            ]);
+            Ok(request)
+        })
     }
 }
 
@@ -358,11 +379,14 @@ fn encoded(object: &ManagedObject) -> Result<(Secret<Vec<u8>>, &'static str), Er
             let der = der.map_err(|_| unreadable("private key"))?.into();
             Ok((der, "PRIVATE KEY"))
         }
-        other => Err(Error::Key(format!(
-            "a {} has no PEM nor DER here: only an X.509 certificate, a PKCS#10 request, a \
+        other => Err(Error::Key(
+            format!(
+                "a {} has no PEM nor DER here: only an X.509 certificate, a PKCS#10 request, a \
              public key and a private one have",
-            other.object_type().name()
-        ))),
+                other.object_type().name()
+            )
+            .into(),
+        )),
     }
 }
 
@@ -370,7 +394,7 @@ fn not_in_a_file(format: &str) -> Error {
     Error::Key(format!(
         "the private key came in the format {format}, or wrapped: ask the server for it with the \
          Key Format Type PKCS_8"
-    ))
+    ).into())
 }
 
 /// The object as a file has it.
@@ -391,26 +415,147 @@ impl ManagedObject {
     /// # }
     /// ```
     pub fn to_der(&self) -> Result<Secret<Vec<u8>>, Error> {
-        Ok(encoded(self)?.0)
+        unsent(|| Ok(encoded(self)?.0))
     }
 
     /// The same as [`to_der`](Self::to_der) in PEM: the text of a `.pem` file. The
     /// one of a private key is a secret, and is erased when it is dropped.
     pub fn to_pem(&self) -> Result<Secret<String>, Error> {
-        let (der, label) = encoded(self)?;
-        let text = Secret::new(openssl::base64::encode_block(&der));
-        // With room, so that it does not leave copies as it grows.
-        let mut pem = String::with_capacity(text.len() + text.len() / 64 + 2 * label.len() + 40);
-        pem.push_str(&format!("-----BEGIN {label}-----\n"));
-        let mut rest = text.as_str();
-        while !rest.is_empty() {
-            let (line, after) = rest.split_at(rest.len().min(64));
-            pem.push_str(line);
-            pem.push('\n');
-            rest = after;
-        }
-        pem.push_str(&format!("-----END {label}-----\n"));
-        Ok(Secret::new(pem))
+        unsent(|| {
+            let (der, label) = encoded(self)?;
+            let text = Secret::new(openssl::base64::encode_block(&der));
+            // With room, so that it does not leave copies as it grows.
+            let mut pem =
+                String::with_capacity(text.len() + text.len() / 64 + 2 * label.len() + 40);
+            pem.push_str(&format!("-----BEGIN {label}-----\n"));
+            let mut rest = text.as_str();
+            while !rest.is_empty() {
+                let (line, after) = rest.split_at(rest.len().min(64));
+                pem.push_str(line);
+                pem.push('\n');
+                rest = after;
+            }
+            pem.push_str(&format!("-----END {label}-----\n"));
+            Ok(Secret::new(pem))
+        })
+    }
+}
+
+/// A symmetric key that came wrapped: of `length` bits, with the key
+/// `wrapping_key` of the server that receives it, and alone (*No Encoding*).
+fn wrapped_block(
+    algorithm: CryptographicAlgorithm,
+    length: i32,
+    wrapped: Vec<u8>,
+    wrapping_key: Identifier,
+    how: WrapMode,
+) -> Result<KeyBlock, Error> {
+    let size = usize::try_from(length).unwrap_or(0);
+    if size % 8 != 0 {
+        return Err(Error::Key(
+            format!("a key is of whole bytes, and not of {length} bits").into(),
+        ));
+    }
+    symmetric(algorithm, size / 8)?;
+    // What wraps a key adds to it: one of its own size may be in clear.
+    if wrapped.len() <= size / 8 {
+        return Err(Error::Key(
+            format!(
+                "{} bytes are not a key of {length} bits wrapped with another, which is longer: \
+             one in clear is registered from its bytes",
+                wrapped.len()
+            )
+            .into(),
+        ));
+    }
+    let mut block = KeyBlock::raw(Vec::new(), algorithm, length);
+    block.key_value = Some(KeyValue::Wrapped(wrapped.into()));
+    block.key_wrapping_data = Some(KeyWrappingData {
+        wrapping_method: WrappingMethod::Encrypt.into(),
+        encryption_key_information: Some(KeyInformation {
+            unique_identifier: wrapping_key,
+            // Said, since not every server takes those of the wrapping key without them,
+            // as KMIP 2.1 3.3 has it.
+            cryptographic_parameters: how.parameters(),
+        }),
+        mac_signature_key_information: None,
+        mac_signature: None,
+        iv_counter_nonce: None,
+        encoding_option: Some(EncodingOption::NoEncoding.into()),
+    });
+    Ok(block)
+}
+
+impl RegisterRequest {
+    /// A symmetric key of `algorithm` and `length` bits that came wrapped with
+    /// another, which the server has as `wrapping_key`: `wrapped` is what
+    /// [`Client::get_wrapped_key`](crate::Client::get_wrapped_key) gives, the bytes
+    /// of the key wrapped alone, as `how` says.
+    ///
+    /// Fails if the algorithm is not one of
+    /// [`symmetric_key`](Self::symmetric_key), if it has no key of that length, if
+    /// `wrapped` is not longer than the key, or if `usage` is empty.
+    pub fn wrapped_key(
+        algorithm: CryptographicAlgorithm,
+        length: i32,
+        wrapped: impl Into<Vec<u8>>,
+        wrapping_key: impl Into<Identifier>,
+        usage: CryptographicUsageMask,
+        how: WrapMode,
+    ) -> Result<RegisterRequest, Error> {
+        unsent(|| {
+            let block = wrapped_block(algorithm, length, wrapped.into(), wrapping_key.into(), how)?;
+            with_usage(ManagedObject::SymmetricKey(block), usage)
+        })
+    }
+}
+
+impl ImportRequest {
+    /// The same key as [`RegisterRequest::wrapped_key`], with the identifier it
+    /// has to have. The server is asked to unwrap it before it stores it (*Key
+    /// Wrap Type* *Not Wrapped*), so that it can be used there.
+    pub fn wrapped_key(
+        unique_identifier: impl Into<Identifier>,
+        algorithm: CryptographicAlgorithm,
+        length: i32,
+        wrapped: impl Into<Vec<u8>>,
+        wrapping_key: impl Into<Identifier>,
+        usage: CryptographicUsageMask,
+        how: WrapMode,
+    ) -> Result<ImportRequest, Error> {
+        let made =
+            RegisterRequest::wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)?;
+        Ok(ImportRequest {
+            unique_identifier: unique_identifier.into(),
+            object_type: made.object_type,
+            replace_existing: None,
+            key_wrap_type: Some(KeyWrapType::NotWrapped.into()),
+            attributes: made.attributes,
+            object: made.object,
+        })
+    }
+}
+
+impl CertifyRequest {
+    /// A certificate for the certificate request (CSR) that a file has in PEM or
+    /// DER, a PKCS#10 one. It is sent in DER. Fails if the bytes have none, or
+    /// more than one.
+    pub fn csr(csr: &[u8]) -> Result<CertifyRequest, Error> {
+        unsent(|| {
+            let what = "certificate request";
+            let kinds = ["CERTIFICATE REQUEST", "NEW CERTIFICATE REQUEST"];
+            let read = if is_pem(csr, &kinds, what)? {
+                X509Req::from_pem(csr)
+            } else {
+                X509Req::from_der(whole(csr, what)?)
+            };
+            let der = read.and_then(|csr| csr.to_der());
+            Ok(CertifyRequest {
+                certificate_request_type: Some(CertificateRequestType::Pkcs10.into()),
+                certificate_request_value: Some(der.map_err(|_| unreadable(what))?),
+                ..CertifyRequest::default()
+            })
+        })
     }
 }
 

@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * A list of attributes ({@code kmip_attributes} in C). An attribute is a value
@@ -109,9 +110,45 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
      * @return this list
      */
     public Attributes addActive() {
+        return added(Native::kmip_attributes_add_active);
+    }
+
+    /**
+     * Says for how many years, 1 to 136, what the object protects has to be safe, and
+     * how well, also against a quantum computer: the attributes <em>Protection
+     * Period</em>, <em>Protection Level</em> and <em>Quantum Safe</em>, in the place of
+     * those that are in the list. Of a pair, in the common attributes. KMIP does not say
+     * what the server does with them:
+     * {@link Client#getProtection(String)} says what it kept.
+     *
+     * <p>The <em>NIST Security Category</em> of KMIP 3.0 is not among them: it is a fact
+     * of the algorithm, which the server may set. A program that has to say it writes
+     * {@code .addInteger(Tag.NIST_SECURITY_CATEGORY, 5)}. From 2.0.0 on.
+     *
+     * @param years the years, of 365.25 days
+     * @param level a value of {@link io.github.kmipkit.spec.ProtectionLevel}
+     * @return this list
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) for another number of years
+     */
+    public Attributes addProtection(int years, int level) {
+        Attributes made = new Attributes().added(list -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment error = marshal.pointer();
+                KmipException.check(Native.kmip_attributes_add_protection(list, years, level, error), error);
+            }
+        });
+        for (Item item : made) {
+            added.removeIf(own -> own.tag() == item.tag());
+            addItem(item);
+        }
+        return this;
+    }
+
+    /** Adds what a function of C puts in a list. */
+    private Attributes added(Consumer<MemorySegment> put) {
         MemorySegment list = Native.kmip_attributes_new();
         try {
-            Native.kmip_attributes_add_active(list);
+            put.accept(list);
             for (Item item : copied(list)) {
                 addItem(item);
             }
@@ -136,6 +173,12 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
             }
         }
         return this;
+    }
+
+    /** Takes the usage out: whether nothing is left. */
+    boolean emptyWithoutUsage() {
+        added.removeIf(each -> each.tag() == Tag.CRYPTOGRAPHIC_USAGE_MASK);
+        return added.isEmpty();
     }
 
     /** What a list of the library has, as a list built here. */
@@ -272,7 +315,7 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
     }
 
     /**
-     * {@link #addItem(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #addItem(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param item the item, or the structure
      * @return this list

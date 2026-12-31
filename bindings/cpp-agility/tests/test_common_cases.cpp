@@ -118,7 +118,8 @@ void common_agility_central_that_looks_at_who_comes() {
         return std::vector<std::uint8_t>(text.begin(), text.end());
     };
     const std::vector<std::pair<std::function<void(CentralOptions&)>, bool>> cases{
-        {[&](auto& o) { o.crl_file = none, o.server_names = {elsewhere, "client"}; }, true},
+        {[&](auto& o) { o.crl_file = none, o.server_names = {elsewhere, "client"}, o.allow_common_name = true; }, true},
+        {[&](auto& o) { o.server_names = {"client"}; }, false},
         {[&](auto& o) { o.server_names = {elsewhere}; }, false},
         {[&](auto& o) { o.crl_file = with_client; }, false},
         {[&](auto& o) { o.crl_pem = bytes(none); }, true},
@@ -760,7 +761,7 @@ int main() {
                 throw std::runtime_error("the listener fails");
             });
             auto client = Client::connect(options(server().port, guard.hook()));
-            KMIP_CHECK(!client.create_aes_key(128).send().unique_identifier.text.empty());
+            KMIP_CHECK(!client.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).send().unique_identifier.text.empty());
             KMIP_CHECK_EQ(told, 1);
         }},
     });

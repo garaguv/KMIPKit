@@ -15,7 +15,7 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
     MessageExtension, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
-use kmipkit::protocol::operations::{CreateResponse, GetRequest, Payload};
+use kmipkit::protocol::operations::{CreateResponse, GetRequest, KeyPurpose, Payload};
 use kmipkit::spec::{
     AsynchronousIndicator, BatchErrorContinuationOption, Enumeration, ObjectType, Operation,
     ResultReason, ResultStatus, Tag,
@@ -29,7 +29,10 @@ fn a_batch_travels_in_one_message_and_each_request_has_its_answer() {
     for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
-        let create = client.create_aes_key(256).into_request();
+        let create = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .into_request();
         let get = client.get(Identifier::placeholder()).into_request();
         let destroy = client.destroy(Identifier::placeholder()).into_request();
 
@@ -57,7 +60,10 @@ fn a_batch_travels_in_one_message_and_each_request_has_its_answer() {
 fn a_failed_request_stops_the_batch_unless_told_to_continue() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let missing = client.get("no-such-object").into_request();
 
     // By default the server stops at the first failure.
@@ -103,12 +109,19 @@ fn a_batch_carries_the_credentials_and_leaves_them_with_the_client() {
         password: Some("secret".into()),
     };
     client.add_credential(credential.clone());
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
 
     let mut batch = client.batch();
     batch.add(&create).unwrap();
     batch.send().unwrap();
-    client.create_aes_key(128).send().unwrap();
+    client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 
     let server = shared.0.lock().unwrap();
     for message in &server.received {
@@ -164,7 +177,10 @@ fn a_batch_whose_answer_is_not_found_was_sent() {
     }
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(LosesTheAnswer(shared.clone()), Version::V2_1);
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     batch.add(&create).unwrap();
     assert!(!batch.send().unwrap_err().nothing_was_sent());
@@ -185,7 +201,10 @@ fn a_batch_is_sent_once_and_stays_as_it_was_if_nothing_was_sent() {
         }
         Verdict::Send
     });
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     let first = batch.add(&create).unwrap();
     assert!(matches!(batch.send(), Err(Error::Refused(_))));
@@ -262,7 +281,10 @@ fn answers_without_identifiers_go_by_position_and_strays_are_refused() {
         batch_items: vec![created("a"), created("b")],
     };
     let mut client = Client::over(Canned(two.clone()), Version::V3_0);
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     let (first, second) = (batch.add(&create).unwrap(), batch.add(&create).unwrap());
     let results = batch.send().unwrap();
@@ -302,7 +324,10 @@ fn an_answer_without_its_identifier_is_not_taken_for_one_of_several() {
         answers(vec![item("a"), item("b")])
     };
     let mut client = Client::over(two(), Version::V2_1);
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     batch.add(&create).unwrap();
     batch.add(&create).unwrap();
@@ -358,7 +383,10 @@ fn a_receipt_is_of_its_batch_only_and_debug_shows_no_payload() {
         batch_items: vec![created("the-payload")],
     };
     let mut client = Client::over(Canned(message), Version::V3_0);
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     let other = batch.add(&create).unwrap();
     drop(batch);
@@ -390,7 +418,10 @@ fn a_critical_extension_of_a_response_rejects_it() {
             batch_items: vec![item],
         };
         let mut client = Client::over(Canned(message), Version::V2_1);
-        let answer = client.create_aes_key(128).send();
+        let answer = client
+            .create_aes_key(128, KeyPurpose::Encrypt)
+            .unwrap()
+            .send();
         assert_eq!(answer.is_err(), critical);
         if let Err(error) = answer {
             assert!(matches!(error, Error::UnexpectedResponse(_)), "{error:?}");
@@ -402,9 +433,14 @@ fn a_critical_extension_of_a_response_rejects_it() {
 fn the_asynchronous_indicator_goes_in_the_header_and_pending_is_reported() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
-    client.create_aes_key(128).send().unwrap();
     client
-        .create_aes_key(128)
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
+    client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
         .asynchronous(AsynchronousIndicator::Optional)
         .send()
         .unwrap();
@@ -428,12 +464,16 @@ fn the_asynchronous_indicator_goes_in_the_header_and_pending_is_reported() {
     };
     let mut client = Client::over(Canned(deferred), Version::V3_0);
     let asked = client
-        .create_aes_key(128)
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
         .asynchronous(AsynchronousIndicator::Mandatory)
         .send();
     assert!(matches!(asked, Err(Error::Pending(value)) if value == [7; 4]));
 
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client
         .batch()
         .asynchronous(AsynchronousIndicator::Mandatory);
@@ -457,7 +497,11 @@ fn every_response_keeps_the_message_it_came_in() {
     };
     let one_sent = ttlv::encode(&one.encode().unwrap()).unwrap();
     let mut client = Client::over(Canned(one), Version::V3_0);
-    let response = client.create_aes_key(128).send().unwrap();
+    let response = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert_eq!(response.raw_ttlv.bytes(), one_sent);
     let tree = ttlv::decode(response.raw_ttlv.bytes()).unwrap();
     assert_eq!(ResponseMessage::decode(&tree).unwrap().batch_items.len(), 1);
@@ -466,7 +510,10 @@ fn every_response_keeps_the_message_it_came_in() {
 
     // A batch: its responses share the message.
     let mut client = Client::over(Canned(message), Version::V3_0);
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     let (first, second) = (batch.add(&create).unwrap(), batch.add(&create).unwrap());
     let results = batch.send().unwrap();
@@ -515,8 +562,18 @@ fn an_ephemeral_request_keeps_its_data_on_the_server() {
     for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
-        let old = client.create_aes_key(256).send().unwrap().unique_identifier;
-        let new = client.create_aes_key(256).send().unwrap().unique_identifier;
+        let old = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
+        let new = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
         for key in [&old, &new] {
             client.activate(key.clone()).send().unwrap();
         }
@@ -561,7 +618,10 @@ fn an_ephemeral_request_keeps_its_data_on_the_server() {
 fn a_receipt_of_another_batch_cannot_be_made_ephemeral() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared, Version::V2_1);
-    let create = client.create_aes_key(256).into_request();
+    let create = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut larger = client.batch();
     larger.add(&create).unwrap();
     let second = larger.add(&create).unwrap();

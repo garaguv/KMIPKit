@@ -1864,7 +1864,7 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
         );
         let _ = writeln!(
             out,
-            "    /// <summary>Sets <see cref=\"{0}\"/>, and returns the structure. From 1.7.0 on.</summary>\n    \
+            "    /// <summary>Sets <see cref=\"{0}\"/>, and returns the structure. From 2.0.0 on.</summary>\n    \
              public {class} With{0}({1} value)\n    {{\n        {0} = value;\n        return this;\n    }}\n",
             field.property, field.csharp
         );
@@ -2770,8 +2770,11 @@ fn c_names(
     ] {
         names.insert(c.into(), csharp.into());
     }
-    // Not `AsyncPool.Get()`, the operation.
-    names.insert("kmip_async_pool_get".into(), "AsyncPool.GetAsync()".into());
+    // Not `AsyncPool.Acquire()`.
+    names.insert(
+        "kmip_async_pool_acquire".into(),
+        "AsyncPool.AcquireAsync()".into(),
+    );
 
     for func in &header.functions {
         let Some(rest) = func.name.strip_prefix("kmip_item_") else {

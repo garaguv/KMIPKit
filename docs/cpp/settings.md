@@ -29,7 +29,7 @@ In the others, the table says what 0 does.
 | `pkcs12` and `pkcs12_password` | `std::optional<Secret>` | | The certificate and key as a PKCS#12 archive, and its password. |
 | `server_name` | `std::optional<std::string>` | `host` | The name the server's certificate must have, when it is not the host. |
 | `insecure_skip_verification` | `bool` | `false` | Do not verify the server's certificate. For a test with throwaway certificates only. |
-| `require_subject_alt_name` | `bool` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `allow_common_name` | `bool` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0095](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 | `minimum_tls_version` / `maximum_tls_version` | `std::optional<TlsVersion>` | TLS 1.2 / the newest OpenSSL has | `TlsVersion::Tls1_2` or `Tls1_3`. |
 | `cipher_list` / `cipher_suites` | `std::optional<std::string>` | OpenSSL's | The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax. |
 | `groups` | `std::optional<std::string>` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
@@ -45,7 +45,7 @@ In the others, the table says what 0 does.
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | The wait for each read and each write, not for a whole call. Negative: no limit. Zero is refused (`InvalidArgumentError`). |
 | `connect_timeout` | the same | as `timeout` | The wait for the connection to open. |
 | `exchange_timeout` | the same | 120 seconds | The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`. |
-| `pool_wait` | the same | 30 seconds without any coming back | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait. |
+| `pool_wait` | the same | 30 seconds without any coming back | The longest `Pool::acquire()` waits for a free connection. Negative: for ever. Zero does not wait. |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. A depth of more than 128 is taken as 128. |
 | `max_message_items` | `std::size_t` | 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `username` / `password` | `std::optional<std::string>` / `std::optional<Secret>` | no credential | A *Username and Password* credential sent with every request. |
@@ -178,6 +178,7 @@ overwrites its secrets with zeros.
 | `accept_timeout` | the same | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. 0 does not wait: it takes a server that has already connected. Negative: for ever. |
 | `handshake_timeout` | the same | `timeout`, and 30 seconds at most | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
 | `server_names` | `std::vector<std::string>` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses ([who gets in](server-requests.md#what-the-listener-accepts)). From 1.6.0 on. |
+| `allow_common_name` | `bool` | `false` | Whether those names are looked for in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on. |
 | `crl_file` / `crl_files` / `crl_pem` | `std::optional<std::string>` / `std::vector<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in: all count. A file is read again for each connection. From 1.6.0 on. |
 | `max_handshakes` / `max_handshakes_per_address` | `std::size_t` | 0: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on. |
 | `message_timeout` | the same | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on. |

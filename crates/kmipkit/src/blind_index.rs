@@ -40,6 +40,7 @@ use openssl::hash::MessageDigest;
 use openssl::pkey::{PKey, Private};
 use openssl::sign::Signer;
 
+use crate::client::unsent;
 use crate::envelope::Envelope;
 use crate::{Client, Error, Secret};
 
@@ -53,7 +54,7 @@ const ONE_COLUMN: &[u8] = b"kmipkit blind index key 2 ";
 const KEY: usize = 32;
 
 fn crypto(error: &ErrorStack) -> Error {
-    Error::Envelope(format!("OpenSSL failed: {error}"))
+    Error::Envelope(format!("OpenSSL failed: {error}").into())
 }
 
 fn random() -> Result<Secret<Vec<u8>>, Error> {
@@ -117,8 +118,10 @@ impl BlindIndex {
         client: &mut Client,
         context: &[u8],
     ) -> Result<Vec<u8>, Error> {
-        named(context)?;
-        envelope.seal(client, &random()?, &of_column(context))
+        client.whole_call(|client| {
+            named(context)?;
+            envelope.seal(client, &random()?, &of_column(context))
+        })
     }
 
     /// A new random key that opens for any column, as those of 1.5: for one
@@ -128,7 +131,7 @@ impl BlindIndex {
         envelope: &Envelope,
         client: &mut Client,
     ) -> Result<Vec<u8>, Error> {
-        envelope.seal(client, &random()?, ANY_COLUMN)
+        client.whole_call(|client| envelope.seal(client, &random()?, ANY_COLUMN))
     }
 
     /// The key `sealed_key`, of [`BlindIndex::new_key_for_any_column`] or already of the column
@@ -162,16 +165,18 @@ impl BlindIndex {
         sealed_key: &[u8],
         context: &[u8],
     ) -> Result<BlindIndex, Error> {
-        let (key, bound) = opened(envelope, client, sealed_key, context)?;
-        if !bound {
-            crate::logging::log_line!(
-                info,
-                crate::logging::CLIENT,
-                "the sealed key of a blind index is of no column, and opens for any: \
+        client.whole_call(|client| {
+            let (key, bound) = opened(envelope, client, sealed_key, context)?;
+            if !bound {
+                crate::logging::log_line!(
+                    info,
+                    crate::logging::CLIENT,
+                    "the sealed key of a blind index is of no column, and opens for any: \
                  docs/blind-index.md says how it is bound to its own"
-            );
-        }
-        BlindIndex::of(&key, context)
+                );
+            }
+            BlindIndex::of(&key, context)
+        })
     }
 
     /// [`BlindIndex::open`] of a key that is of the column `context` names, and
@@ -184,8 +189,9 @@ impl BlindIndex {
         sealed_key: &[u8],
         context: &[u8],
     ) -> Result<BlindIndex, Error> {
-        named(context)?;
-        match opened(envelope, client, sealed_key, context)? {
+        client.whole_call(|client| {
+            named(context)?;
+            match opened(envelope, client, sealed_key, context)? {
             (key, true) => BlindIndex::of(&key, context),
             (_, false) => Err(Error::Integrity(
                 "the sealed key of the blind index is of no column, as those made before 1.6.0: \
@@ -193,6 +199,7 @@ impl BlindIndex {
                     .into(),
             )),
         }
+        })
     }
 
     fn of(key: &[u8], context: &[u8]) -> Result<BlindIndex, Error> {
@@ -209,14 +216,16 @@ impl BlindIndex {
     /// accents and spaces are other bytes: the program writes a value in one
     /// way before this, when it stores it and when it looks for it.
     pub fn fingerprint(&self, value: &[u8]) -> Result<String, Error> {
-        let sign = || -> Result<Vec<u8>, ErrorStack> {
-            let mut signer = Signer::new(MessageDigest::sha256(), &self.key)?;
-            signer.update(&self.context)?;
-            signer.update(value)?;
-            signer.sign_to_vec()
-        };
-        let mac = sign().map_err(|error| crypto(&error))?;
-        Ok(mac.iter().map(|byte| format!("{byte:02x}")).collect())
+        unsent(|| {
+            let sign = || -> Result<Vec<u8>, ErrorStack> {
+                let mut signer = Signer::new(MessageDigest::sha256(), &self.key)?;
+                signer.update(&self.context)?;
+                signer.update(value)?;
+                signer.sign_to_vec()
+            };
+            let mac = sign().map_err(|error| crypto(&error))?;
+            Ok(mac.iter().map(|byte| format!("{byte:02x}")).collect())
+        })
     }
 }
 

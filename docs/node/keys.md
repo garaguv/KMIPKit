@@ -27,15 +27,14 @@ revoked first. The library does not check the state; the server does.
 
 ```ts
 import {
-  CryptographicUsageMask,
+  KeyPurpose,
   revocationReason,
   RevocationReasonCode,
 } from 'kmipkit';
 
 // The server makes the key; it never has to leave the server.
-const { uniqueIdentifier: made } = await client.createAesKey(256, {
+const { uniqueIdentifier: made } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
   name: 'payments-2026',
-  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
 });
 await client.activate(made); // usable from now on
 
@@ -71,30 +70,28 @@ uniqueIdentifier: key })` gives it
 
 ### Other key types
 
-A key pair is two objects, made by one *Create Key Pair*. `usage` is the mask
-of the private key, then that of the public key. An elliptic curve goes in
-the common attributes:
+A key pair is two objects, made by one *Create Key Pair*, each with its part of
+the purpose. An elliptic curve goes in the common attributes:
 
 ```ts
 import {
   Attributes,
   CryptographicAlgorithm,
   cryptographicDomainParameters,
-  CryptographicUsageMask,
+  KeyPurpose,
   RecommendedCurve,
 } from 'kmipkit';
 
 const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
-const ec = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
+const ec = await client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN, {
   commonAttributes: new Attributes(curve),
   name: ['signing-2026', 'signing-2026-public'],
-  usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
 });
 console.log('private key', ec.privateKeyUniqueIdentifier);
 ```
 
-`name` and `usage` say what each key gets, the private one first: in KMIP a name
-is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for
+`name` says what each key gets, the private one first: in KMIP a name is of one
+object only. So does `usage`, two masks, for one that does more than its purpose. `privateKeyAttributes` and `publicKeyAttributes` are for
 any other attribute of one key;
 `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another
 is *[Derive Key](operations/derive-key.md)*, and a split key *[Create Split
@@ -112,7 +109,7 @@ of a pair that signs only verifies. The purpose is `KeyPurpose.ENCRYPT`,
 ```ts
 import { CryptographicAlgorithm, KeyPurpose, RecommendedCurve } from 'kmipkit';
 
-const payments = await client.createAesKeyFor(256, KeyPurpose.ENCRYPT, {
+const payments = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
   name: 'payments',
   active: true,
 });
@@ -126,11 +123,13 @@ const ofTomorrow = await client.createKeyPairOf(CryptographicAlgorithm.ML_DSA_65
 
 | | |
 |---|---|
-| `createAesKeyFor(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `createAesKey(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `createHmacKey(hashingAlgorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `createRsaKeyPair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `createEcKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `createKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `createSymmetricKey(algorithm, length, purpose)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `createKeyPair(algorithm, length, purpose)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `createKeyPair` of *ECDH* and 256 bits, with
@@ -141,8 +140,8 @@ these.
 
 What is not of the table is an `InvalidRequest`, and nothing is sent: an RSA
 pair of 1024 bits, an AES key to sign, a curve whose name does not say its
-length. `createSymmetricKey` and `createKeyPair` make any other key, with the
-usage that the program says.
+length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
 `active: true` makes the new object *Active*, ready to use, in the same
 request, so that no program finds it half made; it is of *Create*, *Create Key

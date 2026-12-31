@@ -14,6 +14,7 @@ use std::time::{Duration, Instant};
 
 use certificates::Certificates;
 use kmipkit::client::{ClientBuilder, Event, Retry};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::Operation;
 use kmipkit::transport::tls::{
     DEFAULT_EXCHANGE_TIMEOUT, DEFAULT_TIMEOUT, TlsConfig, TlsTransport, TlsVersion,
@@ -87,7 +88,11 @@ fn time_retrying(retry: Retry) -> (Duration, u32) {
         })
         .connect()
         .unwrap();
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     // The connection is lost: this Get is sent again, after the wait.
     server.lose(1);
     let started = Instant::now();
@@ -128,7 +133,11 @@ fn more_operations_can_be_sent_again_if_the_caller_says_so() {
     // By default a Create that may have reached the server is not repeated.
     let mut client = builder(&certificates, &server).connect().unwrap();
     server.lose(1);
-    let lost = client.create_aes_key(256).send().unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(lost.is_connection_failure(), "{lost:?}");
 
     // A caller that accepts what that means says so.
@@ -137,7 +146,11 @@ fn more_operations_can_be_sent_again_if_the_caller_says_so() {
         .connect()
         .unwrap();
     server.lose(1);
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     // What it did not name is still not repeated.
     server.lose(1);
     let lost = client
@@ -279,7 +292,11 @@ fn the_largest_response_is_set_on_the_builder() {
         .connect()
         .unwrap();
     // The answer to any request is longer than 64 bytes.
-    let refused = client.create_aes_key(256).send().unwrap_err();
+    let refused = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(
         matches!(refused, Error::Transport(transport::Error::Framing(_))),
         "{refused:?}"
@@ -296,7 +313,11 @@ fn the_largest_response_is_set_on_the_builder() {
     assert!(matches!(refused, Error::Decode { .. }), "{refused:?}");
     // And by default it is read.
     let mut client = builder(&certificates, &server).connect().unwrap();
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 }
 
 #[test]
@@ -310,9 +331,9 @@ fn a_pool_waits_for_as_long_as_it_is_told() {
         .pool_wait(Some(Duration::from_millis(150)))
         .pool(1)
         .unwrap();
-    let held = pool.get().unwrap();
+    let held = pool.acquire().unwrap();
     let started = Instant::now();
-    let timed_out = pool.get().map(drop).unwrap_err();
+    let timed_out = pool.acquire().map(drop).unwrap_err();
     assert!(
         matches!(timed_out, Error::PoolTimeout { waited } if waited == Duration::from_millis(150)),
         "{timed_out:?}"
@@ -328,10 +349,10 @@ fn a_pool_waits_for_as_long_as_it_is_told() {
         .pool_wait(Some(Duration::from_secs(10)))
         .pool(1)
         .unwrap();
-    let held_too = pool.get().unwrap();
+    let held_too = pool.acquire().unwrap();
     let waiter = {
         let pool = pool.clone();
-        thread::spawn(move || pool.get().map(drop))
+        thread::spawn(move || pool.acquire().map(drop))
     };
     thread::sleep(Duration::from_millis(100));
     drop(held_too);
@@ -390,7 +411,12 @@ mod asynchronous {
             .await
             .unwrap();
         server.lose(1);
-        client.create_aes_key(256).send().await.unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
         let mut small = Limits::default();
         small.max_message_size = 64;
         let mut client = builder(&certificates, &server)
@@ -398,7 +424,14 @@ mod asynchronous {
             .connect_async()
             .await
             .unwrap();
-        assert!(client.create_aes_key(256).send().await.is_err());
+        assert!(
+            client
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .send()
+                .await
+                .is_err()
+        );
 
         // How long a pool waits.
         let server = serve(&certificates, 0);
@@ -407,13 +440,13 @@ mod asynchronous {
             .pool_async(1)
             .await
             .unwrap();
-        let held = pool.get().await.unwrap();
-        let timed_out = pool.get().await.map(drop).unwrap_err();
+        let held = pool.acquire().await.unwrap();
+        let timed_out = pool.acquire().await.map(drop).unwrap_err();
         assert!(
             matches!(timed_out, Error::PoolTimeout { .. }),
             "{timed_out:?}"
         );
         drop(held);
-        pool.get().await.unwrap();
+        pool.acquire().await.unwrap();
     }
 }

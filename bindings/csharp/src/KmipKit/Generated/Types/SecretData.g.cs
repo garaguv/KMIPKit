@@ -30,7 +30,7 @@ public sealed class SecretData : KmipStructure
     /// </summary>
     public uint SecretDataType { get; set; }
 
-    /// <summary>Sets <see cref="SecretDataType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="SecretDataType"/>, and returns the structure. From 2.0.0 on.</summary>
     public SecretData WithSecretDataType(uint value)
     {
         SecretDataType = value;
@@ -43,7 +43,7 @@ public sealed class SecretData : KmipStructure
     /// </summary>
     public KeyBlock KeyBlock { get; set; } = null!;
 
-    /// <summary>Sets <see cref="KeyBlock"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyBlock"/>, and returns the structure. From 2.0.0 on.</summary>
     public SecretData WithKeyBlock(KeyBlock value)
     {
         KeyBlock = value;

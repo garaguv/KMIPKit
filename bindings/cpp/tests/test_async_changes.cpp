@@ -32,7 +32,7 @@ Item user(std::string_view name) {
 /// What the echo server was sent: it answers every request with its text.
 std::string written(AsyncPool& pool, const CallOptions& call = {}) {
     auto request =
-        pool.create_aes_key(256).usage(spec::CryptographicUsageMask::Encrypt).into_request();
+        pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).usage(spec::CryptographicUsageMask::Encrypt).into_request();
     auto answer = pool.send(request, call);
     try {
         (void)answer.get();
@@ -186,7 +186,7 @@ int main() {
         }},
         {"attributes_that_cannot_be_read_are_kept_once_told", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 1);
-            const Id id = pool.create_aes_key(256).send().get().unique_identifier;
+            const Id id = pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().get().unique_identifier;
             GetAttributesRequest request{};
             request.unique_identifier = id;
             bool failed = false;
@@ -253,8 +253,8 @@ int main() {
         }},
         {"a_client_has_the_trace_of_when_it_was_lent", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 1);
-            auto one = pool.get().get();
-            auto waiting = pool.get();
+            auto one = pool.acquire().get();
+            auto waiting = pool.acquire();
             const Count second = count();
             pool.set_trace(counting(second));
             one.close();
@@ -438,7 +438,7 @@ int main() {
                 return Verdict::fill(std::move(filled));
             });
             // The handler makes no keys: what it was sent is what counts.
-            const auto create = [&] { (void)pool.create_aes_key(256).send().get(); };
+            const auto create = [&] { (void)pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().get(); };
             (void)error_of<ServerError>(create, ErrorKind::Server);
             KMIP_CHECK(has(seen->at(0), "by-policy"));
             pool.set_request_hook({});
@@ -843,7 +843,7 @@ int main() {
                     const auto seen = std::make_shared<Seen>();
                     std::optional<AsyncPool> pool(
                         AsyncPool::over(std::make_unique<Carried>(seen), Version::V2_1));
-                    std::optional<AsyncClient> client(pool->get().get());
+                    std::optional<AsyncClient> client(pool->acquire().get());
                     std::optional parts(client->hash_parts(hash));
                     parts->add(std::vector<std::uint8_t>{1}).get();
                     if (destroyed) {

@@ -91,8 +91,8 @@ void pool_shared(Session& s) {
     std::vector<std::string> made;
     const auto work = [&] {
         for (int i = 0; i < 3; i++) {
-            Client client = pool.get();
-            const std::string id = client.create_aes_key(256).usage(kit::cipher_usage).send().unique_identifier.text;
+            Client client = pool.acquire();
+            const std::string id = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier.text;
             {
                 const std::lock_guard<std::mutex> held(lock);
                 made.push_back(id);
@@ -133,11 +133,11 @@ void pool_shared(Session& s) {
 
 void pool_closed(Session& s) {
     Pool pool = Pool::open(s.options(), 2);
-    Client client = step("connect", [&] { return pool.get(); });
+    Client client = step("connect", [&] { return pool.acquire(); });
     pool.close();
     closed("a request of the client that was lent",
            [&] { (void)client.discover_versions(DiscoverVersionsRequest{}); });
-    closed("asking the pool for another", [&] { (void)pool.get(); });
+    closed("asking the pool for another", [&] { (void)pool.acquire(); });
 }
 
 // ---- The asynchronous pool
@@ -180,7 +180,7 @@ void async_many_at_once(Session& s) {
     std::vector<std::string> made;
     std::vector<std::future<CreateResponse>> creates;
     for (std::size_t i = 0; i < concurrency(); i++) {
-        creates.push_back(pool.create_aes_key(256).usage(kit::cipher_usage).send());
+        creates.push_back(pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send());
     }
     // Every one that was made, before the first failure ends it.
     all<CreateResponse>("Create", std::move(creates), [&](const CreateResponse& created) {
@@ -207,9 +207,9 @@ void async_many_at_once(Session& s) {
 
 void async_one_client(Session& s) {
     const AsyncPool pool = AsyncPool::open(s.options(), 2);
-    AsyncClient client = step("connect", [&] { return pool.get().get(); });
+    AsyncClient client = step("connect", [&] { return pool.acquire().get(); });
     const std::string id = step("Create", [&] {
-        return client.create_aes_key(256).usage(kit::cipher_usage).send().get().unique_identifier.text;
+        return client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().get().unique_identifier.text;
     });
     s.track(id);
     step("Get", [&] { (void)client.get(id).send().get(); });
@@ -258,9 +258,9 @@ void batch_answers(Session& s) {
     const auto add = [&](const auto& request) {
         return step("write the batch", [&] { return batch.add(request); });
     };
-    const auto first = add(client.create_aes_key(256).usage(kit::cipher_usage).into_request());
+    const auto first = add(client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).into_request());
     const auto none = add(GetRequest{.unique_identifier = Id::of(NO_SUCH)});
-    const auto last = add(client.create_aes_key(128).usage(kit::cipher_usage).into_request());
+    const auto last = add(client.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).into_request());
     const BatchResults results = s.settle("send the batch", [&] { return batch.send(); });
     std::vector<std::string> made;
     std::exception_ptr failed;
@@ -341,7 +341,7 @@ void not_sent_again(Session& s) {
     relay_tell(on.between.get(), RELAY_CUT_REQUEST);
     // Not through the session, which would open another connection.
     const Error error = error_of("the Create was sent again", [&] {
-        const CreateResponse made = client.create_aes_key(256).usage(kit::cipher_usage).send();
+        const CreateResponse made = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send();
         s.track(made.unique_identifier);
     });
     ensure(error.is_connection_failure(), [&] {
@@ -418,7 +418,7 @@ void hook_fills(Session& s) {
     Client& client = s.client();
     const std::string id = [&] {
         const Hooked hooked(client, [&](Item message) { return fill(std::move(message), given); });
-        return s.go("Create", client.create_aes_key(256).usage(kit::cipher_usage))
+        return s.go("Create", client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt))
             .unique_identifier.text;
     }();
     s.track(id);
@@ -458,7 +458,7 @@ void an_event_for_each_call(Session& s) {
     // Those of the connection itself are not of the program.
     (void)seen->take();
     const std::string id = step(
-        "Create", [&] { return client.create_aes_key(256).usage(kit::cipher_usage).send().unique_identifier.text; });
+        "Create", [&] { return client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier.text; });
     s.track(id);
     step("Get", [&] { (void)client.get(id).send(); });
     step("Destroy", [&] { (void)client.destroy(id).send(); });
@@ -530,7 +530,7 @@ void what_was_closed(Session& s) {
     Pool pool = Pool::open(s.options(), 1);
     pool.close();
     pool.close();
-    closed("a pool", [&] { (void)pool.get(); });
+    closed("a pool", [&] { (void)pool.acquire(); });
     AsyncPool asynchronous = AsyncPool::open(s.options(), 1);
     asynchronous.close();
     asynchronous.close();
@@ -558,7 +558,7 @@ void shown_is_sent(Session& s) {
     };
     Client client = step("connect", [&] { return Client::connect(options); });
     (void)seen->take();
-    auto call = client.create_aes_key(256).usage(kit::cipher_usage);
+    auto call = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt);
     step("validate the request", [&] { call.validate(); });
     const std::string shown = step("show the request", [&] { return call.preview(); });
     ensure(seen->take().empty(), "showing it sent it");
@@ -727,7 +727,7 @@ void key_with_the_profile(Session& s) {
     options.with_profile(profile_of(s));
     Client client = step("connect with the profile", [&] { return Client::connect(options); });
     const std::string id = step(
-        "Create", [&] { return client.create_aes_key(256).usage(kit::cipher_usage).send().unique_identifier.text; });
+        "Create", [&] { return client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier.text; });
     s.track(id);
     step("Get", [&] { (void)client.get(id).send(); });
     step("Destroy", [&] { (void)client.destroy(id).send(); });
@@ -893,11 +893,11 @@ void checks_client(session* raw) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
     //       </Name>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(AREA_RETRY, "Retry: a Create that may have arrived is not sent again",
@@ -915,11 +915,11 @@ void checks_client(session* raw) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
     //       </Name>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(AREA_HOOKS, "Hook: refuses a request", "every Destroy",

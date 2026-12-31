@@ -59,7 +59,7 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
         List<Future<Item>> objects = new ArrayList<>();
         for (String key : keys) {
             objects.add(threads.submit(() -> {
-                try (Client client = pool.get()) { // waits for a free connection; closing gives it back
+                try (Client client = pool.acquire()) { // waits for a free connection; closing gives it back
                     return client.get(key).send().object();
                 }
             }));
@@ -73,9 +73,9 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
 }
 ```
 
-- `pool.get()` waits for a connection; `pool.tryGet()` returns an empty
+- `pool.acquire()` waits for a connection; `pool.tryAcquire()` returns an empty
   `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it,
-  `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default,
+  `acquire` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default,
   once 30 seconds pass without any coming back.
 - `pool.send(request)` and `pool.send(request, call)` send one request without
   taking a client: the pool takes one for it and has it back at the end. For
@@ -103,10 +103,10 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   [can be changed](#changing-the-asynchronous-pool).
 - `pool.size()` is the most connections it may have; `pool.idle()` how many
   nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent.
-  On a closed pool the three throw `IllegalStateException`.
+  A closed pool still says its size, and the other two are 0.
 - Closing the pool closes the clients it lent first, waiting for a request
   one of them is making. Using one afterwards throws
-  `IllegalStateException`, and so does a `pool.get()` that waits in another
+  `IllegalStateException`, and so does a `pool.acquire()` that waits in another
   thread when the pool is closed.
 - `pool.closeNow()`, from 1.6.0 on, closes it without waiting: the calls under
   way end as they would, and what the pool has is freed then, on another thread.
@@ -115,34 +115,34 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
 
 How many connections: as many as requests should be in flight at once. More
 threads than connections is fine with platform threads; the others wait in
-`pool.get()`.
+`pool.acquire()`.
 
 ## Virtual threads
 
 A call into the native library **pins** the virtual thread to its carrier
 thread for as long as the call lasts: the JVM cannot unmount a thread that
 is inside native code. A request to the server is such a call, and so is
-the wait inside `pool.get()`. Two consequences:
+the wait inside `pool.acquire()`. Two consequences:
 
 1. **A virtual thread in a request holds a carrier thread** until the
    server answers. With the default scheduler there are as many carriers as
    processors, so at most that many requests are in flight from virtual
    threads, whatever the size of the pool.
-2. **Many virtual threads waiting in `pool.get()` can stop the program.**
+2. **Many virtual threads waiting in `pool.acquire()` can stop the program.**
    Each waiter pins a carrier. When every carrier is pinned by a waiter,
    the threads that hold the connections cannot be scheduled to give them
    back, and nothing moves again.
 
 The second was reproduced on this project's machine (Java 25, 20
 processors) with 2000 virtual threads, each doing
-`try (Client client = pool.get()) { ... }` over a `Pool` of 4. It depends on
+`try (Client client = pool.acquire()) { ... }` over a `Pool` of 4. It depends on
 timing: three of six runs stopped for good, the others finished. With 20
 threads it never stopped. With `poolWait` set to two seconds no run stopped
 for good, but in four of five some threads (20 to 139 of the 2000) failed
 with `POOL_TIMEOUT` while connections sat unused: the timeout breaks the
 standstill, it does not remove the cause.
 
-So, from virtual threads, do not wait in `pool.get()`. Either of these two
+So, from virtual threads, do not wait in `pool.acquire()`. Either of these two
 was run five times with the same 2000 threads and finished every time:
 
 **Use the asynchronous pool, and wait on its future.** Waiting on a
@@ -161,13 +161,13 @@ static void fromVirtualThreads(AsyncPool pool, List<String> keys) {
 
 **Or keep the `Pool` and wait in Java before asking it.** A `Semaphore` with
 as many permits as the pool has connections makes the wait a Java wait;
-`pool.get()` then returns at once. The request itself still pins a carrier
+`pool.acquire()` then returns at once. The request itself still pins a carrier
 while it lasts.
 
 ```java
 static Item fetch(Pool pool, Semaphore permits, String key) throws InterruptedException {
     permits.acquire();                 // new Semaphore(pool.size()), shared by all
-    try (Client client = pool.get()) {
+    try (Client client = pool.acquire()) {
         return client.get(key).send().object();
     } finally {
         permits.release();
@@ -221,7 +221,7 @@ static void createMany(ClientOptions options, CreateRequest request) {
 
 - **Opening connects.** `AsyncPool.open` opens the first connection, to
   agree on the KMIP version: a server that cannot be reached fails here,
-  with a `KmipException`. (`Pool.open` opens nothing until the first `get`.)
+  with a `KmipException`. (`Pool.open` opens nothing until the first `acquire`.)
 - **The options are the same** as for a `Client`, and mean the same.
   `size` is the most connections, and so the most requests on the wire at
   once; the rest wait their turn inside the library, without a thread each.
@@ -264,12 +264,12 @@ static void createMany(ClientOptions options, CreateRequest request) {
 - **Batches.** `pool.batch()` makes a batch whose `sendAsync()` gives a
   `CompletableFuture<BatchResults>` ([batches](batches.md)).
 - **Counters.** `pool.inFlight()` is how many requests have not been
-  answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`.
+  answered, 0 once the pool is closed; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`.
 - **Opening without waiting**: `AsyncPool.openAsync(options, size)`, from 1.6.0
   on, gives a future of the pool, opened on a thread of its own. Cancelling the
   future ends the opening.
 - **Closing waits** for every answer, then stops the library's thread. The
-  clients taken with [`pool.get()`](#keeping-one-connection) are closed. From
+  clients taken with [`pool.acquire()`](#keeping-one-connection) are closed. From
   the moment closing starts, a request sent through the pool (also from
   what is chained to its futures) fails with `IllegalStateException` instead
   of waiting. Closing it on the library's thread (in a function chained with
@@ -286,12 +286,12 @@ static void createMany(ClientOptions options, CreateRequest request) {
 
 Each request takes whichever connection is free. For several that have to go
 over the same one, such as a session that the server ties to its connection,
-`pool.get()` gives an `AsyncClient`. Close it to give the connection back. From
+`pool.acquire()` gives an `AsyncClient`. Close it to give the connection back. From
 1.5.0 on.
 
 ```java
 static CompletableFuture<Void> overOneConnection(AsyncPool pool, QueryRequest first, GetRequest second) {
-    return pool.get().thenCompose(client -> client.query(first)
+    return pool.acquire().thenCompose(client -> client.query(first)
         .thenCompose(answer -> client.get(second))
         .thenAccept(answer -> System.out.println(answer.object()))
         .whenComplete((nothing, failure) -> client.close()));
@@ -301,8 +301,8 @@ static CompletableFuture<Void> overOneConnection(AsyncPool pool, QueryRequest fi
 - **It is an `AsyncPool` of one connection**, with every method of a pool. Its
   requests go one after the other, however many you send at once.
 - **It is one connection less for the others** until it is closed. If all are in
-  use, `get` waits for one, as long as `poolWait` says.
-- **Cancelling the future of `get`** never loses a connection: a client that was
+  use, `acquire` waits for one, as long as `poolWait` says.
+- **Cancelling the future of `acquire`** never loses a connection: a client that was
   on its way goes back by itself. `orTimeout` does not cancel, but a client that
   arrives after it goes back too.
 - **What you change on it is its own** (a credential, the settings, the trace, the
@@ -366,7 +366,8 @@ static AsyncPool over(Function<byte[], CompletableFuture<byte[]>> tunnel) {
 - The array `exchange` is given is filled with zeros when the stage ends, or
   when the transport is closed.
 - `close()` is called once: when an exchange fails, runs out of time or is cancelled,
-  before the future of its request completes, or when the pool is closed.
+  before the future of its request completes, or when the pool is closed. It cannot close an
+  `AsyncPool`, this or another ([rules](safety.md#functions-the-library-calls)).
 - The pool cannot open the transport again: after a failure every request
   fails with the kind `CONNECTION` without sending anything. Make a new pool
   over a new transport.

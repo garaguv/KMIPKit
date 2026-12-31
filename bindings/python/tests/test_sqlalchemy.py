@@ -54,7 +54,7 @@ IBAN = "ES91 2100 0418 4502 0005 1332"
 
 def test_sealed_on_write_opened_on_read(servers: Servers) -> None:
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             key = kms_key(client)
         with Envelope(key) as envelope:
 
@@ -98,7 +98,7 @@ def test_sealed_on_write_opened_on_read(servers: Servers) -> None:
 
 def test_a_column_uses_the_data_keys_its_envelope_keeps(servers: Servers) -> None:
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             key = kms_key(client)
         with Envelope(key) as envelope:
             envelope.reuse_data_key(100, 3600).cache_data_keys(100, 3600)
@@ -112,7 +112,7 @@ def test_a_column_uses_the_data_keys_its_envelope_keeps(servers: Servers) -> Non
                 assert connection.scalars(select(table.c.iban)).all() == [IBAN, "another"]
                 # The rows share a data key, which is still here when the KMS key is not.
                 reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION)
-                with pool.get() as client:
+                with pool.acquire() as client:
                     client.retire(key, reason.to_item())
                 assert connection.scalars(select(table.c.iban)).all() == [IBAN, "another"]
                 envelope.clear_data_keys()
@@ -175,7 +175,7 @@ def test_an_error_of_another_column_does_not_show_the_values(
     servers: Servers, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             key = kms_key(client)
         with Envelope(key) as envelope:
             table = Table(
@@ -282,7 +282,7 @@ def test_a_value_is_never_written_in_the_text_of_a_statement(servers: Servers) -
 
 def test_the_module_can_be_loaded_again(servers: Servers) -> None:
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             key = kms_key(client)
         with Envelope(key) as envelope:
             table = Table(
@@ -313,7 +313,7 @@ def test_what_was_opened_is_erased(servers: Servers) -> None:
             return given[-1]
 
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             key = kms_key(client)
         with Kept(key) as envelope:
             text_type = EncryptedString(envelope, pool, "customers.iban")
@@ -340,7 +340,7 @@ def test_the_example(servers: Servers) -> None:
 def test_a_row_is_found_by_the_value_of_an_encrypted_column(servers: Servers) -> None:
     iban = IBAN.replace(" ", "")
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             envelope = Envelope(kms_key(client))
             key, next_key = (BlindIndex.new_key_for_any_column(envelope, client) for _ in range(2))
             ibans = BlindIndex(envelope, client, key, b"customers.iban")

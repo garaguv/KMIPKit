@@ -39,7 +39,7 @@ each file, and it stops when nothing is left.
 
 ```python
 from kmipkit import Attributes, Item, ServerError
-from kmipkit.constants import CryptographicUsageMask, ResultReason, Tag, UsageLimitsUnit
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose, ResultReason, Tag, UsageLimitsUnit
 
 limits = Item.structure(
     Tag.USAGE_LIMITS,
@@ -47,7 +47,8 @@ limits = Item.structure(
     Item.enumeration(Tag.USAGE_LIMITS_UNIT, UsageLimitsUnit.OBJECT),
 )
 limited = client.create_aes_key(
-    256, usage=CryptographicUsageMask.ENCRYPT, attributes=Attributes(limits)
+    256,
+    KeyPurpose.ENCRYPT, usage=CryptographicUsageMask.ENCRYPT, attributes=Attributes(limits)
 ).unique_identifier
 client.activate(limited)
 

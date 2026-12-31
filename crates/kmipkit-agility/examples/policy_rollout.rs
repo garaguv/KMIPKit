@@ -13,6 +13,7 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::{Client, Error};
 use kmipkit_agility::{FindingKind, Guard, Mode, Policy, PolicyError};
 
@@ -82,7 +83,7 @@ fn failed(error: &PolicyError) -> ExitCode {
 /// An AES key of 128 bits: what the stricter policy retires.
 fn short_key(client: &mut Client) -> Result<Identifier, Error> {
     Ok(client
-        .create_aes_key(128)
+        .create_aes_key(128, KeyPurpose::Encrypt)?
         .name(common::unique_name("aes-128"))
         .send()?
         .unique_identifier)

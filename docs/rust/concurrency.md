@@ -35,13 +35,13 @@ its connections, and it is `Send + Sync`.
 let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
 // In each thread, or for each request a service handles:
-let mut client = pool.get()?;      // waits if the eight are in use
+let mut client = pool.acquire()?;      // waits if the eight are in use
 client.encrypt(&key, data).send()?;
 // The connection goes back to the pool when `client` is dropped.
 ```
 
-- `get` waits for a connection; `try_get` returns `None` instead.
-  `ClientBuilder::pool_wait` bounds the wait, by default 30 seconds without any coming back: past it, `get` fails with
+- `acquire` waits for a connection; `try_acquire` returns `None` instead.
+  `ClientBuilder::pool_wait` bounds the wait, by default 30 seconds without any coming back: past it, `acquire` fails with
   `Error::PoolTimeout`.
 - `pool.send(&request)` and `pool.send_with(&request, &options)` send one request
   without taking a client: the pool takes one for it and has it back at the end.
@@ -49,13 +49,13 @@ client.encrypt(&key, data).send()?;
   (`client.encrypt(...)`), take a client. The pool of [`aio`](#asynchronous-code)
   has both too, to await. From 1.5.0 on.
 - A `size` of 0 is refused, here and in `pool_async`.
-- `pool.close()` closes the pool, for all its clones, and the clients it lent,
-  each after the call it is in (from 1.5.0 on). From then on `get`, one that
+- `pool.close_now()` closes the pool, for all its clones, and the clients it lent,
+  each after the call it is in (from 1.5.0 on). From then on `acquire`, one that
   waits too, and every call of those clients fail with `Error::PoolClosed`, and
   nothing is sent. The connection of a client that is lent is closed when the
   client is dropped. `pool.is_closed()` says it. Dropping every clone closes
   the pool too, but a client that is lent goes on working until it is dropped.
-- `pool.close()` does not wait for the calls under way. `pool.close_and_wait()`,
+- `pool.close_now()` does not wait for the calls under way. `pool.close_and_wait()`,
   from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is
   awaited, and the requests of `send` that wait for a connection are sent too.
 - What holds for every pool, in every language (the first connection
@@ -80,11 +80,13 @@ kmipkit = { version = "1", features = ["tokio"] }
 feature is given the same way: [installation](install.md#the-tokio-feature).)
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 let mut client = Client::builder("kms.example.com")
     .tls(tls)
     .connect_async()            // instead of connect()
     .await?;
-let created = client.create_aes_key(256).name("backups").send().await?;
+let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send().await?;
 ```
 
 It is the same client with `.await` after `send()`. Everything in
@@ -95,7 +97,7 @@ what it never does, connections per request, the trace. What differs:
 | | Synchronous | Asynchronous |
 |---|---|---|
 | Connecting | `.connect()` | `.connect_async().await` |
-| Pool | `.pool(n)`, `pool.get()` | `.pool_async(n)`, `pool.get().await`: waiting for a connection does not block a thread |
+| Pool | `.pool(n)`, `pool.acquire()` | `.pool_async(n)`, `pool.acquire().await`: waiting for a connection does not block a thread |
 | Waiting before a retry | sleeps the thread | sleeps the task |
 | Timeout (`timeout`, the builder's or `TlsConfig`'s) | of each read and write on the socket | of each step: connecting, the handshake, writing a request, each part of reading its response |
 | A transport of your own | `Transport`, `Client::over` | `aio::AsyncTransport`, `aio::Client::over`; `aio::Pool::over` for several tasks |
@@ -186,10 +188,12 @@ from asynchronous code on the runtime's threads for blocking work, with a
 `Pool` sized for the requests in flight:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 let pool = pool.clone();
 let created = tokio::task::spawn_blocking(move || {
-    let mut client = pool.get()?;
-    client.create_aes_key(256).send()
+    let mut client = pool.acquire()?;
+    client.create_aes_key(256, KeyPurpose::Encrypt)?.send()
 })
 .await
 .expect("the task ran")?;

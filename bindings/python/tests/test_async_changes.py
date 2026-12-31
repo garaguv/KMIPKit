@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import gc
-import sys
 import threading
 import time
 import weakref
@@ -38,6 +37,7 @@ from kmipkit.constants import (
     Encoding,
     ExtensionNames,
     HashingAlgorithm,
+    KeyPurpose,
     MaskNames,
     ObjectType,
     Status,
@@ -342,11 +342,11 @@ def test_the_hook_of_a_pool_over_a_transport() -> None:
         pool.set_request_hook(grouped)
         # The handler makes no keys: what it was sent is what counts.
         with pytest.raises(KmipError):
-            await pool.create_aes_key(256)
+            await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
         assert b"by-policy" in transport.seen[0]
         pool.set_request_hook(None)
         with pytest.raises(KmipError):
-            await pool.create_aes_key(256)
+            await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
         assert b"by-policy" not in transport.seen[1]
         await pool.aclose()
 
@@ -516,6 +516,31 @@ def test_a_failed_exchange_closes_the_transport() -> None:
     asyncio.run(main())
 
 
+def test_a_transport_that_is_asked_does_not_close_its_pool() -> None:
+    """Closing the pool waits for the thread that is in the transport, whichever that is."""
+    refused: list[RuntimeError] = []
+    closes: list[AsyncPool] = []
+
+    class Asked(InMemory):
+        @property
+        def tls_details(self) -> None:
+            for pool in closes:
+                with pytest.raises(RuntimeError) as raised:
+                    pool.close()
+                refused.append(raised.value)
+
+    async def main() -> None:
+        pool = await AsyncPool.over(Asked(), Version.V2_1)
+        client = await pool.acquire()
+        closes.append(pool)
+        await asyncio.wait_for(asyncio.to_thread(lambda: client.tls_details), 20)
+        assert len(refused) == 1
+        closes.clear()
+        await pool.aclose()
+
+    asyncio.run(main())
+
+
 def test_a_transport_is_closed_with_its_pool_whatever_is_kept() -> None:
     """Data in parts and a client outlive their pool; what the transport needs does not have to."""
     sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256)
@@ -563,7 +588,7 @@ def test_an_exchange_that_never_answers_runs_out_of_time() -> None:
         transport = Held()
         async with await AsyncPool.over(transport, Version.V2_1) as pool:
             with pytest.raises(kmipkit.TimeoutFailure):
-                await pool.discover_versions(call=Call(exchange_timeout_ms=50))
+                await pool.discover_versions(call=Call(exchange_timeout=0.05))
             assert transport.closed == 1
             await asyncio.sleep(0)
             assert transport.cancelled
@@ -576,10 +601,7 @@ async def _why_cancelled(task: asyncio.Future[Any]) -> tuple[Status, bool]:
     """What the `CancelledError` of a task says of its request."""
     with pytest.raises(asyncio.CancelledError) as raised:
         await task
-    # Python 3.10 raises another, whose context is that of the task.
-    cancelled = raised.value if sys.version_info >= (3, 11) else raised.value.__context__
-    assert cancelled is not None
-    cause = cancelled.__cause__
+    cause = raised.value.__cause__
     assert isinstance(cause, kmipkit.KmipError)
     return Status(cause.kind), cause.nothing_was_sent
 
@@ -621,7 +643,7 @@ def test_an_answer_after_the_pool_is_closed_is_dropped() -> None:
         transport = Stubborn()
         pool = await AsyncPool.over(transport, Version.V2_1)
         with pytest.raises(kmipkit.TimeoutFailure):
-            await pool.discover_versions(call=Call(exchange_timeout_ms=50))
+            await pool.discover_versions(call=Call(exchange_timeout=0.05))
         await pool.aclose()
         transport.answer()
         while not transport.late:

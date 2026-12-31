@@ -26,7 +26,8 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::client::{ClientBuilder, UnreadableAttributes};
-use kmipkit::spec::{CryptographicUsageMask, KeyFormatType};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::KeyFormatType;
 use kmipkit::transport::Encoding;
 use kmipkit::{Client, Error, profiles};
 
@@ -83,9 +84,8 @@ fn servers() -> Result<Vec<(String, ClientBuilder)>, profiles::Error> {
 /// it.
 fn example(client: &mut Client) -> Result<(), Error> {
     let key = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .name(common::unique_name("profiles"))
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?
         .unique_identifier;
     // One request may say more than its connection: this one keeps apart

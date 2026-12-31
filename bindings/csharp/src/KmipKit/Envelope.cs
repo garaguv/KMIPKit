@@ -357,7 +357,8 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary>Seals what <paramref name="input"/> gives until its end to <paramref name="output"/>, a segment at a
-    /// time. Neither is closed. What a stream throws, this throws.</summary>
+    /// time. Neither is closed. What a stream throws, this throws, but for a <see cref="KmipException"/>, which
+    /// is of another call: that is the <see cref="Exception.InnerException"/> of the one this throws.</summary>
     public void SealStream(Client client, Stream input, Stream output, ReadOnlySpan<byte> context) =>
         Stream(client, input, output, context, seal: true);
 
@@ -390,7 +391,12 @@ public sealed unsafe class Envelope : IDisposable
                         : Native.kmip_envelope_open_stream(envelope, handle, read, user, write, user, cp, (nuint)cl, error);
                     if (streams.Failure is not null)
                     {
-                        if (status != 0 && *(nint*)error != 0)
+                        if (streams.Failure is KmipException other)
+                        {
+                            // It is of another call: what was sent, the envelope says.
+                            KmipException.Check(status, error, other);
+                        }
+                        else if (status != 0 && *(nint*)error != 0)
                         {
                             Native.kmip_error_free(*(nint*)error);
                         }

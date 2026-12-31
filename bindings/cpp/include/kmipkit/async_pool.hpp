@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "kmipkit/batch.hpp"
+#include "kmipkit/daily.hpp"
 #include "kmipkit/client.hpp"
 #include "kmipkit/enums.hpp"
 #include "kmipkit/generated/operations.hpp"
@@ -38,7 +39,7 @@ class AsyncClient;
 /// Operations return `std::future<Response>` and accept an optional `std::stop_token`
 /// that cancels the request, whose future then throws `CancelledError`. One that waits for a
 /// connection is not sent (`nothing_was_sent`); one already sent is abandoned: its connection is
-/// closed, and the server may have done it. `get` takes one of its connections for several
+/// closed, and the server may have done it. `acquire` takes one of its connections for several
 /// requests.
 class AsyncPool {
 public:
@@ -66,7 +67,7 @@ public:
         std::unique_ptr<AsyncTransport> transport,
         std::optional<Version> version = std::nullopt);
 
-    /// Closes the clients taken from the pool (`get`), waits until every request given has been
+    /// Closes the clients taken from the pool (`acquire`), waits until every request given has been
     /// answered, then closes the connections and
     /// stops the library's thread. A request sent meanwhile fails. Closing twice does
     /// nothing; the second waits for the first. Throws `LibraryError` if called from a
@@ -85,6 +86,7 @@ public:
     /// What TLS agreed on for the pool's connections: that of the one used last, known from the
     /// moment the pool is opened. None when the transport is not TLS. From 1.4.0 on.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
+    /// The most connections it may have, also once it is closed. The counts after it are 0 then.
     [[nodiscard]] std::size_t size() const noexcept;
     /// How many connections nobody is using. One that was closed, after a failure, a cancelled
     /// request or each request, counts too: its next request opens it again.
@@ -125,6 +127,11 @@ public:
 
     /// Queries the server asynchronously and identifies its compatibility profile.
     [[nodiscard]] std::future<DetectedProfile> detect_profile(std::stop_token stop = {}) const;
+
+    /// Whether the server is ready for post-quantum cryptography, as
+    /// `Client::post_quantum_readiness`, for the connection of the pool that is used. From 2.0.0 on.
+    [[nodiscard]] std::future<PostQuantumReadiness> post_quantum_readiness(
+        std::stop_token stop = {}) const;
 
     /// Retires an object asynchronously (revokes if active, then destroys). The
     /// `revocation_reason` is one of `Structures::revocation_reason`.
@@ -265,10 +272,10 @@ public:
     /// destroyed, one whose future nobody waits for included. `stop` ends the waiting; if the
     /// client was on its way already, the future has it. From an `AsyncClient` itself it is an
     /// `ErrorKind::InvalidArgument`. From 1.5.0 on.
-    [[nodiscard]] std::future<AsyncClient> get(std::stop_token stop = {}) const;
+    [[nodiscard]] std::future<AsyncClient> acquire(std::stop_token stop = {}) const;
 
-    /// `get` for a program that waits for no future, as `send_raw_then`. From 1.5.0 on.
-    void get_then(
+    /// `acquire` for a program that waits for no future, as `send_raw_then`. From 1.5.0 on.
+    void acquire_then(
         std::stop_token stop,
         std::function<void(AsyncClient)> on_ok,
         std::function<void(std::exception_ptr)> on_err) const;
@@ -291,43 +298,67 @@ public:
     // ---- Fluent async shortcuts ----
 
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create(spec::ObjectType object_type);
-    [[nodiscard]] CreateCall<std::future<CreateResponse>> create_symmetric_key(
-        spec::CryptographicAlgorithm algorithm, std::int32_t length_bits);
-    [[nodiscard]] CreateCall<std::future<CreateResponse>> create_aes_key(std::int32_t length_bits);
-    [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_key_pair(
-        spec::CryptographicAlgorithm algorithm, std::int32_t length_bits);
     /// An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to encrypt and
     /// decrypt, or to wrap and unwrap other keys. Another purpose or length is refused.
-    [[nodiscard]] CreateCall<std::future<CreateResponse>> create_aes_key_for(
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
+    [[nodiscard]] CreateCall<std::future<CreateResponse>> create_aes_key(
         std::int32_t length, KeyPurpose purpose);
+    /// A key of any symmetric algorithm, to encrypt or to wrap, for what has no function of its own,
+    /// as Camellia. The server says whether there is one.
+    [[nodiscard]] CreateCall<std::future<CreateResponse>> create_symmetric_key(
+        spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose);
     /// A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a hash.
     /// Another length, or a hash that KMIP has no HMAC for, is refused.
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create_hmac_key(
         spec::HashingAlgorithm hashing_algorithm, std::int32_t length);
     /// An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do its part
     /// of the purpose: to sign, to encrypt or to wrap. Another purpose or length is refused.
+    /// The server decides whether the private key may be taken out of it:
+    /// `.private_key_attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
     [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_rsa_key_pair(
         std::int32_t length, KeyPurpose purpose);
     /// A pair of an elliptic curve of 224 bits or more, with its length, to sign or to agree on a
     /// secret. Another purpose, or a curve whose name does not say its length, is refused.
     /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with
     /// the curve.
+    /// The server decides whether the private key may be taken out of it:
+    /// `.private_key_attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
     [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_ec_key_pair(
         spec::RecommendedCurve curve, KeyPurpose purpose);
+    /// A pair of any algorithm, each of whose keys can only do its part of the purpose, for what has
+    /// no function of its own, as DSA. The server says whether there is one.
+    [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_key_pair(
+        spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose);
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign;
     /// X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one. Any
     /// other is refused.
+    /// The server decides whether the private key may be taken out of it:
+    /// `.private_key_attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
     [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_key_pair_of(
         spec::CryptographicAlgorithm algorithm);
     [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_object(Item object);
     /// A *Register* of a symmetric key from its bytes, which are its length. An algorithm that is
     /// not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20, ChaCha20-Poly1305 or an HMAC, or that has
     /// no key of that length, is a `ConfigurationError`.
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
     [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_symmetric_key(
         spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> key,
         spec::CryptographicUsageMask usage);
     /// A *Register* of a private key as a file has it, in PEM or DER. One that is encrypted without
     /// its passphrase is a `ConfigurationError`: nobody is asked for it.
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
     [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_private_key(
         std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage,
         const std::optional<Secret>& passphrase = std::nullopt);
@@ -338,6 +369,142 @@ public:
     /// `usage`, with the attributes that KMIP requires of one. Of a chain, each on its own.
     [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_certificate(
         std::span<const std::uint8_t> certificate, spec::CryptographicUsageMask usage);
+    /// Encrypts data with an AES key of the server, with AES-GCM. The server makes the nonce, and
+    /// the answer has all that `decrypt_aes_gcm` needs.
+    /// `.authenticated_encryption_additional_data(..)` gives data that goes with it without being
+    /// encrypted, such as the number of the customer it is of: it is not kept in the answer, and is
+    /// given again to decrypt.
+    ///
+    /// The data goes to the server, so it is of what fits in a message; and a key is for less than
+    /// 2^32 of them (NIST SP 800-38D). For more, for files and for what another program opens, use
+    /// `Envelope`. An answer without the nonce or the tag is an `InvalidResponseError`: the data
+    /// could not be decrypted. From 2.0.0 on.
+    [[nodiscard]] EncryptCall<std::future<EncryptedData>> encrypt_aes_gcm(
+        Id key, std::span<const std::uint8_t> data);
+    /// Decrypts what `encrypt_aes_gcm` gave. If the key, the data, its nonce, its tag or the
+    /// additional data are not the same, the server refuses, and nothing is given. A nonce that is
+    /// not of 12 bytes, or a tag that is not of 16, is an `InvalidRequestError`, and nothing is
+    /// sent. From 2.0.0 on.
+    [[nodiscard]] DecryptCall<std::future<Secret>> decrypt_aes_gcm(const EncryptedData& encrypted);
+    /// `encrypt_aes_gcm` with a ChaCha20-Poly1305 key (RFC 8439), for less than 2^32 messages too.
+    /// From 2.0.0 on.
+    [[nodiscard]] EncryptCall<std::future<EncryptedData>> encrypt_chacha20_poly1305(
+        Id key, std::span<const std::uint8_t> data);
+    /// Decrypts what `encrypt_chacha20_poly1305` gave, as `decrypt_aes_gcm` does. From 2.0.0 on.
+    [[nodiscard]] DecryptCall<std::future<Secret>> decrypt_chacha20_poly1305(
+        const EncryptedData& encrypted);
+    /// Finds the object with a name: none, one or several, told apart. It looks at every type of
+    /// object, on-line and archived: a certificate or a key of a pair may have the same name as a
+    /// key. From 2.0.0 on.
+    [[nodiscard]] LocateCall<std::future<Found>> find_by_name(std::string_view name);
+    /// Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server gives
+    /// the key in clear, or wrapped with another, it is an `InvalidResponseError`, and the key is not
+    /// given, nor if it was wrapped another way. With padding, if `how` is not said, is what a key made
+    /// with `create_aes_key(256, KeyPurpose::Wrap)` has; a server refuses a way that the wrapping
+    /// key does not say in its *Cryptographic Parameters*. From 2.0.0 on.
+    [[nodiscard]] GetCall<std::future<std::vector<std::uint8_t>>> get_wrapped_key(
+        Id key, Id wrapping_key, WrapMode how = WrapMode::Padded);
+    /// An AES key of 128, 192 or 256 bits derived with HKDF (RFC 5869) from another key or secret of
+    /// the server, which has to be for *Derive Key*. `salt` and `info` may be empty; `info` says what
+    /// this key is for, so that another gives another key: `purpose` is not part
+    /// of what is derived. The hash is SHA-256 if it is not said.
+    /// The key does nothing until it is activated: `.active()` does it in this request.
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
+    /// From 2.0.0 on.
+    [[nodiscard]] DeriveKeyCall<std::future<DeriveKeyResponse>> derive_aes_key_hkdf(
+        Id key,
+        std::int32_t length,
+        KeyPurpose purpose,
+        std::span<const std::uint8_t> salt = {},
+        std::span<const std::uint8_t> info = {},
+        std::optional<spec::HashingAlgorithm> hash = std::nullopt);
+    /// An AES key derived with PBKDF2 (RFC 8018) from a password that the server has as a *Secret
+    /// Data* for *Derive Key*: KMIP takes an object, and not the text. `salt` is of 16 bytes or more,
+    /// at random, and is kept to derive the same key again. It is of 600,000 iterations and with
+    /// SHA-256 if they are not said.
+    ///
+    /// @warning With fewer iterations a password is guessed sooner: say another number only for a key
+    /// that was derived with it. Less than 1,000 are refused.
+    ///
+    /// The key does nothing until it is activated: `.active()` does it in this request.
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
+    /// From 2.0.0 on.
+    [[nodiscard]] DeriveKeyCall<std::future<DeriveKeyResponse>> derive_aes_key_pbkdf2(
+        Id password,
+        std::int32_t length,
+        KeyPurpose purpose,
+        std::span<const std::uint8_t> salt,
+        std::optional<std::int32_t> iterations = std::nullopt,
+        std::optional<spec::HashingAlgorithm> hash = std::nullopt);
+    /// A *Register* of a symmetric key that came wrapped, alone, with another of the server: what
+    /// `get_wrapped_key` gives, or another program. With padding, if `how` it was
+    /// wrapped is not said. Bytes that are not longer than the key, which may be in clear,
+    /// are a `ConfigurationError`.
+    /// The key does nothing until it is activated: `.active()` does it in this request.
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
+    /// From 2.0.0 on.
+    [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_wrapped_key(
+        spec::CryptographicAlgorithm algorithm,
+        std::int32_t length,
+        std::span<const std::uint8_t> wrapped,
+        Id wrapping_key,
+        spec::CryptographicUsageMask usage,
+        WrapMode how = WrapMode::Padded);
+    /// An *Import* of the key of `register_wrapped_key`, with the identifier that it has to have. The
+    /// server unwraps it before it stores it.
+    /// The key does nothing until it is activated: `.active()` does it in this request.
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
+    /// From 2.0.0 on.
+    [[nodiscard]] ImportCall<std::future<ImportResponse>> import_wrapped_key(
+        Id id,
+        spec::CryptographicAlgorithm algorithm,
+        std::int32_t length,
+        std::span<const std::uint8_t> wrapped,
+        Id wrapping_key,
+        spec::CryptographicUsageMask usage,
+        WrapMode how = WrapMode::Padded);
+    /// A *Register* of a private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64
+    /// for ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+    /// `InvalidRequestError`. KMIP 3.0.
+    ///
+    /// Warning: the seed is the private key.
+    ///
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
+    /// From 2.0.0 on.
+    [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_private_key_seed(
+        spec::CryptographicAlgorithm algorithm,
+        std::span<const std::uint8_t> seed,
+        spec::CryptographicUsageMask usage);
+    /// An *Import* of the key of `register_private_key_seed`, with the identifier that it has to have.
+    /// More servers take the *Register*. From 2.0.0 on.
+    [[nodiscard]] ImportCall<std::future<ImportResponse>> import_private_key_seed(
+        Id id,
+        spec::CryptographicAlgorithm algorithm,
+        std::span<const std::uint8_t> seed,
+        spec::CryptographicUsageMask usage);
+    /// Takes the seed of a private key of ML-DSA or ML-KEM out of the server. `std::nullopt` is that the
+    /// server gave the key without it. KMIP 3.0.
+    ///
+    /// Warning: the seed is the private key: once it is out, the server protects it no more. `Secret`
+    /// erases it. From 2.0.0 on.
+    [[nodiscard]] GetCall<std::future<std::optional<Secret>>> get_private_key_seed(Id key);
+    /// What the server keeps of `protected_for`, which may be nothing: a server may make the key and
+    /// drop what it was told. From 2.0.0 on.
+    [[nodiscard]] GetAttributesCall<std::future<Protection>> get_protection(Id id);
+    /// A *Certify* of a certificate request (CSR) that a file has in PEM or DER. Bytes that are not
+    /// one are a `ConfigurationError`. The answer has the identifier of the certificate, which `get`
+    /// gives and `Structures::to_pem` writes. From 2.0.0 on.
+    [[nodiscard]] CertifyCall<std::future<CertifyResponse>> certify_csr(std::span<const std::uint8_t> csr);
     [[nodiscard]] LocateCall<std::future<LocateResponse>> locate();
     [[nodiscard]] GetCall<std::future<GetResponse>> get(std::string_view id);
     [[nodiscard]] GetCall<std::future<GetResponse>> get(Id id);
@@ -516,7 +683,7 @@ private:
 };
 
 /// One connection of an `AsyncPool`, kept for several requests (`kmip_async_client`): what
-/// `AsyncPool::get` gives. It has every function of the pool, and is used as a pool of one
+/// `AsyncPool::acquire` gives. It has every function of the pool, and is used as a pool of one
 /// connection, until it is closed or destroyed. From 1.5.0 on.
 ///
 /// Its requests go one after the other, however many are sent at once. What is changed on it (a

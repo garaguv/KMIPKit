@@ -31,7 +31,7 @@
           "groups": { "description": "The key exchange groups of TLS, separated by colons, the first preferred. Default: OpenSSL's.", "type": "string" },
           "signature-algorithms": { "description": "The signature algorithms of the TLS handshake, separated by colons. Default: OpenSSL's.", "type": "string" },
           "crl-file": { "description": "The revocation lists (PEM) the server's certificate and its chain are looked for in, read for each connection. Default: nothing is checked.", "type": "string" },
-          "require-subject-alt-name": { "description": "true looks for the name of the server only in the Subject Alternative Name of its certificate. Default false: in the Common Name too, if it has no host name there.", "enum": [true, false, "true", "false"] },
+          "allow-common-name": { "description": "true takes the certificate of the server by its Common Name, if it has no host name in its Subject Alternative Name. Default false: the name is looked for only there.", "enum": [true, false, "true", "false"] },
           "disable-tls-session-reuse": { "description": "true makes a whole TLS handshake for every connection. Default false: a later connection offers the TLS session of an earlier one.", "enum": [true, false, "true", "false"] },
           "kmip-version": { "description": "2.0, 2.1 or 3.0. Default: negotiated.", "enum": ["2.0", "2.1", "3.0", 2.0, 2.1, 3.0] },
           "profile": { "description": "The server's profile, product and version: Cosmian KMS 5.30.0. Default: standard KMIP.", "type": "string" },

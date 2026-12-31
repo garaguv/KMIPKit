@@ -87,7 +87,7 @@ export interface Handler {
   ): QueryResponse | null | undefined | void | Promise<QueryResponse | null | undefined | void>;
   /** A *Discover Versions*: the server asks which versions of KMIP the client speaks. `response` has
    * those of the library that the server lists, or all if it lists none; return another with fewer.
-   * From 1.7.0 on. */
+   * From 2.0.0 on. */
   onDiscoverVersions?(
     request: DiscoverVersionsRequest,
     version: Version,
@@ -102,7 +102,7 @@ export interface Handler {
    * `endpointRole` of the request and of the response are of this end, not of the server: the end that
    * is `EndpointRole.CLIENT` sends the next request. A server that is done asks for `CLIENT`, and
    * `response` has it: return nothing and the next request is yours (`ServeEnd.ROLES_RESTORED`); throw a
-   * `Refusal`, or answer `SERVER`, and it is still the server's. From 1.7.0 on. */
+   * `Refusal`, or answer `SERVER`, and it is still the server's. From 2.0.0 on. */
   onSetEndpointRole?(
     request: SetEndpointRoleRequest,
     version: Version,
@@ -374,18 +374,14 @@ export async function respond(
     const time = present(timeStamp)
       ? keep.cell('l').set('value', long(timeStamp, 'int64_t', 'timeStamp')).address
       : null;
-    const role = await serveWith<EndpointRole>(handler, (c, how, error) =>
-      off().kmip_respond_within(
-        c,
-        at.address,
-        time,
-        largest,
-        deepest,
-        items,
-        reply.address,
-        how,
-        error,
-      ),
+    const how = keep
+      .struct(ffi.kmip_responding)
+      .set('time_stamp', time)
+      .set('max_message_size', largest)
+      .set('max_depth', deepest)
+      .set('max_message_items', items);
+    const role = await serveWith<EndpointRole>(handler, (c, after, error) =>
+      off().kmip_respond(c, at.address, how.address, reply.address, after, error),
     );
     return { response: takeBuffer(reply), role };
   });
@@ -435,12 +431,15 @@ export interface ListenerOptions {
   /** The same as `caFile`, in memory. */
   caPem?: Uint8Array | null | undefined;
   /** The names of the servers accepted, host names or IP addresses: only one whose certificate is for
-   * any of them is, as a client looks for the name of its server (in the *Subject Alternative Name*, or
-   * in the *Common Name* of a certificate that has no host name there). The rest fail the handshake,
+   * any of them is, as a client looks for the name of its server (in the *Subject Alternative Name*,
+   * unless `allowCommonName` says otherwise). The rest fail the handshake,
    * although a CA of these options signed their certificate. Not given: every certificate of those CAs
    * is accepted, which is enough only if they sign nothing but the certificates of the servers. From
    * 1.6.0 on. */
   serverNames?: readonly string[] | null | undefined;
+  /** Whether the `serverNames` are looked for in the *Common Name* too, of a certificate that has no
+   * host name in its *Subject Alternative Name*, as `ConnectOptions.allowCommonName`. From 2.0.0 on. */
+  allowCommonName?: boolean | undefined;
   /** A PEM file with the certificate revocation lists (CRL) that the certificate of whoever connects,
    * and every one of its chain, is looked for in, as `ConnectOptions.crlFile` says for a client. It is
    * read again for each connection, and the CAs with it. WHILE IT CANNOT BE USED, OR ITS *Next Update*
@@ -535,7 +534,7 @@ const LISTENER = {
     'crlFile',
   ],
   bytes: ['certificatePem', 'keyPem', 'pkcs12', 'caPem', 'crlPem'],
-  flags: ['insecureAcceptAnyone', 'https', 'handOverUnreadable'],
+  flags: ['insecureAcceptAnyone', 'https', 'handOverUnreadable', 'allowCommonName'],
   numbers: {
     encoding: 'uint32_t',
     timeoutMs: 'limit',

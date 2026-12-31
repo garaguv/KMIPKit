@@ -86,6 +86,8 @@
 //! [`FakeServer::hashes`] and [`FakeServer::streams`] add MAC, MAC Verify, Hash,
 //! RNG Retrieve and RNG Seed, and data in several parts (`streaming.rs`).
 //!
+//! [`daily::server`] is one with what the calls that programs use most need.
+//!
 //! [`FakeServer::moves`] makes it a server that objects are moved from and to,
 //! with *Export* and *Import* (`moving.rs`).
 //!
@@ -99,6 +101,7 @@
 
 pub mod administration;
 pub mod authority;
+pub mod daily;
 pub mod jose;
 pub mod keeping;
 pub mod line;
@@ -164,6 +167,18 @@ pub fn limits() -> ttlv::Limits {
 pub struct FakeServer {
     /// The versions it accepts messages in, the preferred one first.
     pub versions: Vec<Version>,
+    /// Whether it does what `daily.rs` says: Derive Key with HKDF and PBKDF2, and
+    /// Register of a wrapped key, which it unwraps.
+    pub derives: bool,
+    /// What becomes of *Protection Period*, *Protection Level* and *Quantum Safe* in
+    /// a *Create*: kept if it is `None`.
+    pub protection: Option<daily::NoProtection>,
+    /// What it leaves out of what it encrypts and decrypts.
+    pub leaves_out: Option<daily::LeavesOut>,
+    /// What it says that it is, in the *Quantum Safe Capability*.
+    pub quantum_safe: Option<bool>,
+    /// Whether it says so with the profile *Quantum Safe Server*.
+    pub quantum_safe_profile: bool,
     /// What it answers to Discover Versions, if not `versions`.
     pub advertised: Option<Vec<ProtocolVersion>>,
     /// Every request message received, oldest first.
@@ -560,6 +575,11 @@ impl FakeServer {
             attributes_take: std::time::Duration::ZERO,
             lists_for_ever: None,
             listed: 0,
+            derives: false,
+            protection: None,
+            leaves_out: None,
+            quantum_safe: None,
+            quantum_safe_profile: false,
             certifies: false,
             issues: false,
             issued_days: 365,
@@ -886,6 +906,7 @@ impl FakeServer {
                 self.pq_decapsulate(fields, version)
             }
             Some(Operation::DeriveKey) if self.post_quantum => self.pq_derive_key(fields, version),
+            Some(Operation::DeriveKey) if self.derives => self.derive_key(fields, version),
             Some(Operation::Encrypt) if self.post_quantum => self.pq_encrypt(fields, version),
             Some(Operation::Decrypt) if self.post_quantum => self.pq_decrypt(fields, version),
             Some(Operation::Sign) if self.signs || self.computes => self.sign(fields, version),
@@ -972,7 +993,8 @@ impl FakeServer {
     }
 
     fn create(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = CreateRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = CreateRequest::decode(fields, version).map_err(invalid)?;
+        self.protects(&mut request.attributes)?;
         let Some(length) =
             length_of(&request.attributes).filter(|length| length % 8 == 0 && *length > 0)
         else {
@@ -1503,7 +1525,16 @@ impl FakeServer {
     }
 
     fn register(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = RegisterRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = RegisterRequest::decode(fields, version).map_err(invalid)?;
+        // What the Key Block says is an attribute of the object too.
+        let of_block = request.object.key_block();
+        if self.post_quantum
+            && algorithm_of(&request.attributes).is_none()
+            && let Some(own) = of_block.and_then(|block| block.cryptographic_algorithm)
+        {
+            let own = Attribute::CryptographicAlgorithm(own);
+            request.attributes.push(own);
+        }
         let id = if self.moves() {
             self.register_moved(request.object, request.attributes, version)?
         } else {
@@ -1843,7 +1874,7 @@ impl FakeServer {
                 authenticated_encryption_tag: tag,
                 ..Default::default()
             };
-            return response.encode(version).map_err(invalid);
+            return self.left_out(response).encode(version).map_err(invalid);
         }
         let data = match request.data {
             _ if self.spoils => Some(vec![1].into()),
@@ -1892,7 +1923,8 @@ impl FakeServer {
             self.outputs.insert(spec::Data::Decrypt, data.clone());
             let response = DecryptResponse {
                 unique_identifier: Some(id.clone().into()),
-                data: Some(Secret::new(data)),
+                data: (self.leaves_out != Some(daily::LeavesOut::Decrypted))
+                    .then(|| Secret::new(data)),
                 ..Default::default()
             };
             return response.encode(version).map_err(invalid);
@@ -2210,7 +2242,7 @@ impl FakeServer {
             (Operation::Register, true),
             (Operation::ReKey, true),
             (Operation::ReKeyKeyPair, true),
-            (Operation::DeriveKey, real),
+            (Operation::DeriveKey, real || self.derives),
             (Operation::Certify, certifies),
             (Operation::ReCertify, self.issues),
             (Operation::Locate, true),
@@ -2284,6 +2316,11 @@ impl FakeServer {
                 response.object_types.extend(more.map(Enumerated::Known));
             }
         }
+        let of_quantum = [
+            QueryFunction::QueryCapabilities,
+            QueryFunction::QueryProfiles,
+        ];
+        self.says_quantum_safe(&mut response, of_quantum.map(asked));
         if asked(QueryFunction::QueryRNGs) {
             response.rng_parameters = vec![RngParameters {
                 rng_algorithm: RngAlgorithm::Unspecified.into(),

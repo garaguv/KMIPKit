@@ -98,7 +98,7 @@ public final class SetAttributeRequest extends Request<SetAttributeResponse> {
      * <em>New Attribute</em>: the attribute and its new value.
      * The item of one attribute.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request

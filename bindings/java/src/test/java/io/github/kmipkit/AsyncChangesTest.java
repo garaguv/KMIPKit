@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -27,6 +28,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
@@ -103,7 +105,7 @@ class AsyncChangesTest {
     @Test
     void attributesThatCannotBeReadAreKeptOnceTold() throws Exception {
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1)) {
-            Id id = pool.createAesKey(256).send().get(30, TimeUnit.SECONDS).uniqueIdentifier();
+            Id id = pool.createAesKey(256, KeyPurpose.ENCRYPT).send().get(30, TimeUnit.SECONDS).uniqueIdentifier();
             try {
                 GetAttributesRequest request = new GetAttributesRequest().uniqueIdentifier(id);
                 failure(pool.getAttributes(request));
@@ -316,7 +318,7 @@ class AsyncChangesTest {
         for (String givenBack : List.of("parts, client", "client, parts", "collector")) {
             Carried transport = new Carried();
             AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
-            AsyncClient client = pool.get().join();
+            AsyncClient client = pool.acquire().join();
             AsyncParts<HashResponse> parts = client.hashParts(new HashRequest().cryptographicParameters(sha256));
             parts.add(new byte[] {1}).join();
             pool.close();
@@ -343,9 +345,57 @@ class AsyncChangesTest {
         assertEquals(1, transport.closed.get());
     }
 
+    /** Closing the pool waits for the thread that is in the transport, whichever that is. */
+    @Test
+    void aTransportThatIsAskedDoesNotCloseItsPool() throws Exception {
+        AtomicReference<AsyncPool> closes = new AtomicReference<>();
+        List<Throwable> refused = new CopyOnWriteArrayList<>();
+        AsyncPool pool = AsyncPool.over(new Carried() {
+            @Override
+            public Optional<TlsDetails> tlsDetails() {
+                if (closes.get() != null) {
+                    refused.add(assertThrows(IllegalStateException.class, closes.get()::close));
+                }
+                return Optional.empty();
+            }
+        }, KmipVersion.V2_1);
+        AsyncClient client = pool.acquire().join();
+        closes.set(pool);
+        CompletableFuture.runAsync(client::tlsDetails).get(20, TimeUnit.SECONDS);
+        assertEquals(1, refused.size());
+        closes.set(null);
+        pool.close();
+    }
+
+    @Test
+    void whatTheCloseOfATransportThrowsIsLogged() {
+        AsyncPool other = AsyncPool.over(new Carried(), KmipVersion.V2_1);
+        AsyncPool pool = AsyncPool.over(new Carried() {
+            @Override
+            public void close() {
+                super.close();
+                other.close();
+            }
+        }, KmipVersion.V2_1);
+        java.util.logging.Logger log = java.util.logging.Logger.getLogger(Logs.LOGGER);
+        List<java.util.logging.LogRecord> records = new CopyOnWriteArrayList<>();
+        java.util.logging.Handler capture = SafetyTest.keepingIn(records);
+        log.addHandler(capture);
+        try {
+            pool.close();
+        } finally {
+            log.removeHandler(capture);
+        }
+        assertEquals(List.of("the close of a transport failed"),
+            records.stream().map(java.util.logging.LogRecord::getMessage).toList());
+        assertInstanceOf(IllegalStateException.class, records.get(0).getThrown());
+        assertTrue(pool.isClosed() && !other.isClosed());
+        other.close();
+    }
+
     private static void lost(Carried transport, CryptographicParameters sha256) {
         AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
-        AsyncClient client = pool.get().join();
+        AsyncClient client = pool.acquire().join();
         client.hashParts(new HashRequest().cryptographicParameters(sha256)).add(new byte[] {1}).join();
     }
 

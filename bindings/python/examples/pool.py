@@ -58,11 +58,11 @@ def example() -> None:
     # lost, and sends again a request that only reads. `retry` says how many
     # times and how long to wait: here three, after 100, 200 and 400 ms.
     settings = options()
-    settings.retry = Retry(attempts=3, delay_ms=100)
+    settings.retry = Retry(attempts=3, delay=0.1)
     with Pool(settings, CONNECTIONS) as pool:
         key: str | Id | None = None
         try:
-            with pool.get() as client:
+            with pool.acquire() as client:
                 key = create_aes_key(
                     client,
                     unique_name("pool"),
@@ -83,7 +83,7 @@ def example() -> None:
         finally:
             # Remove the key, whatever happened.
             if key is not None:
-                with pool.get() as client:
+                with pool.acquire() as client:
                     retire(client, key)
     # The clients a pool lent are closed with it.
 

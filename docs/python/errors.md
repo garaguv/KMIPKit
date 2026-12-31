@@ -72,16 +72,16 @@ numbered `ErrorKind` of the Rust library ([diagnostics.md](../diagnostics.md)).
 
 | Exception | `kind` | Means | Reached the server? |
 |---|---|---|---|
-| `ConfigurationError` | `Status.CONFIGURATION` | A setting cannot be used: a file that is not there, a certificate or key that cannot be read, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is false, whenever it came (from 1.6.0 on). |
+| `ConfigurationError` | `Status.CONFIGURATION` | A setting cannot be used: a file that is not there, a certificate or key that cannot be read, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is true only if it came before any request (from 2.0.0 on; false before). |
 | `ConnectionFailure` | `Status.CONNECTION` | The server cannot be reached (name not found, connection refused), or the connection broke. | `nothing_was_sent` says |
-| `TimeoutFailure` | `Status.TIMEOUT` | The server did not answer in time (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`). From `Listener.accept`: no server connected in `accept_timeout_ms` (5 minutes by default); the listener is still usable, accept again. | Maybe (nothing, from `accept`, or if it was the connection or its TLS handshake that took too long: `nothing_was_sent`) |
+| `TimeoutFailure` | `Status.TIMEOUT` | The server did not answer in time (`timeout`, `connect_timeout`, `exchange_timeout`). From `Listener.accept`: no server connected in `accept_timeout` (5 minutes by default); the listener is still usable, accept again. | Maybe (nothing, from `accept`, or if it was the connection or its TLS handshake that took too long: `nothing_was_sent`) |
 | `TlsError` | `Status.TLS` | The TLS handshake failed: the server's certificate is not trusted, or not for that name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](troubleshooting.md#the-server-wants-a-client-certificate).) | No |
 | `InvalidRequest` | `Status.INVALID_REQUEST` | The request is not valid KMIP in the version in use (`is_not_in_version`), cannot be written in the connection's XML (a control character in a text: nothing was sent, and TTLV holds every request), is too large to encode, or uses what the declared product does not have. | No |
 | `InvalidResponse` | `Status.INVALID_RESPONSE` | The answer is not a KMIP response the library can read: larger or more deeply nested than `max_message_size` or `max_depth`, an attribute not as KMIP defines it (`unreadable_attributes`), not TTLV, or a JSON or XML answer that arrived whole but is not KMIP in that encoding (a name KMIP does not define, a document that is not JSON or XML), or a response about another object than the one its request named ([`identifier_check`](settings.md#a-response-about-another-object)). Not a transport failure: the exchange worked. With `keep_unread_answer`, `unread_answer` has the start of the answer ([below](#an-answer-that-cannot-be-read)). | Yes: the server may have done what was asked |
 | `ServerError` | `Status.SERVER` | The server refused or failed: `result_reason` says why, `result_message` in its words. | Yes |
 | `Pending` | `Status.PENDING` | Not a failure: the server will do it later; *Poll* with `correlation_value` ([batches](batches.md#asynchronous-operations)). | Yes |
 | `NotPerformed` | `Status.NOT_PERFORMED` | In a batch: not done, because an earlier request failed. | Yes, and not done |
-| `PoolTimeout` | `Status.POOL_TIMEOUT` | Every connection of the pool was in use for `pool_wait_ms`. | No |
+| `PoolTimeout` | `Status.POOL_TIMEOUT` | Every connection of the pool was in use for `pool_wait`. | No |
 | `NoCommonVersion` | `Status.NO_COMMON_VERSION` | The server speaks none of the KMIP versions asked for. | Only *Discover Versions* |
 | `HttpError` | `Status.HTTP` | The HTTPS server answered without a KMIP message: a status other than 200, or what is not HTTP. | Maybe |
 | `ListenerClosed` | `Status.LISTENER_CLOSED` | `Listener.accept` or `Listener.incoming` on a listener that was closed (`Listener.close`), before or while it waited. Not a failure: the end of accepting. | No |
@@ -129,7 +129,7 @@ sent: True
 | `is_connection_failure` | Whether the connection is what failed. |
 | `is_not_in_version` | Whether the request uses what the KMIP version of the connection does not have. |
 | `closed_here` | Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#more-than-one-server-and-stopping)). From 1.5.0 on. |
-| `values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what a call of several requests was doing when it stopped; `interrupted`, `during`, `may_repeat`, `done` (each a `Done`) and `left` (a `Left`) say what it had done and what it left in the server, from 2.0.0 on), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](../tls-recipes.md#which-setting-is-wrong) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them. |
+| `values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited` (for a pool whose connections were all in use; in seconds, to the millisecond), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what a call of several requests was doing when it stopped; `interrupted`, `during`, `may_repeat`, `done` (each a `Done`) and `left` (a `Left`) say what it had done and what it left in the server, from 2.0.0 on), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](../tls-recipes.md#which-setting-is-wrong) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them. |
 | `problems` | All that is wrong in the file of a vendor that was refused ([your own vendor](vendors.md#defining-your-own-vendor)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`. |
 | `sent` | A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on. |
 | `unread_answer` | For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](#an-answer-that-cannot-be-read), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets. |
@@ -179,11 +179,12 @@ connection failed or timed out on the way:
 
 ```python
 from kmipkit import KmipError
+from kmipkit.constants import KeyPurpose
 
 
 def create_once(name: str) -> str:
     try:
-        return str(client.create_aes_key(256, name=name).unique_identifier)
+        return str(client.create_aes_key(256, KeyPurpose.ENCRYPT, name=name).unique_identifier)
     except KmipError as error:
         if error.nothing_was_sent:
             raise  # the request never left: asking again cannot make a second key
@@ -223,7 +224,7 @@ the server which product it is and names its profile, built in or loaded
 The library writes its messages and hints once, for every language, and
 the package rewrites the names in them into Python's: the names of the C
 interface (`kmip_locate`, `kmip_options.timeout_ms`) become what Python
-calls the same thing (`Client.locate`, `Options.timeout_ms`), the
+calls the same thing (`Client.locate`, `Options.timeout`), the
 attributes of an error (`kmip_error_unread_answer`) become those of
 `KmipError` (`KmipError.unread_answer`), and a group of constants (`not
 one of KMIP_ENCODING_*`) its enumeration (`not one of Encoding.*`). What
@@ -330,7 +331,7 @@ These are not a `KmipError` and have no `nothing_was_sent`: nothing was sent.
   `validity_indicator` equal to `ValidityIndicator.INVALID`
   ([cryptography](cryptography.md#sign-and-verify)).
 - *Locate* that finds nothing: `unique_identifiers` is `None` or empty.
-- A request of a batch that failed: `client.send_batch(batch)` returns, and
+- A request of a batch that failed: `batch.send()` returns, and
   `results.get(receipt)` raises that request's exception
   (`results.error(receipt)` gives it without raising:
   [batches](batches.md#each-request-has-its-own-outcome)).

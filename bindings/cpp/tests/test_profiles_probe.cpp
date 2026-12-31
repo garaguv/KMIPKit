@@ -186,7 +186,7 @@ int main() {
                     opts.encoding = encoding;
                     const auto sent = [&] {
                         try {
-                            (void)Client::connect(opts).create_aes_key(256)
+                            (void)Client::connect(opts).create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                 .usage(spec::CryptographicUsageMask::Encrypt).send();
                         } catch (const ServerError& error) {
                             return std::string(error.result_message());
@@ -268,7 +268,7 @@ int main() {
             auto client = Client::connect(opts);
             std::string echoed;
             try {
-                (void)client.create_aes_key(256)
+                (void)client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                     .usage(spec::CryptographicUsageMask::Encrypt)
                     .send();
             } catch (const ServerError& err) {

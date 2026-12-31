@@ -5,6 +5,7 @@ import { after, before, test } from 'node:test';
 
 import type { Client, Identifier } from 'kmipkit';
 import {
+  Batch,
   BlockCipherMode,
   CryptographicAlgorithm,
   cryptographicParameters,
@@ -329,7 +330,7 @@ test('no copy of the plaintext is left', async (t) => {
     t.mock.method(Item.prototype, 'encode'),
     t.mock.method(Item.prototype, 'getBytes'),
   ];
-  const [raw, batch] = [t.mock.method(client, 'sendRaw'), t.mock.method(client, 'sendBatch')];
+  const [raw, batch] = [t.mock.method(client, 'sendRaw'), t.mock.method(Batch.prototype, 'send')];
   const options = { throughTheClient: true, cryptographicParameters: GCM() };
   assert.ok(await guard.reencrypt(client, 'dek', 'node-erased', kept, options));
   const made = copies.flatMap(({ mock }) => mock.calls.map(({ result }) => result));

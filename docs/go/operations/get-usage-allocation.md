@@ -46,8 +46,7 @@ it stops. When the limit is spent, it has to change to another key.
 
 ```go
 func createLimitedKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt),
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
 		kmipkit.WithAttribute(kmipkit.DateTime(kmipkit.TagActivationDate, time.Now())),
 		kmipkit.WithAttribute(kmipkit.Structure(kmipkit.TagUsageLimits,
 			kmipkit.LongInteger(kmipkit.TagUsageLimitsTotal, 1<<30),

@@ -2,7 +2,6 @@ package io.github.kmipkit.agility;
 
 import io.github.kmipkit.Id;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,28 +37,6 @@ public record InventoryCertificate(Id uniqueIdentifier, List<String> names, Inte
         List<String> alternativeNames, String issuer, String serialNumber, Instant notBefore, Instant notAfter,
         Id publicKey, Id replacedBy, Boolean expiring, String error, String signatureAlgorithm,
         String keyAlgorithm, Integer keyLength) {
-
-    /**
-     * Whether the other is the same certificate, as before 1.4.0: its algorithms follow from it, and are not
-     * looked at.
-     *
-     * @param other another certificate
-     * @return whether they are equal
-     */
-    @Override
-    public boolean equals(Object other) {
-        return other instanceof InventoryCertificate that && compared().equals(that.compared());
-    }
-
-    @Override
-    public int hashCode() {
-        return compared().hashCode();
-    }
-
-    private List<Object> compared() {
-        return Arrays.asList(uniqueIdentifier, names, state, subject, alternativeNames, issuer, serialNumber,
-            notBefore, notAfter, publicKey, replacedBy, expiring, error);
-    }
 
     /** What {@link #of} reads, but the kind of each identifier, which no export says. */
     Map<String, Object> json() {

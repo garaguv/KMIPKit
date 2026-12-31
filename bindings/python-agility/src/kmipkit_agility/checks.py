@@ -7,10 +7,10 @@ import json
 from collections.abc import Callable
 from ctypes import byref, c_void_p
 from dataclasses import dataclass, field
-from datetime import timedelta
 from enum import Enum
 from typing import Any
 
+from kmipkit._values import Time, milliseconds
 from kmipkit.constants import Version
 
 from ._owned import owned_text
@@ -195,9 +195,10 @@ def asked(function: Callable[..., int], *arguments: Any) -> Any:
     return json.loads(owned_text(out))
 
 
-def wait_ms(wait: timedelta) -> int:
+def wait_ms(wait: Time) -> int:
     """Milliseconds to wait for answers; a negative wait is a `ValueError`,
     and less than a millisecond is one."""
-    if wait < timedelta(0):
+    given = milliseconds(wait, "wait")
+    if given < 0:
         raise ValueError(f"wait is negative: {wait}")
-    return max(1, wait // timedelta(milliseconds=1)) if wait else 0
+    return given

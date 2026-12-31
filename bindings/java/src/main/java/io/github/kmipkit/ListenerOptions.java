@@ -44,6 +44,7 @@ public final class ListenerOptions {
     private static final long CIPHER_SUITES = offset("cipher_suites");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
     private static final long SERVER_NAMES = offset("server_names");
+    private static final long ALLOW_COMMON_NAME = offset("allow_common_name");
     private static final long CRL_FILE = offset("crl_file");
     private static final long CRL_FILES = offset("crl_files");
     private static final long CRL_PEM = offset("crl_pem");
@@ -82,6 +83,7 @@ public final class ListenerOptions {
     private Naming naming;
     private boolean handOverUnreadable;
     private List<String> serverNames = List.of();
+    private boolean allowCommonName;
     private Path crlFile;
     private List<Path> crlFiles = List.of();
     private byte[] crlPem;
@@ -211,8 +213,8 @@ public final class ListenerOptions {
     /**
      * The names of the servers accepted, host names or IP addresses: only one
      * whose certificate is for any of them is, as a client looks for the name of
-     * its server (in the <i>Subject Alternative Name</i>, or in the <i>Common
-     * Name</i> of a certificate that has no host name there). The rest fail the
+     * its server (in the <i>Subject Alternative Name</i>, unless
+     * {@link #allowCommonName} says otherwise). The rest fail the
      * handshake, although a CA of these options signed their certificate. None,
      * the default: every certificate of those CAs is accepted, which is enough
      * only if they sign nothing but the certificates of the servers. It needs
@@ -223,6 +225,21 @@ public final class ListenerOptions {
      */
     public ListenerOptions serverNames(String... names) {
         this.serverNames = List.of(names);
+        return this;
+    }
+
+    /**
+     * Whether the {@link #serverNames} are looked for in the <i>Common Name</i> too,
+     * of a certificate that has no host name in its <i>Subject Alternative Name</i>,
+     * as {@link ClientOptions#allowCommonName} of a client. False, the default: it
+     * does not count.
+     *
+     * @param allow whether the Common Name counts
+     * @return these options
+     * @since 2.0.0
+     */
+    public ListenerOptions allowCommonName(boolean allow) {
+        this.allowCommonName = allow;
         return this;
     }
 
@@ -576,6 +593,7 @@ public final class ListenerOptions {
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ListenerOptions.cipherSuites"));
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         marshal.texts(o, SERVER_NAMES, serverNames, "ListenerOptions.serverNames");
+        o.set(JAVA_BOOLEAN, ALLOW_COMMON_NAME, allowCommonName);
         o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ListenerOptions.crlFile"));
         marshal.texts(o, CRL_FILES, crlFiles.stream().map(Path::toString).toList(), "ListenerOptions.crlFiles");
         marshal.bytes(o, CRL_PEM, crlPem);
@@ -614,6 +632,7 @@ public final class ListenerOptions {
             "naming", naming,
             "handOverUnreadable", handOverUnreadable ? true : null,
             "serverNames", serverNames.isEmpty() ? null : serverNames,
+            "allowCommonName", allowCommonName ? true : null,
             "crlFile", crlFile,
             "crlFiles", crlFiles.isEmpty() ? null : crlFiles,
             "crlPem", crlPem,

@@ -48,18 +48,20 @@ type AsyncPool struct {
 	ctx context.Context
 	// mu guards held. Nothing is waited for with it: Close frees the pool
 	// outside it, so that a function it calls that uses the pool
-	// meanwhile fails instead of blocking what Close waits for.
+	// meanwhile fails instead of blocking what Close waits for. Only Close
+	// takes it alone, and who shares it never waits for it (enter).
 	mu sync.RWMutex
 	// held is nil once the pool is closed.
 	held *asyncHeld
-	// stopped is whether CloseNow was called: held is there until its requests
-	// end. The clients taken from the pool read it, with no lock.
+	// stopped is whether Close or CloseNow began: held is there until the calls
+	// that have it end. The clients taken from the pool read it, with no lock.
 	stopped atomic.Bool
 	// closing makes a second Close wait for the first.
 	closing sync.Mutex
 	// transport is that of an AsyncPoolOver.
 	transport *asyncTransport
 	version   Version
+	size      int
 	cleanup   runtime.Cleanup
 	// lent are the clients taken from the pool, and from the pool an
 	// AsyncClient was taken from.
@@ -69,7 +71,9 @@ type AsyncPool struct {
 
 // asyncHeld is what an asynchronous pool holds outside Go.
 type asyncHeld struct {
-	pool      *C.kmip_async_pool
+	pool *C.kmip_async_pool
+	// changing guards functions. Nothing of the program runs with it.
+	changing  sync.Mutex
 	functions asyncFunctions
 	// requests is the pool C cancels the requests of this one in: itself, or
 	// the one a client was taken from.
@@ -78,6 +82,13 @@ type asyncHeld struct {
 	// pool it was taken from, which goes after it.
 	client *C.kmip_async_client
 	from   *AsyncPool
+}
+
+// now are the functions of the pool as they are, which hold those given later.
+func (h *asyncHeld) now() asyncFunctions {
+	h.changing.Lock()
+	defer h.changing.Unlock()
+	return h.functions
 }
 
 func (h *asyncHeld) free() {
@@ -102,6 +113,7 @@ func newAsyncPool(pool *C.kmip_async_pool, handles optionHandles) *AsyncPool {
 
 func (p *AsyncPool) hold(held *asyncHeld) {
 	p.held, p.version = held, Version(C.kmip_async_pool_version(held.pool))
+	p.size = int(C.kmip_async_pool_size(held.pool))
 	p.self = p
 	p.operations.send = p.SendWith
 	p.cleanup = runtime.AddCleanup(p, (*asyncHeld).free, held)
@@ -151,7 +163,7 @@ func NewAsyncPoolContext(ctx context.Context, options *Options, size int) (*Asyn
 		C.kmip_async_opening_cancel(opening)
 		close(cancelled)
 	})
-	status := C.kmip_async_pool_open(c, cSize, opening, &pool, &failure)
+	status := C.kmip_async_pool_new(c, cSize, opening, &pool, &failure)
 	if !stop() {
 		<-cancelled
 	}
@@ -176,7 +188,7 @@ func NewAsyncPoolContext(ctx context.Context, options *Options, size int) (*Asyn
 // closes the pool. From 1.4.0 on.
 func (p *AsyncPool) WithContext(ctx context.Context) *AsyncPool {
 	of := original(p.self, p)
-	view := &AsyncPool{self: of, ctx: ctx, version: of.version}
+	view := &AsyncPool{self: of, ctx: ctx, version: of.version, size: of.size}
 	view.operations.send = view.SendWith
 	return view
 }
@@ -199,6 +211,8 @@ func (p *AsyncPool) Close() error {
 	} else if C.kmipkit_go_on_a_pool_thread() != 0 || C.kmipkit_go_in_a_line() != 0 || p.transport.exchangesHere() {
 		return argumentError("the asynchronous pool cannot be closed by a function it calls (a trace, a request hook, a transport), nor by a handler of the logs")
 	}
+	// Before it waits for anything: a request hook that is running can ask.
+	p.stopped.Store(true)
 	p.closing.Lock()
 	defer p.closing.Unlock()
 	p.mu.Lock()
@@ -223,30 +237,36 @@ func (p *AsyncPool) Close() error {
 // A Close after it waits. From 1.6.0 on.
 func (p *AsyncPool) CloseNow() {
 	p = original(p.self, p)
-	p.mu.Lock()
 	p.stopped.Store(true)
-	p.mu.Unlock()
-	// Not alone with the lock: a handler of the logs may use the pool.
-	p.mu.RLock()
-	if p.held != nil {
-		C.kmip_async_pool_close(p.held.pool)
+	// If not, Close has begun.
+	if p.mu.TryRLock() {
+		if p.held != nil {
+			C.kmip_async_pool_close_now(p.held.pool)
+		}
+		p.mu.RUnlock()
 	}
-	p.mu.RUnlock()
 	go func() { _ = p.Close() }()
 }
 
 // Closed is whether it is closed, or being closed. From 1.3.0 on.
 func (p *AsyncPool) Closed() bool {
 	p = original(p.self, p)
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return p.over()
+	// Not with mu: Close waits for it, and may be waiting for who asks.
+	return p.stopped.Load() || p.from != nil && p.from.stopped.Load()
 }
 
-// over is whether the pool, or the one a client was taken from, takes no more calls; with
-// mu held.
-func (p *AsyncPool) over() bool {
-	return p.held == nil || p.stopped.Load() || p.from != nil && p.from.stopped.Load()
+// enter shares mu, until mu.RUnlock, or says that the pool takes no more calls. It does
+// not wait: a request hook runs with mu shared (ValidateRequest) and may use its pool,
+// and behind a Close that waits for that hook it would wait for ever.
+func (p *AsyncPool) enter() bool {
+	if !p.mu.TryRLock() {
+		return false
+	}
+	if p.held == nil || p.Closed() {
+		p.mu.RUnlock()
+		return false
+	}
+	return true
 }
 
 // Version is the version of KMIP the pool speaks.
@@ -275,13 +295,12 @@ func (p *AsyncPool) InFlight() int {
 	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_in_flight(pool) })
 }
 
-// Size is how many connections the pool may have open at once.
-func (p *AsyncPool) Size() int {
-	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_size(pool) })
-}
+// Size is how many connections the pool may have open at once, also once it is
+// closed.
+func (p *AsyncPool) Size() int { return p.size }
 
 // Idle is how many connections nobody is using. One that was closed, after a failure, a cancelled
-// request or each request, counts too: its next request opens it again.
+// request or each request, counts too: its next request opens it again. 0 once it is closed.
 func (p *AsyncPool) Idle() int {
 	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_idle(pool) })
 }
@@ -294,22 +313,20 @@ func (p *AsyncPool) InUse() int {
 
 func (p *AsyncPool) count(f func(*C.kmip_async_pool) C.size_t) int {
 	p = original(p.self, p)
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if p.over() {
+	if !p.enter() {
 		return 0
 	}
+	defer p.mu.RUnlock()
 	return int(f(p.held.pool))
 }
 
 // with runs f with the C pool, which Close does not free meanwhile.
 func (p *AsyncPool) with(f func(pool *C.kmip_async_pool) error) error {
 	p = original(p.self, p)
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if p.over() {
+	if !p.enter() {
 		return p.closed()
 	}
+	defer p.mu.RUnlock()
 	return f(p.held.pool)
 }
 
@@ -321,7 +338,7 @@ func (p *AsyncPool) handle(pending *Pending) cgo.Handle {
 		pending.ctx = p.ctx
 	}
 	pending.self = pending
-	pending.functions = held.functions
+	pending.functions = held.now()
 	pending.pool = held.requests
 	pending.user = cgo.NewHandle(pending)
 	return pending.user
@@ -355,8 +372,8 @@ type Pending struct {
 	// was sent: not Response, which the program can change meanwhile. Nil if
 	// only the success matters.
 	into Response
-	// read is what reads the answer of AsyncPool.PlanPurge or Purge, which is no
-	// Response.
+	// read is what reads the answer of AsyncPool.PlanPurge, Purge or
+	// PostQuantumReadiness, which is no Response.
 	read func(unsafe.Pointer)
 	// shared is where a shared key is written.
 	shared *SharedKey
@@ -365,6 +382,8 @@ type Pending struct {
 	// detected is where AsyncPool.DetectProfile, which has no Request,
 	// receives what the library lends its completion.
 	detected *DetectedProfile
+	// readiness is a Pending of AsyncPool.PostQuantumReadiness, which has no Request.
+	readiness bool
 	// message is a Pending of AsyncPool.GoExchange, which has no Request.
 	message bool
 	// from is the pool of a Pending of AsyncPool.Acquire, and client what it
@@ -405,6 +424,8 @@ func (p *Pending) String() string {
 		what = "DetectProfile"
 	case p.shared != nil:
 		what = "SharedKey"
+	case p.readiness:
+		what = "PostQuantumReadiness"
 	case p.message:
 		what = "Message"
 	case p.from != nil:
@@ -435,7 +456,7 @@ func (p *Pending) complete(write func()) {
 	func() {
 		defer func() {
 			if failure := recover(); failure != nil {
-				p.Err = argumentError("the answer could not be read: %v", failure)
+				p.Err = afterSending(argumentError("the answer could not be read: %v", failure))
 			}
 		}()
 		write()
@@ -749,9 +770,8 @@ func (p *AsyncPool) GoBatch(batch *Batch, done chan *Pending) (*Pending, error) 
 	return pending, nil
 }
 
-// SendBatch sends a batch through the pool and waits for its results, or
-// for the end of the context.
-func (p *AsyncPool) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
+// sendBatch is Batch.Send of a batch of the pool.
+func (p *AsyncPool) sendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
 	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return nil, err
@@ -783,6 +803,8 @@ func (p *AsyncPool) ValidateRequest(request Request, options *CallOptions) error
 			return a.err
 		}
 		var failure *C.kmip_error
+		functions := original(p.self, p).held.now()
+		defer runtime.KeepAlive(functions) // The old hook, if another takes its place.
 		if status := C.kmipkit_go_async_validate(original(p.self, p).number(), pool, C.uint32_t(request.requestOf()), r, call, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
@@ -807,6 +829,8 @@ func (p *AsyncPool) PreviewRequest(request Request, options *CallOptions) (strin
 		}
 		var out *C.char
 		var failure *C.kmip_error
+		functions := original(p.self, p).held.now()
+		defer runtime.KeepAlive(functions) // The old hook, if another takes its place.
 		if status := C.kmipkit_go_async_preview(original(p.self, p).number(), pool, C.uint32_t(request.requestOf()), r, call, &out, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
@@ -860,10 +884,10 @@ func goBatchCompletion(user C.uintptr_t, status C.kmip_status, results *C.kmip_b
 	})
 }
 
-// NewBatch is an empty batch, for SendBatch and GoBatch. If the pool is closed,
+// NewBatch is an empty batch, for Batch.Send and GoBatch. If the pool is closed,
 // using the batch says it (ErrClosed).
 func (p *AsyncPool) NewBatch() *Batch {
-	held := &batchHeld{}
+	held := &batchHeld{pool: p}
 	return held.made(p.with(func(pool *C.kmip_async_pool) error {
 		held.batch = C.kmip_async_batch_new(pool)
 		return nil

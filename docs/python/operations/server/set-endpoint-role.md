@@ -6,7 +6,7 @@ Part of the [Python guide](../../../python.md): [every operation](../../operatio
 
 On a connection where the roles were exchanged, the server ends its turn
 with this operation. The library answers it, stops serving and tells the
-program, which can send requests again. From 1.7.0 on a handler can refuse,
+program, which can send requests again. From 2.0.0 on a handler can refuse,
 and then the role is the one it was: if this is the only request of the
 message, the library goes on serving.
 
@@ -56,7 +56,7 @@ from kmipkit.constants import ServeEnd
 
 def serve_always(options: Options, handler: Handler, stop: threading.Event) -> None:
     # Wait for as long as the server has nothing to send.
-    patient = dataclasses.replace(options, timeout_ms=-1, connect_timeout_ms=10_000)
+    patient = dataclasses.replace(options, timeout=-1, connect_timeout=10)
     pause = 1.0
     while not stop.is_set():
         try:

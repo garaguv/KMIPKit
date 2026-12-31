@@ -16,7 +16,7 @@ use certificates::Certificates;
 use kmipkit::client::{CallOptions, ClientBuilder, Connection, Event, Retry, Verdict};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::operations::{
-    DiscoverVersionsRequest, GetRequest, NotifyRequest, PutRequest,
+    DiscoverVersionsRequest, GetRequest, KeyPurpose, NotifyRequest, PutRequest,
 };
 use kmipkit::s2c::{Handler, Refusal};
 use kmipkit::{Client, Error, ErrorKind, Version};
@@ -48,7 +48,11 @@ fn a_lost_connection_is_opened_again_and_reads_are_repeated() {
     let server = serve(&certificates, 0);
     let mut client = builder(&certificates, &server).connect().unwrap();
 
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 
     // The connection is lost while the client waits for the answer. A Get
@@ -67,19 +71,31 @@ fn a_request_that_changes_the_server_is_not_repeated() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let mut client = builder(&certificates, &server).connect().unwrap();
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 
     // The server performs the Create and its answer is lost: the client
     // says the connection failed and repeats nothing.
     server.lose(1);
-    let lost = client.create_aes_key(256).send().unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(lost.is_connection_failure(), "{lost:?}");
     assert!(!lost.nothing_was_sent(), "{lost:?}");
     assert!(lost.hint().is_some());
     assert_eq!(server.state.lock().unwrap().stored(), 2);
 
     // It is not left unusable: the next call opens a connection.
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert_eq!(server.state.lock().unwrap().stored(), 3);
 }
 
@@ -97,11 +113,19 @@ fn a_request_sent_once_and_not_again_says_that_it_was_sent() {
         .retry(retry.also([kmipkit::spec::Operation::Create]))
         .connect()
         .unwrap();
-    let lost = client.create_aes_key(256).send().unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert_eq!(lost.kind(), ErrorKind::Connection, "{lost:?}");
     assert!(!lost.nothing_was_sent(), "{lost:?}");
     // Of the next one, nothing left.
-    let refused = client.create_aes_key(256).send().unwrap_err();
+    let refused = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(refused.nothing_was_sent(), "{refused:?}");
 }
 
@@ -121,7 +145,10 @@ fn a_request_marked_once_is_sent_once() {
         .retry(Retry::times(2).delay(Duration::ZERO).also([Create]))
         .connect()
         .unwrap();
-    let request = client.create_aes_key(256).into_request();
+    let request = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut options = CallOptions::new();
     for (once, sent) in [(false, 2), (true, 1)] {
         options.once = once;
@@ -155,7 +182,11 @@ fn a_relayed_request_is_repeated_only_if_it_reads() {
         .retry(Retry::times(2).delay(Duration::ZERO).also([Create]))
         .connect()
         .unwrap();
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.locate().send().unwrap();
     let messages: Vec<_> = (line.sent.lock().unwrap().iter())
         .map(|message| kmipkit::ttlv::encode(&message.encode().unwrap()).unwrap())
@@ -197,7 +228,10 @@ fn what_the_program_wrote_is_repeated_only_if_it_is_known_to_read() {
     let server = serve(&certificates, 0);
     let mut client = builder(&certificates, &server).connect().unwrap();
     let options = CallOptions::new();
-    let create = client.create_aes_key(256).into_request();
+    let create = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let key = client.send(&create).unwrap().unique_identifier;
     let create = create.encode(Version::V2_1).unwrap();
     let get = client.get(&key).into_request();
@@ -234,7 +268,11 @@ fn a_connection_closed_while_idle_costs_no_request() {
         .connect()
         .unwrap();
     for calls in 1..=3 {
-        client.create_aes_key(256).send().unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap();
         assert_eq!(server.state.lock().unwrap().stored(), calls);
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
         server.wait_closed(calls);
@@ -246,7 +284,12 @@ fn a_connection_closed_while_idle_costs_no_request() {
         .pool(1)
         .unwrap();
     for calls in 1..=3 {
-        pool.get().unwrap().create_aes_key(256).send().unwrap();
+        pool.acquire()
+            .unwrap()
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap();
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
         server.wait_closed(calls);
     }
@@ -262,7 +305,11 @@ fn a_connection_with_bytes_nobody_asked_for_is_not_used_again() {
         .connect()
         .unwrap();
     for calls in 1..=2 {
-        client.create_aes_key(256).send().unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap();
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
     }
 }
@@ -277,7 +324,11 @@ fn a_connection_where_session_tickets_wait_is_used() {
     assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
     thread::sleep(std::time::Duration::from_millis(100));
     for _ in 0..2 {
-        client.create_aes_key(256).send().unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap();
     }
     assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 }
@@ -290,7 +341,11 @@ fn retries_can_be_turned_off_and_a_client_over_a_transport_never_retries() {
         .retry(Retry::never())
         .connect()
         .unwrap();
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     let id = &created.unique_identifier;
     server.lose(1);
     assert!(client.get(id).send().unwrap_err().is_connection_failure());
@@ -387,7 +442,11 @@ fn connecting_is_tried_again_only_when_told() {
         }
     });
     let mut client = late.join().unwrap().unwrap();
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 }
 
 /// Also after an answer that cannot be read, or a request that cannot be written.
@@ -406,7 +465,11 @@ fn a_connection_for_each_request_is_closed_after_a_failure() {
     // The server counts it on its own thread, maybe after the client has connected.
     servers::wait_for(&connections, 1);
     for connection in 2..=3 {
-        let unread = client.create_aes_key(256).send().unwrap_err();
+        let unread = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap_err();
         assert_eq!(unread.kind(), ErrorKind::InvalidResponse, "{unread:?}");
         assert_eq!(connections.load(Ordering::SeqCst), connection);
     }
@@ -432,7 +495,11 @@ fn a_connection_can_be_opened_and_closed_for_each_request() {
     assert_eq!(refused.kind(), ErrorKind::Configuration, "{refused:?}");
     assert!(events.lock().unwrap().is_empty());
 
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.get(&created.unique_identifier).send().unwrap();
     client.destroy(&created.unique_identifier).send().unwrap();
     // One connection each, although the server would have kept one open.
@@ -448,7 +515,11 @@ fn a_connection_can_be_opened_and_closed_for_each_request() {
 
     // By default the same three requests share one connection.
     let mut client = builder(&certificates, &server).connect().unwrap();
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.get(&created.unique_identifier).send().unwrap();
     client.destroy(&created.unique_identifier).send().unwrap();
     assert_eq!(server.connections.load(Ordering::SeqCst), 5);
@@ -466,8 +537,12 @@ fn a_pool_shares_its_connections_between_threads() {
             let pool = pool.clone();
             thread::spawn(move || {
                 for _ in 0..5 {
-                    let mut client = pool.get().unwrap();
-                    let created = client.create_aes_key(256).send().unwrap();
+                    let mut client = pool.acquire().unwrap();
+                    let created = client
+                        .create_aes_key(256, KeyPurpose::Encrypt)
+                        .unwrap()
+                        .send()
+                        .unwrap();
                     client.get(&created.unique_identifier).send().unwrap();
                 }
             })
@@ -483,11 +558,11 @@ fn a_pool_shares_its_connections_between_threads() {
     assert_eq!(pool.idle(), opened);
 
     // A pool that is full does not wait when asked not to.
-    let first = pool.get().unwrap();
-    let second = pool.get().unwrap();
-    assert!(pool.try_get().is_none());
+    let first = pool.acquire().unwrap();
+    let second = pool.acquire().unwrap();
+    assert!(pool.try_acquire().is_none());
     drop(first);
-    assert!(pool.try_get().is_some());
+    assert!(pool.try_acquire().is_some());
     drop(second);
 }
 
@@ -551,7 +626,7 @@ fn common_pool_closed_at_once() {
                 // The request ended: the server answered it.
                 assert_eq!(server.state.lock().unwrap().received.len(), 1);
             } else {
-                pool.close();
+                pool.close_now();
                 assert!(!answered.load(Ordering::SeqCst));
                 go_on.send(()).unwrap();
             }
@@ -575,7 +650,7 @@ fn a_pool_that_cannot_connect_says_so_and_recovers() {
         .unwrap();
     // Each failure gives its place back: the pool never fills with nothing.
     for _ in 0..3 {
-        assert!(matches!(pool.get(), Err(Error::Transport(_))));
+        assert!(matches!(pool.acquire(), Err(Error::Transport(_))));
     }
 }
 
@@ -587,9 +662,14 @@ fn a_client_put_in_the_place_of_the_one_lent_does_not_enter_the_pool() {
     let (server, another) = (serve(&certificates, 0), serve(&certificates, 0));
     let pool = builder(&certificates, &server).pool(1).unwrap();
     let mut foreign = builder(&certificates, &another).connect().unwrap();
-    std::mem::swap(&mut *pool.get().unwrap(), &mut foreign);
+    std::mem::swap(&mut *pool.acquire().unwrap(), &mut foreign);
     assert_eq!(pool.idle(), 0);
-    pool.get().unwrap().create_aes_key(128).send().unwrap();
+    pool.acquire()
+        .unwrap()
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert_eq!(server.state.lock().unwrap().stored(), 1);
     assert_eq!(another.state.lock().unwrap().stored(), 0);
 }
@@ -606,7 +686,7 @@ fn what_a_borrower_changes_on_a_pooled_client_does_not_reach_the_next() {
         .pool(1)
         .unwrap();
     {
-        let mut client = pool.get().unwrap();
+        let mut client = pool.acquire().unwrap();
         let counted = Arc::clone(&of_the_borrower);
         client.set_trace(move |_| *counted.lock().unwrap() += 1);
         client.add_credential(Credential::UsernameAndPassword {
@@ -620,7 +700,7 @@ fn what_a_borrower_changes_on_a_pooled_client_does_not_reach_the_next() {
     assert_eq!(*of_the_pool.lock().unwrap(), 0);
 
     // The same connection, lent again: the pool's trace, no credential.
-    let mut client = pool.get().unwrap();
+    let mut client = pool.acquire().unwrap();
     let preview = client.discover_versions().preview().unwrap();
     assert!(!preview.contains("Username"), "{preview}");
     client.discover_versions().send().unwrap();
@@ -643,7 +723,12 @@ fn a_trace_shows_every_exchange_without_its_secrets() {
         .connect()
         .unwrap();
 
-    let created = client.create_aes_key(256).name("traced").send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("traced")
+        .send()
+        .unwrap();
     let key = client.get(&created.unique_identifier).send().unwrap();
     server.lose(1);
     client.get(&created.unique_identifier).send().unwrap();
@@ -749,10 +834,10 @@ fn a_wait_for_a_connection_of_the_pool_is_traced() {
     )
     .unwrap();
     assert_eq!(pool.in_use(), 0);
-    let lent = pool.get().unwrap();
+    let lent = pool.acquire().unwrap();
     assert_eq!(pool.in_use(), 1);
     assert!(events.lock().unwrap().is_empty());
-    assert_eq!(pool.get().unwrap_err().kind(), ErrorKind::PoolTimeout);
+    assert_eq!(pool.acquire().unwrap_err().kind(), ErrorKind::PoolTimeout);
     let waits: Vec<Duration> = events
         .lock()
         .unwrap()
@@ -774,21 +859,21 @@ fn a_closed_pool_closes_the_clients_it_lent() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server).pool(2).unwrap();
-    let mut lent = pool.get().unwrap();
-    drop(pool.get().unwrap());
+    let mut lent = pool.acquire().unwrap();
+    drop(pool.acquire().unwrap());
     assert_eq!((pool.in_use(), pool.idle()), (1, 1));
     lent.query([kmipkit::spec::QueryFunction::QueryOperations])
         .send()
         .unwrap();
-    let other = pool.get().unwrap();
+    let other = pool.acquire().unwrap();
     let waits = {
         let pool = pool.clone();
-        std::thread::spawn(move || pool.get().map(drop))
+        std::thread::spawn(move || pool.acquire().map(drop))
     };
     std::thread::sleep(Duration::from_millis(50));
 
-    pool.close();
-    pool.close();
+    pool.close_now();
+    pool.close_now();
     assert!(pool.is_closed());
     let woken = waits.join().unwrap();
     assert!(matches!(woken, Err(Error::PoolClosed)), "{woken:?}");
@@ -800,8 +885,8 @@ fn a_closed_pool_closes_the_clients_it_lent() {
     assert!(refused.nothing_was_sent());
     let refused = lent.exchange_message(b"any", &Default::default());
     assert!(matches!(refused, Err(Error::PoolClosed)));
-    assert!(matches!(pool.get(), Err(Error::PoolClosed)));
-    assert!(matches!(pool.try_get(), Some(Err(Error::PoolClosed))));
+    assert!(matches!(pool.acquire(), Err(Error::PoolClosed)));
+    assert!(matches!(pool.try_acquire(), Some(Err(Error::PoolClosed))));
     drop((lent, other));
     assert_eq!((pool.in_use(), pool.idle()), (0, 0));
 }
@@ -833,7 +918,7 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
         .unwrap();
 
     armed.store(true, Ordering::SeqCst);
-    let failed = pool.get().map(drop).unwrap_err();
+    let failed = pool.acquire().map(drop).unwrap_err();
     assert!(failed.is_connection_failure(), "{failed:?}");
     assert!(
         !armed.load(Ordering::SeqCst),
@@ -841,7 +926,7 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
     );
     assert!(format!("{pool:?}").contains("open: 0"), "{pool:?}");
 
-    let again = pool.get().map(drop).unwrap_err();
+    let again = pool.acquire().map(drop).unwrap_err();
     assert!(again.is_connection_failure(), "{again:?}");
 }
 
@@ -860,15 +945,15 @@ fn a_trace_that_panics_on_a_wait_does_not_lose_the_connection() {
         .trace(|event| assert!(!matches!(event, Event::PoolWaited { .. }), "a wait"))
         .pool(1)
         .unwrap();
-    let lent = pool.get().unwrap();
+    let lent = pool.acquire().unwrap();
     std::thread::scope(|scope| {
-        let waits = scope.spawn(|| pool.get().map(drop));
+        let waits = scope.spawn(|| pool.acquire().map(drop));
         std::thread::sleep(Duration::from_millis(100));
         drop(lent);
         waits.join().unwrap().unwrap();
     });
     assert_eq!(pool.in_use(), 0);
-    pool.get().unwrap();
+    pool.acquire().unwrap();
 }
 
 /// A server that answers a byte at a time keeps every read within the
@@ -891,7 +976,11 @@ fn an_exchange_timeout_bounds_a_server_that_trickles() {
     // Timed from the request on: the connection is not what is measured
     // (resolving `localhost` alone can take seconds on Windows).
     let started = Instant::now();
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(error.is_connection_failure(), "{error:?}");
     assert!(
         started.elapsed() < Duration::from_secs(2),
@@ -919,7 +1008,8 @@ fn a_call_has_a_time_of_its_own() {
         .unwrap();
     let started = Instant::now();
     let error = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .timeout(Some(Duration::from_millis(300)))
         .send()
         .unwrap_err();
@@ -983,14 +1073,18 @@ fn a_client_reads_its_certificate_files_once_and_a_new_builder_again() {
         .version(Version::V2_1)
         .connection(Connection::PerRequest);
     let mut client = builder.clone().connect().unwrap();
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 
     // The file of the authority is now another: a connection of this
     // client, and of a pool of the same builder, still uses what it read.
     std::fs::write(&authority, "not a certificate").unwrap();
     client.get(&created.unique_identifier).send().unwrap();
     let pool = builder.pool(1).unwrap();
-    pool.get()
+    pool.acquire()
         .unwrap()
         .get(&created.unique_identifier)
         .send()

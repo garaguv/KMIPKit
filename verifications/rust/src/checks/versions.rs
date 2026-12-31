@@ -27,7 +27,7 @@ use kmipkit::protocol::objects::{
 };
 use kmipkit::protocol::operations::{
     AsynchronousCorrelationValues, CreateKeyPairRequest, CreateResponse, DefaultsInformation,
-    ObjectDefaults,
+    KeyPurpose, ObjectDefaults,
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
@@ -297,7 +297,9 @@ fn every_version(s: &mut Session) {
             since(s, Version::V3_0, "Name Reference")?;
             let name = s.name();
             let created = s.go("Create", |c| {
-                c.create_aes_key(256).name(&name).usage(cipher_usage())
+                c.create_aes_key(256, KeyPurpose::Encrypt)
+                    .unwrap()
+                    .name(&name)
             })?;
             let id = created.unique_identifier;
             s.track(&id);
@@ -315,8 +317,8 @@ fn every_version(s: &mut Session) {
 /// *Create*: an AES key with one more attribute.
 fn create_with(s: &mut Session, attribute: Attribute) -> Checked<Identifier> {
     let created = s.go("Create", |c| {
-        c.create_aes_key(256)
-            .usage(cipher_usage())
+        c.create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .attribute(attribute)
     })?;
     s.track(&created.unique_identifier);
@@ -331,9 +333,9 @@ fn pending_create(s: &mut Session) -> Checked<(String, Vec<u8>)> {
     let name = s.name();
     let answer = s
         .client()?
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name(&name)
-        .usage(cipher_usage())
         .asynchronous(AsynchronousIndicator::Mandatory)
         .send();
     match answer {
@@ -438,11 +440,11 @@ fn since_2_1(s: &mut Session) {
     //         <Attributes>
     //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //           <CryptographicLength type="Integer" value="256"/>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //           <Name>
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
-    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -500,11 +502,11 @@ fn since_2_1(s: &mut Session) {
     //         <Attributes>
     //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //           <CryptographicLength type="Integer" value="256"/>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //           <Name>
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
-    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>

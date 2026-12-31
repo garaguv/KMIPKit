@@ -163,7 +163,7 @@ class SafetyTest {
     }
 
     /** A handler of java.util.logging that keeps what it is told. */
-    private static java.util.logging.Handler keepingIn(List<java.util.logging.LogRecord> records) {
+    static java.util.logging.Handler keepingIn(List<java.util.logging.LogRecord> records) {
         return new java.util.logging.Handler() {
             @Override
             public void publish(java.util.logging.LogRecord record) {
@@ -419,7 +419,7 @@ class SafetyTest {
                 Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042"), Item.text(Tag.PASSWORD, "hunter2")));
         ClientOptions options = TestServer.get().options().credential("someone", null).credential(device);
         assertFalse(options.toString().contains("hunter2"), options.toString());
-        try (Pool pool = Pool.open(options, 2); Client one = pool.get(); Client two = pool.get()) {
+        try (Pool pool = Pool.open(options, 2); Client one = pool.acquire(); Client two = pool.acquire()) {
             for (Client client : List.of(one, two)) {
                 String preview = client.previewRequest(QUERY);
                 assertTrue(preview.contains("SN-0042") && preview.contains("someone"), preview);
@@ -460,17 +460,17 @@ class SafetyTest {
     @Test
     void aPoolWithNoConnectionLeftTimesOut() {
         try (Pool pool = Pool.open(TestServer.get().options().poolWait(Duration.ofMillis(200)), 1)) {
-            try (Client one = pool.get()) {
-                KmipException none = assertThrows(KmipException.class, pool::get);
+            try (Client one = pool.acquire()) {
+                KmipException none = assertThrows(KmipException.class, pool::acquire);
                 assertEquals(ErrorKind.POOL_TIMEOUT, none.kind());
-                assertTrue(pool.tryGet().isEmpty());
+                assertTrue(pool.tryAcquire().isEmpty());
                 assertEquals(KmipVersion.V2_1, one.version());
             }
-            pool.get().close();
+            pool.acquire().close();
         }
         // Zero does not wait, not even a millisecond.
-        try (Pool pool = Pool.open(TestServer.get().options().poolWait(Duration.ZERO), 1); Client one = pool.get()) {
-            KmipException none = assertThrows(KmipException.class, pool::get);
+        try (Pool pool = Pool.open(TestServer.get().options().poolWait(Duration.ZERO), 1); Client one = pool.acquire()) {
+            KmipException none = assertThrows(KmipException.class, pool::acquire);
             assertTrue(none.getMessage().contains("after 0"), none.getMessage());
             assertEquals(KmipVersion.V2_1, one.version());
         }
@@ -486,19 +486,19 @@ class SafetyTest {
         AtomicInteger own = new AtomicInteger();
         GetRequest missing = new GetRequest().uniqueIdentifier("no-such");
         try (Pool pool = Pool.open(TestServer.get().options().trace(event -> poolTrace.incrementAndGet()), 1)) {
-            try (Client first = pool.get()) {
+            try (Client first = pool.acquire()) {
                 assertThrows(KmipException.class, () -> first.get(missing));
             }
             int afterFirst = poolTrace.get();
             assertTrue(afterFirst > 0);
-            try (Client second = pool.get()) {
+            try (Client second = pool.acquire()) {
                 second.setTrace(event -> own.incrementAndGet());
                 assertThrows(KmipException.class, () -> second.get(missing));
             }
             assertEquals(afterFirst, poolTrace.get(), "the pool's trace was told of the second borrower's calls");
             int owned = own.get();
             assertTrue(owned > 0);
-            try (Client third = pool.get()) {
+            try (Client third = pool.acquire()) {
                 assertThrows(KmipException.class, () -> third.get(missing));
             }
             assertTrue(poolTrace.get() > afterFirst, "the third borrower has no trace");

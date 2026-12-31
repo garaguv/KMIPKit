@@ -27,15 +27,13 @@ gives an *Activation Date* that has come; it has to be Active to be used.
 Create a 256-bit AES symmetric key using the shortcut:
 
 ```cpp
-auto res = client.create_aes_key(256)
+auto res = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
     .name("backups")
-    .usage(kmipkit::spec::CryptographicUsageMask::Encrypt
-         | kmipkit::spec::CryptographicUsageMask::Decrypt)
     .send();
 std::cout << "Created key: " << res.unique_identifier.text << '\n';
 ```
 
-`create_aes_key_for` and others like it say the usage by what the key is for,
+`create_aes_key` and others like it say the usage by what the key is for,
 and `.active()` makes it *Active* in the same request: [keys made for one
 thing](../keys.md#keys-made-for-one-thing).
 

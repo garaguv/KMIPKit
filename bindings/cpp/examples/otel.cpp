@@ -67,7 +67,7 @@ int main() {
         {
             // The spans of both calls are under this one, whichever thread the library uses.
             const otel::Scope active(span);
-            const auto made = pool.create_aes_key(256).send().get();
+            const auto made = pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().get();
             (void)pool.destroy(made.unique_identifier).send().get();
         }
         span->End();

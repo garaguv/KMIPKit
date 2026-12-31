@@ -154,11 +154,7 @@ def test_common_agility_cancelled_rotation_keeps_the_new_key(server: Server) -> 
             running = asyncio.ensure_future(guard.rotate_async(pool, "dek", "python-cancelled"))
             with pytest.raises(asyncio.CancelledError) as cancelled:
                 await running
-            # Up to Python 3.10, who awaits the task gets another error, caused by that of the task.
-            carrier = (
-                cancelled.value if sys.version_info >= (3, 11) else cancelled.value.__context__
-            )
-            rotated: Rotated = carrier.rotated  # type: ignore[union-attr]
+            rotated: Rotated = cancelled.value.rotated  # type: ignore[attr-defined]
             assert sent[-1] == Operation.RE_KEY, "nothing is sent after it"
             assert rotated.created.unique_identifier == guard.key(client, "python-cancelled")
 
@@ -242,7 +238,7 @@ def test_a_timeout_carries_the_new_key(server: Server) -> None:
 
         async with await AsyncPool.connect(options(server, request_hook=hook), 1) as pool:
             with pytest.raises(TimeoutError) as late:
-                async with asyncio.timeout(None) as limit:  # type: ignore[attr-defined]
+                async with asyncio.timeout(None) as limit:
                     await guard.rotate_async(pool, "dek", "python-late")
             rotated: Rotated = late.value.__cause__.rotated  # type: ignore[union-attr]
             assert rotated.created.unique_identifier == guard.key(client, "python-late")

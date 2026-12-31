@@ -82,7 +82,7 @@ private:
             if (scheme == kSchemes.end()) {
                 return ssl_private_key_failure;
             }
-            auto client = kms.pool.get(); // it goes back to the pool at the end
+            auto client = kms.pool.acquire(); // it goes back to the pool at the end
             const auto signature = kms.key.sign(client, scheme->hash, scheme->padding, {message, size});
             if (signature.size() > max_out) {
                 return ssl_private_key_failure;
@@ -194,9 +194,8 @@ void serve(KmsKey& kms) {
 
 void example(Client& client, Pool& pool) {
     // A real program has the identifiers of its key in its settings.
-    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256, kmipkit::KeyPurpose::Sign)
                           .curve(spec::RecommendedCurve::P256)
-                          .usage(Mask::Sign, Mask::Verify)
                           .send();
     const Id private_key = pair.private_key_unique_identifier;
     const Id public_key = pair.public_key_unique_identifier;

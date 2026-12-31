@@ -29,6 +29,7 @@ import {
   CryptographicUsageMask,
   Envelope,
   EventKind,
+  KeyPurpose,
   libraryVersion,
   Pool,
   QueryRequest,
@@ -227,13 +228,13 @@ test('the span of a call is under the span it was made in', async () => {
     await Client.connect({ ...server.options({ trace: telemetry.trace }), port }),
   );
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage });
   await client.activate(uniqueIdentifier);
   const envelope = closing(new Envelope(String(uniqueIdentifier)));
   spans.reset();
   const id = await task(async () => {
     await client.query();
-    await client.sendBatch(batchOfOne(client));
+    await batchOfOne(client).send();
     await envelope.seal(client, Buffer.from('data'), Buffer.alloc(0));
   });
   assert.deepEqual(under(id), ['Batch', 'Encrypt', 'Query']);
@@ -245,11 +246,7 @@ test('the span of a request of an AsyncPool is under the span it was made in', a
   const work = () =>
     task(async () => {
       // In flight at once, those of the other task too.
-      await Promise.all([
-        pool.query(),
-        pool.sendRaw(new QueryRequest()),
-        pool.sendBatch(batchOfOne(pool)),
-      ]);
+      await Promise.all([pool.query(), pool.sendRaw(new QueryRequest()), batchOfOne(pool).send()]);
       await pool.query();
     });
   const ids = await Promise.all([work(), work()]);

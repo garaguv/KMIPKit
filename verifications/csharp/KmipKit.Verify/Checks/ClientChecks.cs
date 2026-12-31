@@ -180,11 +180,11 @@ public static class ClientChecks
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
         //       </Name>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.CheckIf(Area.Retry, "Retry: a Create that may have arrived is not sent again",
@@ -200,11 +200,11 @@ public static class ClientChecks
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
         //       </Name>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.CheckIf(Area.Hooks, "Hook: refuses a request", "every Destroy",
@@ -409,8 +409,8 @@ public static class ClientChecks
             {
                 for (int index = 0; index < 3; index++)
                 {
-                    using Client client = pool.Get();
-                    Id id = client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier!;
+                    using Client client = pool.Acquire();
+                    Id id = client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier!;
                     made.Enqueue(id);
                     // The client compares: an answer of another thread is an error.
                     client.Get(id).Send();
@@ -442,10 +442,10 @@ public static class ClientChecks
     private static void ClosedWithOneLent(Session s)
     {
         Pool pool = Named("connect", () => Pool.Open(s.ConnectOptions(), 2));
-        using Client client = Named("connect", pool.Get);
+        using Client client = Named("connect", pool.Acquire);
         pool.Dispose();
         Closed("a request of the client that was lent", "the pool", () => client.DiscoverVersions(new()));
-        Closed("asking the pool for another", "the pool", () => pool.Get());
+        Closed("asking the pool for another", "the pool", () => pool.Acquire());
     }
 
     private static void Closed(string what, string of, Action call)
@@ -518,7 +518,7 @@ public static class ClientChecks
         var made = new ConcurrentQueue<Id>();
         async Task<Id> Create()
         {
-            Id id = (await pool.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
+            Id id = (await pool.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
             made.Enqueue(id);
             return id;
         }
@@ -547,9 +547,9 @@ public static class ClientChecks
     private static async Task OneClientKept(Session s)
     {
         await using AsyncPool pool = await OpenAsync(s, 2);
-        await using (AsyncClient client = await Settled("connect", pool.GetAsync()))
+        await using (AsyncClient client = await Settled("connect", pool.AcquireAsync()))
         {
-            Id id = (await Settled("Create", client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send())).UniqueIdentifier!;
+            Id id = (await Settled("Create", client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Send())).UniqueIdentifier!;
             s.Track(id);
             await Settled("Get", client.Get(id).Send());
             Session.Ensure((pool.InUse, pool.Idle) == (1, 0),
@@ -590,9 +590,9 @@ public static class ClientChecks
     {
         Client client = s.Client();
         using Batch batch = client.Batch().WithOnError(BatchErrorContinuationOption.Continue);
-        Receipt<CreateResponse> first = batch.Add(client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Request);
+        Receipt<CreateResponse> first = batch.Add(client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Request);
         Receipt<GetResponse> none = batch.Add(new GetRequest().WithUniqueIdentifier(NoSuch));
-        Receipt<CreateResponse> last = batch.Add(client.CreateAesKey(128).WithUsage(Kit.CipherUsage).Request);
+        Receipt<CreateResponse> last = batch.Add(client.CreateAesKey(128, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Request);
         BatchResults results = Envelopes.Step(s, "send the batch", _ => batch.Send());
         // Every one that was made, before the first failure ends it.
         var made = new[] { first, last }.Select(receipt =>
@@ -690,7 +690,7 @@ public static class ClientChecks
         // Not through the session, which would open another connection.
         try
         {
-            s.Track(s.Client().CreateAesKey(256).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier);
+            s.Track(s.Client().CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier);
             throw Fail.Wrong("the Create was sent again");
         }
         catch (KmipException e)
@@ -746,7 +746,7 @@ public static class ClientChecks
         try
         {
             id = Envelopes.Step(s, "Create",
-                c => c.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier!);
+                c => c.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier!);
         }
         finally
         {
@@ -787,7 +787,7 @@ public static class ClientChecks
 
     private static void AnEventForEachCall(Session s) => Traced(s, EventKind.Call, (client, events) =>
     {
-        Id id = Named("Create", () => client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
+        Id id = Named("Create", () => client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
         s.Track(id);
         Named("Get", () => client.Get(id).Send());
         Named("Destroy", () => client.Destroy(id).Send());
@@ -882,7 +882,7 @@ public static class ClientChecks
         Wait(other.DisposeAsync().AsTask());
         Wait(other.DisposeAsync().AsTask());
         Closed("a request of the client", "it", () => client.DiscoverVersions(new()));
-        Closed("asking the pool for a client", "it", () => pool.Get());
+        Closed("asking the pool for a client", "it", () => pool.Acquire());
         Closed("a request of the asynchronous pool", "it", () => Wait(other.DiscoverVersionsAsync(new())));
         Closed("sealing with the envelope", "it", () => envelope.Seal(s.Client(), [], []));
     }
@@ -891,7 +891,7 @@ public static class ClientChecks
 
     private static void ShownIsSent(Session s) => Traced(s, EventKind.Request, (client, events) =>
     {
-        CreateCall<CreateResponse> call = client.CreateAesKey(256).WithUsage(Kit.CipherUsage);
+        CreateCall<CreateResponse> call = client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage);
         Named("validate the request", () =>
         {
             call.Validate();
@@ -1036,7 +1036,7 @@ public static class ClientChecks
         Profile profile = ProfileOf(s);
         using Client client = Named("connect with the profile",
             () => Client.Connect(s.ConnectOptions().WithProfile(profile)));
-        Id id = Named("Create", () => client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
+        Id id = Named("Create", () => client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
         s.Track(id);
         Named("Get", () => client.Get(id).Send());
         Named("Destroy", () => client.Destroy(id).Send());

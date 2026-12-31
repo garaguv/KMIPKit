@@ -31,7 +31,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 			return err
 		},
 		"batch": func(pool *kmipkit.AsyncPool, ctx context.Context) error {
-			_, err := pool.SendBatch(ctx, batch(pool))
+			_, err := batch(pool).Send(ctx)
 			return err
 		},
 		"operation": func(pool *kmipkit.AsyncPool, ctx context.Context) error {
@@ -43,12 +43,12 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 			return err
 		},
 		"retire": func(pool *kmipkit.AsyncPool, ctx context.Context) error {
-			made, err := pool.CreateAESKey(ctx, 256)
+			made, err := pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 			if err != nil {
 				return err
 			}
 			reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
-			_, err = pool.Retire(ctx, made.UniqueIdentifier, reason.Item())
+			_, err = pool.Retire(ctx, made.UniqueIdentifier, reason)
 			return err
 		},
 	} {

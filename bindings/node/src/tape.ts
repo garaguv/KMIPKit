@@ -53,8 +53,7 @@ export function keyIdentifier(
  * a name are for the program to give:
  *
  *     const none = new Uint8Array();
- *     await client.createAesKey(256, {
- *       usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
+ *     await client.createAesKey(256, KeyPurpose.ENCRYPT, {
  *       attributes: tape.attributesToCreate(TapeFormat.LTO6, kad, none, 'XXA012L6'),
  *     });
  *

@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::protocol::operations::{EncryptRequest, Payload, QueryResponse};
+use kmipkit::protocol::operations::{EncryptRequest, KeyPurpose, Payload, QueryResponse};
 use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Operation};
 use kmipkit::ttlv::{self, Value};
 use kmipkit::{Client, ErrorKind, Version, client::Verdict};
@@ -274,7 +274,8 @@ fn common_agility_renewal_of_a_reference() {
     let found = found.unwrap().certificates;
     let web = found.iter().find(|one| one.names == ["web"]).unwrap();
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Ec, 256)
+        .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)
+        .unwrap()
         .send();
     let key = pair.unwrap().public_key_unique_identifier;
     assert!(matches!(key, Identifier::Reference(_)), "{key:?}");
@@ -336,7 +337,11 @@ fn common_agility_listener_that_throws() {
         panic!("the listener panics");
     });
     let mut client = over(&guard, shared.clone(), Version::V2_1);
-    client.create_aes_key(128).send().unwrap();
+    client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert_eq!(TOLD.load(Ordering::Relaxed), 1);
     assert_eq!(shared.0.lock().unwrap().stored(), 1);
 }

@@ -449,7 +449,7 @@ pub unsafe extern "C" fn kmip_send_with(
 }
 
 /// `kmip_send_with` through a client of the pool, taken for this request as
-/// `kmip_pool_get` takes one and given back at the end. Several threads may
+/// `kmip_pool_acquire` takes one and given back at the end. Several threads may
 /// call it at once. `call` may be null. From 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_send_with(
@@ -461,7 +461,7 @@ pub unsafe extern "C" fn kmip_pool_send_with(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
-        let mut client = crate::client::pool(pool_pointer)?.get()?;
+        let mut client = crate::client::pool(pool_pointer)?.acquire()?;
         dispatch(
             operation,
             Sending {

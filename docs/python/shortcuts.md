@@ -2,7 +2,7 @@
 
 The Rust client starts each request with a call that takes what the
 operation needs and refines it with methods:
-`client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()`.
+`client.create_aes_key(256, KeyPurpose.ENCRYPT).name("backups").send()`.
 Python has the same calls, with the same names and the same arguments in
 the same order, written as Python writes such things: one method, the
 refinements as keyword arguments
@@ -10,12 +10,8 @@ refinements as keyword arguments
 
 <!-- python-example: bindings/python/tests/guide.py#shortcuts -->
 ```python
-# Rust: client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()
-created = client.create_aes_key(
-    256,
-    name="backups",
-    usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-)
+# Rust: client.create_aes_key(256, KeyPurpose.ENCRYPT).name("backups").send()
+created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups")
 key = created.unique_identifier
 # Rust: client.get(&key).key_format(KeyFormatType::Raw).send()
 got = client.get(key, key_format_type=KeyFormatType.RAW)
@@ -23,7 +19,7 @@ print(f"{key}: {len(got.object.key_bytes(client.version))} bytes")
 
 # The request a shortcut builds, without sending it (Rust:
 # .into_request()), checked and shown (Rust: .validate(), .preview()).
-request = operations.create_aes_key_request(256, name="backups")
+request = operations.create_aes_key_request(256, KeyPurpose.ENCRYPT, name="backups")
 client.validate_request(request)
 print(client.preview_request(request))
 client.destroy(key)
@@ -45,6 +41,7 @@ RequestMessage
       Attributes
         CryptographicAlgorithm: AES
         CryptographicLength: 256
+        CryptographicUsageMask: Encrypt Decrypt
         Name
           NameValue: backups
           NameType: UninterpretedTextString
@@ -76,10 +73,9 @@ Rust call takes.
 | Rust | Python | Operation |
 |---|---|---|
 | `create(object_type)` | `create(object_type)` | *Create* |
-| `create_symmetric_key(algorithm, length)` | `create_symmetric_key(algorithm, length)` | *Create* of a *Symmetric Key* |
-| `create_aes_key(length)` | `create_aes_key(length)` | the same, *AES* |
-| `create_key_pair(algorithm, length)` | `create_key_pair(algorithm, length)` | *Create Key Pair* |
-| `create_aes_key_for(length, purpose)` | `create_aes_key_for(length, purpose)` | *Create* |
+| `create_symmetric_key(algorithm, length, purpose)` | `create_symmetric_key(algorithm, length, purpose)` | *Create* of a *Symmetric Key* |
+| `create_aes_key(length, purpose)` | `create_aes_key(length, purpose)` | the same, *AES* |
+| `create_key_pair(algorithm, length, purpose)` | `create_key_pair(algorithm, length, purpose)` | *Create Key Pair* |
 | `create_hmac_key(hashing_algorithm, length)` | `create_hmac_key(hashing_algorithm, length)` | *Create* |
 | `create_rsa_key_pair(length, purpose)` | `create_rsa_key_pair(length, purpose)` | *Create Key Pair* |
 | `create_ec_key_pair(curve, purpose)` | `create_ec_key_pair(curve, purpose)` | *Create Key Pair* |
@@ -160,7 +156,7 @@ the request, named as the specification names them.
 | `.extension_field(item)` | every call | `call=Call(extensions=[item])` |
 | a setting of the call (`.mask_names(...)`...) | every call | `call=Call(mask_names=MaskNames.NUMBER)` ([settings](settings.md#call)) |
 | `.send()` | every call | the method itself: it sends and returns the response |
-| `.request()`, `.into_request()` | every call | `operations.create_aes_key_request(256)`, the function of each start: [below](#the-request-without-sending-it) |
+| `.request()`, `.into_request()` | every call | `operations.create_aes_key_request(256, KeyPurpose.ENCRYPT)`, the function of each start: [below](#the-request-without-sending-it) |
 | `.validate()`, `.preview()` | every call | `client.validate_request(request)`, `client.preview_request(request)` |
 | `.with(change)` | every call | the keyword of the field, or the [request form](requests.md#requests-as-objects) |
 
@@ -201,17 +197,17 @@ What is particular to Python:
 
 - **The order of the attributes** is the order Rust gives them when its
   refinements are written in the order of this page:
-  `create_aes_key(256, name="k", usage=u, attributes=more)` sends
+  `create_aes_key(256, KeyPurpose.ENCRYPT, name="k", usage=u, attributes=more)` sends
   *Cryptographic Algorithm*, *Cryptographic Length*, *Name*, *Cryptographic
   Usage Mask*, then the attributes of `more`, as
-  `create_aes_key(256).name("k").usage(u)` followed by `.attribute(...)`
+  `create_aes_key(256, KeyPurpose.ENCRYPT).name("k").usage(u)` followed by `.attribute(...)`
   for each.
 - **The `Attributes` given are not changed.** When the shortcut adds
   something, the request gets a new list with a copy of each attribute
   given after its own; one given with `add_raw` stays sent as it is. When
   it adds nothing (no `name=`, no `usage=`), the request holds the list
   given, as before.
-- **`create_key_pair(algorithm, length)`** takes both, as Rust does; they
+- **`create_key_pair(algorithm, length, purpose)`** takes both, as Rust does; they
   start the `common_attributes`. A *Create Key Pair* without them (the
   algorithm in a template, a vendor's attributes) is the request form,
   `client.send(CreateKeyPairRequest(common_attributes=...))`. `name=` and
@@ -236,12 +232,12 @@ the receipt its result is read with ([batches](batches.md)).
 
 ```python
 from kmipkit import Id
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose
 
 batch = client.batch()
-created = batch.create_aes_key(256, name="backups", usage=CryptographicUsageMask.ENCRYPT)
+created = batch.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups", usage=CryptographicUsageMask.ENCRYPT)
 activated = batch.activate(Id.placeholder())   # the key the request before made
-results = client.send_batch(batch)
+results = batch.send()
 print(results.get(created).unique_identifier, results.get(activated).unique_identifier)
 ```
 
@@ -251,9 +247,10 @@ print(results.get(created).unique_identifier, results.get(activated).unique_iden
 
 ```python
 from kmipkit import Id
+from kmipkit.constants import KeyPurpose
 
 async def rotate(name: str) -> str | Id:
-    created = await async_pool.create_aes_key(256, name=name)
+    created = await async_pool.create_aes_key(256, KeyPurpose.ENCRYPT, name=name)
     await async_pool.activate(created.unique_identifier)
     replaced = await async_pool.re_key(created.unique_identifier)
     return replaced.unique_identifier
@@ -283,10 +280,11 @@ of `Call` ([settings](settings.md#call)):
 
 ```python
 from kmipkit import Call
-from kmipkit.constants import CryptographicUsageMask, MaskNames
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose, MaskNames
 
 client.create_aes_key(
     256,
+    KeyPurpose.ENCRYPT,
     usage=CryptographicUsageMask.ENCRYPT,
     call=Call(mask_names=MaskNames.NUMBER),   # this request writes its mask as a number
 )
@@ -314,12 +312,12 @@ response = client.send(request)    # an EncryptResponse
 
 | Rust | Python |
 |---|---|
-| `client.create_aes_key(256).name("k").into_request()` | `operations.create_aes_key_request(256, name="k")` |
+| `client.create_aes_key(256, KeyPurpose.ENCRYPT).name("k").into_request()` | `operations.create_aes_key_request(256, KeyPurpose.ENCRYPT, name="k")` |
 | `client.encrypt(&key, data).into_request()` | `operations.encrypt_request(key, data)` |
 | `call.validate()`, `call.preview()` | `client.validate_request(request)`, `client.preview_request(request)`; on the asynchronous pool, `await pool.validate_request(request)` |
 
 A batch keeps the same request in the receipt its method gives:
-`client.batch().create_aes_key(256).request`.
+`client.batch().create_aes_key(256, KeyPurpose.ENCRYPT).request`.
 
 ## A field no shortcut has
 
@@ -329,6 +327,99 @@ request form (`operations.GetRequest(...)`, sent with `client.send`) has
 the same fields; a program writes it to keep a request, build it in one
 place and send it in another, or add it to a batch with `batch.add`
 ([requests as objects](requests.md#requests-as-objects)).
+
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `encrypt_aes_gcm(key, data)` |
+| Decrypt it | `decrypt_aes_gcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `encrypt_chacha20_poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `decrypt_chacha20_poly1305(encrypted)` |
+| An object by its name | `find_by_name(name)` |
+| An AES key by HKDF | `derive_aes_key_hkdf(key, length, purpose, info=...)` |
+| An AES key by PBKDF2 | `derive_aes_key_pbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `get_wrapped_key(key, wrapping_key, how=...)` |
+| The same, registered | `register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` |
+| The same, imported | `import_wrapped_key(new_identifier, algorithm, length, wrapped, wrapping_key, usage)` |
+| A certificate for a CSR | `certify_csr(csr)` |
+| Is the server ready for post-quantum | `post_quantum_readiness()` |
+
+`encrypt_aes_gcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`find_by_name` a `Found` (`one`, `all`); and `post_quantum_readiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where None is *not known*. They
+are in `Client` and in `AsyncPool`, and send the request.
+
+`how` a key is wrapped is a `WrapMode`: `PADDED` if it is not said, `UNPADDED` or `OF_THE_KEY`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `active=True` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says.
+
+```python
+import os
+
+from kmipkit import Attributes, Client, Id, Item
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    CryptographicUsageMask,
+    KeyFormatType,
+    KeyPurpose,
+    LinkType,
+    SecretDataType,
+)
+from kmipkit.structures import KeyBlock, SecretData
+
+
+def key_of_a_password(client: Client, password: str) -> tuple[str | Id, bytes]:
+    """The password, stored in the server; and an AES key derived from it, with the salt,
+    which is kept to derive the same key again."""
+    block = KeyBlock(KeyFormatType.OPAQUE, password.encode())
+    stored = client.register(
+        SecretData(SecretDataType.PASSWORD, block).to_item(),
+        usage=CryptographicUsageMask.DERIVE_KEY,
+        active=True,
+    )
+    salt = os.urandom(16)
+    key = client.derive_aes_key_pbkdf2(
+        stored.unique_identifier, 256, KeyPurpose.ENCRYPT, salt, active=True
+    )
+    return key.unique_identifier, salt
+
+
+def key_for_invoices(client: Client) -> str | Id:
+    """A key to derive others from, and one of them."""
+    usage = CryptographicUsageMask.DERIVE_KEY
+    parent = client.create_aes_key(256, KeyPurpose.ENCRYPT, usage=usage, active=True).unique_identifier
+    key = client.derive_aes_key_hkdf(
+        parent, 256, KeyPurpose.ENCRYPT, info=b"invoices", active=True
+    )
+    return key.unique_identifier
+
+
+def copied(client: Client, key: str | Id) -> str | Id:
+    """A key to wrap others with; and `key`, read wrapped with it and stored again."""
+    made = client.create_aes_key(256, KeyPurpose.WRAP, active=True)
+    wrapping_key = made.unique_identifier
+    wrapped = client.get_wrapped_key(key, wrapping_key)
+    usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
+    aes = client.register_wrapped_key(
+        CryptographicAlgorithm.AES, 256, wrapped, wrapping_key, usage, active=True
+    )
+    return aes.unique_identifier
+
+
+def signed(client: Client, csr: bytes, authority: str) -> str | Id:
+    """A certificate for the request, signed by an authority of the server."""
+    link = Item.link(LinkType.CERTIFICATE_LINK, authority, client.version)
+    return client.certify_csr(csr, attributes=Attributes().add_item(link)).unique_identifier
+```
 
 ## Retiring an object
 

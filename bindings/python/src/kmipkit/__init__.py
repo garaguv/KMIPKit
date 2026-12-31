@@ -23,7 +23,8 @@ What is where:
                          operation (client.create, client.get...), with the
                          fields of the request as keyword arguments; the
                          Rust client's shortcuts take the arguments of its
-                         call first: client.create_aes_key(256, name="k"),
+                         call first:
+                         client.create_aes_key(256, KeyPurpose.ENCRYPT),
                          client.encrypt(key, data).
     Profile, Call        A server's profile, for its connection (built in,
                          or loaded from a file; client.detect_profile()
@@ -32,7 +33,7 @@ What is where:
     Settings             The settings as one value: for Options, a Call,
                          a Batch, or a client already connected.
     Pool, AsyncPool      Connections shared by threads; the same for asyncio.
-    Batch                Several requests in one message.
+    Batch, AsyncBatch    Several requests in one message, of a client or of a pool.
     Attributes, Item     The attributes of an object; any structure of KMIP.
     CryptographicParameters, RevocationReason, Name, KeyBlock, SymmetricKey...
                          The structures built most, from named fields:
@@ -86,7 +87,7 @@ from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level
 from .aio import AsyncClient, AsyncPool, AsyncTransport
 from .attributes import Attributes
-from .batch import Batch, BatchResults
+from .batch import AsyncBatch, Batch, BatchResults
 from .blind_index import BlindIndex
 from .client import (
     Client,
@@ -110,6 +111,7 @@ from .client import (
     Verdict,
 )
 from .constants import Origin
+from .daily import EncryptedData, Found, PostQuantumReadiness, Protection
 from .envelope import Envelope, RewrapReport, SealedInfo
 from .errors import (
     ClosedError,
@@ -217,6 +219,7 @@ __version__ = "1.6.1"
 
 __all__ = [
     "TRACE",
+    "AsyncBatch",
     "AsyncClient",
     "AsyncPool",
     "AsyncTransport",
@@ -236,11 +239,13 @@ __all__ = [
     "DataSource",
     "DetectedProfile",
     "Done",
+    "EncryptedData",
     "Envelope",
     "ErrorValues",
     "Event",
     "Fill",
     "FipsState",
+    "Found",
     "Handler",
     "HeaderFields",
     "HttpError",
@@ -272,6 +277,7 @@ __all__ = [
     "PlanChanged",
     "Pool",
     "PoolTimeout",
+    "PostQuantumReadiness",
     "PrivateKey",
     "ProbeFinding",
     "ProbeInterrupted",
@@ -285,6 +291,7 @@ __all__ = [
     "ProfileEntry",
     "ProfileIdentity",
     "ProfileNote",
+    "Protection",
     "PublicKey",
     "PurgeLink",
     "PurgePlan",

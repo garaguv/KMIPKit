@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * An item of a KMIP message: a value with its tag, or a structure of items.
@@ -48,13 +49,22 @@ public final class Item implements ItemSource {
     private final Object value;
 
     /**
-     * This item: with it, an item is an {@link ItemSource}. From 1.7.0 on.
+     * This item: with it, an item is an {@link ItemSource}. From 2.0.0 on.
      *
      * @return this item
      */
     @Override
     public Item item() {
         return this;
+    }
+
+    /** Erases its bytes, for one that the program never sees. */
+    void erase() {
+        if (value instanceof byte[] bytes) {
+            java.util.Arrays.fill(bytes, (byte) 0);
+        } else if (value instanceof List<?> inside) {
+            inside.forEach(item -> ((Item) item).erase());
+        }
     }
 
     private Item(int tag, int type, Object value) {
@@ -678,7 +688,7 @@ public final class Item implements ItemSource {
     public String describe() {
         MemorySegment pointer = toNative();
         try {
-            return Read.ownedText(Native.kmip_item_describe(pointer));
+            return Read.ownedText(Native.kmip_item_describe(pointer, MemorySegment.NULL));
         } finally {
             Native.kmip_item_free(pointer);
         }
@@ -701,7 +711,7 @@ public final class Item implements ItemSource {
         }
         MemorySegment pointer = toNative();
         try (Marshal marshal = new Marshal()) {
-            String described = Read.ownedText(Native.kmip_item_describe_naming(pointer, naming.write(marshal)));
+            String described = Read.ownedText(Native.kmip_item_describe(pointer, naming.write(marshal)));
             if (described == null) {
                 throw new IllegalArgumentException("Naming.vendors: the library knows no product called so");
             }
@@ -738,7 +748,7 @@ public final class Item implements ItemSource {
             MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);
             MemorySegment error = marshal.pointer();
             MemorySegment names = naming == null ? MemorySegment.NULL : naming.write(marshal);
-            int status = Native.kmip_item_encode_naming(pointer, encoding.number(), names, buffer, error);
+            int status = Native.kmip_item_encode(pointer, encoding.number(), names, buffer, error);
             KmipException.check(status, error);
             try {
                 byte[] bytes = Read.buffer(buffer);
@@ -799,15 +809,11 @@ public final class Item implements ItemSource {
      * @throws KmipException if it is not an item in that encoding
      */
     public static Item decode(Encoding encoding, byte[] bytes, Naming naming) {
-        try (Marshal marshal = new Marshal()) {
-            MemorySegment out = marshal.pointer();
-            MemorySegment error = marshal.pointer();
-            MemorySegment names = naming == null ? MemorySegment.NULL : naming.write(marshal);
-            int status = Native.kmip_item_decode_naming(
-                encoding.number(), marshal.cBytes(bytes), bytes.length, names, out, error);
-            KmipException.check(status, error);
-            return owned(out.get(ADDRESS, 0), "the decoded item");
+        // The names are for text: none for TTLV, which is then of any size.
+        if (naming == null || encoding == Encoding.TTLV) {
+            return read(encoding, bytes, marshal -> MemorySegment.NULL);
         }
+        return read(encoding, bytes, marshal -> reading(marshal, naming, 0, 0, 0));
     }
 
     /**
@@ -857,12 +863,25 @@ public final class Item implements ItemSource {
         if (maxMessageSize < 0 || maxDepth < 0 || maxMessageItems < 0) {
             throw new IllegalArgumentException("a limit is not negative: 0 is its default");
         }
+        return read(encoding, bytes, marshal -> reading(marshal, naming, maxMessageSize, maxDepth, maxMessageItems));
+    }
+
+    private static MemorySegment reading(Marshal marshal, Naming naming, long size, long depth, long items) {
+        MemorySegment how = marshal.sized(Structs.KMIP_READING);
+        how.set(ADDRESS, Layouts.offset(Structs.KMIP_READING, "names"),
+            naming == null ? MemorySegment.NULL : naming.write(marshal));
+        how.set(JAVA_LONG, Layouts.offset(Structs.KMIP_READING, "max_message_size"), size);
+        how.set(JAVA_LONG, Layouts.offset(Structs.KMIP_READING, "max_depth"), depth);
+        how.set(JAVA_LONG, Layouts.offset(Structs.KMIP_READING, "max_message_items"), items);
+        return how;
+    }
+
+    private static Item read(Encoding encoding, byte[] bytes, Function<Marshal, MemorySegment> reading) {
         try (Marshal marshal = new Marshal()) {
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            MemorySegment names = naming == null ? MemorySegment.NULL : naming.write(marshal);
-            int status = Native.kmip_item_decode_within(encoding.number(), marshal.cBytes(bytes), bytes.length, names,
-                maxMessageSize, maxDepth, maxMessageItems, out, error);
+            int status = Native.kmip_item_decode(
+                encoding.number(), marshal.cBytes(bytes), bytes.length, reading.apply(marshal), out, error);
             KmipException.check(status, error);
             return owned(out.get(ADDRESS, 0), "the decoded item");
         }

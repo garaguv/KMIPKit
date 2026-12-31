@@ -75,9 +75,8 @@ struct Made {
 
 /// A new P-256 pair. A real program has the identifiers of its keys in its settings.
 Signer new_signer(Client& client, Made& made) {
-    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256, kmipkit::KeyPurpose::Sign)
                           .curve(spec::RecommendedCurve::P256)
-                          .usage(Mask::Sign, Mask::Verify)
                           .send();
     const Id private_key = pair.private_key_unique_identifier;
     const Id public_key = pair.public_key_unique_identifier;

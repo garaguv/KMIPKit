@@ -315,6 +315,7 @@ class CentralOptions(Structure):
         ("ca_files_count", c_size_t),
         ("crl_files", POINTER(c_char_p)),
         ("crl_files_count", c_size_t),
+        ("allow_common_name", c_bool),
     ]
 
 
@@ -367,11 +368,11 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_signing_key_sign_with": (_S, (_P, c_char_p, c_char_p, _PP, _PP)),
     "kmip_agility_inventory_export": (_S, (c_char_p, c_uint32, _PP, _PP)),
     "kmip_agility_inventory_cbom": (_S, (c_char_p, c_char_p, _PP, _PP)),
-    "kmip_agility_inventory_start_with": (
+    "kmip_agility_inventory_start": (
         _S,
         (_P, POINTER(InventoryOptions), c_uint32, _PP, _PP),
     ),
-    "kmip_agility_certificates_start_with": (
+    "kmip_agility_certificates_start": (
         _S,
         (c_uint64, POINTER(InventoryOptions), c_uint32, _PP, _PP),
     ),

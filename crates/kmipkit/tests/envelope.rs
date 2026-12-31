@@ -16,7 +16,8 @@ use kmipkit::client::Verdict;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::RevocationReason;
-use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, Tag};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{Operation, RevocationReasonCode, Tag};
 use kmipkit::ttlv::Value;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
@@ -32,8 +33,8 @@ fn connected() -> (Client, Shared) {
 /// An Active AES-256 key that may Encrypt and Decrypt.
 fn kms_key(client: &mut Client) -> String {
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     client.activate(&created.unique_identifier).send().unwrap();
@@ -405,6 +406,31 @@ fn opened_data_keys_are_kept_within_their_limits_only() {
 }
 
 #[test]
+fn common_envelope_stream_fails_with_another_call() {
+    struct Fails;
+    impl std::io::Write for Fails {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            let of_another = kmipkit::ttlv::decode(b"no").unwrap_err();
+            Err(std::io::Error::other(of_another))
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let (mut client, _shared) = connected();
+    for keeps in [false, true] {
+        let mut envelope = Envelope::new(kms_key(&mut client));
+        if keeps {
+            envelope = envelope.reuse_data_key(100, Duration::from_secs(3600));
+            envelope.seal(&mut client, b"first", b"").unwrap();
+        }
+        let failure = envelope.seal_stream(&mut client, &[1; 10][..], Fails, b"");
+        assert_eq!(failure.unwrap_err().nothing_was_sent(), keeps);
+    }
+}
+
+#[test]
 fn a_data_key_is_reused_up_to_its_bytes_only() {
     let (mut client, shared) = connected();
     let key = kms_key(&mut client);
@@ -544,7 +570,8 @@ fn a_file_that_grows_is_sealed_whole_and_counts() {
 }
 
 /// The same, when the second *Encrypt* is refused: the first was sent.
-/// What the program says in an error of its own is only a text.
+/// What the program says in an error of its own is only a text: the data key was
+/// wrapped before.
 #[test]
 fn a_writer_does_not_say_whether_something_was_sent() {
     struct Full;
@@ -837,7 +864,7 @@ fn threads_share_an_envelope_and_a_pool() {
         .version(Version::V2_1)
         .pool(4)
         .unwrap();
-    let key = kms_key(&mut pool.get().unwrap());
+    let key = kms_key(&mut pool.acquire().unwrap());
     let envelope = Arc::new(
         Envelope::new(&key)
             .reuse_data_key(5, Duration::from_secs(60))
@@ -850,7 +877,7 @@ fn threads_share_an_envelope_and_a_pool() {
             thread::spawn(move || {
                 for message in 0..10 {
                     let data = format!("thread {thread} message {message}");
-                    let mut client = pool.get().unwrap();
+                    let mut client = pool.acquire().unwrap();
                     let sealed = envelope
                         .seal(&mut client, data.as_bytes(), CONTEXT)
                         .unwrap();
@@ -1213,7 +1240,7 @@ fn a_kms_key_named_by_a_reference_seals_and_opens() {
     let name = Envelope::new(Identifier::Name("k".into()));
     let error = name.seal(&mut client, b"data", CONTEXT).unwrap_err();
     assert!(matches!(error, Error::Envelope(_)), "{error}");
-    assert!(!error.nothing_was_sent(), "{error}");
+    assert!(error.nothing_was_sent(), "{error}");
     let place = Envelope::new(Identifier::placeholder());
     let error = place.seal(&mut client, b"data", CONTEXT).unwrap_err();
     assert!(matches!(error, Error::InvalidRequest(_)), "{error}");

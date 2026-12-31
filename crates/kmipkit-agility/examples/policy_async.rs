@@ -14,6 +14,7 @@ use std::process::ExitCode;
 use kmipkit::Error;
 use kmipkit::aio::Pool;
 use kmipkit::protocol::attributes::RevocationReason;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, RevocationReasonCode};
 use kmipkit_agility::{Guard, Mode, Policy};
 
@@ -45,7 +46,7 @@ async fn example(
     pool: impl Future<Output = Result<Pool, Error>>,
 ) -> Result<(), Error> {
     let pool = pool.await?;
-    let mut client = pool.get().await?;
+    let mut client = pool.acquire().await?;
     let name = format!("payments-{}", common::unique_name("async-dek"));
     let key = guard
         .create_key_async(&mut client, "payments-dek", &name)
@@ -56,9 +57,9 @@ async fn example(
     );
 
     // Another client of the pool: the same policy refuses a DES key.
-    let mut other = pool.get().await?;
+    let mut other = pool.acquire().await?;
     match other
-        .create_symmetric_key(CryptographicAlgorithm::Des, 64)
+        .create_symmetric_key(CryptographicAlgorithm::Des, 64, KeyPurpose::Encrypt)?
         .send()
         .await
     {

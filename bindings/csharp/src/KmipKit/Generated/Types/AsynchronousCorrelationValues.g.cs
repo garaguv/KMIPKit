@@ -28,7 +28,7 @@ public sealed class AsynchronousCorrelationValues : KmipStructure
     /// </summary>
     public IReadOnlyList<byte[]> Values { get; set; } = [];
 
-    /// <summary>Sets <see cref="Values"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Values"/>, and returns the structure. From 2.0.0 on.</summary>
     public AsynchronousCorrelationValues WithValues(IReadOnlyList<byte[]> value)
     {
         Values = value;

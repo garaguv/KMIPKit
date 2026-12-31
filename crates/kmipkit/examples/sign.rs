@@ -11,9 +11,9 @@ use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, MaskGenerator, PaddingMethod,
-    ValidityIndicator,
+    CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
 };
 use kmipkit::{Client, Error};
 
@@ -22,8 +22,8 @@ fn main() -> ExitCode {
         // A key pair is two objects: the private key signs, the public key
         // verifies. Each gets its own usage mask.
         let pair = client
-            .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
+            .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+            .unwrap()
             .send()?;
         let (private, public) = (
             pair.private_key_unique_identifier,

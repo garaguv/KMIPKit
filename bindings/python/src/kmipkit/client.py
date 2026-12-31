@@ -19,7 +19,6 @@ import dataclasses
 import itertools
 import logging
 import os
-import sys
 import threading
 import weakref
 from collections.abc import Callable, Generator, Sequence
@@ -29,7 +28,6 @@ from ctypes import (
     byref,
     c_bool,
     c_char_p,
-    c_int64,
     c_size_t,
     c_uint32,
     c_void_p,
@@ -41,7 +39,7 @@ from ctypes import (
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
-from . import _convert, _ffi, _library
+from . import _convert, _ffi, _library, daily
 from . import kem as _kem
 from ._core import (
     CALL_SETTINGS,
@@ -57,8 +55,19 @@ from ._core import (
 )
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, closed_meanwhile, received, taken
-from ._removed import Removed
-from ._values import buffer, kept, limit, number, set_field, spoken, wipe
+from ._removed import Removed, in_seconds, seconds_of, without
+from ._values import (
+    Time,
+    buffer,
+    kept,
+    limit,
+    milliseconds,
+    number,
+    seconds,
+    set_field,
+    spoken,
+    wipe,
+)
 from ._values import text as c_text
 from .constants import (
     Encoding,
@@ -69,11 +78,11 @@ from .constants import (
     Version,
     VersionFrom,
 )
+from .daily import EncryptedData, Found, PostQuantumReadiness, Protection
 from .errors import (
     LIBRARY_PREFIX,
     ClosedError,
     ConfigurationError,
-    InvalidArgument,
     KmipError,
     check,
     in_python,
@@ -87,7 +96,7 @@ from .purge import Purged, PurgePlan, _asked, _planned
 
 if TYPE_CHECKING:
     from ._convert import Structure
-    from .batch import Batch, BatchResults
+    from .batch import Batch
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
@@ -104,6 +113,7 @@ def _lib() -> Any:
 # ---------------------------------------------------------------------------
 
 
+@without(**in_seconds("delay", "max_delay"))
 @dataclass(kw_only=True)
 class Retry:
     """When to send a request again after the connection failed.
@@ -111,17 +121,18 @@ class Retry:
     Attributes:
         attempts: How many times more, at most. 0: never; with another field
             given, connecting refuses it.
-        delay_ms: How long to wait before the first, in milliseconds.
+        delay: How long to wait before the first, in seconds or a `timedelta`, as
+            every time of the package.
         backoff: By how much the wait is multiplied each time; 1 waits the same
             every time. 0 is refused.
-        max_delay_ms: The longest wait, in milliseconds. 0: no wait.
+        max_delay: The longest wait. 0: no wait.
         also: Operations (`Operation`) to repeat besides the ones that only read.
     """
 
     attempts: int = 0
-    delay_ms: int = 0
+    delay: Time = 0
     backoff: int = 2
-    max_delay_ms: int = 30_000
+    max_delay: Time = 30
     also: Sequence[int] = field(default_factory=tuple)
 
 
@@ -700,6 +711,11 @@ if TYPE_CHECKING:
         def __set__(self, instance: object, value: Sequence[Item | Structure]) -> None: ...
 
 
+@without(
+    require_subject_alt_name="it is what is always done, so take it out; for a certificate with "
+    "only a Common Name, write allow_common_name=True",
+    **in_seconds("timeout", "connect_timeout", "exchange_timeout", "pool_wait"),
+)
 @dataclass(kw_only=True)
 class Options:
     """Everything that can be said of a connection. Only `host` is required
@@ -729,11 +745,11 @@ class Options:
             `host` (an IPv6 host without its zone).
         insecure_skip_verification: Do not verify the server's certificate.
             For tests only.
-        require_subject_alt_name: Look for the name of the server only in the
-            *Subject Alternative Name* of its certificate, as RFC 9525 asks.
-            False: a certificate that has no host name there is taken by its
-            *Common Name*. With it, such a certificate is a `TlsError` that
-            says so. From 1.6.0 on.
+        allow_common_name: Take by its *Common Name* a certificate that has no
+            host name in its *Subject Alternative Name*, for a server with an
+            old one. False: the name of the server is looked for only in the
+            second, as RFC 9525 says, and such a certificate is a `TlsError`
+            that says so. From 2.0.0 on.
         cipher_list: The TLS 1.2 ciphers, in OpenSSL's syntax.
         cipher_suites: The TLS 1.3 cipher suites, in OpenSSL's syntax.
         groups: The key exchange groups to offer, in order of preference, in
@@ -788,16 +804,15 @@ class Options:
             server whether it has it: one that does not refuses the first
             request. `versions` does nothing then. None: one is agreed on.
             From 1.5.0 on.
-        timeout_ms: How long to wait for an answer, in milliseconds. None: the
-            default (30 s); negative: for ever. 0 is refused, as in the two
-            below.
-        connect_timeout_ms: How long to wait for the connection. None: the
+        timeout: How long to wait for an answer, in seconds or a
+            `timedelta`, as every time of the package. None: the default
+            (30 s); negative: for ever. 0 is refused, as in the two below.
+        connect_timeout: How long to wait for the connection. None: the
             default; negative: for ever.
-        exchange_timeout_ms: The longest a whole exchange may take, in
-            milliseconds: writing a request and reading its whole
-            response. None: the default, 120 s, so that a server that answers
-            a few bytes at a time, each within `timeout_ms`, cannot hold a
-            call for ever. Negative: no bound beyond `timeout_ms` for each
+        exchange_timeout: The longest a whole exchange may take: writing a
+            request and reading its whole response. None: the default, 120 s,
+            so that a server that answers a few bytes at a time, each within
+            `timeout`, cannot hold a call for ever. Negative: no bound beyond `timeout` for each
             read and write. When it passes, the call raises
             `TimeoutFailure`, and is sent again as `retry` says.
         max_message_size: The largest message accepted, in bytes. 0: the default.
@@ -808,9 +823,9 @@ class Options:
             structure and each field. 0: the default, 262,144, or one for
             each 64 bytes of `max_message_size` if that is more. From 1.6.0
             on.
-        pool_wait_ms: How long a pool makes a caller wait for a connection,
-            in milliseconds. None: until 30 seconds pass without any coming
-            back; negative: for ever. 0: it does not wait.
+        pool_wait: How long a pool makes a caller wait for a connection.
+            None: until 30 seconds pass without any coming back; negative: for
+            ever. 0: it does not wait.
         username: *Username* of a credential sent with every request.
         password: Its *Password*.
         credentials: More credentials sent with every request, of any type
@@ -900,12 +915,12 @@ class Options:
     https_path: str | None = None
     encoding: int = 0
     versions: Sequence[int] = field(default_factory=tuple)
-    timeout_ms: int | None = None
-    connect_timeout_ms: int | None = None
-    exchange_timeout_ms: int | None = None
+    timeout: Time | None = None
+    connect_timeout: Time | None = None
+    exchange_timeout: Time | None = None
     max_message_size: int = 0
     max_depth: int = 0
-    pool_wait_ms: int | None = None
+    pool_wait: Time | None = None
     username: str | None = None
     password: str | None = field(default=None, repr=False)
     if TYPE_CHECKING:
@@ -940,7 +955,7 @@ class Options:
     version: int | None = None
     max_message_items: int = 0
     disable_tls_session_reuse: bool = False
-    require_subject_alt_name: bool = False
+    allow_common_name: bool = False
 
     def __setattr__(self, name: str, value: object) -> None:
         if name == "credentials":
@@ -1024,8 +1039,11 @@ def _retry(given: Retry, name: str, keep: _convert.Keep) -> Any:
         raise TypeError(f"Options.{name} is a Retry, not {type(given).__name__}")
     retry = _ffi.kmip_retry()
     retry.size = sizeof(_ffi.kmip_retry)
-    for field_name in ("attempts", "delay_ms", "backoff", "max_delay_ms"):
+    for field_name in ("attempts", "backoff"):
         set_field(retry, field_name, getattr(given, field_name), f"Retry.{field_name}")
+    for field_name in ("delay", "max_delay"):
+        wait = milliseconds(getattr(given, field_name), f"Retry.{field_name}")
+        set_field(retry, f"{field_name}_ms", wait, f"Retry.{field_name}")
     if retry.backoff == 0:
         raise ValueError("Retry.backoff cannot be 0: 1 waits the same every time")
     if retry.attempts == 0:
@@ -1179,12 +1197,12 @@ def _settings_to_c(settings: Settings) -> Any:
     return c
 
 
-def pool_wait(given: int | None, what: str) -> int:
+def pool_wait(given: Time | None, what: str) -> int:
     """How long a call waits for a connection, for C: 0 is not given there, not to
     wait is KMIP_NO_WAIT, and any other negative is no limit."""
     if given is None:
         return 0
-    return max(number(given, c_int64, what), -1) or -(2**63)
+    return max(milliseconds(given, what), -1) or -(2**63)
 
 
 def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
@@ -1229,14 +1247,14 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         if options.port == 0:
             raise ValueError("Options.port cannot be 0: None is 5696")
         set_field(c, "port", options.port, "Options.port")
-    for name in ("timeout_ms", "connect_timeout_ms", "exchange_timeout_ms"):
-        setattr(c, name, limit(getattr(options, name), f"Options.{name}"))
-    c.pool_wait_ms = pool_wait(options.pool_wait_ms, "Options.pool_wait_ms")
+    for name in ("timeout", "connect_timeout", "exchange_timeout"):
+        setattr(c, f"{name}_ms", limit(getattr(options, name), f"Options.{name}"))
+    c.pool_wait_ms = pool_wait(options.pool_wait, "Options.pool_wait")
     c.keep_unread_answer = kept(options.keep_unread_answer, "Options.keep_unread_answer")
     for name in (
         "insecure_skip_verification",
         "disable_tls_session_reuse",
-        "require_subject_alt_name",
+        "allow_common_name",
         "minimum_tls_version",
         "maximum_tls_version",
         "https",
@@ -1334,8 +1352,8 @@ class Transport(Protocol):
       it returns is read as it: the library translates. - `tls_details`, a
       `TlsDetails`: what TLS agreed on for the connection the messages travel
       on, for `Client.tls_details`: read each time that is. None: not TLS, or
-      not said. - `limit_next_exchange(timeout_ms) -> bool`: called before
-      `exchange` for a call with an `exchange_timeout_ms` of its own, with what
+      not said. - `limit_exchange(seconds: float) -> bool`: called before
+      `exchange` for a call with an `exchange_timeout` of its own, with what
       the next exchange, and only that one, may take (negative: no limit). The
       transport keeps it: the library cannot interrupt `exchange`. False, or no
       such method: the call raises `ConfigurationError` and nothing is sent. -
@@ -1421,6 +1439,18 @@ def say_tls(transport: object, out: int) -> None:
         _log.error("tls_details of a transport failed", exc_info=error)
 
 
+def in_time(transport: object) -> None:
+    """Refuses a transport whose times are those of before 2.0.0: it would take
+    seconds for milliseconds."""
+    timeout = getattr(transport, "exchange_timeout_ms", None)
+    for old, now in (
+        ("limit_next_exchange", "limit_exchange(seconds)"),
+        ("exchange_timeout_ms", f"{seconds_of('exchange_timeout', timeout)}, in seconds"),
+    ):
+        if hasattr(transport, old):
+            raise TypeError(f"{old} of a transport is gone from 2.0.0 on: write {now}")
+
+
 def _transport_functions(transport: Transport) -> Any:
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_transport._fields_}
 
@@ -1449,7 +1479,7 @@ def _transport_functions(transport: Transport) -> Any:
     def limit(user: int | None, timeout_ms: int) -> bool:
         del user
         try:
-            return bool(limiter(timeout_ms))
+            return bool(limiter(seconds(timeout_ms)))
         except BaseException:  # noqa: BLE001
             return False
 
@@ -1476,7 +1506,8 @@ def _transport_functions(transport: Transport) -> Any:
     c.close = fields["close"](close)
     say_carried(c, transport)
     c.tls_details = fields["tls_details"](lambda _user, out: say_tls(transport, out))
-    limiter: Any = getattr(transport, "limit_next_exchange", None)
+    in_time(transport)
+    limiter: Any = getattr(transport, "limit_exchange", None)
     if callable(limiter):
         c.limit_next_exchange = fields["limit_next_exchange"](limit)
     receiver: Any = getattr(transport, "receive", None)
@@ -1549,7 +1580,7 @@ class _Changeable(Uncopied):
         keep = _convert.Keep()
         self._change("add_vendor", byref(_vendor(vendor, keep)))
 
-    set_unreadable_attributes = Removed("set_settings(Settings(unreadable_attributes=...))")
+    set_unreadable_attributes = Removed("write set_settings(Settings(unreadable_attributes=...))")
 
     def set_settings(self, settings: Settings) -> None:
         """Changes the settings from now on: what `settings` says over what
@@ -1631,9 +1662,8 @@ def _waited(
         status = send(data.data, data.len, byref(wait), call, byref(polled), byref(error))
         if raised:
             _lib().kmip_error_free(error)
-            if sys.version_info >= (3, 11):
-                value = string_at(data.data, data.len)
-                raised[0].add_note(f"the wait was stopped: wait again for the value {value!r}")
+            value = string_at(data.data, data.len)
+            raised[0].add_note(f"the wait was stopped: wait again for the value {value!r}")
             raise raised[0]
         check(status, error)
         response: PollResponse = _convert.payload_from_c(PollResponse, polled)
@@ -1647,20 +1677,22 @@ class Client(_Changeable, Operations, InParts):
     """A connection to a KMIP server.
 
     Made from `Options` (`Client(options)`), lent by a `Pool`
-    (`pool.get()`), or over a transport of the caller's
+    (`pool.acquire()`), or over a transport of the caller's
     (`Client.over(transport)`). Closed with `close()` or at the end of a
     `with` block; one that is forgotten is closed when it is collected.
 
     Every operation is a method that takes the fields of its request
     (`client.get(unique_identifier=id)`), the arguments of the Rust
     client's call first for those it has a shortcut for (`client.get(id)`,
-    `client.create_aes_key(256)`), and `send` sends any request object.
+    `client.create_aes_key(256, KeyPurpose.ENCRYPT)`), and `send` sends any request object.
     Each returns the response, or raises a `KmipError`.
 
     Several threads may use it, one call at a time: the others wait. A
     function it calls during a call (the trace, a transport, a handler)
     cannot use it or close it: that raises `RuntimeError`.
     """
+
+    send_batch = Removed("write batch.send()")
 
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_client_add_credential",
@@ -1975,7 +2007,7 @@ class Client(_Changeable, Operations, InParts):
         return _take_string(text.value) or ""
 
     def batch(self) -> Batch:
-        """An empty batch, to send with `send_batch`: several requests in one
+        """An empty batch, to send with its `send`: several requests in one
         message. `Batch(client, ...)` makes one with its options."""
         from .batch import Batch
 
@@ -1986,20 +2018,139 @@ class Client(_Changeable, Operations, InParts):
             batch: int = _lib().kmip_batch_new(handle)
             return batch
 
-    def send_batch(self, batch: Batch) -> BatchResults:
-        """Sends the requests of a batch of this client in one message and waits
-        for the answer. Each result is read from what this returns."""
-        from .batch import Batch, _send
+    # ---- What programs use most -------------------------------------------
 
-        if not isinstance(batch, Batch):
-            raise TypeError(f"expected a Batch, not {type(batch).__name__}")
-        if batch._client is not self:
-            raise InvalidArgument(
-                "KMIPKit: the batch was made for another client: send it with that one",
-                nothing_was_sent=True,
-            )
-        with self._life.call():
-            return _send(batch)
+    def encrypt_aes_gcm(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """Encrypts `data` with an AES key of the server, with AES-GCM. The server makes
+        the nonce, and the answer has all that `decrypt_aes_gcm` needs. `additional_data`
+        goes with it without being encrypted, such as the number of the customer it is
+        of: it is not kept in the answer, and is given again to decrypt.
+
+        The data goes to the server, so it is of what fits in a message; and a key is
+        for less than 2^32 of them (NIST SP 800-38D). For more, for files and for what
+        another program opens, use `Envelope`. An answer without the nonce or the tag
+        is an `InvalidResponse`: the data could not be decrypted.
+
+        Rust: `client.encrypt_aes_gcm(key, data)`. From 2.0.0 on."""
+        request = daily._encrypt(daily._AES_GCM, key, data, additional_data)
+        return daily._encrypted(key, data, self.send(request, call))
+
+    def decrypt_aes_gcm(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """Decrypts what `encrypt_aes_gcm` gave. If the key, the data, its nonce, its
+        tag or the additional data are not the same, the server refuses, and nothing is
+        given. A nonce that is not of 12 bytes, or a tag that is not of 16, is an
+        `InvalidRequest`, and nothing is sent.
+
+        Rust: `client.decrypt_aes_gcm(&encrypted)`. From 2.0.0 on."""
+        request = daily._decrypt(daily._AES_GCM, encrypted, additional_data)
+        return daily._decrypted(encrypted, self.send(request, call))
+
+    def encrypt_chacha20_poly1305(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """`encrypt_aes_gcm` with a ChaCha20-Poly1305 key (RFC 8439), for less than 2^32
+        messages too.
+
+        Rust: `client.encrypt_chacha20_poly1305(key, data)`. From 2.0.0 on."""
+        request = daily._encrypt(daily._CHACHA20_POLY1305, key, data, additional_data)
+        return daily._encrypted(key, data, self.send(request, call))
+
+    def decrypt_chacha20_poly1305(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """Decrypts what `encrypt_chacha20_poly1305` gave, as `decrypt_aes_gcm` does.
+
+        Rust: `client.decrypt_chacha20_poly1305(&encrypted)`. From 2.0.0 on."""
+        request = daily._decrypt(daily._CHACHA20_POLY1305, encrypted, additional_data)
+        return daily._decrypted(encrypted, self.send(request, call))
+
+    def find_by_name(self, name: str, *, call: Call | None = None) -> Found:
+        """Finds the object with a name: none, one or several, told apart. It looks at
+        every type of object, on-line and archived: a certificate or a key of a pair may
+        have the same name as a key.
+
+        Rust: `client.find_by_name(name)`. From 2.0.0 on."""
+        return daily._found(self.send(daily._by_name(name), call))
+
+    def get_wrapped_key(
+        self,
+        key: str | Id,
+        wrapping_key: str | Id,
+        *,
+        how: int | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """Reads a key wrapped with another of the server, `wrapping_key`: its bytes,
+        wrapped alone. If the server gives the key in clear, or wrapped with another, it
+        is an `InvalidResponse`, and the key is not given.
+
+        `how` is a `WrapMode`, or None for `WrapMode.PADDED`, which is what a key made with
+        `create_aes_key(256, KeyPurpose.WRAP)` has. A server refuses a way that the
+        wrapping key does not say in its *Cryptographic Parameters*. If it says that it
+        wrapped the key another way, that is an `InvalidResponse` too.
+
+        Rust: `client.get_wrapped_key(key, wrapping_key, how)`. From 2.0.0 on."""
+        request = daily._wrapped(key, wrapping_key, how)
+        return daily._wrapped_key(wrapping_key, how, self.send(request, call))
+
+    def get_private_key_seed(self, key: str | Id, *, call: Call | None = None) -> bytes | None:
+        """Takes the seed of a private key of ML-DSA or ML-KEM out of the server. None is
+        that the server gave the key without it. KMIP 3.0.
+
+        WARNING: the seed is the private key: once it is out, the server protects it no
+        more.
+
+        Rust: `client.get_private_key_seed(key)`. From 2.0.0 on."""
+        return daily._seed(self.send(daily._seed_of(key), call))
+
+    def get_protection(
+        self, unique_identifier: str | Id, *, call: Call | None = None
+    ) -> Protection:
+        """What the server keeps of `Attributes.add_protection`, which may be nothing: a
+        server may make the key and drop what it was told.
+
+        Rust: `client.get_protection(id)`. From 2.0.0 on."""
+        return daily._protection(
+            self.send(daily._protection_of(unique_identifier), daily._keeping(call))
+        )
+
+    def post_quantum_readiness(self) -> PostQuantumReadiness:
+        """Whether the server is ready for post-quantum cryptography: what it says in
+        *Query*, and what TLS agreed on for this connection. What the server does not say
+        is not known, and the answer says so. A refusal of *Query* is an error.
+
+        Rust: `client.post_quantum_readiness()`. From 2.0.0 on."""
+        readiness, error = c_void_p(), c_void_p()
+        with self._life.call() as handle:
+            status = _lib().kmip_post_quantum_readiness(handle, byref(readiness), byref(error))
+        check(status, error)
+        assert readiness.value is not None
+        try:
+            return daily._read_readiness(readiness.value)
+        finally:
+            _lib().kmip_readiness_free(readiness.value)
 
     # ---- Retiring an object ---------------------------------------------
 
@@ -2225,9 +2376,9 @@ class Client(_Changeable, Operations, InParts):
         self,
         value: bytes,
         *,
-        seconds: float | None,
-        every: float | None = None,
-        silence: float | None = 60,
+        seconds: Time | None,
+        every: Time | None = None,
+        silence: Time | None = 60,
         call: Call | None = None,
     ) -> PollResponse:
         """Waits for the answer of a request that the server performs
@@ -2238,7 +2389,7 @@ class Client(_Changeable, Operations, InParts):
         `client.wait_for(value, up_to)`).
 
             try:
-                created = client.create_aes_key(256, call=optional)
+                created = client.create_aes_key(256, KeyPurpose.ENCRYPT, call=optional)
             except Pending as pending:
                 polled = client.wait_for(pending.correlation_value, seconds=60)
                 created = CreateResponse.from_poll(polled, client.version)
@@ -2358,7 +2509,7 @@ class Pool(Uncopied):
     opened as they are needed.
 
         with Pool(options, 4) as pool:
-            with pool.get() as client:   # in each thread
+            with pool.acquire() as client:   # in each thread
                 client.get(id)
     """
 
@@ -2373,6 +2524,7 @@ class Pool(Uncopied):
             finally:
                 keep.wipe()
             check(status, error)
+            self._size: int = _lib().kmip_pool_size(handle)
             self._life = Life(taken(handle), _lib().kmip_pool_free, "pool")
         # The trace and the hook live until the handle is freed (not in the
         # finalizer: a trace that refers to its pool would keep it for ever).
@@ -2405,15 +2557,18 @@ class Pool(Uncopied):
             raise ClosedError("the pool was closed")
         return client
 
-    def get(self) -> Client:
+    get = Removed("write acquire()")
+    try_get = Removed("write try_acquire()")
+
+    def acquire(self) -> Client:
         """A connection of the pool, waiting for one if all are in use (as
-        long as `Options.pool_wait_ms` says). Closing it gives it back. Not
+        long as `Options.pool_wait` says). Closing it gives it back. Not
         from a function that one of its clients calls: `RuntimeError`, since it
         could wait for the connection of that call."""
         self._not_in_a_call("take another connection of the pool and wait for it")
         error = c_void_p()
         with self._life.call() as pool, received(_lib().kmip_client_free) as handle:
-            status = _lib().kmip_pool_get(pool, byref(handle), byref(error))
+            status = _lib().kmip_pool_acquire(pool, byref(handle), byref(error))
             check(status, error)
             return self._lend(taken(handle))
 
@@ -2421,9 +2576,9 @@ class Pool(Uncopied):
         self,
         value: bytes,
         *,
-        seconds: float | None,
-        every: float | None = None,
-        silence: float | None = 60,
+        seconds: Time | None,
+        every: Time | None = None,
+        silence: Time | None = 60,
         call: Call | None = None,
     ) -> PollResponse:
         """`Client.wait_for` with the connections of the pool: each *Poll*
@@ -2438,11 +2593,11 @@ class Pool(Uncopied):
                 lambda *given: _lib().kmip_pool_wait_for(pool, *given),
             )
 
-    def try_get(self) -> Client | None:
+    def try_acquire(self) -> Client | None:
         """The same without waiting: None if every connection is in use."""
         error = c_void_p()
         with self._life.call() as pool, received(_lib().kmip_client_free) as handle:
-            status = _lib().kmip_pool_try_get(pool, byref(handle), byref(error))
+            status = _lib().kmip_pool_try_acquire(pool, byref(handle), byref(error))
             check(status, error)
             if not handle.value:
                 return None
@@ -2450,36 +2605,30 @@ class Pool(Uncopied):
 
     @property
     def size(self) -> int:
-        """How many connections the pool may have."""
-        with self._life.call() as pool:
-            size: int = _lib().kmip_pool_size(pool)
-        return size
+        """How many connections the pool may have, also once it is closed."""
+        return self._size
 
     @property
     def idle(self) -> int:
         """How many connections nobody is using.
 
         One that was closed, after a failure, a cancelled request or each
-        request, counts too: its next request opens it again.
+        request, counts too: its next request opens it again. 0 once it is closed.
         """
-        with self._life.call() as pool:
-            idle: int = _lib().kmip_pool_idle(pool)
-        return idle
+        return self._life.count(_lib().kmip_pool_idle)
 
     @property
     def in_use(self) -> int:
-        """How many connections the pool has lent and not had back. From
-        1.2.0 on."""
-        with self._life.call() as pool:
-            in_use: int = _library.lib().kmip_pool_in_use(pool)
-        return in_use
+        """How many connections the pool has lent and not had back: 0 once it is
+        closed. From 1.2.0 on."""
+        return self._life.count(_library.lib().kmip_pool_in_use)
 
     def send(self, request: Request[_R], call: Call | None = None) -> _R:
         """Sends a request through a client of the pool, taken for it with
-        `get` and given back at the end: `Client.send`. For several requests
+        `acquire` and given back at the end: `Client.send`. For several requests
         one after another take a client. From 1.5.0 on."""
         _convert.check_request(request)
-        with self.get() as client:
+        with self.acquire() as client:
             return client.send(request, call)
 
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
@@ -2533,11 +2682,11 @@ class Pool(Uncopied):
         """`close` without waiting for the calls in progress, which end as they
         would: their connections are closed then, on another thread. Calls that
         start from now on raise `ClosedError`, those of the clients it lent too,
-        and a `get` that waits for a connection raises `ConfigurationError`.
+        and an `acquire` that waits for a connection raises `ConfigurationError`.
         `close` after it waits. Not from a function that one of its clients
         calls: `RuntimeError`, and the pool stays open. From 1.6.0 on."""
         self._not_in_a_call("close the pool")
-        self._life.stop_with(_lib().kmip_pool_close)
+        self._life.stop_with(_lib().kmip_pool_close_now)
         for client in self._not_back():
             client._life.stop()
         closed_meanwhile(self.close)
@@ -2545,7 +2694,7 @@ class Pool(Uncopied):
     def close(self) -> None:
         """Closes the pool. Calls that start from now on raise `ClosedError`;
         the clients it lent are given back (each after the call it is in),
-        a `get` in progress is waited for, and what it gets is given back.
+        an `acquire` in progress is waited for, and what it gets is given back.
         Closing again does nothing. `close_now` does not wait. Not from a
         function that one of its clients calls: `RuntimeError`, and the pool
         stays open."""

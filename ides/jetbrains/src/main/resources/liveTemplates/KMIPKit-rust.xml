@@ -10,7 +10,7 @@
       <option name="RUST_FILE" value="true" />
     </context>
   </template>
-  <template name="kmip-create-key" value="let created = client&#10;    .create_aes_key(256)&#10;    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)&#10;    .send()?;&#10;let id = created.unique_identifier;&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
+  <template name="kmip-create-key" value="let created = client&#10;    .create_aes_key(256, KeyPurpose::Encrypt)?&#10;    .send()?;&#10;let id = created.unique_identifier;&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
     <context>
       <option name="RUST_FILE" value="true" />
     </context>

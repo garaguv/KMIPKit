@@ -72,7 +72,7 @@ public sealed class LifetimeTest
     {
         var marker = new Marker();
         var pool = Pool.Open(server.Options().WithTrace(marker.On), 1);
-        Assert.Equal(KmipVersion.V2_1, pool.Get().Version);
+        Assert.Equal(KmipVersion.V2_1, pool.Acquire().Version);
         return new WeakReference(marker);
     }
 
@@ -109,11 +109,11 @@ public sealed class LifetimeTest
     public async Task APoolClosesTheClientsItLent()
     {
         var pool = Pool.Open(TestServer.Get().Options().WithPoolWait(Limit), 1);
-        Client lent = pool.Get();
+        Client lent = pool.Acquire();
         // These wait for the client lent, which closing the pool gives back: each ends, though nobody disposes what the
         // one before was given.
         var waiting = Enumerable.Range(0, 3).Select(_ => Task.Factory.StartNew(
-            pool.Get, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)).ToArray();
+            pool.Acquire, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)).ToArray();
         await Task.Delay(300);
         await InTime(pool.Dispose);
         Assert.True(pool.IsClosed);
@@ -123,7 +123,7 @@ public sealed class LifetimeTest
             await Assert.ThrowsAsync<ObjectDisposedException>(() => one.WaitAsync(Limit));
         }
         Assert.Throws<ObjectDisposedException>(() => lent.Ping(new PingRequest()));
-        Assert.Throws<ObjectDisposedException>(() => pool.Get());
+        Assert.Throws<ObjectDisposedException>(() => pool.Acquire());
         lent.Dispose();
     }
 
@@ -134,11 +134,11 @@ public sealed class LifetimeTest
         var refused = new List<Exception?>();
         using (pool = Pool.Open(TestServer.Get().Options().WithPoolWait(TimeSpan.FromMilliseconds(100)), 1))
         {
-            using Client client = pool.Get();
+            using Client client = pool.Acquire();
             client.SetTrace(_ =>
             {
-                refused.Add(Record.Exception(() => pool.Get()));
-                Assert.Null(pool.TryGet());
+                refused.Add(Record.Exception(() => pool.Acquire()));
+                Assert.Null(pool.TryAcquire());
             });
             client.DiscoverVersions(new DiscoverVersionsRequest());
         }
@@ -160,7 +160,7 @@ public sealed class LifetimeTest
 
         using (pool = Pool.Open(TestServer.Get().Options().WithTrace(Trace), 1))
         {
-            using Client client = pool.Get();
+            using Client client = pool.Acquire();
             client.DiscoverVersions(new DiscoverVersionsRequest());
             Assert.IsType<InvalidOperationException>(refused);
             Assert.False(pool.IsClosed);
@@ -170,8 +170,8 @@ public sealed class LifetimeTest
         using (pool = Pool.Open(new ClientOptions("127.0.0.1").WithPort(1).WithTrace(Trace)
             .WithConnectRetry(Retry.Of(2, TimeSpan.FromMilliseconds(1))), 1))
         {
-            Assert.Throws<KmipLibraryException>(() => pool.Get());
-            Assert.Equal("Pool[in a call]", shown);
+            Assert.Throws<KmipLibraryException>(() => pool.Acquire());
+            Assert.Equal("Pool[size=1, idle=0]", shown);
             Assert.IsType<InvalidOperationException>(refused);
             Assert.False(pool.IsClosed);
         }
@@ -277,7 +277,7 @@ public sealed class LifetimeTest
 
         // Nor a client taken from it, in the call that asks the hook.
         thrown.Clear();
-        AsyncClient taken = await pool.GetAsync().WaitAsync(Limit);
+        AsyncClient taken = await pool.AcquireAsync().WaitAsync(Limit);
         taken.SetRequestHook(_ =>
         {
             thrown.Enqueue(Record.Exception(() => taken.DisposeAsync().AsTask().GetAwaiter().GetResult()));
@@ -384,7 +384,7 @@ public sealed class LifetimeTest
         using var goOn = new ManualResetEventSlim();
         Exception? refused = null;
         var pool = Pool.Open(TestServer.Get().Options(), 2);
-        Client closing = pool.Get();
+        Client closing = pool.Acquire();
         closing.SetTrace(_ =>
         {
             if (!inside.IsSet)
@@ -401,7 +401,7 @@ public sealed class LifetimeTest
         {
             await Task.Delay(5);
         }
-        using (pool.Get())
+        using (pool.Acquire())
         {
             goOn.Set();
             await Task.WhenAll(call, close);
@@ -432,7 +432,7 @@ public sealed class LifetimeTest
         using var pool = Pool.Open(TestServer.Get().Options().WithPoolWait(Limit), 1);
         LoseALentClient(pool);
         await Collected(Task.Factory.StartNew(
-            () => pool.Get().Dispose(), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default));
+            () => pool.Acquire().Dispose(), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default));
 
         var closed = new TaskCompletionSource<bool>();
         LoseAClient(closed);
@@ -447,7 +447,7 @@ public sealed class LifetimeTest
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void LoseALentClient(Pool pool)
     {
-        Client client = pool.Get();
+        Client client = pool.Acquire();
         client.SetTrace(_ => Assert.False(client.IsClosed));
         client.SetRequestHook(_ => client.IsClosed ? Verdict.Refuse("closed") : Verdict.Send());
         client.DiscoverVersions(new DiscoverVersionsRequest());

@@ -31,6 +31,8 @@ can be found together. A server without *Log* must not stop the job, so the
 error is only printed.
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 fn log(client: &mut Client, job: u32, text: &str) {
     if let Err(error) = client.log(format!("backup job {job}: {text}")).send() {
         eprintln!("not in the log of the server: {error}");
@@ -39,7 +41,7 @@ fn log(client: &mut Client, job: u32, text: &str) {
 
 let job = std::process::id();
 log(&mut client, job, "started");
-let created = client.create_aes_key(256).name(format!("backup-{job}")).send()?;
+let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name(format!("backup-{job}")).send()?;
 log(&mut client, job, &format!("uses key {}", created.unique_identifier));
 ```
 

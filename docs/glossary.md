@@ -50,7 +50,7 @@ exactly as the specification writes them. For the ideas behind them, read
 | **Battery** | The whole set of checks of a verification: some 620 in each configuration. See *Verification*. |
 | **Binding** | The library in another language, built on the C ABI: [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Python](python.md), [Go](go.md), [Node.js](node.md). |
 | **C ABI** | The library as a C header and a shared library, `kmipkit_c` ([c-abi.md](c-abi.md)). Everything every other language uses. |
-| **Call** | What a method of the client returns: a request being filled, sent with `send()`. `client.create_aes_key(256).name("k").send()`. |
+| **Call** | What a method of the client returns: a request being filled, sent with `send()`. `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k").send()`. |
 | **Claims** | What a server's documentation says it supports, written as data, so that a verification can compare it with what it measures ([`verifications/claims/`](../verifications/README.md#claims)). |
 | **Configuration** (of a verification) | One KMIP version over one transport and encoding: "2.1 TTLV/TLS". |
 | **Decision record** | A short document that says what was decided and why ([decisions/](decisions/README.md)). |

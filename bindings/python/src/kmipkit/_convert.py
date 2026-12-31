@@ -35,7 +35,7 @@ from typing import Any, ClassVar, TypeVar
 
 from . import _ffi, _library
 from ._core import CALL_SETTINGS, Call, DataSource, HeaderFields, Id, Request, Response
-from ._values import buffer, flag, kept, limit, number, set_field, text, wipe
+from ._values import Time, buffer, flag, kept, limit, milliseconds, number, set_field, text, wipe
 from .attributes import Attributes
 from .constants import DataKind, IdKind, Tag
 from .errors import InvalidArgument, InvalidRequest, check
@@ -343,33 +343,31 @@ def header_fields_to_c(fields: HeaderFields, keep: Keep, what: str) -> Any:
 
 def wait_to_c(
     value: bytes,
-    seconds: float | None,
-    every: float | None,
-    silence: float | None,
+    seconds: Time | None,
+    every: Time | None,
+    silence: Time | None,
     call: Call | None,
 ) -> tuple[Any, Any, Any, Keep]:
     """The value, a `kmip_wait` and a `kmip_call` or None, and what keeps them:
     for the caller to wipe."""
 
-    def milliseconds(given: float | None, what: str, none: int, zero: int | None = None) -> int:
+    def time(given: Time | None, what: str, none: int, zero: int | None = None) -> int:
         if given is None:
             return none
-        if isinstance(given, bool) or not isinstance(given, (int, float)):
-            raise TypeError(f"{what} is a number of seconds, not {type(given).__name__}")
-        if zero is not None and given <= 0:
+        ms = milliseconds(given, what)
+        if zero is not None and ms <= 0:
             # A negative is a time that has ended.
-            return zero if given == 0 else -1
-        if not given > 0:
+            return zero if ms == 0 else -1
+        if ms <= 0:
             raise ValueError(f"{what} is above 0")
-        # At least one: 0 is one not given. An infinite one is the longest.
-        return max(1, int(min(given * 1000, float(1 << 62))))
+        return ms
 
     no_limit = 2**63 - 1  # KMIP_NO_LIMIT
     wait = _ffi.kmip_wait()
     wait.size = sizeof(_ffi.kmip_wait)
-    wait.up_to_ms = milliseconds(seconds, "seconds", no_limit, -(2**63))  # KMIP_NO_WAIT
-    wait.every_ms = milliseconds(every, "every", 0)
-    wait.silence_ms = milliseconds(silence, "silence", no_limit)
+    wait.up_to_ms = time(seconds, "seconds", no_limit, -(2**63))  # KMIP_NO_WAIT
+    wait.every_ms = time(every, "every", 0)
+    wait.silence_ms = time(silence, "silence", no_limit)
     keep = Keep()
     return keep.data(value, False, "value"), wait, call_to_c(call, keep), keep
 
@@ -389,7 +387,7 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
         if name != "keep_unread_answer":
             set_field(c, name, getattr(call, name), f"Call.{name}")
     c.keep_unread_answer = kept(call.keep_unread_answer, "Call.keep_unread_answer")
-    c.exchange_timeout_ms = limit(call.exchange_timeout_ms, "Call.exchange_timeout_ms")
+    c.exchange_timeout_ms = limit(call.exchange_timeout, "Call.exchange_timeout")
     if call.client_correlation_value is not None:
         c.client_correlation_value = keep.text(
             call.client_correlation_value, "Call.client_correlation_value"

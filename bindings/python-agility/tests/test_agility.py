@@ -17,7 +17,7 @@ import threading
 import time
 import weakref
 from collections.abc import Callable, Iterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -127,7 +127,7 @@ def options(server: Server, **changes: object) -> Options:
         ca_file=server.file("ca.pem"),
         certificate_file=server.file("client.pem"),
         key_file=server.file("client.key"),
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
@@ -632,8 +632,8 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
         assert [(one.name, one.serial, one.deprecated) for one in status.policies] == [
             ("payments", 1, False)
         ]
-        assert datetime.now(timezone.utc) - status.policies[0].since < timedelta(hours=1)
-        assert status.written and datetime.now(timezone.utc) - status.written < timedelta(minutes=1)
+        assert datetime.now(UTC) - status.policies[0].since < timedelta(hours=1)
+        assert status.written and datetime.now(UTC) - status.written < timedelta(minutes=1)
         with Client(options(server, port=central.port)), pytest.raises(kmipkit.KmipError):
             Client(options(server, port=central.port))  # The same certificate: one is its limit.
         address, port = central.address, central.port
@@ -647,7 +647,7 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
         ' "why": null}]}]}'
     )
     assert refused.written is None
-    then = datetime.fromtimestamp(10, timezone.utc)
+    then = datetime.fromtimestamp(10, UTC)
     assert refused == agility.CentralStatus(
         [agility.PolicyStatus("p", "v", 2**64 - 1, True, then)],
         [

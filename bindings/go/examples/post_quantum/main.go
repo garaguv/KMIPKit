@@ -33,7 +33,7 @@ func usage(mask kmipkit.CryptographicUsageMask) *kmipkit.Attributes {
 // activePair is a new key pair, Active. The algorithm says the parameter
 // set, which fixes the sizes: there is no Cryptographic Length to give, so
 // the request is written with its fields, and not with
-// NewCreateKeyPairRequest(algorithm, length).
+// NewCreateKeyPairRequest(algorithm, length, purpose).
 func (p *party) activePair(ctx context.Context, algorithm kmipkit.CryptographicAlgorithm,
 	privateUsage, publicUsage kmipkit.CryptographicUsageMask) (privateKey, publicKey kmipkit.ID, err error) {
 	pair, err := p.client.CreateKeyPair(ctx, &kmipkit.CreateKeyPairRequest{
@@ -95,12 +95,12 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	}
 
 	// The secret is a Secret Data object that other keys are derived from.
-	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}.Item()
+	kem := kmipkit.CryptographicParameters{KEMAlgorithm: kmipkit.KEMAlgorithmMLKEM}
 	attributes := usage(kmipkit.CryptographicUsageMaskDeriveKey).
 		AddDateTime(kmipkit.TagActivationDate, time.Now())
 
-	sent, err := p.client.Encapsulate(ctx, &kmipkit.EncapsulateRequest{
-		UniqueIdentifier: publicKey, CryptographicParameters: kem, Attributes: attributes})
+	sent, err := p.client.Encapsulate(ctx, (&kmipkit.EncapsulateRequest{
+		UniqueIdentifier: publicKey, Attributes: attributes}).WithCryptographicParameters(kem))
 	if err != nil {
 		return err
 	}
@@ -108,8 +108,8 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	fmt.Printf("ML-KEM-768: %d bytes to send\n", len(sent.Data))
 
 	// Only sent.Data travels from one to the other.
-	received, err := p.client.Decapsulate(ctx, &kmipkit.DecapsulateRequest{
-		UniqueIdentifier: privateKey, CryptographicParameters: kem, Data: sent.Data, Attributes: attributes})
+	received, err := p.client.Decapsulate(ctx, (&kmipkit.DecapsulateRequest{
+		UniqueIdentifier: privateKey, Data: sent.Data, Attributes: attributes}).WithCryptographicParameters(kem))
 	if err != nil {
 		return err
 	}
@@ -134,7 +134,7 @@ func (p *party) keyAgreement(ctx context.Context) error {
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
-	}.Item())
+	})
 	encrypted, err := p.client.Encrypt(ctx, kmipkit.NewEncryptRequest(senderKey, []byte("hello, receiver"), gcm))
 	if err != nil {
 		return err
@@ -149,22 +149,28 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	return nil
 }
 
-// aesKey is an AES-256 key derived from a shared secret: the HMAC-SHA-256 of
-// the Derivation Data with the secret as its key. The same secret and the
-// same data give the same key on both sides.
+// derivation is how the AES key comes from the secret: HKDF (RFC 5869), as is
+// usual with ML-KEM. For a server without it, another that derives from a
+// Secret Data, such as HMAC: both sides use the same one.
+const derivation = kmipkit.DerivationMethodHKDF
+
+// aesKey is an AES-256 key derived from a shared secret with derivation and
+// SHA-256. The same secret and the same Derivation Data give the same key on
+// both sides.
 func (p *party) aesKey(ctx context.Context, secret kmipkit.ID) (kmipkit.ID, error) {
-	derived, err := p.client.DeriveKey(ctx, &kmipkit.DeriveKeyRequest{
+	how := kmipkit.DerivationParameters{
+		CryptographicParameters: &kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
+		DerivationData:          []kmipkit.Secret{[]byte("kmipkit example, messages")},
+	}
+	derived, err := p.client.DeriveKey(ctx, (&kmipkit.DeriveKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSymmetricKey,
 		UniqueIdentifiers: []kmipkit.ID{secret},
-		DerivationMethod:  kmipkit.DerivationMethodHMAC,
-		DerivationParameters: kmipkit.Structure(kmipkit.TagDerivationParameters,
-			kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.Item(),
-			kmipkit.Bytes(kmipkit.TagDerivationData, []byte("kmipkit example, messages"))),
+		DerivationMethod:  derivation,
 		Attributes: usage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt).
 			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
 			AddInteger(kmipkit.TagCryptographicLength, 256).
 			AddDateTime(kmipkit.TagActivationDate, time.Now()),
-	})
+	}).WithDerivationParameters(how))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

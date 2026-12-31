@@ -12,7 +12,7 @@ use kmipkit::protocol::credential::{Credential, Nonce};
 use kmipkit::protocol::message::MessageExtension;
 use kmipkit::protocol::objects::CertificateRequest;
 #[cfg(feature = "tokio")]
-use kmipkit::protocol::operations::DestroyRequest;
+use kmipkit::protocol::operations::{DestroyRequest, KeyPurpose};
 use kmipkit::protocol::{Enumerated, Item};
 use kmipkit::spec::{
     CertificateRequestType, CryptographicUsageMask, KeyCompressionType, KeyWrapType, Mask, Tag,
@@ -592,9 +592,9 @@ mod asynchronous {
             same!(client => client.login().lease_time(LeaseTime::Interval(5)).request_count(2));
         assert_eq!(login.request_count, Some(2));
         assert_eq!(login.lease_time, Some(LeaseTime::Interval(5)));
-        let made = same!(client => client.create_aes_key(128)
+        let made = same!(client => client.create_aes_key(128, KeyPurpose::Encrypt).unwrap()
             .attribute(Attribute::Comment("a".into())));
-        assert_eq!(made.attributes.len(), 3);
+        assert_eq!(made.attributes.len(), 4);
     }
 
     #[tokio::test]

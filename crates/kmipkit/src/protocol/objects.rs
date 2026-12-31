@@ -1018,6 +1018,8 @@ impl KeyMaterial {
                 q_string: fields::bytes(material.required(Tag::QString)?)?,
             },
             KeyFormatType::SeedPrivateKey => {
+                // Without it, a version that has no seed would be said to miss one.
+                fields::check_version(Tag::Seed, version)?;
                 let seed = material
                     .optional(Tag::Seed)
                     .map(fields::bytes)

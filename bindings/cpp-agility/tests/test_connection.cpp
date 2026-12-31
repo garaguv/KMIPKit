@@ -81,7 +81,7 @@ void set(ClientOptions& options, const std::string& name, const std::string& val
         {"key_passphrase", [&] { options.key_passphrase = Secret(kPassphrase); }},
         {"server_name", [&] { options.server_name = value; }},
         {"insecure_skip_verification", [&] { options.insecure_skip_verification = true; }},
-        {"require_subject_alt_name", [&] { options.require_subject_alt_name = true; }},
+        {"allow_common_name", [&] { options.allow_common_name = true; }},
         {"cipher_list", [&] { options.cipher_list = value; }},
         {"cipher_suites", [&] { options.cipher_suites = value; }},
         {"groups", [&] { options.groups = value; }},
@@ -206,7 +206,7 @@ void renewal_of_a_reference() {
     const auto web = std::find_if(found.begin(), found.end(), [](const auto& one) {
         return one.names == std::vector<std::string>{"web"};
     });
-    const Id key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+    const Id key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256, kmipkit::KeyPurpose::Sign)
                        .send()
                        .public_key_unique_identifier;
     client.activate(key).send();

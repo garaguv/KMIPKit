@@ -14,7 +14,6 @@ import {
   CertificateRequestType,
   ClientRegistrationMethod,
   CredentialType,
-  CryptographicAlgorithm,
   DerivationMethod,
   EndpointRole,
   InteropFunction,
@@ -40,6 +39,8 @@ import {
 import { Request, Response, split } from './core.ts';
 import * as ffi from './ffi.ts';
 import type { Item, VendorAttributeName } from './item.ts';
+import type { AttributeSource, ManagedObject } from './named.ts';
+import { attributeSource, managedObject } from './named.ts';
 import * as shortcuts from './shortcuts.ts';
 import type { Given } from './structure.ts';
 import { structured } from './structure.ts';
@@ -115,7 +116,7 @@ export interface ActivateResponse {
   readonly uniqueIdentifier: Identifier;
 }
 
-/** What `AddAttributeRequest` is made with: its fields. */
+/** What `AddAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface AddAttributeFields {
   /**
    * *Unique Identifier* of the object to add the attribute to. Absent, only in KMIP
@@ -126,7 +127,7 @@ export interface AddAttributeFields {
    * *New Attribute*: the attribute to add.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | AttributeSource | null | undefined;
 }
 
 /** The request payload of *Add Attribute*. */
@@ -141,7 +142,7 @@ export class AddAttributeRequest extends Request<AddAttributeResponse> {
     ],
   } as const;
   constructor(fields: AddAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { newAttribute: attributeSource }));
   }
 
 
@@ -157,7 +158,13 @@ export class AddAttributeRequest extends Request<AddAttributeResponse> {
     return requestFromItem(AddAttributeRequest, Operation.ADD_ATTRIBUTE, payload, version);
   }
 }
-export interface AddAttributeRequest extends AddAttributeFields {}
+export interface AddAttributeRequest extends Omit<AddAttributeFields, 'newAttribute'> {
+  /**
+   * *New Attribute*: the attribute to add.
+   * The item of one attribute.
+   */
+  newAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Add Attribute*. */
 export class AddAttributeResponse extends Response {
@@ -693,7 +700,7 @@ export interface CreateResponse {
   readonly uniqueIdentifier: Identifier;
 }
 
-/** What `CreateCredentialRequest` is made with: its fields. */
+/** What `CreateCredentialRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface CreateCredentialFields {
   /**
    * *Credential Type* of the credential.
@@ -707,7 +714,7 @@ export interface CreateCredentialFields {
    * Password Credential*, *OTP Credential* or *Certificate*.
    * An item whose tag is the type of the object.
    */
-  credential?: Item | null | undefined;
+  credential?: Item | ManagedObject | null | undefined;
 }
 
 /** The request payload of *Create Credential*. */
@@ -723,7 +730,7 @@ export class CreateCredentialRequest extends Request<CreateCredentialResponse> {
     ],
   } as const;
   constructor(fields: CreateCredentialFields = {}) {
-    super(fields);
+    super(structured(fields, { credential: managedObject }));
   }
 
 
@@ -739,7 +746,14 @@ export class CreateCredentialRequest extends Request<CreateCredentialResponse> {
     return requestFromItem(CreateCredentialRequest, Operation.CREATE_CREDENTIAL, payload, version);
   }
 }
-export interface CreateCredentialRequest extends CreateCredentialFields {}
+export interface CreateCredentialRequest extends Omit<CreateCredentialFields, 'credential'> {
+  /**
+   * The credential: a *Password Credential*, *Device Credential*, *Hashed
+   * Password Credential*, *OTP Credential* or *Certificate*.
+   * An item whose tag is the type of the object.
+   */
+  credential?: Item | null | undefined;
+}
 
 /** The response payload of *Create Credential*. */
 export class CreateCredentialResponse extends Response {
@@ -1504,7 +1518,7 @@ export interface DelegatedLoginResponse {
   readonly ticket: Item;
 }
 
-/** What `DeleteAttributeRequest` is made with: its fields. */
+/** What `DeleteAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface DeleteAttributeFields {
   /**
    * *Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP
@@ -1515,7 +1529,7 @@ export interface DeleteAttributeFields {
    * *Current Attribute*: the attribute and value to delete.
    * The item of one attribute.
    */
-  currentAttribute?: Item | null | undefined;
+  currentAttribute?: Item | AttributeSource | null | undefined;
   /**
    * *Attribute Reference*: the attribute to delete, with all its
    * values.
@@ -1537,7 +1551,7 @@ export class DeleteAttributeRequest extends Request<DeleteAttributeResponse> {
     ],
   } as const;
   constructor(fields: DeleteAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { currentAttribute: attributeSource }));
   }
 
 
@@ -1553,7 +1567,13 @@ export class DeleteAttributeRequest extends Request<DeleteAttributeResponse> {
     return requestFromItem(DeleteAttributeRequest, Operation.DELETE_ATTRIBUTE, payload, version);
   }
 }
-export interface DeleteAttributeRequest extends DeleteAttributeFields {}
+export interface DeleteAttributeRequest extends Omit<DeleteAttributeFields, 'currentAttribute'> {
+  /**
+   * *Current Attribute*: the attribute and value to delete.
+   * The item of one attribute.
+   */
+  currentAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Delete Attribute*. */
 export class DeleteAttributeResponse extends Response {
@@ -2683,7 +2703,7 @@ export interface HashResponse {
   readonly correlationValue: Buffer | null;
 }
 
-/** What `ImportRequest` is made with: its fields. */
+/** What `ImportRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface ImportFields {
   /** *Unique Identifier* the object must have. */
   uniqueIdentifier?: Identifier | null | undefined;
@@ -2709,7 +2729,7 @@ export interface ImportFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | ManagedObject | null | undefined;
 }
 
 /** The request payload of *Import*. */
@@ -2728,7 +2748,7 @@ export class ImportRequest extends Request<ImportResponse> {
     ],
   } as const;
   constructor(fields: ImportFields = {}) {
-    super(fields);
+    super(structured(fields, { object: managedObject }));
   }
 
 
@@ -2744,7 +2764,13 @@ export class ImportRequest extends Request<ImportResponse> {
     return requestFromItem(ImportRequest, Operation.IMPORT, payload, version);
   }
 }
-export interface ImportRequest extends ImportFields {}
+export interface ImportRequest extends Omit<ImportFields, 'object'> {
+  /**
+   * The object.
+   * An item whose tag is the type of the object.
+   */
+  object?: Item | null | undefined;
+}
 
 /** The response payload of *Import*. */
 export class ImportResponse extends Response {
@@ -3502,7 +3528,7 @@ export interface MacVerifyResponse {
   readonly correlationValue: Buffer | null;
 }
 
-/** What `ModifyAttributeRequest` is made with: its fields. */
+/** What `ModifyAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface ModifyAttributeFields {
   /**
    * *Unique Identifier* of the object to modify. Absent, only in KMIP
@@ -3514,12 +3540,12 @@ export interface ModifyAttributeFields {
    * attribute has several.
    * The item of one attribute.
    */
-  currentAttribute?: Item | null | undefined;
+  currentAttribute?: Item | AttributeSource | null | undefined;
   /**
    * *New Attribute*: the new value.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | AttributeSource | null | undefined;
 }
 
 /** The request payload of *Modify Attribute*. */
@@ -3535,7 +3561,7 @@ export class ModifyAttributeRequest extends Request<ModifyAttributeResponse> {
     ],
   } as const;
   constructor(fields: ModifyAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { currentAttribute: attributeSource, newAttribute: attributeSource }));
   }
 
 
@@ -3551,7 +3577,19 @@ export class ModifyAttributeRequest extends Request<ModifyAttributeResponse> {
     return requestFromItem(ModifyAttributeRequest, Operation.MODIFY_ATTRIBUTE, payload, version);
   }
 }
-export interface ModifyAttributeRequest extends ModifyAttributeFields {}
+export interface ModifyAttributeRequest extends Omit<ModifyAttributeFields, 'currentAttribute' | 'newAttribute'> {
+  /**
+   * *Current Attribute*: the value to replace, needed when the
+   * attribute has several.
+   * The item of one attribute.
+   */
+  currentAttribute?: Item | null | undefined;
+  /**
+   * *New Attribute*: the new value.
+   * The item of one attribute.
+   */
+  newAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Modify Attribute*. */
 export class ModifyAttributeResponse extends Response {
@@ -4105,7 +4143,7 @@ export interface ProcessResponse {
   readonly asynchronousCorrelationValue: Buffer | null;
 }
 
-/** What `PutRequest` is made with: its fields. */
+/** What `PutRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface PutFields {
   /** *Unique Identifier* of the object. */
   uniqueIdentifier?: Identifier | null | undefined;
@@ -4123,7 +4161,7 @@ export interface PutFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | ManagedObject | null | undefined;
   /** *Attributes* the server sends with the object. */
   attributes?: Attributes | null | undefined;
 }
@@ -4143,7 +4181,7 @@ export class PutRequest extends Request<PutResponse> {
     ],
   } as const;
   constructor(fields: PutFields = {}) {
-    super(fields);
+    super(structured(fields, { object: managedObject }));
   }
 
 
@@ -4159,7 +4197,13 @@ export class PutRequest extends Request<PutResponse> {
     return requestFromItem(PutRequest, Operation.PUT, payload, version);
   }
 }
-export interface PutRequest extends PutFields {}
+export interface PutRequest extends Omit<PutFields, 'object'> {
+  /**
+   * The object.
+   * An item whose tag is the type of the object.
+   */
+  object?: Item | null | undefined;
+}
 
 /** The response payload of *Put*: empty. */
 export class PutResponse extends Response {
@@ -4887,7 +4931,7 @@ export interface RecoverResponse {
   readonly uniqueIdentifier: Identifier;
 }
 
-/** What `RegisterRequest` is made with: its fields. */
+/** What `RegisterRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface RegisterFields {
   /**
    * *Object Type* of the object.
@@ -4900,7 +4944,7 @@ export interface RegisterFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | ManagedObject | null | undefined;
   /**
    * *Protection Storage Masks*: the acceptable ways of protecting the
    * object in storage, any of which the server may use.
@@ -4922,7 +4966,7 @@ export class RegisterRequest extends Request<RegisterResponse> {
     ],
   } as const;
   constructor(fields: RegisterFields = {}) {
-    super(fields);
+    super(structured(fields, { object: managedObject }));
   }
 
 
@@ -4938,7 +4982,13 @@ export class RegisterRequest extends Request<RegisterResponse> {
     return requestFromItem(RegisterRequest, Operation.REGISTER, payload, version);
   }
 }
-export interface RegisterRequest extends RegisterFields {}
+export interface RegisterRequest extends Omit<RegisterFields, 'object'> {
+  /**
+   * The object.
+   * An item whose tag is the type of the object.
+   */
+  object?: Item | null | undefined;
+}
 
 /** The response payload of *Register*. */
 export class RegisterResponse extends Response {
@@ -5195,7 +5245,7 @@ export interface RngSeedResponse {
   readonly dataLength: number;
 }
 
-/** What `SetAttributeRequest` is made with: its fields. */
+/** What `SetAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface SetAttributeFields {
   /**
    * *Unique Identifier* of the object to set the attribute of. Absent, only in KMIP
@@ -5206,7 +5256,7 @@ export interface SetAttributeFields {
    * *New Attribute*: the attribute and its new value.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | AttributeSource | null | undefined;
 }
 
 /** The request payload of *Set Attribute*. */
@@ -5221,7 +5271,7 @@ export class SetAttributeRequest extends Request<SetAttributeResponse> {
     ],
   } as const;
   constructor(fields: SetAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { newAttribute: attributeSource }));
   }
 
 
@@ -5237,7 +5287,13 @@ export class SetAttributeRequest extends Request<SetAttributeResponse> {
     return requestFromItem(SetAttributeRequest, Operation.SET_ATTRIBUTE, payload, version);
   }
 }
-export interface SetAttributeRequest extends SetAttributeFields {}
+export interface SetAttributeRequest extends Omit<SetAttributeFields, 'newAttribute'> {
+  /**
+   * *New Attribute*: the attribute and its new value.
+   * The item of one attribute.
+   */
+  newAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Set Attribute*. */
 export class SetAttributeResponse extends Response {
@@ -5931,7 +5987,7 @@ export type AddAttributeOptions = Omit<AddAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.add_attribute(id, attribute)`.
  */
 export function addAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: AddAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options: AddAttributeOptions = {},
 ): AddAttributeRequest {
   return new AddAttributeRequest({
     ...options,
@@ -5960,6 +6016,28 @@ export function certifyRequest(
   });
 }
 
+/** What `certifyCsr` takes besides what goes before it. */
+export type CertifyCsrOptions = Omit<CertifyFields, 'uniqueIdentifier' | 'certificateRequestType' | 'certificateRequestValue'> & { name?: string | null | undefined; };
+
+/**
+ * The request of *Certify* that `certifyCsr` sends, without sending it.
+ *
+ * Rust: `client.certify_csr(csr)`.
+ * A certificate for the certificate request (CSR) that a file has in PEM or DER. Bytes
+ * that are not one are a `ConfigurationError`. The answer has the identifier of the
+ * certificate, which `client.get` gives and `Item.toPem` writes.
+ * `name` is Rust's `.name(text)`.
+ */
+export function certifyCsrRequest(
+  csr: Uint8Array, options: CertifyCsrOptions = {},
+): CertifyRequest {
+  const { name, attributes, ...fields } = options;
+  return new CertifyRequest({
+    ...fields,
+    ...shortcuts.csr(csr, attributes, { name }),
+  });
+}
+
 /** What `create` takes besides what goes before it. */
 export type CreateOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
@@ -5983,82 +6061,62 @@ export function createRequest(
   });
 }
 
-/** What `createSymmetricKey` takes besides what goes before it. */
-export type CreateSymmetricKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
-
-/**
- * The request of *Create* that `createSymmetricKey` sends, without sending it.
- *
- * Rust: `client.create_symmetric_key(algorithm, length)`.
- * A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic
- * Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
- * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
- * and a *Cryptographic Usage Mask*, in that order, after them and before
- * the `attributes`. `active: true` is Rust's `.active()`.
- */
-export function createSymmetricKeyRequest(
-  algorithm: number, length: number, options: CreateSymmetricKeyOptions = {},
-): CreateRequest {
-  const { attributes, name, usage, active, ...fields } = options;
-  return new CreateRequest({
-    ...fields,
-    objectType: ObjectType.SYMMETRIC_KEY,
-    attributes: shortcuts.attributes(attributes, { algorithm, length, name, usage, active }),
-  });
-}
-
 /** What `createAesKey` takes besides what goes before it. */
 export type CreateAesKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create* that `createAesKey` sends, without sending it.
  *
- * Rust: `client.create_aes_key(length)`.
- * `createSymmetricKey` with *AES*: `length` is 128, 192 or 256.
- * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`
- * and `.active()`.
+ * Rust: `client.create_aes_key(length, purpose)`.
+ * An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
+ * `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
+ * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`, which
+ * takes the place of that of the call, and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createAesKeyRequest(
-  length: number, options: CreateAesKeyOptions = {},
+  length: number, purpose: number, options: CreateAesKeyOptions = {},
 ): CreateRequest {
   const { attributes, name, usage, active, ...fields } = options;
   return new CreateRequest({
     ...fields,
     objectType: ObjectType.SYMMETRIC_KEY,
-    attributes: shortcuts.attributes(attributes, {
-      algorithm: CryptographicAlgorithm.AES,
-      length,
-      name,
-      usage,
-      active,
-    }),
+    attributes: shortcuts.key('aes_key', [length, purpose], attributes, { name, usage, active }),
   });
 }
 
-/** What `createAesKeyFor` takes besides what goes before it. */
-export type CreateAesKeyForOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; active?: boolean | undefined; };
+/** What `createSymmetricKey` takes besides what goes before it. */
+export type CreateSymmetricKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
 /**
- * The request of *Create* that `createAesKeyFor` sends, without sending it.
+ * The request of *Create* that `createSymmetricKey` sends, without sending it.
  *
- * Rust: `client.create_aes_key_for(length, purpose)`.
- * An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
- * `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
- * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ * Rust: `client.create_symmetric_key(algorithm, length, purpose)`.
+ * A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or
+ * to wrap, for what has no method of its own. The server says whether there is one.
+ * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`, which
+ * takes the place of that of the call, and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
-export function createAesKeyForRequest(
-  length: number, purpose: number, options: CreateAesKeyForOptions = {},
+export function createSymmetricKeyRequest(
+  algorithm: number, length: number, purpose: number, options: CreateSymmetricKeyOptions = {},
 ): CreateRequest {
-  const { attributes, name, active, ...fields } = options;
+  const { attributes, name, usage, active, ...fields } = options;
   return new CreateRequest({
     ...fields,
     objectType: ObjectType.SYMMETRIC_KEY,
-    attributes: shortcuts.key('aes_key_for', [length, purpose], attributes, { name, active }),
+    attributes: shortcuts.key('symmetric_key', [algorithm, length, purpose], attributes, { name, usage, active }),
   });
 }
 
 /** What `createHmacKey` takes besides what goes before it. */
-export type CreateHmacKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; active?: boolean | undefined; };
+export type CreateHmacKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create* that `createHmacKey` sends, without sending it.
@@ -6066,52 +6124,26 @@ export type CreateHmacKeyOptions = Omit<CreateFields, 'objectType'> & { name?: s
  * Rust: `client.create_hmac_key(hashing_algorithm, length)`.
  * A key of `length` bits, 112 or more, to make and verify HMAC codes with a
  * `HashingAlgorithm`. Another length is an `InvalidRequest`.
- * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`, which
+ * takes the place of that of the call, and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createHmacKeyRequest(
   hashingAlgorithm: number, length: number, options: CreateHmacKeyOptions = {},
 ): CreateRequest {
-  const { attributes, name, active, ...fields } = options;
+  const { attributes, name, usage, active, ...fields } = options;
   return new CreateRequest({
     ...fields,
     objectType: ObjectType.SYMMETRIC_KEY,
-    attributes: shortcuts.key('hmac_key', [hashingAlgorithm, length], attributes, { name, active }),
-  });
-}
-
-/** What `createKeyPair` takes besides what goes before it. */
-export type CreateKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; active?: boolean | undefined; };
-
-/**
- * The request of *Create Key Pair* that `createKeyPair` sends, without sending it.
- *
- * Rust: `client.create_key_pair(algorithm, length)`.
- * `algorithm` and `length` start the `commonAttributes`.
- * `name: [private, public]` and `usage: [private, public]` are Rust's
- * `.name(private, public)` and `.usage(private, public)`: a *Name* and a
- * *Cryptographic Usage Mask* first in the `privateKeyAttributes`, and
- * one of each in the `publicKeyAttributes`. `active: true` is Rust's `.active()`.
- */
-export function createKeyPairRequest(
-  algorithm: number, length: number, options: CreateKeyPairOptions = {},
-): CreateKeyPairRequest {
-  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, active, ...fields } = options;
-  return new CreateKeyPairRequest({
-    ...fields,
-    commonAttributes: shortcuts.attributes(commonAttributes, { algorithm, length, active }),
-    privateKeyAttributes: shortcuts.attributes(privateKeyAttributes, {
-      name: shortcuts.nameOf(name, 0),
-      usage: shortcuts.usageOf(usage, 0),
-    }),
-    publicKeyAttributes: shortcuts.attributes(publicKeyAttributes, {
-      name: shortcuts.nameOf(name, 1),
-      usage: shortcuts.usageOf(usage, 1),
-    }),
+    attributes: shortcuts.key('hmac_key', [hashingAlgorithm, length], attributes, { name, usage, active }),
   });
 }
 
 /** What `createRsaKeyPair` takes besides what goes before it. */
-export type CreateRsaKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; active?: boolean | undefined; };
+export type CreateRsaKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create Key Pair* that `createRsaKeyPair` sends, without sending it.
@@ -6120,27 +6152,36 @@ export type CreateRsaKeyPairOptions = CreateKeyPairFields & { name?: readonly [s
  * An RSA pair of 2048 bits or more, each of whose keys can only do its part of
  * `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
  * is an `InvalidRequest`.
- * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
- * and `.active()`.
+ * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+ * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+ * of the call, and `.active()`.
+ *
+ * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createRsaKeyPairRequest(
   length: number, purpose: number, options: CreateRsaKeyPairOptions = {},
 ): CreateKeyPairRequest {
-  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, active, ...fields } = options;
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, active, ...fields } = options;
   return new CreateKeyPairRequest({
     ...fields,
     commonAttributes: shortcuts.pair('rsa', [length, purpose], 0, commonAttributes, { active }),
     privateKeyAttributes: shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
+      usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
     }),
     publicKeyAttributes: shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
+      usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
     }),
   });
 }
 
 /** What `createEcKeyPair` takes besides what goes before it. */
-export type CreateEcKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; active?: boolean | undefined; };
+export type CreateEcKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create Key Pair* that `createEcKeyPair` sends, without sending it.
@@ -6151,27 +6192,74 @@ export type CreateEcKeyPairOptions = CreateKeyPairFields & { name?: readonly [st
  * does not say is an `InvalidRequest`.
  * KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
  * bits, with the curve.
- * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
- * and `.active()`.
+ * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+ * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+ * of the call, and `.active()`.
+ *
+ * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createEcKeyPairRequest(
   curve: number, purpose: number, options: CreateEcKeyPairOptions = {},
 ): CreateKeyPairRequest {
-  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, active, ...fields } = options;
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, active, ...fields } = options;
   return new CreateKeyPairRequest({
     ...fields,
     commonAttributes: shortcuts.pair('ec', [curve, purpose], 0, commonAttributes, { active }),
     privateKeyAttributes: shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
+      usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
     }),
     publicKeyAttributes: shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
+      usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
+    }),
+  });
+}
+
+/** What `createKeyPair` takes besides what goes before it. */
+export type CreateKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Create Key Pair* that `createKeyPair` sends, without sending it.
+ *
+ * Rust: `client.create_key_pair(algorithm, length, purpose)`.
+ * A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can
+ * only do its part of `purpose`, for what has no method of its own. The server says
+ * whether there is one.
+ * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+ * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+ * of the call, and `.active()`.
+ *
+ * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function createKeyPairRequest(
+  algorithm: number, length: number, purpose: number, options: CreateKeyPairOptions = {},
+): CreateKeyPairRequest {
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, active, ...fields } = options;
+  return new CreateKeyPairRequest({
+    ...fields,
+    commonAttributes: shortcuts.pair('algorithm', [algorithm, length, purpose], 0, commonAttributes, { active }),
+    privateKeyAttributes: shortcuts.pair('algorithm', [algorithm, length, purpose], 1, privateKeyAttributes, {
+      name: shortcuts.nameOf(name, 0),
+      usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
+    }),
+    publicKeyAttributes: shortcuts.pair('algorithm', [algorithm, length, purpose], 2, publicKeyAttributes, {
+      name: shortcuts.nameOf(name, 1),
+      usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
     }),
   });
 }
 
 /** What `createKeyPairOf` takes besides what goes before it. */
-export type CreateKeyPairOfOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; active?: boolean | undefined; };
+export type CreateKeyPairOfOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create Key Pair* that `createKeyPairOf` sends, without sending it.
@@ -6179,21 +6267,30 @@ export type CreateKeyPairOfOptions = CreateKeyPairFields & { name?: readonly [st
  * Rust: `client.create_key_pair_of(algorithm)`.
  * A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
  * X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
- * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
- * and `.active()`.
+ * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+ * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+ * of the call, and `.active()`.
+ *
+ * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  */
 export function createKeyPairOfRequest(
   algorithm: number, options: CreateKeyPairOfOptions = {},
 ): CreateKeyPairRequest {
-  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, active, ...fields } = options;
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, active, ...fields } = options;
   return new CreateKeyPairRequest({
     ...fields,
     commonAttributes: shortcuts.pair('algorithm_of', [algorithm], 0, commonAttributes, { active }),
     privateKeyAttributes: shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
+      usage: shortcuts.usageOf(usage, 0),
+      common: commonAttributes,
     }),
     publicKeyAttributes: shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
+      usage: shortcuts.usageOf(usage, 1),
+      common: commonAttributes,
     }),
   });
 }
@@ -6234,6 +6331,75 @@ export function deleteAttributeRequest(
     ...options,
     attributeReference: shortcuts.reference(attributeReference),
     uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+  });
+}
+
+/** What `deriveAesKeyHkdf` takes besides what goes before it. */
+export type DeriveAesKeyHkdfOptions = Omit<DeriveKeyFields, 'objectType' | 'uniqueIdentifiers' | 'derivationMethod' | 'derivationParameters'> & { salt?: Uint8Array | undefined; info?: Uint8Array | undefined; hash?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Derive Key* that `deriveAesKeyHkdf` sends, without sending it.
+ *
+ * Rust: `client.derive_aes_key_hkdf(key, length, purpose, salt, info, hash)`.
+ * An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
+ * secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
+ * key is for: `purpose` is not part of what is derived, so each use needs its own.
+ * `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+ * `InvalidRequestError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function deriveAesKeyHkdfRequest(
+  key: Identifier, length: number, purpose: number, options: DeriveAesKeyHkdfOptions = {},
+): DeriveKeyRequest {
+  const { salt, info, hash, name, active, attributes, ...fields } = options;
+  return new DeriveKeyRequest({
+    ...fields,
+    ...shortcuts.derived(
+      { from: key, length, purpose, salt, info, hash },
+      attributes,
+      { name, active },
+    ),
+  });
+}
+
+/** What `deriveAesKeyPbkdf2` takes besides what goes before it. */
+export type DeriveAesKeyPbkdf2Options = Omit<DeriveKeyFields, 'objectType' | 'uniqueIdentifiers' | 'derivationMethod' | 'derivationParameters'> & { iterations?: number | null | undefined; hash?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Derive Key* that `deriveAesKeyPbkdf2` sends, without sending it.
+ *
+ * Rust: `client.derive_aes_key_pbkdf2(password, length, purpose, salt, iterations, hash)`.
+ * An AES key for `purpose`, a `KeyPurpose`, derived with PBKDF2 from a password that
+ * the server has as a *Secret Data* for *Derive Key*: KMIP takes an object, and not the
+ * text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
+ * again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
+ * is an `InvalidRequestError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * **Warning**: with fewer iterations a password is guessed sooner. Say another number
+ * only for a key that was derived with it.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function deriveAesKeyPbkdf2Request(
+  password: Identifier, length: number, purpose: number, salt: Uint8Array, options: DeriveAesKeyPbkdf2Options = {},
+): DeriveKeyRequest {
+  const { iterations, hash, name, active, attributes, ...fields } = options;
+  return new DeriveKeyRequest({
+    ...fields,
+    ...shortcuts.derived(
+      { from: password, length, purpose, salt, iterations, hash },
+      attributes,
+      { name, active },
+    ),
   });
 }
 
@@ -6311,6 +6477,66 @@ export function getAttributesRequest(
   });
 }
 
+/** What `importPrivateKeySeed` takes besides what goes before it. */
+export type ImportPrivateKeySeedOptions = Omit<ImportFields, 'uniqueIdentifier' | 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Import* that `importPrivateKeySeed` sends, without sending it.
+ *
+ * Rust: `client.import_private_key_seed(id, algorithm, seed, usage)`.
+ * The key of `client.registerPrivateKeySeed`, with the identifier that it has to have.
+ * More servers take the *Register*.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * WARNING: the seed is the private key. Who has it has the key.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function importPrivateKeySeedRequest(
+  newIdentifier: Identifier, algorithm: number, seed: Uint8Array, usage: number, options: ImportPrivateKeySeedOptions = {},
+): ImportRequest {
+  const { name, active, attributes, ...fields } = options;
+  return new ImportRequest({
+    ...fields,
+    ...shortcuts.importedSeed(newIdentifier, { algorithm, seed, usage }, attributes, {
+      name,
+      active,
+    }),
+  });
+}
+
+/** What `importWrappedKey` takes besides what goes before it. */
+export type ImportWrappedKeyOptions = Omit<ImportFields, 'uniqueIdentifier' | 'objectType' | 'keyWrapType' | 'object'> & { how?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Import* that `importWrappedKey` sends, without sending it.
+ *
+ * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
+ * The key of `client.registerWrappedKey`, with the identifier that it has to have. The
+ * server unwraps it before it stores it. More servers take the *Register*.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function importWrappedKeyRequest(
+  newIdentifier: Identifier, algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options: ImportWrappedKeyOptions = {},
+): ImportRequest {
+  const { how, name, active, attributes, ...fields } = options;
+  return new ImportRequest({
+    ...fields,
+    ...shortcuts.imported(
+      newIdentifier,
+      { algorithm, length, wrapped, wrappingKey, usage, how },
+      attributes,
+      { name, active },
+    ),
+  });
+}
+
 /** What `locate` takes besides what goes before it. */
 export type LocateOptions = LocateFields & { name?: string | null | undefined; };
 
@@ -6376,7 +6602,7 @@ export type ModifyAttributeOptions = Omit<ModifyAttributeFields, 'uniqueIdentifi
  * Rust: `client.modify_attribute(id, attribute)`.
  */
 export function modifyAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: ModifyAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options: ModifyAttributeOptions = {},
 ): ModifyAttributeRequest {
   return new ModifyAttributeRequest({
     ...options,
@@ -6436,7 +6662,7 @@ export type RegisterOptions = Omit<RegisterFields, 'object'> & { name?: string |
  * `.active()`.
  */
 export function registerRequest(
-  object: Item, options: RegisterOptions = {},
+  object: Item | ManagedObject, options: RegisterOptions = {},
 ): RegisterRequest {
   const { objectType, attributes, name, usage, active, ...fields } = options;
   return new RegisterRequest({
@@ -6458,6 +6684,9 @@ export type RegisterSymmetricKeyOptions = Omit<RegisterFields, 'objectType' | 'o
  * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
  * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
  * `ConfigurationError`.
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  */
 export function registerSymmetricKeyRequest(
@@ -6480,6 +6709,9 @@ export type RegisterPrivateKeyOptions = Omit<RegisterFields, 'objectType' | 'obj
  * A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
  * needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
  * is asked for on the terminal.
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
  * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
  */
 export function registerPrivateKeyRequest(
@@ -6533,6 +6765,65 @@ export function registerCertificateRequest(
   });
 }
 
+/** What `registerWrappedKey` takes besides what goes before it. */
+export type RegisterWrappedKeyOptions = Omit<RegisterFields, 'objectType' | 'object'> & { how?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerWrappedKey` sends, without sending it.
+ *
+ * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`.
+ * A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
+ * `wrappingKey` of the server: what `client.getWrappedKey` gives, or another program.
+ * `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+ * not longer than the key, which may be in clear, are a `ConfigurationError`.
+ * The key does nothing until it is activated: `active: true` does it in this request.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function registerWrappedKeyRequest(
+  algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options: RegisterWrappedKeyOptions = {},
+): RegisterRequest {
+  const { how, name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage, how }, attributes, {
+      name,
+      active,
+    }),
+  });
+}
+
+/** What `registerPrivateKeySeed` takes besides what goes before it. */
+export type RegisterPrivateKeySeedOptions = Omit<RegisterFields, 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerPrivateKeySeed` sends, without sending it.
+ *
+ * Rust: `client.register_private_key_seed(algorithm, seed, usage)`.
+ * A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+ * ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+ * `InvalidRequest`. KMIP 3.0.
+ *
+ * WARNING: the seed is the private key. Who has it has the key.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function registerPrivateKeySeedRequest(
+  algorithm: number, seed: Uint8Array, usage: number, options: RegisterPrivateKeySeedOptions = {},
+): RegisterRequest {
+  const { name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.registered({ algorithm, seed, usage }, attributes, { name, active }),
+  });
+}
+
 /** What `revoke` takes besides what goes before it. */
 export type RevokeOptions = Omit<RevokeFields, 'uniqueIdentifier' | 'revocationReason'>;
 
@@ -6560,7 +6851,7 @@ export type SetAttributeOptions = Omit<SetAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.set_attribute(id, attribute)`.
  */
 export function setAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: SetAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options: SetAttributeOptions = {},
 ): SetAttributeRequest {
   return new SetAttributeRequest({
     ...options,
@@ -6636,7 +6927,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.add_attribute(id, attribute)`.
    */
   addAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: AddAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options?: AddAttributeOptions & Sent<M>,
   ): Answer<M, AddAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(addAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -6673,6 +6964,22 @@ export abstract class Operations<M extends 'client' | 'batch'> {
     return this.perform(certifyRequest(uniqueIdentifier, fields), call);
   }
 
+  /**
+   * *Certify*, as `CertifyRequest` has its fields.
+   *
+   * Rust: `client.certify_csr(csr)`.
+   * A certificate for the certificate request (CSR) that a file has in PEM or DER. Bytes
+   * that are not one are a `ConfigurationError`. The answer has the identifier of the
+   * certificate, which `client.get` gives and `Item.toPem` writes.
+   * `name` is Rust's `.name(text)`.
+   */
+  certifyCsr(
+    csr: Uint8Array, options?: CertifyCsrOptions & Sent<M>,
+  ): Answer<M, CertifyResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => certifyCsrRequest(csr, fields), call);
+  }
+
   /** *Check*: the options are the fields of `CheckRequest`. */
   check(options?: CheckFields & Sent<M>): Answer<M, CheckResponse> {
     const [fields, call] = split(options);
@@ -6698,48 +7005,41 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   /**
    * *Create*, as `CreateRequest` has its fields.
    *
-   * Rust: `client.create_symmetric_key(algorithm, length)`.
-   * A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic
-   * Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
-   * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
-   * and a *Cryptographic Usage Mask*, in that order, after them and before
-   * the `attributes`. `active: true` is Rust's `.active()`.
-   */
-  createSymmetricKey(
-    algorithm: number, length: number, options?: CreateSymmetricKeyOptions & Sent<M>,
-  ): Answer<M, CreateResponse> {
-    const [fields, call] = split(options);
-    return this.perform(createSymmetricKeyRequest(algorithm, length, fields), call);
-  }
-
-  /**
-   * *Create*, as `CreateRequest` has its fields.
-   *
-   * Rust: `client.create_aes_key(length)`.
-   * `createSymmetricKey` with *AES*: `length` is 128, 192 or 256.
-   * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`
-   * and `.active()`.
-   */
-  createAesKey(
-    length: number, options?: CreateAesKeyOptions & Sent<M>,
-  ): Answer<M, CreateResponse> {
-    const [fields, call] = split(options);
-    return this.perform(createAesKeyRequest(length, fields), call);
-  }
-
-  /**
-   * *Create*, as `CreateRequest` has its fields.
-   *
-   * Rust: `client.create_aes_key_for(length, purpose)`.
+   * Rust: `client.create_aes_key(length, purpose)`.
    * An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
    * `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
-   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`, which
+   * takes the place of that of the call, and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
-  createAesKeyFor(
-    length: number, purpose: number, options?: CreateAesKeyForOptions & Sent<M>,
+  createAesKey(
+    length: number, purpose: number, options?: CreateAesKeyOptions & Sent<M>,
   ): Answer<M, CreateResponse> {
     const [fields, call] = split(options);
-    return this.perform(() => createAesKeyForRequest(length, purpose, fields), call);
+    return this.perform(() => createAesKeyRequest(length, purpose, fields), call);
+  }
+
+  /**
+   * *Create*, as `CreateRequest` has its fields.
+   *
+   * Rust: `client.create_symmetric_key(algorithm, length, purpose)`.
+   * A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or
+   * to wrap, for what has no method of its own. The server says whether there is one.
+   * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`, which
+   * takes the place of that of the call, and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  createSymmetricKey(
+    algorithm: number, length: number, purpose: number, options?: CreateSymmetricKeyOptions & Sent<M>,
+  ): Answer<M, CreateResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => createSymmetricKeyRequest(algorithm, length, purpose, fields), call);
   }
 
   /**
@@ -6748,7 +7048,12 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.create_hmac_key(hashing_algorithm, length)`.
    * A key of `length` bits, 112 or more, to make and verify HMAC codes with a
    * `HashingAlgorithm`. Another length is an `InvalidRequest`.
-   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`, which
+   * takes the place of that of the call, and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createHmacKey(
     hashingAlgorithm: number, length: number, options?: CreateHmacKeyOptions & Sent<M>,
@@ -6772,29 +7077,17 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   /**
    * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
    *
-   * Rust: `client.create_key_pair(algorithm, length)`.
-   * `algorithm` and `length` start the `commonAttributes`.
-   * `name: [private, public]` and `usage: [private, public]` are Rust's
-   * `.name(private, public)` and `.usage(private, public)`: a *Name* and a
-   * *Cryptographic Usage Mask* first in the `privateKeyAttributes`, and
-   * one of each in the `publicKeyAttributes`. `active: true` is Rust's `.active()`.
-   */
-  createKeyPair(
-    algorithm: number, length: number, options?: CreateKeyPairOptions & Sent<M>,
-  ): Answer<M, CreateKeyPairResponse> {
-    const [fields, call] = split(options);
-    return this.perform(createKeyPairRequest(algorithm, length, fields), call);
-  }
-
-  /**
-   * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
-   *
    * Rust: `client.create_rsa_key_pair(length, purpose)`.
    * An RSA pair of 2048 bits or more, each of whose keys can only do its part of
    * `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
    * is an `InvalidRequest`.
-   * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
-   * and `.active()`.
+   * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+   * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+   * of the call, and `.active()`.
+   *
+   * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createRsaKeyPair(
     length: number, purpose: number, options?: CreateRsaKeyPairOptions & Sent<M>,
@@ -6812,8 +7105,13 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * does not say is an `InvalidRequest`.
    * KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
    * bits, with the curve.
-   * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
-   * and `.active()`.
+   * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+   * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+   * of the call, and `.active()`.
+   *
+   * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createEcKeyPair(
     curve: number, purpose: number, options?: CreateEcKeyPairOptions & Sent<M>,
@@ -6825,11 +7123,38 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   /**
    * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
    *
+   * Rust: `client.create_key_pair(algorithm, length, purpose)`.
+   * A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can
+   * only do its part of `purpose`, for what has no method of its own. The server says
+   * whether there is one.
+   * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+   * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+   * of the call, and `.active()`.
+   *
+   * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  createKeyPair(
+    algorithm: number, length: number, purpose: number, options?: CreateKeyPairOptions & Sent<M>,
+  ): Answer<M, CreateKeyPairResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => createKeyPairRequest(algorithm, length, purpose, fields), call);
+  }
+
+  /**
+   * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
+   *
    * Rust: `client.create_key_pair_of(algorithm)`.
    * A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
    * X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
-   * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
-   * and `.active()`.
+   * `name: [private, public]`, `usage: [private, public]` and `active: true` are Rust's
+   * `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+   * of the call, and `.active()`.
+   *
+   * The server decides whether the private key may leave it. As `privateKeyAttributes` give
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    */
   createKeyPairOf(
     algorithm: number, options?: CreateKeyPairOfOptions & Sent<M>,
@@ -6899,6 +7224,55 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   deriveKey(options?: DeriveKeyFields & Sent<M>): Answer<M, DeriveKeyResponse> {
     const [fields, call] = split(options);
     return this.perform(new DeriveKeyRequest(fields), call);
+  }
+
+  /**
+   * *Derive Key*, as `DeriveKeyRequest` has its fields.
+   *
+   * Rust: `client.derive_aes_key_hkdf(key, length, purpose, salt, info, hash)`.
+   * An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or
+   * secret of the server, `key`, which has to be for *Derive Key*. `info` says what this
+   * key is for: `purpose` is not part of what is derived, so each use needs its own.
+   * `hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an
+   * `InvalidRequestError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  deriveAesKeyHkdf(
+    key: Identifier, length: number, purpose: number, options?: DeriveAesKeyHkdfOptions & Sent<M>,
+  ): Answer<M, DeriveKeyResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => deriveAesKeyHkdfRequest(key, length, purpose, fields), call);
+  }
+
+  /**
+   * *Derive Key*, as `DeriveKeyRequest` has its fields.
+   *
+   * Rust: `client.derive_aes_key_pbkdf2(password, length, purpose, salt, iterations, hash)`.
+   * An AES key for `purpose`, a `KeyPurpose`, derived with PBKDF2 from a password that
+   * the server has as a *Secret Data* for *Derive Key*: KMIP takes an object, and not the
+   * text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key
+   * again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so
+   * is an `InvalidRequestError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * **Warning**: with fewer iterations a password is guessed sooner. Say another number
+   * only for a key that was derived with it.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  deriveAesKeyPbkdf2(
+    password: Identifier, length: number, purpose: number, salt: Uint8Array, options?: DeriveAesKeyPbkdf2Options & Sent<M>,
+  ): Answer<M, DeriveKeyResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => deriveAesKeyPbkdf2Request(password, length, purpose, salt, fields), call);
   }
 
   /**
@@ -7000,6 +7374,46 @@ export abstract class Operations<M extends 'client' | 'batch'> {
     return this.perform(new ImportRequest(fields), call);
   }
 
+  /**
+   * *Import*, as `ImportRequest` has its fields.
+   *
+   * Rust: `client.import_private_key_seed(id, algorithm, seed, usage)`.
+   * The key of `client.registerPrivateKeySeed`, with the identifier that it has to have.
+   * More servers take the *Register*.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * WARNING: the seed is the private key. Who has it has the key.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  importPrivateKeySeed(
+    newIdentifier: Identifier, algorithm: number, seed: Uint8Array, usage: number, options?: ImportPrivateKeySeedOptions & Sent<M>,
+  ): Answer<M, ImportResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => importPrivateKeySeedRequest(newIdentifier, algorithm, seed, usage, fields), call);
+  }
+
+  /**
+   * *Import*, as `ImportRequest` has its fields.
+   *
+   * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
+   * The key of `client.registerWrappedKey`, with the identifier that it has to have. The
+   * server unwraps it before it stores it. More servers take the *Register*.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  importWrappedKey(
+    newIdentifier: Identifier, algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options?: ImportWrappedKeyOptions & Sent<M>,
+  ): Answer<M, ImportResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => importWrappedKeyRequest(newIdentifier, algorithm, length, wrapped, wrappingKey, usage, fields), call);
+  }
+
   /** *Interop*: the options are the fields of `InteropRequest`. */
   interop(options?: InteropFields & Sent<M>): Answer<M, InteropResponse> {
     const [fields, call] = split(options);
@@ -7073,7 +7487,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.modify_attribute(id, attribute)`.
    */
   modifyAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: ModifyAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options?: ModifyAttributeOptions & Sent<M>,
   ): Answer<M, ModifyAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(modifyAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -7193,7 +7607,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * `.active()`.
    */
   register(
-    object: Item, options?: RegisterOptions & Sent<M>,
+    object: Item | ManagedObject, options?: RegisterOptions & Sent<M>,
   ): Answer<M, RegisterResponse> {
     const [fields, call] = split(options);
     return this.perform(registerRequest(object, fields), call);
@@ -7207,6 +7621,9 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
    * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
    * `ConfigurationError`.
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    */
   registerSymmetricKey(
@@ -7223,6 +7640,9 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
    * needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
    * is asked for on the terminal.
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
    * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
    */
   registerPrivateKey(
@@ -7262,6 +7682,50 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)`.
+   * A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with
+   * `wrappingKey` of the server: what `client.getWrappedKey` gives, or another program.
+   * `how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are
+   * not longer than the key, which may be in clear, are a `ConfigurationError`.
+   * The key does nothing until it is activated: `active: true` does it in this request.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  registerWrappedKey(
+    algorithm: number, length: number, wrapped: Uint8Array, wrappingKey: Identifier, usage: number, options?: RegisterWrappedKeyOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerWrappedKeyRequest(algorithm, length, wrapped, wrappingKey, usage, fields), call);
+  }
+
+  /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_private_key_seed(algorithm, seed, usage)`.
+   * A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+   * ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+   * `InvalidRequest`. KMIP 3.0.
+   *
+   * WARNING: the seed is the private key. Who has it has the key.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  registerPrivateKeySeed(
+    algorithm: number, seed: Uint8Array, usage: number, options?: RegisterPrivateKeySeedOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerPrivateKeySeedRequest(algorithm, seed, usage, fields), call);
+  }
+
+  /**
    * *Revoke*, as `RevokeRequest` has its fields.
    *
    * Rust: `client.revoke(id, reason)`.
@@ -7291,7 +7755,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.set_attribute(id, attribute)`.
    */
   setAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: SetAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | AttributeSource, options?: SetAttributeOptions & Sent<M>,
   ): Answer<M, SetAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(setAttributeRequest(uniqueIdentifier, newAttribute, fields), call);

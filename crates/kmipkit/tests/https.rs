@@ -11,7 +11,7 @@ use std::thread;
 
 use certificates::Certificates;
 use kmipkit::protocol::message::ResponseMessage;
-use kmipkit::protocol::operations::{GetResponse, Payload};
+use kmipkit::protocol::operations::{GetResponse, KeyPurpose, Payload};
 use kmipkit::transport::https::HttpsTransport;
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::{Client, Error, Version, codec, ttlv};
@@ -20,7 +20,12 @@ use servers::{Reply, serve_https, serve_https_as, serve_text};
 
 /// Creates, fetches and destroys a key.
 fn use_a_key(client: &mut Client, encoding: Encoding) {
-    let created = client.create_aes_key(256).name("a key").send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("a key")
+        .send()
+        .unwrap();
     let key = client.get(&created.unique_identifier).send().unwrap();
     assert_eq!(key.object.key_bytes().map(<[u8]>::len), Some(32));
     the_raw_message_is_the_one_received(&key, client.version(), encoding);
@@ -119,7 +124,11 @@ fn a_request_whose_answer_is_lost_is_not_repeated() {
         .https()
         .connect()
         .unwrap();
-    let lost = client.create_aes_key(256).send().unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(lost.is_connection_failure(), "{lost:?}");
     assert!(!lost.nothing_was_sent(), "{lost:?}");
     assert_eq!(seen.lock().unwrap().len(), 1);
@@ -138,7 +147,11 @@ fn a_connection_closed_while_idle_costs_no_request() {
         .connect()
         .unwrap();
     for calls in 1..=3 {
-        client.create_aes_key(256).send().unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap();
         servers::wait_closed(&seen, calls);
     }
 }
@@ -281,7 +294,12 @@ fn a_raw_send_in_json_or_xml_keeps_every_attribute() {
             .unreadable_attributes(UnreadableAttributes::Keep)
             .connect()
             .unwrap();
-        let id = client.create_aes_key(128).send().unwrap().unique_identifier;
+        let id = client
+            .create_aes_key(128, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
         let unreadable = fake::unreadable_attribute(&id.to_string());
 
         let typed = client.get_attributes(&id).send().unwrap();

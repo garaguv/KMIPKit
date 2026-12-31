@@ -10,6 +10,7 @@ use config_secret::secret;
 use fake::Shared;
 use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{RevocationReasonCode, SecretDataType, Tag};
 use kmipkit::{Client, Version};
 
@@ -37,7 +38,12 @@ fn a_secret_is_read_and_what_is_not_one_is_refused() {
     shared.0.lock().unwrap().repeats_names = true;
     password(&mut client, "two", b"hidden");
     password(&mut client, "two", b"hidden");
-    let key = client.create_aes_key(256).name("key").send().unwrap();
+    let key = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("key")
+        .send()
+        .unwrap();
     let revoked = password(&mut client, "revoked", b"hidden");
     client.activate(revoked.as_str()).send().unwrap();
     let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);

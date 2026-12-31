@@ -6,7 +6,7 @@ any knowledge of the protocol. They are the examples of the Rust library
 ([`crates/kmipkit/examples`](../../../crates/kmipkit/examples)) written with
 the Go package: the same steps, the same output. They write their requests
 with the [shortcuts](../../../docs/go/shortcuts.md), the Rust client's calls
-in Go (`client.CreateAESKey(ctx, 256, kmipkit.WithName(...))`,
+in Go (`client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName(...))`,
 `kmipkit.NewEncryptRequest(key, data, ...)`); `diagnostics` writes one
 request whole, the request form, which reaches every field. The guide of
 the package is [`docs/go.md`](../../../docs/go.md).

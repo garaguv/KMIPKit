@@ -29,7 +29,7 @@ export KMIPKIT_LIBRARY=$PWD/../../target/debug/libkmipkit_c.so
 export KMIPKIT_AGILITY_LIBRARY=$PWD/../../target/debug/libkmipkit_agility_c.so
 ```
 
-It needs Python 3.10 or later, the KMIPKit packages and libraries, and the
+It needs Python 3.11 or later, the KMIPKit packages and libraries, and the
 package `cryptography`, which is what the battery computes with on its own
 side, to compare with what the server answers (a signature the server makes
 is verified here, a key the server wraps is unwrapped here); the Rust battery

@@ -38,7 +38,7 @@ says what to do about each). 100, 101 and 102 are the header's own.
 | Number | Status | What happened | Was anything sent? |
 |---|---|---|---|
 | 0 | `KMIP_STATUS_OK` | The call worked. | |
-| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No for a setting. Perhaps for a key, an [envelope](envelope.md), a cloud or a [transfer](transfer.md), which may fail after their first request, as when a signature cannot be checked here: `kmip_error_nothing_was_sent` is false of them, whenever it came (true before 1.6.0). |
+| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No for a setting. Perhaps for a key, an [envelope](envelope.md), a cloud or a [transfer](transfer.md), which may fail after their first request, as when a signature cannot be checked here: `kmip_error_nothing_was_sent` is true of them only if they came before any request (from 2.0.0 on; false before). |
 | 2 | `KMIP_STATUS_CONNECTION` | The connection could not be opened, or was lost. | Perhaps. |
 | 3 | `KMIP_STATUS_TIMEOUT` | The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`). |
 | 4 | `KMIP_STATUS_TLS` | The TLS handshake failed. From `kmip_listener_accept`: of one server that connected; the listener is still usable, accept again. | No. |
@@ -441,7 +441,7 @@ What to do depends on why it happened:
   certificate works; the program reads `object_type`.
 - **A field the server did not send.** It is null, empty or 0
   ([the fields](messages.md#the-fields)).
-- **`kmip_pool_try_get` with no connection free.** It returns
+- **`kmip_pool_try_acquire` with no connection free.** It returns
   `KMIP_STATUS_OK` and a null client.
 - **Functions that return what they made.** `kmip_attributes_new`,
   `kmip_item_text` and the like return null instead of a status when they

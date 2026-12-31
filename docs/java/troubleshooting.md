@@ -28,7 +28,7 @@ with `KMIPKIT_LOG=debug`, or `-Dkmipkit.log=debug`
 | What is seen | Go to |
 |---|---|
 | `Could not find directory of OpenSSL installation` while building | [The build does not find OpenSSL](#the-build-does-not-find-openssl) |
-| `Detected JDK version ... is not in the allowed range [22,)`, `UnsupportedClassVersionError` | [The Java is too old](#the-java-is-too-old) |
+| `Detected JDK version ... is not in the allowed range [25,)`, `UnsupportedClassVersionError` | [The Java is too old](#the-java-is-too-old) |
 | `UnsatisfiedLinkError: cannot find the KMIPKit library`, `... which is not a file` | [UnsatisfiedLinkError: the library is not found](#unsatisfiedlinkerror-the-library-is-not-found) |
 | `the jar's own cannot be used either`, `KMIPKIT_OPENSSL is "..."`, `cannot copy /native/...` | [The library inside the jar cannot be used](#the-library-inside-the-jar-cannot-be-used) |
 | `UnsatisfiedLinkError: ... which cannot be loaded as a library` | [The library is found but cannot be loaded](#the-library-is-found-but-cannot-be-loaded) |
@@ -63,21 +63,21 @@ since it is the same build.
 
 ## The Java is too old
 
-Maven, on a JDK older than 22:
+Maven, on a JDK older than 25:
 
 ```text
 [ERROR] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion failed with message:
-[ERROR] Detected JDK version 17.0.21-1 (JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64) is not in the allowed range [22,).
+[ERROR] Detected JDK version 17.0.21-1 (JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64) is not in the allowed range [25,).
 ```
 
-A program run with a Java older than 22:
+A program run with a Java older than 25:
 
 ```text
-Exception in thread "main" java.lang.UnsupportedClassVersionError: io/github/kmipkit/Kmip has been compiled by a more recent version of the Java Runtime (class file version 66.0), this version of the Java Runtime only recognizes class file versions up to 61.0
+Exception in thread "main" java.lang.UnsupportedClassVersionError: io/github/kmipkit/Kmip has been compiled by a more recent version of the Java Runtime (class file version 69.0), this version of the Java Runtime only recognizes class file versions up to 61.0
 ```
 
-The binding uses the Foreign Function & Memory API, final from Java 22, and
-is compiled for 22. There is no build for older Java. `java -version` says
+The binding is compiled for Java 25, the oldest with security fixes. There is no
+build for an older one. `java -version` says
 which Java runs the program; `JAVA_HOME` is the one Maven uses
 (`mvn -v` says).
 
@@ -198,7 +198,7 @@ is information.
 
 ## The native-access warning
 
-Without `--enable-native-access`, Java 22 to 25 run the program and print
+Without `--enable-native-access`, Java 25 runs the program and prints
 this the first time the library is loaded:
 
 ```text
@@ -618,7 +618,7 @@ error: KMIPKit: no connection of the pool was free after 200ms
 hint: every connection was in use: make the pool larger, wait longer (`ClientOptions.poolWait`), or give clients back sooner.
 ```
 
-By default `pool.get()` fails once 30 seconds pass without any
+By default `pool.acquire()` fails once 30 seconds pass without any
 coming back; `poolWait` says how long it waits in all. A client goes back to the pool when it is closed,
 so the usual cause is a client held across work that does not use it, or
 taken without a try-with-resources. From virtual threads it can also happen
@@ -630,7 +630,7 @@ with connections free: [virtual threads](concurrency.md#virtual-threads).
 |---|---|---|
 | `Thread.interrupt()` does not stop a request | The thread is in native code. | Bound the wait with `exchangeTimeout`, for a whole exchange, and `timeout`, for each read and write ([threads](concurrency.md#a-request-cannot-be-interrupted)). |
 | `close()` of a client does not return | It waits for the call another thread is making with it. | Bound that call with `exchangeTimeout` and `timeout`. A listener's `close()` does not wait for a server: it interrupts the `accept` in a few milliseconds ([stopping](server-requests.md#stopping)). |
-| Many virtual threads, and nothing moves | Virtual threads waiting in `pool.get()` pin every carrier thread. | Use the `AsyncPool`, or a `Semaphore` in front of the pool ([virtual threads](concurrency.md#virtual-threads)). |
+| Many virtual threads, and nothing moves | Virtual threads waiting in `pool.acquire()` pin every carrier thread. | Use the `AsyncPool`, or a `Semaphore` in front of the pool ([virtual threads](concurrency.md#virtual-threads)). |
 | `listener.accept()` throws a `KmipException` of the kind `TIMEOUT` | No server connected in the accept timeout, 5 minutes unless `ListenerOptions.acceptTimeout` says otherwise. Nothing is wrong: the listener is still usable. | Accept again in the loop; stop it with `listener.close()` from another thread, after which `accept()` throws `LISTENER_CLOSED` ([stopping](server-requests.md#stopping)). |
 | `client.serve(...)` returns with the kind `TIMEOUT` | The server sent nothing for as long as the timeout. | `.timeout(Duration.ofSeconds(-1))` on that client ([answering the server](server-requests.md#answering-on-the-clients-connection)). |
 

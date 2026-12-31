@@ -97,7 +97,7 @@ public sealed class AsyncChangesTest
     public async Task AttributesThatCannotBeReadAreKeptOnceTold()
     {
         await using var pool = AsyncPool.Open(TestServer.Get().Options(), 1);
-        Id id = (await pool.CreateAesKey(256).Send()).UniqueIdentifier!;
+        Id id = (await pool.CreateAesKey(256, KeyPurpose.Encrypt).Send()).UniqueIdentifier!;
         try
         {
             GetAttributesRequest request = new GetAttributesRequest().WithUniqueIdentifier(id);
@@ -193,9 +193,9 @@ public sealed class AsyncChangesTest
     public async Task AClientHasTheTraceOfWhenItWasLent()
     {
         await using var pool = AsyncPool.Open(TestServer.Get().Options(), 1);
-        AsyncClient one = await pool.GetAsync();
+        AsyncClient one = await pool.AcquireAsync();
         int seen = 0;
-        Task<AsyncClient> waiting = pool.GetAsync();
+        Task<AsyncClient> waiting = pool.AcquireAsync();
         pool.SetTrace(_ => Interlocked.Increment(ref seen));
         one.Dispose();
         using AsyncClient client = await waiting;
@@ -347,7 +347,7 @@ public sealed class AsyncChangesTest
         {
             var transport = new Carried();
             AsyncPool pool = AsyncPool.Over(transport, KmipVersion.V2_1);
-            AsyncClient client = await pool.GetAsync();
+            AsyncClient client = await pool.AcquireAsync();
             AsyncParts<HashResponse> parts = client.HashParts(Hashing());
             await parts.AddAsync([1]);
             await pool.DisposeAsync();
@@ -375,7 +375,7 @@ public sealed class AsyncChangesTest
         static async Task Lose(Carried transport)
         {
             AsyncPool pool = AsyncPool.Over(transport, KmipVersion.V2_1);
-            AsyncClient client = await pool.GetAsync();
+            AsyncClient client = await pool.AcquireAsync();
             await client.HashParts(Hashing()).AddAsync([1]);
         }
     }

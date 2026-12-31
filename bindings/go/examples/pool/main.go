@@ -32,7 +32,7 @@ func work(ctx context.Context, pool *kmipkit.Pool, key kmipkit.ID, number int) e
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
-	}.Item())
+	})
 	for message := range messages {
 		// The pool's own methods borrow a connection for one request and
 		// give it back: Acquire is for several requests in a row. This

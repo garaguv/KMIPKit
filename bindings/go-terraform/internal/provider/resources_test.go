@@ -80,6 +80,15 @@ func TestAnObjectNamedByAReference(t *testing.T) {
 	}
 }
 
+// A key of any algorithm has the usage of the plan, one for HMAC codes too.
+func TestAKeyForHMAC(t *testing.T) {
+	kms := startFake(t)
+	c := kms.core(t, kms.tls)
+	state := c.make(symmetric, values{"name": "codes", "algorithm": "HMAC-SHA256", "length": 256,
+		"usage": []string{"MAC Generate", "MAC Verify"}})
+	c.destroy(symmetric, state)
+}
+
 // An identifier as text needs nothing kept: a state is as those of 1.5.1.
 func TestAStateOfAnEarlierVersion(t *testing.T) {
 	kms := startFake(t)
@@ -193,7 +202,7 @@ func TestActivation(t *testing.T) {
 	// Revoked outside: said, not replaced, and never activated again.
 	id := kmipkit.TextID(state.text(t, "id"))
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
-	must(other.Revoke(t.Context(), kmipkit.NewRevokeRequest(id, reason.Item())))(t)
+	must(other.Revoke(t.Context(), kmipkit.NewRevokeRequest(id, reason)))(t)
 	state, diagnostics := c.read(symmetric, state)
 	says(t, diagnostics, "is Deactivated", "terraform apply -replace")
 	equal(t, "state", state.text(t, "state"), "Deactivated")
@@ -207,7 +216,7 @@ func TestActivation(t *testing.T) {
 }
 
 // ceased is why the tests revoke an Active key: KMIP destroys no such one.
-var ceased = kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+var ceased = kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 
 func TestDrift(t *testing.T) {
 	kms := startFake(t)
@@ -257,8 +266,7 @@ func TestSkipDestroy(t *testing.T) {
 func TestImport(t *testing.T) {
 	kms := startFake(t)
 	c, other := kms.core(t, kms.tls), kms.client(t, kms.tls)
-	made := must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt),
+	made := must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("adopted"),
 		kmipkit.WithAttribute(customAttribute("team", "old"))))(t)
 	id := made.UniqueIdentifier.Text
 	for _, from := range []string{id, "name=adopted"} {
@@ -286,8 +294,8 @@ func TestImport(t *testing.T) {
 	says(t, diagnostics, "is a Symmetric Key, not a Secret Data")
 	// A server which takes a name twice.
 	c, other = kms.core(t, kms.repeats), kms.client(t, kms.repeats)
-	one := must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted")))(t)
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted")))(t)
+	one := must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("adopted")))(t)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("adopted")))(t)
 	_, diagnostics = c.adopt(symmetric, "name=adopted")
 	says(t, diagnostics, "2 of Symmetric Key named", one.UniqueIdentifier.Text)
 }
@@ -484,8 +492,8 @@ func TestObjectData(t *testing.T) {
 
 	// A server which takes a name twice.
 	other := kms.client(t, kms.repeats)
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("twice")))(t)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("twice")))(t)
 	_, diagnostics := kms.core(t, kms.repeats).data(values{"name": "twice"})
 	says(t, diagnostics, `2 of object named "twice"`)
 }
@@ -521,7 +529,7 @@ func TestStateThatCannotBeRead(t *testing.T) {
 	equal(t, "state", read.text(t, "state"), "Active")
 	c.destroy(symmetric, read)
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
-	must(kms.client(t, kms.pairs).Revoke(t.Context(), kmipkit.NewRevokeRequest(kmipkit.TextID(public), reason.Item())))(t)
+	must(kms.client(t, kms.pairs).Revoke(t.Context(), kmipkit.NewRevokeRequest(kmipkit.TextID(public), reason)))(t)
 	_, diagnostics = c.read(pair, keys)
 	says(t, diagnostics, "The object "+public+" is Deactivated")
 }

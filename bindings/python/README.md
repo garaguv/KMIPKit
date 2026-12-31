@@ -1,7 +1,7 @@
 # KMIPKit for Python
 
 A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and
-3.0) for Python 3.10 and later: every operation of the specification, over
+3.0) for Python 3.11 and later: every operation of the specification, over
 TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for
 threads, an asynchronous pool for `asyncio`, and answers to what a server
 sends to the client. It writes what KMIP says by default; a server that
@@ -16,7 +16,7 @@ has no other dependency.
 
 ```python
 from kmipkit import Client, CryptographicParameters, Options, Profile
-from kmipkit.constants import BlockCipherMode, CryptographicUsageMask
+from kmipkit.constants import BlockCipherMode, CryptographicUsageMask, KeyPurpose
 
 options = Options(
     host="kms.example.com",
@@ -30,12 +30,8 @@ options = Options(
 )
 with Client(options) as client:
     # The calls of the Rust client, with their names and arguments:
-    # client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT)
-    created = client.create_aes_key(
-        256,
-        name="backups",
-        usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-    )
+    # client.create_aes_key(256, KeyPurpose.ENCRYPT).name("backups")
+    created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups")
     client.activate(created.unique_identifier)
     gcm = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,

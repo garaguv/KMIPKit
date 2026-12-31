@@ -13,14 +13,16 @@ import {
   BlockCipherMode,
   CancelledError,
   Client,
+  ConfigurationError,
   CryptographicAlgorithm,
   DigitalSignatureAlgorithm,
   HashingAlgorithm,
   type HashResponse,
   InvalidArgument,
+  KeyPurpose,
   KmipError,
-  type Options,
   Operation,
+  type Options,
   PaddingMethod,
   type Parts,
   Pool,
@@ -88,9 +90,9 @@ async function givesWhatOneRequestGives(
   count: number,
 ) {
   const pieces = cut(data, count);
-  const key = (await client.createAesKey(256)).uniqueIdentifier;
+  const key = (await client.createAesKey(256, KeyPurpose.ENCRYPT)).uniqueIdentifier;
   const macKey = (await client.createHmacKey(HashingAlgorithm.SHA_256, 256)).uniqueIdentifier;
-  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048);
+  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN);
   const secret = pair.privateKeyUniqueIdentifier;
   const shared = pair.publicKeyUniqueIdentifier;
   for (const each of [key, macKey, secret, shared]) await client.activate(each);
@@ -125,6 +127,22 @@ test('common_parts_give_what_one_request_gives', async () => {
       await givesWhatOneRequestGives(on, client, unhex(data!), Number(count));
     }
     await taken.close();
+  }
+});
+
+test('common_async_pool_closed_with_parts_kept', async () => {
+  for (const [script] of rows('async_pool_closed_with_parts_kept')) {
+    const pool = await AsyncPool.connect(await to(script!), 1);
+    const client = await pool.acquire();
+    const parts = await client.hashParts(SHA256);
+    await parts.add(Buffer.from('one'));
+    const refused = assert.rejects(
+      pool.query({}),
+      (error) => error instanceof ConfigurationError && error.nothingWasSent,
+    );
+    await pool.close();
+    await refused;
+    await parts.close();
   }
 });
 
@@ -167,7 +185,7 @@ test('common_parts_closed_by_an_error', async () => {
 test('common_parts_decrypted_are_unverified', async () => {
   for (const [script, data] of rows('parts_decrypted_are_unverified')) {
     const client = closing(await Client.connect(await to(script!)));
-    const key = (await client.createAesKey(256)).uniqueIdentifier;
+    const key = (await client.createAesKey(256, KeyPurpose.ENCRYPT)).uniqueIdentifier;
     await client.activate(key);
     const once = await client.encrypt(key, unhex(data!), how);
     const tagged = { ...how, authenticatedEncryptionTag: Buffer.alloc(16) };
@@ -292,7 +310,7 @@ test('parts and client both left to the collector', async () => {
   };
   for (let turn = 0; turn < 10; turn += 1) {
     await (async () => {
-      await lose(await pool.get());
+      await lose(await pool.acquire());
       await lose(await later.acquire());
     })();
     for (let i = 0; i < 500 && (pool.idle < 1 || later.idle < 1); i += 1) {

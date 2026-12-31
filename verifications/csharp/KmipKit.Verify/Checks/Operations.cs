@@ -610,11 +610,11 @@ public static class Operations
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
         //       </Name>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.Check(Op, "Create", "AES-256 symmetric key",
@@ -2194,7 +2194,7 @@ public static class Operations
     {
         byte[] der = CertifiedByVendor(s, new KmipAttributes()
             .AddVendorAttribute(Cosmian.Attribute.RequestedValidityDays, 7)).Der;
-        using var certificate = new X509Certificate2(der);
+        using var certificate = X509CertificateLoader.LoadCertificate(der);
         int days = (certificate.NotAfter - certificate.NotBefore).Days;
         Session.Ensure(days == 7, () => $"the certificate lasts {days} days");
     }

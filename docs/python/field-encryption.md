@@ -53,7 +53,7 @@ def normalised(iban: str) -> str:
 
 
 def example(envelope: Envelope, pool: Pool) -> None:
-    with pool.get() as client:
+    with pool.acquire() as client:
         # Once: a real program keeps it, sealed as it is, with its settings.
         sealed_key = BlindIndex.new_key(envelope, client, b"customers.iban")
         # When the program starts, for each column.
@@ -88,7 +88,7 @@ def example(envelope: Envelope, pool: Pool) -> None:
 def main() -> int:
     try:
         with Pool(options(), 2) as pool:
-            with pool.get() as client:
+            with pool.acquire() as client:
                 key = create_aes_key(
                     client,
                     unique_name("fields"),
@@ -99,7 +99,7 @@ def main() -> int:
                 with Envelope(key) as envelope:
                     example(envelope, pool)
             finally:
-                with pool.get() as client:
+                with pool.acquire() as client:
                     retire(client, key)
     except KmipError as error:
         return report(error)

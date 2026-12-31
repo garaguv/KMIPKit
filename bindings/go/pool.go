@@ -38,6 +38,7 @@ type poolHeld struct {
 	mu      sync.Mutex
 	pool    *C.kmip_pool
 	handles optionHandles
+	size    int
 	lent    int
 	closed  bool
 	// stopped is whether the program closed it, and with it its clients: a
@@ -65,7 +66,7 @@ func (h *poolHeld) stop(now bool) {
 	h.mu.Unlock()
 	// Not with the lock: a handler of the logs may use the pool.
 	if now && pool != nil {
-		C.kmip_pool_close(pool)
+		C.kmip_pool_close_now(pool)
 	}
 	h.returned(nil)
 }
@@ -114,7 +115,7 @@ func NewPool(options *Options, size int) (*Pool, error) {
 		handles.delete()
 		return nil, newError(status, failure)
 	}
-	held := &poolHeld{pool: pool, handles: handles, clients: map[*clientHeld]weak.Pointer[Client]{}}
+	held := &poolHeld{pool: pool, handles: handles, size: int(C.kmip_pool_size(pool)), clients: map[*clientHeld]weak.Pointer[Client]{}}
 	p := &Pool{held: held}
 	p.operations.send = p.SendWith
 	p.cleanup = runtime.AddCleanup(p, (*poolHeld).close, held)
@@ -166,9 +167,9 @@ func (p *Pool) take(ctx context.Context, wait bool) (*Client, error) {
 	runtime.LockOSThread()
 	leave := enter(ctx)
 	if wait {
-		status = C.kmip_pool_get(pool, &client, &failure)
+		status = C.kmip_pool_acquire(pool, &client, &failure)
 	} else {
-		status = C.kmip_pool_try_get(pool, &client, &failure)
+		status = C.kmip_pool_try_acquire(pool, &client, &failure)
 	}
 	leave()
 	runtime.UnlockOSThread()
@@ -194,13 +195,16 @@ func (p *Pool) take(ctx context.Context, wait bool) (*Client, error) {
 	return c, nil
 }
 
-// Size is how many connections the pool may have.
+// Size is how many connections the pool may have, also once it is closed.
 func (p *Pool) Size() int {
-	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_size(pool) })
+	if p.held == nil {
+		return 0
+	}
+	return p.held.size
 }
 
 // Idle is how many connections nobody is using. One that was closed, after a failure, a cancelled
-// request or each request, counts too: its next request opens it again.
+// request or each request, counts too: its next request opens it again. 0 once it is closed.
 func (p *Pool) Idle() int {
 	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_idle(pool) })
 }

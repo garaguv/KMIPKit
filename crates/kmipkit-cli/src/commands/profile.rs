@@ -193,7 +193,7 @@ fn options(settings: &Settings) -> Result<Vec<String>, Failure> {
     if settings.insecure().is_some() {
         all.push("--insecure".into());
     }
-    for name in ["require-subject-alt-name", "disable-tls-session-reuse"] {
+    for name in ["allow-common-name", "disable-tls-session-reuse"] {
         match settings.get(name) {
             None | Some("false") => {}
             Some("true") => all.push(format!("--{name}")),

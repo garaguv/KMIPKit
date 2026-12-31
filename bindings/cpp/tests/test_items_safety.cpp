@@ -186,14 +186,21 @@ int main() {
                 Tag::Attributes, {Item::integer(Tag::CryptographicLength, 256)});
             for (Encoding enc : {Encoding::Ttlv, Encoding::Json, Encoding::Xml}) {
                 const auto whole = item.encode(enc);
-                KMIP_CHECK(Item::decode_with(enc, whole, whole.size(), 2) == item);
-                KMIP_CHECK(Item::decode_with(enc, whole, 0, 0) == item);
+                KMIP_CHECK(Item::decode(enc, whole, DecodeLimits{.max_message_size = whole.size(), .max_depth = 2}) == item);
+                KMIP_CHECK(Item::decode(enc, whole, DecodeLimits{}) == item);
                 (void)error_of<Error>(
-                    [&] { (void)Item::decode_with(enc, whole, whole.size() - 1, 0); },
+                    [&] { (void)Item::decode(enc, whole, DecodeLimits{.max_message_size = whole.size() - 1}); },
                     ErrorKind::InvalidArgument);
                 (void)error_of<Error>(
-                    [&] { (void)Item::decode_with(enc, whole, 0, 1); }, ErrorKind::InvalidArgument);
+                    [&] { (void)Item::decode(enc, whole, DecodeLimits{.max_depth = 1}); }, ErrorKind::InvalidArgument);
             }
+        }},
+        {"braces_are_the_limits_and_not_no_names", [&] {
+            const Item item = Item::bytes(Tag::Data, std::vector<std::uint8_t>(17 << 20));
+            const auto whole = item.encode(Encoding::Ttlv);
+            KMIP_CHECK(Item::decode(Encoding::Ttlv, whole) == item);
+            (void)error_of<Error>(
+                [&] { (void)Item::decode(Encoding::Ttlv, whole, {}); }, ErrorKind::InvalidArgument);
         }},
         {"an_item_read_deep_is_used", [&] {
             // Deeper than a message is sent: handed back to the library all the same.
@@ -206,7 +213,7 @@ int main() {
             for (int level = 0; level < 70; ++level) xml += "</AttributeValue>";
             xml += "</Attribute></Attributes></KeyValue></KeyBlock></SymmetricKey>";
             const std::vector<std::uint8_t> bytes(xml.begin(), xml.end());
-            const Item key = Item::decode_with(Encoding::Xml, bytes, 0, 100);
+            const Item key = Item::decode(Encoding::Xml, bytes, DecodeLimits{.max_depth = 100});
             KMIP_CHECK(key.describe().starts_with("SymmetricKey\n"));
             KMIP_CHECK(!Structures::link_type_of(key).has_value());
             KMIP_CHECK(Structures::object_type_of(key) == spec::ObjectType::SymmetricKey);

@@ -6,7 +6,7 @@ Part of the [C guide](../../../c-abi.md): [every operation](../../operations.md)
 
 On a connection where the roles were exchanged, the server ends its turn
 with this operation. The library answers it, stops serving and tells the
-program, which can send requests again. From 1.7.0 on a handler can refuse,
+program, which can send requests again. From 2.0.0 on a handler can refuse,
 and then the role is the one it was: if this is the only request of the
 message, the library goes on serving.
 

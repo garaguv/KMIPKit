@@ -18,7 +18,7 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::operations::{
-    CreateRequest, Data, DestroyRequest, GetAttributesRequest, Operation,
+    CreateRequest, Data, DestroyRequest, GetAttributesRequest, KeyPurpose, Operation,
 };
 use kmipkit::spec::{AsynchronousIndicator, CryptographicUsageMask};
 use kmipkit::transfer::{TransferOptions, TransferOutcome, transfer};
@@ -87,7 +87,10 @@ fn create() -> CreateRequest {
         Client::over(Shared::new(&[Version::V2_1]), Version::V2_1),
         CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT,
     );
-    let call = client.create_aes_key(256).usage(usage);
+    let call = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .usage(usage);
     call.attribute(Attribute::ActivationDate(7)).into_request()
 }
 
@@ -202,7 +205,7 @@ fn common_settings_in_each_place() {
             let settings = say!(Settings::new(), name);
             let came = match echoes {
                 true => {
-                    let call = client.create_aes_key(256);
+                    let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
                     let call = call.with(|request| *request = create());
                     let call = call.extension_field(field());
                     came(
@@ -252,7 +255,7 @@ async fn the_calls_of_the_asynchronous_client_take_every_setting() {
         "json_date_times",
         "structure_types",
     ] {
-        let call = client.create_aes_key(256);
+        let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
         let call = call.with(|request| *request = create());
         let sent = came(say!(call.extension_field(field()), name).send().await, true);
         assert!(!before.contains(&sent), "{name}: {sent}");
@@ -491,11 +494,19 @@ fn common_retry_as_it_was_said() {
     }
     let once = Retry::times(1);
     let mut client = connected("loses-1", once.clone(), Retry::never());
-    let lost = client.create_aes_key(256).send().unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(lost.is_connection_failure() && !lost.nothing_was_sent());
     let also = once.clone().also([kmipkit::spec::Operation::Create]);
     let mut client = connected("loses-1", also, Retry::never());
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     for part in [false, true] {
         let also = once.clone().also([kmipkit::spec::Operation::Encrypt]);
         let mut client = connected("loses-1", also, Retry::never());
@@ -584,7 +595,12 @@ fn common_envelope_rewrapped_alone() {
         .unwrap();
     let mut key = || {
         let usage = CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT;
-        let made = client.create_aes_key(256).usage(usage).send().unwrap();
+        let made = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .usage(usage)
+            .send()
+            .unwrap();
         client.activate(&made.unique_identifier).send().unwrap();
         made.unique_identifier.to_string()
     };

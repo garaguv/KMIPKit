@@ -29,7 +29,7 @@ public sealed class OpaqueObject : KmipStructure
     /// </summary>
     public uint OpaqueDataType { get; set; }
 
-    /// <summary>Sets <see cref="OpaqueDataType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OpaqueDataType"/>, and returns the structure. From 2.0.0 on.</summary>
     public OpaqueObject WithOpaqueDataType(uint value)
     {
         OpaqueDataType = value;
@@ -42,7 +42,7 @@ public sealed class OpaqueObject : KmipStructure
     /// </summary>
     public byte[] OpaqueDataValue { get; set; } = null!;
 
-    /// <summary>Sets <see cref="OpaqueDataValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="OpaqueDataValue"/>, and returns the structure. From 2.0.0 on.</summary>
     public OpaqueObject WithOpaqueDataValue(byte[] value)
     {
         OpaqueDataValue = value;

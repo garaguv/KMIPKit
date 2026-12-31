@@ -65,7 +65,7 @@ func cancelCreate(ctx context.Context, client *kmipkit.Client, correlation []byt
 	reason := kmipkit.RevocationReason{
 		Code:    kmipkit.RevocationReasonCodeCessationOfOperation,
 		Message: "its creation was canceled",
-	}.Item()
+	}
 	for _, key := range found.UniqueIdentifiers {
 		if _, err := client.Retire(ctx, key, reason); err != nil {
 			return fmt.Errorf("%v is still there: %w", key, err)

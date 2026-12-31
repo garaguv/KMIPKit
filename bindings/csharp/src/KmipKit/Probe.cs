@@ -375,7 +375,7 @@ public static class Probe
     {
         private readonly object _sync = new();
         private readonly CancellationTokenRegistration _cancelReg;
-        private readonly PosixSignalRegistration _interrupt;
+        private readonly List<PosixSignalRegistration> _signals = [];
         private bool _done;
         private nint _stop;
 
@@ -389,13 +389,18 @@ public static class Probe
             try
             {
                 _cancelReg = ct.Register(Stop);
-                // Ctrl-C ends a .NET process with no ProcessExit; SIGTERM, with it.
-                _interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal);
+                // None of them ends a .NET process with a ProcessExit.
+                _signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal));
+                _signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal));
+                if (OperatingSystem.IsWindows())
+                {
+                    // Its console is closed.
+                    _signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGHUP, OnSignal));
+                }
             }
             catch
             {
-                _cancelReg.Dispose();
-                Native.kmip_probe_stop_free(_stop);
+                Dispose();
                 throw;
             }
             // Last: it waits for Dispose, which nobody would call if this failed.
@@ -417,7 +422,8 @@ public static class Probe
 
         /// <summary>
         /// Cleans up before the signal does what it does without this handler, which changes nothing of
-        /// that. A handler of the program that cancels the signal has decided: the run goes on.
+        /// that. The last handler registered runs first: one of the program that did it during the run, and
+        /// cancels the signal, has decided that the run goes on; one from before only decides about the process.
         /// </summary>
         private void OnSignal(PosixSignalContext signal)
         {
@@ -457,7 +463,7 @@ public static class Probe
                 }
             }
             // Last: a handler that is running waits for what is above.
-            _interrupt.Dispose();
+            _signals.ForEach(signal => signal.Dispose());
         }
     }
 }

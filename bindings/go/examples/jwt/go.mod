@@ -3,7 +3,7 @@
 // folder.
 module github.com/garaguv/KMIPKit/bindings/go/examples/jwt
 
-go 1.24.0
+go 1.26.0
 
 require (
 	github.com/garaguv/KMIPKit/bindings/go v1.6.1

@@ -206,6 +206,21 @@ final class Structs {
         JAVA_BOOLEAN.withName("strict_reading"));
 
     /**
+     * How an item is read ({@code kmip_item_decode}). A field that is 0 is its default.
+     *
+     * To give one is to read what the program does not trust. With
+     * {@code KMIP_READING_INIT} as it is, TTLV has at most 16 MiB; with null in place of a
+     * {@code kmip_reading} it may have any size; and one that is {@code {0}} is an error, for its
+     * {@code size} is not set. From 2.0.0 on.
+     */
+    static final StructLayout KMIP_READING = Layouts.struct("kmip_reading",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("names"),
+        JAVA_LONG.withName("max_message_size"),
+        JAVA_LONG.withName("max_depth"),
+        JAVA_LONG.withName("max_message_items"));
+
+    /**
      * <em>Cryptographic Parameters</em>: how a key is used by <em>Encrypt</em>, <em>Sign</em>,
      * <em>MAC</em> and the other operations that take them, and an attribute. Every
      * field is optional: an enumeration is left out with 0, a number or a
@@ -415,7 +430,7 @@ final class Structs {
         Structs.KMIP_BYTES.withName("crl_pem"),
         JAVA_LONG.withName("max_message_items"),
         JAVA_BOOLEAN.withName("disable_tls_session_reuse"),
-        JAVA_BOOLEAN.withName("require_subject_alt_name"),
+        JAVA_BOOLEAN.withName("allow_common_name"),
         Structs.KMIP_TEXT_LIST.withName("crl_files"));
 
     /**
@@ -666,6 +681,17 @@ final class Structs {
         ADDRESS.withName("on_set_endpoint_role"));
 
     /**
+     * How a request of a server is answered ({@code kmip_respond}). A field that is 0 is
+     * its default. From 2.0.0 on.
+     */
+    static final StructLayout KMIP_RESPONDING = Layouts.struct("kmip_responding",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("time_stamp"),
+        JAVA_LONG.withName("max_message_size"),
+        JAVA_LONG.withName("max_depth"),
+        JAVA_LONG.withName("max_message_items"));
+
+    /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.
      */
     static final StructLayout KMIP_LISTENER_OPTIONS = Layouts.struct("kmip_listener_options",
@@ -702,7 +728,8 @@ final class Structs {
         JAVA_LONG.withName("max_handshakes"),
         JAVA_LONG.withName("max_handshakes_per_address"),
         JAVA_LONG.withName("max_message_items"),
-        Structs.KMIP_TEXT_LIST.withName("crl_files"));
+        Structs.KMIP_TEXT_LIST.withName("crl_files"),
+        JAVA_BOOLEAN.withName("allow_common_name"));
 
     /**
      * What sealed data says of itself, read without the KMS

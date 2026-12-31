@@ -87,7 +87,7 @@ fn builder(files: &std::path::Path, port: u16, settings: &[(&str, &str)]) -> Cli
             "insecure_skip_verification" => tls = tls.insecure_skip_verification(),
             "key_passphrase" => tls = tls.key_passphrase(KEY_PASSPHRASE),
             "server_name" => tls = tls.server_name(value),
-            "require_subject_alt_name" => tls = tls.require_subject_alt_name(),
+            "allow_common_name" => tls = tls.allow_common_name(),
             "cipher_list" => tls = tls.cipher_list(value),
             "cipher_suites" => tls = tls.cipher_suites(value),
             "groups" => tls = tls.groups(value),

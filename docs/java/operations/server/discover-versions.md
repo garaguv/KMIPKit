@@ -6,7 +6,7 @@ Part of the [Java guide](../../../java.md): [every operation](../../operations.m
 
 The library answers by itself with 3.0, 2.1 and 2.0, or with those of
 the server's list that it has. There is nothing to write in the program,
-unless it wants to say fewer: from 1.7.0 on a handler can answer.
+unless it wants to say fewer: from 2.0.0 on a handler can answer.
 
 | | |
 |---|---|

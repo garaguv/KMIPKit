@@ -47,7 +47,7 @@ void ways(const std::string& script, const std::function<void(const Way&)>& test
         if (asynchronous) {
             pool.emplace(AsyncPool::open(options, 1));
         }
-        const Id key = client.create_aes_key(256).name("purged").send().unique_identifier;
+        const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("purged").send().unique_identifier;
         (void)client.activate(key).send();
         test(Way{client, pool, key});
     }

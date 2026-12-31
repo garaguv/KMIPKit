@@ -7,9 +7,8 @@ PascalCase ([decision 0028](../decisions/0028-shortcuts-in-every-binding.md)):
 
 ```csharp
 CreateResponse created = client
-    .CreateAesKey(256)                  // Create, Symmetric Key, AES, 256 bits
+    .CreateAesKey(256, KeyPurpose.Encrypt)                  // Create, Symmetric Key, AES, 256 bits
     .WithName("backups")                // + Name
-    .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
     .Send();
 Console.WriteLine($"created {created.UniqueIdentifier}");
 ```
@@ -63,10 +62,9 @@ taking Rust's arguments in Rust's order. Passing `null` throws
 | Rust | C# | Returns from `Client` |
 |---|---|---|
 | `create(object_type)` | `client.Create(objectType)` | `CreateCall<CreateResponse>` |
-| `create_symmetric_key(algorithm, length)` | `client.CreateSymmetricKey(algorithm, length)` | `CreateCall<CreateResponse>` |
-| `create_aes_key(length)` | `client.CreateAesKey(length)` | `CreateCall<CreateResponse>` |
-| `create_key_pair(algorithm, length)` | `client.CreateKeyPair(algorithm, length)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
-| `create_aes_key_for(length, purpose)` | `client.CreateAesKeyFor(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_symmetric_key(algorithm, length, purpose)` | `client.CreateSymmetricKey(algorithm, length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_aes_key(length, purpose)` | `client.CreateAesKey(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_key_pair(algorithm, length, purpose)` | `client.CreateKeyPair(algorithm, length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_hmac_key(hashing_algorithm, length)` | `client.CreateHmacKey(hashingAlgorithm, length)` | `CreateCall<CreateResponse>` |
 | `create_rsa_key_pair(length, purpose)` | `client.CreateRsaKeyPair(length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_ec_key_pair(curve, purpose)` | `client.CreateEcKeyPair(curve, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
@@ -225,7 +223,7 @@ returning `Task<TResponse>`:
 ```csharp
 static async Task<DestroyResponse> MakeAndDestroyAsync(AsyncPool pool)
 {
-    CreateResponse created = await pool.CreateAesKey(256)
+    CreateResponse created = await pool.CreateAesKey(256, KeyPurpose.Encrypt)
         .WithName("backups")
         .Send();
     return await pool.Destroy(created.UniqueIdentifier!).Send();
@@ -245,7 +243,7 @@ preview against the pool's negotiated version and settings
 ```csharp
 using var batch = client.Batch();
 Receipt<CreateResponse> created = batch.Add(
-    client.CreateAesKey(256).WithName("backups").Request);
+    client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("backups").Request);
 Receipt<ActivateResponse> activated = batch.Add(
     client.Activate(Id.Placeholder()).Request);
 BatchResults results = batch.Send();
@@ -260,7 +258,7 @@ settings on the `Batch` itself ([batches](batches.md)).
 ## Checking and previewing
 
 ```csharp
-var call = client.CreateAesKey(256).WithName("backups");
+var call = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("backups");
 call.Validate();                    // can it be sent on this connection?
 Console.WriteLine(call.Preview());  // the message, without secrets
 CreateResponse created = call.Send();
@@ -295,7 +293,7 @@ Three options, from shortest to most general:
 - **The whole request**: the request form.
 
 ```csharp
-CreateResponse created = client.CreateAesKey(256)
+CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt)
     .WithName("backups")
     .WithAttribute(Item.Bool(Tag.Sensitive, true))
     .WithAttribute(Item.Text(Tag.ObjectGroup, "finance"))
@@ -320,6 +318,72 @@ QueryResponse answer = client.Query(new QueryRequest()
 | `CryptographicCall<TRequest, TResult, TSelf>` | Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`. |
 | `CreateCall<T>`, `CreateKeyPairCall<T>`, `RegisterCall<T>`, `LocateCall<T>`, `GetCall<T>`, `GetAttributesCall<T>`, `RevokeCall<T>`, `ModifyAttributeCall<T>`, `ReKeyCall<T>`, `CertifyCall<T>`, `EncryptCall<T>`, `DecryptCall<T>`, `SignCall<T>`, `SignatureVerifyCall<T>`, `MacCall<T>`, `MacVerifyCall<T>` | Operation-specific shortcut builders. |
 | `OperationCall<TRequest, TResult>` | Shortcut builder for operations with no extra refinements: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*. |
+
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `client.EncryptAesGcm(key, data)` |
+| Decrypt it | `client.DecryptAesGcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `client.EncryptChaCha20Poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `client.DecryptChaCha20Poly1305(encrypted)` |
+| An object by its name | `client.FindByName(name)` |
+| An AES key by HKDF | `client.DeriveAesKeyHkdf(key, length, purpose, salt, info)` |
+| An AES key by PBKDF2 | `client.DeriveAesKeyPbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `client.GetWrappedKey(key, wrappingKey)` |
+| The same, registered | `client.RegisterWrappedKey(algorithm, length, wrapped, wrappingKey, usage)` |
+| The same, imported | `client.ImportWrappedKey(id, algorithm, length, wrapped, wrappingKey, usage)` |
+| A certificate for a CSR | `client.CertifyCsr(csr)` |
+| Is the server ready for post-quantum | `client.PostQuantumReadiness()`, and `await pool.PostQuantumReadinessAsync()` |
+
+`EncryptAesGcm` gives an `EncryptedData` (`Key`, `Iv`, `Data`, `Tag`), which decrypting takes;
+`FindByName` a `Found` (`One`, `All`); and `PostQuantumReadiness` a `PostQuantumReadiness`
+(`Ready`, `Connection`, `Server`, `Encapsulation`, `Explanation`), where null is *not known*. But
+for the last one, `.Send()` sends them. The derived key is a `DeriveKeyCall` and the imported one an
+`ImportCall`, with `.WithName(text)`, `.WithAttribute(item)` and `.WithActive()`; the additional data
+is `.WithAdditionalData(bytes)`. An `AsyncPool` has them too.
+
+How a key is wrapped is a `WrapMode`, the last argument of the three: `Padded` without it, `Unpadded`
+or `OfTheKey`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `.WithActive()` does in the same request. A
+server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says.
+
+```csharp
+// The password, stored in the server; and an AES key derived from it. The salt is kept to derive the
+// same key again.
+Item secret = Structures.SecretData(SecretDataType.Password,
+    Structures.KeyBlock(KeyFormatType.Opaque, System.Text.Encoding.UTF8.GetBytes("correct horse battery")));
+Id password = client.Register(secret).WithUsage(CryptographicUsageMask.DeriveKey).WithActive().Send()
+    .UniqueIdentifier!;
+byte[] salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
+Id ofPassword = client.DeriveAesKeyPbkdf2(password, 256, KeyPurpose.Encrypt, salt).WithActive().Send()
+    .UniqueIdentifier!;
+
+// A key to derive others from, and one of them.
+Id parent = client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(CryptographicUsageMask.DeriveKey).WithActive().Send()
+    .UniqueIdentifier!;
+Id forInvoices = client.DeriveAesKeyHkdf(parent, 256, KeyPurpose.Encrypt, null,
+    System.Text.Encoding.UTF8.GetBytes("invoices")).WithActive().Send().UniqueIdentifier!;
+
+// A key to wrap others with; and one of them, read wrapped with it and stored again.
+Id wrappingKey = client.CreateAesKey(256, KeyPurpose.Wrap).WithActive().Send().UniqueIdentifier!;
+byte[] wrapped = client.GetWrappedKey(forInvoices, wrappingKey).Send();
+Id copied = client.RegisterWrappedKey(CryptographicAlgorithm.Aes, 256, wrapped, wrappingKey,
+    CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).WithActive().Send().UniqueIdentifier!;
+
+// A certificate for the request, signed by an authority of the server.
+Id certificate = client.CertifyCsr(System.IO.File.ReadAllBytes("request.pem"))
+    .WithAttribute(Item.Link(LinkType.CertificateLink, "the authority", client.Version))
+    .Send().UniqueIdentifier!;
+```
 
 ## Retiring an object
 

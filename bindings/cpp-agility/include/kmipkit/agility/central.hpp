@@ -134,6 +134,9 @@ struct CentralOptions {
     /// Lets in only the clients whose certificate is for one of these names, a host name or an IP
     /// address. Empty: any that the authorities signed.
     std::vector<std::string> server_names{};
+    /// Looks for the `server_names` in the *Common Name* too, of a certificate that has no host name in
+    /// its *Subject Alternative Name*. False: it does not count. From 2.0.0 on.
+    bool allow_common_name{false};
     /// The most items of a message of a client, counting each structure and each field; 16,384 by
     /// default.
     std::size_t max_message_items{0};

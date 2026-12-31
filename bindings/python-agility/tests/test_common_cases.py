@@ -40,6 +40,7 @@ from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
     CryptographicUsageMask,
+    KeyPurpose,
     ObjectType,
     Operation,
     ResultReason,
@@ -234,7 +235,9 @@ def test_common_agility_listener_that_throws(server: Server) -> None:
     with Policy.from_yaml(text) as policy, Guard(policy, Mode.WARN) as guard:
         guard.on_finding(listener)
         with Client(options(server, request_hook=guard.hook)) as client:
-            assert client.create_symmetric_key(CryptographicAlgorithm.AES, 128).unique_identifier
+            assert client.create_symmetric_key(
+                CryptographicAlgorithm.AES, 128, KeyPurpose.ENCRYPT
+            ).unique_identifier
     assert len(told) == 1
 
 
@@ -621,7 +624,15 @@ def test_common_agility_central_that_looks_at_who_comes(tmp_path: Path, server: 
     none, with_client = server.file("ca.crl"), server.file("revoked.crl")
     elsewhere = "kms.example.com"
     cases: list[tuple[dict[str, Any], bool]] = [
-        ({"crl_file": none, "server_names": [elsewhere, "client"]}, True),
+        (
+            {
+                "crl_file": none,
+                "server_names": [elsewhere, "client"],
+                "allow_common_name": True,
+            },
+            True,
+        ),
+        ({"server_names": ["client"]}, False),
         ({"server_names": [elsewhere]}, False),
         ({"crl_file": with_client}, False),
         ({"crl_pem": none.read_bytes()}, True),

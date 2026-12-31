@@ -163,11 +163,12 @@ internal static class Common
     /// <summary>Creates an AES key of 256 bits called <paramref name="name"/> that may do what <paramref name="usage"/> says
     /// (CryptographicUsageMask), and gives its identifier. KeyLifecycle.cs does the same step by step.</summary>
     internal static Id CreateAesKey(Client client, string name, uint usage) =>
-        client.CreateAesKey(256).WithName(name).WithUsage(usage).Send().UniqueIdentifier!;
+        client.CreateAesKey(256, KeyPurpose.Encrypt).WithName(name).WithUsage(usage).Send().UniqueIdentifier!;
 
     /// <summary>Removes an object from the server whatever state it is in, so that an example leaves nothing behind:
-    /// <c>client.Retire</c> revokes it if it is Active, then destroys it. KeyLifecycle.cs shows it too. Null is accepted: an
-    /// object that was never created.</summary>
+    /// <c>client.Retire</c> revokes it if it is Active, then destroys it. KeyLifecycle.cs shows it too. If the server refuses
+    /// that, it is asked again without a reason, which KMIP 3.0 lets a Deactivate leave out. Null is accepted: an object that
+    /// was never created.</summary>
     internal static void Remove(Client client, Id? id)
     {
         if (id is null) return;
@@ -177,7 +178,10 @@ internal static class Common
         }
         catch (KmipException ex)
         {
-            Console.Error.WriteLine($"could not destroy {id}: {ex.Message}");
+            try { client.Deactivate(id).Send(); }
+            catch (KmipException) { /* It may be out of use already: Destroy says it. */ }
+            try { client.Destroy(id).Send(); }
+            catch (KmipException) { Console.Error.WriteLine($"could not destroy {id}: {ex.Message}"); }
         }
     }
 }

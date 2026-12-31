@@ -436,7 +436,7 @@ already has. If the KMS does not answer, that is up to twice the `timeout` (whic
 
 The TLS of Python and Node.js is OpenSSL, on any system, and that of .NET on Linux. So they take a key
 of the KMS as nginx does. What each needs is in its guide: [Python](python/platform-keys.md#tls), [Node.js](node/platform-keys.md#tls),
-[.NET 9 or later](csharp/platform-keys.md#tls-on-linux).
+[.NET](csharp/platform-keys.md#tls-on-linux).
 
 ### SSH
 

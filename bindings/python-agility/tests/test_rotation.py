@@ -76,13 +76,17 @@ class Between:
         return self._after(self._client.send_raw(request, call))
 
     def batch(self) -> Batch:
-        return self._client.batch()
+        batch = self._client.batch()
+        send = batch.send
 
-    def send_batch(self, batch: Batch) -> BatchResults:
-        for request in batch.requests:
-            self._before(request)
-            self.sent.append(request.OPERATION)
-        return self._client.send_batch(batch)
+        def told() -> BatchResults:
+            for request in batch.requests:
+                self._before(request)
+                self.sent.append(request.OPERATION)
+            return send()
+
+        batch.send = told  # type: ignore[method-assign]
+        return batch
 
 
 def by_hand(steps: Steps[Any], client: Client) -> Any:
@@ -99,7 +103,7 @@ def by_hand(steps: Steps[Any], client: Client) -> Any:
         for step, receipt in zip(asked, receipts, strict=True):
             if step.ephemeral:
                 batch.ephemeral(receipt)
-        results = client.send_batch(batch)
+        results = batch.send()
         for receipt in receipts:
             steps.answer(results.get(receipt))
     return steps.result()

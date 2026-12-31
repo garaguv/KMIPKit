@@ -49,6 +49,7 @@ use openssl::pkey::Id;
 use openssl::pkey_ctx::PkeyCtx;
 use openssl::symm::{self, Cipher};
 
+use crate::client::unsent;
 #[cfg(unix)]
 use crate::files::folder_of;
 use crate::files::{Folder, open_regular};
@@ -112,7 +113,7 @@ fn not_sealed(why: &str) -> Error {
 }
 
 fn io_error(what: &str, error: &io::Error) -> Error {
-    Error::Envelope(format!("{what}: {error}"))
+    Error::Envelope(format!("{what}: {error}").into())
 }
 
 /// The one failure of a file that comes after it was replaced.
@@ -129,13 +130,11 @@ fn not_durable(target: &Path, folder: &Path, error: &io::Error) -> Error {
 
 /// An OpenSSL built, or configured, without what suite 2 needs.
 fn no_suite_2(error: &ErrorStack) -> Error {
-    Error::Envelope(format!(
-        "the OpenSSL in use cannot do the envelope's suite 2: {error}"
-    ))
+    Error::Envelope(format!("the OpenSSL in use cannot do the envelope's suite 2: {error}").into())
 }
 
 fn crypto(error: &ErrorStack) -> Error {
-    Error::Envelope(format!("OpenSSL failed: {error}"))
+    Error::Envelope(format!("OpenSSL failed: {error}").into())
 }
 
 /// Seals and opens data with a key of the KMS, the *KMS key* (an AES key,
@@ -452,43 +451,44 @@ impl Envelope {
         context: &[u8],
         size: Option<u64>,
     ) -> Result<(), Error> {
-        if !(MIN_SEGMENT_SIZE..=MAX_SEGMENT_SIZE).contains(&self.segment) {
-            return Err(Error::Envelope(format!(
+        client.whole_call(|client| {
+            if !(MIN_SEGMENT_SIZE..=MAX_SEGMENT_SIZE).contains(&self.segment) {
+                return Err(Error::Envelope(format!(
                 "a segment size of {} is not between {MIN_SEGMENT_SIZE} and {MAX_SEGMENT_SIZE}",
                 self.segment
-            )));
-        }
-        let suite = match u8::try_from(self.suite) {
-            Ok(suite @ (SUITE_1 | SUITE_2)) => suite,
-            _ => {
-                return Err(Error::Envelope(format!(
-                    "the suite {} is not known: it is 1 or 2",
-                    self.suite
-                )));
+            ).into()));
             }
-        };
-        let bound = bound(suite, self.segment);
-        let (data_key, part) = self.data_key(client, &bound, size)?;
-        let mut salt = [0; 32];
-        openssl::rand::rand_bytes(&mut salt).map_err(|error| crypto(&error))?;
-        let mut reader = Counted(reader, 0);
-        let sealed = seal_with(
-            &data_key,
-            &part,
-            &bound,
-            &salt,
-            &mut reader,
-            &mut writer,
-            context,
-        );
-        if size.is_none()
-            && let Some(reused) = self.state().reused.as_mut()
-            && reused.part == part
-        {
-            reused.bytes = reused.bytes.saturating_add(reader.1);
-            reused.taken = false;
-        }
-        sealed
+            let suite = match u8::try_from(self.suite) {
+                Ok(suite @ (SUITE_1 | SUITE_2)) => suite,
+                _ => {
+                    return Err(Error::Envelope(
+                        format!("the suite {} is not known: it is 1 or 2", self.suite).into(),
+                    ));
+                }
+            };
+            let bound = bound(suite, self.segment);
+            let (data_key, part) = self.data_key(client, &bound, size)?;
+            let mut salt = [0; 32];
+            openssl::rand::rand_bytes(&mut salt).map_err(|error| crypto(&error))?;
+            let mut reader = Counted(reader, 0);
+            let sealed = seal_with(
+                &data_key,
+                &part,
+                &bound,
+                &salt,
+                &mut reader,
+                &mut writer,
+                context,
+            );
+            if size.is_none()
+                && let Some(reused) = self.state().reused.as_mut()
+                && reused.part == part
+            {
+                reused.bytes = reused.bytes.saturating_add(reader.1);
+                reused.taken = false;
+            }
+            sealed
+        })
     }
 
     /// Opens what `reader` gives, to `writer`, a segment at a time.
@@ -505,9 +505,11 @@ impl Envelope {
         mut writer: impl Write,
         context: &[u8],
     ) -> Result<(), Error> {
-        let header = Header::read(&mut reader)?;
-        let keys = self.opened_keys(client, &header)?;
-        open_with(&keys, &header, &mut reader, &mut writer, context)
+        client.whole_call(|client| {
+            let header = Header::read(&mut reader)?;
+            let keys = self.opened_keys(client, &header)?;
+            open_with(&keys, &header, &mut reader, &mut writer, context)
+        })
     }
 
     /// Seals the file `source` into the file `target`. `target` is written
@@ -568,10 +570,12 @@ impl Envelope {
         target: impl AsRef<Path>,
         context: &[u8],
     ) -> Result<(), Error> {
-        let input = open_sealed(source.as_ref())?;
-        let mut output = Partial::beside(target.as_ref())?;
-        self.open_stream(client, input, &mut output.file, context)?;
-        output.finish()
+        client.whole_call(|client| {
+            let input = open_sealed(source.as_ref())?;
+            let mut output = Partial::beside(target.as_ref())?;
+            self.open_stream(client, input, &mut output.file, context)?;
+            output.finish()
+        })
     }
 
     /// The same data encrypted for the KMS key `new_key`: the data key is
@@ -611,48 +615,53 @@ impl Envelope {
         target: impl AsRef<Path>,
         new_key: impl Into<Identifier>,
     ) -> Result<(), Error> {
-        let (source, target) = (source.as_ref(), target.as_ref());
-        name_of(target)?;
-        // In place, the path is followed here and never again: the file that is
-        // read is the one of that name in that folder, and so is the one that is
-        // replaced, whatever the path leads to by then.
-        let place = fs::canonicalize(target)
-            .ok()
-            .filter(|place| fs::canonicalize(source).is_ok_and(|its| its == *place));
-        let target = place.as_deref().unwrap_or(target);
-        let (input, mut output) = if place.is_some() {
-            let opened = || -> Result<_, Error> {
-                let folder = folder(target)?;
-                let input =
-                    (folder.open(name_of(target)?)).map_err(|error| unread(target, &error))?;
-                Ok((input, Partial::within(folder, target)?))
+        client.whole_call(|client| {
+            let (source, target) = (source.as_ref(), target.as_ref());
+            name_of(target)?;
+            // In place, the path is followed here and never again: the file that is
+            // read is the one of that name in that folder, and so is the one that is
+            // replaced, whatever the path leads to by then.
+            let place = fs::canonicalize(target)
+                .ok()
+                .filter(|place| fs::canonicalize(source).is_ok_and(|its| its == *place));
+            let target = place.as_deref().unwrap_or(target);
+            let (input, mut output) = if place.is_some() {
+                let opened = || -> Result<_, Error> {
+                    let folder = folder(target)?;
+                    let input =
+                        (folder.open(name_of(target)?)).map_err(|error| unread(target, &error))?;
+                    Ok((input, Partial::within(folder, target)?))
+                };
+                opened()?
+            } else {
+                let input = open_sealed(source)?;
+                if target.is_symlink() {
+                    return Err(Error::Envelope(
+                        format!(
+                            "`{}` is a link: give the file it leads to",
+                            target.display()
+                        )
+                        .into(),
+                    ));
+                }
+                let output = Partial::beside(target)?;
+                (input, output)
             };
-            opened()?
-        } else {
-            let input = open_sealed(source)?;
-            if target.is_symlink() {
-                return Err(Error::Envelope(format!(
-                    "`{}` is a link: give the file it leads to",
-                    target.display()
-                )));
+            self.rewrap_stream(client, &input, &mut output.file, &new_key.into())?;
+            #[cfg(unix)]
+            if place.is_some() {
+                output.keep_owner_and_mode(&output.of_target(&input)?)?;
+                // Open until it is replaced: no other file is then taken for it.
+                return output.finish_over(Some(&input));
+            } else if let Ok(old) = fs::symlink_metadata(target)
+                && old.is_file()
+            {
+                output.keep_owner_and_mode(&old)?;
             }
-            let output = Partial::beside(target)?;
-            (input, output)
-        };
-        self.rewrap_stream(client, &input, &mut output.file, &new_key.into())?;
-        #[cfg(unix)]
-        if place.is_some() {
-            output.keep_owner_and_mode(&output.of_target(&input)?)?;
-            // Open until it is replaced: no other file is then taken for it.
-            return output.finish_over(Some(&input));
-        } else if let Ok(old) = fs::symlink_metadata(target)
-            && old.is_file()
-        {
-            output.keep_owner_and_mode(&old)?;
-        }
-        // Windows may not replace a file that is open.
-        drop(input);
-        output.finish()
+            // Windows may not replace a file that is open.
+            drop(input);
+            output.finish()
+        })
     }
 
     /// Moves sealed files to this envelope's key, in place: what a rotation
@@ -843,9 +852,12 @@ impl Envelope {
         if self.any_key {
             return Ok(self.key.alike(key.into()));
         }
-        Err(Error::Envelope(format!(
-            "the data was sealed with the KMS key {key:?}, which this envelope does not accept"
-        )))
+        Err(Error::Envelope(
+            format!(
+                "the data was sealed with the KMS key {key:?}, which this envelope does not accept"
+            )
+            .into(),
+        ))
     }
 
     /// The data key of `header`, decrypted by the KMS.
@@ -892,23 +904,27 @@ impl std::fmt::Debug for Envelope {
 /// What sealed data says of itself, read without the KMS: the KMS key it
 /// names and its sizes. Nothing of it is authenticated until it is opened.
 pub fn info(sealed: &[u8]) -> Result<Info, Error> {
-    let mut reader = sealed;
-    let header = Header::read(&mut reader)?;
-    let header_size = (sealed.len() - reader.len()) as u64;
-    described(header, header_size, sealed.len() as u64)
+    unsent(|| {
+        let mut reader = sealed;
+        let header = Header::read(&mut reader)?;
+        let header_size = (sealed.len() - reader.len()) as u64;
+        described(header, header_size, sealed.len() as u64)
+    })
 }
 
 /// [`info`] of a regular file: a pipe or a device is an error.
 pub fn info_file(path: impl AsRef<Path>) -> Result<Info, Error> {
-    let mut file = open_sealed(path.as_ref())?;
-    let size = file
-        .metadata()
-        .map_err(|error| io_error("the sealed file cannot be read", &error))?
-        .len();
-    let mut counted = Counted(&mut file, 0);
-    let header = Header::read(&mut counted)?;
-    let header_size = counted.1;
-    described(header, header_size, size)
+    unsent(|| {
+        let mut file = open_sealed(path.as_ref())?;
+        let size = file
+            .metadata()
+            .map_err(|error| io_error("the sealed file cannot be read", &error))?
+            .len();
+        let mut counted = Counted(&mut file, 0);
+        let header = Header::read(&mut counted)?;
+        let header_size = counted.1;
+        described(header, header_size, size)
+    })
 }
 
 fn described(header: Header, header_size: u64, sealed_size: u64) -> Result<Info, Error> {
@@ -961,12 +977,12 @@ fn wrap(
     let (Identifier::Id(kms_key) | Identifier::Reference(kms_key)) = named else {
         return Err(Error::Envelope(format!(
             "the sealed data keeps the identifier of its KMS key, and the name `{named}` may pass to another key: give the identifier"
-        )));
+        ).into()));
     };
     if kms_key.is_empty() || kms_key.len() > MAX_IDENTIFIER {
-        return Err(Error::Envelope(format!(
-            "the identifier of the KMS key must have 1 to {MAX_IDENTIFIER} bytes"
-        )));
+        return Err(Error::Envelope(
+            format!("the identifier of the KMS key must have 1 to {MAX_IDENTIFIER} bytes").into(),
+        ));
     }
     if kms_key.contains('\0') {
         return Err(Error::Envelope(
@@ -1455,7 +1471,7 @@ fn name_of(target: &Path) -> Result<&OsStr, Error> {
         whole.ends_with(name.as_encoded_bytes())
     };
     (target.file_name().filter(ends))
-        .ok_or_else(|| Error::Envelope(format!("`{}` is not a file", target.display())))
+        .ok_or_else(|| Error::Envelope(format!("`{}` is not a file", target.display()).into()))
 }
 
 /// A file written beside its target and renamed to it at the end; removed
@@ -1506,10 +1522,13 @@ impl Partial {
         let old = input.metadata().map_err(failed)?;
         match (old.dev(), old.ino()) == (now.dev(), now.ino()) {
             true => Ok(old),
-            false => Err(Error::Envelope(format!(
-                "`{}` was left as it is: another file took its place while it was rewrapped",
-                self.target.display()
-            ))),
+            false => Err(Error::Envelope(
+                format!(
+                    "`{}` was left as it is: another file took its place while it was rewrapped",
+                    self.target.display()
+                )
+                .into(),
+            )),
         }
     }
 

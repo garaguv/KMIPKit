@@ -33,7 +33,7 @@ from . import _ffi, _library
 from ._convert import id_pointer
 from ._core import Id
 from ._life import Life, Uncopied, received, taken
-from ._values import buffer
+from ._values import Time, buffer, milliseconds
 from ._values import text as c_text
 from .client import Client, _expect_client
 from .errors import KmipError, check, error_from
@@ -325,7 +325,7 @@ class Envelope(Uncopied):
         _in_range("size", size, 2**32 - 1)
         return self._set(lambda h, e: _lib().kmip_envelope_set_segment_size(h, size, byref(e)))
 
-    def reuse_data_key(self, messages: int, seconds: float) -> Envelope:
+    def reuse_data_key(self, messages: int, seconds: Time) -> Envelope:
         """Seals up to `messages` messages with one data key, within
         `seconds` and up to the bytes of `reuse_data_key_bytes`. Off by
         default; zero for either turns it off, and more than 2**32 messages
@@ -347,7 +347,7 @@ class Envelope(Uncopied):
             lambda h, e: _lib().kmip_envelope_set_reuse_data_key_bytes(h, size, byref(e))
         )
 
-    def cache_data_keys(self, entries: int, seconds: float) -> Envelope:
+    def cache_data_keys(self, entries: int, seconds: Time) -> Envelope:
         """Keeps up to `entries` data keys the KMS opened, each for at most
         `seconds`. Off by default; zero for either turns it off. A KMS key
         revoked, or a permission withdrawn, still opens until the time
@@ -487,9 +487,12 @@ class Envelope(Uncopied):
                             h, cl_, _read, user, _write, user, c, cl, byref(e)
                         ),
                     )
-            except BaseException:
+            except BaseException as whole:
                 if streams.failure is None:
                     raise
+                # One of the library is of another call: what was sent, the envelope says.
+                if isinstance(whole, KmipError) and isinstance(streams.failure, KmipError):
+                    raise whole from streams.failure
             if streams.failure is not None:
                 raise streams.failure
         finally:
@@ -654,9 +657,9 @@ class Envelope(Uncopied):
         self.close()
 
 
-def _milliseconds(seconds: float) -> int:
-    if seconds < 0:
+def _milliseconds(seconds: Time) -> int:
+    # Under a millisecond is one, not zero, which is off.
+    given = milliseconds(seconds, "seconds")
+    if given < 0:
         raise ValueError("a time cannot be negative")
-    # Under a millisecond is one, not zero, which is off; ctypes would keep the
-    # low bits of more than 64.
-    return max(1, int(min(seconds * 1000, 2**64 - 1))) if seconds else 0
+    return given

@@ -268,12 +268,16 @@ fn a_server_comes_in_by_its_name_and_if_it_is_not_revoked() {
     let client = &lab.certificates.client;
     std::fs::write(&revoked, authority.revocation_list(&[client], 7)).unwrap();
     for (more, comes_in) in [
-        (["--server-name", "client"], true),
-        (["--server-name", "kms.example.com"], false),
-        (["--crl-file", &list], true),
-        (["--crl-file", &revoked], false),
+        (
+            &["--server-name", "client", "--allow-common-name"][..],
+            true,
+        ),
+        (&["--server-name", "client"], false),
+        (&["--server-name", "kms.example.com"], false),
+        (&["--crl-file", &list], true),
+        (&["--crl-file", &revoked], false),
     ] {
-        let mut listening = Listening::new(&lab, &[&["--ca", &*ca][..], &more].concat());
+        let mut listening = Listening::new(&lab, &[&["--ca", &*ca][..], more].concat());
         let tls = lab.certificates.config().server_name("localhost");
         let builder = Client::builder("127.0.0.1").port(listening.port);
         let client = builder.version(Version::V2_1).tls(tls).connect();

@@ -39,7 +39,7 @@ Keep the two the same, and write the commit down where a reviewer reads it
 | Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`) | Part of the interface, as the numbers are ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). |
 | The constants of the specification | `Tag...`, every enumeration and every mask are generated from the tables of the specification, named as it names them ([codegen.md](../codegen.md)). A value never changes: it is the specification's number. |
 | What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
-| The oldest Go | 1.24: `go.mod` says `go 1.24`, and CI runs every test on 1.24 and on the newest Go ([where it is tested](install.md#where-it-is-tested)). |
+| The oldest Go | 1.26: `go.mod` says `go 1.26.0`, and CI runs every test on 1.26 and on the newest Go ([where it is tested](install.md#where-it-is-tested)). A version is left in a MINOR, once it has no more security fixes from who makes it, and never before ([decision 0094](../decisions/0094-the-oldest-version-of-each-language.md)). |
 | No dependency | The package imports the standard library and nothing else; `go.mod` has no `require`. A dependency added would be a change of `go.mod` that a reviewer sees. |
 
 ## What can change
@@ -100,7 +100,7 @@ func advice(err error) string {
 | | |
 |---|---|
 | cgo | The package is cgo and will stay cgo: the client is the native library ([decision 0020](../decisions/0020-the-bindings.md)). A pure-Go KMIP client is not planned. |
-| `runtime.AddCleanup`, `runtime/cgo.Handle` | What the package relies on beyond cgo itself; both are in Go 1.24. |
+| `runtime.AddCleanup`, `runtime/cgo.Handle` | What the package relies on beyond cgo itself; both are in every Go it runs on. |
 | Raising the minimum | Not decided: there is no policy, such as "the two newest Go releases" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so. |
 
 ## Upgrading from one version to another

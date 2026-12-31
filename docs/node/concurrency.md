@@ -11,7 +11,7 @@ many connections it has.
 | Connections | 1 | up to `size` | up to `size` |
 | Many requests at once | one after the other, in the order of the calls | as many as `size` at once; the rest wait for their turn | one for each client lent |
 | For | A script, a job, a program with little to do | **A server**, and anything with many requests | Several requests that need the same connection, and the [envelope](envelope.md)'s fields |
-| Has | every operation | every operation | `get`, `tryGet` and `use`, which lend clients |
+| Has | every operation | every operation | `acquire`, `tryAcquire` and `use`, which lend clients |
 
 ## The asynchronous pool
 
@@ -45,8 +45,8 @@ try {
   what `poolWaitMs` says, and then it is a `PoolTimeout`.
 - `size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can
   still count a request for a moment after its promise resolves: `close()` is
-  what waits for all of them.
-- `sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`,
+  what waits for all of them. Once it is closed, `size` is as before and the rest are 0.
+- `send`, `sendRaw`, `batch.send`, `retire`, `detectProfile`,
   `validateRequest` and `previewRequest` are there too. `serve` is not: it
   needs a connection of its own.
 - `sendOperation` and `exchange` send
@@ -123,17 +123,17 @@ next request.
 [`pool.ts`](../../bindings/node/examples/pool.ts) is a whole program.
 
 ```ts
-import { CryptographicUsageMask, Pool } from 'kmipkit';
+import { CryptographicUsageMask, KeyPurpose, Pool } from 'kmipkit';
 
 const connections = await Pool.connect(options, 4);
 await connections.use(async (lent) => {
-  const made = await lent.createAesKey(256, { usage: CryptographicUsageMask.ENCRYPT });
+  const made = await lent.createAesKey(256, KeyPurpose.ENCRYPT, { usage: CryptographicUsageMask.ENCRYPT });
   await lent.activate(made.uniqueIdentifier);
 }); // given back here, also after an error
 await connections.close();
 ```
 
-`pool.get()` gives a client that `close()` gives back, and `pool.tryGet()`
+`pool.acquire()` gives a client that `close()` gives back, and `pool.tryAcquire()`
 gives `null` instead of waiting. A client that is never closed is never given
 back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
@@ -150,8 +150,8 @@ version the first connection agreed on; before there is one, for the newest of
 ([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
 
 `pool.close()` closes the clients it lent, each after the call it is in, and
-waits for them. On a closed pool `size`, `idle` and `inUse` throw a
-`StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
+waits for them. A closed pool still says its `size`, and its `idle` and
+`inUse` are 0; an `acquire` that waits for a client rejects with a `StateError`. Do not call it, nor `acquire`, inside a function that a call is
 waiting for (a request hook): it is a `StateError`. `pool.closeNow()`, from
 1.6.0 on, does not wait: the calls under way end as they would, and every other
 rejects with a `StateError`.
@@ -199,9 +199,9 @@ aborted before the call; and its `cause` is the `reason` of the signal: the
 `AbortError` of `abort()`, the `TimeoutError` of `AbortSignal.timeout`, or what
 the program gave `abort`. So an `AbortError` thrown as it is comes from something
 else that the program aborted with the same signal, a `fetch` for example, and
-not from this library. `retire`, `sendBatch` and
+not from this library. `retire`, `batch.send` and
 `detectProfile` take the signal in an object of their own, as last argument:
-`asyncPool.sendBatch(batch, { signal })`.
+`batch.send({ signal })`.
 
 Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a
 `signal` in its call is an error. What bounds it is its time,

@@ -179,11 +179,14 @@ pub struct KmipConnectionSpec {
     /// The signature algorithms of the TLS handshake, of both sides, separated
     /// by colons: `ecdsa_secp384r1_sha384`. Default: OpenSSL's.
     pub signature_algorithms: Option<String>,
-    /// Looks for the name of the server only in the Subject Alternative Name of
-    /// its certificate. Default: `false`, a certificate with no host name there
-    /// is taken by its Common Name.
+    /// Takes the certificate of the server by its Common Name, if it has no host
+    /// name in its Subject Alternative Name. Default: `false`, the name is looked
+    /// for only there.
     #[serde(default)]
-    pub require_subject_alt_name: bool,
+    pub allow_common_name: bool,
+    /// Gone from 2.0.0 on, and refused: it is what is always done.
+    #[serde(default)]
+    pub require_subject_alt_name: Option<bool>,
     /// Makes a whole TLS handshake for every connection. Default: `false`, a
     /// later connection offers the TLS session of an earlier one.
     #[serde(default)]

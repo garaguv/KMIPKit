@@ -14,7 +14,7 @@ Program: [`BatchExample.java`](../../bindings/java/examples/BatchExample.java).
 try (Batch batch = client.batch()) {
     // The requests are started as usual and added instead of sent:
     // request() gives the request a shortcut built.
-    Receipt<CreateResponse> created = batch.add(client.createAesKey(256).request());
+    Receipt<CreateResponse> created = batch.add(client.createAesKey(256, KeyPurpose.ENCRYPT).request());
     // The second names the ID Placeholder: it acts on the object the first made.
     Receipt<GetResponse> fetched = batch.add(
         client.get(Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)).request());

@@ -84,7 +84,7 @@ guide says how its language spells it.
 |---|---|
 | [platforms.md](platforms.md) | What each language needs, and the systems and versions that are tested. |
 | [languages.md](languages.md) | What each language has and has not, row by row: the operations of KMIP and everything else in the library. |
-| [shortcuts.md](shortcuts.md) | The short way to write the requests people write most (`create_aes_key(256).name("k")`), in every language, and what each fills. |
+| [shortcuts.md](shortcuts.md) | The short way to write the requests people write most (`create_aes_key(256, KeyPurpose::Encrypt)?.name("k")`), in every language, and what each fills. |
 | [configuration.md](configuration.md) | Every setting of a client, its default and when to change it. |
 | [connections.md](connections.md) | What happens when a connection drops, what is sent again and what never is, pools, threads, asynchronous code. |
 | [diagnostics.md](diagnostics.md) | Why something fails: whether the server refused or the library had no answer, the sixteen kinds of error, hints, validating and previewing a request, traces, the library's logs (`KMIPKIT_LOG`). |

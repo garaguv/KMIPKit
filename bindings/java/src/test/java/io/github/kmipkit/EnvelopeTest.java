@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,8 +50,8 @@ class EnvelopeTest {
     }
 
     static String kmsKey(Client client) {
-        String key = client.createAesKey(256)
-            .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier().text();
+        String key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+            .send().uniqueIdentifier().text();
         client.activate(key).send();
         return key;
     }
@@ -109,6 +110,29 @@ class EnvelopeTest {
                 byte[] rewrapped = accepting.rewrap(client, sealed, rotated);
                 assertEquals(rotated, Envelope.info(rewrapped).key());
                 assertArrayEquals(bytes(40), strict.open(client, rewrapped, CONTEXT));
+            }
+        }
+    }
+
+    @Test
+    void commonEnvelopeStreamFailsWithAnotherCall() {
+        for (boolean keeps : new boolean[] {false, true}) {
+            try (Client client = Client.connect(options()); Envelope envelope = new Envelope(kmsKey(client))) {
+                if (keeps) {
+                    envelope.reuseDataKey(100, Duration.ofHours(1)).seal(client, bytes(5), CONTEXT);
+                }
+                KmipException failure = new KmipException(ErrorKind.INVALID_ARGUMENT, "of another call");
+                OutputStream fails = new OutputStream() {
+                    @Override
+                    public void write(int b) {
+                        throw failure;
+                    }
+                };
+                KmipException whole = assertThrows(KmipException.class,
+                    () -> envelope.sealStream(client, new ByteArrayInputStream(bytes(10)), fails, CONTEXT));
+                assertSame(failure, whole.getCause());
+                assertEquals(keeps, whole.nothingWasSent());
+                assertTrue(failure.nothingWasSent());
             }
         }
     }
@@ -438,7 +462,7 @@ class EnvelopeTest {
             List<Future<?>> calls = new ArrayList<>();
             for (int t = 0; t < 4; t++) {
                 calls.add(threads.submit(() -> {
-                    try (Client client = pool.get()) {
+                    try (Client client = pool.acquire()) {
                         while (!done.get()) {
                             envelope.seal(client, bytes(10), CONTEXT);
                         }
@@ -446,7 +470,7 @@ class EnvelopeTest {
                 }));
             }
             calls.add(threads.submit(() -> {
-                try (Client client = pool.get()) {
+                try (Client client = pool.acquire()) {
                     envelope.sealStream(client, late, OutputStream.nullOutputStream(), CONTEXT);
                 } finally {
                     done.set(true);
@@ -483,7 +507,7 @@ class EnvelopeTest {
             for (int t = 0; t < 6; t++) {
                 done.add(threads.submit(() -> {
                     for (int i = 0; i < 10; i++) {
-                        try (Client client = pool.get()) {
+                        try (Client client = pool.acquire()) {
                             byte[] sealed = envelope.seal(client, bytes(i), CONTEXT);
                             assertArrayEquals(bytes(i), envelope.open(client, sealed, CONTEXT));
                         }

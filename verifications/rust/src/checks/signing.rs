@@ -329,7 +329,7 @@ impl rustls::sign::SigningKey for KmsKey {
 
 impl rustls::sign::Signer for KmsKey {
     fn sign(&self, message: &[u8]) -> Result<Vec<u8>, rustls::Error> {
-        let mut client = self.pool.get();
+        let mut client = self.pool.acquire();
         let signed = client
             .as_mut()
             .map_err(|error| error.to_string())

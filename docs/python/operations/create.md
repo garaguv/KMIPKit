@@ -28,20 +28,19 @@ Makes an AES key of 256 bits that encrypts and decrypts. `create_aes_key`
 is a [shortcut](../shortcuts.md) of *Create*.
 
 ```python
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose
 
 created = client.create_aes_key(
     256,
-    name="invoices-2026",
-    usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-)
+    KeyPurpose.ENCRYPT,
+    name="invoices-2026")
 print("new key:", created.unique_identifier)
 ```
 
 Keep the identifier, or the name: *Locate* finds the key by it. For another
-algorithm there is `client.create_symmetric_key(algorithm, length)`.
+algorithm there is `client.create_symmetric_key(algorithm, length, purpose)`.
 
-`create_aes_key_for` and others like it say the usage by what the key is for,
+`create_aes_key` and others like it say the usage by what the key is for,
 and `active=True` makes it *Active* in the same request: [keys made for one
 thing](../keys.md#keys-made-for-one-thing).
 

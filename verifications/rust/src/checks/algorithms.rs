@@ -114,7 +114,13 @@ fn key_generation(s: &mut Session) {
             |s| {
                 let name = s.name();
                 let id = s
-                    .go("Create", |c| c.create_symmetric_key(algorithm, bits).usage(usage).name(name))?
+                    .go("Create", |c| {
+                        c.create(ObjectType::SymmetricKey)
+                            .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
+                            .attribute(Attribute::CryptographicLength(bits))
+                            .usage(usage)
+                            .name(name)
+                    })?
                     .unique_identifier;
                 s.track(&id);
                 let key = kit::get_bytes(s, &id)?;

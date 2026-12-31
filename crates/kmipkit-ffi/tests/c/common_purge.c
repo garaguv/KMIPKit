@@ -231,7 +231,7 @@ static struct way open_way(const char *of, bool asynchronous)
     struct way way = {0};
     CHECK(kmip_connect(&options, &way.client, NULL) == KMIP_STATUS_OK);
     if (asynchronous) {
-        CHECK(kmip_async_pool_new(&options, 1, &way.pool, NULL) == KMIP_STATUS_OK);
+        CHECK(kmip_async_pool_new(&options, 1, NULL, &way.pool, NULL) == KMIP_STATUS_OK);
     }
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_attributes_add_enumeration(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
@@ -359,7 +359,7 @@ static void common_purge_refused_by_an_older_version(void)
     kmip_client *client = NULL;
     kmip_async_pool *pool = NULL;
     CHECK(kmip_connect(&options, &client, NULL) == KMIP_STATUS_OK);
-    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_async_pool_new(&options, 1, NULL, &pool, NULL) == KMIP_STATUS_OK);
     for (int asynchronous = 0; asynchronous < 2; asynchronous++) {
         const struct ended ended =
             plan_with(client, asynchronous ? pool : NULL, &(kmip_id){.text = "none"}, NULL);

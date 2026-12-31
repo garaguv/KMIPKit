@@ -18,6 +18,7 @@ use std::process::ExitCode;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::ManagedObject;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CertificateType, CryptographicAlgorithm, CryptographicUsageMask};
 use kmipkit::vendors::cosmian;
 use kmipkit::{Client, Error};
@@ -34,7 +35,8 @@ fn for_cosmian() -> bool {
 fn run() -> ExitCode {
     common::run(|client| {
         let pair = client
-            .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+            .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+            .unwrap()
             .usage(
                 CryptographicUsageMask::SIGN | CryptographicUsageMask::CERTIFICATE_SIGN,
                 CryptographicUsageMask::VERIFY,

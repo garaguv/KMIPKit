@@ -5,13 +5,13 @@ import java.util.Objects;
 
 /**
  * The shortcut of <em>Create Key Pair</em>: what
- * {@code createKeyPair(algorithm, length)} returns. {@link #attribute(Item)} goes to the
+ * {@code createKeyPair(algorithm, length, purpose)} returns. {@link #attribute(Item)} goes to the
  * <em>Common Attributes</em> (both keys);
  * {@link #privateKeyAttribute(Item)} and {@link #publicKeyAttribute(Item)} to
  * one key. Rust: {@code Call<CreateKeyPairRequest>}.
  *
  * <pre>{@code
- * CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
+ * CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
  *     .name("signing", "verifying")
  *     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
  *     .send();
@@ -30,6 +30,26 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     }
 
     /**
+     * Adds an attribute for both keys. A <em>Cryptographic Usage Mask</em> takes the place of
+     * those that each key has, which would win over it.
+     *
+     * @param attribute the attribute
+     * @return this shortcut
+     */
+    @Override
+    public CreateKeyPairCall<T> attribute(Item attribute) {
+        if (Objects.requireNonNull(attribute, "attribute").tag() == Tag.CRYPTOGRAPHIC_USAGE_MASK) {
+            if (privateKey().emptyWithoutUsage()) {
+                request().privateKeyAttributes(null);
+            }
+            if (publicKey().emptyWithoutUsage()) {
+                request().publicKeyAttributes(null);
+            }
+        }
+        return super.attribute(attribute);
+    }
+
+    /**
      * Adds an attribute for the private key only, to its <em>Private Key
      * Attributes</em>. Rust: {@code .private_key_attribute(attribute)}.
      *
@@ -43,7 +63,7 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     }
 
     /**
-     * {@link #privateKeyAttribute(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #privateKeyAttribute(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param attribute the item, or the structure
      * @return the shortcut, to refine and {@code send()}
@@ -66,7 +86,7 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     }
 
     /**
-     * {@link #publicKeyAttribute(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #publicKeyAttribute(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param attribute the item, or the structure
      * @return the shortcut, to refine and {@code send()}
@@ -138,5 +158,22 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
             request().publicKeyAttributes(new Attributes());
         }
         return request().publicKeyAttributes();
+    }
+
+    /**
+     * The pair comes from {@code seed}, and the same seed makes the same pair: of 32 bytes
+     * for ML-DSA; of 64 for ML-KEM, <em>d</em> and then <em>z</em>; and of 48, 72 or 96 for
+     * SLH-DSA. One of another size is refused before it is sent. KMIP 3.0.
+     *
+     * <p><strong>Warning</strong>: the seed is the private key. Who has it has the key,
+     * wherever the server keeps it. The program erases its array.
+     * Rust: {@code .seed(seed)}. From 2.0.0 on.
+     *
+     * @param seed the seed
+     * @return this shortcut
+     */
+    public CreateKeyPairCall<T> seed(byte[] seed) {
+        request().seed(Objects.requireNonNull(seed, "seed"));
+        return this;
     }
 }

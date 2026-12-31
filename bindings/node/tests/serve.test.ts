@@ -12,7 +12,7 @@ import { closing, Server } from './server.ts';
 import * as k from '../src/index.ts';
 import { lib, off } from '../src/native.ts';
 
-const { Client, Listener, Tag, Version } = k;
+const { Client, KeyPurpose, Listener, Tag, Version } = k;
 
 let server: Server;
 before(async () => {
@@ -295,7 +295,7 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   const others = [
     pool.locate({ call: { signal: waiting.signal } }),
     pool.detectProfile({ signal: waiting.signal }),
-    pool.sendBatch(batchOfOne(pool), { signal: waiting.signal }),
+    batchOfOne(pool).send({ signal: waiting.signal }),
     pool.retire('a-key', k.revocationReason(k.RevocationReasonCode.CESSATION_OF_OPERATION), null, {
       signal: waiting.signal,
     }),
@@ -328,7 +328,7 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   const left = batchOfOne(shut);
   await shut.close();
   for (const ended of [
-    shut.sendBatch(left, { signal: underWay.signal }),
+    left.send({ signal: underWay.signal }),
     shut.detectProfile({ signal: underWay.signal }),
   ]) {
     await assert.rejects(ended, cancelled(underWay, true));
@@ -436,7 +436,7 @@ test('the settings of a call are read the same with a signal', async () => {
     identifierCheck: k.IdentifierCheck.OFF,
   });
   const pool = closing(await k.AsyncPool.connect(options, 1));
-  const { uniqueIdentifier } = await pool.createAesKey(256);
+  const { uniqueIdentifier } = await pool.createAesKey(256, KeyPurpose.ENCRYPT);
   const id = String(uniqueIdentifier);
   assert.equal((await pool.get(id)).uniqueIdentifier, `${id}-other`);
   const [plain, signalled] = [new Checked(), new Checked()];
@@ -697,13 +697,18 @@ async function post(listener: k.Listener, what = 'once'): Promise<[string, strin
 // The client of the tests has the Common Name `client`, and no host name.
 test('common_listener_that_knows_its_servers', { timeout: 60_000 }, async () => {
   for (const serverNames of [['client'], ['kms.example.com', 'client']]) {
-    const listener = closing(await Listener.bind(listening({ https: true, serverNames })));
-    assert.deepEqual(await post(listener), [posted, '']);
+    const options = listening({ https: true, serverNames, allowCommonName: true });
+    assert.deepEqual(await post(closing(await Listener.bind(options))), [posted, '']);
   }
-  const other = listening({ https: true, serverNames: ['kms.example.com'] });
-  const [answer, refused] = await post(closing(await Listener.bind(other)));
-  assert.equal(answer, 'closed');
-  assert.match(refused, /hostname mismatch/i);
+  for (const [name, allowCommonName, why] of [
+    ['kms.example.com', true, /hostname mismatch/i],
+    ['client', false, /Subject Alternative Name/],
+  ] as const) {
+    const options = listening({ https: true, serverNames: [name], allowCommonName });
+    const [answer, refused] = await post(closing(await Listener.bind(options)));
+    assert.equal(answer, 'closed');
+    assert.match(refused, why);
+  }
   await assert.rejects(Listener.bind(listening({ serverNames: 'client' as never })), TypeError);
 });
 

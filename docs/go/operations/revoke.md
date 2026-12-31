@@ -37,7 +37,7 @@ func revokeUnused(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) e
 	reason := kmipkit.RevocationReason{
 		Code:    kmipkit.RevocationReasonCodeCessationOfOperation,
 		Message: "the service was closed",
-	}.Item()
+	}
 	revoked, err := client.Revoke(ctx, kmipkit.NewRevokeRequest(key, reason))
 	if err != nil {
 		return err
@@ -63,7 +63,7 @@ func revokeCompromised(
 	reason := kmipkit.RevocationReason{
 		Code:    kmipkit.RevocationReasonCodeKeyCompromise,
 		Message: "incident " + incident,
-	}.Item()
+	}
 	if _, err := client.Revoke(ctx, kmipkit.NewRevokeRequest(key, reason,
 		kmipkit.WithCompromisedAt(since.Unix()))); err != nil {
 		return err

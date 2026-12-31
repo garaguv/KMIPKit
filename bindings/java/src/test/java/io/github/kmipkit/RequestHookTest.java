@@ -189,7 +189,7 @@ class RequestHookTest {
             List<Future<?>> done = new ArrayList<>();
             for (int i = 0; i < 4; i++) {
                 done.add(threads.submit(() -> {
-                    try (Client client = pool.get()) {
+                    try (Client client = pool.acquire()) {
                         String id = client.create(aes()).uniqueIdentifier().text();
                         KmipException refused = assertThrows(KmipException.class, () -> client.destroy(id).send());
                         assertEquals(ErrorKind.REFUSED, refused.kind());
@@ -212,7 +212,7 @@ class RequestHookTest {
     void theAsynchronousPoolAsksItToo() {
         String id;
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options().requestHook(NO_DESTROY), 1)) {
-            id = pool.createAesKey(256).send().join().uniqueIdentifier().text();
+            id = pool.createAesKey(256, KeyPurpose.ENCRYPT).send().join().uniqueIdentifier().text();
             CompletionException failed = assertThrows(CompletionException.class, () -> pool.destroy(id).send().join());
             assertEquals(ErrorKind.REFUSED, ((KmipException) failed.getCause()).kind());
         }

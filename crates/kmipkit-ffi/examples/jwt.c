@@ -52,19 +52,16 @@ static kmip_status new_signer(kmip_client *client, struct signer *signer, kmip_e
     kmip_attributes *of_public = kmip_attributes_new();
     kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
     kmip_status status = kmip_create_key_pair_request_set_algorithm(
-        &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, error);
+        &request, common, of_private, of_public, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256,
+        KMIP_KEY_PURPOSE_SIGN, error);
     if (status != KMIP_STATUS_OK) {
         goto done;
     }
     if (!kmip_attributes_add_item(common, kmip_item_cryptographic_domain_parameters(
-                                              KMIP_RECOMMENDED_CURVE_P_256, 0)) ||
-        !kmip_attributes_add_usage(of_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN) ||
-        !kmip_attributes_add_usage(of_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY)) {
+                                              KMIP_RECOMMENDED_CURVE_P_256, 0))) {
         fprintf(stderr, "could not build the attributes of the keys\n");
         exit(EXIT_FAILURE);
     }
-    request.private_key_attributes = of_private;
-    request.public_key_attributes = of_public;
     kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
     status = kmip_create_key_pair(client, &request, &pair, error);
     if (status == KMIP_STATUS_OK) {

@@ -15,7 +15,7 @@ use kmipkit::protocol::attributes::{
 };
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
-use kmipkit::protocol::operations::{AddAttributeRequest, SetAttributeRequest};
+use kmipkit::protocol::operations::{AddAttributeRequest, KeyPurpose, SetAttributeRequest};
 use kmipkit::spec::{
     CryptographicAlgorithm, HashingAlgorithm, ObjectType, Operation, SecretDataType, State, Tag,
 };
@@ -123,7 +123,8 @@ fn each_key_is_compared_with_the_policies_in_force() {
         let new = active(&mut client, &guard, "dek", "new", now());
         guard.set_mode(Mode::Off);
         let other = client
-            .create_symmetric_key(CryptographicAlgorithm::Des, 64)
+            .create_symmetric_key(CryptographicAlgorithm::Des, 64, KeyPurpose::Encrypt)
+            .unwrap()
             .name("other")
             .send()
             .unwrap()
@@ -293,7 +294,11 @@ fn what_every_key_has_and_the_server_did_not_say_is_unknown() {
     let pair = active(&mut client, &guard, "signing", "pair", LONG_AGO);
     guard.set_mode(Mode::Off);
     let mut register = |algorithm| {
-        let pair = client.create_key_pair(algorithm, 2048).send().unwrap();
+        let pair = client
+            .create_key_pair(algorithm, 2048, KeyPurpose::Sign)
+            .unwrap()
+            .send()
+            .unwrap();
         pair.private_key_unique_identifier
     };
     let rsa = register(CryptographicAlgorithm::Rsa);
@@ -458,7 +463,11 @@ fn a_mark_that_cannot_be_read_is_unknown() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     let mut register = |attribute: Attribute| {
         guard.set_mode(Mode::Off);
-        let made = client.create_aes_key(256).attribute(attribute).send();
+        let made = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .attribute(attribute)
+            .send();
         guard.set_mode(Mode::Enforce);
         let id = made.unwrap().unique_identifier;
         let inventory = inventory_of(&guard, &mut client).unwrap();

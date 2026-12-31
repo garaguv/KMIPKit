@@ -8,16 +8,15 @@ attributes, for the `attributes` of the call. To make the key:
 
 ```python
 from kmipkit import tape
-from kmipkit.constants import CryptographicUsageMask, TapeFormat
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose, TapeFormat
 
 # What the program writes on the tape: in LTO-6, at most 32 bytes that the drive does not
 # authenticate, and 60 that it does. Here there are none of these.
 kad = b"backup-00042"
 created = client.create_aes_key(
     256,
-    usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-    attributes=tape.attributes_to_create(TapeFormat.LTO6, kad, b"", "XXA012L6"),
-)
+    KeyPurpose.ENCRYPT,
+    attributes=tape.attributes_to_create(TapeFormat.LTO6, kad, b"", "XXA012L6"))
 ```
 
 When the tape is back in the drive, its KAD finds the key:

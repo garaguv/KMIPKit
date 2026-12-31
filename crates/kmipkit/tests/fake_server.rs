@@ -15,6 +15,7 @@ use fake::{FakeServer, Settings};
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, Enumeration, HashingAlgorithm, Operation,
     PaddingMethod, RecommendedCurve, ResultReason, ValidityIndicator,
@@ -149,7 +150,10 @@ fn a_wrong_cipher_is_an_answer() {
         (aes, 512, cbc, 16, None, wrong),
     ] {
         let what = format!("{algorithm:?} {length} {mode:?}, IV of {iv}, tag of {tag:?}");
-        let key = client.create_symmetric_key(algorithm, length).send();
+        let key = client
+            .create_symmetric_key(algorithm, length, KeyPurpose::Encrypt)
+            .unwrap()
+            .send();
         let key = key.unwrap().unique_identifier;
         let parameters = CryptographicParameters {
             block_cipher_mode: Some(mode.into()),
@@ -192,12 +196,19 @@ fn what_is_not_said_is_as_the_standard_says() {
     server.active_keys = true;
     let mut client = Client::over(server, Version::V2_1);
 
-    let triple = client.create_symmetric_key(CryptographicAlgorithm::TripleDes, 168);
+    let triple = client
+        .create_symmetric_key(CryptographicAlgorithm::TripleDes, 168, KeyPurpose::Encrypt)
+        .unwrap();
     let triple = triple.send().unwrap().unique_identifier;
     let got = client.get(&triple).send().unwrap();
     assert_eq!(got.object.key_bytes().unwrap().len(), 24);
 
-    let key = client.create_aes_key(256).send().unwrap().unique_identifier;
+    let key = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     let cbc = CryptographicParameters {
         block_cipher_mode: Some(BlockCipherMode::Cbc.into()),
         ..Default::default()
@@ -207,7 +218,8 @@ fn what_is_not_said_is_as_the_standard_says() {
     assert!(matches!(sent, Err(Error::Server { .. })), "{sent:?}");
 
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+        .unwrap()
         .send()
         .unwrap();
     let pss = |mask: Option<HashingAlgorithm>| CryptographicParameters {

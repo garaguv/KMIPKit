@@ -13,6 +13,7 @@ import {
   Client,
   Cloud,
   CreateResponse,
+  KeyPurpose,
   KmipError,
   LocateRequest,
   ObjectType,
@@ -44,7 +45,9 @@ const everyMs = 5;
 /** The value of a key asked for that the server answers later. */
 async function asked(client: Client): Promise<Buffer> {
   const pending: unknown = await client
-    .createAesKey(256, { call: { asynchronous: AsynchronousIndicator.OPTIONAL } })
+    .createAesKey(256, KeyPurpose.ENCRYPT, {
+      call: { asynchronous: AsynchronousIndicator.OPTIONAL },
+    })
     .catch((thrown: unknown) => thrown);
   assert.ok(pending instanceof Pending);
   return pending.correlationValue;
@@ -148,7 +151,7 @@ test('common_interrupted_says_what_is_left', async () => {
   for (const [script, during, said] of rows('interrupted_says_what_is_left')) {
     const client = closing(await Client.connect(await to(script!)));
     const wrapping = readFileSync(server.file('wrapping-key.pem'));
-    const { uniqueIdentifier } = await client.createAesKey(256);
+    const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
     const error: unknown = await byok
       .wrap(client, uniqueIdentifier, Cloud.AWS, wrapping)
       .catch((thrown: unknown) => thrown);
@@ -174,7 +177,7 @@ test('what is marked as once is not sent again', async () => {
   await assert.rejects(pool.send(new LocateRequest(), sendOnce({})), KmipError);
   const batch = pool.batch(sendOnce({}));
   batch.locate();
-  await assert.rejects(pool.sendBatch(batch), KmipError);
+  await assert.rejects(batch.send(), KmipError);
   assert.equal(await sent(), 2);
   await pool.locate();
   assert.equal(await sent(), 4);

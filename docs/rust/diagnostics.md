@@ -18,9 +18,11 @@ uses every tool on this page.
 decides by before, or instead of, looking inside the error.
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 use kmipkit::ErrorKind;
 
-match client.create_aes_key(256).send() {
+match client.create_aes_key(256, KeyPurpose::Encrypt)?.send() {
     Ok(created) => println!("{}", created.unique_identifier),
     // Nothing reached the server: asking again cannot make a second key.
     Err(error) if error.nothing_was_sent() => return Err(error.into()),
@@ -59,7 +61,9 @@ Which failures have a hint is in
 ## Checking and previewing a request
 
 ```rust
-let call = client.create_aes_key(256).name("backups");
+use kmipkit::protocol::operations::KeyPurpose;
+
+let call = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups");
 call.validate()?;                 // can it be sent on this connection?
 println!("{}", call.preview()?);  // the message, as it would travel
 call.send()?;

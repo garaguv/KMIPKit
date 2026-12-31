@@ -577,9 +577,9 @@ int every_shortcut(Open& open) {
         }
     };
     send(open.create(spec::ObjectType::SecretData));
-    send(open.create_symmetric_key(spec::CryptographicAlgorithm::AES, 128));
-    send(open.create_aes_key(256));
-    send(open.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048));
+    send(open.create_symmetric_key(spec::CryptographicAlgorithm::AES, 128, kmipkit::KeyPurpose::Encrypt));
+    send(open.create_aes_key(256, kmipkit::KeyPurpose::Encrypt));
+    send(open.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign));
     send(open.register_object(Structures::opaque_object(0x80000001, data)));
     send(open.locate());
     send(open.get("key"));
@@ -702,9 +702,11 @@ void options_of_the_shortcuts() {
         .cryptographic_algorithm(spec::CryptographicAlgorithm::RSA)
         .cryptographic_length(2048)
         .add_item(tiered);
-    pair.private_key_attributes.emplace().add_item(comment);
-    pair.public_key_attributes.emplace().add_item(contact);
-    same(client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
+    pair.private_key_attributes.emplace()
+        .usage(spec::CryptographicUsageMask::Sign).add_item(comment);
+    pair.public_key_attributes.emplace()
+        .usage(spec::CryptographicUsageMask::Verify).add_item(contact);
+    same(client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign)
              .vendor_attribute(tier, "gold").private_attribute(comment).public_attribute(contact),
          pair);
 

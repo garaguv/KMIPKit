@@ -118,6 +118,17 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A message already encoded, sent through the library's own connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Waiting for the answer of a request that the server performs asynchronously, with a client, a pool and an asynchronous pool: how long, how often, and stopping it (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Data encrypted and decrypted in one call, with AES-GCM or ChaCha20-Poly1305: the nonce is made by the server, and decrypting takes back what encrypting gave (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An object by its name: none, one or several, told apart (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An AES key derived from another or from a password, with HKDF or PBKDF2 (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A key wrapped with another, read, registered and imported (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A certificate from a certificate request (CSR) in PEM or DER (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Whether a server is ready for post-quantum cryptography, as far as it says so (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Post-quantum signatures, from the pair to the verification: ML-DSA, HashML-DSA and SLH-DSA, with contexts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A secret agreed with a post-quantum key, and a key derived from it on both sides: ML-KEM, and its hybrids with X25519 and P-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A post-quantum private key by its seed: a pair made from it, registered, imported, and taken out (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A post-quantum key, registered from a file and written to one (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A key that says for how many years it has to protect, and what the server keeps of it (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -198,7 +209,7 @@ language have a type as objects.
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reusing the TLS session of an earlier connection, or not | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Looking for the name of the server only in the *Subject Alternative Name* of its certificate; without that, the same places with every version of OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Taking the name of the server from the *Common Name* of its certificate, if it has no host name in its *Subject Alternative Name*; without that, only from the second, with every version of OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking the settings of TLS without connecting, and which one is wrong ([the words](tls-recipes.md#which-setting-is-wrong)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, cipher and group of an open connection: client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -210,6 +221,7 @@ language have a type as objects.
 | An asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version an asynchronous pool speaks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A pool of size zero is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The counts of a pool, also once it is closed: its size, none idle and none in use | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a pool closes the clients it lent, each after its call [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a pool without waiting, or waiting, for the calls under way [(28)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Opening an asynchronous pool without holding the thread, and ending it [(29)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -269,7 +281,7 @@ language have a type as objects.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The encoding of an answer that cannot be read, kept or not | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent; one that came before any request does | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a field of a structure is missing or not expected, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The operation, the encoding, the settings and the profile of a request that the server refused, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -361,19 +373,17 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 ## What is done in another way
 
 Every language does what the tables above say. Here is where the same call does not
-behave the same in all, and what to do about it. What a zero, an empty value or none
+behave the same in all, because of what the platform of each gives, and what to do about it. What a zero, an empty value or none
 means in each language is in the notes and in [Zero, and not given](configuration.md#timeouts).
 
 | What | In which languages | What to do |
 |---|---|---|
 | A mistake of the program: a value that cannot be, or an object that is closed | Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile, and what it sees only when it runs, as a KAD longer than its tape allows, is `InvalidRequest`. | Do not count on one class to catch them: the page of errors of each language has the list |
 | Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
-| How many connections a pool has, after closing it | Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
-| What `close` of a pool waits for | Rust and C (`kmip_pool_close`, `kmip_async_pool_close`): nothing. The others: the calls under way and, in an asynchronous pool, those that wait for a connection. | Each has the other way too [(28)](#notes) |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
 | The type of a whole message | Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](java/requests.md#the-payload-as-an-item), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag. | To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, with the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and it is the program that says whether it was needed. The common test `message_with_its_header` of each language does both with every field |
 | A request hook that waits for something else | Node.js: the hook may be `async`, and the request waits for it without holding the event loop. The rest: the hook answers before it returns, on the thread of the request or, in an asynchronous pool, on the one of the pool. | Get what has to be waited for before the request: a hook that waits in an asynchronous pool stops the others |
-| When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
+| When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns. The listener of a store is not changed in the function that gives the store its connection: Rust, C and C++ let it be done, and the rest fail |
 | A mistake in what begins a task [a request at a time](agility.md#a-task-a-request-at-a-time), such as a guard that is closed | Go and Rust: the function that begins the task gives no error. In Go the first `Next` gives no request, and `Result` has the error; in Rust `next` gives it. The rest: the function that begins the task fails. | In Go look at `Result` as soon as `Next` gives no request |
 | The vendor tables (`vendor`) of a cleanup of the [probe](probe.md#if-a-run-is-cut) | Rust, and the command, read the answers with them. The rest do not look at the field: a C program may have freed what it points at. | Nothing: a cleanup only asks for objects of the probe's own, which have none of a vendor's items but the attributes that a server adds. If a server that speaks only JSON or XML adds one and its answer is not read, use `kmipkit-probe --cleanup --vendor` |
 | The whole command `kmipkit-probe`, inside a program | Rust (`kmipkit_probe::command::run`) and C (`kmip_probe_command`), for a program that has a command of its own. The rest have the functions that measure and clean up, with their options. | Run the command `kmipkit-probe`, which every system can have |
@@ -410,6 +420,17 @@ These hold these rows; what the others say, each language tests in its own way.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
 - A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
 - Waiting for the answer of a request that the server performs asynchronously: `wait_gives_the_answer`, `wait_ends_with_the_value`, `wait_says_a_lost_answer`, `wait_of_zero`, `wait_stopped_keeps_the_value`.
+- Data encrypted and decrypted in one call: `shortcut_data_in_one_call`, `shortcut_data_of_a_vector`, `shortcut_data_that_is_not_whole`.
+- An object by its name: `shortcut_object_by_its_name`.
+- An AES key derived from another or from a password: `shortcut_key_derived`, `shortcut_key_derived_refused`.
+- A key wrapped with another, read, registered and imported: `shortcut_key_wrapped_with_another`, `shortcut_key_that_is_not_wrapped`.
+- A certificate from a certificate request: `shortcut_certificate_of_a_request`.
+- Whether a server is ready for post-quantum cryptography: `shortcut_ready_for_post_quantum`.
+- Post-quantum signatures, from the pair to the verification: `post_quantum_signatures`.
+- A secret agreed with a post-quantum key, and a key derived from it on both sides: `post_quantum_secret_for_two`.
+- A post-quantum private key by its seed: `post_quantum_key_by_its_seed`, `post_quantum_seed_refused`.
+- A post-quantum key, registered from a file and written to one: `post_quantum_key_in_a_file`.
+- A key that says for how many years it has to protect: `protected_for_years`.
 - What a call of several requests that stopped had done, and what it left: `interrupted_says_what_is_left`, `purge_says_what_was_done`.
 - Data in several requests, one part after another: `parts_give_what_one_request_gives`, `parts_of_nothing`, `parts_closed_by_an_error`, `parts_decrypted_are_unverified`, `parts_say_a_missing_result`, `parts_refuse_the_client_meanwhile`, `parts_closed_by_a_cancellation`, `parts_closed_by_what_was_not_added`.
 - Destroying an object and all trace of it: `purge_does_what_the_plan_says`, `purge_refuses_a_changed_object`, `purge_of_a_key_with_a_new_name_refused`, `purge_says_what_was_done`, `purge_cancelled_says_what_was_done`, `purge_refused_by_an_older_version`.
@@ -442,7 +463,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Reusing the TLS session of an earlier connection, or not: `tls_session_reused`.
-- Looking for the name of the server only: `server_named_by_its_common_name`.
+- Taking the name of the server from: `server_named_by_its_common_name`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
 - The version, the cipher and the group, the three of one connection: `tls_details_of_one_connection`.
 - Opening the connection again, and retrying what is safe to send again: `retry_as_it_was_said`.
@@ -451,8 +472,9 @@ These hold these rows; what the others say, each language tests in its own way.
 - An asynchronous pool: `async_pool_with_many_at_once`.
 - The version an asynchronous pool speaks: `async_pool_says_its_version`.
 - A pool of size zero is refused: `pool_of_size_zero`.
+- The counts of a pool, also once it is closed: `pool_counts_after_closing`.
 - Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`.
-- Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`.
+- Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`, `async_pool_closed_by_its_hook`, `async_pool_closed_with_parts_kept`.
 - Opening an asynchronous pool without holding the thread, and ending it: `async_pool_opening_that_is_ended`.
 - The attempts of a retry, without a wait between them: `retry_without_a_wait`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
@@ -479,7 +501,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A server that connects to a listener and says nothing: `listener_that_nobody_holds`.
 - The kind of error, whose it is: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`.
 - The encoding of an answer that cannot be read: `unread_answer_says_its_encoding`.
-- An error of what the server gave: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`.
+- An error of what the server gave: `envelope_stream_fails_with_another_call`, `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
 - The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_in_another_version`, `refusal_says_how_it_was_sent`.
@@ -540,8 +562,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(14)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call.
 - **(15)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract.
 - **(16)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds, and in Rust it is as given; in the others one under a millisecond is rounded up, and never down to zero, which is off.
-- **(17)** .NET has no class for such a key, so in C# it is a type of KMIPKit. It signs data, certificates and revocation lists, and from .NET 10 on the requests and certificates of its own key; what takes an `RSA` or an `ECDsa` by its type, as `CmsSigner` and `SignedXml` do, has no place for it. For a JWT, `JwsKey`. [More](csharp/platform-keys.md#ed25519).
-- **(18)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module.
+- **(17)** .NET has no class for such a key, so in C# it is a type of KMIPKit. It signs data, requests, certificates and revocation lists; what takes an `RSA` or an `ECDsa` by its type, as `CmsSigner` and `SignedXml` do, has no place for it. For a JWT, `JwsKey`. [More](csharp/platform-keys.md#ed25519).
+- **(18)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C#, Python and Node.js, with that module.
 - **(19)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](pkcs11.md#as-a-provider-of-openssl)).
 - **(20)** In C an inventory is its JSON, which the program filters: `kmip_agility_inventory_export` writes the JSON it is given. In the others it writes the keys that the value has.
 - **(21)** In C the end comes to a function of the program: `kmip_agility_run_async` does those of a guard, and the inventory, the certificates and the renewal of one have their own.
@@ -551,12 +573,12 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(25)** In Python, Go and Node.js the settings of a batch are fields, and those of now are the ones that are sent. In Rust, C, Java, C# and C++ each is told by a call that adds to those before, and one call takes them all back: `clear_settings`, `kmip_batch_clear_settings`, `clearSettings`, `ClearSettings`.
 - **(26)** In C a text ends at its zero, and the library cannot see what comes after. An item can have a zero in its text, in every language, and is sent whole: the payload of `send_operation`, or the *Attribute Value* of a vendor attribute. An answer whose identifier has one is given by Rust, and in the others it cannot be read (`InvalidResponse`): the payload as an item has it.
 - **(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV may write both alike.
-- **(28)** In Rust, `Pool::close` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent.
-- **(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_open` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers.
+- **(28)** In Rust, `Pool::close_now` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close_now` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close_now` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent. No closing waits for the one who calls it: one that waits is an error, and closes nothing, in a function that it would wait for (a request hook, a trace, a transport), where Rust and C, which do not look, must not call it; that of an asynchronous pool that does not wait can be called from anywhere, those functions too, and is never an error.
+- **(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_new` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers.
 - **(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module.
 - **(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library.
 - **(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js.
-- **(33)** In C a structure is made an item by `kmip_<structure>_to_item`, or by the functions of the common ones (`kmip_item_revocation_reason`). In Go it is the methods of a request (`WithRevocationReason`) that take a structure, and `CryptographicParameters` and `KeyWrappingSpecification` are options of the shortcuts; the functions that make one, `Retire` and `AddCredential` take its item (`Item()` or `ToItem()`). In Node.js a structure is a plain object, so a managed object, an attribute and a credential, whose fields do not say which they are, are given as an item (`types.symmetricKey.toItem(...)`).
+- **(33)** In C a structure is made an item by `kmip_<structure>_to_item`, or by the functions of the common ones (`kmip_item_revocation_reason`).
 
 ## How it is known
 

@@ -229,6 +229,7 @@ async function configuration(s: Session, write: Write): Promise<string> {
     .filter(([, value]) => value !== null && value !== undefined)
     .map(([name, value]) => `    ${name}: "${String(value)}"`);
   if (options.insecureSkipVerification === true) lines.push('    insecure: true');
+  if (options.allowCommonName === true) lines.push('    allow-common-name: true');
   return ['servers:', '  default:', ...lines, ''].join('\n');
 }
 

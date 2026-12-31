@@ -1092,11 +1092,25 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
             .filter(|(field, _)| in_rust(field))
     };
     for (field, crossing) in fields() {
+        // The usage of one key of a pair may be that of its purpose, which gives
+        // way to one that is said for both.
+        let of_key = matches!(
+            &*field.name,
+            "private_key_attributes" | "public_key_attributes"
+        ) && crossing.function == "optional_attributes";
         let _ = writeln!(
             out,
             "{f}: get::{}(&self.{c}, {}context).map_err(|failure| failure.at(\"{f}\"))?,",
-            crossing.function,
-            tag(field, crossing),
+            if of_key {
+                "attributes_of_key"
+            } else {
+                crossing.function
+            },
+            if of_key {
+                "self.common_attributes, ".into()
+            } else {
+                tag(field, crossing)
+            },
             f = field.name,
             c = field.c_name()
         );

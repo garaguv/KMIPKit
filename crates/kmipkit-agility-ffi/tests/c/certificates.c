@@ -62,7 +62,7 @@ static void listed(kmip_client *client)
     char *json = NULL;
     kmip_agility_error *why = NULL;
     kmip_error *error = NULL;
-    CHECK(kmip_agility_certificates(client, 30 * 86400, 0, &json, &why, &error)
+    CHECK(kmip_agility_certificates(client, 30 * 86400, NULL, &json, &why, &error)
           == KMIP_STATUS_OK);
     CHECK(strstr(json, "\"complete\":true") != NULL);
     CHECK(strstr(json, "\"subject\":\"CN=web.example.com, O=Example\"") != NULL);
@@ -72,17 +72,19 @@ static void listed(kmip_client *client)
     CHECK(strstr(json, "DNS:shop.example.com") != NULL);
     kmip_agility_string_free(json);
 
-    CHECK(kmip_agility_certificates(client, UINT64_MAX, 1, &json, &why, &error)
+    kmip_agility_inventory_options one = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;
+    one.page_size = 1;
+    CHECK(kmip_agility_certificates(client, UINT64_MAX, &one, &json, &why, &error)
           == KMIP_STATUS_OK);
     CHECK(strstr(json, "\"expiring\":false") == NULL);
     kmip_agility_string_free(json);
 
     refuse_from = requests;
-    CHECK(kmip_agility_certificates(client, 0, 0, &json, &why, &error) == KMIP_STATUS_REFUSED);
+    CHECK(kmip_agility_certificates(client, 0, NULL, &json, &why, &error) == KMIP_STATUS_REFUSED);
     refuse_from = -1;
     CHECK(json == NULL && why == NULL && error != NULL);
     kmip_error_free(error);
-    CHECK(kmip_agility_certificates(client, 0, 0, NULL, NULL, NULL)
+    CHECK(kmip_agility_certificates(client, 0, NULL, NULL, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
 }
 
@@ -98,7 +100,7 @@ static void in_a_cbom(kmip_client *client)
           == KMIP_STATUS_OK);
     CHECK(strstr(keys, "\"web-key\"") != NULL);
     CHECK(strstr(keys, "made_under") == NULL && strstr(keys, "\"today\"") == NULL);
-    CHECK(kmip_agility_certificates(client, 0, 0, &certificates, &why, &error)
+    CHECK(kmip_agility_certificates(client, 0, NULL, &certificates, &why, &error)
           == KMIP_STATUS_OK);
     CHECK(strstr(certificates, "\"key_algorithm\":\"EC\"") != NULL);
     CHECK(kmip_agility_inventory_cbom(keys, certificates, &cbom, &why) == KMIP_STATUS_OK);
@@ -176,7 +178,7 @@ static void renewed(kmip_client *client)
     kmip_item *structure = kmip_item_structure(KMIP_TAG_ATTRIBUTES);
     kmip_item_add(structure, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_CN, "other.example.com"));
     kmip_buffer encoded = KMIP_BUFFER_INIT;
-    CHECK(kmip_item_encode(structure, KMIP_ENCODING_TTLV, &encoded, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_encode(structure, KMIP_ENCODING_TTLV, NULL, &encoded, NULL) == KMIP_STATUS_OK);
     renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
     renewal.certificate.text = new_web;
     renewal.public_key = keys.public_key_unique_identifier;

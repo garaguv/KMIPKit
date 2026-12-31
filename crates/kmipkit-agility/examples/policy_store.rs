@@ -15,6 +15,7 @@ use std::process::ExitCode;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
 
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicAlgorithm;
 use kmipkit::{Client, Error};
 use kmipkit_agility::{Change, ChangeKind, Guard, Mode, Source, Store};
@@ -64,7 +65,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     )?;
     wait(&changes)?;
     match client
-        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256)
+        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256, KeyPurpose::Encrypt)?
         .name(common::unique_name("chacha"))
         .send()
     {

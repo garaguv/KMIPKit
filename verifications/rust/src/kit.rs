@@ -7,8 +7,8 @@ use kmipkit::protocol::attributes::{
 };
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
 use kmipkit::protocol::operations::{
-    CreateKeyPairRequest, ExportRequest, ExportResponse, GetAttributesRequest, Operation, Payload,
-    ReKeyRequest,
+    CreateKeyPairRequest, ExportRequest, ExportResponse, GetAttributesRequest, KeyPurpose,
+    Operation, Payload, ReKeyRequest,
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
@@ -51,7 +51,12 @@ pub fn create_aes(
     usage: CryptographicUsageMask,
 ) -> Checked<Identifier> {
     let name = s.name();
-    let created = s.go("Create", |c| c.create_aes_key(bits).name(name).usage(usage))?;
+    let created = s.go("Create", |c| {
+        c.create_aes_key(bits, KeyPurpose::Encrypt)
+            .unwrap()
+            .name(name)
+            .usage(usage)
+    })?;
     s.track(&created.unique_identifier);
     Ok(created.unique_identifier)
 }

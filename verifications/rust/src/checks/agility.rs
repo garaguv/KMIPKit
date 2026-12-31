@@ -12,7 +12,7 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{ApplicationSpecificInformation, Attribute, Name, RotateName};
 use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
 use kmipkit::protocol::operations::{
-    Constraint, Constraints, CreateKeyPairRequest, Data, ObjectTypes,
+    Constraint, Constraints, CreateKeyPairRequest, Data, KeyPurpose, ObjectTypes,
 };
 use kmipkit::spec::{CryptographicAlgorithm, LinkType, ObjectType, ProtectionLevel, State, Tag};
 use kmipkit::{Error, spec};
@@ -236,7 +236,9 @@ fn finding_the_key_in_use(s: &mut Session) {
             let name = s.name();
             let old = s
                 .go("Create", |c| {
-                    c.create_aes_key(256).name(&name).usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt)
+                        .unwrap()
+                        .name(&name)
                 })?
                 .unique_identifier;
             s.track(&old);
@@ -282,8 +284,7 @@ fn finding_the_key_in_use(s: &mut Session) {
             let rotate_name = s.name();
             let old = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                         .attribute(Attribute::RotateName(RotateName::new(rotate_name.clone())))
                         .attribute(Attribute::RotateAutomatic(true))
                 })?
@@ -468,8 +469,7 @@ fn replacing(s: &mut Session) {
         |s| {
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                         .attribute(Attribute::RotateAutomatic(true))
                         .attribute(Attribute::RotateInterval(3))
                 })?
@@ -561,8 +561,7 @@ fn protection(s: &mut Session) {
             // second is then about Quantum Safe, not about how it was
             // written.
             let protected = |c: &mut kmipkit::Client| {
-                c.create_aes_key(128)
-                    .usage(cipher_usage())
+                c.create_aes_key(128, KeyPurpose::Encrypt).unwrap()
                     .attribute(Attribute::ProtectionLevel(ProtectionLevel::High.into()))
                     .attribute(Attribute::ProtectionPeriod(409_968_000))
                     .into_request()
@@ -688,8 +687,8 @@ fn enforcing(s: &mut Session) {
                 .map_or(0, |since| since.as_secs() as i64);
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt)
+                        .unwrap()
                         .attribute(Attribute::ProtectStopDate(now + 5))
                 })?
                 .unique_identifier;
@@ -765,7 +764,7 @@ fn enforcing(s: &mut Session) {
                 // applies them: this row measures whether it refuses a Create
                 // that does not meet them.
                 let mut create = |bits| {
-                    let sent = s.client()?.create_aes_key(bits).usage(cipher_usage()).send();
+                    let sent = s.client()?.create_aes_key(bits, KeyPurpose::Encrypt).unwrap().send();
                     let sent = s.keep(sent);
                     if let Ok(created) = &sent {
                         s.track(&created.unique_identifier);
@@ -864,8 +863,8 @@ fn marks(s: &mut Session) {
             });
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt)
+                        .unwrap()
                         .attribute(mark("one"))
                         .attribute(other)
                 })?
@@ -907,8 +906,8 @@ fn marks(s: &mut Session) {
             let data = format!("{{\"policies\":[],\"pad\":\"{}\"}}", "x".repeat(1024 - 24));
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt)
+                        .unwrap()
                         .attribute(mark(&data))
                 })?
                 .unique_identifier;
@@ -1066,8 +1065,7 @@ fn marks(s: &mut Session) {
         |s| {
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                         .attribute(mark("rotated"))
                 })?
                 .unique_identifier;

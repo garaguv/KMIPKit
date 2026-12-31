@@ -58,7 +58,7 @@ from kmipkit.constants import ServeEnd
 def receive(settings: Options, changes: Handler) -> None:
     # A connection of its own: while it serves, it cannot send requests.
     # It waits for as long as the server has nothing to say.
-    patient = dataclasses.replace(settings, timeout_ms=-1, connect_timeout_ms=10_000)
+    patient = dataclasses.replace(settings, timeout=-1, connect_timeout=10)
     try:
         listening = Client(patient)
     except TimeoutFailure:

@@ -27,10 +27,8 @@ Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its
 own: in KMIP a name is of one object only.
 
 ```cpp
-auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048)
+auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign)
     .name("signing-private", "signing-public")
-    .usage(kmipkit::spec::CryptographicUsageMask::Sign,
-           kmipkit::spec::CryptographicUsageMask::Verify)
     .send();
 ```
 

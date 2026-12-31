@@ -24,7 +24,7 @@ class ByokTest {
     }
 
     private static String key(Client client) {
-        return client.createAesKey(256).send().uniqueIdentifier().text();
+        return client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier().text();
     }
 
     @Test

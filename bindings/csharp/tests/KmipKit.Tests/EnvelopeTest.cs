@@ -29,7 +29,7 @@ public sealed class EnvelopeTest
 
     internal static string KmsKey(Client client)
     {
-        Id id = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+        Id id = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .Send().UniqueIdentifier!;
         client.Activate(id).Send();
         return id.Text!;
@@ -208,7 +208,7 @@ public sealed class EnvelopeTest
     public async Task CommonEnvelopeClearedWhileCallsRun()
     {
         using Pool pool = Pool.Open(Options(), 5);
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(100, TimeSpan.FromHours(1));
         using var late = new Late();
         Task stream = Task.Factory.StartNew(
@@ -216,7 +216,7 @@ public sealed class EnvelopeTest
         Task[] others = Enumerable.Range(0, 4).Select(_ => Task.Factory.StartNew(
             () =>
             {
-                using Client own = pool.Get();
+                using Client own = pool.Acquire();
                 while (!stream.IsCompleted)
                 {
                     envelope.Seal(own, Bytes(10), Context);
@@ -278,6 +278,30 @@ public sealed class EnvelopeTest
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    private sealed class Fails(Exception failure) : MemoryStream
+    {
+        public override void Write(ReadOnlySpan<byte> buffer) => throw failure;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CommonEnvelopeStreamFailsWithAnotherCall(bool keeps)
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client));
+        if (keeps)
+        {
+            envelope.WithReuseDataKey(100, TimeSpan.FromHours(1)).Seal(client, Bytes(5), Context);
+        }
+        var failure = new KmipException(ErrorKind.InvalidArgument, "of another call");
+        KmipException whole = Assert.ThrowsAny<KmipException>(
+            () => envelope.SealStream(client, new MemoryStream(Bytes(10)), new Fails(failure), Context));
+        Assert.Same(failure, whole.InnerException);
+        Assert.Equal(keeps, whole.NothingWasSent);
+        Assert.True(failure.NothingWasSent);
     }
 
     [Fact]
@@ -455,7 +479,7 @@ public sealed class EnvelopeTest
         {
             for (int i = 0; i < 10; i++)
             {
-                using var client = pool.Get();
+                using var client = pool.Acquire();
                 byte[] sealedData = envelope.Seal(client, Bytes(i), Context);
                 Assert.Equal(Bytes(i), envelope.Open(client, sealedData, Context));
             }

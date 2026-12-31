@@ -14,8 +14,8 @@ use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, PasswordCredential};
 use kmipkit::protocol::operations::{
-    AdjustmentValue, CreateResponse, DerivationParameters, GetAttributesRequest, LeaseTime,
-    Payload, Response, Rights,
+    AdjustmentValue, CreateResponse, DerivationParameters, GetAttributesRequest, KeyPurpose,
+    LeaseTime, Payload, Response, Rights,
 };
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
@@ -49,9 +49,9 @@ macro_rules! call_everything {
         let verify = CryptographicUsageMask::VERIFY;
 
         // Objects.
-        let _ = $client.create_aes_key(128).name("k").usage(sign).send()$($wait)*;
+        let _ = $client.create_aes_key(128, KeyPurpose::Encrypt).unwrap().name("k").usage(sign).send()$($wait)*;
         let _ = $client
-            .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+            .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign).unwrap()
             .usage(sign, verify)
             .send()$($wait)*;
         let _ = $client.register(key()).name("k").usage(sign).send()$($wait)*;
@@ -291,7 +291,11 @@ fn a_transport_that_says_its_encoding_gets_hints_that_fit_it() {
     // Over TTLV a mask is a number: the hint is about the values.
     let mut client = Client::over(SaysTtlv(response(version, refused.clone())), version);
     assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     let Error::Server {
         sent: Some(sent), ..
     } = &error
@@ -305,7 +309,11 @@ fn a_transport_that_says_its_encoding_gets_hints_that_fit_it() {
 
     // A transport that does not say: the hint covers both cases.
     let mut client = Client::over(Canned(response(version, refused)), version);
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(matches!(error, Error::Server { sent: None, .. }));
 }
 
@@ -318,7 +326,11 @@ fn a_pending_result_gives_the_value_to_poll_with() {
     pending.payload = None;
 
     let mut client = Client::over(Canned(response(version, pending)), version);
-    match client.create_aes_key(256).send() {
+    match client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+    {
         Err(Error::Pending(correlation_value)) => assert_eq!(correlation_value, [0xAB]),
         other => panic!("{other:?}"),
     }
@@ -333,7 +345,11 @@ fn a_pending_result_without_its_value_is_not_a_refusal() {
     pending.result_status = ResultStatus::OperationPending.into();
     pending.payload = None;
     let mut client = Client::over(Canned(response(version, pending)), version);
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert_eq!(error.kind(), ErrorKind::InvalidResponse, "{error}");
     assert!(!error.nothing_was_sent() && !error.is_server());
     assert!(
@@ -841,7 +857,8 @@ fn attributes_are_given_by_variant_or_by_method_alike() {
 
     // The shortcut is the same request, and both ways mix.
     let shortcut = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .usage(usage)
         .extractable(false)
         .attribute(Attribute::Comment("backups".into()))
@@ -855,7 +872,8 @@ fn attributes_are_given_by_variant_or_by_method_alike() {
     let rekeyed = client.re_key("id").sensitive(true).into_request();
     assert_eq!(rekeyed.attributes, Some(vec![Attribute::Sensitive(true)]));
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+        .unwrap()
         .extractable(false)
         .into_request();
     assert_eq!(
@@ -864,12 +882,19 @@ fn attributes_are_given_by_variant_or_by_method_alike() {
     );
     // Each key of a pair has a name of its own, also with the trait in scope.
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+        .unwrap()
         .name("signing", "verifying")
         .into_request();
-    let named = |name: &str| Some(vec![Attribute::Name(Name::new(name))]);
-    assert_eq!(pair.private_key_attributes, named("signing"));
-    assert_eq!(pair.public_key_attributes, named("verifying"));
+    let named = |usage, name: &str| {
+        Some(vec![
+            Attribute::CryptographicUsageMask(usage),
+            Attribute::Name(Name::new(name)),
+        ])
+    };
+    let (sign, verify) = (CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY);
+    assert_eq!(pair.private_key_attributes, named(sign, "signing"));
+    assert_eq!(pair.public_key_attributes, named(verify, "verifying"));
     assert_eq!(pair.common_attributes.unwrap().len(), 2);
     let found = client.locate().object_type(ObjectType::SymmetricKey);
     let found = found.name("backups").into_request();
@@ -912,7 +937,8 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
             .unwrap()
             .unique_identifier;
         let created = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .name("rust-created")
             .send()
             .unwrap()
@@ -1045,12 +1071,20 @@ fn a_trace_that_is_cleared_is_called_no_more() {
     client.set_trace(move |_| {
         counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     });
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.clear_trace();
     // Dropped: nothing else has it.
     let before = std::sync::Arc::into_inner(count).unwrap().into_inner();
     assert!(before > 0);
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 }
 
 #[test]
@@ -1083,21 +1117,36 @@ fn retire_revokes_only_an_active_object_then_destroys_it() {
     let reason = || RevocationReason::new(RevocationReasonCode::CessationOfOperation);
 
     // Pre-Active: read, then destroyed without a Revoke.
-    let fresh = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let fresh = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     operations(&sent);
     let destroyed = client.retire(&fresh, reason()).send().unwrap();
     assert_eq!(destroyed.unique_identifier, fresh);
     assert_eq!(operations(&sent), ["Get Attributes", "Destroy"]);
 
     // Active: read, revoked, destroyed.
-    let active = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let active = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     client.activate(&active).send().unwrap();
     operations(&sent);
     client.retire(&active, reason()).send().unwrap();
     assert_eq!(operations(&sent), ["Get Attributes", "Revoke", "Destroy"]);
 
     // A state the program knows: nothing is read.
-    let known = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let known = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     client.activate(&known).send().unwrap();
     operations(&sent);
     client
@@ -1123,7 +1172,12 @@ fn retire_deactivates_in_3_0_unless_the_reason_is_a_compromise() {
         }
     });
     let mut retired_with = |reason: RevocationReason| -> Vec<String> {
-        let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+        let key = client
+            .create_aes_key(128, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
         client.activate(&key).send().unwrap();
         sent.lock().unwrap().clear();
         client
@@ -1184,7 +1238,12 @@ fn retire_names_the_object_by_the_identifier_it_read() {
     }
     let server = Shared::new(&[Version::V3_0]);
     let mut client = Client::over(server.clone(), Version::V3_0);
-    let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let key = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     client.activate(&key).send().unwrap();
     let Identifier::Id(id) = key else { panic!() };
     let mut client = Client::over(Moves(server.clone(), id, false), Version::V3_0);
@@ -1208,7 +1267,12 @@ fn retire_takes_back_the_reference_the_server_gave() {
     server.0.lock().unwrap().refers = true;
     let mut client = Client::over(server.clone(), Version::V3_0);
     for state in [None, Some(kmipkit::spec::State::Active)] {
-        let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+        let key = client
+            .create_aes_key(128, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
         assert!(matches!(key, Identifier::Reference(_)));
         client.activate(&key).send().unwrap();
         let mut call = client.retire(&key, reason());
@@ -1280,7 +1344,7 @@ fn a_method_of_a_call_gives_its_field() {
     let pair = CryptographicAlgorithm::Rsa;
     let certificate = || Certificate::new(CertificateType::X509, vec![1]);
 
-    gives!(client.create_aes_key(128), protection_storage_masks([mask]) => protection_storage_masks: Some(vec![mask]));
+    gives!(client.create_aes_key(128, KeyPurpose::Encrypt).unwrap(), protection_storage_masks([mask]) => protection_storage_masks: Some(vec![mask]));
     gives!(client.register(object()), protection_storage_masks([mask]) => protection_storage_masks: Some(vec![mask]));
     gives!(client.re_key("k"), protection_storage_masks([mask]) offset(9) => protection_storage_masks: Some(vec![mask]), offset: Some(9));
     gives!(client.certify("k"), protection_storage_masks([mask]) => protection_storage_masks: Some(vec![mask]));
@@ -1294,7 +1358,7 @@ fn a_method_of_a_call_gives_its_field() {
         protection_storage_masks: Some(vec![mask]), prime_field_size: Some(vec![5]));
     gives!(client.join_split_key(ObjectType::SecretData, ["a", "b"]), protection_storage_masks([mask]) secret_data_type(SecretDataType::Seed) =>
         protection_storage_masks: Some(vec![mask]), secret_data_type: Some(SecretDataType::Seed.into()));
-    gives!(client.create_key_pair(pair, 2048),
+    gives!(client.create_key_pair(pair, 2048, KeyPurpose::Sign).unwrap(),
         common_protection_storage_masks([mask]) private_protection_storage_masks([hardware]) public_protection_storage_masks([mask, hardware]) seed(vec![4]) =>
         common_protection_storage_masks: Some(vec![mask]), private_protection_storage_masks: Some(vec![hardware]),
         public_protection_storage_masks: Some(vec![mask, hardware]), seed: Some(vec![4].into()));

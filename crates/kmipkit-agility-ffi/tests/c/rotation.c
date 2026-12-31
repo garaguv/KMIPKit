@@ -107,7 +107,7 @@ static void next_version(const kmip_agility_guard *guard)
 static int in_force(kmip_client *client, const kmip_agility_guard *guard)
 {
     char *json = NULL;
-    CHECK(kmip_agility_inventory(client, guard, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_inventory(client, guard, NULL, &json, NULL, NULL) == KMIP_STATUS_OK);
     int found = 0;
     for (const char *at = json; at != NULL && (at = strstr(at, "\"in force\"")) != NULL; at++) {
         found++;
@@ -259,9 +259,11 @@ static void inventory(kmip_client *client, const kmip_agility_guard *guard)
     kmip_agility_error *why = NULL;
     kmip_error *error = NULL;
     const int begun = requests;
-    CHECK(kmip_agility_inventory(client, guard, 0, &whole, &why, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_inventory(client, guard, NULL, &whole, &why, &error) == KMIP_STATUS_OK);
     const int at_once = requests - begun;
-    CHECK(kmip_agility_inventory(client, guard, 2, &paged, &why, &error) == KMIP_STATUS_OK);
+    kmip_agility_inventory_options two = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;
+    two.page_size = 2;
+    CHECK(kmip_agility_inventory(client, guard, &two, &paged, &why, &error) == KMIP_STATUS_OK);
     CHECK(requests - begun - at_once > at_once); /* more pages */
     CHECK(strstr(whole, "\"complete\":true") != NULL);
     CHECK(strstr(whole, "\"made_under\":\"in force\"") != NULL);
@@ -286,7 +288,7 @@ static void inventory(kmip_client *client, const kmip_agility_guard *guard)
     kmip_agility_string_free(paged);
 
     refuse_from = requests;
-    CHECK(kmip_agility_inventory(client, guard, 0, &whole, &why, &error) == KMIP_STATUS_REFUSED);
+    CHECK(kmip_agility_inventory(client, guard, NULL, &whole, &why, &error) == KMIP_STATUS_REFUSED);
     refuse_from = -1;
     CHECK(whole == NULL && why == NULL && error != NULL);
     kmip_error_free(error);

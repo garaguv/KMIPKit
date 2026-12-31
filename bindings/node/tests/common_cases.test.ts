@@ -13,7 +13,7 @@ import * as k from '../src/index.ts';
 import { rows, unhex } from './cases.ts';
 import './server.ts'; // names the library
 
-const { Client, Item, Operation, Tag, Version } = k;
+const { Client, Item, KeyPurpose, Operation, Tag, Version } = k;
 
 /** A client over a transport of the program that answers as `handler` says, and keeps the messages. */
 async function inMemory(
@@ -308,7 +308,7 @@ test('common_vendor_attribute_by_its_name', async () => {
   }
   const { client, sent } = await inMemory();
   await assert.rejects(
-    client.createSymmetricKey(k.CryptographicAlgorithm.AES, 256, {
+    client.createSymmetricKey(k.CryptographicAlgorithm.AES, 256, KeyPurpose.ENCRYPT, {
       attributes: new k.Attributes().addVendorAttribute(name, 365),
     }),
   );
@@ -357,16 +357,12 @@ test('common_structure_where_an_item_is_asked', async () => {
   const reason = { code: k.RevocationReasonCode.SUPERSEDED, message: 'old' };
   await assert.rejects(client.revoke('a-key', reason), k.KmipError);
   await assert.rejects(client.retire('a-key', reason, k.State.ACTIVE), k.KmipError);
-  const name = k.types.name.toItem({
-    value: 'b-key',
-    nameType: k.NameType.UNINTERPRETED_TEXT_STRING,
-  });
+  const name = {
+    name: { value: 'b-key', nameType: k.NameType.UNINTERPRETED_TEXT_STRING },
+  };
   await assert.rejects(client.addAttribute('a-key', name), k.KmipError);
   const attributes = new k.Attributes(name);
-  await assert.rejects(
-    client.createAesKeyFor(128, k.KeyPurpose.ENCRYPT, { attributes }),
-    k.KmipError,
-  );
+  await assert.rejects(client.createAesKey(128, k.KeyPurpose.ENCRYPT, { attributes }), k.KmipError);
   const certificate = {
     certificateType: k.CertificateType.X_509,
     certificateValue: Buffer.of(1, 2),
@@ -376,12 +372,44 @@ test('common_structure_where_an_item_is_asked', async () => {
     k.KmipError,
   );
   const user = { username: 'user', password: 'pass' };
-  await client.addCredential(k.types.credentialUsernameAndPassword.toItem(user));
+  await client.addCredential({ credentialUsernameAndPassword: user });
   await assert.rejects(client.send(get), k.KmipError);
   const expected = rows('structure_where_an_item_is_asked').map(([, message]) => message!);
   assert.equal(sent.length, expected.length);
   assert.ok(sent.pop()!.includes(expected.pop()!));
   for (const [at, message] of sent.entries()) assert.ok(message.endsWith(expected[at]!), message);
+});
+
+test('common_structure_that_is_registered', async () => {
+  let sent = '';
+  const transport: k.Transport = {
+    exchange(request) {
+      sent = Buffer.from(request).toString('hex');
+      return Promise.resolve(Buffer.alloc(0));
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  const keyBlock = {
+    keyFormatType: k.KeyFormatType.RAW,
+    keyMaterial: Buffer.from('000102030405060708090a0b0c0d0e0f', 'hex'),
+    cryptographicAlgorithm: k.CryptographicAlgorithm.AES,
+    cryptographicLength: 128,
+  };
+  await assert.rejects(client.register({ symmetricKey: { keyBlock } }), k.KmipError);
+  assert.ok(sent.endsWith(rows('structure_that_is_registered')[0]![0]!), sent);
+  // One, and of that list.
+  sent = '';
+  for (const wrong of [
+    {},
+    { symmetricKey: { keyBlock }, publicKey: { keyBlock } },
+    { keyBlock },
+    { name: { value: 'b-key' } },
+  ]) {
+    const said = /one structure by its name in types: symmetricKey, /;
+    await assert.rejects(async () => client.register(wrong as never), said);
+  }
+  assert.equal(sent, '');
+  await client.close();
 });
 
 test('common_adjustment_of_each_type', async () => {
@@ -444,7 +472,7 @@ test('common_message_extensions', async () => {
     batch.add(destroy());
     batch.messageExtensions(batch.add(destroy()), [gold, seven]);
     // The answer has one item: only what was sent matters.
-    await client.sendBatch(batch).catch(() => undefined);
+    await batch.send().catch(() => undefined);
     assert.equal(sent.length, 2);
     const request = written.get('request')!;
     for (const message of sent) {
@@ -461,7 +489,7 @@ test('common_refusal_in_another_version', async () => {
     const destroy = () => new k.DestroyRequest({ uniqueIdentifier: 'key' });
     const batch = client.batch();
     batch.add(destroy());
-    for (const ask of [() => client.send(destroy()), () => client.sendBatch(batch)]) {
+    for (const ask of [() => client.send(destroy()), () => batch.send()]) {
       await assert.rejects(ask, (error: unknown) => {
         if (kind === 'done') return error instanceof k.InvalidResponse;
         assert.ok(error instanceof k.ServerError);
@@ -576,7 +604,7 @@ test('common_request_with_an_empty_identifier', async () => {
   const batch = client.batch();
   batch.add(new k.DestroyRequest({ uniqueIdentifier: '' }));
   batch.add(new k.DestroyRequest({}));
-  await client.sendBatch(batch);
+  await batch.send();
   assert.deepEqual(identifiers(sent[0]!), ['', undefined]);
   await client.close();
 });
@@ -796,7 +824,7 @@ test('common_parameters_in_a_request', async () => {
 
 /** Asks for the key of a line of `keys_made_for_one_thing`, to be active. */
 async function makeTheKey(client: k.Client, kind: string, args: string[]): Promise<unknown> {
-  const [first, second] = [Number(args[0]), Number(args[1])];
+  const [first, second, third] = [Number(args[0]), Number(args[1]), Number(args[2])];
   const active = { active: true };
   const block = {
     keyFormatType: k.KeyFormatType.RAW,
@@ -805,7 +833,9 @@ async function makeTheKey(client: k.Client, kind: string, args: string[]): Promi
     cryptographicLength: 128,
   };
   const all: Record<string, () => Promise<unknown>> = {
-    aes_key_for: () => client.createAesKeyFor(first, second, active),
+    aes_key: () => client.createAesKey(first, second, active),
+    symmetric_key: () => client.createSymmetricKey(first, second, third, active),
+    algorithm: () => client.createKeyPair(first, second, third, active),
     hmac_key: () => client.createHmacKey(first, second, active),
     rsa: () => client.createRsaKeyPair(first, second, active),
     ec: () => client.createEcKeyPair(first, second, active),
@@ -900,9 +930,13 @@ test('common_usage_and_date_said_again', async () => {
   const signs = new k.Attributes().addUsage(mask.SIGN | mask.CERTIFICATE_SIGN);
   const range = new k.Attributes().addItem(date(1000n)).addItem(date(2000n));
   const { ENCRYPT, SIGN } = k.KeyPurpose;
-  await assert.rejects(client.createAesKeyFor(256, ENCRYPT, { active: true, attributes: said }));
+  await assert.rejects(client.createAesKey(256, ENCRYPT, { active: true, attributes: said }));
   await assert.rejects(client.createRsaKeyPair(3072, SIGN, { privateKeyAttributes: signs }));
   await assert.rejects(client.locate({ attributes: range }));
+  const batch = client.batch();
+  const both = new k.Attributes().addUsage(mask.SIGN | mask.VERIFY);
+  batch.createRsaKeyPair(3072, SIGN, { commonAttributes: both });
+  await batch.send();
   const values = (at: number, list: number, tag: number) =>
     sent[at]!.child(Tag.BATCH_ITEM)!
       .child(Tag.REQUEST_PAYLOAD)!
@@ -914,6 +948,10 @@ test('common_usage_and_date_said_again', async () => {
   assert.deepEqual(values(1, Tag.PRIVATE_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [4097]);
   assert.deepEqual(values(1, Tag.PUBLIC_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [2]);
   assert.deepEqual(values(2, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE), [1000, 2000]);
+  assert.deepEqual(values(3, Tag.COMMON_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [3]);
+  const payload = sent[3]!.child(Tag.BATCH_ITEM)!.child(Tag.REQUEST_PAYLOAD)!;
+  assert.equal(payload.child(Tag.PRIVATE_KEY_ATTRIBUTES), null);
+  assert.equal(payload.child(Tag.PUBLIC_KEY_ATTRIBUTES), null);
   await client.close();
 });
 
@@ -926,7 +964,7 @@ test('a key that is refused rejects, and is not thrown', (): Promise<void> => {
   );
   return Promise.all([inMemory(), pooled]).then(([{ client }, pool]) => {
     const seen = [client, pool].flatMap((on) => [
-      on.createAesKeyFor(100, k.KeyPurpose.ENCRYPT).catch((error: unknown) => error),
+      on.createAesKey(100, k.KeyPurpose.ENCRYPT).catch((error: unknown) => error),
       on.createHmacKey(k.HashingAlgorithm.SHA_256, 8).catch((error: unknown) => error),
       on.createRsaKeyPair(1024, k.KeyPurpose.SIGN).catch((error: unknown) => error),
       on
@@ -1154,7 +1192,7 @@ test('common_batch_answer_that_cannot_be_read', async () => {
   const client = await Client.over(transport, Version.V2_1);
   const batch = client.batch();
   const [asked, versions] = [batch.add(query()), batch.discoverVersions()];
-  const results = await client.sendBatch(batch);
+  const results = await batch.send();
   assert.throws(() => results.get(asked), k.InvalidResponse);
   assert.ok(results.payload(asked).child(Tag.OPERATION));
   results.get(versions);
@@ -1168,7 +1206,7 @@ test('common_batch_with_the_request_as_it_was_added', async () => {
   batch.add(request);
   request.uniqueIdentifier = 'second';
   batch.add(request);
-  await client.sendBatch(batch);
+  await batch.send();
   assert.deepEqual(identifiers(sent[0]!), ['first', 'second']);
   await client.close();
 });
@@ -1178,8 +1216,8 @@ test('common_batch_with_the_receipt_of_another', async () => {
   const [one, other] = [client.batch(), client.batch()];
   const receipt = one.discoverVersions();
   other.discoverVersions();
-  await client.sendBatch(one);
-  const results = await client.sendBatch(other);
+  await one.send();
+  const results = await other.send();
   assert.throws(() => results.get(receipt), RangeError);
   await client.close();
 });
@@ -1188,8 +1226,8 @@ test('common_batch_is_sent_once', async () => {
   const { client, sent } = await inMemory();
   const batch = client.batch();
   const receipt = batch.discoverVersions();
-  await client.sendBatch(batch);
-  await assert.rejects(client.sendBatch(batch), k.InvalidRequest);
+  await batch.send();
+  await assert.rejects(batch.send(), k.InvalidRequest);
   assert.throws(() => batch.extensions(receipt, []), k.InvalidRequest);
   assert.throws(() => batch.messageExtensions(receipt, []), k.InvalidRequest);
   assert.equal(sent.length, 1);
@@ -1204,11 +1242,11 @@ test('common_batch_setting_taken_back', async () => {
     anyOrder: true,
   });
   batch.destroy('a-key');
-  await assert.rejects(client.sendBatch(batch), k.Refused);
+  await assert.rejects(batch.send(), k.Refused);
   assert.equal(sent.length, 0);
   await client.setRequestHook(null);
   batch.options = {};
-  await client.sendBatch(batch);
+  await batch.send();
   const header = sent[0]!.child(Tag.REQUEST_HEADER)!;
   for (const tag of [
     Tag.CLIENT_CORRELATION_VALUE,
@@ -1222,7 +1260,7 @@ test('common_batch_setting_taken_back', async () => {
 
 test('common_batch_that_is_empty', async () => {
   const { client, sent } = await inMemory();
-  await assert.rejects(client.sendBatch(client.batch()));
+  await assert.rejects(client.batch().send());
   assert.equal(sent.length, 0);
   await client.close();
 });
@@ -1234,6 +1272,16 @@ const nobody = { host: '127.0.0.1', port: 1, version: Version.V2_1 };
 test('common_pool_of_size_zero', async () => {
   await assert.rejects(k.Pool.connect(nobody, 0), k.InvalidArgument);
   await assert.rejects(k.AsyncPool.connect(nobody, 0), k.InvalidArgument);
+});
+
+test('common_pool_counts_after_closing', async () => {
+  const pool = await k.Pool.connect(nobody, 3);
+  const transport = { exchange: () => Promise.reject(new Error('nothing is asked')) };
+  const other = await k.AsyncPool.over(transport, Version.V2_1);
+  assert.deepEqual([pool.size, other.size], [3, 1]);
+  await Promise.all([pool.close(), other.close()]);
+  assert.deepEqual([pool.size, pool.idle, pool.inUse], [3, 0, 0]);
+  assert.deepEqual([other.size, other.idle, other.inUse, other.inFlight], [1, 0, 0, 0]);
 });
 
 test('common_credentials_in_their_order', async () => {
@@ -1317,6 +1365,36 @@ test('common_async_pool_closed_at_once', async () => {
   await pool.close();
 });
 
+test('common_async_pool_closed_by_its_hook', async () => {
+  const other = await k.AsyncPool.over(told().transport, Version.V2_1);
+  other.setRequestHook(() => {
+    other.closeNow();
+    return 'send';
+  });
+  await other.validateRequest(new k.QueryRequest());
+  assert.ok(other.closed);
+  await other.close();
+
+  for (const lent of [false, true]) {
+    const pool = await k.AsyncPool.over(told().transport, Version.V2_1);
+    const on = lent ? await pool.acquire() : pool;
+    const asked = Promise.withResolvers<void>();
+    const answer = Promise.withResolvers<void>();
+    on.setRequestHook(async () => {
+      asked.resolve();
+      await answer.promise;
+      return 'send';
+    });
+    const check = on.validateRequest(new k.QueryRequest());
+    await asked.promise;
+    pool.closeNow();
+    assert.ok(pool.closed && on.closed);
+    answer.resolve();
+    await check;
+    await pool.close();
+  }
+});
+
 test('common_async_pool_opening_that_is_ended', async () => {
   const sockets: Socket[] = [];
   const silent = createServer((socket) => void sockets.push(socket.on('error', () => {})));
@@ -1365,7 +1443,7 @@ test('a refusal in another version, through the asynchronous pool', async () => 
       const one = taken ? await pool.acquire() : pool;
       const batch = one.batch();
       batch.add(destroy());
-      for (const ask of [() => one.send(destroy()), () => one.sendBatch(batch)]) {
+      for (const ask of [() => one.send(destroy()), () => batch.send()]) {
         await assert.rejects(ask, (error: unknown) => {
           if (kind === 'done') return error instanceof k.InvalidResponse;
           assert.ok(error instanceof k.ServerError);

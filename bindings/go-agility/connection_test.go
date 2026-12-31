@@ -79,8 +79,8 @@ func connectionSetting(s *testServer, o *kmipkit.Options, name, value string) {
 		o.ServerName = value
 	case "insecure_skip_verification":
 		o.InsecureSkipVerification = yes
-	case "require_subject_alt_name":
-		o.RequireSubjectAltName = yes
+	case "allow_common_name":
+		o.AllowCommonName = yes
 	case "cipher_list":
 		o.CipherList = value
 	case "cipher_suites":

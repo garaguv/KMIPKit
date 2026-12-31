@@ -46,6 +46,7 @@ var flags = []flag{
 	{"pkcs12-password", "TEXT", "The password of the PKCS#12 archive."},
 	{"server-name", "NAME", "The name the server certificate is checked against."},
 	{"cipher-list", "LIST", "The TLS 1.2 cipher suites, as OpenSSL names them."},
+	{"allow-common-name", "", "Take the server certificate by its Common Name, if it has no other name."},
 	{"insecure", "", "Do not verify the server certificate."},
 	{"ipv6-host", "ADDRESS", "An IPv6 address of the server, for the IPv6 check. Default: one --host has."},
 	{"connection", "MODE",

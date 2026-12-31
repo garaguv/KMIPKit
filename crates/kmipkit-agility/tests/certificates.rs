@@ -11,7 +11,9 @@ use keys::{is_refused, names, sent, turns};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Link, Name, RevocationReason};
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
-use kmipkit::protocol::operations::{AddAttributeRequest, DeleteAttributeRequest, RegisterRequest};
+use kmipkit::protocol::operations::{
+    AddAttributeRequest, DeleteAttributeRequest, KeyPurpose, RegisterRequest,
+};
 use kmipkit::spec::{
     CertificateType, CryptographicAlgorithm, Enumeration, LinkType, ObjectType, Operation,
     RevocationReasonCode, State, Tag,
@@ -61,7 +63,8 @@ fn kinds(renewed: &Renewed) -> Vec<RotationProblemKind> {
 /// The public key of a new pair, with names of its own.
 fn new_pair(client: &mut Client) -> Identifier {
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Ec, 256)
+        .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)
+        .unwrap()
         .send();
     let public = pair.unwrap().public_key_unique_identifier;
     client.activate(&public).send().unwrap();

@@ -497,7 +497,7 @@ static void signatures(void)
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
     kmip_item *sha256 = kmip_item_cryptographic_parameters(&fields);
-    CHECK(kmip_item_encode(sha256, KMIP_ENCODING_TTLV, &parameters, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_encode(sha256, KMIP_ENCODING_TTLV, NULL, &parameters, NULL) == KMIP_STATUS_OK);
     kmip_item_free(sha256);
     keys[1].cryptographic_parameters.data = parameters.data;
     keys[1].cryptographic_parameters.len = parameters.len;
@@ -612,7 +612,7 @@ static void together(void)
     task.old_keys_count = 1;
     kmip_item *parameters = gcm();
     kmip_buffer encoded = KMIP_BUFFER_INIT;
-    CHECK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &encoded, NULL)
+    CHECK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, NULL, &encoded, NULL)
           == KMIP_STATUS_OK);
     task.cryptographic_parameters.data = encoded.data;
     task.cryptographic_parameters.len = encoded.len;

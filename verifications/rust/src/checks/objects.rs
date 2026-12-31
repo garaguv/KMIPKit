@@ -7,7 +7,7 @@ use kmipkit::protocol::objects::{
     Certificate, CertificateRequest, KeyBlock, KeyMaterial, ManagedObject, OpaqueObject, PgpKey,
     SecretData, SplitKey,
 };
-use kmipkit::protocol::operations::AttributeReference;
+use kmipkit::protocol::operations::{AttributeReference, KeyPurpose};
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     BlockCipherMode, CertificateRequestType, CertificateType, CryptographicAlgorithm,
@@ -416,11 +416,11 @@ fn object_types(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
     //       </Name>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check(
@@ -657,7 +657,7 @@ fn object_types(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_8"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1217 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -1129,8 +1129,7 @@ fn base_objects(s: &mut Session) {
             };
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                         .attribute(Attribute::Vendor(vendor.clone()))
                 })?
                 .unique_identifier;
@@ -1703,7 +1702,7 @@ fn transparent_keys(s: &mut Session) {
     //             <P type="BigInteger" value="(136 bytes)"/>
     //             <Q type="BigInteger" value="(136 bytes)"/>
     //             <PrimeExponentP type="BigInteger" value="(128 bytes)"/>
-    //             <PrimeExponentQ type="BigInteger" value="(136 bytes)"/>
+    //             <PrimeExponentQ type="BigInteger" value="(128 bytes)"/>
     //             <CRTCoefficient type="BigInteger" value="(136 bytes)"/>
     //           </KeyMaterial>
     //         </KeyValue>
@@ -2004,7 +2003,7 @@ fn transparent_keys(s: &mut Session) {
     //           <KeyMaterial>
     //             <P type="BigInteger" value="(264 bytes)"/>
     //             <Q type="BigInteger" value="(40 bytes)"/>
-    //             <G type="BigInteger" value="(264 bytes)"/>
+    //             <G type="BigInteger" value="(256 bytes)"/>
     //             <X type="BigInteger" value="(32 bytes)"/>
     //           </KeyMaterial>
     //         </KeyValue>
@@ -2071,8 +2070,8 @@ fn transparent_keys(s: &mut Session) {
     //           <KeyMaterial>
     //             <P type="BigInteger" value="(264 bytes)"/>
     //             <Q type="BigInteger" value="(40 bytes)"/>
-    //             <G type="BigInteger" value="(264 bytes)"/>
-    //             <Y type="BigInteger" value="(264 bytes)"/>
+    //             <G type="BigInteger" value="(256 bytes)"/>
+    //             <Y type="BigInteger" value="(256 bytes)"/>
     //           </KeyMaterial>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="DSA"/>
@@ -2675,7 +2674,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2726,7 +2725,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2777,7 +2776,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2828,7 +2827,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2880,7 +2879,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3058,7 +3057,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3109,7 +3108,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3160,7 +3159,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3212,7 +3211,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>

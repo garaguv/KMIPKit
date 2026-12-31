@@ -52,11 +52,11 @@ and TLS is OpenSSL's. [Scope, and when not to use it](docs/evaluating/adoption.m
 |---|---|---|---|
 | Rust | Rust 1.94 or later, OpenSSL 3 with its headers | `cargo add kmipkit` ([crates.io](https://crates.io/crates/kmipkit)) | [docs/rust.md](docs/rust.md) |
 | C | A C11 compiler | A prebuilt archive of the [release `v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1) | [docs/c-abi.md](docs/c-abi.md) |
-| Java | Java 22 or later (no JNI) | `io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside | [docs/java.md](docs/java.md) |
-| C# (.NET) | .NET 8 (LTS) or later (NativeAOT compatible) | `dotnet add package KmipKit` ([NuGet](https://www.nuget.org/packages/KmipKit)); from 1.1.0 on the C library is inside | [docs/csharp.md](docs/csharp.md) |
+| Java | Java 25 or later (no JNI) | `io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside | [docs/java.md](docs/java.md) |
+| C# (.NET) | .NET 10 (LTS) or later (NativeAOT compatible) | `dotnet add package KmipKit` ([NuGet](https://www.nuget.org/packages/KmipKit)); from 1.1.0 on the C library is inside | [docs/csharp.md](docs/csharp.md) |
 | C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
-| Python | Python 3.10 or later | `pip install kmipkit` ([PyPI](https://pypi.org/project/kmipkit/)) | [docs/python.md](docs/python.md) |
-| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.6.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
+| Python | Python 3.11 or later | `pip install kmipkit` ([PyPI](https://pypi.org/project/kmipkit/)) | [docs/python.md](docs/python.md) |
+| Go | Go 1.26 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.6.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
 | Node.js | Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript | `npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([which systems](docs/node/install.md#from-npm)) | [docs/node.md](docs/node.md) |
 
 Every language has every operation of KMIP with all its fields, its own guide
@@ -127,6 +127,7 @@ Connect with mutual TLS, have the server make an AES key, and encrypt with
 it. The key never leaves the server:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::Client;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
@@ -140,9 +141,8 @@ let tls = TlsConfig::new()
 let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 
 let key = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .name("payments")
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
     .send()?
     .unique_identifier;
 client.activate(&key).send()?;

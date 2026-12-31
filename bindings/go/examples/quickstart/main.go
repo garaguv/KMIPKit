@@ -82,8 +82,7 @@ func run(ctx context.Context) (err error) {
 
 	// The server makes a 256-bit AES key for encrypting and decrypting, and
 	// answers with its identifier.
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		return err
 	}

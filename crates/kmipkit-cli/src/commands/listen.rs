@@ -135,6 +135,9 @@ fn configuration(args: &Args, settings: &Settings) -> Result<ListenerConfig, Fai
     if let Some(name) = settings.get("server-name") {
         config = config.server_name(name);
     }
+    if settings.get("allow-common-name") == Some("true") {
+        config = config.allow_common_name();
+    }
     if let Some(lists) = settings.get("crl-file") {
         config = config.crl_file(lists);
     }

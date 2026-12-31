@@ -50,6 +50,7 @@ from kmipkit.constants import (
     CryptographicUsageMask,
     EventKind,
     KeyFormatType,
+    KeyPurpose,
     ObjectType,
     Operation,
     ResultStatus,
@@ -114,8 +115,8 @@ def _shared_by_threads(s: Session) -> None:
 
     def work() -> None:
         for _ in range(3):
-            with pool.get() as client:
-                identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
+            with pool.acquire() as client:
+                identifier = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
                 # Destroyed by its thread, and by the check if that failed.
                 s.track(identifier)
                 made.append(identifier)
@@ -140,10 +141,10 @@ def _shared_by_threads(s: Session) -> None:
 def _closed_with_one_lent(s: Session) -> None:
     with Pool(s.options(), 2) as pool:
         with _named(s, "connect"):
-            client = pool.get()
+            client = pool.acquire()
         pool.close()
         _closed(s, "a request of the client that was lent", client.discover_versions)
-        _closed(s, "asking the pool for another", pool.get)
+        _closed(s, "asking the pool for another", pool.acquire)
 
 
 def _closed(s: Session, what: str, use: Callable[[], object], of: str = "the pool") -> None:
@@ -200,7 +201,7 @@ async def _many_at_once(s: Session, pool: AsyncPool) -> None:
     made: list[str | Id] = []
 
     async def create() -> None:
-        created = await pool.create_aes_key(256, usage=CIPHER_USAGE)
+        created = await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
         # Before the failure of another ends the check.
         s.track(created.unique_identifier)
         made.append(created.unique_identifier)
@@ -224,7 +225,7 @@ async def _one_client_kept(s: Session, pool: AsyncPool) -> None:
         client = await pool.acquire()
     async with client:
         with _named(s, "Create"):
-            identifier = (await client.create_aes_key(256, usage=CIPHER_USAGE)).unique_identifier
+            identifier = (await client.create_aes_key(256, KeyPurpose.ENCRYPT)).unique_identifier
         s.track(identifier)
         with _named(s, "Get"):
             await client.get(identifier)
@@ -266,10 +267,10 @@ def _each_its_answer(s: Session) -> None:
     if client is None:
         return
     batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
-    first = batch.add(create_aes_key_request(256, usage=CIPHER_USAGE))
+    first = batch.add(create_aes_key_request(256, KeyPurpose.ENCRYPT))
     none = batch.add(GetRequest(unique_identifier=NO_SUCH))
-    last = batch.add(create_aes_key_request(128, usage=CIPHER_USAGE))
-    results = step(s, "send the batch", lambda c: c.send_batch(batch))
+    last = batch.add(create_aes_key_request(128, KeyPurpose.ENCRYPT))
+    results = step(s, "send the batch", lambda _: batch.send())
     made: list[str | KmipError] = []
     for receipt in (first, last):
         try:
@@ -409,7 +410,7 @@ def _create_once(s: Session) -> None:
         # Not through the session, which would open another connection.
         client = need(s.client())
         try:
-            made = client.create_aes_key(256, usage=CIPHER_USAGE)
+            made = client.create_aes_key(256, KeyPurpose.ENCRYPT)
         except KmipError as error:
             ensure(
                 s,
@@ -484,7 +485,7 @@ def _hook_fills(s: Session) -> None:
     client.set_request_hook(hook)
     try:
         with _named(s, "Create"):
-            identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
+            identifier = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
     finally:
         client.set_request_hook(None)
     s.track(identifier)
@@ -520,7 +521,7 @@ def _traced(s: Session, kind: EventKind) -> Iterator[tuple[Client, list[Event]]]
 def _an_event_each(s: Session) -> None:
     with _traced(s, EventKind.CALL) as (client, seen):
         with _named(s, "Create"):
-            identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
+            identifier = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
         s.track(identifier)
         with _named(s, "Get"):
             client.get(identifier)
@@ -615,7 +616,7 @@ def _what_was_closed(s: Session) -> None:
         one.close()
         one.close()
     _closed(s, "a request of the client", client.discover_versions, "it")
-    _closed(s, "asking the pool for a client", pool.get, "it")
+    _closed(s, "asking the pool for a client", pool.acquire, "it")
     other = need(s.client())
     _closed(s, "sealing with the envelope", lambda: envelope.seal(other, b"", b""), "it")
 
@@ -642,7 +643,7 @@ def _what_was_closed(s: Session) -> None:
 
 def _shown_is_sent(s: Session) -> None:
     with _traced(s, EventKind.REQUEST) as (client, seen):
-        request = create_aes_key_request(256, usage=CIPHER_USAGE)
+        request = create_aes_key_request(256, KeyPurpose.ENCRYPT)
         with _named(s, "validate the request"):
             client.validate_request(request)
         with _named(s, "show the request"):
@@ -750,9 +751,9 @@ def _notified(s: Session) -> None:
         certificate_file=option("cert"),
         key_file=option("key"),
         ca_file=option("ca"),
-        accept_timeout_ms=1000,
+        accept_timeout=1,
         # A server may keep its connection open after what it said.
-        timeout_ms=5000,
+        timeout=5,
     )
     try:
         listener = Listener(options)
@@ -816,7 +817,7 @@ def _key_with_the_profile(s: Session) -> None:
         client = Client(settings)
     with client:
         with _named(s, "Create"):
-            identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
+            identifier = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
         s.track(identifier)
         with _named(s, "Get"):
             client.get(identifier)
@@ -1014,11 +1015,11 @@ def run(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #       <Name>
     #         <NameValue type="TextString" value="$NAME_0"/>
     #         <NameType type="Enumeration" value="UninterpretedTextString"/>
     #       </Name>
-    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #     </Attributes>
     #   </RequestPayload>
     check(
@@ -1038,11 +1039,11 @@ def run(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #       <Name>
     #         <NameValue type="TextString" value="$NAME_0"/>
     #         <NameType type="Enumeration" value="UninterpretedTextString"/>
     #       </Name>
-    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #     </Attributes>
     #   </RequestPayload>
     check(

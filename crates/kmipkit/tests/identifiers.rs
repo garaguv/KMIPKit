@@ -12,7 +12,7 @@ use kmipkit::client::{CallOptions, IdentifierCheck, Settings};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
-use kmipkit::protocol::operations::EncryptRequest;
+use kmipkit::protocol::operations::{EncryptRequest, KeyPurpose};
 use kmipkit::spec::{RevocationReasonCode, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Value};
@@ -23,7 +23,12 @@ use kmipkit::{Client, Error, ErrorKind, Version};
 fn misdirected() -> (Client, Shared, String) {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(AboutAnotherObject(shared.clone()), Version::V2_1);
-    let id = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let id = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     (client, shared, id.to_string())
 }
 
@@ -77,7 +82,12 @@ fn a_response_about_another_object_fails_unless_told() {
 fn a_response_about_the_same_object_is_read() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared, Version::V2_1);
-    let id = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let id = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     client.activate(&id).send().unwrap();
     client.get(&id).send().unwrap();
     // Re-key, Create, Register... name a new object: never compared. The
@@ -91,7 +101,10 @@ fn a_response_about_the_same_object_is_read() {
 fn a_request_of_a_batch_is_compared_with_what_it_named() {
     let (mut client, _, id) = misdirected();
     let get = client.get(id.as_str()).into_request();
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let by_placeholder = client.get(Identifier::placeholder()).into_request();
     let mut batch = client.batch();
     let named = batch.add(&get).unwrap();
@@ -134,7 +147,10 @@ impl Transport for Elsewhere {
 #[test]
 fn a_request_by_the_placeholder_must_be_about_an_earlier_object() {
     let mut client = Client::over(Elsewhere(Shared::new(&[Version::V2_1])), Version::V2_1);
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let activate = client.activate(Identifier::placeholder()).into_request();
     let mut batch = client.batch();
     let created = batch.add(&create).unwrap();
@@ -181,7 +197,12 @@ impl Transport for Streams {
 fn a_multi_part_operation_goes_on_with_its_own_key_in_a_batch() {
     let server = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(server.clone(), Version::V2_1);
-    let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let key = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     client.activate(&key).send().unwrap();
     let mut client = Client::over(
         Streams {
@@ -191,7 +212,10 @@ fn a_multi_part_operation_goes_on_with_its_own_key_in_a_batch() {
         Version::V2_1,
     );
     // A Create, then the next part of an Encrypt begun on `key` earlier.
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let next_part = EncryptRequest {
         data: Some(b"more".to_vec().into()),
         correlation_value: Some(vec![7; 8]),
@@ -250,7 +274,12 @@ async fn the_asynchronous_client_and_pool_do_the_same() {
             .version(Version::V2_1)
     };
     let mut client = builder().connect_async().await.unwrap();
-    let id = client.create_aes_key(128).send().await.unwrap();
+    let id = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     let id = id.unique_identifier.to_string();
     let error = client.get(id.as_str()).send().await.unwrap_err();
     assert!(is_mismatch(&error, &id), "{error:?}");
@@ -263,7 +292,7 @@ async fn the_asynchronous_client_and_pool_do_the_same() {
 
     // The pool checks a request without taking its one connection.
     let pool = builder().pool_async(1).await.unwrap();
-    let mut held = pool.get().await.unwrap();
+    let mut held = pool.acquire().await.unwrap();
     let request = held.get(id.as_str()).into_request();
     pool.validate_request(&request, &CallOptions::new())
         .unwrap();

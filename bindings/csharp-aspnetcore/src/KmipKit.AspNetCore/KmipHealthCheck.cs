@@ -86,7 +86,7 @@ public sealed class KmipHealthCheck(Pool pool) : IHealthCheck
             {
                 running = Task.Run(() =>
                 {
-                    using Client client = pool.Get();
+                    using Client client = pool.Acquire();
                     return (client.Version.Label(), Refused(client));
                 });
                 // A check nobody waits for any more may fail: its error is looked at, and not left for the collector.

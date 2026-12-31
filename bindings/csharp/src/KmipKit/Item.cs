@@ -247,6 +247,16 @@ public sealed class Item : IEquatable<Item>
 
     public int Count => Inside.Length;
 
+    /// <summary>Erases its bytes, for one that the program never sees.</summary>
+    internal void Wipe()
+    {
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(_value as byte[]);
+        foreach (Item item in Inside)
+        {
+            item.Wipe();
+        }
+    }
+
     public Item At(int index) => Inside[index];
 
     public Item? Child(uint tag)
@@ -327,7 +337,7 @@ public sealed class Item : IEquatable<Item>
         nint ptr = ToNative();
         try
         {
-            return NativeRead.OwnedText(Native.kmip_item_describe(ptr)) ?? string.Empty;
+            return NativeRead.OwnedText(Native.kmip_item_describe(ptr, 0)) ?? string.Empty;
         }
         finally
         {
@@ -348,7 +358,7 @@ public sealed class Item : IEquatable<Item>
         nint ptr = ToNative();
         try
         {
-            return NativeRead.OwnedText(Native.kmip_item_describe_naming(ptr, names))
+            return NativeRead.OwnedText(Native.kmip_item_describe(ptr, names))
                 ?? throw new ArgumentException("Naming.Vendors: the library knows no product called so", nameof(naming));
         }
         finally
@@ -366,9 +376,7 @@ public sealed class Item : IEquatable<Item>
             using var arena = new MarshalArena();
             var buf = arena.AllocBuffer();
             nint err = arena.AllocPointer();
-            uint status = naming is null
-                ? Native.kmip_item_encode(ptr, (uint)encoding, (nint)buf, err)
-                : Native.kmip_item_encode_naming(ptr, (uint)encoding, arena.WriteNaming(naming), (nint)buf, err);
+            uint status = Native.kmip_item_encode(ptr, (uint)encoding, arena.WriteNaming(naming), (nint)buf, err);
             try
             {
                 KmipException.Check(status, err);
@@ -424,10 +432,19 @@ public sealed class Item : IEquatable<Item>
         var raw = arena.WriteBytes(bytes);
         nint outSlot = arena.AllocPointer();
         nint err = arena.AllocPointer();
-        nint names = arena.WriteNaming(naming);
-        uint status = limits is var (size, depth, items)
-            ? Native.kmip_item_decode_within((uint)encoding, raw.Data, raw.Len, names, size, depth, items, outSlot, err)
-            : Native.kmip_item_decode_naming((uint)encoding, raw.Data, raw.Len, names, outSlot, err);
+        KmipReading* how = null;
+        // The names are for text: none for TTLV, which is then of any size.
+        if (limits is not null || (naming is not null && encoding != Encoding.Ttlv))
+        {
+            (nuint size, nuint depth, nuint items) = limits ?? default;
+            how = (KmipReading*)arena.Alloc((nuint)sizeof(KmipReading));
+            how->Size = (nuint)sizeof(KmipReading);
+            how->Names = arena.WriteNaming(naming);
+            how->MaxMessageSize = size;
+            how->MaxDepth = depth;
+            how->MaxMessageItems = items;
+        }
+        uint status = Native.kmip_item_decode((uint)encoding, raw.Data, raw.Len, (nint)how, outSlot, err);
         KmipException.Check(status, err);
         nint ptr = *(nint*)outSlot;
         try

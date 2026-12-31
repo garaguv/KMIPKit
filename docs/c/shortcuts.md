@@ -1,8 +1,8 @@
 # Shortcuts: the Rust calls in C
 
 Part of the [C guide](../c-abi.md). The Rust client writes the requests
-people write most in one line: `client.create_aes_key(256).name("k")
-.usage(ENCRYPT | DECRYPT).send()`. [shortcuts.md](../shortcuts.md) lists
+people write most in one line: `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k")
+.send()`. [shortcuts.md](../shortcuts.md) lists
 every such shortcut and what each fills; this page says how each is
 written in C.
 
@@ -15,11 +15,9 @@ that fill more than their arguments:
 ```c
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-/* client.create_aes_key(256): a Symmetric Key, AES, 256 bits */
-kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, &error);
+/* client.create_aes_key(256, KeyPurpose::Encrypt)?: a Symmetric Key, AES, 256 bits */
+kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
 kmip_attributes_add_name(attributes, "backups", 0);              /* .name("backups") */
-kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT); /* .usage(...) */
 kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK) {
     status = kmip_create(client, &create, &created, &error);    /* .send() */
@@ -47,10 +45,9 @@ What the functions have in common:
 | Rust | C |
 |---|---|
 | `client.create(object_type)` | `request.object_type = ...` of a `kmip_create_request` |
-| `client.create_symmetric_key(algorithm, length)` | `kmip_create_request_set_symmetric_key(&request, attributes, algorithm, length, &error)` |
-| `client.create_aes_key(length)` | `kmip_create_request_set_aes_key(&request, attributes, length, &error)` |
-| `client.create_key_pair(algorithm, length)` | `kmip_create_key_pair_request_set_algorithm(&request, common_attributes, algorithm, length, &error)` |
-| `client.create_aes_key_for(length, purpose)` | `kmip_create_request_set_aes_key_for(&request, attributes, length, purpose, &error)` |
+| `client.create_symmetric_key(algorithm, length, purpose)` | `kmip_create_request_set_symmetric_key(&request, attributes, algorithm, length, purpose, &error)` |
+| `client.create_aes_key(length, purpose)` | `kmip_create_request_set_aes_key(&request, attributes, length, purpose, &error)` |
+| `client.create_key_pair(algorithm, length, purpose)` | `kmip_create_key_pair_request_set_algorithm(&request, common, private, public, algorithm, length, purpose, &error)` |
 | `client.create_hmac_key(hashing_algorithm, length)` | `kmip_create_request_set_hmac_key(&request, attributes, hashing_algorithm, length, &error)` |
 | `client.create_rsa_key_pair(length, purpose)` | `kmip_create_key_pair_request_set_rsa(&request, common, private, public, length, purpose, &error)` |
 | `client.create_ec_key_pair(curve, purpose)` | `kmip_create_key_pair_request_set_ec(&request, common, private, public, curve, purpose, &error)` |
@@ -89,6 +86,95 @@ An identifier is `request.unique_identifier.text = id` (a `kmip_id`,
 [identifiers](messages.md#identifiers-kmip_id)); data is
 `request.data.data` and `request.data.len` (a `kmip_data`,
 [data](messages.md#data-kmip_data)).
+
+## What programs use most
+
+From 2.0.0 on. What each is for, and what it sends, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most). In C each has two
+halves: a function that fills the request, as the ones above, and one that reads the answer, or
+checks it, by the same rules as the other languages.
+
+| Rust | The request | The answer |
+|---|---|---|
+| `client.encrypt_aes_gcm(key, data)`, `client.encrypt_chacha20_poly1305(key, data)` | `kmip_encrypt_request_set_aead`, with the algorithm | `kmip_encrypted_check`: the nonce and the tag are there, whole |
+| `client.decrypt_aes_gcm(encrypted)`, `client.decrypt_chacha20_poly1305(encrypted)` | `kmip_decrypt_request_set_aead`, from the response of the *Encrypt*; or `kmip_decrypt_check` and the fields, for a program that kept them | `kmip_decrypted_check` |
+| `client.find_by_name(name)` | `kmip_locate_request_set_name` | `kmip_located_one`: whether the first is the only one |
+| `client.derive_aes_key_hkdf(..)` | `kmip_derive_key_request_set_aes_hkdf` | |
+| `client.derive_aes_key_pbkdf2(..)` | `kmip_derive_key_request_set_aes_pbkdf2` | |
+| `client.get_wrapped_key(key, wrapping_key)` | `kmip_get_request_set_wrapped` | `kmip_object_wrapped_key` |
+| `client.register_wrapped_key(..)` | `kmip_register_request_set_wrapped_key` | |
+| `client.import_wrapped_key(id, ..)` | `kmip_import_request_set_wrapped_key` | |
+| `client.certify_csr(csr)` | `kmip_certify_request_set_csr` | |
+
+Whether a server is ready for post-quantum cryptography is one call,
+`kmip_post_quantum_readiness`, and `kmip_async_post_quantum_readiness` with a pool. It gives a
+`kmip_readiness`, to free with `kmip_readiness_free`:
+
+- `kmip_readiness_answer(readiness, of)` is `KMIP_READINESS_YES`, `KMIP_READINESS_NO` or
+  `KMIP_READINESS_NOT_KNOWN`, of all (`KMIP_READINESS_OF_ALL`), of this connection
+  (`KMIP_READINESS_OF_CONNECTION`), of what the server says of itself
+  (`KMIP_READINESS_OF_SERVER`) or of *Encapsulate* and *Decapsulate*
+  (`KMIP_READINESS_OF_ENCAPSULATION`);
+- `kmip_readiness_explanation(readiness)` is the same in a sentence, for people.
+
+`how` a key is wrapped is `KMIP_WRAP_MODE_PADDED`, `KMIP_WRAP_MODE_UNPADDED` or
+`KMIP_WRAP_MODE_OF_THE_KEY`, the same in the three and in `kmip_object_wrapped_key`.
+
+### What comes before
+
+What is derived from has to be in the server, for *Derive Key* and *Active*. A key that is derived,
+registered or imported does nothing until it is activated, which `kmip_attributes_add_active` does in
+the same request. This stores a password and derives a key from it; a key to derive from is made with
+`kmip_create_request_set_aes_key` and the same usage, and one to wrap with
+`kmip_create_request_set_aes_key` and `KMIP_KEY_PURPOSE_WRAP`, which says how it wraps.
+
+```c
+static const uint8_t password[] = "correct horse battery";
+
+kmip_item *secret = kmip_item_secret_data(
+    KMIP_SECRET_DATA_TYPE_PASSWORD,
+    kmip_item_key_block(KMIP_KEY_FORMAT_TYPE_OPAQUE, password, sizeof password - 1, 0, 0));
+kmip_attributes *its = kmip_attributes_new(), *attributes = kmip_attributes_new();
+kmip_item *parameters = NULL;
+kmip_register_request store = KMIP_REGISTER_REQUEST_INIT;
+kmip_register_response stored = KMIP_REGISTER_RESPONSE_INIT;
+kmip_derive_key_request derive = KMIP_DERIVE_KEY_REQUEST_INIT;
+kmip_derive_key_response derived = KMIP_DERIVE_KEY_RESPONSE_INIT;
+/* At random, and kept to derive the same key again: salt.data. */
+kmip_rng_retrieve_request random = KMIP_RNG_RETRIEVE_REQUEST_INIT;
+kmip_rng_retrieve_response salt = KMIP_RNG_RETRIEVE_RESPONSE_INIT;
+random.data_length = 16;
+kmip_status status = kmip_register_request_set_object(&store, its, secret, &error);
+kmip_attributes_add_usage(its, KMIP_CRYPTOGRAPHIC_USAGE_MASK_DERIVE_KEY);
+kmip_attributes_add_active(its);
+if (status == KMIP_STATUS_OK) {
+    status = kmip_register(client, &store, &stored, &error);
+}
+if (status == KMIP_STATUS_OK) {
+    status = kmip_rng_retrieve(client, &random, &salt, &error);
+}
+if (status == KMIP_STATUS_OK) {
+    status = kmip_derive_key_request_set_aes_pbkdf2(&derive, attributes, &parameters,
+                                                    &stored.unique_identifier, 256,
+                                                    KMIP_KEY_PURPOSE_ENCRYPT, salt.data.data,
+                                                    salt.data.len, 0, 0, &error);
+}
+kmip_attributes_add_active(attributes);
+if (status == KMIP_STATUS_OK && kmip_derive_key(client, &derive, &derived, &error) == KMIP_STATUS_OK) {
+    printf("%s\n", derived.unique_identifier.text);
+}
+kmip_response_free(&derived);
+kmip_response_free(&salt);
+kmip_response_free(&stored);
+kmip_item_free(parameters);
+kmip_item_free(secret);
+kmip_attributes_free(attributes);
+kmip_attributes_free(its);
+```
+
+A server that has several authorities, or none of its own, signs a CSR with the one whose certificate a
+*Certificate Link* of the new one says: `kmip_attributes_add_item(attributes,
+kmip_item_link(KMIP_LINK_TYPE_CERTIFICATE_LINK, id, version))`.
 
 ## Refinements
 

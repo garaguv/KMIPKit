@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 
 use certificates::Certificates;
 use fake::FakeServer;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::transport::https::HttpsTransport;
 use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport, TlsVersion};
@@ -85,7 +86,12 @@ fn create_get_destroy_over_tls() {
             .connect()
             .unwrap();
         assert_eq!(client.version(), Version::V3_0);
-        let created = client.create_aes_key(256).name("over tls").send().unwrap();
+        let created = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .name("over tls")
+            .send()
+            .unwrap();
         let key = client.get(&created.unique_identifier).send().unwrap();
         assert_eq!(key.object.key_bytes().map(<[u8]>::len), Some(32));
         client.destroy(&created.unique_identifier).send().unwrap();
@@ -649,10 +655,10 @@ fn common_server_named_by_its_common_name() {
         };
         serve(&certificates, SslVersion::TLS1_3)
     };
-    let connect = |port, name: &str, required| {
+    let connect = |port, name: &str, allowed| {
         let config = certificates.config().server_name(name);
-        let config = match required {
-            true => config.require_subject_alt_name(),
+        let config = match allowed {
+            true => config.allow_common_name(),
             false => config,
         };
         match TlsTransport::connect("127.0.0.1", port, &config) {
@@ -670,24 +676,24 @@ fn common_server_named_by_its_common_name() {
 
     // The Common Name alone.
     let port = with(NAME, None);
-    assert_eq!(connect(port, NAME, false), None);
-    says(connect(port, "other.example.com", false), MISMATCH);
-    says(connect(port, NAME, true), LACKS);
+    assert_eq!(connect(port, NAME, true), None);
+    says(connect(port, "other.example.com", true), MISMATCH);
+    says(connect(port, NAME, false), LACKS);
     // An address is not looked for there.
-    says(connect(port, "127.0.0.1", false), "IP address mismatch");
+    says(connect(port, "127.0.0.1", true), "IP address mismatch");
 
     // The Subject Alternative Name alone.
     let port = with("a-server", Some(NAME));
-    for required in [false, true] {
-        assert_eq!(connect(port, NAME, required), None);
-        says(connect(port, "a-server", required), MISMATCH);
+    for allowed in [false, true] {
+        assert_eq!(connect(port, NAME, allowed), None);
+        says(connect(port, "a-server", allowed), MISMATCH);
     }
 
     // Both, and they are not the same: the Common Name does not count.
     let port = with("other.example.com", Some(NAME));
-    for required in [false, true] {
-        assert_eq!(connect(port, NAME, required), None);
-        says(connect(port, "other.example.com", required), MISMATCH);
+    for allowed in [false, true] {
+        assert_eq!(connect(port, NAME, allowed), None);
+        says(connect(port, "other.example.com", allowed), MISMATCH);
     }
 }
 
@@ -738,7 +744,8 @@ fn a_common_name_is_held_to_the_names_of_its_authority() {
             intermediate: None,
         };
         let port = serve(&certificates, SslVersion::TLS1_3);
-        TlsTransport::connect("127.0.0.1", port, &certificates.config().server_name(name))
+        let config = certificates.config().server_name(name).allow_common_name();
+        TlsTransport::connect("127.0.0.1", port, &config)
     };
     connect("kms.example.org").unwrap();
     let refused = connect("kms.example.com").unwrap_err().to_string();
@@ -1016,7 +1023,7 @@ fn an_encrypted_private_key_needs_its_passphrase() {
             "{error:?}"
         );
         assert!(error.hint().unwrap().contains("key_passphrase"));
-        assert!(error.kind().nothing_was_sent());
+        assert!(error.nothing_was_sent());
 
         let wrong = connect(encrypted.key_passphrase("wrong")).unwrap_err();
         assert!(

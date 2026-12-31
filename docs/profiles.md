@@ -38,7 +38,7 @@ library does for each server it was tested against is in
 
 What a message uses is decided, the most specific first, by:
 
-1. **The call**: `Call` (`client.create_aes_key(256).mask_names(MaskNames::Number)`),
+1. **The call**: `Call` (`client.create_aes_key(256, KeyPurpose::Encrypt)?.mask_names(MaskNames::Number)`),
    `Batch` (`client.batch().mask_names(..)`), and `CallOptions` for a
    request built by hand (`send_with`, `send_raw`, `validate_request`,
    `preview_request`); the asynchronous client has the same. In C,
@@ -54,6 +54,7 @@ What a message uses is decided, the most specific first, by:
 
 ```rust
 use kmipkit::client::{EnumerationNames, MaskNames};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::{Client, profiles};
 
 let mut client = Client::builder("kms.example.com")
@@ -65,7 +66,7 @@ let mut client = Client::builder("kms.example.com")
     .connect()?;
 // ...and a call before the connection.
 client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .mask_names(MaskNames::ByName)
     .send()?;
 ```

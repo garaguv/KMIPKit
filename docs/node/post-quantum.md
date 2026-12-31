@@ -120,3 +120,17 @@ this, up to a message that one side encrypts and the other decrypts.
 
 The TLS of the connection may be post-quantum too, with any version of KMIP
 ([connecting](connecting.md#key-exchange-groups-and-post-quantum-tls)).
+
+## A seed, and how long a key protects
+
+From 2.0.0 on. What they are, and the warning that goes with a seed, is in
+[post-quantum keys](../post-quantum.md#the-seed-of-a-private-key).
+
+| What | How |
+|---|---|
+| A pair from its seed | `createKeyPairOf(algorithm, { seed })` |
+| A private key given as its seed | `registerPrivateKeySeed(algorithm, seed, usage)` |
+| The same, with its identifier | `importPrivateKeySeed(newIdentifier, algorithm, seed, usage)` |
+| The seed of a key of the server | `getPrivateKeySeed(key)`, null if the server gives none |
+| For how many years a new key has to protect | `attributes: new Attributes().addProtection(years, ProtectionLevel.HIGH)` |
+| What the server kept of it | `getProtection(uniqueIdentifier)`: a `Protection` (`period`, `level`, `quantumSafe`, `unread`) |

@@ -48,7 +48,7 @@ class DeepAnswersTest {
                 String[] id = new String[1];
                 inANewThread(() -> {
                     try (Client client = Client.connect(options)) {
-                        id[0] = client.createAesKey(256).send().uniqueIdentifier().text();
+                        id[0] = client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier().text();
                         for (int i = 0; encoding == Encoding.JSON && i < 1000; i++) {
                             client.get(new GetRequest().uniqueIdentifier(id[0]));
                         }

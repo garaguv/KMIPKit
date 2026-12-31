@@ -92,11 +92,7 @@ static kmip_client *connect_with(session *s, const char *name, const connecting 
 static kmip_status aes_key(kmip_create_request *request, kmip_attributes *attributes,
                            int32_t bits, kmip_error **error)
 {
-    kmip_status status = kmip_create_request_set_aes_key(request, attributes, bits, error);
-    if (status == KMIP_STATUS_OK) {
-        kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
-    }
-    return status;
+    return kmip_create_request_set_aes_key(request, attributes, bits, KMIP_KEY_PURPOSE_ENCRYPT, error);
 }
 
 static kmip_status create_with(kmip_client *client, int32_t bits, char **id, kmip_error **error)
@@ -221,7 +217,7 @@ static void *thread_of_the_pool(void *argument)
     for (int i = 0; mine->status == KMIP_STATUS_OK && i < 3; i++) {
         kmip_client *client = NULL;
         char *id = NULL;
-        mine->status = kmip_pool_get(mine->pool, &client, &mine->error);
+        mine->status = kmip_pool_acquire(mine->pool, &client, &mine->error);
         if (mine->status == KMIP_STATUS_OK) {
             mine->status = create_with(client, 256, &id, &mine->error);
         }
@@ -284,15 +280,15 @@ static bool pool_closed(session *s, const void *argument)
     (void)argument;
     const kmip_pool *pool = pool_of(s, 2);
     kmip_client *client = NULL, *another = NULL;
-    if (pool == NULL || !step(s, "connect", kmip_pool_get(pool, &client, &s->error))) {
+    if (pool == NULL || !step(s, "connect", kmip_pool_acquire(pool, &client, &s->error))) {
         return false;
     }
     keep_other(s, client, release_client);
-    kmip_pool_close(pool);
+    kmip_pool_close_now(pool);
     if (!closed(s, "a request of the client that was lent", versions_with(client, &s->error))) {
         return false;
     }
-    const kmip_status status = kmip_pool_get(pool, &another, &s->error);
+    const kmip_status status = kmip_pool_acquire(pool, &another, &s->error);
     kmip_client_free(another);
     return closed(s, "asking the pool for another", status);
 }
@@ -310,7 +306,7 @@ typedef struct answer {
     kmip_status status;
     kmip_error *error;
     char *id;                  /* of a Create or a Get */
-    kmip_async_client *client; /* of kmip_async_pool_get */
+    kmip_async_client *client; /* of kmip_async_pool_acquire */
 } answer;
 
 static void answered(answer *to, kmip_status status, const kmip_error *error)
@@ -437,7 +433,7 @@ static kmip_async_pool *async_pool_of(session *s, size_t size)
 {
     kmip_async_pool *pool = NULL;
     if (!step(s, "connect",
-              kmip_async_pool_new(&options_of(s)->options, size, &pool, &s->error))) {
+              kmip_async_pool_new(&options_of(s)->options, size, NULL, &pool, &s->error))) {
         return NULL;
     }
     keep_other(s, pool, release_async_pool);
@@ -535,7 +531,7 @@ static bool async_one_client(session *s, const void *argument)
         return false;
     }
     answer taken = {0};
-    given(s, &taken, kmip_async_pool_get(pool, on_client, &taken, &s->error));
+    given(s, &taken, kmip_async_pool_acquire(pool, on_client, &taken, &s->error));
     wait_for(&taken, 1);
     if (!all_well(s, "connect", &taken, 1)) {
         return false;
@@ -758,7 +754,7 @@ static void refuse_destroy(void *user, const uint8_t *message, size_t length,
 {
     (void)user;
     kmip_item *read = NULL;
-    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) != KMIP_STATUS_OK) {
+    if (kmip_item_decode(KMIP_ENCODING_TTLV, message, length, NULL, &read, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "a request that cannot be read", NULL);
         return;
     }
@@ -798,7 +794,7 @@ static void fill(void *user, const uint8_t *message, size_t length, kmip_verdict
     kmip_item *read = NULL;
     kmip_buffer filled = KMIP_BUFFER_INIT;
     bool readable =
-        kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) == KMIP_STATUS_OK;
+        kmip_item_decode(KMIP_ENCODING_TTLV, message, length, NULL, &read, NULL) == KMIP_STATUS_OK;
     for (size_t i = 0; readable && i < kmip_item_count(read); i++) {
         kmip_item *item = kmip_item_at_mut(read, i);
         if (child_enumeration(item, KMIP_TAG_OPERATION) != KMIP_OPERATION_CREATE) {
@@ -821,7 +817,7 @@ static void fill(void *user, const uint8_t *message, size_t length, kmip_verdict
         }
     }
     if (!readable ||
-        kmip_item_encode(read, KMIP_ENCODING_TTLV, &filled, NULL) != KMIP_STATUS_OK ||
+        kmip_item_encode(read, KMIP_ENCODING_TTLV, NULL, &filled, NULL) != KMIP_STATUS_OK ||
         kmip_verdict_fill(verdict, filled.data, filled.len, NULL) != KMIP_STATUS_OK) {
         kmip_verdict_refuse(verdict, "a Create that cannot be read", NULL);
     }
@@ -839,10 +835,9 @@ static bool hook_fills(session *s, const void *argument)
     kmip_attributes *attributes = keep_attributes(s);
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     if (!step(s, "Create",
-              kmip_create_request_set_aes_key(&request, attributes, 256, &s->error))) {
+              kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &s->error))) {
         return false;
     }
-    kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
     kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
     const bool created =
         set_hook(s, fill, given_name) && GO(s, "Create", kmip_create, &request, &made);
@@ -1039,10 +1034,9 @@ static bool shown_is_sent(session *s, const void *argument)
     char *shown = NULL;
     if (client == NULL ||
         !step(s, "write the request",
-              kmip_create_request_set_aes_key(&request, attributes, 256, &s->error))) {
+              kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &s->error))) {
         return false;
     }
-    kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
     if (!step(s, "validate the request",
               kmip_request_validate(client, KMIP_OPERATION_CREATE, &request, NULL, &s->error)) ||
         !step(s, "show the request",
@@ -1086,7 +1080,7 @@ static bool already_encoded(session *s, const void *argument)
     kmip_item_add(message, asked);
     kmip_buffer bytes = KMIP_BUFFER_INIT, answered_bytes = KMIP_BUFFER_INIT;
     if (!step(s, "write the message",
-              kmip_item_encode(message, KMIP_ENCODING_TTLV, &bytes, &s->error))) {
+              kmip_item_encode(message, KMIP_ENCODING_TTLV, NULL, &bytes, &s->error))) {
         return false;
     }
     const kmip_bytes sent = keep_buffer(s, bytes);
@@ -1100,7 +1094,7 @@ static bool already_encoded(session *s, const void *argument)
     const kmip_bytes received = keep_buffer(s, answered_bytes);
     kmip_item *reply = NULL;
     if (!step(s, "read the answer",
-              kmip_item_decode(KMIP_ENCODING_TTLV, received.data, received.len, &reply,
+              kmip_item_decode(KMIP_ENCODING_TTLV, received.data, received.len, NULL, &reply,
                                &s->error))) {
         return false;
     }
@@ -1490,11 +1484,11 @@ void checks_client(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *       <Name>
      *         <NameValue type="TextString" value="$NAME_0"/>
      *         <NameType type="Enumeration" value="UninterpretedTextString"/>
      *       </Name>
-     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *     </Attributes>
      *   </RequestPayload> */
     check_if(s, AREA_RETRY, "Retry: a Create that may have arrived is not sent again",
@@ -1512,11 +1506,11 @@ void checks_client(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *       <Name>
      *         <NameValue type="TextString" value="$NAME_0"/>
      *         <NameType type="Enumeration" value="UninterpretedTextString"/>
      *       </Name>
-     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *     </Attributes>
      *   </RequestPayload> */
     check_if(s, AREA_HOOKS, "Hook: refuses a request", "every Destroy",

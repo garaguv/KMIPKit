@@ -59,16 +59,15 @@ func credentialFor(ctx context.Context, client *kmipkit.Client, certificateFile 
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
-	created, err := client.CreateCredential(ctx, &kmipkit.CreateCredentialRequest{
+	created, err := client.CreateCredential(ctx, (&kmipkit.CreateCredentialRequest{
 		CredentialType: kmipkit.CredentialTypeCertificate,
-		Credential: kmipkit.Certificate{
-			CertificateType:  kmipkit.CertificateTypeX509,
-			CertificateValue: block.Bytes,
-		}.Item(),
 		Attributes: kmipkit.NewAttributes().
 			AddName(certificate.Subject.CommonName, kmipkit.NameTypeUninterpretedTextString).
 			AddDateTime(kmipkit.TagDeactivationDate, certificate.NotAfter),
-	})
+	}).WithCredential(kmipkit.Certificate{
+			CertificateType:  kmipkit.CertificateTypeX509,
+			CertificateValue: block.Bytes,
+		}))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

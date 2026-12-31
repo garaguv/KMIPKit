@@ -27,12 +27,12 @@ ready.
 import time
 
 from kmipkit import Call, Pending
-from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm
+from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm, KeyPurpose
 from kmipkit.operations import CreateKeyPairResponse
 
 try:
     later = Call(asynchronous=AsynchronousIndicator.MANDATORY)
-    client.create_key_pair(CryptographicAlgorithm.RSA, 4096, call=later)
+    client.create_key_pair(CryptographicAlgorithm.RSA, 4096, KeyPurpose.SIGN, call=later)
 except Pending as pending:
     while True:
         time.sleep(1)
@@ -57,7 +57,7 @@ the server with questions, and when the time is up the request is cancelled.
 import time
 
 from kmipkit import Call, Pending
-from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm
+from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm, KeyPurpose
 from kmipkit.operations import CreateKeyPairResponse, PollResponse
 
 
@@ -79,7 +79,7 @@ def wait(correlation_value: bytes, limit: float) -> PollResponse:
 
 later = Call(asynchronous=AsynchronousIndicator.OPTIONAL)
 try:
-    pair = client.create_key_pair(CryptographicAlgorithm.RSA, 4096, call=later)
+    pair = client.create_key_pair(CryptographicAlgorithm.RSA, 4096, KeyPurpose.SIGN, call=later)
     print("at once:", pair.private_key_unique_identifier)
 except Pending as pending:
     done = wait(pending.correlation_value, limit=60)

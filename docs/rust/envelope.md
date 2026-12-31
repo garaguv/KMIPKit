@@ -35,7 +35,7 @@ client. A `PooledClient` is a client (`&mut *pooled`):
 use kmipkit::envelope::Envelope;
 
 let envelope = Envelope::new(&key);
-let mut lent = pool.get()?;
+let mut lent = pool.acquire()?;
 let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
 ```
 
@@ -60,11 +60,11 @@ struct Column<'a> {
 
 impl Column<'_> {
     fn seal(&self, value: &[u8]) -> Result<Vec<u8>, kmipkit::Error> {
-        self.envelope.seal(&mut *self.pool.get()?, value, self.context.as_bytes())
+        self.envelope.seal(&mut *self.pool.acquire()?, value, self.context.as_bytes())
     }
 
     fn open(&self, stored: &[u8]) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
-        self.envelope.open(&mut *self.pool.get()?, stored, self.context.as_bytes())
+        self.envelope.open(&mut *self.pool.acquire()?, stored, self.context.as_bytes())
     }
 }
 ```

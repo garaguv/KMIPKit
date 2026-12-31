@@ -83,7 +83,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(kmipkit.SecretData{
 		SecretDataType: kmipkit.SecretDataTypePassword,
 		KeyBlock:       kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: []byte("correct horse")},
-	}.Item(), kmipkit.WithName(name)))
+	}, kmipkit.WithName(name)))
 	if err != nil {
 		return err
 	}

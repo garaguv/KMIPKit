@@ -36,12 +36,12 @@ key that nobody activated.
 
 ```rust
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicUsageMask;
 
 let create = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .name("backups")
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
     .into_request();
 // The placeholder is the object of the request before it in the batch.
 let activate = client.activate(Identifier::placeholder()).into_request();

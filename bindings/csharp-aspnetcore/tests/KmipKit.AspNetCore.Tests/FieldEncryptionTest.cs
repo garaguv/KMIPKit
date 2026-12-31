@@ -109,7 +109,7 @@ public sealed class FieldEncryptionTest
         using (IServiceScope scope = host.Services.CreateScope())
         {
             var envelope = scope.ServiceProvider.GetRequiredService<Envelope>();
-            using Client client = scope.ServiceProvider.GetRequiredService<Pool>().Get();
+            using Client client = scope.ServiceProvider.GetRequiredService<Pool>().Acquire();
             string bytes = Convert.ToBase64String(
                 envelope.Seal(client, new byte[] { 0x4B, 0xDE, 0x4B }, "customers.iban"u8.ToArray()));
             In(shop => shop.Database.ExecuteSqlRaw("UPDATE Customers SET Note = NULL, Iban = {0}", bytes));
@@ -233,7 +233,7 @@ public sealed class FieldEncryptionTest
             services => services.AddDbContext<Bank>(options => options.UseSqlite(connection)).AddSingleton(provider =>
             {
                 Envelope envelope = provider.GetRequiredService<Envelope>();
-                using Client client = provider.GetRequiredService<Pool>().Get();
+                using Client client = provider.GetRequiredService<Pool>().Acquire();
                 return new IndexKeys(
                     BlindIndex.NewKeyForAnyColumn(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));
             }));
@@ -337,7 +337,7 @@ public sealed class FieldEncryptionTest
         Envelope envelope = host.Services.GetRequiredService<Envelope>();
         Pool pool = host.Services.GetRequiredService<Pool>();
         IndexKeys keys;
-        using (Client client = pool.Get())
+        using (Client client = pool.Acquire())
         {
             keys = new IndexKeys(
                 BlindIndex.NewKeyForAnyColumn(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));

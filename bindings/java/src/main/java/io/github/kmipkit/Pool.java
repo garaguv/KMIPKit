@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
+import java.util.function.ToLongFunction;
 
 /**
  * Connections to one server shared by several threads ({@code kmip_pool} in C),
@@ -21,7 +22,7 @@ import java.util.function.Function;
  * <pre>{@code
  * try (Pool pool = Pool.open(options, 4)) {
  *     // In each thread:
- *     try (Client client = pool.get()) {
+ *     try (Client client = pool.acquire()) {
  *         client.get(new GetRequest().uniqueIdentifier(id));
  *     }
  * }
@@ -43,9 +44,11 @@ public final class Pool implements AutoCloseable {
     /** What keeps its trace and its request hook alive. */
     @SuppressWarnings("unused")
     private final List<Upcalls.Given> functions;
+    private final int size;
 
     private Pool(MemorySegment pointer, Upcalls.Given trace, Upcalls.Given hook) {
         this.functions = List.of(trace, hook);
+        this.size = (int) Native.kmip_pool_size(pointer);
         // The cleaner must not have the functions, which may refer to this.
         MemorySegment traceUser = trace.user();
         MemorySegment hookUser = hook.user();
@@ -104,13 +107,13 @@ public final class Pool implements AutoCloseable {
      *     calls (the pool's trace) while this thread takes a connection of the
      *     pool or makes a call with one: it could wait for that one
      */
-    public Client get() {
+    public Client acquire() {
         refuseReentry("take another connection and wait for it");
         return shared(pool -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment out = marshal.pointer();
                 MemorySegment error = marshal.pointer();
-                KmipException.check(Native.kmip_pool_get(pool, out, error), error);
+                KmipException.check(Native.kmip_pool_acquire(pool, out, error), error);
                 return lend(out.get(ADDRESS, 0));
             }
         });
@@ -122,12 +125,12 @@ public final class Pool implements AutoCloseable {
      * @return a client, or nothing if every connection is in use
      * @throws KmipException if connecting failed
      */
-    public Optional<Client> tryGet() {
+    public Optional<Client> tryAcquire() {
         return shared(pool -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment out = marshal.pointer();
                 MemorySegment error = marshal.pointer();
-                KmipException.check(Native.kmip_pool_try_get(pool, out, error), error);
+                KmipException.check(Native.kmip_pool_try_acquire(pool, out, error), error);
                 MemorySegment client = out.get(ADDRESS, 0);
                 return client.equals(MemorySegment.NULL) ? Optional.empty() : Optional.of(lend(client));
             }
@@ -148,7 +151,7 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
-     * Sends a request through a client of the pool, taken for it with {@link #get} and given back
+     * Sends a request through a client of the pool, taken for it with {@link #acquire} and given back
      * at the end: {@link Client#send(Request, Call)}. For several requests one after another take
      * a client. From 1.5.0 on.
      *
@@ -160,7 +163,7 @@ public final class Pool implements AutoCloseable {
      *     the server refused it
      */
     public <R extends Response> R send(Request<R> request, Call call) {
-        try (Client client = get()) {
+        try (Client client = acquire()) {
             return client.send(request, call);
         }
     }
@@ -231,32 +234,44 @@ public final class Pool implements AutoCloseable {
         lent.remove(client);
     }
 
+    /** What the library counts of the pool, also while it closes; 0 once it is freed. */
+    private int count(ToLongFunction<MemorySegment> of) {
+        lock.readLock().lock();
+        try {
+            return handle.isClosed() ? 0 : (int) of.applyAsLong(handle.get("pool"));
+        } finally {
+            lock.readLock().unlock();
+            Reference.reachabilityFence(this);
+        }
+    }
+
     /**
-     * How many connections the pool may have.
+     * How many connections the pool may have, also once it is closed.
      *
      * @return the size
      */
     public int size() {
-        return shared(pool -> (int) Native.kmip_pool_size(pool));
+        return size;
     }
 
     /**
      * How many connections nobody is using. One that was closed, after a failure, a cancelled
-     * request or each request, counts too: its next request opens it again.
+     * request or each request, counts too: its next request opens it again. 0 once it is closed.
      *
      * @return how many
      */
     public int idle() {
-        return shared(pool -> (int) Native.kmip_pool_idle(pool));
+        return count(Native::kmip_pool_idle);
     }
 
     /**
-     * How many connections the pool has lent and not had back. From 1.2.0 on.
+     * How many connections the pool has lent and not had back: 0 once the pool
+     * is closed. From 1.2.0 on.
      *
      * @return how many
      */
     public int inUse() {
-        return shared(pool -> (int) Native.kmip_pool_in_use(pool));
+        return count(Native::kmip_pool_in_use);
     }
 
     /**
@@ -328,7 +343,7 @@ public final class Pool implements AutoCloseable {
      * {@link #close()} without waiting for the calls under way, which end as
      * they would: what the pool has is freed then, on another thread. Every
      * other call, of the clients it lent too, throws
-     * {@link IllegalStateException} from now on, and a {@link #get} that waits
+     * {@link IllegalStateException} from now on, and a {@link #acquire} that waits
      * for a connection a {@link KmipException} of kind
      * {@link ErrorKind#CONFIGURATION}. A {@link #close()} after it waits. From
      * 1.6.0 on.
@@ -338,13 +353,13 @@ public final class Pool implements AutoCloseable {
     public void closeNow() {
         refuseReentry("close it");
         closing = true;
-        handle.ifOpen(Native::kmip_pool_close);
+        handle.ifOpen(Native::kmip_pool_close_now);
         Handle.closeLater(this);
     }
 
     /**
      * Closes the clients it lent (waiting for a call one of them is making),
-     * then the pool. A {@link #get} that waits in another thread throws
+     * then the pool. A {@link #acquire} that waits in another thread throws
      * {@link IllegalStateException}. Closing twice does nothing.
      * {@link #closeNow()} does not wait.
      *
@@ -376,13 +391,6 @@ public final class Pool implements AutoCloseable {
 
     @Override
     public String toString() {
-        if (closing) {
-            return "Pool[closed]";
-        }
-        try {
-            return "Pool[size=" + size() + ", idle=" + idle() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return "Pool[closed]";
-        }
+        return closing ? "Pool[closed]" : "Pool[size=" + size + ", idle=" + idle() + "]";
     }
 }

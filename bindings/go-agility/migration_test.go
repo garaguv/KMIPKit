@@ -178,9 +178,9 @@ var order = []byte("order 1: 3 pens, and more than sixteen bytes")
 
 func gcm() *kmipkit.Item {
 	tagLength, randomIV := int32(16), true
-	return kmipkit.CryptographicParameters{
+	return must(kmipkit.CryptographicParameters{
 		BlockCipherMode: kmipkit.BlockCipherModeGCM, TagLength: &tagLength, RandomIV: &randomIV,
-	}.Item()
+	}.ToItem())
 }
 
 func (on *connected) encrypt(id kmipkit.ID) agility.Encrypted {
@@ -290,7 +290,7 @@ func TestTwoSignatures(t *testing.T) {
 	on.now()
 	private := on.make("signing", "go-one")
 	on.make("classic", "go-two")
-	sha256 := kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.Item()
+	sha256 := must(kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.ToItem())
 	keys := [2]agility.SignWith{{Recipe: "signing", Name: "go-one"}, {Recipe: "classic", Name: "go-two", CryptographicParameters: sha256}}
 	text := []byte("contract 1")
 	if _, err := on.guard.SignDual(on.ctx, on.client, [2]agility.SignWith{keys[0], keys[0]}, text); kindOf(err) != agility.StatusRefused {
@@ -369,10 +369,9 @@ func TestTwoSignatures(t *testing.T) {
 	}
 
 	// The private key alone, whatever is accepted.
-	revoke := &kmipkit.RevokeRequest{
+	revoke := (&kmipkit.RevokeRequest{
 		UniqueIdentifier: private,
-		RevocationReason: kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise}.Item(),
-	}
+	}).WithRevocationReason(kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise})
 	must(on.client.Revoke(on.ctx, revoke))
 	checks := refused(signed, &agility.VerifyOptions{AcceptDenied: true, WithoutPrivateKey: true})
 	if checks[0].State != agility.SignatureUnknown || !strings.Contains(checks[0].Why, "Compromised") || checks[1].State != valid {

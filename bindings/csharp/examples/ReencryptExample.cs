@@ -20,9 +20,9 @@ internal static class ReencryptExample
         Id? newKey = null;
         try
         {
-            oldKey = client.CreateAesKey(256).WithName("kmipkit-csharp-reencrypt-old").Send().UniqueIdentifier!;
+            oldKey = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("kmipkit-csharp-reencrypt-old").Send().UniqueIdentifier!;
             client.Activate(oldKey).Send();
-            newKey = client.CreateAesKey(256).WithName("kmipkit-csharp-reencrypt-new").Send().UniqueIdentifier!;
+            newKey = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("kmipkit-csharp-reencrypt-new").Send().UniqueIdentifier!;
             client.Activate(newKey).Send();
             Reencrypt(client, oldKey, newKey);
         }

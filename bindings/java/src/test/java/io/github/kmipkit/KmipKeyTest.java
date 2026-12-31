@@ -77,7 +77,7 @@ class KmipKeyTest {
     }
 
     private static KmipKey key(int algorithm, int length) {
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             String[] pair = JwsKeyTest.pair(client, algorithm, length);
             KmipKey key = KmipKey.read(pool, pair[0], pair[1]);
             assertEquals(Id.of(pair[0]), key.privateKeyId());
@@ -202,7 +202,7 @@ class KmipKeyTest {
         TestServer server = TestServer.get();
         try (Pool closed = Pool.open(
                 server.options().port(Integer.parseInt(server.ask("signing").split(" ")[1])), 2);
-             Client client = closed.get()) {
+             Client client = closed.acquire()) {
             String[] pair = JwsKeyTest.pair(client, CryptographicAlgorithm.EC, 256);
             key = KmipKey.read(closed, pair[0], pair[1]);
         }
@@ -248,7 +248,7 @@ class KmipKeyTest {
         assertThrows(InvalidKeyException.class,
             () -> Signature.getInstance("SHA256withRSA", "KMIPKit").initVerify(rsa.publicKey()));
 
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             String[] pair = JwsKeyTest.pair(client, CryptographicAlgorithm.EC, 256);
             String[] other = JwsKeyTest.pair(client, CryptographicAlgorithm.EC, 256);
             KmipException error = assertThrows(KmipException.class, () -> KmipKey.read(pool, pair[0], pair[0]));

@@ -12,6 +12,7 @@ import pytest
 
 import kmipkit
 from kmipkit import (
+    AsyncBatch,
     AsyncClient,
     AsyncPool,
     Batch,
@@ -69,19 +70,18 @@ def test_closing_a_client_leaves_the_loop_to_others(servers: Servers) -> None:
     asyncio.run(main())
 
 
-def test_a_batch_goes_only_to_its_pool(servers: Servers) -> None:
+def test_a_batch_is_sent_by_what_makes_it(servers: Servers) -> None:
     async def main() -> None:
         async with (
             await AsyncPool.connect(options(servers), 1) as pool,
             await AsyncPool.connect(options(servers), 1) as other,
         ):
-            batch = pool.batch()
-            asked = batch.add(QUERY)
-            with pytest.raises(kmipkit.InvalidArgument, match="another pool") as refused:
-                await other.send_batch(batch)
-            assert refused.value.nothing_was_sent
-            async with await pool.acquire() as client:
-                assert (await client.send_batch(batch)).get(asked).operations
+            with pytest.raises(TypeError, match="AsyncBatch"):
+                Batch(pool)  # type: ignore[arg-type]
+            for each in (pool, other):
+                batch = each.batch()
+                receipt = batch.add(QUERY)
+                assert (await batch.send()).get(receipt).operations
 
     asyncio.run(main())
 
@@ -90,7 +90,7 @@ def test_one_connection_for_several_requests(servers: Servers) -> None:
     traced: list[Event] = []
 
     async def main() -> None:
-        async with await AsyncPool.connect(options(servers, pool_wait_ms=50), 1) as pool:
+        async with await AsyncPool.connect(options(servers, pool_wait=0.05), 1) as pool:
             async with await pool.acquire() as client:
                 assert (pool.in_use, client.size, client.version) == (1, 1, pool.version)
                 client.set_trace(traced.append)
@@ -100,7 +100,7 @@ def test_one_connection_for_several_requests(servers: Servers) -> None:
                 assert all(each.operations for each in answers)
                 batch = client.batch()
                 asked = batch.add(QUERY)
-                assert (await client.send_batch(batch)).get(asked).operations
+                assert (await batch.send()).get(asked).operations
                 assert traced
 
                 # The only connection is taken, for the pool and for the client.
@@ -222,7 +222,7 @@ def encoded() -> bytes:
 def test_a_message_already_encoded(servers: Servers) -> None:
     message = encoded()
     with Client(options(servers)) as client:
-        for call in (None, Call(exchange_timeout_ms=30_000)):
+        for call in (None, Call(exchange_timeout=30)):
             assert Item.decode(client.exchange(message, call)).tag == Tag.RESPONSE_MESSAGE
         with pytest.raises(kmipkit.InvalidRequest):
             client.exchange(message, Call(client_correlation_value="order-1"))
@@ -269,7 +269,7 @@ def test_a_payload_of_the_program_for_an_operation_of_kmip(servers: Servers) -> 
         assert versions(client.send_operation(Operation.DISCOVER_VERSIONS))
         batch = client.batch()
         asked = batch.add_operation(Operation.DISCOVER_VERSIONS)
-        assert versions(client.send_batch(batch).get(asked))
+        assert versions(batch.send().get(asked))
         # One the version of the connection does not have.
         with pytest.raises(kmipkit.InvalidRequest) as refused:
             client.batch().add_operation(Operation.DEACTIVATE)
@@ -285,9 +285,9 @@ def test_a_payload_of_the_program_for_an_operation_of_kmip(servers: Servers) -> 
 def test_the_payload_of_every_answer_when_asked(servers: Servers) -> None:
     async def main() -> None:
         async with await AsyncPool.connect(options(servers), 1) as pool:
-            batch = Batch(pool, keep_payloads=True)
+            batch = AsyncBatch(pool, keep_payloads=True)
             asked = batch.discover_versions()
-            results = await pool.send_batch(batch)
+            results = await batch.send()
         assert results.get(asked).protocol_versions
         assert results.payload(asked).child(Tag.PROTOCOL_VERSION) is not None
 

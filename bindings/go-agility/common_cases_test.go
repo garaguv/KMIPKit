@@ -271,7 +271,7 @@ func byHand[T any](t *testing.T, steps *agility.Steps[T], client *kmipkit.Client
 				check(t, batch.Ephemeral(receipt))
 			}
 		}
-		must(client.SendBatch(context.Background(), batch))
+		must(batch.Send(context.Background()))
 		for _, response := range responses {
 			check(t, steps.AnswerWith(response))
 		}
@@ -516,7 +516,7 @@ func TestCommonAgilityKeyOrCreateAfterALostAnswer(t *testing.T) {
 func TestCommonAgilityNewKeyIsAskedForOnce(t *testing.T) {
 	const name = "go-common-once"
 	random := true
-	ctr := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR, RandomIV: &random}.Item()
+	ctr := must(kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR, RandomIV: &random}.ToItem())
 	for _, row := range commonRows(t, "agility_new_key_is_asked_for_once") {
 		port := uint16(must(strconv.Atoi(needServer(t).say(t, "script "+row[0], "script"))))
 		on := connect(t, port)
@@ -666,7 +666,7 @@ func TestCommonAgilityOldKeysOfAReencryption(t *testing.T) {
 	on := connect(t, needServer(t).pairs)
 	kept := on.encrypted("go-common-old-keys")
 	other := on.make("dek", "go-common-another").Text
-	ctr := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR}.Item()
+	ctr := must(kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR}.ToItem())
 	lists := map[string][]agility.OldKey{
 		"its":   {{UniqueIdentifier: kept.UniqueIdentifier, CryptographicParameters: gcm()}},
 		"other": {{UniqueIdentifier: other, CryptographicParameters: gcm()}},
@@ -721,7 +721,10 @@ func TestCommonAgilityCentralThatLooksAtWhoComes(t *testing.T) {
 		say   func(*agility.CentralOptions)
 		letIn bool
 	}{
-		{func(o *agility.CentralOptions) { o.CRLFile, o.ServerNames = none, []string{elsewhere, "client"} }, true},
+		{func(o *agility.CentralOptions) {
+			o.CRLFile, o.ServerNames, o.AllowCommonName = none, []string{elsewhere, "client"}, true
+		}, true},
+		{func(o *agility.CentralOptions) { o.ServerNames = []string{"client"} }, false},
 		{func(o *agility.CentralOptions) { o.ServerNames = []string{elsewhere} }, false},
 		{func(o *agility.CentralOptions) { o.CRLFile = withClient }, false},
 		{func(o *agility.CentralOptions) { o.CRLPEM = must(os.ReadFile(none)) }, true},

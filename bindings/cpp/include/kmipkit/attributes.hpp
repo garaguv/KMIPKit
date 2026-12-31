@@ -64,6 +64,16 @@ public:
     /// ready to use, in the one request that makes it, without an *Activate*. Of a pair, in the
     /// common attributes. The answer does not have the state: `CreateCall::active` says how to look.
     Attributes& active();
+    /// Says for how many years, 1 to 136, what the object protects has to be safe, and how well, also
+    /// against a quantum computer: the attributes *Protection Period*, *Protection Level* and
+    /// *Quantum Safe*, in the place of those that are in the list. Of a pair, in the common
+    /// attributes. KMIP does not say what the server does with them: `get_protection` says what it
+    /// kept. Another number of years is an `InvalidRequestError`. A year is of 365.25 days.
+    ///
+    /// The *NIST Security Category* of KMIP 3.0 is not among them: it is a fact of the algorithm,
+    /// which the server may set. A program that has to say it writes
+    /// `.add_item(Item::integer(Tag::NISTSecurityCategory, 5))`. From 2.0.0 on.
+    Attributes& protection(std::int32_t years, spec::ProtectionLevel level);
     Attributes& object_type(spec::ObjectType type);
     Attributes& name(std::string_view value,
                      spec::NameType type = spec::NameType::UninterpretedTextString);
@@ -146,6 +156,10 @@ public:
     /// Adds an attribute of a new object. It has one *Cryptographic Usage Mask* and one *Activation
     /// Date*: another takes the place of the one that is there. Everything else is as `add_item`.
     Attributes& say(Item item);
+    /// `say` of each of another list, in its order.
+    Attributes& say(Attributes other);
+    /// Takes its *Cryptographic Usage Mask* out, if it has one.
+    Attributes& without_usage();
 
 private:
     Attributes& put(Item item, bool raw);

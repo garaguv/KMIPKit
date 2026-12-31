@@ -475,7 +475,7 @@ class CommonCasesTest {
             assertNull(list.vendorAttribute(VendorAttributeName.of("example", "other")));
         }
         try (InMemory on = new InMemory()) {
-            assertThrows(KmipException.class, () -> on.client.createSymmetricKey(CryptographicAlgorithm.AES, 256)
+            assertThrows(KmipException.class, () -> on.client.createSymmetricKey(CryptographicAlgorithm.AES, 256, KeyPurpose.ENCRYPT)
                 .vendorAttribute(name, 365).send());
             assertThrows(KmipException.class, () -> on.client.getAttributes("key").attribute(name).send());
             assertThrows(KmipException.class, () -> on.client.deleteAttribute("key", name).send());
@@ -512,7 +512,7 @@ class CommonCasesTest {
             Name name = new Name().value("b-key").nameType(NameType.UNINTERPRETED_TEXT_STRING);
             assertThrows(KmipException.class, () -> client.addAttribute("a-key", name).send());
             assertThrows(KmipException.class,
-                () -> client.createAesKeyFor(128, KeyPurpose.ENCRYPT).attribute(name).send());
+                () -> client.createAesKey(128, KeyPurpose.ENCRYPT).attribute(name).send());
             Certificate certificate = new Certificate().certificateType(CertificateType.X_509)
                 .certificateValue(new byte[] {1, 2});
             assertThrows(KmipException.class, () -> client.validate(new ValidateRequest().certificates(certificate)));
@@ -953,11 +953,13 @@ class CommonCasesTest {
     }
 
     private static Shortcut<?, ?, ?> keyOf(Client client, String kind, String[] args) {
-        int first = args[0].equals("-") ? 0 : Integer.parseInt(args[0]);
-        KeyPurpose purpose = args.length == 2 && !kind.equals("hmac_key")
-            ? KeyPurpose.values()[Integer.parseInt(args[1]) - 1] : null;
+        int first = args[0].equals("-") ? 0 : Integer.parseUnsignedInt(args[0]);
+        KeyPurpose purpose = args.length > 1 && !kind.equals("hmac_key")
+            ? KeyPurpose.values()[Integer.parseInt(args[args.length - 1]) - 1] : null;
         return switch (kind) {
-            case "aes_key_for" -> client.createAesKeyFor(first, purpose).active();
+            case "aes_key" -> client.createAesKey(first, purpose).active();
+            case "symmetric_key" -> client.createSymmetricKey(first, Integer.parseInt(args[1]), purpose).active();
+            case "algorithm" -> client.createKeyPair(first, Integer.parseInt(args[1]), purpose).active();
             case "hmac_key" -> client.createHmacKey(first, Integer.parseInt(args[1])).active();
             case "rsa" -> client.createRsaKeyPair(first, purpose).active();
             case "ec" -> client.createEcKeyPair(first, purpose).active();
@@ -1053,12 +1055,18 @@ class CommonCasesTest {
             int encrypt = CryptographicUsageMask.ENCRYPT;
             int signs = CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN;
             for (Shortcut<?, ?, ?> call : List.of(
-                on.client.createAesKeyFor(256, KeyPurpose.ENCRYPT).active().usage(encrypt)
+                on.client.createAesKey(256, KeyPurpose.ENCRYPT).active().usage(encrypt)
                     .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000)),
                 on.client.createRsaKeyPair(3072, KeyPurpose.SIGN).usage(signs, CryptographicUsageMask.VERIFY),
                 on.client.locate().attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000))
                     .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 2000)))) {
                 assertThrows(KmipException.class, call::send);
+            }
+            try (Batch batch = on.client.batch()) {
+                int both = CryptographicUsageMask.SIGN | CryptographicUsageMask.VERIFY;
+                batch.add(on.client.createRsaKeyPair(3072, KeyPurpose.SIGN)
+                    .attribute(Item.integer(Tag.CRYPTOGRAPHIC_USAGE_MASK, both)).request());
+                batch.send();
             }
             List<Item> sent = on.sent.stream()
                 .map(message -> message.child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD)).toList();
@@ -1071,6 +1079,10 @@ class CommonCasesTest {
                 .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
             assertEquals(List.of(1000L, 2000L), sent.get(2).child(Tag.ATTRIBUTES)
                 .childrenWith(Tag.ACTIVATION_DATE).stream().map(Item::dateTimeValue).toList());
+            assertEquals(List.of(3), sent.get(3).child(Tag.COMMON_ATTRIBUTES)
+                .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertNull(sent.get(3).child(Tag.PRIVATE_KEY_ATTRIBUTES));
+            assertNull(sent.get(3).child(Tag.PUBLIC_KEY_ATTRIBUTES));
         }
     }
 
@@ -1440,6 +1452,18 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonPoolCountsAfterClosing() {
+        Pool pool = Pool.open(nobody(), 3);
+        AsyncPool other = AsyncPool.over(
+            request -> CompletableFuture.failedFuture(new IllegalStateException("nothing is asked")), KmipVersion.V2_1);
+        assertEquals(List.of(3, 1), List.of(pool.size(), other.size()));
+        pool.close();
+        other.close();
+        assertEquals(List.of(3, 0, 0), List.of(pool.size(), pool.idle(), pool.inUse()));
+        assertEquals(List.of(1, 0, 0, 0), List.of(other.size(), other.idle(), other.inUse(), other.inFlight()));
+    }
+
+    @Test
     void commonCredentialsInTheirOrder() {
         Item device = new CredentialDevice().deviceSerialNumber("serial-1").item();
         try (Pool pool = Pool.open(nobody().credential("ana", null).credential(device), 1)) {
@@ -1568,13 +1592,44 @@ class CommonCasesTest {
             pool.close();
         }
         AsyncPool pool = AsyncPool.over(new Told(), KmipVersion.V2_1);
-        AsyncClient client = pool.get().get(30, TimeUnit.SECONDS);
+        AsyncClient client = pool.acquire().get(30, TimeUnit.SECONDS);
         pool.closeNow();
         assertTrue(client.isClosed());
         CompletionException late = assertThrows(CompletionException.class,
             () -> client.discoverVersions(new DiscoverVersionsRequest()).join());
         assertTrue(late.getCause() instanceof IllegalStateException, late.toString());
         pool.close();
+    }
+
+    @Test
+    void commonAsyncPoolClosedByItsHook() throws Exception {
+        AsyncPool own = AsyncPool.over(new Told(), KmipVersion.V2_1);
+        own.setRequestHook(message -> {
+            own.closeNow();
+            return Verdict.send();
+        });
+        own.validateRequest(new DiscoverVersionsRequest());
+        assertTrue(own.isClosed());
+        own.close();
+        for (boolean lent : new boolean[] {false, true}) {
+            AsyncPool pool = AsyncPool.over(new Told(), KmipVersion.V2_1);
+            AsyncPool on = lent ? pool.acquire().get(30, TimeUnit.SECONDS) : pool;
+            CompletableFuture<Void> asked = new CompletableFuture<>();
+            CompletableFuture<Void> told = new CompletableFuture<>();
+            on.setRequestHook(message -> {
+                asked.complete(null);
+                told.join();
+                return Verdict.send();
+            });
+            CompletableFuture<Void> check =
+                CompletableFuture.runAsync(() -> on.validateRequest(new DiscoverVersionsRequest()));
+            asked.get(30, TimeUnit.SECONDS);
+            CompletableFuture.runAsync(pool::closeNow).get(20, TimeUnit.SECONDS);
+            assertTrue(pool.isClosed() && on.isClosed() && !check.isDone());
+            told.complete(null);
+            check.get(30, TimeUnit.SECONDS);
+            pool.close();
+        }
     }
 
     @Test
@@ -1642,7 +1697,7 @@ class CommonCasesTest {
             try (AsyncPool pool = AsyncPool.over(always, KmipVersion.V2_1)) {
                 for (boolean taken : new boolean[] {false, true}) {
                     // The one connection of the pool: nothing else is asked of the pool while it is out.
-                    AsyncPool one = taken ? pool.get().join() : pool;
+                    AsyncPool one = taken ? pool.acquire().join() : pool;
                     try (Batch batch = one.batch()) {
                         batch.add(destroy);
                         for (CompletableFuture<?> asked : List.of(one.destroy(destroy), batch.sendAsync())) {

@@ -11,7 +11,7 @@ use `Pool` or `AsyncPool`.
 ## Thread-safe blocking `Pool`
 
 `kmipkit::Pool` manages a bounded pool of `Client` connections. Any thread can
-borrow a `Client` with `pool.get()` (or non-blocking `pool.try_get()`). The
+borrow a `Client` with `pool.acquire()` (or non-blocking `pool.try_acquire()`). The
 borrowed `Client` automatically returns its connection to the pool when
 destroyed or closed:
 
@@ -21,7 +21,7 @@ using namespace kmipkit;
 auto pool = Pool::open(opts, /*size=*/8);
 
 {
-    auto client = pool.get();
+    auto client = pool.acquire();
     auto rng = client.rng_retrieve(RNGRetrieveRequest{.data_length = 32});
 } // connection returned to pool here
 ```
@@ -30,12 +30,12 @@ Inspect capacity and idle connections with `pool.size()` and `pool.idle()`,
 how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is
 open with `pool.is_open()` (from 1.3.0 on),
 and close the pool early with `pool.close()`: it waits for the calls in
-progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
-0 from then on. `pool.close_now()`, from 1.6.0 on, does not wait: the calls in
+progress, and closes the clients still borrowed; `size` is as before, and `idle`
+and `in_use` are 0 from then on. `pool.close_now()`, from 1.6.0 on, does not wait: the calls in
 progress end as they would, and what the pool has is freed then, on a thread of its
 own; every other call of the pool and of its clients throws `ClosedError`.
 `pool_wait` is how long
-`get()` waits for a free connection; with zero, and with `try_get()`, it does
+`acquire()` waits for a free connection; with zero, and with `try_acquire()`, it does
 not wait.
 
 `pool.send(request)` and `pool.send(request, call)` (from 1.5.0 on) send one
@@ -74,7 +74,7 @@ auto r2 = f2.get();
 `AsyncPool` also supports `send(req, call_opts, stop_token)`,
 `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`,
 `detect_profile(stop_token)`, `retire(id, reason, state, stop_token)`, and
-`get(stop_token)` for [one connection to keep](#keeping-one-connection).
+`acquire(stop_token)` for [one connection to keep](#keeping-one-connection).
 `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, of the same
 arguments, and `batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a
 function instead, for a program that goes on when the answer comes and has no
@@ -96,12 +96,12 @@ the call.
 
 Each request takes whichever connection is free. For several that have to go
 over the same one, such as a session that the server ties to its connection,
-`pool.get()` gives a future of an `AsyncClient`. Destroy it or `close()` it to
+`pool.acquire()` gives a future of an `AsyncClient`. Destroy it or `close()` it to
 give the connection back. From 1.5.0 on.
 
 ```cpp
 std::vector<kmipkit::spec::Operation> over_one_connection(kmipkit::AsyncPool& pool) {
-    kmipkit::AsyncClient client = pool.get().get();
+    kmipkit::AsyncClient client = pool.acquire().get();
     kmipkit::QueryRequest query{};
     query.query_functions = {kmipkit::spec::QueryFunction::QueryOperations};
     auto first = client.query(query);
@@ -114,7 +114,7 @@ std::vector<kmipkit::spec::Operation> over_one_connection(kmipkit::AsyncPool& po
 - **It is an `AsyncPool` of one connection**, with every method of a pool. Its
   requests go one after the other, however many you send at once.
 - **It is one connection less for the others** until it is closed. If all are in
-  use, `get` waits for one, as long as `ClientOptions::pool_wait` says.
+  use, `acquire` waits for one, as long as `ClientOptions::pool_wait` says.
 - **A `stop_token` that is stopped** ends the waiting and never loses a
   connection: if the client was already on its way, the future has it. If you
   have dropped the future, the client goes back by itself.
@@ -125,7 +125,7 @@ std::vector<kmipkit::spec::Operation> over_one_connection(kmipkit::AsyncPool& po
   gone.
 - **Closing it does not wait**, and may be done from a function of the library:
   its requests in flight end first. Closing the pool closes the clients it lent.
-  `get_then` is `get` for a program that waits for no future.
+  `acquire_then` is `acquire` for a program that waits for no future.
 
 ### Changing the asynchronous pool
 

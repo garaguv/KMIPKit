@@ -43,22 +43,28 @@
 //! - `purge`: [`Client::plan_purge`] and [`Client::purge`], another, which
 //!   destroys an object and all trace of it;
 //! - `wait`: [`Client::wait_for`], another over *Poll*;
-//! - `parts`: [`Call::in_parts`], data that goes in several requests.
+//! - `parts`: [`Call::in_parts`], data that goes in several requests;
+//! - `daily`: what programs ask for most, with the answer read for them;
+//! - `post_quantum`: keys by their seed, and for how long one has to protect.
 
 mod attributes;
 mod cryptography;
+mod daily;
 mod kem;
 mod objects;
 mod parts;
+mod post_quantum;
 mod purge;
 mod retire;
 mod server;
 mod wait;
 
+pub use daily::{CallFor, EncryptedData, Found, PostQuantumReadiness};
 pub use kem::{AesKeyFromKem, SharedKey};
 #[doc(hidden)]
 pub use parts::Machine;
 pub use parts::{InParts, Parts, Unverified};
+pub use post_quantum::Protection;
 #[doc(hidden)]
 pub use purge::Purging;
 pub use purge::{PurgePlan, Purged};
@@ -103,10 +109,11 @@ pub(crate) fn of_several(options: &CallOptions) -> Result<(), Error> {
 ///
 /// ```no_run
 /// # use kmipkit::Client;
+/// use kmipkit::protocol::operations::KeyPurpose;
 /// use kmipkit::client::WithAttributes;
 ///
 /// # fn example(client: &mut Client) -> Result<(), kmipkit::Error> {
-/// let call = client.create_aes_key(256).name("backups").extractable(false);
+/// let call = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").extractable(false);
 /// call.validate()?;                    // can it be sent on this connection?
 /// println!("{}", call.preview()?);     // the message, without its secrets
 /// let created = call.send()?;          // the exchange
@@ -155,7 +162,9 @@ impl<O: Operation> Call<'_, O> {
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
-    /// let call = client.create_aes_key(256).name("backups");
+    /// use kmipkit::protocol::operations::KeyPurpose;
+    ///
+    /// let call = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups");
     /// call.validate()?;
     /// call.send()?;
     /// # Ok(())
@@ -205,8 +214,10 @@ impl<O: Operation, C> Call<'_, O, C> {
     /// # use kmipkit::spec::AsynchronousIndicator;
     /// # use kmipkit::protocol::operations::CreateResponse;
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::KeyPurpose;
+    ///
     /// let asked = client
-    ///     .create_aes_key(256)
+    ///     .create_aes_key(256, KeyPurpose::Encrypt)?
     ///     .asynchronous(AsynchronousIndicator::Optional)
     ///     .send();
     /// let created = match asked {
@@ -335,11 +346,12 @@ impl<O: Operation, C> Call<'_, O, C> {
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::KeyPurpose;
     /// use kmipkit::spec::CryptographicAlgorithm;
     ///
     /// // ML-KEM is of KMIP 3.0, and some servers take it in 2.1.
     /// client
-    ///     .create_key_pair(CryptographicAlgorithm::MlKem768, 0)
+    ///     .create_key_pair(CryptographicAlgorithm::MlKem768, 0, KeyPurpose::KeyAgreement)?
     ///     .values_as_given()
     ///     .send()?;
     /// # Ok(())

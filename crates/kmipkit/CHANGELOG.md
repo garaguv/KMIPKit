@@ -1129,7 +1129,7 @@ a MINOR release may change the interface
   with the server on the newest version both speak, or speaks the one it is
   given.
 - Every operation of the specification: the 64 a client sends, each with a
-  request and a response type and a fluent call (`client.create_aes_key(256)
+  request and a response type and a fluent call (`client.create_aes_key(256, KeyPurpose::Encrypt)?
   .name("k").send()`), batches, and answering the 5 a server can send.
 - TTLV, JSON and XML; over TLS (OpenSSL: TLS 1.2 and 1.3, mutual TLS, PEM
   and PKCS#12) or HTTPS.

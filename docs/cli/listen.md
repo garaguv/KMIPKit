@@ -32,6 +32,7 @@ configuration file. It does not connect to that server.
 | `--cert` and `--key`, or `--pkcs12` | The certificate shown to who connects. Required |
 | `--ca FILE` | The authority of the servers it lets in: who has no certificate of it does not get to send anything. Required |
 | `--server-name NAME` | The name that the certificate of the server has to have: a host or an address. Without it any certificate of `--ca` comes in, enough only if that authority signs nothing but servers |
+| `--allow-common-name` | Look for that name in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name* |
 | `--crl-file FILE` | The [revocation lists](../tls-recipes.md#revoked-certificates) of `--ca`: who has a certificate in one does not come in. Read again for each connection; while it cannot be used, nobody comes in |
 | `--out FOLDER` | Where the objects are kept. Without it a *Put* is refused, and the server knows that nobody has the object |
 | `--transport` | `ttlv-tls` (default); with any of the three of HTTPS, HTTPS, in the encoding that each request says. `--https-path` is its path |

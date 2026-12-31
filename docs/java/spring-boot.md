@@ -23,7 +23,7 @@ type, and a `KmipKitOptionsCustomizer` bean changes the options in code. The
 starter is thin: it uses the public API of the jar `kmipkit` and nothing else.
 
 It is written for **Spring Boot 4.0 and later**, built and tested with 4.2,
-and needs Java 22 or later, as the binding does. Spring Boot 3 is not
+and needs Java 25 or later, as the binding does. Spring Boot 3 is not
 supported: its health classes are elsewhere.
 
 ## Install
@@ -72,7 +72,7 @@ public class Application {
     @Bean
     CommandLineRunner versions(Pool pool) {
         return args -> {
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 System.out.println(ProtocolVersion.all(
                     client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions()));
             }
@@ -116,7 +116,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.groups` | OpenSSL's | The key exchange groups, the first preferred. From 1.5.0 on. |
 | `kmipkit.signature-algorithms` | OpenSSL's | The signature algorithms of the handshake. From 1.5.0 on. |
 | `kmipkit.crl-file` | nothing is checked | The [revocation lists](../tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on. |
-| `kmipkit.require-subject-alt-name` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](../tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
+| `kmipkit.allow-common-name` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name* ([where the name is looked for](../tls-recipes.md#the-name-of-the-server)). From 2.0.0 on. |
 | `kmipkit.disable-tls-session-reuse` | `false` | Make a whole TLS handshake for every connection, instead of offering the [TLS session](../tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `kmipkit.kmip-version` | negotiated | `2.0`, `2.1` or `3.0`. |
 | `kmipkit.profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |
@@ -292,7 +292,7 @@ the settings:
 ```java
 @Bean
 List<JwsKey> tokenKeys(Pool pool, @Value("${tokens.public-keys}") List<String> published) {
-    try (Client client = pool.get()) {
+    try (Client client = pool.acquire()) {
         return published.stream().map(id -> JwsKey.read(client, id)).toList();
     }
 }

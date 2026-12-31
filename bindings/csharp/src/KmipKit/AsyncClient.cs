@@ -4,7 +4,7 @@ namespace KmipKit;
 
 /// <summary>
 /// One connection of an <see cref="AsyncPool"/>, kept for several requests (<c>kmip_async_client</c> in C): what
-/// <see cref="AsyncPool.GetAsync(System.Threading.CancellationToken)"/> gives. It has every method of the pool, and is
+/// <see cref="AsyncPool.AcquireAsync(System.Threading.CancellationToken)"/> gives. It has every method of the pool, and is
 /// used as a pool of one connection, until it is disposed of. From 1.5.0 on.
 /// </summary>
 /// <remarks>

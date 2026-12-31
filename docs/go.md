@@ -13,8 +13,7 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 		return nil, err
 	}
 	defer client.Close()
-	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +24,7 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	gcm := kmipkit.CryptographicParameters{
 		BlockCipherMode: kmipkit.BlockCipherModeGCM, IVLength: &ivLength, TagLength: &tagLength, RandomIV: &randomIV,
-	}.Item()
+	}
 	// The ciphertext, and the IV and the tag that decrypting it needs.
 	return client.Encrypt(ctx, kmipkit.NewEncryptRequest(created.UniqueIdentifier, data, kmipkit.WithParameters(gcm)))
 }
@@ -38,8 +37,8 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `crypto/tls`. |
 | **Shape** | A `Client` that waits for each answer, closed with `defer client.Close()`. A `Pool` for goroutines. An `AsyncPool` that keeps hundreds of requests in flight on one thread, with `context.Context` honoured while waiting ([what a context cancels](go/concurrency.md#what-a-context-does)). |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through cgo. The Go types are generated from the same source as the C header. |
-| **Needs** | Go 1.24 or later with cgo, so a C compiler (on Windows, MinGW-w64's GCC). The native library `kmipkit_c`: the archive of a C release (fetched by the command `kmipkit-library` from 1.1.0 on), or built from this repository (Rust 1.94, OpenSSL 3 with its headers: [platforms.md](platforms.md)); found with pkg-config or the build tag `kmipkit_manual` ([how](go/install.md#how-the-native-library-is-found)). |
-| **Systems** | 64-bit. The tests run on Linux x86-64 (also with `-race`), macOS arm64 and Windows x86-64, with Go 1.24 and the newest Go, on every change ([where it is tested](go/install.md#where-it-is-tested)). |
+| **Needs** | Go 1.26 or later with cgo, so a C compiler (on Windows, MinGW-w64's GCC). The native library `kmipkit_c`: the archive of a C release (fetched by the command `kmipkit-library` from 1.1.0 on), or built from this repository (Rust 1.94, OpenSSL 3 with its headers: [platforms.md](platforms.md)); found with pkg-config or the build tag `kmipkit_manual` ([how](go/install.md#how-the-native-library-is-found)). |
+| **Systems** | 64-bit. The tests run on Linux x86-64 (also with `-race`), macOS arm64 and Windows x86-64, with Go 1.26 and the newest Go, on every change ([where it is tested](go/install.md#where-it-is-tested)). |
 | **Brings in** | No Go module: the package imports the standard library and nothing else. One native library, which, built from source, links to the system's OpenSSL; the C release's archives for macOS and Windows have OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](go/install.md#what-cgo-costs)). A cryptography library: the server computes, but for the data that an [envelope](go/envelope.md) seals and the fingerprints of a [blind index](go/envelope.md#a-blind-index), which are made in the program. A KMIP server. |
 | **State** | Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](go/install.md#installing)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](../bindings/go/CHANGELOG.md); a program needs a `kmipkit_c` of the ABI it was built for ([releases](releases.md)). Tested against five servers so far ([what was tested](interop.md)). See [stability](go/stability.md). |
@@ -64,7 +63,7 @@ go run .
 
 The archives are for Linux (x86-64, arm64), macOS (arm64, x86-64) and
 Windows (x86-64); the library can also be built from source with cargo
-([installing](go/install.md#installing)). `go get` works with Go 1.24 and
+([installing](go/install.md#installing)). `go get` works with Go 1.26 and
 later, through the default module proxy and from Git itself
 (`GOPROXY=direct`). It fetches only the
 Go package: `go build` then needs the native library, found with
@@ -172,8 +171,7 @@ func run(ctx context.Context) (err error) {
 
 	// The server makes a 256-bit AES key for encrypting and decrypting, and
 	// answers with its identifier.
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		return err
 	}
@@ -332,10 +330,10 @@ func newKey(ctx context.Context, options *kmipkit.Options) (kmipkit.ID, error) {
   (`client.ValidateRequest`) and printed (`client.PreviewRequest`) without a
   server ([diagnostics](go/diagnostics.md)).
 - **A shortcut** builds the requests programs write most in one line, with
-  the Rust client's names and defaults: `kmipkit.NewAESKeyRequest(256,
+  the Rust client's names and defaults: `kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt,
   kmipkit.WithName("backups"))` is the request above with a name, Rust's
-  `client.create_aes_key(256).name("backups")`, and
-  `client.CreateAESKey(ctx, 256, ...)` sends it. The guides use them; the
+  `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups")`, and
+  `client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, ...)` sends it. The guides use them; the
   struct written whole, as above, reaches every field
   ([shortcuts](go/shortcuts.md)).
 - **A response** is a struct with the fields the specification gives that

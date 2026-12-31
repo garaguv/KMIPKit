@@ -47,9 +47,8 @@ void example(Client& client) {
     // The wrapping key: it may wrap and unwrap other keys, nothing else.
     const Made wrapping_key(
         client,
-        client.create_aes_key(256)
+        client.create_aes_key(256, kmipkit::KeyPurpose::Wrap)
             .name(examples::unique_name("wrapping"))
-            .usage(Mask::WrapKey | Mask::UnwrapKey)
             .attribute(key_wrap().to_item())
             .send()
             .unique_identifier);

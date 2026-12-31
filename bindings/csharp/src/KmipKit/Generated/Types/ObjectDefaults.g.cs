@@ -37,7 +37,7 @@ public sealed class ObjectDefaults : KmipStructure
     /// </summary>
     public uint ObjectType { get; set; }
 
-    /// <summary>Sets <see cref="ObjectType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ObjectType"/>, and returns the structure. From 2.0.0 on.</summary>
     public ObjectDefaults WithObjectType(uint value)
     {
         ObjectType = value;
@@ -50,7 +50,7 @@ public sealed class ObjectDefaults : KmipStructure
     /// </summary>
     public ObjectTypes? ObjectTypes { get; set; }
 
-    /// <summary>Sets <see cref="ObjectTypes"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ObjectTypes"/>, and returns the structure. From 2.0.0 on.</summary>
     public ObjectDefaults WithObjectTypes(ObjectTypes? value)
     {
         ObjectTypes = value;
@@ -63,7 +63,7 @@ public sealed class ObjectDefaults : KmipStructure
     /// </summary>
     public Attributes? Attributes { get; set; }
 
-    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 2.0.0 on.</summary>
     public ObjectDefaults WithAttributes(Attributes? value)
     {
         Attributes = value;
@@ -76,7 +76,7 @@ public sealed class ObjectDefaults : KmipStructure
     /// </summary>
     public ObjectGroups? ObjectGroups { get; set; }
 
-    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 2.0.0 on.</summary>
     public ObjectDefaults WithObjectGroups(ObjectGroups? value)
     {
         ObjectGroups = value;

@@ -2011,8 +2011,10 @@ fn the_options_of_tls_reach_the_connection() {
         };
         TlsTransport::connect("localhost", named.port, &cli.options.tls)
     };
-    assert!(connect_to_it(&[]).is_ok());
-    assert!(connect_to_it(&["--require-subject-alt-name"]).is_err());
+    assert!(connect_to_it(&[]).is_err());
+    assert!(connect_to_it(&["--allow-common-name"]).is_ok());
+    let gone = read(&["--require-subject-alt-name"]);
+    assert!(matches!(gone, Err(why) if why.contains("--allow-common-name")));
     for [name, value] in [
         ["--minimum-tls-version", "1.1"],
         ["--maximum-tls-version", "tls13"],

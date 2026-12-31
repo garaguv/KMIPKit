@@ -27,9 +27,12 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
-		kmipkit.WithName(common.UniqueName("batch")),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName(common.UniqueName("batch")))
+	if err != nil {
+		return err
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		return err
 	}
@@ -37,7 +40,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		return err
 	}
@@ -60,7 +63,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	defer bytes.Wipe()
 	fmt.Printf("one message created %s and returned its %d bytes\n", key, len(bytes))
 
-	// 2. Each request has its own outcome. SendBatch fails only if the
+	// 2. Each request has its own outcome. Send fails only if the
 	//    message could not be exchanged; a request the server refuses is
 	//    an error of that request alone. By default the server stops at
 	//    the first failure; Continue asks it to go on.
@@ -74,7 +77,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	results, err = client.SendBatch(ctx, batch)
+	results, err = batch.Send(ctx)
 	if err != nil {
 		common.Retire(ctx, client, key)
 		return err

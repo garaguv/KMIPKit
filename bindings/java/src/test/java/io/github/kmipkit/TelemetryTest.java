@@ -62,7 +62,7 @@ class TelemetryTest {
             // Observed again: under its last name only.
             telemetry.observePool("before", pool);
             AutoCloseable observed = telemetry.observePool("kms", pool);
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 assertEquals(1, pool.inUse());
                 client.discoverVersions(new DiscoverVersionsRequest());
                 assertThrows(KmipException.class,
@@ -115,6 +115,19 @@ class TelemetryTest {
         names.sort(null);
         assertEquals(List.of("KMIP Discover Versions UNSET", "KMIP Get ERROR"), names);
         sdk.close();
+    }
+
+    @Test
+    void aClosedPoolIsNotReported() {
+        InMemoryMetricReader reader = InMemoryMetricReader.create();
+        try (OpenTelemetrySdk sdk = OpenTelemetrySdk.builder()
+                .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(reader).build()).build()) {
+            Pool pool = Pool.open(new ClientOptions().host("127.0.0.1").port(1), 3);
+            new Telemetry(sdk).observePool("kms", pool);
+            assertEquals(2, reader.collectAllMetrics().size());
+            pool.close();
+            assertEquals(List.of(), List.copyOf(reader.collectAllMetrics()));
+        }
     }
 
     /** An asynchronous pool, with the instruments of the whole program. */

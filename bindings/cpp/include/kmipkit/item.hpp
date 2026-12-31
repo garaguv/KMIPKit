@@ -20,6 +20,17 @@ namespace kmipkit {
 struct Naming;
 struct ProtocolVersion;
 
+/// What `Item::decode` reads of bytes the program does not trust. 0 is the default of each. From 2.0.0 on.
+struct DecodeLimits {
+    /// The most bytes, in the three encodings. 0: 16 MiB.
+    std::size_t max_message_size{0};
+    /// The deepest nesting. 0: 64 levels. At most 128: more is taken as 128.
+    std::size_t max_depth{0};
+    /// The most items, counting each structure and each field. 0: 262,144, or one for each 64
+    /// bytes of `max_message_size` if that is more.
+    std::size_t max_message_items{0};
+};
+
 /// A KMIP TTLV item (structure, scalar, text string, byte string, date/time, etc.).
 ///
 /// `Item` is a pure C++ value type: native C handles never escape past a single call.
@@ -141,36 +152,28 @@ public:
 
     /// Decodes TTLV, JSON, or XML bytes into an `Item`: TTLV of any size, JSON and XML up to
     /// 16 MiB.
+    [[nodiscard]] static Item decode(Encoding encoding, std::span<const std::uint8_t> bytes) {
+        return decode_named(encoding, bytes, nullptr);
+    }
+
+    /// The same, with the names of `naming` too. Not with `{}`, which are the limits below.
+    template <std::same_as<Naming> Names>
     [[nodiscard]] static Item decode(
-        Encoding encoding,
-        std::span<const std::uint8_t> bytes,
-        const Naming* naming = nullptr);
+        Encoding encoding, std::span<const std::uint8_t> bytes, const Names* naming) {
+        return decode_named(encoding, bytes, naming);
+    }
 
     /// Decodes JSON or XML text into an `Item`.
     [[nodiscard]] static Item decode(
         Encoding encoding, std::string_view text, const Naming* naming = nullptr);
 
-    /// Decodes within limits, for bytes the program does not trust: `max_message_size` is the
-    /// most bytes read, in the three encodings, and `max_depth` the deepest nesting (at most
-    /// 128). 0 is the default of each, 16 MiB and 64 levels. What is beyond a limit throws
-    /// `LibraryError` of kind `InvalidArgument`, as anything else that cannot be read. From
-    /// 1.4.0 on.
-    [[nodiscard]] static Item decode_with(
+    /// Decodes within limits, for bytes the program does not trust: TTLV too has at most those of
+    /// `limits`. What is beyond one throws `LibraryError` of kind `InvalidArgument`, as anything
+    /// else that cannot be read. From 2.0.0 on.
+    [[nodiscard]] static Item decode(
         Encoding encoding,
         std::span<const std::uint8_t> bytes,
-        std::size_t max_message_size,
-        std::size_t max_depth,
-        const Naming* naming = nullptr);
-
-    /// `decode_with`, with the most items too, counting each structure and each field. 0 is its
-    /// default: 262,144, or one for each 64 bytes of `max_message_size` if that is more. From
-    /// 1.6.0 on.
-    [[nodiscard]] static Item decode_within(
-        Encoding encoding,
-        std::span<const std::uint8_t> bytes,
-        std::size_t max_message_size,
-        std::size_t max_depth,
-        std::size_t max_message_items,
+        const DecodeLimits& limits,
         const Naming* naming = nullptr);
 
     /// Overwrites sensitive byte/text contents recursively with zeros.
@@ -181,6 +184,8 @@ public:
 
 private:
     static Item make(Tag tag, ItemType type, Value value);
+    static Item decode_named(
+        Encoding encoding, std::span<const std::uint8_t> bytes, const Naming* naming);
     void wipe_own() noexcept;
 
     bool empty_{true};

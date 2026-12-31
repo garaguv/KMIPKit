@@ -33,7 +33,7 @@ sealed with a KMS key the envelope does not accept fails with
 `ErrorKind.Configuration` before anything is sent.
 
 An envelope is used by many threads at once, each with its own client:
-`pool.Get()` gives them ([threads and pools](concurrency.md)).
+`pool.Acquire()` gives them ([threads and pools](concurrency.md)).
 
 ## A blind index
 
@@ -101,7 +101,9 @@ envelope.Seal(client, data, []);
 
 `SealStream` and `OpenStream` read a `Stream` to its end and write
 another, a segment at a time; neither is closed. What a stream throws,
-the call throws.
+the call throws. A `KmipException` of the stream is of another call: the call
+throws then its own, which says what it had sent, and whose `InnerException` is
+the other.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

@@ -887,14 +887,16 @@ func (c *Client) PreviewRequest(request Request, options *CallOptions) (string, 
 }
 
 // AddCredential adds a credential sent with every request from now on: a
-// Credential structure built with items. It is for one the program gets once
+// Credential structure built with items, or a structure by its fields
+// (CredentialUsernameAndPassword{...}). It is for one the program gets once
 // connected, such as the ticket of a Login; one it has from the start goes in
 // Options.Credentials.
-func (c *Client) AddCredential(credential *Item) error {
+func (c *Client) AddCredential(credential ItemSource) error {
+	given := itemOf(credential)
 	return c.with(func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		item := a.item(credential)
+		item := a.item(given)
 		if a.err != nil {
 			return a.err
 		}
@@ -910,12 +912,13 @@ func (c *Client) AddCredential(credential *Item) error {
 // given in Options: every one equal to credential is removed. It returns
 // whether there was one. For the ticket of a Login after Logout, or a
 // credential that changed.
-func (c *Client) RemoveCredential(credential *Item) (bool, error) {
+func (c *Client) RemoveCredential(credential ItemSource) (bool, error) {
 	var removed bool
+	given := itemOf(credential)
 	err := c.with(func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		item := a.item(credential)
+		item := a.item(given)
 		if a.err != nil {
 			return a.err
 		}

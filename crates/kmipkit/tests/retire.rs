@@ -11,6 +11,7 @@ use fake::line::{How, Line};
 use kmipkit::client::{ClientBuilder, Connection, Retry};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::RevocationReason;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{Operation, RevocationReasonCode, State};
 use kmipkit::{Client, Version};
 
@@ -59,7 +60,12 @@ fn it_is_looked_at_again_on_another_connection() {
                 .request_hook(line.once_closed())
                 .retry(Retry::times(3).delay(std::time::Duration::ZERO));
             let mut maker = builder.clone().connect().unwrap();
-            let id = maker.create_aes_key(256).send().unwrap().unique_identifier;
+            let id = maker
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .send()
+                .unwrap()
+                .unique_identifier;
             line.sent.lock().unwrap().clear();
             let builder = match persistent {
                 true => builder,
@@ -102,7 +108,12 @@ fn a_server_that_closes_after_each_answer() {
             .tls(certificates.config())
             .version(Version::V2_1);
         let mut maker = builder.clone().connect().unwrap();
-        let id = maker.create_aes_key(256).send().unwrap().unique_identifier;
+        let id = maker
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
         maker.activate(&id).send().unwrap();
         retire(*asynchronous, builder, &id);
         // Beside the two of the maker: the step does not open a connection by itself, so

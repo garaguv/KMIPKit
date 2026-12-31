@@ -82,6 +82,10 @@ interface Inside {
 /** The objects that wait for what runs: the calls in whose context (`native.ts`) it runs. */
 const inside = new AsyncLocalStorage<Inside>();
 
+/** Where nothing waits for what runs. Not `exit` of the storage: in Node.js 22 what runs is inside
+ * again after its first `await`. */
+const nobodyWaits: Inside = { lives: new Set(), running: false };
+
 /** The functions the library calls for an object, which live as long as it does although they refer
  * to it: the library's side does not keep them. */
 export const keptBy = new WeakMap<object, unknown>();
@@ -126,6 +130,11 @@ export class Life {
       throw new StateError(`the ${this.#what} is closed`);
     }
     return this.#handle;
+  }
+
+  /** What `body` counts of the handle, also while it closes: 0 once it is freed. */
+  count(body: (handle: Pointer) => number): number {
+    return this.#handle === null ? 0 : body(this.#handle);
   }
 
   /** Whether this is called from a function that a call of this object is waiting for. */
@@ -247,7 +256,7 @@ export function tell<A extends unknown[]>(
     });
   };
   try {
-    const returned = inside.exit(body, ...given);
+    const returned = inside.run(nobodyWaits, body, ...given);
     if (returned instanceof Promise) returned.catch(failed);
   } catch (error) {
     failed(error);

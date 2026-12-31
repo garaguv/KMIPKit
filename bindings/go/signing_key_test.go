@@ -51,9 +51,9 @@ func signingKeyPair(t *testing.T, pool *kmipkit.Pool, algorithm kmipkit.Cryptogr
 		t.Fatal(err)
 	}
 	defer client.Close()
-	pair, err := client.CreateKeyPair(context.Background(), kmipkit.NewCreateKeyPairRequest(algorithm, length,
+	pair, err := client.CreateKeyPair(context.Background(), must(kmipkit.NewCreateKeyPairRequest(algorithm, length, kmipkit.KeyPurposeSign,
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign|kmipkit.CryptographicUsageMaskDecrypt,
-			kmipkit.CryptographicUsageMaskVerify|kmipkit.CryptographicUsageMaskEncrypt)))
+			kmipkit.CryptographicUsageMaskVerify|kmipkit.CryptographicUsageMaskEncrypt))))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,8 +237,7 @@ func TestSigningKeyDecrypts(t *testing.T) {
 		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA1,
 	}
-	sealed, err := client.Encrypt(context.Background(), &kmipkit.EncryptRequest{UniqueIdentifier: kmipkit.TextID(public),
-		CryptographicParameters: oaep.Item(), Data: kmipkit.DataBytes([]byte("a data key"))})
+	sealed, err := client.Encrypt(context.Background(), kmipkit.NewEncryptRequest(kmipkit.TextID(public), []byte("a data key"), oaep))
 	if err != nil {
 		t.Fatal(err)
 	}

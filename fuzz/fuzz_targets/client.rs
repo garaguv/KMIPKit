@@ -5,7 +5,10 @@
 //! must end in a response or an error; a batch too.
 #![no_main]
 
-use kmipkit::protocol::message::{RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage};
+use kmipkit::protocol::message::{
+    RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
+};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, QueryFunction};
 use kmipkit::transport::{Error, Transport};
 use kmipkit::{Client, Version, ttlv};
@@ -58,8 +61,16 @@ fuzz_target!(|data: &[u8]| {
     let mut client = Client::over(server, version);
     let id = "id";
     match call % 24 {
-        0 => drop(client.create_aes_key(256).send()),
-        1 => drop(client.create_key_pair(CryptographicAlgorithm::Rsa, 2048).send()),
+        0 => drop(
+            client
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .map(|create| create.send()),
+        ),
+        1 => drop(
+            client
+                .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+                .map(|create| create.send()),
+        ),
         2 => drop(client.get(id).send()),
         3 => drop(client.get_attributes(id).send()),
         4 => drop(client.get_attribute_list(id).send()),
@@ -82,7 +93,10 @@ fuzz_target!(|data: &[u8]| {
         21 => drop(client.validate().send()),
         22 => drop(client.login().send()),
         _ => {
-            let create = client.create_aes_key(256).into_request();
+            let Ok(create) = client.create_aes_key(256, KeyPurpose::Encrypt) else {
+                return;
+            };
+            let create = create.into_request();
             let get = client.get(id).into_request();
             let mut batch = client.batch();
             let (Ok(created), Ok(read)) = (batch.add(&create), batch.add(&get)) else {

@@ -1,6 +1,6 @@
 # KmipKit.AspNetCore
 
-KMIPKit in ASP.NET Core 8.0 and later: the section `KmipKit` of the
+KMIPKit in ASP.NET Core 10.0 and later: the section `KmipKit` of the
 configuration, a `Pool` of connections ready to inject, the
 [envelope](https://github.com/garaguv/KMIPKit/blob/main/docs/envelope.md),
 [encrypted columns](https://github.com/garaguv/KMIPKit/blob/main/docs/csharp/field-encryption.md) with Entity Framework Core (from 1.2.0 on), a health check, the key ring of

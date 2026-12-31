@@ -91,8 +91,8 @@ func TestSettingsFromTheEnvironment(t *testing.T) {
 	c.destroy(symmetric, c.make(symmetric, aes("from-the-environment")))
 }
 
-// A certificate with its name in the Common Name alone, unless told not to take it.
-func TestTheNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo(t *testing.T) {
+// A certificate with its name in the Common Name alone, if told to take it.
+func TestTheNameOfTheServerIsNotTakenFromTheCommonNameUnlessToldSo(t *testing.T) {
 	kms := startFake(t)
 	var port int
 	fmt.Fprintln(kms.in, "common-name")
@@ -101,10 +101,10 @@ func TestTheNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo(t *testing.T) {
 	}
 	named := values{"server_name": "kms.example.com"}
 	c := kms.core(t, port, named)
-	c.destroy(symmetric, c.make(symmetric, aes("named")))
-	named["require_subject_alt_name"] = true
-	c = kms.core(t, port, named)
 	_, refused := c.apply(symmetric, c.null(symmetric), c.plan(symmetric, c.null(symmetric), aes("named")), aes("named"))
+	named["allow_common_name"] = true
+	c = kms.core(t, port, named)
+	c.destroy(symmetric, c.make(symmetric, aes("named")))
 	says(t, refused, "Subject Alternative Name")
 }
 

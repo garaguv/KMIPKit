@@ -8,7 +8,7 @@ use fake::Shared;
 use kmipkit::protocol::attributes::{Attribute, Name};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
-use kmipkit::protocol::operations::{CreateRequest, DestroyRequest, ProtocolVersion};
+use kmipkit::protocol::operations::{CreateRequest, DestroyRequest, KeyPurpose, ProtocolVersion};
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, ObjectType, Operation,
@@ -368,9 +368,9 @@ fn create_get_destroy_in_every_version() {
         let mut client = Client::over(shared.clone(), version);
 
         let created = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .name("backups")
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()
             .unwrap();
         assert_eq!(created.object_type, ObjectType::SymmetricKey);
@@ -413,7 +413,8 @@ fn create_get_destroy_in_every_version() {
 fn calls_only_fill_the_request() {
     let mut client = Client::over(Shared::new(&[Version::V2_1]), Version::V2_1);
     let call = client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 128)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 128, KeyPurpose::Encrypt)
+        .unwrap()
         .name("k")
         .usage(CryptographicUsageMask::ENCRYPT);
     assert_eq!(
@@ -423,8 +424,8 @@ fn calls_only_fill_the_request() {
             attributes: vec![
                 Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
                 Attribute::CryptographicLength(128),
-                Attribute::Name(Name::new("k")),
                 Attribute::CryptographicUsageMask(CryptographicUsageMask::ENCRYPT),
+                Attribute::Name(Name::new("k")),
             ],
             protection_storage_masks: None,
         }
@@ -447,8 +448,16 @@ fn credentials_go_with_requests_but_not_with_negotiation() {
         password: Some("secret".into()),
     };
     client.add_credential(credential.clone());
-    client.create_aes_key(128).send().unwrap();
-    client.create_aes_key(128).send().unwrap();
+    client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
+    client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 
     let server = shared.0.lock().unwrap();
     let credentials: Vec<_> = server
@@ -567,7 +576,14 @@ fn the_fake_server_creates_more_than_255_objects() {
     let mut client = Client::over(Shared::new(&[Version::V2_1]), Version::V2_1);
     let mut last = None;
     for _ in 0..300 {
-        last = Some(client.create_aes_key(128).send().unwrap().unique_identifier);
+        last = Some(
+            client
+                .create_aes_key(128, KeyPurpose::Encrypt)
+                .unwrap()
+                .send()
+                .unwrap()
+                .unique_identifier,
+        );
     }
     assert_eq!(last, Some(Identifier::from("fake-300")));
 }
@@ -658,10 +674,18 @@ fn a_client_over_a_transport_drops_a_broken_connection() {
     let exchanges = std::sync::Arc::clone(&transport.exchanges);
     let mut client = Client::over(transport, Version::V2_1);
 
-    let first = client.create_aes_key(256).send().unwrap_err();
+    let first = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(first.is_connection_failure(), "{first:?}");
     for _ in 0..2 {
-        let lost = client.create_aes_key(256).send().unwrap_err();
+        let lost = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap_err();
         assert!(lost.is_connection_failure(), "{lost:?}");
         assert!(lost.nothing_was_sent());
         assert!(lost.to_string().contains("cannot open another"), "{lost}");
@@ -682,12 +706,20 @@ fn failures_that_leave_the_connection_as_it_was_keep_it() {
     let exchanges = std::sync::Arc::clone(&transport.exchanges);
     let mut client = Client::over(transport, Version::V2_1);
 
-    let unwritable = client.create_aes_key(256).send().unwrap_err();
+    let unwritable = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(
         matches!(unwritable, Error::Transport(transport::Error::Encoding(_))),
         "{unwritable:?}"
     );
-    let unusable = client.create_aes_key(256).send().unwrap_err();
+    let unusable = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(
         matches!(
             unusable,
@@ -695,7 +727,11 @@ fn failures_that_leave_the_connection_as_it_was_keep_it() {
         ),
         "{unusable:?}"
     );
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert_eq!(exchanges.lock().unwrap().len(), 3);
 }
 
@@ -708,9 +744,17 @@ fn a_vendor_added_later_reaches_the_transport() {
     let transport = Scripted::new(Vec::new());
     let exchanges = std::sync::Arc::clone(&transport.exchanges);
     let mut client = Client::over(transport, Version::V2_1);
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.add_vendor(cosmian::version(5, 30, 0));
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     let exchanges = exchanges.lock().unwrap();
     assert_eq!(exchanges[0], None);
     assert_eq!(exchanges[1], Some(vec!["Cosmian KMS"]));

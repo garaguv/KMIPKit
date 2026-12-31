@@ -24,6 +24,7 @@ import type { Event, Identifier, Item, Options } from 'kmipkit';
 import {
   Client,
   Connection,
+  KeyPurpose,
   KmipError,
   Profile,
   revocationReason,
@@ -131,19 +132,24 @@ export async function createAesKey(
   name: string,
   usage: number,
 ): Promise<Identifier> {
-  const { uniqueIdentifier } = await client.createAesKey(256, { name, usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { name, usage });
   return uniqueIdentifier;
 }
 
 /** Removes an object from the server whatever state it is in, so that an example leaves nothing
- * behind: `client.retire` revokes it if it is Active, then destroys it. Undefined is accepted: an
- * object that was never created. */
+ * behind: `client.retire` revokes it if it is Active, then destroys it. If the server refuses
+ * that, it is asked again without a reason, which KMIP 3.0 lets a *Deactivate* leave out. Undefined
+ * is accepted: an object that was never created. */
 export async function retire(client: Client, identifier: Identifier | undefined): Promise<void> {
   if (identifier === undefined) return;
   try {
     await client.retire(identifier, reason());
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
-    console.error(`could not destroy ${String(identifier)}: ${error.message}`);
+    await client.deactivate({ uniqueIdentifier: identifier }).catch(() => undefined);
+    const gone = await client.destroy(identifier).catch(() => undefined);
+    if (gone === undefined) {
+      console.error(`could not destroy ${String(identifier)}: ${error.message}`);
+    }
   }
 }

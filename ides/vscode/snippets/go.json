@@ -16,8 +16,7 @@
     "prefix": "kmip-create-key",
     "description": "KMIPKit: create a 256-bit AES key",
     "body": [
-      "created, err := client.CreateAESKey(ctx, 256,",
-      "\tkmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))",
+      "created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)",
       "id := created.UniqueIdentifier",
       "$0"
     ]

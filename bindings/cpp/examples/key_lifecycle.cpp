@@ -36,7 +36,7 @@ void example(Client& client) {
     //    key may do, and the server refuses the rest. `create_aes_key` puts the algorithm and the
     //    length in the attributes, then the name and the usage mask.
     const auto created =
-        client.create_aes_key(256).name(name).usage(Mask::Encrypt | Mask::Decrypt).send();
+        client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name(name).send();
     // If something fails on the way, `Made` leaves nothing behind all the same.
     Made key(client, created.unique_identifier);
     std::cout << "created " << escaped(key.id().text) << '\n';

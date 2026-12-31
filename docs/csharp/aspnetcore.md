@@ -21,7 +21,7 @@ generic host:
 Each service is added only when the program has not added its own before.
 The package is thin: it uses the public API of `KmipKit`, and the rest is in
 the shared framework `Microsoft.AspNetCore.App` (no other package). It
-targets **.NET 8** (ASP.NET Core 8.0 and later).
+targets **.NET 10** (ASP.NET Core 10.0 and later).
 
 ## Install
 
@@ -56,7 +56,7 @@ WebApplication app = builder.Build();
 app.MapHealthChecks("/health");
 app.MapGet("/versions", (Pool pool) =>
 {
-    using Client client = pool.Get();
+    using Client client = pool.Acquire();
     return string.Join(", ", (client.DiscoverVersions(new DiscoverVersionsRequest()).ProtocolVersions ?? [])
         .Select(version => version.ProtocolVersionValue()));
 });
@@ -94,7 +94,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:Groups` | OpenSSL's | The key exchange groups, the first preferred. From 1.5.0 on. |
 | `KmipKit:SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake. From 1.5.0 on. |
 | `KmipKit:CrlFile` | nothing is checked | The [revocation lists](../tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on. |
-| `KmipKit:RequireSubjectAltName` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](../tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
+| `KmipKit:AllowCommonName` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name* ([where the name is looked for](../tls-recipes.md#the-name-of-the-server)). From 2.0.0 on. |
 | `KmipKit:DisableTlsSessionReuse` | `false` | Make a whole TLS handshake for every connection, instead of offering the [TLS session](../tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `KmipKit:KmipVersion` | negotiated | `2.0`, `2.1` or `3.0`. |
 | `KmipKit:Profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |
@@ -273,7 +273,7 @@ and which tokens is the application's matter:
 builder.Services.AddSingleton(services =>
 {
     string[] published = builder.Configuration.GetSection("Tokens:PublicKeys").Get<string[]>()!;
-    using Client client = services.GetRequiredService<Pool>().Get();
+    using Client client = services.GetRequiredService<Pool>().Acquire();
     return published.Select(id => JwsKey.Read(client, id)).ToArray();
 });
 WebApplication app = builder.Build();

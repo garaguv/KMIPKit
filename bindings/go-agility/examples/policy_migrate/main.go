@@ -68,21 +68,27 @@ func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, nam
 	letter := []byte("letter 1: dear all")
 	ivLength := int32(96)  // in bits
 	tagLength := int32(16) // in bytes: GCM needs both
-	gcm := kmipkit.CryptographicParameters{
+	gcm, err := kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
-	}.Item()
+	}.ToItem()
+	if err != nil {
+		return err
+	}
 	// To encrypt, the server makes the IV, and returns it.
 	random := true
-	gcmRandomIV := kmipkit.CryptographicParameters{
+	gcmRandomIV, err := kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &random,
-	}.Item()
+	}.ToItem()
+	if err != nil {
+		return err
+	}
 	request := kmipkit.NewEncryptRequest(old, letter, kmipkit.WithParameters(gcmRandomIV))
 	request.AuthenticatedEncryptionAdditionalData = []byte("shelf 7")
 	answer, err := client.Encrypt(ctx, request)
@@ -164,14 +170,17 @@ func signatures(ctx context.Context, client *kmipkit.Client, guard *agility.Guar
 	contract := []byte("contract 1")
 	// An RSA key has to be told how it signs; Ed25519 has one way.
 	saltLength := int32(32) // that of the digest
-	pss := kmipkit.CryptographicParameters{
+	pss, err := kmipkit.CryptographicParameters{
 		CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
 		PaddingMethod:                 kmipkit.PaddingMethodPSS,
 		HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
 		SaltLength:                    &saltLength,
 		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-	}.Item()
+	}.ToItem()
+	if err != nil {
+		return err
+	}
 	keys := [2]agility.SignWith{
 		{Recipe: "archive-rsa", Name: rsa, CryptographicParameters: pss},
 		{Recipe: "archive-ed25519", Name: ed25519},

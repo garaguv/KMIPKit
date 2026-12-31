@@ -34,8 +34,7 @@ func acmeOptions(s *testServer) *kmipkit.Options {
 func kmsKey(t *testing.T, client *kmipkit.Client) string {
 	t.Helper()
 	ctx := context.Background()
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -228,6 +227,27 @@ func (shortWriter) Write(p []byte) (int, error) { return len(p) - 1, nil }
 type cutReader struct{}
 
 func (cutReader) Read(p []byte) (int, error) { return copy(p, "half"), io.ErrUnexpectedEOF }
+
+type failingWriter struct{ err error }
+
+func (w failingWriter) Write([]byte) (int, error) { return 0, w.err }
+
+func TestCommonEnvelopeStreamFailsWithAnotherCall(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	for _, keeps := range []bool{false, true} {
+		envelope := newEnvelope(t, kmsKey(t, client))
+		if keeps {
+			expect(t, envelope.ReuseDataKey(100, time.Hour) == nil, "a data key is kept")
+			must(envelope.Seal(client, envelopeData(5), nil))
+		}
+		failure := &kmipkit.Error{Kind: kmipkit.StatusInvalidArgument, Message: "of another call", NothingWasSent: !keeps}
+		err := envelope.SealStream(client, bytes.NewReader(envelopeData(10)), failingWriter{failure}, nil)
+		var whole *kmipkit.Error
+		expect(t, errors.As(err, &whole) && whole != failure && whole.NothingWasSent == keeps, fmt.Sprint(keeps, ": ", err))
+		expect(t, errors.Is(err, failure) && failure.NothingWasSent == !keeps, "that of the writer is as it was")
+	}
+}
 
 func TestEnvelopeStreamsThatLoseDataFail(t *testing.T) {
 	s := needServer(t)
@@ -589,7 +609,7 @@ func TestEnvelopeDataKeysAreKeptUpToTheirBytesAndUntilCleared(t *testing.T) {
 	if _, err := envelope.Open(client, sealed[0], envelopeContext); err != nil {
 		t.Fatal(err)
 	}
-	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 	if _, err := client.Retire(context.Background(), kmipkit.TextID(key), reason); err != nil {
 		t.Fatal(err)
 	}

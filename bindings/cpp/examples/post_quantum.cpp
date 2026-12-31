@@ -36,8 +36,18 @@ struct Made {
             try {
                 client.retire(*id, examples::revocation_reason());
             } catch (const std::exception& error) {
-                std::cerr << "could not destroy " << examples::escaped(id->text) << ": "
-                          << examples::escaped(error.what()) << '\n';
+                // A server may refuse the reason, which KMIP 3.0 lets a Deactivate leave out.
+                try {
+                    client.deactivate(*id).send();
+                } catch (const std::exception&) {
+                    // It may be out of use already: Destroy says it.
+                }
+                try {
+                    client.destroy(*id).send();
+                } catch (const std::exception&) {
+                    std::cerr << "could not destroy " << examples::escaped(id->text) << ": "
+                              << examples::escaped(error.what()) << '\n';
+                }
             }
         }
     }
@@ -49,7 +59,7 @@ struct Made {
 
 /// A new key pair, Active: its private key and its public key. The algorithm says the parameter
 /// set, which fixes the sizes: there is no Cryptographic Length to give, so the request is written
-/// with its fields, and not with client.create_key_pair(algorithm, length).
+/// with its fields, and not with client.create_key_pair(algorithm, length, kmipkit::KeyPurpose::Sign).
 std::pair<Id, Id> active_pair(
     Client& client, Made& made, spec::CryptographicAlgorithm algorithm, Mask private_usage, Mask public_usage) {
     CreateKeyPairRequest request{};
@@ -80,13 +90,17 @@ void signatures(Client& client, Made& made) {
     }
 }
 
-/// An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the Derivation Data with the
-/// secret as its key. The same secret and the same data give the same key on both sides.
+/// How the AES key comes from the secret: HKDF (RFC 5869), as is usual with ML-KEM. For a server
+/// without it, another that derives from a Secret Data, such as HMAC: both sides use the same one.
+constexpr auto derivation = spec::DerivationMethod::HKDF;
+
+/// An AES-256 key derived from a shared secret with `derivation` and SHA-256. The same secret and
+/// the same Derivation Data give the same key on both sides.
 Id aes_key(Client& client, Made& made, const Id& secret) {
     DeriveKeyRequest request{};
     request.object_type = spec::ObjectType::SymmetricKey;
     request.unique_identifiers = {secret};
-    request.derivation_method = spec::DerivationMethod::HMAC;
+    request.derivation_method = derivation;
     CryptographicParameters sha256{};
     sha256.hashing_algorithm = spec::HashingAlgorithm::SHA256;
     request.derivation_parameters = Item::structure(

@@ -32,7 +32,7 @@ func (*ActivateRequest) requestOf() Operation {
 	return OperationActivate
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ActivateRequest) WithUniqueIdentifier(value ID) *ActivateRequest {
 	r.UniqueIdentifier = value
 	return r
@@ -161,13 +161,13 @@ func (*AddAttributeRequest) requestOf() Operation {
 	return OperationAddAttribute
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *AddAttributeRequest) WithUniqueIdentifier(value ID) *AddAttributeRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithNewAttribute gives NewAttribute, and returns the structure. From 1.7.0 on.
+// WithNewAttribute gives NewAttribute, and returns the structure. From 2.0.0 on.
 func (r *AddAttributeRequest) WithNewAttribute(value ItemSource) *AddAttributeRequest {
 	r.NewAttribute = itemOf(value)
 	return r
@@ -305,25 +305,25 @@ func (*AdjustAttributeRequest) requestOf() Operation {
 	return OperationAdjustAttribute
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *AdjustAttributeRequest) WithUniqueIdentifier(value ID) *AdjustAttributeRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithAttributeReference gives AttributeReference, and returns the structure. From 1.7.0 on.
+// WithAttributeReference gives AttributeReference, and returns the structure. From 2.0.0 on.
 func (r *AdjustAttributeRequest) WithAttributeReference(value ItemSource) *AdjustAttributeRequest {
 	r.AttributeReference = itemOf(value)
 	return r
 }
 
-// WithAdjustmentType gives AdjustmentType, and returns the structure. From 1.7.0 on.
+// WithAdjustmentType gives AdjustmentType, and returns the structure. From 2.0.0 on.
 func (r *AdjustAttributeRequest) WithAdjustmentType(value AdjustmentType) *AdjustAttributeRequest {
 	r.AdjustmentType = value
 	return r
 }
 
-// WithAdjustmentValue gives AdjustmentValue, and returns the structure. From 1.7.0 on.
+// WithAdjustmentValue gives AdjustmentValue, and returns the structure. From 2.0.0 on.
 func (r *AdjustAttributeRequest) WithAdjustmentValue(value ItemSource) *AdjustAttributeRequest {
 	r.AdjustmentValue = itemOf(value)
 	return r
@@ -463,7 +463,7 @@ func (*ArchiveRequest) requestOf() Operation {
 	return OperationArchive
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ArchiveRequest) WithUniqueIdentifier(value ID) *ArchiveRequest {
 	r.UniqueIdentifier = value
 	return r
@@ -594,7 +594,7 @@ func (*CancelRequest) requestOf() Operation {
 	return OperationCancel
 }
 
-// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 1.7.0 on.
+// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *CancelRequest) WithAsynchronousCorrelationValue(value []byte) *CancelRequest {
 	r.AsynchronousCorrelationValue = value
 	return r
@@ -750,31 +750,31 @@ func (*CertifyRequest) requestOf() Operation {
 	return OperationCertify
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *CertifyRequest) WithUniqueIdentifier(value ID) *CertifyRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCertificateRequestType gives CertificateRequestType, and returns the structure. From 1.7.0 on.
+// WithCertificateRequestType gives CertificateRequestType, and returns the structure. From 2.0.0 on.
 func (r *CertifyRequest) WithCertificateRequestType(value CertificateRequestType) *CertifyRequest {
 	r.CertificateRequestType = value
 	return r
 }
 
-// WithCertificateRequestValue gives CertificateRequestValue, and returns the structure. From 1.7.0 on.
+// WithCertificateRequestValue gives CertificateRequestValue, and returns the structure. From 2.0.0 on.
 func (r *CertifyRequest) WithCertificateRequestValue(value []byte) *CertifyRequest {
 	r.CertificateRequestValue = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *CertifyRequest) WithAttributes(value *Attributes) *CertifyRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *CertifyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *CertifyRequest {
 	r.ProtectionStorageMasks = value
 	return r
@@ -919,25 +919,25 @@ func (*CheckRequest) requestOf() Operation {
 	return OperationCheck
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *CheckRequest) WithUniqueIdentifier(value ID) *CheckRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithUsageLimitsCount gives UsageLimitsCount, and returns the structure. From 1.7.0 on.
+// WithUsageLimitsCount gives UsageLimitsCount, and returns the structure. From 2.0.0 on.
 func (r *CheckRequest) WithUsageLimitsCount(value *int64) *CheckRequest {
 	r.UsageLimitsCount = value
 	return r
 }
 
-// WithCryptographicUsageMask gives CryptographicUsageMask, and returns the structure. From 1.7.0 on.
+// WithCryptographicUsageMask gives CryptographicUsageMask, and returns the structure. From 2.0.0 on.
 func (r *CheckRequest) WithCryptographicUsageMask(value *CryptographicUsageMask) *CheckRequest {
 	r.CryptographicUsageMask = value
 	return r
 }
 
-// WithLeaseTime gives LeaseTime, and returns the structure. From 1.7.0 on.
+// WithLeaseTime gives LeaseTime, and returns the structure. From 2.0.0 on.
 func (r *CheckRequest) WithLeaseTime(value *uint32) *CheckRequest {
 	r.LeaseTime = value
 	return r
@@ -1158,19 +1158,19 @@ func (*CreateRequest) requestOf() Operation {
 	return OperationCreate
 }
 
-// WithObjectType gives ObjectType, and returns the structure. From 1.7.0 on.
+// WithObjectType gives ObjectType, and returns the structure. From 2.0.0 on.
 func (r *CreateRequest) WithObjectType(value ObjectType) *CreateRequest {
 	r.ObjectType = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *CreateRequest) WithAttributes(value *Attributes) *CreateRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *CreateRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *CreateRequest {
 	r.ProtectionStorageMasks = value
 	return r
@@ -1310,19 +1310,19 @@ func (*CreateCredentialRequest) requestOf() Operation {
 	return OperationCreateCredential
 }
 
-// WithCredentialType gives CredentialType, and returns the structure. From 1.7.0 on.
+// WithCredentialType gives CredentialType, and returns the structure. From 2.0.0 on.
 func (r *CreateCredentialRequest) WithCredentialType(value CredentialType) *CreateCredentialRequest {
 	r.CredentialType = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *CreateCredentialRequest) WithAttributes(value *Attributes) *CreateCredentialRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithCredential gives Credential, and returns the structure. From 1.7.0 on.
+// WithCredential gives Credential, and returns the structure. From 2.0.0 on.
 func (r *CreateCredentialRequest) WithCredential(value ItemSource) *CreateCredentialRequest {
 	r.Credential = itemOf(value)
 	return r
@@ -1439,8 +1439,9 @@ func (o operations) CreateCredential(ctx context.Context, request *CreateCredent
 // returns. From 1.6.0 on.
 //
 // Rust: `client.create_credential`.
-func NewCreateCredentialRequest(credentialType CredentialType, credential *Item) *CreateCredentialRequest {
-	return &CreateCredentialRequest{CredentialType: credentialType, Credential: credential}
+func NewCreateCredentialRequest(credentialType CredentialType, credential ItemSource) *CreateCredentialRequest {
+	item := itemOf(credential)
+	return &CreateCredentialRequest{CredentialType: credentialType, Credential: item}
 }
 
 // ---- CreateGroup ----
@@ -1458,7 +1459,7 @@ func (*CreateGroupRequest) requestOf() Operation {
 	return OperationCreateGroup
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *CreateGroupRequest) WithAttributes(value *Attributes) *CreateGroupRequest {
 	r.Attributes = value
 	return r
@@ -1616,43 +1617,43 @@ func (*CreateKeyPairRequest) requestOf() Operation {
 	return OperationCreateKeyPair
 }
 
-// WithCommonAttributes gives CommonAttributes, and returns the structure. From 1.7.0 on.
+// WithCommonAttributes gives CommonAttributes, and returns the structure. From 2.0.0 on.
 func (r *CreateKeyPairRequest) WithCommonAttributes(value *Attributes) *CreateKeyPairRequest {
 	r.CommonAttributes = value
 	return r
 }
 
-// WithPrivateKeyAttributes gives PrivateKeyAttributes, and returns the structure. From 1.7.0 on.
+// WithPrivateKeyAttributes gives PrivateKeyAttributes, and returns the structure. From 2.0.0 on.
 func (r *CreateKeyPairRequest) WithPrivateKeyAttributes(value *Attributes) *CreateKeyPairRequest {
 	r.PrivateKeyAttributes = value
 	return r
 }
 
-// WithPublicKeyAttributes gives PublicKeyAttributes, and returns the structure. From 1.7.0 on.
+// WithPublicKeyAttributes gives PublicKeyAttributes, and returns the structure. From 2.0.0 on.
 func (r *CreateKeyPairRequest) WithPublicKeyAttributes(value *Attributes) *CreateKeyPairRequest {
 	r.PublicKeyAttributes = value
 	return r
 }
 
-// WithCommonProtectionStorageMasks gives CommonProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithCommonProtectionStorageMasks gives CommonProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *CreateKeyPairRequest) WithCommonProtectionStorageMasks(value []ProtectionStorageMask) *CreateKeyPairRequest {
 	r.CommonProtectionStorageMasks = value
 	return r
 }
 
-// WithPrivateProtectionStorageMasks gives PrivateProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithPrivateProtectionStorageMasks gives PrivateProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *CreateKeyPairRequest) WithPrivateProtectionStorageMasks(value []ProtectionStorageMask) *CreateKeyPairRequest {
 	r.PrivateProtectionStorageMasks = value
 	return r
 }
 
-// WithPublicProtectionStorageMasks gives PublicProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithPublicProtectionStorageMasks gives PublicProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *CreateKeyPairRequest) WithPublicProtectionStorageMasks(value []ProtectionStorageMask) *CreateKeyPairRequest {
 	r.PublicProtectionStorageMasks = value
 	return r
 }
 
-// WithSeed gives Seed, and returns the structure. From 1.7.0 on.
+// WithSeed gives Seed, and returns the structure. From 2.0.0 on.
 func (r *CreateKeyPairRequest) WithSeed(value Secret) *CreateKeyPairRequest {
 	r.Seed = value
 	return r
@@ -1821,49 +1822,49 @@ func (*CreateSplitKeyRequest) requestOf() Operation {
 	return OperationCreateSplitKey
 }
 
-// WithObjectType gives ObjectType, and returns the structure. From 1.7.0 on.
+// WithObjectType gives ObjectType, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithObjectType(value ObjectType) *CreateSplitKeyRequest {
 	r.ObjectType = value
 	return r
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithUniqueIdentifier(value ID) *CreateSplitKeyRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithSplitKeyParts gives SplitKeyParts, and returns the structure. From 1.7.0 on.
+// WithSplitKeyParts gives SplitKeyParts, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithSplitKeyParts(value int32) *CreateSplitKeyRequest {
 	r.SplitKeyParts = value
 	return r
 }
 
-// WithSplitKeyThreshold gives SplitKeyThreshold, and returns the structure. From 1.7.0 on.
+// WithSplitKeyThreshold gives SplitKeyThreshold, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithSplitKeyThreshold(value int32) *CreateSplitKeyRequest {
 	r.SplitKeyThreshold = value
 	return r
 }
 
-// WithSplitKeyMethod gives SplitKeyMethod, and returns the structure. From 1.7.0 on.
+// WithSplitKeyMethod gives SplitKeyMethod, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithSplitKeyMethod(value SplitKeyMethod) *CreateSplitKeyRequest {
 	r.SplitKeyMethod = value
 	return r
 }
 
-// WithPrimeFieldSize gives PrimeFieldSize, and returns the structure. From 1.7.0 on.
+// WithPrimeFieldSize gives PrimeFieldSize, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithPrimeFieldSize(value []byte) *CreateSplitKeyRequest {
 	r.PrimeFieldSize = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithAttributes(value *Attributes) *CreateSplitKeyRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *CreateSplitKeyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *CreateSplitKeyRequest {
 	r.ProtectionStorageMasks = value
 	return r
@@ -2008,7 +2009,7 @@ func (*CreateUserRequest) requestOf() Operation {
 	return OperationCreateUser
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *CreateUserRequest) WithAttributes(value *Attributes) *CreateUserRequest {
 	r.Attributes = value
 	return r
@@ -2148,19 +2149,19 @@ func (*DeactivateRequest) requestOf() Operation {
 	return OperationDeactivate
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *DeactivateRequest) WithUniqueIdentifier(value ID) *DeactivateRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithDeactivationReason gives DeactivationReason, and returns the structure. From 1.7.0 on.
+// WithDeactivationReason gives DeactivationReason, and returns the structure. From 2.0.0 on.
 func (r *DeactivateRequest) WithDeactivationReason(value ItemSource) *DeactivateRequest {
 	r.DeactivationReason = itemOf(value)
 	return r
 }
 
-// WithDeactivationDate gives DeactivationDate, and returns the structure. From 1.7.0 on.
+// WithDeactivationDate gives DeactivationDate, and returns the structure. From 2.0.0 on.
 func (r *DeactivateRequest) WithDeactivationDate(value *int64) *DeactivateRequest {
 	r.DeactivationDate = value
 	return r
@@ -2316,25 +2317,25 @@ func (*DecapsulateRequest) requestOf() Operation {
 	return OperationDecapsulate
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *DecapsulateRequest) WithUniqueIdentifier(value ID) *DecapsulateRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *DecapsulateRequest) WithCryptographicParameters(value ItemSource) *DecapsulateRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *DecapsulateRequest) WithData(value Secret) *DecapsulateRequest {
 	r.Data = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *DecapsulateRequest) WithAttributes(value *Attributes) *DecapsulateRequest {
 	r.Attributes = value
 	return r
@@ -2513,55 +2514,55 @@ func (*DecryptRequest) requestOf() Operation {
 	return OperationDecrypt
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithUniqueIdentifier(value ID) *DecryptRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithCryptographicParameters(value ItemSource) *DecryptRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithData(value OperationData) *DecryptRequest {
 	r.Data = value
 	return r
 }
 
-// WithIVCounterNonce gives IVCounterNonce, and returns the structure. From 1.7.0 on.
+// WithIVCounterNonce gives IVCounterNonce, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithIVCounterNonce(value []byte) *DecryptRequest {
 	r.IVCounterNonce = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithCorrelationValue(value []byte) *DecryptRequest {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInitIndicator gives InitIndicator, and returns the structure. From 1.7.0 on.
+// WithInitIndicator gives InitIndicator, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithInitIndicator(value *bool) *DecryptRequest {
 	r.InitIndicator = value
 	return r
 }
 
-// WithFinalIndicator gives FinalIndicator, and returns the structure. From 1.7.0 on.
+// WithFinalIndicator gives FinalIndicator, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithFinalIndicator(value *bool) *DecryptRequest {
 	r.FinalIndicator = value
 	return r
 }
 
-// WithAuthenticatedEncryptionAdditionalData gives AuthenticatedEncryptionAdditionalData, and returns the structure. From 1.7.0 on.
+// WithAuthenticatedEncryptionAdditionalData gives AuthenticatedEncryptionAdditionalData, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithAuthenticatedEncryptionAdditionalData(value []byte) *DecryptRequest {
 	r.AuthenticatedEncryptionAdditionalData = value
 	return r
 }
 
-// WithAuthenticatedEncryptionTag gives AuthenticatedEncryptionTag, and returns the structure. From 1.7.0 on.
+// WithAuthenticatedEncryptionTag gives AuthenticatedEncryptionTag, and returns the structure. From 2.0.0 on.
 func (r *DecryptRequest) WithAuthenticatedEncryptionTag(value []byte) *DecryptRequest {
 	r.AuthenticatedEncryptionTag = value
 	return r
@@ -2748,25 +2749,25 @@ func (*DelegatedLoginRequest) requestOf() Operation {
 	return OperationDelegatedLogin
 }
 
-// WithLeaseTime gives LeaseTime, and returns the structure. From 1.7.0 on.
+// WithLeaseTime gives LeaseTime, and returns the structure. From 2.0.0 on.
 func (r *DelegatedLoginRequest) WithLeaseTime(value ItemSource) *DelegatedLoginRequest {
 	r.LeaseTime = itemOf(value)
 	return r
 }
 
-// WithRequestCount gives RequestCount, and returns the structure. From 1.7.0 on.
+// WithRequestCount gives RequestCount, and returns the structure. From 2.0.0 on.
 func (r *DelegatedLoginRequest) WithRequestCount(value *int32) *DelegatedLoginRequest {
 	r.RequestCount = value
 	return r
 }
 
-// WithUsageLimits gives UsageLimits, and returns the structure. From 1.7.0 on.
+// WithUsageLimits gives UsageLimits, and returns the structure. From 2.0.0 on.
 func (r *DelegatedLoginRequest) WithUsageLimits(value ItemSource) *DelegatedLoginRequest {
 	r.UsageLimits = itemOf(value)
 	return r
 }
 
-// WithRights gives Rights, and returns the structure. From 1.7.0 on.
+// WithRights gives Rights, and returns the structure. From 2.0.0 on.
 func (r *DelegatedLoginRequest) WithRights(value ItemSource) *DelegatedLoginRequest {
 	r.Rights = itemOf(value)
 	return r
@@ -2897,8 +2898,9 @@ func (o operations) DelegatedLogin(ctx context.Context, request *DelegatedLoginR
 // returns. From 1.6.0 on.
 //
 // Rust: `client.delegated_login`.
-func NewDelegatedLoginRequest(rights *Item) *DelegatedLoginRequest {
-	return &DelegatedLoginRequest{Rights: rights}
+func NewDelegatedLoginRequest(rights ItemSource) *DelegatedLoginRequest {
+	item := itemOf(rights)
+	return &DelegatedLoginRequest{Rights: item}
 }
 
 // ---- DeleteAttribute ----
@@ -2927,19 +2929,19 @@ func (*DeleteAttributeRequest) requestOf() Operation {
 	return OperationDeleteAttribute
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *DeleteAttributeRequest) WithUniqueIdentifier(value ID) *DeleteAttributeRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCurrentAttribute gives CurrentAttribute, and returns the structure. From 1.7.0 on.
+// WithCurrentAttribute gives CurrentAttribute, and returns the structure. From 2.0.0 on.
 func (r *DeleteAttributeRequest) WithCurrentAttribute(value ItemSource) *DeleteAttributeRequest {
 	r.CurrentAttribute = itemOf(value)
 	return r
 }
 
-// WithAttributeReference gives AttributeReference, and returns the structure. From 1.7.0 on.
+// WithAttributeReference gives AttributeReference, and returns the structure. From 2.0.0 on.
 func (r *DeleteAttributeRequest) WithAttributeReference(value ItemSource) *DeleteAttributeRequest {
 	r.AttributeReference = itemOf(value)
 	return r
@@ -3080,31 +3082,31 @@ func (*DeriveKeyRequest) requestOf() Operation {
 	return OperationDeriveKey
 }
 
-// WithObjectType gives ObjectType, and returns the structure. From 1.7.0 on.
+// WithObjectType gives ObjectType, and returns the structure. From 2.0.0 on.
 func (r *DeriveKeyRequest) WithObjectType(value ObjectType) *DeriveKeyRequest {
 	r.ObjectType = value
 	return r
 }
 
-// WithUniqueIdentifiers gives UniqueIdentifiers, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifiers gives UniqueIdentifiers, and returns the structure. From 2.0.0 on.
 func (r *DeriveKeyRequest) WithUniqueIdentifiers(value []ID) *DeriveKeyRequest {
 	r.UniqueIdentifiers = value
 	return r
 }
 
-// WithDerivationMethod gives DerivationMethod, and returns the structure. From 1.7.0 on.
+// WithDerivationMethod gives DerivationMethod, and returns the structure. From 2.0.0 on.
 func (r *DeriveKeyRequest) WithDerivationMethod(value DerivationMethod) *DeriveKeyRequest {
 	r.DerivationMethod = value
 	return r
 }
 
-// WithDerivationParameters gives DerivationParameters, and returns the structure. From 1.7.0 on.
+// WithDerivationParameters gives DerivationParameters, and returns the structure. From 2.0.0 on.
 func (r *DeriveKeyRequest) WithDerivationParameters(value ItemSource) *DeriveKeyRequest {
 	r.DerivationParameters = itemOf(value)
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *DeriveKeyRequest) WithAttributes(value *Attributes) *DeriveKeyRequest {
 	r.Attributes = value
 	return r
@@ -3225,8 +3227,9 @@ func (o operations) DeriveKey(ctx context.Context, request *DeriveKeyRequest) (*
 // returns. From 1.6.0 on.
 //
 // Rust: `client.derive_key`.
-func NewDeriveKeyRequest(objectType ObjectType, id ID, derivationMethod DerivationMethod, derivationParameters *Item) *DeriveKeyRequest {
-	return &DeriveKeyRequest{ObjectType: objectType, UniqueIdentifiers: []ID{given(id)}, DerivationMethod: derivationMethod, DerivationParameters: derivationParameters}
+func NewDeriveKeyRequest(objectType ObjectType, id ID, derivationMethod DerivationMethod, derivationParameters ItemSource) *DeriveKeyRequest {
+	item := itemOf(derivationParameters)
+	return &DeriveKeyRequest{ObjectType: objectType, UniqueIdentifiers: []ID{given(id)}, DerivationMethod: derivationMethod, DerivationParameters: item}
 }
 
 // ---- Destroy ----
@@ -3246,7 +3249,7 @@ func (*DestroyRequest) requestOf() Operation {
 	return OperationDestroy
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *DestroyRequest) WithUniqueIdentifier(value ID) *DestroyRequest {
 	r.UniqueIdentifier = value
 	return r
@@ -3372,7 +3375,7 @@ func (*DiscoverVersionsRequest) requestOf() Operation {
 	return OperationDiscoverVersions
 }
 
-// WithProtocolVersions gives ProtocolVersions, and returns the structure. From 1.7.0 on.
+// WithProtocolVersions gives ProtocolVersions, and returns the structure. From 2.0.0 on.
 func (r *DiscoverVersionsRequest) WithProtocolVersions(values ...ItemSource) *DiscoverVersionsRequest {
 	r.ProtocolVersions = itemsOf(values)
 	return r
@@ -3515,19 +3518,19 @@ func (*EncapsulateRequest) requestOf() Operation {
 	return OperationEncapsulate
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *EncapsulateRequest) WithUniqueIdentifier(value ID) *EncapsulateRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *EncapsulateRequest) WithCryptographicParameters(value ItemSource) *EncapsulateRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *EncapsulateRequest) WithAttributes(value *Attributes) *EncapsulateRequest {
 	r.Attributes = value
 	return r
@@ -3705,49 +3708,49 @@ func (*EncryptRequest) requestOf() Operation {
 	return OperationEncrypt
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithUniqueIdentifier(value ID) *EncryptRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithCryptographicParameters(value ItemSource) *EncryptRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithData(value OperationData) *EncryptRequest {
 	r.Data = value
 	return r
 }
 
-// WithIVCounterNonce gives IVCounterNonce, and returns the structure. From 1.7.0 on.
+// WithIVCounterNonce gives IVCounterNonce, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithIVCounterNonce(value []byte) *EncryptRequest {
 	r.IVCounterNonce = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithCorrelationValue(value []byte) *EncryptRequest {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInitIndicator gives InitIndicator, and returns the structure. From 1.7.0 on.
+// WithInitIndicator gives InitIndicator, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithInitIndicator(value *bool) *EncryptRequest {
 	r.InitIndicator = value
 	return r
 }
 
-// WithFinalIndicator gives FinalIndicator, and returns the structure. From 1.7.0 on.
+// WithFinalIndicator gives FinalIndicator, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithFinalIndicator(value *bool) *EncryptRequest {
 	r.FinalIndicator = value
 	return r
 }
 
-// WithAuthenticatedEncryptionAdditionalData gives AuthenticatedEncryptionAdditionalData, and returns the structure. From 1.7.0 on.
+// WithAuthenticatedEncryptionAdditionalData gives AuthenticatedEncryptionAdditionalData, and returns the structure. From 2.0.0 on.
 func (r *EncryptRequest) WithAuthenticatedEncryptionAdditionalData(value []byte) *EncryptRequest {
 	r.AuthenticatedEncryptionAdditionalData = value
 	return r
@@ -3950,31 +3953,31 @@ func (*ExportRequest) requestOf() Operation {
 	return OperationExport
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ExportRequest) WithUniqueIdentifier(value ID) *ExportRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithKeyFormatType gives KeyFormatType, and returns the structure. From 1.7.0 on.
+// WithKeyFormatType gives KeyFormatType, and returns the structure. From 2.0.0 on.
 func (r *ExportRequest) WithKeyFormatType(value KeyFormatType) *ExportRequest {
 	r.KeyFormatType = value
 	return r
 }
 
-// WithKeyWrapType gives KeyWrapType, and returns the structure. From 1.7.0 on.
+// WithKeyWrapType gives KeyWrapType, and returns the structure. From 2.0.0 on.
 func (r *ExportRequest) WithKeyWrapType(value KeyWrapType) *ExportRequest {
 	r.KeyWrapType = value
 	return r
 }
 
-// WithKeyCompressionType gives KeyCompressionType, and returns the structure. From 1.7.0 on.
+// WithKeyCompressionType gives KeyCompressionType, and returns the structure. From 2.0.0 on.
 func (r *ExportRequest) WithKeyCompressionType(value KeyCompressionType) *ExportRequest {
 	r.KeyCompressionType = value
 	return r
 }
 
-// WithKeyWrappingSpecification gives KeyWrappingSpecification, and returns the structure. From 1.7.0 on.
+// WithKeyWrappingSpecification gives KeyWrappingSpecification, and returns the structure. From 2.0.0 on.
 func (r *ExportRequest) WithKeyWrappingSpecification(value ItemSource) *ExportRequest {
 	r.KeyWrappingSpecification = itemOf(value)
 	return r
@@ -4150,31 +4153,31 @@ func (*GetRequest) requestOf() Operation {
 	return OperationGet
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *GetRequest) WithUniqueIdentifier(value ID) *GetRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithKeyFormatType gives KeyFormatType, and returns the structure. From 1.7.0 on.
+// WithKeyFormatType gives KeyFormatType, and returns the structure. From 2.0.0 on.
 func (r *GetRequest) WithKeyFormatType(value KeyFormatType) *GetRequest {
 	r.KeyFormatType = value
 	return r
 }
 
-// WithKeyWrapType gives KeyWrapType, and returns the structure. From 1.7.0 on.
+// WithKeyWrapType gives KeyWrapType, and returns the structure. From 2.0.0 on.
 func (r *GetRequest) WithKeyWrapType(value KeyWrapType) *GetRequest {
 	r.KeyWrapType = value
 	return r
 }
 
-// WithKeyCompressionType gives KeyCompressionType, and returns the structure. From 1.7.0 on.
+// WithKeyCompressionType gives KeyCompressionType, and returns the structure. From 2.0.0 on.
 func (r *GetRequest) WithKeyCompressionType(value KeyCompressionType) *GetRequest {
 	r.KeyCompressionType = value
 	return r
 }
 
-// WithKeyWrappingSpecification gives KeyWrappingSpecification, and returns the structure. From 1.7.0 on.
+// WithKeyWrappingSpecification gives KeyWrappingSpecification, and returns the structure. From 2.0.0 on.
 func (r *GetRequest) WithKeyWrappingSpecification(value ItemSource) *GetRequest {
 	r.KeyWrappingSpecification = itemOf(value)
 	return r
@@ -4319,7 +4322,7 @@ func (*GetAttributeListRequest) requestOf() Operation {
 	return OperationGetAttributeList
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *GetAttributeListRequest) WithUniqueIdentifier(value ID) *GetAttributeListRequest {
 	r.UniqueIdentifier = value
 	return r
@@ -4464,13 +4467,13 @@ func (*GetAttributesRequest) requestOf() Operation {
 	return OperationGetAttributes
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *GetAttributesRequest) WithUniqueIdentifier(value ID) *GetAttributesRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithAttributeReferences gives AttributeReferences, and returns the structure. From 1.7.0 on.
+// WithAttributeReferences gives AttributeReferences, and returns the structure. From 2.0.0 on.
 func (r *GetAttributesRequest) WithAttributeReferences(values ...ItemSource) *GetAttributesRequest {
 	r.AttributeReferences = itemsOf(values)
 	return r
@@ -4732,13 +4735,13 @@ func (*GetUsageAllocationRequest) requestOf() Operation {
 	return OperationGetUsageAllocation
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *GetUsageAllocationRequest) WithUniqueIdentifier(value ID) *GetUsageAllocationRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithUsageLimitsCount gives UsageLimitsCount, and returns the structure. From 1.7.0 on.
+// WithUsageLimitsCount gives UsageLimitsCount, and returns the structure. From 2.0.0 on.
 func (r *GetUsageAllocationRequest) WithUsageLimitsCount(value int64) *GetUsageAllocationRequest {
 	r.UsageLimitsCount = value
 	return r
@@ -4891,31 +4894,31 @@ func (*HashRequest) requestOf() Operation {
 	return OperationHash
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *HashRequest) WithCryptographicParameters(value ItemSource) *HashRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *HashRequest) WithData(value OperationData) *HashRequest {
 	r.Data = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *HashRequest) WithCorrelationValue(value []byte) *HashRequest {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInitIndicator gives InitIndicator, and returns the structure. From 1.7.0 on.
+// WithInitIndicator gives InitIndicator, and returns the structure. From 2.0.0 on.
 func (r *HashRequest) WithInitIndicator(value *bool) *HashRequest {
 	r.InitIndicator = value
 	return r
 }
 
-// WithFinalIndicator gives FinalIndicator, and returns the structure. From 1.7.0 on.
+// WithFinalIndicator gives FinalIndicator, and returns the structure. From 2.0.0 on.
 func (r *HashRequest) WithFinalIndicator(value *bool) *HashRequest {
 	r.FinalIndicator = value
 	return r
@@ -5063,8 +5066,9 @@ func (o operations) Hash(ctx context.Context, request *HashRequest) (*HashRespon
 // returns. From 1.6.0 on.
 //
 // Rust: `client.hash`.
-func NewHashRequest(cryptographicParameters *Item, data []byte) *HashRequest {
-	return &HashRequest{CryptographicParameters: cryptographicParameters, Data: DataBytes(data)}
+func NewHashRequest(cryptographicParameters ItemSource, data []byte) *HashRequest {
+	item := itemOf(cryptographicParameters)
+	return &HashRequest{CryptographicParameters: item, Data: DataBytes(data)}
 }
 
 // ---- Import ----
@@ -5102,37 +5106,37 @@ func (*ImportRequest) requestOf() Operation {
 	return OperationImport
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ImportRequest) WithUniqueIdentifier(value ID) *ImportRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithObjectType gives ObjectType, and returns the structure. From 1.7.0 on.
+// WithObjectType gives ObjectType, and returns the structure. From 2.0.0 on.
 func (r *ImportRequest) WithObjectType(value ObjectType) *ImportRequest {
 	r.ObjectType = value
 	return r
 }
 
-// WithReplaceExisting gives ReplaceExisting, and returns the structure. From 1.7.0 on.
+// WithReplaceExisting gives ReplaceExisting, and returns the structure. From 2.0.0 on.
 func (r *ImportRequest) WithReplaceExisting(value *bool) *ImportRequest {
 	r.ReplaceExisting = value
 	return r
 }
 
-// WithKeyWrapType gives KeyWrapType, and returns the structure. From 1.7.0 on.
+// WithKeyWrapType gives KeyWrapType, and returns the structure. From 2.0.0 on.
 func (r *ImportRequest) WithKeyWrapType(value KeyWrapType) *ImportRequest {
 	r.KeyWrapType = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *ImportRequest) WithAttributes(value *Attributes) *ImportRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithObject gives Object, and returns the structure. From 1.7.0 on.
+// WithObject gives Object, and returns the structure. From 2.0.0 on.
 // If ObjectType is 0, it is read from the object; it stays if another is given after.
 func (r *ImportRequest) WithObject(value ItemSource) *ImportRequest {
 	r.Object = itemOf(value)
@@ -5268,8 +5272,9 @@ func (o operations) Import(ctx context.Context, request *ImportRequest) (*Import
 // returns. From 1.6.0 on.
 //
 // Rust: `client.import`.
-func NewImportRequest(id ID, object *Item) *ImportRequest {
-	return &ImportRequest{UniqueIdentifier: given(id), Object: object, ObjectType: objectTypeOf(object)}
+func NewImportRequest(id ID, object ItemSource) *ImportRequest {
+	item := itemOf(object)
+	return &ImportRequest{UniqueIdentifier: given(id), Object: item, ObjectType: objectTypeOf(item)}
 }
 
 // ---- Interop ----
@@ -5290,13 +5295,13 @@ func (*InteropRequest) requestOf() Operation {
 	return OperationInterop
 }
 
-// WithInteropFunction gives InteropFunction, and returns the structure. From 1.7.0 on.
+// WithInteropFunction gives InteropFunction, and returns the structure. From 2.0.0 on.
 func (r *InteropRequest) WithInteropFunction(value InteropFunction) *InteropRequest {
 	r.InteropFunction = value
 	return r
 }
 
-// WithInteropIdentifier gives InteropIdentifier, and returns the structure. From 1.7.0 on.
+// WithInteropIdentifier gives InteropIdentifier, and returns the structure. From 2.0.0 on.
 func (r *InteropRequest) WithInteropIdentifier(value string) *InteropRequest {
 	r.InteropIdentifier = value
 	return r
@@ -5440,31 +5445,31 @@ func (*JoinSplitKeyRequest) requestOf() Operation {
 	return OperationJoinSplitKey
 }
 
-// WithObjectType gives ObjectType, and returns the structure. From 1.7.0 on.
+// WithObjectType gives ObjectType, and returns the structure. From 2.0.0 on.
 func (r *JoinSplitKeyRequest) WithObjectType(value ObjectType) *JoinSplitKeyRequest {
 	r.ObjectType = value
 	return r
 }
 
-// WithUniqueIdentifiers gives UniqueIdentifiers, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifiers gives UniqueIdentifiers, and returns the structure. From 2.0.0 on.
 func (r *JoinSplitKeyRequest) WithUniqueIdentifiers(value []ID) *JoinSplitKeyRequest {
 	r.UniqueIdentifiers = value
 	return r
 }
 
-// WithSecretDataType gives SecretDataType, and returns the structure. From 1.7.0 on.
+// WithSecretDataType gives SecretDataType, and returns the structure. From 2.0.0 on.
 func (r *JoinSplitKeyRequest) WithSecretDataType(value SecretDataType) *JoinSplitKeyRequest {
 	r.SecretDataType = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *JoinSplitKeyRequest) WithAttributes(value *Attributes) *JoinSplitKeyRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *JoinSplitKeyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *JoinSplitKeyRequest {
 	r.ProtectionStorageMasks = value
 	return r
@@ -5627,37 +5632,37 @@ func (*LocateRequest) requestOf() Operation {
 	return OperationLocate
 }
 
-// WithMaximumItems gives MaximumItems, and returns the structure. From 1.7.0 on.
+// WithMaximumItems gives MaximumItems, and returns the structure. From 2.0.0 on.
 func (r *LocateRequest) WithMaximumItems(value *int32) *LocateRequest {
 	r.MaximumItems = value
 	return r
 }
 
-// WithOffsetItems gives OffsetItems, and returns the structure. From 1.7.0 on.
+// WithOffsetItems gives OffsetItems, and returns the structure. From 2.0.0 on.
 func (r *LocateRequest) WithOffsetItems(value *int32) *LocateRequest {
 	r.OffsetItems = value
 	return r
 }
 
-// WithStorageStatusMask gives StorageStatusMask, and returns the structure. From 1.7.0 on.
+// WithStorageStatusMask gives StorageStatusMask, and returns the structure. From 2.0.0 on.
 func (r *LocateRequest) WithStorageStatusMask(value *StorageStatusMask) *LocateRequest {
 	r.StorageStatusMask = value
 	return r
 }
 
-// WithObjectGroupMember gives ObjectGroupMember, and returns the structure. From 1.7.0 on.
+// WithObjectGroupMember gives ObjectGroupMember, and returns the structure. From 2.0.0 on.
 func (r *LocateRequest) WithObjectGroupMember(value ObjectGroupMember) *LocateRequest {
 	r.ObjectGroupMember = value
 	return r
 }
 
-// WithObjectClassMask gives ObjectClassMask, and returns the structure. From 1.7.0 on.
+// WithObjectClassMask gives ObjectClassMask, and returns the structure. From 2.0.0 on.
 func (r *LocateRequest) WithObjectClassMask(value *ObjectClassMask) *LocateRequest {
 	r.ObjectClassMask = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *LocateRequest) WithAttributes(value *Attributes) *LocateRequest {
 	r.Attributes = value
 	return r
@@ -5842,7 +5847,7 @@ func (*LogRequest) requestOf() Operation {
 	return OperationLog
 }
 
-// WithLogMessage gives LogMessage, and returns the structure. From 1.7.0 on.
+// WithLogMessage gives LogMessage, and returns the structure. From 2.0.0 on.
 func (r *LogRequest) WithLogMessage(value string) *LogRequest {
 	r.LogMessage = value
 	return r
@@ -5977,19 +5982,19 @@ func (*LoginRequest) requestOf() Operation {
 	return OperationLogin
 }
 
-// WithLeaseTime gives LeaseTime, and returns the structure. From 1.7.0 on.
+// WithLeaseTime gives LeaseTime, and returns the structure. From 2.0.0 on.
 func (r *LoginRequest) WithLeaseTime(value ItemSource) *LoginRequest {
 	r.LeaseTime = itemOf(value)
 	return r
 }
 
-// WithRequestCount gives RequestCount, and returns the structure. From 1.7.0 on.
+// WithRequestCount gives RequestCount, and returns the structure. From 2.0.0 on.
 func (r *LoginRequest) WithRequestCount(value *int32) *LoginRequest {
 	r.RequestCount = value
 	return r
 }
 
-// WithUsageLimits gives UsageLimits, and returns the structure. From 1.7.0 on.
+// WithUsageLimits gives UsageLimits, and returns the structure. From 2.0.0 on.
 func (r *LoginRequest) WithUsageLimits(value ItemSource) *LoginRequest {
 	r.UsageLimits = itemOf(value)
 	return r
@@ -6137,7 +6142,7 @@ func (*LogoutRequest) requestOf() Operation {
 	return OperationLogout
 }
 
-// WithTicket gives Ticket, and returns the structure. From 1.7.0 on.
+// WithTicket gives Ticket, and returns the structure. From 2.0.0 on.
 func (r *LogoutRequest) WithTicket(value ItemSource) *LogoutRequest {
 	r.Ticket = itemOf(value)
 	return r
@@ -6244,8 +6249,9 @@ func (o operations) Logout(ctx context.Context, request *LogoutRequest) (*Logout
 // returns. From 1.6.0 on.
 //
 // Rust: `client.logout`.
-func NewLogoutRequest(ticket *Item) *LogoutRequest {
-	return &LogoutRequest{Ticket: ticket}
+func NewLogoutRequest(ticket ItemSource) *LogoutRequest {
+	item := itemOf(ticket)
+	return &LogoutRequest{Ticket: item}
 }
 
 // ---- MAC ----
@@ -6289,37 +6295,37 @@ func (*MACRequest) requestOf() Operation {
 	return OperationMAC
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *MACRequest) WithUniqueIdentifier(value ID) *MACRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *MACRequest) WithCryptographicParameters(value ItemSource) *MACRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *MACRequest) WithData(value OperationData) *MACRequest {
 	r.Data = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *MACRequest) WithCorrelationValue(value []byte) *MACRequest {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInitIndicator gives InitIndicator, and returns the structure. From 1.7.0 on.
+// WithInitIndicator gives InitIndicator, and returns the structure. From 2.0.0 on.
 func (r *MACRequest) WithInitIndicator(value *bool) *MACRequest {
 	r.InitIndicator = value
 	return r
 }
 
-// WithFinalIndicator gives FinalIndicator, and returns the structure. From 1.7.0 on.
+// WithFinalIndicator gives FinalIndicator, and returns the structure. From 2.0.0 on.
 func (r *MACRequest) WithFinalIndicator(value *bool) *MACRequest {
 	r.FinalIndicator = value
 	return r
@@ -6516,43 +6522,43 @@ func (*MACVerifyRequest) requestOf() Operation {
 	return OperationMACVerify
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *MACVerifyRequest) WithUniqueIdentifier(value ID) *MACVerifyRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *MACVerifyRequest) WithCryptographicParameters(value ItemSource) *MACVerifyRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *MACVerifyRequest) WithData(value OperationData) *MACVerifyRequest {
 	r.Data = value
 	return r
 }
 
-// WithMACData gives MACData, and returns the structure. From 1.7.0 on.
+// WithMACData gives MACData, and returns the structure. From 2.0.0 on.
 func (r *MACVerifyRequest) WithMACData(value []byte) *MACVerifyRequest {
 	r.MACData = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *MACVerifyRequest) WithCorrelationValue(value []byte) *MACVerifyRequest {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInitIndicator gives InitIndicator, and returns the structure. From 1.7.0 on.
+// WithInitIndicator gives InitIndicator, and returns the structure. From 2.0.0 on.
 func (r *MACVerifyRequest) WithInitIndicator(value *bool) *MACVerifyRequest {
 	r.InitIndicator = value
 	return r
 }
 
-// WithFinalIndicator gives FinalIndicator, and returns the structure. From 1.7.0 on.
+// WithFinalIndicator gives FinalIndicator, and returns the structure. From 2.0.0 on.
 func (r *MACVerifyRequest) WithFinalIndicator(value *bool) *MACVerifyRequest {
 	r.FinalIndicator = value
 	return r
@@ -6732,19 +6738,19 @@ func (*ModifyAttributeRequest) requestOf() Operation {
 	return OperationModifyAttribute
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ModifyAttributeRequest) WithUniqueIdentifier(value ID) *ModifyAttributeRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCurrentAttribute gives CurrentAttribute, and returns the structure. From 1.7.0 on.
+// WithCurrentAttribute gives CurrentAttribute, and returns the structure. From 2.0.0 on.
 func (r *ModifyAttributeRequest) WithCurrentAttribute(value ItemSource) *ModifyAttributeRequest {
 	r.CurrentAttribute = itemOf(value)
 	return r
 }
 
-// WithNewAttribute gives NewAttribute, and returns the structure. From 1.7.0 on.
+// WithNewAttribute gives NewAttribute, and returns the structure. From 2.0.0 on.
 func (r *ModifyAttributeRequest) WithNewAttribute(value ItemSource) *ModifyAttributeRequest {
 	r.NewAttribute = itemOf(value)
 	return r
@@ -6881,19 +6887,19 @@ func (*NotifyRequest) requestOf() Operation {
 	return OperationNotify
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *NotifyRequest) WithUniqueIdentifier(value ID) *NotifyRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *NotifyRequest) WithAttributes(value *Attributes) *NotifyRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithDeletedAttributes gives DeletedAttributes, and returns the structure. From 1.7.0 on.
+// WithDeletedAttributes gives DeletedAttributes, and returns the structure. From 2.0.0 on.
 func (r *NotifyRequest) WithDeletedAttributes(values ...ItemSource) *NotifyRequest {
 	r.DeletedAttributes = itemsOf(values)
 	return r
@@ -7024,7 +7030,7 @@ func (*ObliterateRequest) requestOf() Operation {
 	return OperationObliterate
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ObliterateRequest) WithUniqueIdentifier(value ID) *ObliterateRequest {
 	r.UniqueIdentifier = value
 	return r
@@ -7152,7 +7158,7 @@ func (*ObtainLeaseRequest) requestOf() Operation {
 	return OperationObtainLease
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ObtainLeaseRequest) WithUniqueIdentifier(value ID) *ObtainLeaseRequest {
 	r.UniqueIdentifier = value
 	return r
@@ -7427,25 +7433,25 @@ func (*PKCS11Request) requestOf() Operation {
 	return OperationPKCS11
 }
 
-// WithInterface gives Interface, and returns the structure. From 1.7.0 on.
+// WithInterface gives Interface, and returns the structure. From 2.0.0 on.
 func (r *PKCS11Request) WithInterface(value *string) *PKCS11Request {
 	r.Interface = value
 	return r
 }
 
-// WithFunction gives Function, and returns the structure. From 1.7.0 on.
+// WithFunction gives Function, and returns the structure. From 2.0.0 on.
 func (r *PKCS11Request) WithFunction(value uint32) *PKCS11Request {
 	r.Function = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *PKCS11Request) WithCorrelationValue(value []byte) *PKCS11Request {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInputParameters gives InputParameters, and returns the structure. From 1.7.0 on.
+// WithInputParameters gives InputParameters, and returns the structure. From 2.0.0 on.
 func (r *PKCS11Request) WithInputParameters(value Secret) *PKCS11Request {
 	r.InputParameters = value
 	return r
@@ -7627,7 +7633,7 @@ func (*PollRequest) requestOf() Operation {
 	return OperationPoll
 }
 
-// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 1.7.0 on.
+// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *PollRequest) WithAsynchronousCorrelationValue(value []byte) *PollRequest {
 	r.AsynchronousCorrelationValue = value
 	return r
@@ -7760,7 +7766,7 @@ func (*ProcessRequest) requestOf() Operation {
 	return OperationProcess
 }
 
-// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 1.7.0 on.
+// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *ProcessRequest) WithAsynchronousCorrelationValue(value []byte) *ProcessRequest {
 	r.AsynchronousCorrelationValue = value
 	return r
@@ -7908,31 +7914,31 @@ func (*PutRequest) requestOf() Operation {
 	return OperationPut
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *PutRequest) WithUniqueIdentifier(value ID) *PutRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithPutFunction gives PutFunction, and returns the structure. From 1.7.0 on.
+// WithPutFunction gives PutFunction, and returns the structure. From 2.0.0 on.
 func (r *PutRequest) WithPutFunction(value PutFunction) *PutRequest {
 	r.PutFunction = value
 	return r
 }
 
-// WithReplacedUniqueIdentifier gives ReplacedUniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithReplacedUniqueIdentifier gives ReplacedUniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *PutRequest) WithReplacedUniqueIdentifier(value ID) *PutRequest {
 	r.ReplacedUniqueIdentifier = value
 	return r
 }
 
-// WithObject gives Object, and returns the structure. From 1.7.0 on.
+// WithObject gives Object, and returns the structure. From 2.0.0 on.
 func (r *PutRequest) WithObject(value ItemSource) *PutRequest {
 	r.Object = itemOf(value)
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *PutRequest) WithAttributes(value *Attributes) *PutRequest {
 	r.Attributes = value
 	return r
@@ -8048,8 +8054,9 @@ func (o operations) Put(ctx context.Context, request *PutRequest) (*PutResponse,
 // returns. From 1.6.0 on.
 //
 // Rust: `client.put`.
-func NewPutRequest(id ID, object *Item) *PutRequest {
-	return &PutRequest{UniqueIdentifier: given(id), Object: object, PutFunction: PutFunctionNew}
+func NewPutRequest(id ID, object ItemSource) *PutRequest {
+	item := itemOf(object)
+	return &PutRequest{UniqueIdentifier: given(id), Object: item, PutFunction: PutFunctionNew}
 }
 
 // ---- Query ----
@@ -8071,13 +8078,13 @@ func (*QueryRequest) requestOf() Operation {
 	return OperationQuery
 }
 
-// WithQueryFunctions gives QueryFunctions, and returns the structure. From 1.7.0 on.
+// WithQueryFunctions gives QueryFunctions, and returns the structure. From 2.0.0 on.
 func (r *QueryRequest) WithQueryFunctions(value []QueryFunction) *QueryRequest {
 	r.QueryFunctions = value
 	return r
 }
 
-// WithObjectGroups gives ObjectGroups, and returns the structure. From 1.7.0 on.
+// WithObjectGroups gives ObjectGroups, and returns the structure. From 2.0.0 on.
 func (r *QueryRequest) WithObjectGroups(value ItemSource) *QueryRequest {
 	r.ObjectGroups = itemOf(value)
 	return r
@@ -8314,13 +8321,13 @@ func (*QueryAsynchronousRequestsRequest) requestOf() Operation {
 	return OperationQueryAsynchronousRequests
 }
 
-// WithAsynchronousCorrelationValues gives AsynchronousCorrelationValues, and returns the structure. From 1.7.0 on.
+// WithAsynchronousCorrelationValues gives AsynchronousCorrelationValues, and returns the structure. From 2.0.0 on.
 func (r *QueryAsynchronousRequestsRequest) WithAsynchronousCorrelationValues(value ItemSource) *QueryAsynchronousRequestsRequest {
 	r.AsynchronousCorrelationValues = itemOf(value)
 	return r
 }
 
-// WithOperations gives Operations, and returns the structure. From 1.7.0 on.
+// WithOperations gives Operations, and returns the structure. From 2.0.0 on.
 func (r *QueryAsynchronousRequestsRequest) WithOperations(value ItemSource) *QueryAsynchronousRequestsRequest {
 	r.Operations = itemOf(value)
 	return r
@@ -8486,43 +8493,43 @@ func (*ReCertifyRequest) requestOf() Operation {
 	return OperationReCertify
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ReCertifyRequest) WithUniqueIdentifier(value ID) *ReCertifyRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCertificateRequestUniqueIdentifier gives CertificateRequestUniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithCertificateRequestUniqueIdentifier gives CertificateRequestUniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ReCertifyRequest) WithCertificateRequestUniqueIdentifier(value ID) *ReCertifyRequest {
 	r.CertificateRequestUniqueIdentifier = value
 	return r
 }
 
-// WithCertificateRequestType gives CertificateRequestType, and returns the structure. From 1.7.0 on.
+// WithCertificateRequestType gives CertificateRequestType, and returns the structure. From 2.0.0 on.
 func (r *ReCertifyRequest) WithCertificateRequestType(value CertificateRequestType) *ReCertifyRequest {
 	r.CertificateRequestType = value
 	return r
 }
 
-// WithCertificateRequestValue gives CertificateRequestValue, and returns the structure. From 1.7.0 on.
+// WithCertificateRequestValue gives CertificateRequestValue, and returns the structure. From 2.0.0 on.
 func (r *ReCertifyRequest) WithCertificateRequestValue(value []byte) *ReCertifyRequest {
 	r.CertificateRequestValue = value
 	return r
 }
 
-// WithOffset gives Offset, and returns the structure. From 1.7.0 on.
+// WithOffset gives Offset, and returns the structure. From 2.0.0 on.
 func (r *ReCertifyRequest) WithOffset(value *uint32) *ReCertifyRequest {
 	r.Offset = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *ReCertifyRequest) WithAttributes(value *Attributes) *ReCertifyRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *ReCertifyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *ReCertifyRequest {
 	r.ProtectionStorageMasks = value
 	return r
@@ -8690,25 +8697,25 @@ func (*ReKeyRequest) requestOf() Operation {
 	return OperationReKey
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ReKeyRequest) WithUniqueIdentifier(value ID) *ReKeyRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithOffset gives Offset, and returns the structure. From 1.7.0 on.
+// WithOffset gives Offset, and returns the structure. From 2.0.0 on.
 func (r *ReKeyRequest) WithOffset(value *uint32) *ReKeyRequest {
 	r.Offset = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *ReKeyRequest) WithAttributes(value *Attributes) *ReKeyRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *ReKeyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyRequest {
 	r.ProtectionStorageMasks = value
 	return r
@@ -8878,49 +8885,49 @@ func (*ReKeyKeyPairRequest) requestOf() Operation {
 	return OperationReKeyKeyPair
 }
 
-// WithPrivateKeyUniqueIdentifier gives PrivateKeyUniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithPrivateKeyUniqueIdentifier gives PrivateKeyUniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithPrivateKeyUniqueIdentifier(value ID) *ReKeyKeyPairRequest {
 	r.PrivateKeyUniqueIdentifier = value
 	return r
 }
 
-// WithOffset gives Offset, and returns the structure. From 1.7.0 on.
+// WithOffset gives Offset, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithOffset(value *uint32) *ReKeyKeyPairRequest {
 	r.Offset = value
 	return r
 }
 
-// WithCommonAttributes gives CommonAttributes, and returns the structure. From 1.7.0 on.
+// WithCommonAttributes gives CommonAttributes, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithCommonAttributes(value *Attributes) *ReKeyKeyPairRequest {
 	r.CommonAttributes = value
 	return r
 }
 
-// WithPrivateKeyAttributes gives PrivateKeyAttributes, and returns the structure. From 1.7.0 on.
+// WithPrivateKeyAttributes gives PrivateKeyAttributes, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithPrivateKeyAttributes(value *Attributes) *ReKeyKeyPairRequest {
 	r.PrivateKeyAttributes = value
 	return r
 }
 
-// WithPublicKeyAttributes gives PublicKeyAttributes, and returns the structure. From 1.7.0 on.
+// WithPublicKeyAttributes gives PublicKeyAttributes, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithPublicKeyAttributes(value *Attributes) *ReKeyKeyPairRequest {
 	r.PublicKeyAttributes = value
 	return r
 }
 
-// WithCommonProtectionStorageMasks gives CommonProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithCommonProtectionStorageMasks gives CommonProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithCommonProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyKeyPairRequest {
 	r.CommonProtectionStorageMasks = value
 	return r
 }
 
-// WithPrivateProtectionStorageMasks gives PrivateProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithPrivateProtectionStorageMasks gives PrivateProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithPrivateProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyKeyPairRequest {
 	r.PrivateProtectionStorageMasks = value
 	return r
 }
 
-// WithPublicProtectionStorageMasks gives PublicProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithPublicProtectionStorageMasks gives PublicProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *ReKeyKeyPairRequest) WithPublicProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyKeyPairRequest {
 	r.PublicProtectionStorageMasks = value
 	return r
@@ -9078,13 +9085,13 @@ func (*ReProvisionRequest) requestOf() Operation {
 	return OperationReProvision
 }
 
-// WithCertificateRequest gives CertificateRequest, and returns the structure. From 1.7.0 on.
+// WithCertificateRequest gives CertificateRequest, and returns the structure. From 2.0.0 on.
 func (r *ReProvisionRequest) WithCertificateRequest(value ItemSource) *ReProvisionRequest {
 	r.CertificateRequest = itemOf(value)
 	return r
 }
 
-// WithCertificate gives Certificate, and returns the structure. From 1.7.0 on.
+// WithCertificate gives Certificate, and returns the structure. From 2.0.0 on.
 func (r *ReProvisionRequest) WithCertificate(value ItemSource) *ReProvisionRequest {
 	r.Certificate = itemOf(value)
 	return r
@@ -9221,7 +9228,7 @@ func (*RecoverRequest) requestOf() Operation {
 	return OperationRecover
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *RecoverRequest) WithUniqueIdentifier(value ID) *RecoverRequest {
 	r.UniqueIdentifier = value
 	return r
@@ -9364,19 +9371,19 @@ func (*RegisterRequest) requestOf() Operation {
 	return OperationRegister
 }
 
-// WithObjectType gives ObjectType, and returns the structure. From 1.7.0 on.
+// WithObjectType gives ObjectType, and returns the structure. From 2.0.0 on.
 func (r *RegisterRequest) WithObjectType(value ObjectType) *RegisterRequest {
 	r.ObjectType = value
 	return r
 }
 
-// WithAttributes gives Attributes, and returns the structure. From 1.7.0 on.
+// WithAttributes gives Attributes, and returns the structure. From 2.0.0 on.
 func (r *RegisterRequest) WithAttributes(value *Attributes) *RegisterRequest {
 	r.Attributes = value
 	return r
 }
 
-// WithObject gives Object, and returns the structure. From 1.7.0 on.
+// WithObject gives Object, and returns the structure. From 2.0.0 on.
 // If ObjectType is 0, it is read from the object; it stays if another is given after.
 func (r *RegisterRequest) WithObject(value ItemSource) *RegisterRequest {
 	r.Object = itemOf(value)
@@ -9386,7 +9393,7 @@ func (r *RegisterRequest) WithObject(value ItemSource) *RegisterRequest {
 	return r
 }
 
-// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 1.7.0 on.
+// WithProtectionStorageMasks gives ProtectionStorageMasks, and returns the structure. From 2.0.0 on.
 func (r *RegisterRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *RegisterRequest {
 	r.ProtectionStorageMasks = value
 	return r
@@ -9528,19 +9535,19 @@ func (*RevokeRequest) requestOf() Operation {
 	return OperationRevoke
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *RevokeRequest) WithUniqueIdentifier(value ID) *RevokeRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithRevocationReason gives RevocationReason, and returns the structure. From 1.7.0 on.
+// WithRevocationReason gives RevocationReason, and returns the structure. From 2.0.0 on.
 func (r *RevokeRequest) WithRevocationReason(value ItemSource) *RevokeRequest {
 	r.RevocationReason = itemOf(value)
 	return r
 }
 
-// WithCompromiseOccurrenceDate gives CompromiseOccurrenceDate, and returns the structure. From 1.7.0 on.
+// WithCompromiseOccurrenceDate gives CompromiseOccurrenceDate, and returns the structure. From 2.0.0 on.
 func (r *RevokeRequest) WithCompromiseOccurrenceDate(value *int64) *RevokeRequest {
 	r.CompromiseOccurrenceDate = value
 	return r
@@ -9676,7 +9683,7 @@ func (*RNGRetrieveRequest) requestOf() Operation {
 	return OperationRNGRetrieve
 }
 
-// WithDataLength gives DataLength, and returns the structure. From 1.7.0 on.
+// WithDataLength gives DataLength, and returns the structure. From 2.0.0 on.
 func (r *RNGRetrieveRequest) WithDataLength(value int32) *RNGRetrieveRequest {
 	r.DataLength = value
 	return r
@@ -9808,7 +9815,7 @@ func (*RNGSeedRequest) requestOf() Operation {
 	return OperationRNGSeed
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *RNGSeedRequest) WithData(value Secret) *RNGSeedRequest {
 	r.Data = value
 	return r
@@ -9945,13 +9952,13 @@ func (*SetAttributeRequest) requestOf() Operation {
 	return OperationSetAttribute
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *SetAttributeRequest) WithUniqueIdentifier(value ID) *SetAttributeRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithNewAttribute gives NewAttribute, and returns the structure. From 1.7.0 on.
+// WithNewAttribute gives NewAttribute, and returns the structure. From 2.0.0 on.
 func (r *SetAttributeRequest) WithNewAttribute(value ItemSource) *SetAttributeRequest {
 	r.NewAttribute = itemOf(value)
 	return r
@@ -10077,7 +10084,7 @@ func (*SetConstraintsRequest) requestOf() Operation {
 	return OperationSetConstraints
 }
 
-// WithConstraints gives Constraints, and returns the structure. From 1.7.0 on.
+// WithConstraints gives Constraints, and returns the structure. From 2.0.0 on.
 func (r *SetConstraintsRequest) WithConstraints(value ItemSource) *SetConstraintsRequest {
 	r.Constraints = itemOf(value)
 	return r
@@ -10184,8 +10191,9 @@ func (o operations) SetConstraints(ctx context.Context, request *SetConstraintsR
 // returns. From 1.6.0 on.
 //
 // Rust: `client.set_constraints`.
-func NewSetConstraintsRequest(constraints *Item) *SetConstraintsRequest {
-	return &SetConstraintsRequest{Constraints: constraints}
+func NewSetConstraintsRequest(constraints ItemSource) *SetConstraintsRequest {
+	item := itemOf(constraints)
+	return &SetConstraintsRequest{Constraints: item}
 }
 
 // ---- SetDefaults ----
@@ -10205,7 +10213,7 @@ func (*SetDefaultsRequest) requestOf() Operation {
 	return OperationSetDefaults
 }
 
-// WithDefaultsInformation gives DefaultsInformation, and returns the structure. From 1.7.0 on.
+// WithDefaultsInformation gives DefaultsInformation, and returns the structure. From 2.0.0 on.
 func (r *SetDefaultsRequest) WithDefaultsInformation(value ItemSource) *SetDefaultsRequest {
 	r.DefaultsInformation = itemOf(value)
 	return r
@@ -10312,8 +10320,9 @@ func (o operations) SetDefaults(ctx context.Context, request *SetDefaultsRequest
 // returns. From 1.6.0 on.
 //
 // Rust: `client.set_defaults`.
-func NewSetDefaultsRequest(defaultsInformation *Item) *SetDefaultsRequest {
-	return &SetDefaultsRequest{DefaultsInformation: defaultsInformation}
+func NewSetDefaultsRequest(defaultsInformation ItemSource) *SetDefaultsRequest {
+	item := itemOf(defaultsInformation)
+	return &SetDefaultsRequest{DefaultsInformation: item}
 }
 
 // ---- SetEndpointRole ----
@@ -10331,7 +10340,7 @@ func (*SetEndpointRoleRequest) requestOf() Operation {
 	return OperationSetEndpointRole
 }
 
-// WithEndpointRole gives EndpointRole, and returns the structure. From 1.7.0 on.
+// WithEndpointRole gives EndpointRole, and returns the structure. From 2.0.0 on.
 func (r *SetEndpointRoleRequest) WithEndpointRole(value EndpointRole) *SetEndpointRoleRequest {
 	r.EndpointRole = value
 	return r
@@ -10492,43 +10501,43 @@ func (*SignRequest) requestOf() Operation {
 	return OperationSign
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *SignRequest) WithUniqueIdentifier(value ID) *SignRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *SignRequest) WithCryptographicParameters(value ItemSource) *SignRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *SignRequest) WithData(value OperationData) *SignRequest {
 	r.Data = value
 	return r
 }
 
-// WithDigestedData gives DigestedData, and returns the structure. From 1.7.0 on.
+// WithDigestedData gives DigestedData, and returns the structure. From 2.0.0 on.
 func (r *SignRequest) WithDigestedData(value []byte) *SignRequest {
 	r.DigestedData = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *SignRequest) WithCorrelationValue(value []byte) *SignRequest {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInitIndicator gives InitIndicator, and returns the structure. From 1.7.0 on.
+// WithInitIndicator gives InitIndicator, and returns the structure. From 2.0.0 on.
 func (r *SignRequest) WithInitIndicator(value *bool) *SignRequest {
 	r.InitIndicator = value
 	return r
 }
 
-// WithFinalIndicator gives FinalIndicator, and returns the structure. From 1.7.0 on.
+// WithFinalIndicator gives FinalIndicator, and returns the structure. From 2.0.0 on.
 func (r *SignRequest) WithFinalIndicator(value *bool) *SignRequest {
 	r.FinalIndicator = value
 	return r
@@ -10731,49 +10740,49 @@ func (*SignatureVerifyRequest) requestOf() Operation {
 	return OperationSignatureVerify
 }
 
-// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifier gives UniqueIdentifier, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithUniqueIdentifier(value ID) *SignatureVerifyRequest {
 	r.UniqueIdentifier = value
 	return r
 }
 
-// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 1.7.0 on.
+// WithCryptographicParameters gives CryptographicParameters, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithCryptographicParameters(value ItemSource) *SignatureVerifyRequest {
 	r.CryptographicParameters = itemOf(value)
 	return r
 }
 
-// WithData gives Data, and returns the structure. From 1.7.0 on.
+// WithData gives Data, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithData(value OperationData) *SignatureVerifyRequest {
 	r.Data = value
 	return r
 }
 
-// WithDigestedData gives DigestedData, and returns the structure. From 1.7.0 on.
+// WithDigestedData gives DigestedData, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithDigestedData(value []byte) *SignatureVerifyRequest {
 	r.DigestedData = value
 	return r
 }
 
-// WithSignatureData gives SignatureData, and returns the structure. From 1.7.0 on.
+// WithSignatureData gives SignatureData, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithSignatureData(value []byte) *SignatureVerifyRequest {
 	r.SignatureData = value
 	return r
 }
 
-// WithCorrelationValue gives CorrelationValue, and returns the structure. From 1.7.0 on.
+// WithCorrelationValue gives CorrelationValue, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithCorrelationValue(value []byte) *SignatureVerifyRequest {
 	r.CorrelationValue = value
 	return r
 }
 
-// WithInitIndicator gives InitIndicator, and returns the structure. From 1.7.0 on.
+// WithInitIndicator gives InitIndicator, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithInitIndicator(value *bool) *SignatureVerifyRequest {
 	r.InitIndicator = value
 	return r
 }
 
-// WithFinalIndicator gives FinalIndicator, and returns the structure. From 1.7.0 on.
+// WithFinalIndicator gives FinalIndicator, and returns the structure. From 2.0.0 on.
 func (r *SignatureVerifyRequest) WithFinalIndicator(value *bool) *SignatureVerifyRequest {
 	r.FinalIndicator = value
 	return r
@@ -10961,19 +10970,19 @@ func (*ValidateRequest) requestOf() Operation {
 	return OperationValidate
 }
 
-// WithCertificates gives Certificates, and returns the structure. From 1.7.0 on.
+// WithCertificates gives Certificates, and returns the structure. From 2.0.0 on.
 func (r *ValidateRequest) WithCertificates(values ...ItemSource) *ValidateRequest {
 	r.Certificates = itemsOf(values)
 	return r
 }
 
-// WithUniqueIdentifiers gives UniqueIdentifiers, and returns the structure. From 1.7.0 on.
+// WithUniqueIdentifiers gives UniqueIdentifiers, and returns the structure. From 2.0.0 on.
 func (r *ValidateRequest) WithUniqueIdentifiers(value []ID) *ValidateRequest {
 	r.UniqueIdentifiers = value
 	return r
 }
 
-// WithValidityDate gives ValidityDate, and returns the structure. From 1.7.0 on.
+// WithValidityDate gives ValidityDate, and returns the structure. From 2.0.0 on.
 func (r *ValidateRequest) WithValidityDate(value *int64) *ValidateRequest {
 	r.ValidityDate = value
 	return r

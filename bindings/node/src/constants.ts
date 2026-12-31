@@ -439,6 +439,23 @@ export const TimeStamp = {
 } as const;
 export type TimeStamp = Open<typeof TimeStamp>;
 
+/** How a key is wrapped with an AES one (`client.get_wrapped_key`). From 2.0.0 on. */
+export const WrapMode = {
+  /**
+   * AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
+   * `kmip_create_request_set_aes_key` gives a key to wrap.
+   */
+  PADDED: 0x0,
+  /** AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights. */
+  UNPADDED: 0x1,
+  /**
+   * It is not said, and the server takes what the wrapping key says: for a key that is not
+   * of AES, or a server that refuses the other two.
+   */
+  OF_THE_KEY: 0x2,
+} as const;
+export type WrapMode = Open<typeof WrapMode>;
+
 /**
  * What a new key is for, which decides its *Cryptographic Usage Mask*: what that
  * needs, and nothing else.

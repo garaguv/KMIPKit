@@ -67,7 +67,7 @@ def test_every_call_is_an_event_a_measure_and_a_span(servers: Servers) -> None:
 
     with Pool(options(servers, trace=trace), 2) as pool:
         telemetry.observe_pool("kms", pool)
-        with pool.get() as client:
+        with pool.acquire() as client:
             assert pool.in_use == 1
             client.discover_versions()
             with pytest.raises(kmipkit.KmipError):
@@ -78,6 +78,8 @@ def test_every_call_is_an_event_a_measure_and_a_span(servers: Servers) -> None:
             )
             assert used == [("idle", 0), ("used", 1)]
         assert pool.in_use == 0
+    # Closed: it still says its size, and is not reported.
+    assert pool.size == 2 and not points(reader, "kmip.client.connection.max")
 
     systems = {
         attributes["rpc.system.name"]
@@ -144,7 +146,7 @@ def test_a_pool_that_is_gone_is_not_kept(servers: Servers) -> None:
 class APool:
     """What the gauges read of a pool."""
 
-    in_use, idle, size = 2, 1, 4
+    in_use, idle, size, closed = 2, 1, 4, False
 
 
 def test_a_pool_is_observed_until_it_is_stopped() -> None:
@@ -217,7 +219,7 @@ def test_the_span_of_a_call_of_a_client_is_under_that_of_the_program(servers: Se
             client.query()
             batch = client.batch()
             batch.add(QueryRequest())
-            client.send_batch(batch)
+            batch.send()
             with Envelope(key) as envelope:
                 envelope.seal(client, b"data", b"")
     assert under(spans) == {task.get_span_context().span_id: ["Batch", "Encrypt", "Query"]}
@@ -233,9 +235,7 @@ def test_the_span_of_a_request_of_an_async_pool_is_under_where_it_was_made(
             batch = pool.batch()
             batch.add(QueryRequest())
             # In flight at once, those of the other task too.
-            await asyncio.gather(
-                pool.query(), pool.send_raw(QueryRequest()), pool.send_batch(batch)
-            )
+            await asyncio.gather(pool.query(), pool.send_raw(QueryRequest()), batch.send())
             await pool.query()
             return task.get_span_context().span_id
 

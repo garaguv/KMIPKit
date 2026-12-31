@@ -88,7 +88,7 @@ def options(servers: Servers, **changes: object) -> Options:
         ca_file=servers.ca,
         certificate_file=servers.certificate,
         key_file=servers.key,
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
@@ -233,7 +233,7 @@ def test_batch(servers: Servers, client: Client) -> None:
     second = batch.get(unique_identifier="no-such-object")
     third = batch.add(operations.DestroyRequest(unique_identifier=key))
     assert (first.index, second.index, third.index) == (0, 1, 2)
-    results = client.send_batch(batch)
+    results = batch.send()
     assert len(results) == 3
     assert results.raw_ttlv is not None and results.raw_json is None
     assert results.get(first).object is not None
@@ -246,7 +246,7 @@ def test_batch(servers: Servers, client: Client) -> None:
     batch = client.batch()
     created = batch.create(object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes("p"))
     destroyed = batch.destroy(unique_identifier=Id.placeholder())
-    results = client.send_batch(batch)
+    results = batch.send()
     assert results.get(created).unique_identifier == results.get(destroyed).unique_identifier
     assert servers.stored() == 0
 
@@ -266,7 +266,7 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
     encrypted = batch.encrypt(new, kmipkit.DataSource.output_of(kmipkit.constants.Data.DECRYPT))
     batch.ephemeral(decrypted)
     assert batch.ephemeral_requests == {decrypted.index}
-    results = client.send_batch(batch)
+    results = batch.send()
     assert results.get(decrypted).data is None
     rewrapped = results.get(encrypted).data
     assert rewrapped is not None
@@ -284,21 +284,21 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
 
 
 def test_pool_timeout_hint_names_the_option(servers: Servers) -> None:
-    with Pool(options(servers, pool_wait_ms=1), 1) as pool, pool.get():
+    with Pool(options(servers, pool_wait=0.001), 1) as pool, pool.acquire():
         with pytest.raises(kmipkit.PoolTimeout) as waited:
-            pool.get()
+            pool.acquire()
         assert waited.value.hint is not None
-        assert "`Options.pool_wait_ms`" in waited.value.hint
+        assert "`Options.pool_wait`" in waited.value.hint
         assert "kmip_" not in waited.value.hint
 
 
 def test_pool(servers: Servers) -> None:
-    with Pool(options(servers, pool_wait_ms=10_000), 2) as pool:
+    with Pool(options(servers, pool_wait=10), 2) as pool:
         assert pool.size == 2
 
         def work(name: str) -> None:
             for _ in range(3):
-                with pool.get() as client:
+                with pool.acquire() as client:
                     client.destroy(unique_identifier=create_key(client, name))
 
         names = [f"python-pool-key-{number}" for number in range(4)]
@@ -308,7 +308,7 @@ def test_pool(servers: Servers) -> None:
         for worker in workers:
             worker.join()
         assert 1 <= pool.idle <= 2
-        one, two, three = pool.try_get(), pool.try_get(), pool.try_get()
+        one, two, three = pool.try_acquire(), pool.try_acquire(), pool.try_acquire()
         assert one is not None and two is not None and three is None
         one.close()
         # The pool gives back what it lent when it closes.
@@ -444,9 +444,11 @@ def test_common_server_named_by_its_common_name(servers: Servers) -> None:
         "port": servers.another("common-name"),
         "server_name": "kms.example.com",
     }
-    Client(options(servers, **named)).close()
     with pytest.raises(kmipkit.TlsError, match="Subject Alternative Name"):
-        Client(options(servers, **named, require_subject_alt_name=True))
+        Client(options(servers, **named))
+    Client(options(servers, **named, allow_common_name=True)).close()
+    with pytest.raises(TypeError, match=r"is gone from 2\.0\.0 on: .* allow_common_name=True"):
+        options(servers, **named, require_subject_alt_name=True)
 
 
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"
@@ -529,7 +531,7 @@ def test_a_listener_can_give_up_waiting(servers: Servers) -> None:
         Listener(listen)
     assert "ListenerOptions.key_passphrase" in (missing.value.hint or "")
     listen = dataclasses.replace(
-        listen, key_passphrase=ENCRYPTED_KEY_PASSPHRASE, accept_timeout_ms=50
+        listen, key_passphrase=ENCRYPTED_KEY_PASSPHRASE, accept_timeout=0.05
     )
     assert ENCRYPTED_KEY_PASSPHRASE not in repr(listen)
     with Listener(listen) as listener:
@@ -537,7 +539,7 @@ def test_a_listener_can_give_up_waiting(servers: Servers) -> None:
             with pytest.raises(kmipkit.TimeoutFailure) as waited:
                 listener.accept()
             assert "accept again" in (waited.value.hint or "")
-            assert "ListenerOptions.accept_timeout_ms" in (waited.value.hint or "")
+            assert "ListenerOptions.accept_timeout" in (waited.value.hint or "")
 
 
 def test_a_forgotten_client_is_closed(servers: Servers) -> None:
@@ -652,11 +654,11 @@ class Whole(Written):
         super().__init__(encoding)
         self.to_come = to_come
         self.broken = broken
-        self.limits: list[int] = []
+        self.limits: list[float] = []
         self.replies: list[bytes] = []
 
-    def limit_next_exchange(self, timeout_ms: int) -> bool:
-        self.limits.append(timeout_ms)
+    def limit_exchange(self, seconds: float) -> bool:
+        self.limits.append(seconds)
         return True
 
     def receive(self) -> bytes | None:
@@ -685,7 +687,7 @@ class Tunnel(LoopBack):
 class AsyncTunnel:
     def __init__(self) -> None:
         self.tunnel = Tunnel(Handler())
-        self.limits: list[int] = []
+        self.limits: list[float] = []
 
     @property
     def tls_details(self) -> kmipkit.TlsDetails | None:
@@ -694,8 +696,8 @@ class AsyncTunnel:
     async def exchange(self, request: bytes) -> bytes:
         return self.tunnel.exchange(request)
 
-    def limit_next_exchange(self, timeout_ms: int) -> None:
-        self.limits.append(timeout_ms)
+    def limit_exchange(self, seconds: float) -> None:
+        self.limits.append(seconds)
 
     def close(self) -> None:
         self.tunnel.close()
@@ -727,8 +729,8 @@ def test_a_transport_that_sent_nothing_is_kept() -> None:
             carried.tunnel.tls_details = Written.tls_details
             assert pool.tls_details == Written.tls_details
             assert not carried.limits
-            await pool.send(query, Call(exchange_timeout_ms=1500))
-            assert carried.limits == [1500]
+            await pool.send(query, Call(exchange_timeout=1.5))
+            assert carried.limits == [1.5]
 
     asyncio.run(ask())
 
@@ -756,14 +758,14 @@ def test_a_transport_in_each_encoding(encoding: Encoding, first: bytes) -> None:
         assert client.tls_details == Written.tls_details
         # One that says no more can do neither.
         with pytest.raises(kmipkit.ConfigurationError):
-            client.send(query, Call(exchange_timeout_ms=1000))
+            client.send(query, Call(exchange_timeout=1))
         with pytest.raises(kmipkit.ConfigurationError):
             client.serve(Handler())
     whole = Whole(encoding, 2)
     with Client.over(whole, Version.V2_1) as client:
-        client.send(query, Call(exchange_timeout_ms=1500))
-        client.send(query, Call(exchange_timeout_ms=-1))
-        assert whole.limits == [1500, -1]
+        client.send(query, Call(exchange_timeout=1.5))
+        client.send(query, Call(exchange_timeout=-1))
+        assert whole.limits == [1.5, -1]
         assert client.serve(Handler()) == ServeEnd.CLOSED
         assert len(whole.replies) == 2
     broken = Whole(encoding, 1, "the tunnel is down")
@@ -807,7 +809,7 @@ def test_transport_and_handler() -> None:
         # a call that asks for it fails before anything is sent.
         before = len(received.messages)
         with pytest.raises(kmipkit.KmipError, match="cannot limit"):
-            server.query(call=kmipkit.Call(exchange_timeout_ms=1000))
+            server.query(call=kmipkit.Call(exchange_timeout=1))
         assert len(received.messages) == before
         # A credential is removed once; a second time there is none.
         credential = Item.structure(
@@ -835,7 +837,7 @@ def test_listener(servers: Servers) -> None:
         certificate_file=servers.server_certificate,
         key_file=servers.server_key,
         ca_files=(servers.ca,),
-        timeout_ms=10_000,
+        timeout=10,
     )
     ended: list[ServeEnd] = []
     with Listener(listen) as listener:
@@ -862,7 +864,7 @@ def listening(servers: Servers, **changes: object) -> ListenerOptions:
         certificate_file=servers.server_certificate,
         key_file=servers.server_key,
         ca_file=servers.ca,
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
@@ -871,8 +873,8 @@ def test_a_closed_listener_says_where_it_was(servers: Servers) -> None:
     with Listener(listening(servers)) as listener:
         port, address = listener.port, listener.address
     assert port != 0 and (listener.port, listener.address) == (port, address)
-    with pytest.raises(ValueError, match=r"ListenerOptions\.timeout_ms"):
-        Listener(dataclasses.replace(listening(servers), timeout_ms=0))
+    with pytest.raises(ValueError, match=r"ListenerOptions\.timeout"):
+        Listener(dataclasses.replace(listening(servers), timeout=0))
 
 
 def test_a_silent_server_holds_no_other(servers: Servers) -> None:
@@ -921,12 +923,18 @@ def posted(servers: Servers, listener: Listener, what: str = "once") -> tuple[st
 def test_common_listener_that_knows_its_servers(servers: Servers) -> None:
     """The client of the tests has the Common Name `client`, and no host name."""
     for names in (["client"], ("kms.example.com", "client")):
-        with Listener(listening(servers, https=True, server_names=names)) as listener:
+        its = listening(servers, https=True, server_names=names, allow_common_name=True)
+        with Listener(its) as listener:
             assert posted(servers, listener) == (GOOD, None)
-    with Listener(listening(servers, https=True, server_names=["kms.example.com"])) as listener:
-        answer, refused = posted(servers, listener)
-        assert answer == "closed"
-        assert refused is not None and "hostname mismatch" in refused.lower()
+    for name, allowed, why in (
+        ("kms.example.com", True, "ostname mismatch"),
+        ("client", False, "Subject Alternative Name"),
+    ):
+        its = listening(servers, https=True, server_names=[name], allow_common_name=allowed)
+        with Listener(its) as listener:
+            answer, refused = posted(servers, listener)
+            assert answer == "closed"
+            assert refused is not None and why in refused
     for wrong in ("client", [None], [b"client"]):
         with pytest.raises(TypeError):
             Listener(listening(servers, server_names=wrong))
@@ -1040,7 +1048,7 @@ def test_common_listener_that_nobody_holds(servers: Servers) -> None:
     """A connection that says nothing, and one that posts beside it."""
     with Listener(listening(servers, https=True)) as listener:
         assert posted(servers, listener, "silent") == (GOOD, None)
-    one = listening(servers, https=True, max_handshakes_per_address=1, accept_timeout_ms=300)
+    one = listening(servers, https=True, max_handshakes_per_address=1, accept_timeout=0.3)
     with Listener(one) as listener:
         said: list[str] = []
         port = listener.port
@@ -1137,12 +1145,12 @@ def test_a_listener_chooses_its_minimum_tls_version_and_its_ciphers(servers: Ser
         Listener(listening(servers, cipher_list="NO-SUCH-CIPHER"))
 
 
-@pytest.mark.parametrize("accept_timeout_ms", [None, -1])
+@pytest.mark.parametrize("accept_timeout", [None, -1])
 def test_closing_interrupts_an_accept_that_waits(
-    servers: Servers, accept_timeout_ms: int | None
+    servers: Servers, accept_timeout: int | None
 ) -> None:
     """With the default accept timeout (5 minutes) and with none."""
-    listener = Listener(listening(servers, accept_timeout_ms=accept_timeout_ms))
+    listener = Listener(listening(servers, accept_timeout=accept_timeout))
     raised: list[BaseException] = []
     returned: list[float] = []
 
@@ -1201,7 +1209,7 @@ def test_a_message_has_a_deadline_however_its_bytes_are_spread(
     changed = Attributes()
     changed.add_enumeration(Tag.STATE, State.ACTIVE)
     notify = NotifyRequest(unique_identifier="changed-key", attributes=changed)
-    listen = listening(servers, timeout_ms=60_000, message_timeout_ms=60_000 if honest else 1_000)
+    listen = listening(servers, timeout=60, message_timeout=60 if honest else 1)
     with Listener(listen) as listener:
         relay = Relay(listener.port, 0.001 if honest else 0.1, of_client=True)
         try:
@@ -1229,7 +1237,7 @@ def test_a_message_has_a_deadline_however_its_bytes_are_spread(
                     thread.join(30)
                     assert time.monotonic() - started < 15
                     assert len(ended) == 1 and isinstance(ended[0], kmipkit.TimeoutFailure)
-                    assert "ListenerOptions.message_timeout_ms" in (ended[0].hint or "")
+                    assert "ListenerOptions.message_timeout" in (ended[0].hint or "")
                     assert not received.notifications
         finally:
             relay.close()
@@ -1239,7 +1247,7 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
     raised: list[BaseException] = []
     inside: list[tuple[str | None, bytes | None]] = []
     with (
-        Listener(listening(servers, timeout_ms=-1, message_timeout_ms=-1)) as listener,
+        Listener(listening(servers, timeout=-1, message_timeout=-1)) as listener,
         connected(servers, listener, listener.port) as (client, connection),
     ):
 
@@ -1275,7 +1283,7 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
 
 
 def test_an_accept_that_does_not_wait(servers: Servers) -> None:
-    with Listener(listening(servers, accept_timeout_ms=0)) as listener:
+    with Listener(listening(servers, accept_timeout=0)) as listener:
         started = time.monotonic()
         with pytest.raises(kmipkit.TimeoutFailure):
             listener.accept()
@@ -1376,7 +1384,7 @@ def test_common_listener_behind_a_balancer(
     servers: Servers, what: str, answers: str, failure: type[Exception] | None
 ) -> None:
     """The header of a balancer, before the TLS handshake."""
-    options = listening(servers, https=True, handshake_timeout_ms=300 if what == "slow" else None)
+    options = listening(servers, https=True, handshake_timeout=0.3 if what == "slow" else None)
     said: list[str] = []
     with Listener(options) as listener:
         port = listener.port
@@ -1418,7 +1426,7 @@ def test_common_pool_closed_at_once(servers: Servers, waits: bool) -> None:
 
     pool = Pool(options(servers, request_hook=hook), 1)
     answers: list[object] = []
-    client = pool.get()
+    client = pool.acquire()
     sending = threading.Thread(target=lambda: answers.append(client.discover_versions()))
     sending.start()
     assert asked.wait(30)
@@ -1430,7 +1438,7 @@ def test_common_pool_closed_at_once(servers: Servers, waits: bool) -> None:
         pool.close_now()
         assert sending.is_alive() and not answers
     assert pool.closed
-    for refused in (pool.get, client.discover_versions):
+    for refused in (pool.acquire, client.discover_versions):
         with pytest.raises(kmipkit.ClosedError):
             refused()
     goes_on.set()
@@ -1508,7 +1516,7 @@ def test_the_client_correlation_value_arrives() -> None:
         client.send(query, call=Call(client_correlation_value="order-1234"))
         batch = Batch(client, client_correlation_value="order-5678")
         batch.add(query)
-        client.send_batch(batch)
+        batch.send()
     assert b"order-" not in sent[0]
     assert b"order-1234" in sent[1]
     assert b"order-5678" in sent[2]
@@ -1540,7 +1548,7 @@ def test_a_batch_sends_the_values_of_a_later_version_as_given_when_asked() -> No
         assert refused.value.is_not_in_version and not sent
         batch.values_as_given = True
         batch.add(later)
-        client.send_batch(batch)
+        batch.send()
     assert len(sent) == 1
 
 
@@ -1568,7 +1576,7 @@ def test_the_fields_of_the_header_a_program_says_arrive() -> None:
         batch.add(query)
         client.send(query)
         client.send(query, call=Call(header_fields=fields))
-        client.send_batch(batch)
+        batch.send()
     for tag in (Tag.MAXIMUM_RESPONSE_SIZE, Tag.TIME_STAMP, Tag.BATCH_ORDER_OPTION):
         assert sent[0].child(tag) is None
     for header in sent[1:]:
@@ -1587,7 +1595,7 @@ def test_the_fields_of_the_header_a_program_says_arrive() -> None:
         with pytest.raises(kmipkit.InvalidRequest):
             batch = Batch(client, any_order=True)
             batch.add(query)
-            client.send_batch(batch)  # 3.0 has no Batch Order Option
+            batch.send()  # 3.0 has no Batch Order Option
         for size in (0, -1):
             with pytest.raises(ValueError, match="maximum_response_size must be above 0"):
                 fields = HeaderFields(maximum_response_size=size)
@@ -1633,7 +1641,7 @@ def test_the_fields_of_a_vendor_go_in_one_request_of_a_batch() -> None:
             batch.extensions(first, cast(Any, None))
         with pytest.raises(TypeError, match="extensions"):
             batch.extensions(first, cast(Any, [None]))
-        results = client.send_batch(batch)
+        results = batch.send()
     # Those of a response are read there too.
     assert [each.value for each in results.get(first).extensions] == [9]
     items = [each for each in sent[0] if each.tag == Tag.BATCH_ITEM]
@@ -1673,7 +1681,7 @@ def test_a_batch_has_what_was_in_the_request_when_it_was_added() -> None:
     field.add(Item.integer(0x54FFFE, 2))
     secret[:] = bytes(len(secret))  # A buffer can be erased at once.
     with client:
-        client.send_batch(batch)
+        batch.send()
     payloads: list[Any] = [
         each.child(Tag.REQUEST_PAYLOAD) for each in sent[0].children(Tag.BATCH_ITEM)
     ]
@@ -1697,7 +1705,7 @@ def test_the_payload_of_a_response_that_cannot_be_read() -> None:
         batch = client.batch()
         query = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
         read = batch.discover_versions()
-        results = client.send_batch(batch)
+        results = batch.send()
     with pytest.raises(kmipkit.InvalidResponse):
         results.get(query)
     assert any(each.type == ItemType.INTEGER for each in results.payload(query))
@@ -1730,7 +1738,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
         first = batch.add_operation(VENDOR_OPERATION, [hello])
         unknown = batch.add_operation(0x8000_0002)
         found = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
-        results = client.send_batch(batch)
+        results = batch.send()
         assert value_of(results.get(first), Tag.COMMENT) == "hello"
         assert isinstance(results.error(unknown), kmipkit.ServerError)
         operations = results.get(found).operations
@@ -1763,7 +1771,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
                 await pool.send_operation(0x7FFF_FFFF)
             batch = pool.batch()
             asked = batch.add_operation(VENDOR_OPERATION, [hello])
-            assert value_of((await pool.send_batch(batch)).get(asked), Tag.COMMENT) == "hello"
+            assert value_of((await batch.send()).get(asked), Tag.COMMENT) == "hello"
 
     asyncio.run(run())
 
@@ -1773,7 +1781,7 @@ def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers)
     timeouts: list[int] = []
     served: list[ServeEnd] = []
     ended: list[BaseException] = []
-    with Listener(listening(servers, accept_timeout_ms=50)) as listener:
+    with Listener(listening(servers, accept_timeout=0.05)) as listener:
 
         def serve() -> None:
             while True:
@@ -1890,7 +1898,7 @@ def test_async_pool(servers: Servers) -> None:
                 object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes("python-batch")
             )
             destroyed = batch.destroy(unique_identifier=Id.placeholder())
-            results = await pool.send_batch(batch)
+            results = await batch.send()
             assert (
                 results.get(created).unique_identifier == results.get(destroyed).unique_identifier
             )
@@ -1972,13 +1980,11 @@ def test_https_path_alone_turns_https_on(servers: Servers) -> None:
 
 def test_connecting_is_tried_again_only_when_told(servers: Servers) -> None:
     events: list[kmipkit.Event] = []
-    nowhere = options(
-        servers, host="127.0.0.1", port=1, connect_timeout_ms=2_000, trace=events.append
-    )
+    nowhere = options(servers, host="127.0.0.1", port=1, connect_timeout=2, trace=events.append)
     with pytest.raises(kmipkit.KmipError):
         Client(nowhere)
     assert not [event for event in events if event.kind == EventKind.RETRYING]
-    retried = dataclasses.replace(nowhere, connect_retry=kmipkit.Retry(attempts=2, delay_ms=1))
+    retried = dataclasses.replace(nowhere, connect_retry=kmipkit.Retry(attempts=2, delay=0.001))
     with pytest.raises(kmipkit.KmipError):
         Client(retried)
     assert len([event for event in events if event.kind == EventKind.RETRYING]) == 2
@@ -1994,7 +2000,7 @@ def test_trace_events_name_what_python_has(servers: Servers) -> None:
         port=servers.https_port,
         version=Version.V2_1,
         trace=events.append,
-        timeout_ms=500,
+        timeout=0.5,
         retry=kmipkit.Retry(),
     )
     with pytest.raises(kmipkit.KmipError) as failed:
@@ -2050,7 +2056,7 @@ def test_a_credential_of_any_type_in_the_options(servers: Servers) -> None:
     )
     given = options(servers, username="someone", credentials=[device])
     assert "hunter2" not in repr(given)
-    with Pool(given, 2) as pool, pool.get() as one, pool.get() as two:
+    with Pool(given, 2) as pool, pool.acquire() as one, pool.acquire() as two:
         for client in (one, two):
             preview = client.preview_request(DiscoverVersionsRequest())
             assert "SN-0042" in preview

@@ -97,6 +97,11 @@
 //! answered with `script <port>`, and `sent <port> <operation>` with `sent <n>`, how
 //! many requests of that operation it was sent: what the tests of waiting ask.
 //!
+//! The line `shortcuts <words>` starts, each time, a server with what the calls that
+//! programs use most need, done well or as the words say, separated by commas
+//! (`fake::daily::server`), and is answered with `shortcuts <port>`; with 0 if it has to
+//! be `post-quantum` and this machine has no `openssl` that can do it.
+//!
 //! The line `first-alone` starts, each time, a server like the first whose *Locate*
 //! gives one object at most and says how many there are, and which takes a *Name* that
 //! another object has, and is answered with `first-alone <port>`: what the tests of the
@@ -611,6 +616,17 @@ fn main() {
                 let (port, operation) = words.split_once(' ').expect("a port and an operation");
                 let operation = Operation::from_wire_name(operation).expect("an operation");
                 format!("sent {}", scripts[port].sent(operation))
+            }
+            Some(("shortcuts", words)) => {
+                if words.contains("post-quantum") && !fake::post_quantum::available() {
+                    "shortcuts 0".into()
+                } else {
+                    let server = servers::serve(&certificates, 0);
+                    *server.state.lock().unwrap() = fake::daily::server(words);
+                    let answer = format!("shortcuts {}", server.port);
+                    authorities.push(server);
+                    answer
+                }
             }
             Some(("wraps", how)) => {
                 let server = servers::serve(&certificates, 0);

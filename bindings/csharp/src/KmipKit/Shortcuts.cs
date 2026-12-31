@@ -16,20 +16,6 @@ internal static class ShortcutStarts
     internal static CreateRequest Create(uint objectType) =>
         new CreateRequest().WithObjectType(objectType);
 
-    internal static CreateRequest CreateSymmetricKey(uint algorithm, int length) =>
-        Create(ObjectType.SymmetricKey).WithAttributes(AlgorithmAndLength(algorithm, length));
-
-    internal static CreateRequest CreateAesKey(int length) =>
-        CreateSymmetricKey(CryptographicAlgorithm.Aes, length);
-
-    internal static CreateKeyPairRequest CreateKeyPair(uint algorithm, int length) =>
-        new CreateKeyPairRequest().WithCommonAttributes(AlgorithmAndLength(algorithm, length));
-
-    private static Attributes AlgorithmAndLength(uint algorithm, int length) =>
-        new Attributes()
-            .AddEnumeration(Tag.CryptographicAlgorithm, algorithm)
-            .AddInteger(Tag.CryptographicLength, length);
-
     internal static RegisterRequest Register(Item managedObject) =>
         new RegisterRequest().WithObjectType(ObjectTypeOf(managedObject)).WithObject(managedObject);
 
@@ -296,10 +282,28 @@ public abstract class AttributesCall<TRequest, TResult, TSelf> : Shortcut<TReque
         return attrs;
     }
 
-    /// <summary>Appends an attribute item.</summary>
+    /// <summary>
+    /// Says for how many years, 1 to 136, what the new object protects has to be safe, and how well (a
+    /// <see cref="ProtectionLevel"/>), also against a quantum computer (<see cref="Attributes.AddProtection"/>). KMIP does not
+    /// say what the server does with it: it may refuse the key, which is its error as it came, keep what it was told, or drop
+    /// it. <see cref="Client.GetProtection"/> says what it kept. Rust: <c>.protected_for(years, level)</c>. From 2.0.0 on.
+    /// </summary>
+    public TSelf WithProtection(int years, uint level)
+    {
+        EnsureAttributes().AddProtection(years, level);
+        return Self();
+    }
+
+    /// <summary>Appends an attribute item. Of a pair it is of both keys, and a Cryptographic Usage Mask takes the place of
+    /// those that each key has, which would win over it.</summary>
     public TSelf WithAttribute(Item attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
+        if (Request is CreateKeyPairRequest pair && attribute.Tag == Tag.CryptographicUsageMask)
+        {
+            pair.PrivateKeyAttributes = pair.PrivateKeyAttributes?.WithoutUsage();
+            pair.PublicKeyAttributes = pair.PublicKeyAttributes?.WithoutUsage();
+        }
         EnsureAttributes().AddItem(attribute);
         // Of what is looked for, two dates are a range.
         if (this is not LocateCall<TResult>)
@@ -393,6 +397,20 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
     {
         ArgumentNullException.ThrowIfNull(attribute);
         PublicAttrs().AddItem(attribute).Settled();
+        return this;
+    }
+
+    /// <summary>
+    /// The pair comes from <paramref name="seed"/>, and the same seed makes the same pair: of 32 bytes for ML-DSA; of 64 for
+    /// ML-KEM, d and then z; and of 48, 72 or 96 for SLH-DSA. One of another size is refused before it is sent. KMIP 3.0.
+    /// <para>Warning: the seed is the private key. Who has it has the key, wherever the server keeps it. The program erases its
+    /// array.</para>
+    /// Rust: <c>.seed(seed)</c>. From 2.0.0 on.
+    /// </summary>
+    public CreateKeyPairCall<TResult> WithSeed(byte[] seed)
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        Request.Seed = seed;
         return this;
     }
 
@@ -845,15 +863,6 @@ public sealed partial class Client
     public CreateCall<CreateResponse> Create(uint objectType) =>
         new(ShortcutStarts.Create(objectType), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
 
-    public CreateCall<CreateResponse> CreateSymmetricKey(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateSymmetricKey(algorithm, length), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
-
-    public CreateCall<CreateResponse> CreateAesKey(int length) =>
-        new(ShortcutStarts.CreateAesKey(length), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
-
-    public CreateKeyPairCall<CreateKeyPairResponse> CreateKeyPair(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateKeyPair(algorithm, length), SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
-
     public RegisterCall<RegisterResponse> Register(Item managedObject) =>
         new(ShortcutStarts.Register(managedObject), SyncVia<RegisterRequest, RegisterResponse, RegisterCall<RegisterResponse>>());
 
@@ -1005,15 +1014,6 @@ public partial class AsyncPool
 
     public CreateCall<Task<CreateResponse>> Create(uint objectType) =>
         new(ShortcutStarts.Create(objectType), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
-
-    public CreateCall<Task<CreateResponse>> CreateSymmetricKey(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateSymmetricKey(algorithm, length), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
-
-    public CreateCall<Task<CreateResponse>> CreateAesKey(int length) =>
-        new(ShortcutStarts.CreateAesKey(length), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
-
-    public CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateKeyPair(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateKeyPair(algorithm, length), AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());
 
     public RegisterCall<Task<RegisterResponse>> Register(Item managedObject) =>
         new(ShortcutStarts.Register(managedObject), AsyncVia<RegisterRequest, RegisterResponse, RegisterCall<Task<RegisterResponse>>>());

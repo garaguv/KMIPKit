@@ -54,7 +54,7 @@ public abstract class KmipStructure
 
     /// <summary>
     /// <see cref="ToItem"/>, where an <see cref="Item"/> is asked for: a request, a shortcut, an attribute. Null for
-    /// null. From 1.7.0 on.
+    /// null. From 2.0.0 on.
     /// </summary>
     /// <exception cref="KmipException">As <see cref="ToItem"/>.</exception>
     [return: NotNullIfNotNull(nameof(structure))]

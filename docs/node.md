@@ -6,7 +6,7 @@ or JavaScript uses it to have a server create, store, hand out and use keys,
 certificates and secrets, without knowing how the protocol is written.
 
 ```ts
-import { BlockCipherMode, Client, cryptographicParameters, CryptographicUsageMask } from 'kmipkit';
+import { BlockCipherMode, Client, cryptographicParameters, CryptographicUsageMask, KeyPurpose } from 'kmipkit';
 
 const client = await Client.connect({
   host: 'kms.example.com',
@@ -15,9 +15,8 @@ const client = await Client.connect({
   keyFile: 'client.key',
 });
 try {
-  const { uniqueIdentifier: key } = await client.createAesKey(256, {
+  const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
     name: 'backups',
-    usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
   await client.activate(key); // a new key is Pre-Active: it encrypts nothing yet
   const gcm = cryptographicParameters({
@@ -86,7 +85,7 @@ of a new project.
 // and version: KMIP_PROFILE="Cosmian KMS 5.30.0".
 
 import type { Options } from 'kmipkit';
-import { Client, CryptographicUsageMask, KmipError, Profile, versionName } from 'kmipkit';
+import { Client, KeyPurpose, KmipError, Profile, versionName } from 'kmipkit';
 
 async function run(): Promise<void> {
   const { KMIP_HOST, KMIP_PORT, KMIP_CA, KMIP_CERT, KMIP_KEY, KMIP_PROFILE } = process.env;
@@ -119,9 +118,7 @@ async function run(): Promise<void> {
 
     // The server makes a 256-bit AES key that may encrypt and decrypt, and
     // answers with its identifier.
-    const { uniqueIdentifier: key } = await client.createAesKey(256, {
-      usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-    });
+    const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
     console.log(`created ${String(key)}`);
 
     try {

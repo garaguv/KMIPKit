@@ -1012,25 +1012,6 @@ fn started(steps: Steps, version: Version) -> *mut kmip_agility_steps {
     }))
 }
 
-/// Begins to read the keys of a server without policies, as
-/// `kmip_agility_guard_start` begins a task.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_agility_inventory_start(
-    page_size: u32,
-    version: u32,
-    out: *mut *mut kmip_agility_steps,
-    error: *mut *mut kmip_agility_error,
-) -> kmip_status {
-    call(error, || {
-        required(out, "out")?;
-        let version = version_of(version)?;
-        let steps = Steps::inventory(pages_of(page_size), version);
-        // SAFETY: checked not null.
-        unsafe { *out = started(steps, version) };
-        Ok(())
-    })
-}
-
 /// How an inventory is read; 0: the default.
 fn pages_of(page_size: u32) -> InventoryOptions {
     InventoryOptions::default().page_size(page_size)
@@ -1051,7 +1032,7 @@ unsafe fn inventory_options_at(
 /// Begins an inventory with its `options`: of the policies of `guard` or, if
 /// it is null, without policies.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_agility_inventory_start_with(
+pub unsafe extern "C" fn kmip_agility_inventory_start(
     guard: *const kmip_agility_guard,
     options: *const kmip_agility_inventory_options,
     version: u32,
@@ -1075,9 +1056,10 @@ pub unsafe extern "C" fn kmip_agility_inventory_start_with(
     })
 }
 
-/// `kmip_agility_certificates_start` with its `options`.
+/// Begins to read the certificates of a server, as `kmip_agility_guard_start`
+/// begins a task: those that end in `within_seconds` are marked.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_agility_certificates_start_with(
+pub unsafe extern "C" fn kmip_agility_certificates_start(
     within_seconds: u64,
     options: *const kmip_agility_inventory_options,
     version: u32,
@@ -1091,27 +1073,6 @@ pub unsafe extern "C" fn kmip_agility_certificates_start_with(
         let options = unsafe { inventory_options_at(options) }?;
         let within = Duration::from_secs(within_seconds);
         let steps = Steps::certificates(within, options, version);
-        // SAFETY: checked not null.
-        unsafe { *out = started(steps, version) };
-        Ok(())
-    })
-}
-
-/// Begins to read the certificates of a server, as `kmip_agility_guard_start`
-/// begins a task: those that end in `within_seconds` are marked.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_agility_certificates_start(
-    within_seconds: u64,
-    page_size: u32,
-    version: u32,
-    out: *mut *mut kmip_agility_steps,
-    error: *mut *mut kmip_agility_error,
-) -> kmip_status {
-    call(error, || {
-        required(out, "out")?;
-        let version = version_of(version)?;
-        let within = Duration::from_secs(within_seconds);
-        let steps = Steps::certificates(within, pages_of(page_size), version);
         // SAFETY: checked not null.
         unsafe { *out = started(steps, version) };
         Ok(())

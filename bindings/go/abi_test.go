@@ -14,29 +14,42 @@ import (
 // must be called by the binding: TestEveryABIFunctionIsUsed fails when the
 // header gains one that is in neither place.
 var noWrapper = map[string]string{
-	"kmip_item_key_block": "KeyBlock.ToItem writes it with kmip_type_to_item",
-	"kmip_respond":        "Respond is kmip_respond_with with no limits given",
+	"kmip_item_key_block":                      "KeyBlock.ToItem writes it with kmip_type_to_item",
 	"kmip_item_cosmian_certificate_attributes": "cosmian.CertificateAttributes writes the structure in Go",
 
-	"kmip_signing_key_decrypt":               "the Decrypter of a SigningKey sends its Decrypt itself",
-	"kmip_signing_key_private_key":           "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
-	"kmip_envelope_key":                      "Envelope.Key gives what NewEnvelope was given",
-	"kmip_listener_is_closed":                "Listener.Closed says whether Close was called",
-	"kmip_listener_options_verifies_clients": "ListenerOptions.VerifiesClients reads its field",
-	"kmip_pool_turn_new":                     "Pool.Get waits in its goroutine",
-	"kmip_pool_turn_left_ms":                 "as kmip_pool_turn_new",
-	"kmip_pool_turn_take":                    "as kmip_pool_turn_new",
-	"kmip_pool_turn_free":                    "as kmip_pool_turn_new",
-	"kmip_pool_close_and_wait":               "Pool.Close waits for the calls of the clients that Go lent",
-	"kmip_pool_is_closed":                    "Pool.Closed knows it by itself",
-	"kmip_async_pool_is_closed":              "AsyncPool.Closed knows it by itself",
-	"kmip_async_pool_new":                    "kmip_async_pool_open with a null opening is the same",
-	"kmip_async_reply_fail":                  "kmip_async_reply_fail_with with KMIP_STATUS_CONNECTION is the same",
-	"kmip_respond_with":                      "kmip_respond_within with 0 items is the same",
-	"kmip_client_copy_tls_detail":            "Client.TLSDetails asks for the three at once",
-	"kmip_error_set_later_request":           "kmipkit-agility sets Error.NothingWasSent",
-	"kmip_settings_naming":                   "Settings.Naming fills a Naming in Go",
-	"kmip_refusal_accept":                    "a function of Go is not ended before its first line",
+	// The calls that programs use most.
+	"kmip_encrypt_request_set_aead":            "the request is made in Go: EncryptAESGCM",
+	"kmip_decrypt_request_set_aead":            "the request is made in Go: DecryptAESGCM",
+	"kmip_locate_request_set_name":             "the request is made in Go: FindByName",
+	"kmip_import_request_set_wrapped_key":      "NewWrappedKeyImportRequest has what the Register has",
+	"kmip_import_request_set_private_key_seed": "NewPrivateKeySeedImportRequest has what the Register has",
+	"kmip_get_request_set_private_key_seed":    "the request is made in Go: GetPrivateKeySeed",
+
+	"kmip_signing_key_decrypt":                  "the Decrypter of a SigningKey sends its Decrypt itself",
+	"kmip_signing_key_private_key":              "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
+	"kmip_envelope_key":                         "Envelope.Key gives what NewEnvelope was given",
+	"kmip_listener_is_closed":                   "Listener.Closed says whether Close was called",
+	"kmip_listener_options_verifies_clients":    "ListenerOptions.VerifiesClients reads its field",
+	"kmip_item_revocation_reason":               "ToItem of the structure writes it",
+	"kmip_item_cryptographic_domain_parameters": "as kmip_item_revocation_reason",
+	"kmip_item_cryptographic_parameters":        "as kmip_item_revocation_reason",
+	"kmip_item_symmetric_key":                   "as kmip_item_revocation_reason",
+	"kmip_item_private_key":                     "as kmip_item_revocation_reason",
+	"kmip_item_public_key":                      "as kmip_item_revocation_reason",
+	"kmip_item_secret_data":                     "as kmip_item_revocation_reason",
+	"kmip_item_certificate":                     "as kmip_item_revocation_reason",
+	"kmip_pool_turn_new":                        "Pool.Get waits in its goroutine",
+	"kmip_pool_turn_left_ms":                    "as kmip_pool_turn_new",
+	"kmip_pool_turn_take":                       "as kmip_pool_turn_new",
+	"kmip_pool_turn_free":                       "as kmip_pool_turn_new",
+	"kmip_pool_close_and_wait":                  "Pool.Close waits for the calls of the clients that Go lent",
+	"kmip_pool_is_closed":                       "Pool.Closed knows it by itself",
+	"kmip_async_pool_is_closed":                 "AsyncPool.Closed knows it by itself",
+	"kmip_async_reply_fail":                     "kmip_async_reply_fail_with with KMIP_STATUS_CONNECTION is the same",
+	"kmip_client_copy_tls_detail":               "Client.TLSDetails asks for the three at once",
+	"kmip_error_set_later_request":              "kmipkit-agility sets Error.NothingWasSent",
+	"kmip_settings_naming":                      "Settings.Naming fills a Naming in Go",
+	"kmip_refusal_accept":                       "a function of Go is not ended before its first line",
 
 	// An Item is a Go value, read from the library's tree whole: there is
 	// no tree of the library to change in place.
@@ -74,9 +87,6 @@ var noWrapper = map[string]string{
 	"kmip_item_clone":                  "items are Go values; Item.Clone copies the tree",
 	"kmip_item_copy_text":              "items are copied into Go; the text is read with kmip_item_get_text",
 	"kmip_item_mask":                   "a mask is an Integer item: Mask builds it in Go, kmip_item_integer writes it",
-	"kmip_item_encode":                 "kmip_item_encode_naming with a null naming is the same",
-	"kmip_item_decode_with":            "kmip_item_decode_within with 0 items is the same",
-	"kmip_item_decode":                 "kmip_item_decode_naming with a null naming is the same",
 	"kmip_error_clone":                 "an error is copied into an *Error at once and the C error freed",
 	"kmip_error_origin":                "Error.Origin asks kmip_status_origin of the Kind, which an Error made in Go has too",
 	"kmip_batch_results_count":         "the binding knows how many requests it added: one receipt each",
@@ -87,12 +97,9 @@ var noWrapper = map[string]string{
 	// constructors (shortcuts.go) fill the Go request, which crosses to C
 	// whole when it is sent. Only kmip_item_object_type and
 	// kmip_item_attribute_reference, which read or write KMIP, are called.
-	"kmip_attributes_add_usage":                  "AddUsage and WithUsage add a Mask item in Go, given with kmip_attributes_add_item",
-	"kmip_create_request_set_symmetric_key":      "NewSymmetricKeyRequest fills the Go CreateRequest",
-	"kmip_create_request_set_aes_key":            "NewAESKeyRequest fills the Go CreateRequest",
-	"kmip_create_key_pair_request_set_algorithm": "NewCreateKeyPairRequest fills the Go CreateKeyPairRequest",
-	"kmip_item_link":                             "LinkAttribute gives the identifier to kmip_item_link_to",
-	"kmip_register_request_set_object":           "NewRegisterRequest fills the Go RegisterRequest, its type from kmip_item_object_type",
+	"kmip_attributes_add_usage":        "AddUsage and WithUsage add a Mask item in Go, given with kmip_attributes_add_item",
+	"kmip_item_link":                   "LinkAttribute gives the identifier to kmip_item_link_to",
+	"kmip_register_request_set_object": "NewRegisterRequest fills the Go RegisterRequest, its type from kmip_item_object_type",
 }
 
 // readText reads a text file of the repository with its line ends as \n:

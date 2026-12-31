@@ -608,7 +608,7 @@ impl Tools<'_> {
                 )?;
                 let mut command = Command::new(&dotnet);
                 command
-                    .arg(project.join("KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll"))
+                    .arg(project.join("KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll"))
                     .env("KMIPKIT_LIBRARY", self.library_file())
                     .env("KMIPKIT_AGILITY_LIBRARY", self.agility_library_file());
                 Ok(command)

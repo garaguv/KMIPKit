@@ -222,6 +222,12 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on.",
     ),
     (
+        "KMIP_WRAP_MODE_",
+        "WrapMode",
+        "",
+        "How a key is wrapped with an AES one (`client.get_wrapped_key`). From 2.0.0 on.",
+    ),
+    (
         "KMIP_KEY_PURPOSE_",
         "KeyPurpose",
         "",
@@ -320,7 +326,6 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
 const CLIENT_METHODS: &[&str] = &[
     "send",
     "send_raw",
-    "send_batch",
     "validate_request",
     "preview_request",
     "close",
@@ -339,6 +344,7 @@ const PYTHON_KEYWORDS: &[&str] = &[
 
 /// A parameter of a method of the operations that is not a field of its
 /// request: name, annotation, and default (empty: none, it is required).
+#[derive(Clone, Copy)]
 pub(crate) struct Parameter {
     pub(crate) name: &'static str,
     pub(crate) annotation: &'static str,
@@ -382,6 +388,73 @@ const fn first(name: &'static str) -> Parameter {
     }
 }
 
+/// An identifier that is not a field: `key`, `password`.
+const fn identifier(name: &'static str) -> Parameter {
+    Parameter {
+        name,
+        annotation: "str | Id",
+        default: "",
+    }
+}
+
+const KEY: Parameter = identifier("key");
+const PASSWORD: Parameter = identifier("password");
+const NEW_ID: Parameter = identifier("new_identifier");
+
+/// Bytes that may be none.
+const fn no_bytes(name: &'static str) -> Parameter {
+    Parameter {
+        name,
+        annotation: "Bytes",
+        default: "b\"\"",
+    }
+}
+
+const HASH: Parameter = Parameter {
+    name: "hash",
+    annotation: "int | None",
+    default: "None",
+};
+
+const HOW: Parameter = Parameter {
+    name: "how",
+    annotation: "int | None",
+    default: "None",
+};
+
+const ITERATIONS: Parameter = Parameter {
+    name: "iterations",
+    annotation: "int | None",
+    default: "None",
+};
+
+/// The fields of a *Derive Key* that its shortcuts make.
+const DERIVED: &[&str] = &[
+    "object_type",
+    "unique_identifiers",
+    "derivation_method",
+    "derivation_parameters",
+];
+
+/// What a key that came wrapped is given with.
+const WRAPPED: &[Parameter] = &[
+    first("algorithm"),
+    first("length"),
+    file("wrapped"),
+    identifier("wrapping_key"),
+    first("usage"),
+];
+
+/// Beside each shortcut that makes, derives or registers a key.
+const MAY_LEAVE_1: &str =
+    "The server decides whether the key may be taken out of it. Give as `attributes`";
+/// The same of a pair.
+const PRIVATE_MAY_LEAVE: &str =
+    "The server decides whether the private key may leave it. As `private_key_attributes` give";
+const MAY_LEAVE_2: &str =
+    "`Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or";
+const MAY_LEAVE_3: &str = "`add_boolean(Tag.EXTRACTABLE, False)`, never.";
+
 /// What a file has, which a shortcut reads.
 const fn file(name: &'static str) -> Parameter {
     Parameter {
@@ -395,6 +468,11 @@ const fn file(name: &'static str) -> Parameter {
 const NAMES: Parameter = Parameter {
     name: "name",
     annotation: "tuple[str, str] | None",
+    default: "None",
+};
+const USAGES: Parameter = Parameter {
+    name: "usage",
+    annotation: "tuple[int, int] | None",
     default: "None",
 };
 
@@ -430,13 +508,10 @@ pub(crate) struct Shortcut {
     /// The fields it does not take: their value is the expression `fills`
     /// gives.
     pub(crate) hidden: &'static [&'static str],
-    /// The fields of `REGISTERED` that one call makes together, and the call: a
+    /// The call that makes together the fields that are hidden and the attributes: a
     /// key is read once for all of them.
     pub(crate) together: Option<&'static str>,
 }
-
-/// The fields that `_shortcuts.registered` makes.
-pub(crate) const REGISTERED: [&str; 3] = ["object_type", "attributes", "object"];
 
 /// What a call may give in place of what a shortcut requires: a certificate
 /// request has the public key in it, a digest stands for the data, and a part
@@ -514,7 +589,7 @@ const fn plain(
 /// The *Register* of what a file has: its method, what Rust's call takes, the
 /// same as parameters, those that only it has, and what its documentation says.
 macro_rules! registered {
-    ($method:literal, $takes:literal, [$($first:expr),*], [$($own:expr),*], $passphrase:literal, $rust:literal, [$($doc:literal),* $(,)?]) => {
+    ($method:literal, $takes:literal, [$($first:expr),*], [$($own:expr),*], $passphrase:literal, $rust:literal, [$($doc:expr),* $(,)?]) => {
         Shortcut {
             method: $method,
             doc: &[
@@ -536,14 +611,22 @@ macro_rules! made_key {
     ($method:literal, $kind:literal, $takes:literal, [$($first:expr),*], [$($doc:literal),* $(,)?]) => {
         Shortcut {
             method: $method,
-            doc: &[$($doc,)* "`name=` and `active=True` are Rust's `.name(text)` and `.active()`."],
+            doc: &[
+                $($doc,)*
+                "`name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which",
+                "takes the place of that of the call, and `.active()`.",
+                "",
+                MAY_LEAVE_1,
+                MAY_LEAVE_2,
+                MAY_LEAVE_3,
+            ],
             leading: &[$($first),*],
-            trailing: &[NAME, ACTIVE],
+            trailing: &[NAME, USAGE, ACTIVE],
             fills: &[
                 ("object_type", "ObjectType.SYMMETRIC_KEY"),
                 (
                     "attributes",
-                    concat!("_shortcuts.key(\"", $kind, "\", (", $takes, "), attributes, name=name, active=active)"),
+                    concat!("_shortcuts.key(\"", $kind, "\", (", $takes, "), attributes, name=name, usage=usage, active=active)"),
                 ),
             ],
             hidden: &["object_type"],
@@ -560,22 +643,27 @@ macro_rules! made_pair {
             method: $method,
             doc: &[
                 $($doc,)*
-                "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
-                "and `.active()`.",
+                "`name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's",
+                "`.name(private, public)`, `.usage(private, public)`, which takes the place of that",
+                "of the call, and `.active()`.",
+                "",
+                PRIVATE_MAY_LEAVE,
+                MAY_LEAVE_2,
+                MAY_LEAVE_3,
             ],
             leading: &[$($first),*],
-            trailing: &[NAMES, ACTIVE],
+            trailing: &[NAMES, USAGES, ACTIVE],
             fills: &[
                 ("common_attributes", concat!($pair, "0, common_attributes, active=active)")),
-                ("private_key_attributes", concat!($pair, "1, private_key_attributes, name=_shortcuts.name_of(name, 0))")),
-                ("public_key_attributes", concat!($pair, "2, public_key_attributes, name=_shortcuts.name_of(name, 1))")),
+                ("private_key_attributes", concat!($pair, "1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0), common=common_attributes)")),
+                ("public_key_attributes", concat!($pair, "2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1), common=common_attributes)")),
             ],
             ..plain("create_key_pair", concat!("client.", $method, "(", $takes, ")"), &[])
         }
     };
 }
 
-/// The 29 starts of docs/rust/shortcuts.md, marked "all".
+/// The starts of docs/rust/shortcuts.md, marked "all".
 pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         doc: ACTIVE_TOO_DOC,
@@ -583,122 +671,24 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         fills: ACTIVE_TOO,
         ..plain("create", "client.create(object_type)", &["object_type"])
     },
-    Shortcut {
-        method: "create_symmetric_key",
-        doc: &[
-            "A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic",
-            "Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.",
-            "`name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*",
-            "and a *Cryptographic Usage Mask*, in that order, after them and before",
-            "the `attributes`. `active=True` is Rust's `.active()`.",
-        ],
-        leading: &[
-            Parameter {
-                name: "algorithm",
-                annotation: "int",
-                default: "",
-            },
-            Parameter {
-                name: "length",
-                annotation: "int",
-                default: "",
-            },
-        ],
-        trailing: &[NAME, USAGE, ACTIVE],
-        fills: &[
-            ("object_type", "ObjectType.SYMMETRIC_KEY"),
-            (
-                "attributes",
-                "_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active)",
-            ),
-        ],
-        hidden: &["object_type"],
-        ..plain(
-            "create",
-            "client.create_symmetric_key(algorithm, length)",
-            &[],
-        )
-    },
-    Shortcut {
-        method: "create_aes_key",
-        doc: &[
-            "`create_symmetric_key` with *AES*: `length` is 128, 192 or 256.",
-            "`name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`",
-            "and `.active()`.",
-        ],
-        leading: &[Parameter {
-            name: "length",
-            annotation: "int",
-            default: "",
-        }],
-        trailing: &[NAME, USAGE, ACTIVE],
-        fills: &[
-            ("object_type", "ObjectType.SYMMETRIC_KEY"),
-            (
-                "attributes",
-                "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active)",
-            ),
-        ],
-        hidden: &["object_type"],
-        ..plain("create", "client.create_aes_key(length)", &[])
-    },
-    Shortcut {
-        doc: &[
-            "`algorithm` and `length` start the `common_attributes`.",
-            "`name=(private, public)` and `usage=(private, public)` are Rust's",
-            "`.name(private, public)` and `.usage(private, public)`: a *Name* and a",
-            "*Cryptographic Usage Mask* first in the `private_key_attributes`, and",
-            "one of each in the `public_key_attributes`. `active=True` is Rust's `.active()`.",
-        ],
-        leading: &[
-            Parameter {
-                name: "algorithm",
-                annotation: "int",
-                default: "",
-            },
-            Parameter {
-                name: "length",
-                annotation: "int",
-                default: "",
-            },
-        ],
-        trailing: &[
-            NAMES,
-            Parameter {
-                name: "usage",
-                annotation: "tuple[int, int] | None",
-                default: "None",
-            },
-            ACTIVE,
-        ],
-        fills: &[
-            (
-                "common_attributes",
-                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active)",
-            ),
-            (
-                "private_key_attributes",
-                "_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))",
-            ),
-            (
-                "public_key_attributes",
-                "_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))",
-            ),
-        ],
-        ..plain(
-            "create_key_pair",
-            "client.create_key_pair(algorithm, length)",
-            &[],
-        )
-    },
     made_key!(
-        "create_aes_key_for",
-        "aes_key_for",
+        "create_aes_key",
+        "aes_key",
         "length, purpose",
         [first("length"), first("purpose")],
         [
             "An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:",
             "`KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.",
+        ]
+    ),
+    made_key!(
+        "create_symmetric_key",
+        "symmetric_key",
+        "algorithm, length, purpose",
+        [first("algorithm"), first("length"), first("purpose")],
+        [
+            "A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or",
+            "to wrap, for what has no method of its own. The server says whether there is one.",
         ]
     ),
     made_key!(
@@ -733,6 +723,17 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "does not say is an `InvalidRequest`.",
             "KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256",
             "bits, with the curve.",
+        ]
+    ),
+    made_pair!(
+        "create_key_pair",
+        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), ",
+        "algorithm, length, purpose",
+        [first("algorithm"), first("length"), first("purpose")],
+        [
+            "A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can",
+            "only do its part of `purpose`, for what has no method of its own. The server says",
+            "whether there is one.",
         ]
     ),
     made_pair!(
@@ -775,6 +776,9 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,",
             "ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a",
             "`ConfigurationError`.",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
         ]
     ),
     registered!(
@@ -788,6 +792,9 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted",
             "needs its `passphrase`: without it that is a `ConfigurationError`, and nothing",
             "is asked for on the terminal.",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
         ]
     ),
     registered!(
@@ -889,6 +896,181 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         trailing: &[NAME],
         fills: NAME_ONLY,
         ..plain("certify", "client.certify(id)", ID)
+    },
+    Shortcut {
+        method: "certify_csr",
+        doc: &[
+            "A certificate for the certificate request (CSR) that a file has in PEM or DER. Bytes",
+            "that are not one are a `ConfigurationError`. The answer has the identifier of the",
+            "certificate, which `client.get` gives and `Item.to_pem` writes.",
+            "`name=` is Rust's `.name(text)`.",
+        ],
+        leading: &[file("csr")],
+        trailing: &[NAME],
+        hidden: &[
+            "unique_identifier",
+            "certificate_request_type",
+            "certificate_request_value",
+        ],
+        together: Some("_shortcuts.csr(csr, attributes, name=name)"),
+        ..plain("certify", "client.certify_csr(csr)", &[])
+    },
+    Shortcut {
+        method: "derive_aes_key_hkdf",
+        doc: &[
+            "An AES key for `purpose`, a `KeyPurpose`, derived with HKDF from another key or",
+            "secret of the server, `key`, which has to be for *Derive Key*. `info` says what this",
+            "key is for: `purpose` is not part of what is derived, so each use needs its own.",
+            "`hash` is a `HashingAlgorithm`, or None for SHA-256. What is not so is an",
+            "`InvalidRequestError`.",
+            "The key does nothing until it is activated: `active=True` does it in this request.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ],
+        leading: &[KEY, first("length"), first("purpose")],
+        trailing: &[no_bytes("salt"), no_bytes("info"), HASH, NAME, ACTIVE],
+        hidden: DERIVED,
+        together: Some(
+            "_shortcuts.derived(\"hkdf\", (key, length, purpose, salt, info, hash), attributes, name=name, active=active)",
+        ),
+        ..plain(
+            "derive_key",
+            "client.derive_aes_key_hkdf(key, length, purpose, salt, info, hash)",
+            &[],
+        )
+    },
+    Shortcut {
+        method: "derive_aes_key_pbkdf2",
+        doc: &[
+            "An AES key for `purpose`, a `KeyPurpose`, derived with PBKDF2 from a password that",
+            "the server has as a *Secret Data* for *Derive Key*: KMIP takes an object, and not the",
+            "text. `salt` is of 16 bytes or more, at random, and is kept to derive the same key",
+            "again. `iterations` is None for 600,000, and `hash` None for SHA-256. What is not so",
+            "is an `InvalidRequestError`.",
+            "The key does nothing until it is activated: `active=True` does it in this request.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+            "",
+            "**Warning**: with fewer iterations a password is guessed sooner. Say another number",
+            "only for a key that was derived with it.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ],
+        leading: &[PASSWORD, first("length"), first("purpose"), file("salt")],
+        trailing: &[ITERATIONS, HASH, NAME, ACTIVE],
+        hidden: DERIVED,
+        together: Some(
+            "_shortcuts.derived(\"pbkdf2\", (password, length, purpose, salt, iterations, hash), attributes, name=name, active=active)",
+        ),
+        ..plain(
+            "derive_key",
+            "client.derive_aes_key_pbkdf2(password, length, purpose, salt, iterations, hash)",
+            &[],
+        )
+    },
+    Shortcut {
+        method: "register_wrapped_key",
+        doc: &[
+            "A symmetric key of `algorithm` and `length` bits that came wrapped, alone, with",
+            "`wrapping_key` of the server: what `client.get_wrapped_key` gives, or another program.",
+            "`how` it was wrapped is a `WrapMode`, or None for `WrapMode.PADDED`. Bytes that are",
+            "not longer than the key, which may be in clear, are a `ConfigurationError`.",
+            "The key does nothing until it is activated: `active=True` does it in this request.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ],
+        leading: WRAPPED,
+        trailing: &[HOW, NAME, ACTIVE],
+        hidden: &["object_type", "object"],
+        together: Some(
+            "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)",
+        ),
+        ..plain(
+            "register",
+            "client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage, how)",
+            &[],
+        )
+    },
+    registered!(
+        "register_private_key_seed",
+        "algorithm, seed, usage",
+        [first("algorithm"), file("seed"), first("usage")],
+        [],
+        "",
+        "",
+        [
+            "A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for",
+            "ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an",
+            "`InvalidRequest`. KMIP 3.0.",
+            "",
+            "WARNING: the seed is the private key. Who has it has the key.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ]
+    ),
+    Shortcut {
+        method: "import_private_key_seed",
+        doc: &[
+            "The key of `client.register_private_key_seed`, with the identifier that it has to have.",
+            "More servers take the *Register*.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+            "",
+            "WARNING: the seed is the private key. Who has it has the key.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ],
+        leading: &[NEW_ID, first("algorithm"), file("seed"), first("usage")],
+        trailing: &[NAME, ACTIVE],
+        hidden: &["unique_identifier", "object_type", "object"],
+        together: Some(
+            "_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active)",
+        ),
+        ..plain(
+            "import",
+            "client.import_private_key_seed(id, algorithm, seed, usage)",
+            &[],
+        )
+    },
+    Shortcut {
+        method: "import_wrapped_key",
+        doc: &[
+            "The key of `client.register_wrapped_key`, with the identifier that it has to have. The",
+            "server unwraps it before it stores it. More servers take the *Register*.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+            "",
+            MAY_LEAVE_1,
+            MAY_LEAVE_2,
+            MAY_LEAVE_3,
+        ],
+        leading: &[
+            NEW_ID, WRAPPED[0], WRAPPED[1], WRAPPED[2], WRAPPED[3], WRAPPED[4],
+        ],
+        trailing: &[HOW, NAME, ACTIVE],
+        hidden: &[
+            "unique_identifier",
+            "object_type",
+            "key_wrap_type",
+            "object",
+        ],
+        together: Some(
+            "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)",
+        ),
+        ..plain(
+            "import",
+            "client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)",
+            &[],
+        )
     },
     plain("encrypt", "client.encrypt(id, data)", ID_DATA),
     plain("decrypt", "client.decrypt(id, data)", ID_DATA),
@@ -1295,6 +1477,8 @@ fn constants(spec: &Spec, declarations: &[Declaration]) -> Result<String, String
             // What one C library tells the other: no program sees it.
             || name.starts_with("KMIP_RELAY_")
             || name.starts_with("KMIP_LOADED_")
+            // Read into the fields of `PostQuantumReadiness`.
+            || name.starts_with("KMIP_READINESS_")
         {
             continue;
         }
@@ -1663,6 +1847,8 @@ fn crossings(generated: &str) -> BTreeMap<(String, String), String> {
                 .chars()
                 .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
                 .collect();
+            // What it does with the usage of a purpose is only of the lists of C.
+            let function = function.replace("attributes_of_key", "optional_attributes");
             if field.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
                 out.insert((structure.clone(), field.to_string()), function);
             }
@@ -1805,7 +1991,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          what it fills (`name=`, `usage=`); `create_symmetric_key` and\n\
          `create_aes_key` are two more (docs/python/shortcuts.md). Each of them is\n\
          also a function of this module that returns the request without sending\n\
-         it: `encrypt_request(key, data)`, `create_aes_key_request(256, name=\"k\")`.\n\n\
+         it: `encrypt_request(key, data)`, `create_aes_key_request(256, KeyPurpose.ENCRYPT)`.\n\n\
          Generated from the C ABI, which is generated from the Rust declarations of\n\
          the payloads (`kmipkit::protocol::operations`): the same fields, names and\n\
          documentation.\n\"\"\"\n\n\
@@ -2164,7 +2350,10 @@ fn operation_method_code(
     let together = shortcut_or_none.together;
     let arguments = fields
         .iter()
-        .filter(|field| together.is_none() || !REGISTERED.contains(&field.name.as_str()))
+        .filter(|field| {
+            let name = field.name.as_str();
+            together.is_none() || name != "attributes" && !shortcut_or_none.hidden.contains(&name)
+        })
         .map(|field| {
             let name = field.name.as_str();
             let filled = shortcut_or_none.fills.iter().find(|(of, _)| *of == name);
@@ -2646,10 +2835,15 @@ pub(crate) fn names_module(
                 };
                 names.insert(structure.name.clone(), class.to_string());
                 for field in &structure.fields {
-                    if package.has_attribute(class, &field.name) {
+                    // A time in milliseconds is one in seconds here.
+                    let its = field.name.strip_suffix("_ms").unwrap_or(&field.name);
+                    if let Some(name) = [field.name.as_str(), its]
+                        .into_iter()
+                        .find(|name| package.has_attribute(class, name))
+                    {
                         names.insert(
                             format!("{}.{}", structure.name, field.name),
-                            format!("{class}.{}", field.name),
+                            format!("{class}.{name}"),
                         );
                     }
                 }

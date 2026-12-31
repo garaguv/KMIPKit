@@ -91,9 +91,12 @@ func example(pool *kmipkit.Pool, privateKey, publicKey kmipkit.ID) error {
 func main() {
 	common.Run(func(ctx context.Context, client *kmipkit.Client) error {
 		// A real program has the identifiers of its key in its settings.
-		pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmEC, 256,
-			kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()),
-			kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+		request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmEC, 256, kmipkit.KeyPurposeSign,
+			kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}))
+		if err != nil {
+			return err
+		}
+		pair, err := client.CreateKeyPair(ctx, request)
 		if err != nil {
 			return err
 		}

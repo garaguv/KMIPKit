@@ -79,7 +79,7 @@ public sealed class TelemetryTest
         {
             Telemetry.ObservePool("before", pool);
             var observed = Telemetry.ObservePool("telemetry-test", pool);
-            using (var client = pool.Get())
+            using (var client = pool.Acquire())
             {
                 Assert.Equal(1, pool.InUse);
                 client.DiscoverVersions(new DiscoverVersionsRequest());
@@ -94,6 +94,15 @@ public sealed class TelemetryTest
             meters.RecordObservableInstruments();
             Assert.Equal(said, gauges.Count);
         }
+
+        // Closed: it still says its size, and nothing is said of it.
+        var closed = Pool.Open(options, 1);
+        using (Telemetry.ObservePool("telemetry-test", closed))
+        {
+            closed.Dispose();
+            meters.RecordObservableInstruments();
+        }
+        Assert.Equal(1, closed.Size);
 
         Assert.Equal(new[] { "Discover Versions ", "Get SERVER" }, measured.OrderBy(s => s));
         Assert.Equal(new[] { "idle=0", "used=1" }, gauges.OrderBy(s => s));

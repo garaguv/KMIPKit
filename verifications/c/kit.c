@@ -114,8 +114,8 @@ bool item_equal(const kmip_item *a, const kmip_item *b)
     }
     /* Two items are the same if they are written the same. */
     kmip_buffer first = KMIP_BUFFER_INIT, second = KMIP_BUFFER_INIT;
-    bool equal = kmip_item_encode(a, KMIP_ENCODING_TTLV, &first, NULL) == KMIP_STATUS_OK &&
-                 kmip_item_encode(b, KMIP_ENCODING_TTLV, &second, NULL) == KMIP_STATUS_OK &&
+    bool equal = kmip_item_encode(a, KMIP_ENCODING_TTLV, NULL, &first, NULL) == KMIP_STATUS_OK &&
+                 kmip_item_encode(b, KMIP_ENCODING_TTLV, NULL, &second, NULL) == KMIP_STATUS_OK &&
                  first.len == second.len && memcmp(first.data, second.data, first.len) == 0;
     kmip_buffer_free(&first);
     kmip_buffer_free(&second);
@@ -150,7 +150,7 @@ const char *item_line(session *s, const kmip_item *item)
     if (item == NULL) {
         return "nothing";
     }
-    char *described = kmip_item_describe(item);
+    char *described = kmip_item_describe(item, NULL);
     if (described == NULL) {
         return "nothing";
     }

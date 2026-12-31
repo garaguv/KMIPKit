@@ -34,7 +34,7 @@ public sealed class UsageLimits : KmipStructure
     /// </summary>
     public long Total { get; set; }
 
-    /// <summary>Sets <see cref="Total"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Total"/>, and returns the structure. From 2.0.0 on.</summary>
     public UsageLimits WithTotal(long value)
     {
         Total = value;
@@ -47,7 +47,7 @@ public sealed class UsageLimits : KmipStructure
     /// </summary>
     public long? Count { get; set; }
 
-    /// <summary>Sets <see cref="Count"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Count"/>, and returns the structure. From 2.0.0 on.</summary>
     public UsageLimits WithCount(long? value)
     {
         Count = value;
@@ -61,7 +61,7 @@ public sealed class UsageLimits : KmipStructure
     /// </summary>
     public uint Unit { get; set; }
 
-    /// <summary>Sets <see cref="Unit"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Unit"/>, and returns the structure. From 2.0.0 on.</summary>
     public UsageLimits WithUnit(uint value)
     {
         Unit = value;

@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
             password("binary", "hidden\xFF");
             password("two", "hidden");
             password("two", "hidden");
-            client.create_aes_key(256).name("key").send();
+            client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("key").send();
             const std::string revoked = password("revoked", "hidden");
             client.activate(revoked).send();
             client.revoke(revoked, Structures::revocation_reason(

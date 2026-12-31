@@ -41,7 +41,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public uint KeyFormatType { get; set; }
 
-    /// <summary>Sets <see cref="KeyFormatType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyFormatType"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithKeyFormatType(uint value)
     {
         KeyFormatType = value;
@@ -55,7 +55,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public uint KeyCompressionType { get; set; }
 
-    /// <summary>Sets <see cref="KeyCompressionType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyCompressionType"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithKeyCompressionType(uint value)
     {
         KeyCompressionType = value;
@@ -68,7 +68,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public byte[]? KeyMaterial { get; set; }
 
-    /// <summary>Sets <see cref="KeyMaterial"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyMaterial"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithKeyMaterial(byte[]? value)
     {
         KeyMaterial = value;
@@ -83,7 +83,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public Item? KeyMaterialStructure { get; set; }
 
-    /// <summary>Sets <see cref="KeyMaterialStructure"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyMaterialStructure"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithKeyMaterialStructure(Item? value)
     {
         KeyMaterialStructure = value;
@@ -96,7 +96,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public Attributes? Attributes { get; set; }
 
-    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithAttributes(Attributes? value)
     {
         Attributes = value;
@@ -110,7 +110,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public byte[]? WrappedKeyValue { get; set; }
 
-    /// <summary>Sets <see cref="WrappedKeyValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="WrappedKeyValue"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithWrappedKeyValue(byte[]? value)
     {
         WrappedKeyValue = value;
@@ -124,7 +124,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public uint CryptographicAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="CryptographicAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CryptographicAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithCryptographicAlgorithm(uint value)
     {
         CryptographicAlgorithm = value;
@@ -137,7 +137,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public int? CryptographicLength { get; set; }
 
-    /// <summary>Sets <see cref="CryptographicLength"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CryptographicLength"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithCryptographicLength(int? value)
     {
         CryptographicLength = value;
@@ -150,7 +150,7 @@ public sealed class KeyBlock : KmipStructure
     /// </summary>
     public KeyWrappingData? KeyWrappingData { get; set; }
 
-    /// <summary>Sets <see cref="KeyWrappingData"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyWrappingData"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyBlock WithKeyWrappingData(KeyWrappingData? value)
     {
         KeyWrappingData = value;

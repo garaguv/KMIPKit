@@ -103,7 +103,7 @@ public static class Signing
         //   </RequestPayload>
         s.NotRun(Area.PlatformKeys, "Platform key: a TLS server", "TLS 1.3 on this machine, with a P-256 key",
             "Create Key Pair; Activate; Get the public key; Sign (in the handshake)",
-            "SslStream takes no such key in .NET 8, and this program does not have the TLS of Bouncy Castle");
+            "SslStream takes no such key, and this program does not have the TLS of Bouncy Castle");
     }
 
     private static Kit.Pair Pair(Session s, uint algorithm, int bits, uint privateUsage, uint publicUsage) =>

@@ -1493,8 +1493,8 @@ changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameVal
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
-      <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+      <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
     </Attributes>
   </RequestPayload>
 
@@ -1647,8 +1647,8 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
-      <RotateName type="TextString" value="kmipkit-interop-rotated"/>
       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+      <RotateName type="TextString" value="kmipkit-interop-rotated"/>
     </Attributes>
   </RequestPayload>
 
@@ -1699,8 +1699,8 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
-      <Sensitive type="Boolean" value="true"/>
       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+      <Sensitive type="Boolean" value="true"/>
     </Attributes>
   </RequestPayload>
 
@@ -1728,8 +1728,8 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
-      <Extractable type="Boolean" value="false"/>
       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+      <Extractable type="Boolean" value="false"/>
     </Attributes>
   </RequestPayload>
 
@@ -1769,11 +1769,11 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <UsageLimits>
         <UsageLimitsTotal type="LongInteger" value="2"/>
         <UsageLimitsUnit type="Enumeration" value="Object"/>
       </UsageLimits>
-      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -1789,8 +1789,8 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
-      <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+      <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
     </Attributes>
   </RequestPayload>
 
@@ -1931,11 +1931,11 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <Name>
         <NameValue type="TextString" value="$NAME_0"/>
         <NameType type="Enumeration" value="UninterpretedTextString"/>
       </Name>
-      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -1950,11 +1950,11 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <Name>
         <NameValue type="TextString" value="$NAME_0"/>
         <NameType type="Enumeration" value="UninterpretedTextString"/>
       </Name>
-      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -2534,11 +2534,11 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2550,11 +2550,11 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="128"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_1"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2591,11 +2591,11 @@ changes UniqueIdentifier
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2639,11 +2639,11 @@ changes BatchErrorContinuationOption
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2662,11 +2662,11 @@ changes BatchErrorContinuationOption
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_1"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2695,11 +2695,11 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2718,11 +2718,11 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_1"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2751,11 +2751,11 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2793,11 +2793,11 @@ changes AsynchronousIndicator
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -3151,11 +3151,11 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <Name>
         <NameValue type="TextString" value="$NAME_0"/>
         <NameType type="Enumeration" value="UninterpretedTextString"/>
       </Name>
-      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -3287,7 +3287,7 @@ request 2.1
       <KeyBlock>
         <KeyFormatType type="Enumeration" value="PKCS_8"/>
         <KeyValue>
-          <KeyMaterial type="ByteString" value="(1216 bytes)"/>
+          <KeyMaterial type="ByteString" value="(1217 bytes)"/>
         </KeyValue>
         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         <CryptographicLength type="Integer" value="2048"/>
@@ -3740,7 +3740,7 @@ request 2.1 RSA Private Key
             <P type="BigInteger" value="(136 bytes)"/>
             <Q type="BigInteger" value="(136 bytes)"/>
             <PrimeExponentP type="BigInteger" value="(128 bytes)"/>
-            <PrimeExponentQ type="BigInteger" value="(136 bytes)"/>
+            <PrimeExponentQ type="BigInteger" value="(128 bytes)"/>
             <CRTCoefficient type="BigInteger" value="(136 bytes)"/>
           </KeyMaterial>
         </KeyValue>
@@ -3904,7 +3904,7 @@ request 2.1 DSA Private Key
           <KeyMaterial>
             <P type="BigInteger" value="(264 bytes)"/>
             <Q type="BigInteger" value="(40 bytes)"/>
-            <G type="BigInteger" value="(264 bytes)"/>
+            <G type="BigInteger" value="(256 bytes)"/>
             <X type="BigInteger" value="(32 bytes)"/>
           </KeyMaterial>
         </KeyValue>
@@ -3940,8 +3940,8 @@ request 2.1 DSA Public Key
           <KeyMaterial>
             <P type="BigInteger" value="(264 bytes)"/>
             <Q type="BigInteger" value="(40 bytes)"/>
-            <G type="BigInteger" value="(264 bytes)"/>
-            <Y type="BigInteger" value="(264 bytes)"/>
+            <G type="BigInteger" value="(256 bytes)"/>
+            <Y type="BigInteger" value="(256 bytes)"/>
           </KeyMaterial>
         </KeyValue>
         <CryptographicAlgorithm type="Enumeration" value="DSA"/>
@@ -4175,7 +4175,7 @@ changes CryptographicAlgorithm, CryptographicLength, CryptographicUsageMask, Key
       <KeyBlock>
         <KeyFormatType type="Enumeration" value="PKCS_1"/>
         <KeyValue>
-          <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+          <KeyMaterial type="ByteString" value="(1191 bytes)"/>
         </KeyValue>
         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         <CryptographicLength type="Integer" value="2048"/>
@@ -4398,11 +4398,11 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <Name>
         <NameValue type="TextString" value="$NAME_0"/>
         <NameType type="Enumeration" value="UninterpretedTextString"/>
       </Name>
-      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -5799,11 +5799,11 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <Name>
         <NameValue type="TextString" value="$NAME_0"/>
         <NameType type="Enumeration" value="UninterpretedTextString"/>
       </Name>
-      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
       <ApplicationSpecificInformation>
         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
@@ -5823,11 +5823,11 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
       <Name>
         <NameValue type="TextString" value="$NAME_0"/>
         <NameType type="Enumeration" value="UninterpretedTextString"/>
       </Name>
-      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -6722,11 +6722,11 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -6754,11 +6754,11 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
           <Name>
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
-          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>

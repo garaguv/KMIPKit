@@ -19,6 +19,7 @@ use kmipkit::logging::{self, LevelFilter};
 use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RevocationReasonCode};
 use kmipkit::transport::{self, Transport, tls::TlsTransport};
 use kmipkit::{Client, Origin, Version};
@@ -303,8 +304,8 @@ fn logs_are_off_until_turned_on_and_never_carry_a_secret() {
         .connect()
         .unwrap();
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     client.activate(&created.unique_identifier).send().unwrap();

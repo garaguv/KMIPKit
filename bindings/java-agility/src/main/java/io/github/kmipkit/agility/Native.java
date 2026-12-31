@@ -340,7 +340,8 @@ final class Native {
         ADDRESS.withName("crl_file"), BYTES.withName("crl_pem"), ADDRESS.withName("server_names"),
         JAVA_LONG.withName("server_names_count"), JAVA_LONG.withName("max_message_items"),
         ADDRESS.withName("ca_files"), JAVA_LONG.withName("ca_files_count"),
-        ADDRESS.withName("crl_files"), JAVA_LONG.withName("crl_files_count"));
+        ADDRESS.withName("crl_files"), JAVA_LONG.withName("crl_files_count"),
+        JAVA_BOOLEAN.withName("allow_common_name"), MemoryLayout.paddingLayout(7));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
@@ -657,9 +658,9 @@ final class Native {
     static final MethodHandle GUARD_START = function(
         "kmip_agility_guard_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle CERTIFICATES_START = function(
-        "kmip_agility_certificates_start_with", of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_certificates_start", of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle INVENTORY_START = function(
-        "kmip_agility_inventory_start_with", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_inventory_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle RENEWAL_START = function(
         "kmip_agility_renewal_start", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_NEXT = function("kmip_agility_steps_next",

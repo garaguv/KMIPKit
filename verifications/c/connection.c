@@ -67,6 +67,7 @@ void how_to_connect(connecting *how, transport t, uint32_t version, way w, const
     options.cipher_list = option("cipher-list");
     options.groups = r->groups;
     options.insecure_skip_verification = option("insecure") != NULL;
+    options.allow_common_name = option("allow-common-name") != NULL;
     options.timeout_ms = timeout_option();
     options.connection = connection_option();
     if (version != 0) {
@@ -368,7 +369,7 @@ found connection_look(void *client, setting what)
             text_add(&words, i > 0 ? "; " : "");
             add_in_words(&words, kmip_item_at(had, i));
         }
-        char *described = kmip_item_describe(had);
+        char *described = kmip_item_describe(had, NULL);
         seen = (found){FOUND_SOME, words.data, copy_text(described)};
         kmip_string_free(described);
     }

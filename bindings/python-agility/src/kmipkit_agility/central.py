@@ -8,14 +8,16 @@ import os
 from collections.abc import Sequence
 from ctypes import addressof, byref, c_bool, c_char_p, c_size_t, c_void_p, sizeof
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Any
 
+from kmipkit._values import Time
+
 from . import _ffi
 from ._ffi import lib
-from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
+from ._owned import Owned, c_bytes, expect, flag, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from ._owned import ms as _ms
 from .checks import CheckAnswer, answers_of, asked, wait_ms, written
@@ -190,7 +192,7 @@ class CentralStatus:
 
 
 def _since(value: dict[str, Any], key: str = "since") -> datetime:
-    return datetime.fromtimestamp(value[key], timezone.utc)
+    return datetime.fromtimestamp(value[key], UTC)
 
 
 @dataclass(frozen=True)
@@ -253,26 +255,26 @@ class CentralServer(Owned):
         ca_file: str | os.PathLike[str] | None = None,
         *,
         address: str | None = None,
-        every: timedelta | None = None,
-        ping_every: timedelta | None = None,
+        every: Time | None = None,
+        ping_every: Time | None = None,
         signed_by: Sequence[TrustedKey] | None = None,
         clients: str | os.PathLike[str] | None = None,
         state: str | os.PathLike[str] | None = None,
         handshakes: tuple[int, int] | None = None,
-        handshake_timeout: timedelta | None = None,
+        handshake_timeout: Time | None = None,
         max_connections: int = 0,
         minimum_tls_version: int = 0,
         cipher_list: str | None = None,
         cipher_suites: str | None = None,
-        message_timeout: timedelta | None = None,
+        message_timeout: Time | None = None,
         certificate_pem: bytes | bytearray | memoryview | None = None,
         key_pem: bytes | bytearray | memoryview | None = None,
         pkcs12: bytes | bytearray | memoryview | None = None,
         pkcs12_password: str | None = None,
         key_passphrase: str | None = None,
         ca_pem: bytes | bytearray | memoryview | None = None,
-        timeout: timedelta | None = None,
-        accept_timeout: timedelta | None = None,
+        timeout: Time | None = None,
+        accept_timeout: Time | None = None,
         max_message_size: int = 0,
         max_depth: int = 0,
         max_connections_per_client: int = 0,
@@ -282,6 +284,7 @@ class CentralServer(Owned):
         max_message_items: int = 0,
         ca_files: Sequence[str | os.PathLike[str]] = (),
         crl_files: Sequence[str | os.PathLike[str]] = (),
+        allow_common_name: bool = False,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -342,6 +345,10 @@ class CentralServer(Owned):
         `crl_files`: more files like `ca_file` and like `crl_file`, each read
         again as those are: what is in all of them counts.
 
+        From 2.0.0 on, `allow_common_name`: whether the `server_names` are looked
+        for in the *Common Name* too, of a certificate that has no host name in
+        its *Subject Alternative Name*.
+
         A time or a number of zero is the default of each."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
@@ -374,6 +381,7 @@ class CentralServer(Owned):
             ),
             crl_file=_c(crl_file),
             max_message_items=whole(max_message_items, "max_message_items", size_t),
+            allow_common_name=flag(allow_common_name, "allow_common_name"),
         )
         for name, texts in (
             ("server_names", server_names),
@@ -475,7 +483,7 @@ class CentralServer(Owned):
             for client in clients
         ]
 
-    def check(self, policy: str, cn: str, wait: timedelta) -> list[CheckAnswer]:
+    def check(self, policy: str, cn: str, wait: Time) -> list[CheckAnswer]:
         """Asks the programs that listen, and whose Common Name matches `cn`
         (where `*` stands for any text), whether the KMSs they registered
         with `Store.check_with` can make the keys of `policy`: the text of a
@@ -538,7 +546,7 @@ def restore(folder: str | os.PathLike[str], name: str, signing: SigningKey | Non
 
 
 def check_with_server(
-    state: str | os.PathLike[str], policy: str, cn: str, wait: timedelta
+    state: str | os.PathLike[str], policy: str, cn: str, wait: Time
 ) -> list[CheckAnswer]:
     """Has the central server that runs with the state folder `state`, in
     this process or another, do what `CentralServer.check` does, as the

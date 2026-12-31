@@ -133,11 +133,11 @@ func Run(example func(ctx context.Context, client *kmipkit.Client) error) {
 
 // RevocationReason is why an object is revoked, as Revoke takes it. The
 // examples always give the same code; message may be "" (none).
-func RevocationReason(message string) *kmipkit.Item {
+func RevocationReason(message string) kmipkit.RevocationReason {
 	return kmipkit.RevocationReason{
 		Code:    kmipkit.RevocationReasonCodeCessationOfOperation,
 		Message: message,
-	}.Item()
+	}
 }
 
 // CreateAESKey creates an AES key of 256 bits called name that may do what
@@ -145,7 +145,7 @@ func RevocationReason(message string) *kmipkit.Item {
 // step by step.
 func CreateAESKey(ctx context.Context, client *kmipkit.Client, name string,
 	usage kmipkit.CryptographicUsageMask) (kmipkit.ID, error) {
-	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName(name), kmipkit.WithUsage(usage))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName(name), kmipkit.WithUsage(usage))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -160,14 +160,20 @@ func Activate(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error 
 
 // Retire removes an object from the server whatever state it is in, so that
 // an example leaves nothing behind: client.Retire revokes it if it is
-// Active, then destroys it. key_lifecycle/main.go shows it too. The zero ID is
-// accepted: an object that was never created.
+// Active, then destroys it. key_lifecycle/main.go shows it too. If the server
+// refuses that, it is asked again without a reason, which KMIP 3.0 lets a
+// Deactivate leave out. The zero ID is accepted: an object that was never
+// created.
 func Retire(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) {
 	if id.IsZero() {
 		return
 	}
 	if _, err := client.Retire(ctx, id, RevocationReason("")); err != nil {
-		fmt.Fprintf(os.Stderr, "could not destroy %s: %v\n", id, err)
+		// It may be out of use already: Destroy says it.
+		_, _ = client.Deactivate(ctx, &kmipkit.DeactivateRequest{UniqueIdentifier: id})
+		if _, failed := client.Destroy(ctx, kmipkit.NewDestroyRequest(id)); failed != nil {
+			fmt.Fprintf(os.Stderr, "could not destroy %s: %v\n", id, err)
+		}
 	}
 }
 

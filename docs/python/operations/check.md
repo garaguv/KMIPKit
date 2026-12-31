@@ -66,7 +66,7 @@ def key_to_encrypt(name: str) -> bytes | None:
         cryptographic_usage_mask=CryptographicUsageMask.ENCRYPT,
     )
     fetched = batch.get(Id.placeholder())
-    results = client.send_batch(batch)
+    results = batch.send()
 
     found = results.get(located).unique_identifiers or ()
     if len(found) != 1:  # the placeholder is set only if there is exactly one

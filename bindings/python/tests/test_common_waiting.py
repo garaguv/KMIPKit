@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import signal
-import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -25,7 +24,14 @@ from kmipkit import (
     Retry,
     byok,
 )
-from kmipkit.constants import AsynchronousIndicator, Cloud, ObjectType, Operation, Version
+from kmipkit.constants import (
+    AsynchronousIndicator,
+    Cloud,
+    KeyPurpose,
+    ObjectType,
+    Operation,
+    Version,
+)
 from kmipkit.operations import CreateResponse, LocateRequest, PollResponse
 
 from .cases import rows
@@ -55,11 +61,11 @@ def waited(
     ends = []
     for way in range(3):
         given = to(servers, script)
-        given.retry = Retry(attempts=2, delay_ms=0, also=[Operation.POLL])
+        given.retry = Retry(attempts=2, delay=0, also=[Operation.POLL])
         optional = Call(asynchronous=AsynchronousIndicator.OPTIONAL)
         with Client(given) as client, Pool(given, 1) as pool:
             with pytest.raises(Pending) as asked:
-                client.create_aes_key(256, call=optional)
+                client.create_aes_key(256, KeyPurpose.ENCRYPT, call=optional)
             value = asked.value.correlation_value
             try:
                 end: PollResponse | KmipError = (
@@ -144,7 +150,7 @@ def test_common_wait_stopped_keeps_the_value(servers: Servers) -> None:
         optional = Call(asynchronous=AsynchronousIndicator.OPTIONAL)
         with Client(given) as client, Pool(given, 1) as pool:
             with pytest.raises(Pending) as asked:
-                client.create_aes_key(256, call=optional)
+                client.create_aes_key(256, KeyPurpose.ENCRYPT, call=optional)
             told = asked.value.correlation_value
             assert told.hex() == value
             for of in (client, pool):
@@ -156,8 +162,7 @@ def test_common_wait_stopped_keeps_the_value(servers: Servers) -> None:
                     of.wait_for(told, seconds=None, every=0.01)
                 stop.join()
                 assert time.monotonic() - began < 5
-                if sys.version_info >= (3, 11):
-                    assert repr(told) in stopped.value.__notes__[0]
+                assert repr(told) in stopped.value.__notes__[0]
                 with pytest.raises(Pending):
                     of.wait_for(told, seconds=0)
 
@@ -174,7 +179,7 @@ def test_common_wait_stopped_keeps_the_value(servers: Servers) -> None:
 def test_common_interrupted_says_what_is_left(servers: Servers) -> None:
     for script, during, said in rows("interrupted_says_what_is_left"):
         with Client(to(servers, script)) as client:
-            key = client.create_aes_key(256).unique_identifier
+            key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
             assert key is not None
             public = (servers.ca.parent / "wrapping-key.pem").read_bytes()
             with pytest.raises(KmipError) as raised:
@@ -192,7 +197,7 @@ def test_common_interrupted_says_what_is_left(servers: Servers) -> None:
 
 def test_what_is_marked_as_once_is_not_sent_again(servers: Servers) -> None:
     given = to(servers, "Locate:LostAfter,Locate:LostAfter,Locate:LostAfter")
-    given.retry = Retry(attempts=2, delay_ms=0)
+    given.retry = Retry(attempts=2, delay=0)
     port = given.port
     assert port is not None
 
@@ -204,7 +209,7 @@ def test_what_is_marked_as_once_is_not_sent_again(servers: Servers) -> None:
             batch.locate()
             batch._send_once = True
             with pytest.raises(KmipError):
-                await pool.send_batch(batch)
+                await batch.send()
             assert servers.sent(port, "Locate") == 2
             await pool.locate()
         assert servers.sent(port, "Locate") == 4

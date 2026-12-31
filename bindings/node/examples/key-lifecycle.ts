@@ -15,7 +15,7 @@
 //     node key-lifecycle.ts
 
 import type { Client, Identifier } from 'kmipkit';
-import { CryptographicUsageMask, Tag } from 'kmipkit';
+import { KeyPurpose, Tag } from 'kmipkit';
 
 import { nameOf, reason, retire, run, uniqueName } from './_common.ts';
 
@@ -37,9 +37,8 @@ await run(async (client) => {
     //    mask says what the key may do, and the server refuses the rest.
     //    `createAesKey` puts the algorithm and the length in the attributes,
     //    then the name and the usage mask.
-    const created = await client.createAesKey(256, {
+    const created = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
       name,
-      usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     });
     key = created.uniqueIdentifier;
     console.log(`created ${String(key)}`);

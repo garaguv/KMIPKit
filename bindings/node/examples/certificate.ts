@@ -16,6 +16,7 @@ import {
   Cosmian,
   CryptographicAlgorithm,
   CryptographicUsageMask,
+  KeyPurpose,
   ObjectType,
   Tag,
 } from 'kmipkit';
@@ -71,7 +72,7 @@ async function show(client: Client, certificate: Identifier): Promise<void> {
 await run(async (client) => {
   // The private key signs the certificate (CERTIFICATE_SIGN); the public key
   // is the one certified.
-  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048, {
+  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN, {
     usage: [
       CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN,
       CryptographicUsageMask.VERIFY,

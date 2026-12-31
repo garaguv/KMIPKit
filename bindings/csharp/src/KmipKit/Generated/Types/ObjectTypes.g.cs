@@ -29,7 +29,7 @@ public sealed class ObjectTypes : KmipStructure
     /// </summary>
     public IReadOnlyList<uint> Values { get; set; } = [];
 
-    /// <summary>Sets <see cref="Values"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Values"/>, and returns the structure. From 2.0.0 on.</summary>
     public ObjectTypes WithValues(IReadOnlyList<uint> value)
     {
         Values = value;

@@ -17,6 +17,8 @@ import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
 import { reasonOf, tell, TRACE } from './life.ts';
+import type { CredentialSource } from './named.ts';
+import { credentialSource } from './named.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
 import { asWhereMade, callback, lib, off, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
@@ -156,10 +158,10 @@ export interface Options extends Settings {
   serverName?: string | null | undefined;
   /** Do not verify the server's certificate. For tests only. */
   insecureSkipVerification?: boolean | undefined;
-  /** Look for the name of the server only in the *Subject Alternative Name* of its certificate, as RFC
-   * 9525 asks. Not given: a certificate that has no host name there is taken by its *Common Name*. With
-   * it, such a certificate is a `TlsError` that says so. From 1.6.0 on. */
-  requireSubjectAltName?: boolean | undefined;
+  /** Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*,
+   * for a server with an old one. Not given: the name of the server is looked for only in the second,
+   * as RFC 9525 says, and such a certificate is a `TlsError` that says so. From 2.0.0 on. */
+  allowCommonName?: boolean | undefined;
   /** The TLS 1.2 ciphers, in OpenSSL's syntax. */
   cipherList?: string | null | undefined;
   /** The TLS 1.3 cipher suites, in OpenSSL's syntax. */
@@ -240,7 +242,7 @@ export interface Options extends Settings {
   /** More credentials sent with every request, of any type (device, attestation, one-time password,
    * ticket...): *Credential* structures, sent after that of `username`. Every connection made with
    * these options sends them: those of a pool, synchronous or asynchronous, and those opened again. */
-  credentials?: readonly Item[] | undefined;
+  credentials?: readonly (Item | CredentialSource)[] | undefined;
   /** The products the server is (a `Vendor`, or the name). */
   vendors?: readonly (Vendor | string)[] | undefined;
   /** What the agreement on the version makes of an answer to *Discover Versions* it cannot read. */
@@ -288,7 +290,7 @@ const TEXTS = [
 const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12', 'crlPem'] as const;
 const FLAGS = [
   'insecureSkipVerification',
-  'requireSubjectAltName',
+  'allowCommonName',
   'disableTlsSessionReuse',
   'https',
 ] as const;
@@ -306,6 +308,11 @@ const NUMBERS = {
   negotiation: 'uint32_t',
   connection: 'uint32_t',
 } as const;
+const GONE = {
+  requireSubjectAltName:
+    'it is what is always done, so take it out; for a certificate with only a Common Name, ' +
+    'write allowCommonName: true',
+};
 const OPTIONS: ReadonlySet<string> = new Set([
   ...TEXTS,
   ...BYTES,
@@ -473,12 +480,9 @@ export function numbersToC(
   if (numbers.length > 0) c.set('items', keep.array('u', numbers)).set('count', numbers.length);
 }
 
-/** `credential`, or an error if it is not an item. */
-export function credentialOf(credential: unknown): Item {
-  if (!(credential instanceof Item)) {
-    throw new TypeError(`a credential is an Item, not ${kindOf(credential)}`);
-  }
-  return credential;
+/** The item of a credential given as one, or by its name in `types`. */
+export function credentialOf(credential: Item | CredentialSource): Item {
+  return credentialSource.item(credential);
 }
 
 /** Checks the settings of TLS without connecting: it reads the files and gives everything to OpenSSL, as
@@ -505,7 +509,7 @@ export function optionsToC(
   keep: Arena,
   life?: { current?: Life },
 ): { address: Pointer; callbacks: Callback[] } {
-  const given = fields(options, OPTIONS, 'Options');
+  const given = fields(options, OPTIONS, 'Options', GONE);
   if (typeof options !== 'object' || options === null) {
     throw new TypeError(`the options are an object with a host, not ${kindOf(options)}`);
   }
@@ -535,7 +539,7 @@ export function optionsToC(
   if (given.credentials !== undefined) {
     if (!(keep instanceof Keep)) throw new TypeError('Options.credentials need a Keep');
     const credentials = list(given.credentials, 'Options.credentials').map((each) =>
-      keep.item(credentialOf(each)),
+      keep.item(credentialOf(each as Item | CredentialSource)),
     );
     if (credentials.length > 0) {
       const items = keep.array('p', credentials);
@@ -676,7 +680,7 @@ function decodeAt(data: Pointer, length: number): Item {
   return withArena((arena) => {
     const out = arena.cell('p');
     attempt(arena, (error) =>
-      lib().kmip_item_decode(Encoding.TTLV, data, length, out.address, error),
+      lib().kmip_item_decode(Encoding.TTLV, data, length, null, out.address, error),
     );
     return Item.own(out.get('value'));
   });

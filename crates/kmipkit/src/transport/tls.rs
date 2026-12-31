@@ -177,7 +177,7 @@ pub struct TlsConfig {
     key_passphrase: Option<Zeroizing<String>>,
     server_name: Option<String>,
     verify: bool,
-    require_subject_alt_name: bool,
+    allow_common_name: bool,
     cipher_list: Option<String>,
     cipher_suites: Option<String>,
     groups: Option<String>,
@@ -233,7 +233,7 @@ impl TlsConfig {
             key_passphrase: None,
             server_name: None,
             verify: true,
-            require_subject_alt_name: false,
+            allow_common_name: false,
             cipher_list: None,
             cipher_suites: None,
             groups: None,
@@ -352,15 +352,15 @@ impl TlsConfig {
         self
     }
 
-    /// Looks for the name of the server only in the *Subject Alternative Name*
-    /// of its certificate, as RFC 9525 asks. Without this, the default, a
-    /// certificate that has no host name there is taken by its *Common Name*,
-    /// whatever the version of OpenSSL does by itself. With it, such a
-    /// certificate is an [`Error::Handshake`] that says so. An address is
-    /// never looked for in the *Common Name*.
-    pub fn require_subject_alt_name(mut self) -> TlsConfig {
+    /// Takes by its *Common Name* a certificate that has no host name in its
+    /// *Subject Alternative Name*: for a server with an old one. Without this,
+    /// the default, the name of the server is looked for only in the second, as
+    /// RFC 9525 says, whatever the version of OpenSSL does by itself, and such a
+    /// certificate is an [`Error::Handshake`] that says so. An address is never
+    /// looked for in the *Common Name*. From 2.0.0 on.
+    pub fn allow_common_name(mut self) -> TlsConfig {
         self.context = None;
-        self.require_subject_alt_name = true;
+        self.allow_common_name = true;
         self
     }
 
@@ -785,7 +785,7 @@ impl TlsConfig {
                 self.key_passphrase.as_deref().map(String::as_str),
             )?;
         }
-        module::look_for_the_name(&mut builder, self.require_subject_alt_name);
+        module::look_for_the_name(&mut builder, self.allow_common_name);
         if !self.verify {
             builder.set_verify(SslVerifyMode::NONE);
         }
@@ -1108,10 +1108,10 @@ pub(super) fn with_verification(
     super::with_detail(summary, failure)
 }
 
-/// Why a certificate is not accepted that has no host name where
-/// [`TlsConfig::require_subject_alt_name`] looks for it.
-const NO_ALT_NAME: &str = "it has no host name in its Subject Alternative Name, and \
-     require_subject_alt_name does not take the Common Name";
+/// Why a certificate is not accepted that has no host name where RFC 9525 looks for
+/// it.
+pub(crate) const NO_ALT_NAME: &str =
+    "it has no host name in its Subject Alternative Name, and its Common Name does not count";
 
 /// An error of a TLS connection as text without where in OpenSSL's source
 /// it was raised ([`OpenSslErrors`]), of the same kind; any other error as
@@ -1417,7 +1417,7 @@ impl fmt::Debug for TlsConfig {
             .field("key_passphrase", &self.key_passphrase.is_some())
             .field("server_name", &self.server_name)
             .field("verify", &self.verify)
-            .field("require_subject_alt_name", &self.require_subject_alt_name)
+            .field("allow_common_name", &self.allow_common_name)
             .field("cipher_list", &self.cipher_list)
             .field("cipher_suites", &self.cipher_suites)
             .field("groups", &self.groups)

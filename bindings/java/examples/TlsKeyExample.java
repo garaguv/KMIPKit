@@ -1,6 +1,7 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipProvider;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.KmipKey;
@@ -101,9 +102,9 @@ public final class TlsKeyExample {
     public static void main(String[] args) {
         System.exit(Common.run(client -> {
             // A real program has the identifiers of its key in its settings.
-            CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+            CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
                 .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
-                .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+                .send();
             Id privateKey = pair.privateKeyUniqueIdentifier();
             Id publicKey = pair.publicKeyUniqueIdentifier();
             try (Pool pool = Pool.open(Common.options(), 4)) {

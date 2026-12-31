@@ -71,7 +71,7 @@ static enum ssl_private_key_result_t sign_with_kms(SSL *ssl, uint8_t *out, size_
     kmip_client *client = NULL;
     kmip_buffer signature = KMIP_BUFFER_INIT;
     kmip_error *error = NULL;
-    kmip_status status = kmip_pool_get(kms->pool, &client, &error);
+    kmip_status status = kmip_pool_acquire(kms->pool, &client, &error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_signing_key_sign(kms->key, client, scheme->hash, scheme->padding, false,
                                        message, size, &signature, &error);

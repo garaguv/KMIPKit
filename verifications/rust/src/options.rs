@@ -104,6 +104,11 @@ pub const FLAGS: &[Flag] = &[
         "LIST",
         "The TLS 1.2 cipher suites, as OpenSSL names them.",
     ),
+    flag(
+        "allow-common-name",
+        "",
+        "Take the server certificate by its Common Name, if it has no other name.",
+    ),
     flag("insecure", "", "Do not verify the server certificate."),
     flag(
         "ipv6-host",

@@ -510,7 +510,7 @@ export async function exchange(
         const next: Pointer | null = part.get('next');
         part = next === null ? null : readSized(ffi.kmip_agility_step, next);
       }
-      const results = await client.sendBatch(batch, during);
+      const results = await batch.send(during);
       for (const raw of [results.rawTtlv, results.rawJson, results.rawXml]) {
         if (raw !== null) secrets.push(raw);
       }
@@ -855,7 +855,7 @@ export async function readInventory(
       const { version } = client;
       const given = how(arena);
       const handle = guard === null ? null : guard.handle;
-      return lib().kmip_agility_inventory_start_with(handle, given, version, out, error);
+      return lib().kmip_agility_inventory_start(handle, given, version, out, error);
     },
     signal,
   );

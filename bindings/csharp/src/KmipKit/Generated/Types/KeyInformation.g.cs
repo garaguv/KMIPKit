@@ -31,7 +31,7 @@ public sealed class KeyInformation : KmipStructure
     /// </summary>
     public Id UniqueIdentifier { get; set; } = null!;
 
-    /// <summary>Sets <see cref="UniqueIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="UniqueIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyInformation WithUniqueIdentifier(Id value)
     {
         UniqueIdentifier = value;
@@ -44,7 +44,7 @@ public sealed class KeyInformation : KmipStructure
     /// </summary>
     public CryptographicParameters? CryptographicParameters { get; set; }
 
-    /// <summary>Sets <see cref="CryptographicParameters"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="CryptographicParameters"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyInformation WithCryptographicParameters(CryptographicParameters? value)
     {
         CryptographicParameters = value;
@@ -59,7 +59,7 @@ public sealed class KeyInformation : KmipStructure
     /// </summary>
     public uint Tag { get; set; }
 
-    /// <summary>Sets <see cref="Tag"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Tag"/>, and returns the structure. From 2.0.0 on.</summary>
     public KeyInformation WithTag(uint value)
     {
         Tag = value;

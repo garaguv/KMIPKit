@@ -90,7 +90,7 @@ int main(void)
     struct work work = {.answer = &answer};
     kmip_status status = kmip_connect(&options, &client, &work.error);
     if (status == KMIP_STATUS_OK) {
-        status = kmip_async_pool_new(&options, 2, &pool, &work.error);
+        status = kmip_async_pool_new(&options, 2, NULL, &pool, &work.error);
     }
     if (status == KMIP_STATUS_OK) {
         observed = kmip_otel_observe_async_pool(telemetry, "kms", pool);

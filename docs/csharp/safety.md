@@ -8,7 +8,7 @@ handled in memory and logs. Concurrency and pooling are in
 
 ## Native code in .NET
 
-Every call that talks to a server crosses into `kmipkit_c` via .NET 8
+Every call that talks to a server crosses into `kmipkit_c` via .NET 10
 source-generated `[LibraryImport("kmipkit_c")]` P/Invoke and
 `[UnmanagedCallersOnly]` function pointers. There is no custom C glue layer: the
 native side is KMIPKit's Rust library and the OpenSSL it links to.
@@ -95,7 +95,7 @@ Safety guarantees on every upcall:
   own callback, or calling `Dispose()` on the first two, throws
   `InvalidOperationException`
   instead of deadlocking or corrupting memory, and so does calling
-  `Pool.Dispose()` or `Pool.Get()`, which could wait for the connection of that
+  `Pool.Dispose()` or `Pool.Acquire()`, which could wait for the connection of that
   call, from a callback of a client it lent. Similarly, calling
   `AsyncPool.Dispose()` from a function that an `AsyncPool` calls, this or
   another (its trace, its request hook, its transport), or from a `LogSink`,

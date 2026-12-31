@@ -85,7 +85,7 @@ func pairRequest(options []CreateKeyPairOption, fill func(lists []*C.kmip_attrib
 func WithActive() ActiveOption { return ActiveOption{} }
 
 // ActiveOption is what WithActive returns. It refines Create (and its
-// shortcuts), Create Key Pair and Register.
+// shortcuts), Create Key Pair, Register, and the Derive Key and the Import of a shortcut.
 type ActiveOption struct{}
 
 func (ActiveOption) applyCreate(r *CreateRequest) { grown(&r.Attributes).AddActive().settled() }
@@ -104,23 +104,50 @@ func (l *Attributes) AddActive() *Attributes {
 	return l
 }
 
-// NewAESKeyForRequest is a Create of an AES key of 128, 192 or 256 bits
+// NewAESKeyRequest is a Create of an AES key of 128, 192 or 256 bits
 // that can only do what the purpose needs: to encrypt and decrypt, or to
 // wrap and unwrap other keys. Another purpose or length is refused.
 //
-// Rust: `client.create_aes_key_for(length, purpose)`.
-func NewAESKeyForRequest(length int32, purpose KeyPurpose, options ...CreateOption) (*CreateRequest, error) {
+// The server decides whether the key may be taken out of it:
+// WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
+//
+// Rust: `client.create_aes_key(length, purpose)`.
+func NewAESKeyRequest(length int32, purpose KeyPurpose, options ...CreateOption) (*CreateRequest, error) {
 	return keyRequest(options, func(lists []*C.kmip_attributes, failure **C.kmip_error) C.kmip_status {
-		return C.kmip_create_request_set_aes_key_for(nil, lists[0], C.int32_t(length), C.uint32_t(purpose), failure)
+		return C.kmip_create_request_set_aes_key(nil, lists[0], C.int32_t(length), C.uint32_t(purpose), failure)
 	})
 }
 
-// CreateAESKeyFor sends NewAESKeyForRequest(length, purpose, options...)
+// CreateAESKey sends NewAESKeyRequest(length, purpose, options...)
 // and waits for the answer.
 //
-// Rust: `client.create_aes_key_for(length, purpose)?.send()`.
-func (o operations) CreateAESKeyFor(ctx context.Context, length int32, purpose KeyPurpose, options ...CreateOption) (*CreateResponse, error) {
-	request, err := NewAESKeyForRequest(length, purpose, options...)
+// Rust: `client.create_aes_key(length, purpose)?.send()`.
+func (o operations) CreateAESKey(ctx context.Context, length int32, purpose KeyPurpose, options ...CreateOption) (*CreateResponse, error) {
+	request, err := NewAESKeyRequest(length, purpose, options...)
+	if err != nil {
+		return nil, err
+	}
+	return o.Create(ctx, request)
+}
+
+// NewSymmetricKeyRequest is a Create of a key of any symmetric algorithm, to
+// encrypt or to wrap, for what has no function of its own, as Camellia. The
+// server says whether there is one. Another purpose is refused.
+//
+// Rust: `client.create_symmetric_key(algorithm, length, purpose)`.
+func NewSymmetricKeyRequest(algorithm CryptographicAlgorithm, length int32, purpose KeyPurpose, options ...CreateOption) (*CreateRequest, error) {
+	return keyRequest(options, func(lists []*C.kmip_attributes, failure **C.kmip_error) C.kmip_status {
+		return C.kmip_create_request_set_symmetric_key(nil, lists[0], C.uint32_t(algorithm), C.int32_t(length), C.uint32_t(purpose), failure)
+	})
+}
+
+// CreateSymmetricKey sends NewSymmetricKeyRequest(algorithm, length, purpose,
+// options...) and waits for the answer.
+//
+// Rust: `client.create_symmetric_key(algorithm, length, purpose)?.send()`.
+func (o operations) CreateSymmetricKey(ctx context.Context, algorithm CryptographicAlgorithm, length int32, purpose KeyPurpose, options ...CreateOption) (*CreateResponse, error) {
+	request, err := NewSymmetricKeyRequest(algorithm, length, purpose, options...)
 	if err != nil {
 		return nil, err
 	}
@@ -130,6 +157,10 @@ func (o operations) CreateAESKeyFor(ctx context.Context, length int32, purpose K
 // NewHMACKeyRequest is a Create of a key of 112 bits or more, in whole
 // bytes, to make and verify HMAC codes with a hash. Another length, or a
 // hash that KMIP has no HMAC for, is refused.
+//
+// The server decides whether the key may be taken out of it:
+// WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
 //
 // Rust: `client.create_hmac_key(hashing_algorithm, length)`.
 func NewHMACKeyRequest(hashingAlgorithm HashingAlgorithm, length int32, options ...CreateOption) (*CreateRequest, error) {
@@ -154,6 +185,10 @@ func (o operations) CreateHMACKey(ctx context.Context, hashingAlgorithm HashingA
 // bits, in whole bytes, each of whose keys can only do its part of the
 // purpose: to sign, to encrypt or to wrap. Another purpose or length is
 // refused.
+//
+// The server decides whether the private key may be taken out of it:
+// WithPrivateKeyAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
 //
 // Rust: `client.create_rsa_key_pair(length, purpose)`.
 func NewRSAKeyPairRequest(length int32, purpose KeyPurpose, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {
@@ -181,6 +216,10 @@ func (o operations) CreateRSAKeyPair(ctx context.Context, length int32, purpose 
 // KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
 // bits, with the curve.
 //
+// The server decides whether the private key may be taken out of it:
+// WithPrivateKeyAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
+//
 // Rust: `client.create_ec_key_pair(curve, purpose)`.
 func NewECKeyPairRequest(curve RecommendedCurve, purpose KeyPurpose, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {
 	return pairRequest(options, func(lists []*C.kmip_attributes, failure **C.kmip_error) C.kmip_status {
@@ -200,10 +239,26 @@ func (o operations) CreateECKeyPair(ctx context.Context, curve RecommendedCurve,
 	return o.CreateKeyPair(ctx, request)
 }
 
+// NewCreateKeyPairRequest is a Create Key Pair of a pair of any algorithm,
+// each of whose keys can only do its part of the purpose, for what has no
+// function of its own, as DSA. The server says whether there is one.
+// CreateKeyPair sends it.
+//
+// Rust: `client.create_key_pair(algorithm, length, purpose)`.
+func NewCreateKeyPairRequest(algorithm CryptographicAlgorithm, length int32, purpose KeyPurpose, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {
+	return pairRequest(options, func(lists []*C.kmip_attributes, failure **C.kmip_error) C.kmip_status {
+		return C.kmip_create_key_pair_request_set_algorithm(nil, lists[0], lists[1], lists[2], C.uint32_t(algorithm), C.int32_t(length), C.uint32_t(purpose), failure)
+	})
+}
+
 // NewKeyPairOfRequest is a Create Key Pair of a pair of an algorithm whose
 // name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and
 // X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one.
 // Any other is refused.
+//
+// The server decides whether the private key may be taken out of it:
+// WithPrivateKeyAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
 //
 // Rust: `client.create_key_pair_of(algorithm)`.
 func NewKeyPairOfRequest(algorithm CryptographicAlgorithm, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {

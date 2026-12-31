@@ -79,8 +79,8 @@ class OriginAndLogsTest {
 
     /** A key's whole life, and a Get the server refuses; gives the key's bytes. */
     private static byte[] lifecycle(Client client) {
-        Id key = client.createAesKey(256)
-            .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+        Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+            .send().uniqueIdentifier();
         client.activate(key).send();
         client.encrypt(key, PLAINTEXT).send();
         byte[] material = client.keyBytes(client.get(key).send().object());
@@ -165,7 +165,7 @@ class OriginAndLogsTest {
                 List<Thread> threads = new ArrayList<>();
                 for (int i = 0; i < 4; i++) {
                     threads.add(Thread.ofPlatform().start(() -> {
-                        try (Client client = pool.get()) {
+                        try (Client client = pool.acquire()) {
                             keys.add(lifecycle(client));
                         } catch (Throwable failure) {
                             failures.add(failure);

@@ -307,6 +307,19 @@ pub(crate) mod get {
         }
     }
 
+    /// Those of one key of a pair, beside those of both.
+    pub(crate) fn attributes_of_key(
+        c: &*const kmip_attributes,
+        common: *const kmip_attributes,
+        context: Context,
+    ) -> Get<Option<Vec<Attribute>>> {
+        // SAFETY: each is null, or a list of this library that is alive (kmipkit.h).
+        match unsafe { (c.as_ref(), common.as_ref()) } {
+            (Some(own), common) => own.read_beside(common, context.version),
+            (None, _) => Ok(None),
+        }
+    }
+
     pub(crate) fn attributes(c: &*const kmip_attributes, context: Context) -> Get<Vec<Attribute>> {
         Ok(optional_attributes(c, context)?.unwrap_or_default())
     }

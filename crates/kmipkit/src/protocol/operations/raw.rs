@@ -27,7 +27,9 @@ use crate::Secret;
 ///
 /// ```no_run
 /// # fn example(client: &mut kmipkit::Client) -> Result<(), Box<dyn std::error::Error>> {
-/// let created = client.create_aes_key(256).send()?;
+/// use kmipkit::protocol::operations::KeyPurpose;
+///
+/// let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.send()?;
 /// // Over TTLV, the default:
 /// let message = kmipkit::ttlv::decode(created.raw_ttlv.bytes())?;
 /// // Over JSON or XML, the text the server wrote:

@@ -30,7 +30,7 @@ public sealed class TransparentEcPrivateKey : KmipStructure
     /// </summary>
     public uint RecommendedCurve { get; set; }
 
-    /// <summary>Sets <see cref="RecommendedCurve"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="RecommendedCurve"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentEcPrivateKey WithRecommendedCurve(uint value)
     {
         RecommendedCurve = value;
@@ -43,7 +43,7 @@ public sealed class TransparentEcPrivateKey : KmipStructure
     /// </summary>
     public byte[] D { get; set; } = null!;
 
-    /// <summary>Sets <see cref="D"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="D"/>, and returns the structure. From 2.0.0 on.</summary>
     public TransparentEcPrivateKey WithD(byte[] value)
     {
         D = value;

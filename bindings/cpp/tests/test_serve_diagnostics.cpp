@@ -121,7 +121,7 @@ int main() {
             auto opts = server.tls_options(server.other_identifier_port);
             auto client = Client::connect(opts);
 
-            auto created = client.create_aes_key(256).send();
+            auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send();
             const std::string id = created.unique_identifier.text;
 
             bool mismatch_caught = false;
@@ -179,9 +179,7 @@ int main() {
                 opts.username = "logs";
                 opts.password = Secret(password);
                 auto client = Client::connect(opts);
-                const Id key = client.create_aes_key(256)
-                                   .usage(spec::CryptographicUsageMask::Encrypt |
-                                          spec::CryptographicUsageMask::Decrypt)
+                const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                    .send()
                                    .unique_identifier;
                 client.activate(key).send();
@@ -609,19 +607,21 @@ int main() {
                 auto options = listening(server);
                 options.https = true;
                 options.server_names = names;
+                options.allow_common_name = true;
                 const auto listener = Listener::bind(options);
                 KMIP_CHECK_EQ(posted(server, listener, "once"), POSTED);
             }
-            auto options = listening(server);
-            options.https = true;
-            options.server_names = {"kms.example.com"};
-            const auto listener = Listener::bind(options);
-            std::string refused;
-            KMIP_CHECK_EQ(posted(server, listener, "once", &refused), "posts closed");
-            std::ranges::transform(refused, refused.begin(), [](unsigned char letter) {
-                return static_cast<char>(std::tolower(letter));
-            });
-            KMIP_CHECK(refused.find("hostname mismatch") != std::string::npos);
+            for (const bool allowed : {true, false}) {
+                auto options = listening(server);
+                options.https = true;
+                options.server_names = {allowed ? "kms.example.com" : "client"};
+                options.allow_common_name = allowed;
+                const auto listener = Listener::bind(options);
+                std::string refused;
+                KMIP_CHECK_EQ(posted(server, listener, "once", &refused), "posts closed");
+                const char* why = allowed ? "ostname mismatch" : "Subject Alternative Name";
+                KMIP_CHECK(refused.find(why) != std::string::npos);
+            }
         }},
         // The file of the lists is read again for each connection.
         {"common_listener_that_looks_for_what_was_revoked", [&] {

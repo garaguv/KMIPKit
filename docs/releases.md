@@ -1400,12 +1400,8 @@ pom and the three jars, each with its `.asc` and four checksums. (The
 `install` phase before it copies them, signatures included, to the local
 Maven repository, as `mvn install` does.)
 
-**The group id is temporary.** `io.github.kmipkit` is the namespace a
-GitHub organisation gives without owning a domain. When the project has a
-domain of its own, the group id and the Java package
-(`io.github.kmipkit`) move to it in a MAJOR release of the Java binding,
-announced in its changelog; a relocation pom is published under the old
-coordinates, so that Maven and Gradle point their users at the new ones
+**The group id is final**, as the Java package is: `io.github.kmipkit`, the namespace that a
+GitHub organisation gives without owning a domain
 ([Java stability](java/stability.md#the-maven-coordinates)).
 
 ### NuGet
@@ -1416,7 +1412,7 @@ Package IDs: **`KmipKit`** (`bindings/csharp/src/KmipKit/KmipKit.csproj`), tagge
 `csharp-agility-vX.Y.Z`, made and published the same way after it; and then
 **`KmipKit.AspNetCore`**
 (`bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj`),
-tagged `csharp-aspnetcore-vX.Y.Z`, without a C library. The `.nupkg` of the core carries `KmipKit.dll` (targeting `net8.0`,
+tagged `csharp-aspnetcore-vX.Y.Z`, without a C library. The `.nupkg` of the core carries `KmipKit.dll` (targeting `net10.0`,
 `IsAotCompatible=true`), XML documentation (`KmipKit.xml`), README and licence,
 and, from 1.1.0 on, `kmipkit_c` for the five platforms in
 `runtimes/<rid>/native/` with `LICENSE-OpenSSL.txt` (up to 1.0.0 it had no

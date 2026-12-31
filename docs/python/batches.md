@@ -27,7 +27,7 @@ from typing import Any
 from _common import retire, run, unique_name
 
 from kmipkit import Batch, BatchResults, Client, Id, Receipt
-from kmipkit.constants import BatchErrorContinuationOption, CryptographicUsageMask
+from kmipkit.constants import BatchErrorContinuationOption, KeyPurpose
 
 
 def outcome(results: BatchResults, receipt: Receipt[Any]) -> str:
@@ -42,13 +42,9 @@ def example(client: Client) -> None:
     #    shortcuts among them. The second names no object: it acts on the
     #    one the first made.
     batch = client.batch()
-    created = batch.create_aes_key(
-        256,
-        name=unique_name("batch"),
-        usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-    )
+    created = batch.create_aes_key(256, KeyPurpose.ENCRYPT, name=unique_name("batch"))
     fetched = batch.get(Id.placeholder())
-    results = client.send_batch(batch)
+    results = batch.send()
 
     # A receipt remembers the operation, so each answer has its own type.
     key = results.get(created).unique_identifier
@@ -63,14 +59,14 @@ def example(client: Client) -> None:
 
 
 def destroy(client: Client, key: str | Id) -> None:
-    # 2. Each request has its own outcome. `send_batch` fails only if the
+    # 2. Each request has its own outcome. `send` fails only if the
     #    message could not be exchanged; a request the server refuses is an
     #    error of that request alone. By default the server stops at the
     #    first failure; CONTINUE asks it to go on.
     batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
     destroyed = batch.destroy(key)
     fetched_again = batch.get(key)
-    results = client.send_batch(batch)
+    results = batch.send()
 
     print(f"destroy: {outcome(results, destroyed)}")
     print(f"get after destroy: {outcome(results, fetched_again)}")
@@ -102,20 +98,23 @@ get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1
 
 ## Several requests in one message
 
-`client.batch()` gives a `Batch`, to which requests are added. Every operation is a
+`client.batch()` gives a `Batch`, and that of an `AsyncPool` an `AsyncBatch`, whose `send` is awaited, to which
+requests are added. Every operation is a
 method of it that adds the request built from its arguments (`batch.create(...)`,
 `batch.get(...)`) and returns a `Receipt`, the shortcuts of the Rust client
-included (`batch.create_aes_key(256)`, `batch.get(key)`:
+included (`batch.create_aes_key(256, KeyPurpose.ENCRYPT)`, `batch.get(key)`:
 [shortcuts](shortcuts.md)); `batch.add(request)` adds a request object, and
-`receipt.request` is the request a method built. Nothing is sent until `client.send_batch(batch)`, which
+`receipt.request` is the request a method built. Nothing is sent until `batch.send()`, which
 exchanges the whole batch in one message and returns `BatchResults`:
 
 <!-- python-example: bindings/python/tests/guide.py#batch -->
 ```python
 batch = client.batch()
-created = batch.create_aes_key(256, name="backups")  # adds the request, gives a receipt
+created = batch.create_aes_key(
+    256, KeyPurpose.ENCRYPT, name="backups"
+)  # adds the request, gives a receipt
 destroyed = batch.destroy(Id.placeholder())  # the key just made
-results = client.send_batch(batch)
+results = batch.send()
 print(results.get(created).unique_identifier, results.get(destroyed).unique_identifier)
 print(len(results), "results;", len(results.raw_ttlv or b""), "bytes of TTLV")
 ```
@@ -127,7 +126,7 @@ fake-31 fake-31
 ```
 
 A batch is sent once: after that, adding to it and sending it again raise
-`InvalidRequest`, and another has to be made. If the error of `send_batch` says
+`InvalidRequest`, and another has to be made. If the error of `send` says
 that nothing was sent (`error.nothing_was_sent`: a batch with no request, a
 request hook that refused, a server that cannot be reached), the batch stays as it
 was, and can be sent again, with its settings of then: one that was taken back
@@ -148,13 +147,13 @@ for key in ["key-1", "key-2", "key-3"]:
 | | |
 |---|---|
 | `Batch(client, error_continuation=0, asynchronous=0)` | What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). `client.batch()` is a batch without options; `client` may be an `AsyncPool` or a client of it. Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it. |
-| `Batch(client, mask_names=MaskNames.NUMBER, ...)` | The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](settings.md#call) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](../profiles.md)). `values_as_given`, from 1.5.0 on, sends the enumeration values of the requests added after it is set as given. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](settings.md#batch)). |
+| `Batch(client, mask_names=MaskNames.NUMBER, ...)` | The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](settings.md#call) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](../profiles.md)). `values_as_given`, from 1.5.0 on, sends the enumeration values of the requests added after it is set as given. `exchange_timeout` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](settings.md#batch)). |
 | `Batch(client, keep_payloads=True)` | Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; an attribute of the batch too. From 1.5.0 on. |
 | `batch.add(request)` and the methods of the operations | Add one request; give its `Receipt`, which knows its index and its type. One that cannot be sent is an error here, and the batch keeps the others. |
 | `batch.ephemeral(receipt)` | Ask the server to keep the *Data* output of that request instead of returning it ([below](#keeping-an-output-on-the-server-ephemeral)). |
 | `batch.extensions(receipt, [item])` | Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md)). |
 | `len(batch)` | How many requests it has. |
-| `client.send_batch(batch)`, `await async_pool.send_batch(batch)` | Send it, with what it was made for. |
+| `batch.send()`, `await batch.send()` | Send it, with what it was made for. |
 | `results.get(receipt)` | That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had. |
 | `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](requests.md#a-payload-you-write-yourself)). Raises the error of a request the server refused; for a response that was read, a `ValueError`, unless the batch says `keep_payloads`. From 1.4.0 on. |
 | `results.error(receipt)` | That request's error (a `KmipError`), or `None` if it worked. A receipt of another batch is a `ValueError`, for `get` too. |
@@ -162,7 +161,7 @@ for key in ["key-1", "key-2", "key-3"]:
 
 ## Each request has its own outcome
 
-`send_batch` raises only if the message could not be exchanged (the
+`send` raises only if the message could not be exchanged (the
 connection, TLS, a response that cannot be read). A request the server
 refuses is the error of that request alone, raised by `results.get` for its
 receipt: a `ServerError` as it would be alone, or `NotPerformed` for a
@@ -191,21 +190,21 @@ A request of a batch can name what an earlier one of the same batch made:
 
 ```python
 from kmipkit import DataSource, Id, Item
-from kmipkit.constants import Data
+from kmipkit.constants import Data, KeyPurpose
 
 
 def encrypt_twice(first_key: str, parameters: Item) -> bytes | None:
     # Encrypt with one key, then encrypt the output with a key made in the same message.
     batch = client.batch()
     inner = batch.encrypt(first_key, b"secret", cryptographic_parameters=parameters)
-    created = batch.create_aes_key(256, name="second")
+    created = batch.create_aes_key(256, KeyPurpose.ENCRYPT, name="second")
     activated = batch.activate(Id.placeholder())
     outer = batch.encrypt(
         Id.placeholder(),
         DataSource.output_of(Data.ENCRYPT),
         cryptographic_parameters=parameters,
     )
-    results = client.send_batch(batch)
+    results = batch.send()
     results.get(inner)  # raises if it was refused
     results.get(created)
     results.get(activated)
@@ -248,7 +247,7 @@ encrypted = batch.encrypt(new, DataSource.output_of(Data.DECRYPT), cryptographic
 # The plaintext stays on the server: the answer to the decrypt has no
 # data.
 batch.ephemeral(decrypted)
-results = client.send_batch(batch)
+results = batch.send()
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*

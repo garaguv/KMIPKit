@@ -46,7 +46,8 @@ use crate::status::{
 /// `const kmip_item *`, the payload, for `kmip_async_send_raw` and
 /// `kmip_async_send_operation`; a `const kmip_bytes *`, the answer, for
 /// `kmip_async_exchange`; a
-/// `const kmip_detected *` for `kmip_async_detect_profile`), and if not
+/// `const kmip_detected *` for `kmip_async_detect_profile`; a
+/// `const kmip_readiness *` for `kmip_async_post_quantum_readiness`), and if not
 /// `error` has the details. Both live only during the call: what is
 /// to be kept is copied (`kmip_item_clone` for a payload,
 /// `kmip_error_clone` for the error), and nothing is freed. A response
@@ -62,7 +63,7 @@ pub type kmip_batch_completion = Option<
     unsafe extern "C" fn(*mut c_void, kmip_status, *const kmip_batch_results, *const kmip_error),
 >;
 
-/// Called when there is a client for a `kmip_async_pool_get`, on the thread of
+/// Called when there is a client for a `kmip_async_pool_acquire`, on the thread of
 /// the pool. Unlike what other completion functions are given, `client` is
 /// **the caller's from then on**, to free with `kmip_async_client_free`, also
 /// if nobody waits for it any more; null if there is none, and `error` says why.
@@ -97,6 +98,10 @@ struct Requests {
     each: HashMap<u64, (usize, Option<oneshot::Sender<()>>)>,
     /// The clients the program has, by a number of their own.
     kept: HashMap<u64, Pool>,
+    /// How many threads of the program have a connection now, or are ending one ([`Busy`]).
+    busy: usize,
+    /// The pool is being freed: nobody else asks its transport.
+    ending: bool,
 }
 
 impl InFlight {
@@ -128,6 +133,17 @@ impl InFlight {
             .count()
     }
 
+    /// Waits until no thread of the program is in a connection of a pool that is being
+    /// freed, and gives the clients that it still has: none asks its transport from now on.
+    fn the_kept(&self) -> Vec<Pool> {
+        let mut requests = self.requests();
+        requests.ending = true;
+        while requests.busy > 0 {
+            requests = (self.none.wait(requests)).unwrap_or_else(PoisonError::into_inner);
+        }
+        requests.kept.values().cloned().collect()
+    }
+
     /// Waits until there is none in a pool that is being freed. While the
     /// program has every connection, those that wait for one would wait for
     /// whoever waits here: they end without it.
@@ -142,6 +158,29 @@ impl InFlight {
                 .wait(requests)
                 .unwrap_or_else(PoisonError::into_inner);
         }
+    }
+}
+
+/// A thread of the program that has a connection, or is ending one, with no request: who
+/// frees the pool waits for it, since the transport may be the program's.
+struct Busy(Arc<InFlight>);
+
+impl Busy {
+    /// One that asks the transport; `None` if the pool is being freed.
+    fn asking(all: &Arc<InFlight>) -> Option<Busy> {
+        let mut requests = all.requests();
+        if requests.ending {
+            return None;
+        }
+        requests.busy += 1;
+        Some(Busy(Arc::clone(all)))
+    }
+}
+
+impl Drop for Busy {
+    fn drop(&mut self) {
+        self.0.requests().busy -= 1;
+        self.0.none.notify_all();
     }
 }
 
@@ -161,8 +200,13 @@ impl Kept {
 
 impl Drop for Kept {
     fn drop(&mut self) {
-        // Without the lock: it may be the last that has the client.
-        let client = self.0.requests().kept.remove(&self.1);
+        // Without the lock: it may be the last that has the client, and end its connection.
+        let (client, _busy) = {
+            let mut requests = self.0.requests();
+            requests.busy += 1;
+            let client = requests.kept.remove(&self.1);
+            (client, Busy(Arc::clone(&self.0)))
+        };
         drop(client);
     }
 }
@@ -210,7 +254,7 @@ impl kmip_async_pool {
         W: Future<Output = Result<T, Error>> + Send,
     {
         let request = async move |connections: Pool, mut cancelled: Cancelled| match until(
-            connections.get(),
+            connections.acquire(),
             &mut cancelled,
         )
         .await
@@ -441,6 +485,21 @@ impl Completion<Callback> {
         }
     }
 
+    /// Calls the function with whether the server is ready for post-quantum
+    /// cryptography, lent for the call as a response structure is.
+    fn complete_readiness(self, result: Result<kmipkit::client::PostQuantumReadiness, Failure>) {
+        match result.map(crate::daily::kmip_readiness::new) {
+            Ok(readiness) => {
+                let (function, user, _flight) = self.take();
+                let readiness: *const crate::daily::kmip_readiness = &readiness;
+                // SAFETY: the function the caller gave, with the user it
+                // gave; the readiness lives until it returns.
+                unsafe { function(user, KMIP_STATUS_OK, readiness.cast(), std::ptr::null()) };
+            }
+            Err(failure) => self.fail(failure),
+        }
+    }
+
     fn complete_raw(self, result: Result<Ttlv, Failure>) {
         match result {
             Ok(payload) => {
@@ -476,27 +535,10 @@ fn pool<'a>(pool: *const kmip_async_pool) -> Result<&'a kmip_async_pool, Failure
     unsafe { pool.as_ref() }.ok_or_else(|| Failure::argument("pool is required"))
 }
 
-/// An asynchronous pool of at most `size` connections, with its thread.
-/// The first connection is opened now, to agree with the server on the
-/// version of KMIP: if the server cannot be reached, this is what fails.
-///
-/// It returns when that is done. A program that must not wait calls it in
-/// another thread, and `kmip_async_pool_open` if it may have to end it.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_new(
-    options: *const kmip_options,
-    size: usize,
-    pool_out: *mut *mut kmip_async_pool,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    // SAFETY: the caller's promise, which is the same.
-    unsafe { kmip_async_pool_open(options, size, std::ptr::null(), pool_out, error) }
-}
-
-/// What ends a `kmip_async_pool_open` from another thread. From 1.6.0 on.
+/// What ends a `kmip_async_pool_new` from another thread. From 1.6.0 on.
 pub struct kmip_async_opening(tokio::sync::watch::Sender<bool>);
 
-/// What to give to `kmip_async_pool_open`, to free with
+/// What to give to `kmip_async_pool_new`, to free with
 /// `kmip_async_opening_free`. From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub extern "C" fn kmip_async_opening_new() -> *mut kmip_async_opening {
@@ -507,7 +549,7 @@ pub extern "C" fn kmip_async_opening_new() -> *mut kmip_async_opening {
     })
 }
 
-/// Ends the `kmip_async_pool_open` that was given `opening`, or that is given
+/// Ends the `kmip_async_pool_new` that was given `opening`, or that is given
 /// it later: it fails with `KMIP_STATUS_CANCELLED`, its connection closed. A
 /// pool already made is left as it is. It does not wait, and may be called from
 /// any thread, more than once. Null is accepted. From 1.6.0 on.
@@ -522,7 +564,7 @@ pub unsafe extern "C" fn kmip_async_opening_cancel(opening: *const kmip_async_op
 }
 
 /// Frees what `kmip_async_opening_new` gave, once the
-/// `kmip_async_pool_open` it was given to has returned. Null is accepted. From
+/// `kmip_async_pool_new` it was given to has returned. Null is accepted. From
 /// 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_opening_free(opening: *mut kmip_async_opening) {
@@ -534,12 +576,17 @@ pub unsafe extern "C" fn kmip_async_opening_free(opening: *mut kmip_async_openin
     })
 }
 
-/// `kmip_async_pool_new` that another thread can end with
-/// `kmip_async_opening_cancel`; `opening` may be null. While the system looks
-/// for the address of the host it returns once the system has answered, for
-/// that cannot be interrupted. From 1.6.0 on.
+/// An asynchronous pool of at most `size` connections, with its thread.
+/// The first connection is opened now, to agree with the server on the
+/// version of KMIP: if the server cannot be reached, this is what fails.
+///
+/// It returns when that is done. A program that must not wait calls it in
+/// another thread, and may end it from there with `kmip_async_opening_cancel`,
+/// if it gives an `opening`, which may be null. While the system looks for the
+/// address of the host it returns once the system has answered, for that cannot
+/// be interrupted.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_open(
+pub unsafe extern "C" fn kmip_async_pool_new(
     options: *const kmip_options,
     size: usize,
     opening: *const kmip_async_opening,
@@ -560,7 +607,7 @@ pub unsafe extern "C" fn kmip_async_pool_open(
         let made = start(async move {
             let open = async {
                 let connections = builder.pool_async(size).await?;
-                let version = connections.get().await?.version();
+                let version = connections.acquire().await?.version();
                 Ok((connections, version))
             };
             match cancelled {
@@ -685,17 +732,17 @@ pub unsafe extern "C" fn kmip_async_pool_cancel(
 /// nothing. Null is accepted. It does nothing with the pool of a client
 /// (`kmip_async_client_pool`). From 1.6.0 on.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_close(pool_pointer: *const kmip_async_pool) {
+pub unsafe extern "C" fn kmip_async_pool_close_now(pool_pointer: *const kmip_async_pool) {
     guard_void(|| {
         if let Ok(pool) = pool(pool_pointer)
             && !pool.of_client
         {
-            pool.pool.close();
+            pool.pool.close_now();
         }
     })
 }
 
-/// Whether the pool was closed (`kmip_async_pool_close`), or is null; false for
+/// Whether the pool was closed (`kmip_async_pool_close_now`), or is null; false for
 /// the pool of a client (`kmip_async_client_pool`). From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_pool_is_closed(pool_pointer: *const kmip_async_pool) -> bool {
@@ -739,7 +786,11 @@ pub unsafe extern "C" fn kmip_async_pool_copy_tls_details(
         // SAFETY: the caller's promise.
         unsafe {
             client::tls_details([version, cipher_suite, group], || {
-                pool(pool_pointer).ok()?.pool.tls_details()
+                let pool = pool(pool_pointer).ok()?;
+                match Busy::asking(&pool.in_flight) {
+                    Some(_busy) => pool.pool.tls_details(),
+                    None => pool.pool.last_tls_details(),
+                }
             })
         }
     })
@@ -855,7 +906,7 @@ pub unsafe extern "C" fn kmip_async_pool_settings(
 /// Sets the function told what the requests that take a connection from now
 /// on do, instead of the one the pool had (`kmip_options.trace`, or an
 /// earlier call of this). Null: nobody is told. It is called on the thread
-/// of the pool. A client taken from the pool (`kmip_async_pool_get`) keeps the
+/// of the pool. A client taken from the pool (`kmip_async_pool_acquire`) keeps the
 /// one it had until it is given back.
 ///
 /// This returns without waiting, so the requests sent before it returned
@@ -919,16 +970,21 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// Waits until every request given has been answered and its function has
 /// returned, closes the connections and stops the thread. Not to be called
 /// on the thread of the pool: from a completion function, a trace function,
-/// a request hook or a function of a `kmip_async_transport`. Null is accepted.
+/// a request hook or a function of a `kmip_async_transport`; nor from the `close` or
+/// the `tls_details` of one on any other thread. It would wait for itself for ever.
+/// Null is accepted.
 /// `kmip_async_pool_cancel` ends sooner what is not worth waiting for, and
-/// `kmip_async_pool_close`, called before, what waits for a connection.
+/// `kmip_async_pool_close_now`, called before, what waits for a connection.
 ///
-/// The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
+/// The clients taken from the pool (`kmip_async_pool_acquire`) are closed too: from
 /// then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
 /// sent; so does data in parts. It does not wait for them to be freed: their
 /// connections are closed before this returns (so the `close` of a
 /// `kmip_async_transport` was called), and the thread ends when the last of them
 /// is. Give them back before, for nothing of the pool to be left when this returns.
+/// It waits for another thread that is giving one back, or asking what TLS agreed on
+/// (`kmip_async_pool_copy_tls_details` of the pool of a client): call it with no lock held
+/// that the `close` or the `tls_details` of a `kmip_async_transport` waits for.
 /// While they are all its connections, a request that waits for one fails with
 /// `KMIP_STATUS_CONFIGURATION`, and is not sent.
 ///
@@ -949,12 +1005,12 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
         }
         // Shared until then: the functions it waits for may use the pool.
         shared.in_flight.wait_for_none(&shared.pool);
-        shared.pool.close();
+        shared.pool.close_now();
         // One that began meanwhile, in a client that is kept: no other is sent.
         shared.in_flight.wait_for_none(&shared.pool);
         // What the program still has keeps no connection: its transport may be the
         // program's, which frees it once this returns.
-        let kept: Vec<Pool> = shared.in_flight.requests().kept.values().cloned().collect();
+        let kept = shared.in_flight.the_kept();
         kept.iter().for_each(Pool::close_kept);
         // Stops the thread and waits for it.
         // SAFETY: as above, and nobody uses it any more.
@@ -968,7 +1024,7 @@ type ClientCallback =
     unsafe extern "C" fn(*mut c_void, kmip_status, *mut kmip_async_client, *const kmip_error);
 
 /// One connection of an asynchronous pool, kept by the program for several
-/// calls: what `kmip_pool_get` gives of a pool that blocks. From 1.5.0 on.
+/// calls: what `kmip_pool_acquire` gives of a pool that blocks. From 1.5.0 on.
 pub struct kmip_async_client(kmip_async_pool, Arc<Kept>);
 
 /// Takes a connection of the pool, for several calls that go over the same one:
@@ -988,7 +1044,7 @@ pub struct kmip_async_client(kmip_async_pool, Arc<Kept>);
 /// if `pool` or `completion` is null, or if `pool` is the one of a client
 /// (`kmip_async_client_pool`), whose only connection is taken.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_get(
+pub unsafe extern "C" fn kmip_async_pool_acquire(
     pool_pointer: *const kmip_async_pool,
     completion: kmip_async_client_completion,
     user: *mut c_void,
@@ -1058,7 +1114,7 @@ pub unsafe extern "C" fn kmip_async_pool_get(
 ///   `kmip_async_pool_in_use` 0 while no call of it runs, and the opposite while
 ///   one does. `kmip_async_pool_in_flight` and `kmip_async_pool_cancel` are of the
 ///   whole pool, its clients included.
-/// - `kmip_async_pool_get` refuses it, and `kmip_async_pool_free` does nothing
+/// - `kmip_async_pool_acquire` refuses it, and `kmip_async_pool_free` does nothing
 ///   with it: the client is given back with `kmip_async_client_free`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_client_pool(
@@ -1221,7 +1277,8 @@ pub struct kmip_async_transport {
     /// when it fails after taking the transport. An answer that cannot be
     /// read keeps the transport, and so does `kmip_async_reply_fail_unsent`.
     /// It is called on the thread of the pool or on the one that frees or
-    /// makes it. Not called when this structure is
+    /// makes it, and must not wait for a lock that the thread in
+    /// `kmip_async_pool_free` holds: that one waits for it. Not called when this structure is
     /// refused (a `size` not set, no `exchange`). A reply not given yet is
     /// still to be given after it. May be null.
     pub close: Option<unsafe extern "C" fn(*mut c_void)>,
@@ -1239,7 +1296,8 @@ pub struct kmip_async_transport {
     pub tls_group: *const c_char,
     /// As the `tls_details` of `kmip_transport`: called each time
     /// `kmip_async_pool_copy_tls_details` asks while no request is under way, on
-    /// its thread, and once when the pool is made. From 1.5.0 on, as the field
+    /// its thread, and once when the pool is made. As `close`, it must not wait for a
+    /// lock that the thread in `kmip_async_pool_free` holds. From 1.5.0 on, as the field
     /// that follows: an earlier library does not look at them.
     pub tls_details: Option<unsafe extern "C" fn(*mut c_void, *mut kmip_tls_details)>,
     /// Told, before the `exchange` of a call that has a time limit of its own
@@ -1395,7 +1453,7 @@ pub unsafe extern "C" fn kmip_async_pool_over(
             if let Some(patience) = patience {
                 connection.set_pool_wait(patience);
             }
-            let version = connection.get().await?.version();
+            let version = connection.acquire().await?.version();
             Ok((connection, version))
         })?;
         client::hand_over(pool, made)
@@ -1937,7 +1995,7 @@ pub struct kmip_async_parts {
     kept: Arc<Kept>,
 }
 
-/// `kmip_parts_new` without blocking, over a client of the pool (`kmip_async_pool_get`),
+/// `kmip_parts_new` without blocking, over a client of the pool (`kmip_async_pool_acquire`),
 /// so that every part goes through one connection. Nothing is sent yet.
 /// `kmip_async_encrypt_parts` and the like are this with the types of each.
 ///
@@ -2291,7 +2349,7 @@ pub unsafe extern "C" fn kmip_async_purge(
         pool.spawn_request(
             Completion::new(function, user),
             async move |connections, mut cancelled| {
-                let mut client = match until(connections.get(), &mut cancelled).await {
+                let mut client = match until(connections.acquire(), &mut cancelled).await {
                     Some(client) => client?,
                     None => return Err(Failure::Cancelled { sent: false }),
                 };
@@ -2345,6 +2403,34 @@ pub unsafe extern "C" fn kmip_async_detect_profile(
             Completion::new(function, user),
             async move |mut client| client.detect_profile().await,
             Completion::complete_detected,
+        );
+        Ok(())
+    })
+}
+
+/// `kmip_post_quantum_readiness` without waiting, through a connection of the pool. It
+/// returns at once, and `completion` is called with `user` on the thread of the pool: if
+/// it went well, its `response` is a `const kmip_readiness *`, lent for the call as a
+/// response structure is, which `kmip_readiness_answer` and
+/// `kmip_readiness_explanation` read. From 2.0.0 on.
+///
+/// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, nothing is sent and `completion` is never
+/// called, if `pool` or `completion` is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_post_quantum_readiness(
+    pool_pointer: *const kmip_async_pool,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let pool = pool(pool_pointer)?;
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| client.post_quantum_readiness().await,
+            Completion::complete_readiness,
         );
         Ok(())
     })

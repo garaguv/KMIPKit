@@ -13,8 +13,8 @@ from _common import retire, run
 from kmipkit import Client, CryptographicParameters, Id, Item
 from kmipkit.constants import (
     CryptographicAlgorithm,
-    CryptographicUsageMask,
     HashingAlgorithm,
+    KeyPurpose,
     MaskGenerator,
     PaddingMethod,
     ValidityIndicator,
@@ -68,12 +68,8 @@ def with_key_pair(client: Client) -> None:
     # A key pair is two objects: the private key signs, the public key
     # verifies. The algorithm and the length are for both; each key gets its
     # own usage mask, `usage=(private, public)`: Rust's
-    # `client.create_key_pair(Rsa, 2048).usage(SIGN, VERIFY)`.
-    pair = client.create_key_pair(
-        CryptographicAlgorithm.RSA,
-        2048,
-        usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
-    )
+    # `client.create_key_pair(Rsa, 2048, KeyPurpose.SIGN).usage(SIGN, VERIFY)`.
+    pair = client.create_key_pair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
     private_key = pair.private_key_unique_identifier
     public_key = pair.public_key_unique_identifier
     try:

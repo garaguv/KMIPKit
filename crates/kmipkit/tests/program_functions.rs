@@ -20,6 +20,7 @@ use certificates::Certificates;
 use fake::Shared;
 use kmipkit::client::Pool;
 use kmipkit::logging::LevelFilter;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Ttlv, Value};
@@ -149,11 +150,11 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
     // A pool: made, its connection opened, lent again, waited for in vain.
     let pool = builder().pool(1).unwrap();
     watched(|watched| watched.pools.push(pool.clone()));
-    drop(pool.get().unwrap());
-    let lent = pool.get().unwrap();
-    assert!(matches!(pool.get(), Err(Error::PoolTimeout { .. })));
+    drop(pool.acquire().unwrap());
+    let lent = pool.acquire().unwrap();
+    assert!(matches!(pool.acquire(), Err(Error::PoolTimeout { .. })));
     drop(lent);
-    drop(pool.try_get().unwrap().unwrap());
+    drop(pool.try_acquire().unwrap().unwrap());
 
     // And one that cannot open any.
     let closed = Client::builder("127.0.0.1")
@@ -162,7 +163,7 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
         .pool(1)
         .unwrap();
     watched(|watched| watched.pools.push(closed.clone()));
-    assert!(closed.get().is_err());
+    assert!(closed.acquire().is_err());
 
     #[cfg(feature = "tokio")]
     tokio::runtime::Builder::new_multi_thread()
@@ -172,9 +173,12 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
         .block_on(async {
             let pool = builder().pool_async(1).await.unwrap();
             watched(|watched| watched.asynchronous.push(pool.clone()));
-            drop(pool.get().await.unwrap());
-            let lent = pool.get().await.unwrap();
-            assert!(matches!(pool.get().await, Err(Error::PoolTimeout { .. })));
+            drop(pool.acquire().await.unwrap());
+            let lent = pool.acquire().await.unwrap();
+            assert!(matches!(
+                pool.acquire().await,
+                Err(Error::PoolTimeout { .. })
+            ));
             drop(lent);
         });
 
@@ -210,7 +214,12 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(Hostile(shared), Version::V2_1);
     let id = client
-        .create_symmetric_key(kmipkit::spec::CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(
+            kmipkit::spec::CryptographicAlgorithm::Aes,
+            256,
+            KeyPurpose::Encrypt,
+        )
+        .unwrap()
         .send()
         .unwrap()
         .unique_identifier;

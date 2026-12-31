@@ -476,11 +476,11 @@ func versionsSince21(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -511,11 +511,11 @@ func versionsSince21(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -995,10 +995,10 @@ func decryptCounter(s *session) bool {
 }
 
 // signWith is Sign: the signature.
-func (s *session) signWith(private string, data []byte, parameters *kmipkit.Item) ([]byte, bool) {
+func (s *session) signWith(private string, data []byte, parameters kmipkit.ItemSource) ([]byte, bool) {
 	signed := &kmipkit.SignResponse{}
-	if !s.send("Sign", &kmipkit.SignRequest{UniqueIdentifier: kmipkit.TextID(private),
-		CryptographicParameters: parameters, Data: kmipkit.DataBytes(data)}, signed) {
+	if !s.send("Sign", (&kmipkit.SignRequest{UniqueIdentifier: kmipkit.TextID(private), Data: kmipkit.DataBytes(data)}).
+		WithCryptographicParameters(parameters), signed) {
 		return nil, false
 	}
 	return signed.SignatureData, true
@@ -1006,10 +1006,10 @@ func (s *session) signWith(private string, data []byte, parameters *kmipkit.Item
 
 // verifyWith is Signature Verify: what it says of the signature.
 func (s *session) verifyWith(step, public string, data, signature []byte,
-	parameters *kmipkit.Item) (kmipkit.ValidityIndicator, bool) {
+	parameters kmipkit.ItemSource) (kmipkit.ValidityIndicator, bool) {
 	verified := &kmipkit.SignatureVerifyResponse{}
-	ok := s.send(step, &kmipkit.SignatureVerifyRequest{UniqueIdentifier: kmipkit.TextID(public),
-		CryptographicParameters: parameters, Data: kmipkit.DataBytes(data), SignatureData: signature}, verified)
+	ok := s.send(step, (&kmipkit.SignatureVerifyRequest{UniqueIdentifier: kmipkit.TextID(public), Data: kmipkit.DataBytes(data), SignatureData: signature}).
+		WithCryptographicParameters(parameters), verified)
 	return verified.ValidityIndicator, ok
 }
 
@@ -1224,15 +1224,15 @@ func (s *session) kemPair(algorithm kmipkit.CryptographicAlgorithm, bits int32) 
 	return s.keyPair(algorithm, bits, 0, kemPrivateUsage, kemPublicUsage)
 }
 
-func (m kemMechanism) parameters() *kmipkit.Item {
-	return kmipkit.CryptographicParameters{KEMAlgorithm: m.kem}.Item()
+func (m kemMechanism) parameters() kmipkit.CryptographicParameters {
+	return kmipkit.CryptographicParameters{KEMAlgorithm: m.kem}
 }
 
 // encapsulate is Encapsulate: the new secret and what is sent to the peer.
 func (s *session) encapsulate(public string, m kemMechanism) (secret string, data []byte, ok bool) {
 	answer := &kmipkit.EncapsulateResponse{}
-	if !s.send("Encapsulate", &kmipkit.EncapsulateRequest{UniqueIdentifier: kmipkit.TextID(public),
-		CryptographicParameters: m.parameters()}, answer) {
+	if !s.send("Encapsulate", (&kmipkit.EncapsulateRequest{UniqueIdentifier: kmipkit.TextID(public)}).
+		WithCryptographicParameters(m.parameters()), answer) {
 		return "", nil, false
 	}
 	s.track(answer.UniqueIdentifier.Text)
@@ -1279,8 +1279,8 @@ func (s *session) decapsulates(private, public string, m kemMechanism) bool {
 		return false
 	}
 	received := &kmipkit.DecapsulateResponse{}
-	if !s.send("Decapsulate", &kmipkit.DecapsulateRequest{UniqueIdentifier: kmipkit.TextID(private),
-		CryptographicParameters: m.parameters(), Data: data}, received) {
+	if !s.send("Decapsulate", (&kmipkit.DecapsulateRequest{UniqueIdentifier: kmipkit.TextID(private), Data: data}).
+		WithCryptographicParameters(m.parameters()), received) {
 		return false
 	}
 	s.track(received.UniqueIdentifier.Text)
@@ -1595,9 +1595,9 @@ func signWithContext(s *session) bool {
 	if !ok {
 		return false
 	}
-	with := func(context string) *kmipkit.Item {
+	with := func(context string) kmipkit.ItemSource {
 		return kmipkit.CryptographicParameters{CryptographicAlgorithm: kmipkit.CryptographicAlgorithmMLDSA65,
-			ContextString: []byte(context)}.Item()
+			ContextString: []byte(context)}
 	}
 	data := kitBytes(45, 32)
 	signature, ok := s.signWith(private, data, with("kmipkit"))

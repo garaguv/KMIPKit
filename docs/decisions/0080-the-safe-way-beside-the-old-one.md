@@ -30,3 +30,4 @@ a guide says stays true.
 - A program of 1.3.0 does the same with 1.5.0, but for the wait in Java above.
 - Until the next major version there are two ways in some languages, and a reader may meet the old
   one in a program: its documentation says which is safer.
+- 2.0.0 took away the last of the old ways: `close` of a pool, in Rust and in C, is `close_now`.

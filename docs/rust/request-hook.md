@@ -93,13 +93,15 @@ On a client that exists, `set_request_hook` sets another from its next
 request, and `clear_request_hook` stops asking:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 use kmipkit::client::Verdict;
 
 // Nothing leaves while the program is told to stop writing.
 client.set_request_hook(|_| Verdict::Refuse("this program is read-only for now".into()));
-assert!(client.create_aes_key(256).send().is_err());
+assert!(client.create_aes_key(256, KeyPurpose::Encrypt)?.send().is_err());
 client.clear_request_hook();
-client.create_aes_key(256).send()?; // as written
+client.create_aes_key(256, KeyPurpose::Encrypt)?.send()?; // as written
 ```
 
 The asynchronous client has the same two methods; its hook is called from
@@ -157,7 +159,7 @@ use std::process::ExitCode;
 use kmipkit::client::Verdict;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::message::RequestMessage;
-use kmipkit::protocol::operations::{CreateRequest, Payload};
+use kmipkit::protocol::operations::{CreateRequest, KeyPurpose, Payload};
 use kmipkit::spec::{CryptographicAlgorithm, Operation};
 use kmipkit::{Error, ErrorKind};
 
@@ -228,14 +230,22 @@ fn main() -> ExitCode {
 
     // 1. A key the rule lets through, filled with the group. What would be
     //    sent shows it, without sending anything.
-    match client.create_aes_key(256).preview() {
+    match client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .preview()
+    {
         Ok(text) if text.contains(GROUP) => {
             println!("the request carries the group {GROUP}, which the program did not write");
         }
         Ok(text) => eprintln!("the rule did not fill the request:\n{text}"),
         Err(error) => return common::report(&error),
     }
-    let key = match client.create_aes_key(256).send() {
+    let key = match client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+    {
         Ok(created) => created.unique_identifier,
         Err(error) => return common::report(&error),
     };
@@ -243,7 +253,8 @@ fn main() -> ExitCode {
 
     // 2. A key the rule refuses: nothing reaches the server.
     match client
-        .create_symmetric_key(CryptographicAlgorithm::TripleDes, 192)
+        .create_symmetric_key(CryptographicAlgorithm::TripleDes, 192, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
     {
         Err(error @ Error::Refused(_)) => {

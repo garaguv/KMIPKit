@@ -11,6 +11,7 @@ package kmipkit
 import "C"
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"runtime"
@@ -431,14 +432,22 @@ func (e *Envelope) stream(seal bool, client *Client, reader io.Reader, writer io
 	if streams.panicked != nil {
 		panic(streams.panicked)
 	}
-	if streams.failure != nil {
-		return streams.failure
+	if streams.failure == nil {
+		return err
 	}
-	return err
+	// One of the library is of another call: what was sent, the envelope says.
+	var other, whole *Error
+	if errors.As(streams.failure, &other) && errors.As(err, &whole) {
+		whole.cause = errors.Join(whole.cause, streams.failure)
+		return whole
+	}
+	return streams.failure
 }
 
 // SealStream seals what reader gives until its end to writer, a segment at
-// a time. What a stream fails with, this fails with; what it panics with,
+// a time. What a stream fails with, this fails with, but if it is an *Error, which is
+// of another call: then this fails with one of its own, of which that is the cause
+// (errors.Is and Unwrap find it). What it panics with,
 // this panics with. A writer that takes fewer bytes than it was given, with no
 // error, fails with io.ErrShortWrite; a reader ends with io.EOF and nothing
 // else.

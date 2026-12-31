@@ -60,7 +60,7 @@ func TestAPayloadOfTheProgramForAnOperationOfKMIP(t *testing.T) {
 		expect(t, err == nil, fmt.Sprint(err))
 		response := &kmipkit.DiscoverVersionsResponse{}
 		read := added(batch.Add(&kmipkit.DiscoverVersionsRequest{}, response))
-		results, err := client.SendBatch(ctx, batch)
+		results, err := batch.Send(ctx)
 		expect(t, err == nil && len(response.ProtocolVersions) > 0, fmt.Sprint(err))
 		for _, receipt := range []kmipkit.Receipt{asked, read} {
 			payload, err := results.Payload(receipt)

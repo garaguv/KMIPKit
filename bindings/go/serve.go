@@ -53,7 +53,7 @@ type Handler struct {
 	OnMessageExtensions func(operation Operation, extensions []*MessageExtension, version Version) ([]*MessageExtension, *Refusal)
 	// OnDiscoverVersions is asked which versions of KMIP the client speaks, as
 	// OnQuery: response arrives with those of the library that the server
-	// lists, or all if it lists none, and may have fewer. From 1.7.0 on.
+	// lists, or all if it lists none, and may have fewer. From 2.0.0 on.
 	OnDiscoverVersions func(request *DiscoverVersionsRequest, version Version, response *DiscoverVersionsResponse) *Refusal
 	// OnSetEndpointRole is told that the server asks this program to take a
 	// role on the connection, as OnQuery. The EndpointRole of the request and
@@ -61,7 +61,7 @@ type Handler struct {
 	// EndpointRoleClient sends the next request. A server that is done asks for
 	// EndpointRoleClient, and response has it: return nil and the next request
 	// is yours (ServeEndRolesRestored). Refuse, or answer EndpointRoleServer,
-	// and it is still the server's. From 1.7.0 on.
+	// and it is still the server's. From 2.0.0 on.
 	OnSetEndpointRole func(request *SetEndpointRoleRequest, version Version, response *SetEndpointRoleResponse) *Refusal
 }
 
@@ -222,12 +222,16 @@ func RespondWith(h *Handler, request []byte, options *RespondOptions) (reply []b
 		out := newBuffer()
 		var after C.uint32_t
 		var failure *C.kmip_error
-		var now *C.int64_t
-		if !options.TimeStamp.IsZero() {
-			now = (*C.int64_t)(a.alloc(C.sizeof_int64_t))
-			*now = C.int64_t(options.TimeStamp.Unix())
+		how := (*C.kmip_responding)(a.alloc(C.sizeof_kmip_responding))
+		*how = C.kmip_responding{
+			size: C.sizeof_kmip_responding, max_message_size: largest, max_depth: deepest, max_message_items: items,
 		}
-		status := C.kmip_respond_within(handler, message, now, largest, deepest, items, &out, &after, &failure)
+		if !options.TimeStamp.IsZero() {
+			now := (*C.int64_t)(a.alloc(C.sizeof_int64_t))
+			*now = C.int64_t(options.TimeStamp.Unix())
+			how.time_stamp = now
+		}
+		status := C.kmip_respond(handler, message, how, &out, &after, &failure)
 		if status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
@@ -362,13 +366,17 @@ type ListenerOptions struct {
 	HandOverUnreadable bool
 	// ServerNames are the names of the servers accepted, host names or IP
 	// addresses: only one whose certificate is for any of them is, as a client
-	// looks for the name of its server (in the Subject Alternative Name, or in
-	// the Common Name of a certificate that has no host name there). The rest
+	// looks for the name of its server (in the Subject Alternative Name,
+	// unless AllowCommonName says otherwise). The rest
 	// fail the handshake, although a CA of these options signed their
 	// certificate. None, the default: every certificate of those CAs is
 	// accepted, which is enough only if they sign nothing but the certificates
 	// of the servers. From 1.6.0 on.
 	ServerNames []string
+	// AllowCommonName looks for the ServerNames in the Common Name too, of a
+	// certificate that has no host name in its Subject Alternative Name, as that
+	// of Options. From 2.0.0 on.
+	AllowCommonName bool
 	// CRLFile is a PEM file with the certificate revocation lists (CRL) that
 	// the certificate of whoever connects, and every one of its chain, is looked
 	// for in, as Options.CRLFile says for a client. It is read again for each
@@ -504,6 +512,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.naming = a.naming(options.Naming)
 	c.hand_over_unreadable = C.bool(options.HandOverUnreadable)
 	c.server_names = a.texts(options.ServerNames)
+	c.allow_common_name = C.bool(options.AllowCommonName)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
 	c.crl_files = a.texts(options.CRLFiles)
 	c.crl_pem = a.bytes(options.CRLPEM)

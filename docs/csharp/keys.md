@@ -41,9 +41,8 @@ after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key
 ```csharp
 // 1. Create. The server makes the key; it never has to leave it. The usage
 //    mask says what the key may do, and the server refuses the rest.
-Id created = client.CreateAesKey(256)
+Id created = client.CreateAesKey(256, KeyPurpose.Encrypt)
     .WithName("backups-2026")
-    .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
     .Send()
     .UniqueIdentifier!;
 
@@ -98,9 +97,8 @@ KMIP a name is of one object only); shared attributes go in *Common Attributes*:
 ```csharp
 // Algorithm and length go in Common Attributes; WithName and WithUsage take
 // the private key's first, then the public key's.
-CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
+CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048, KeyPurpose.Sign)
     .WithName("signing-2026", "signing-2026-public")
-    .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
     .Send();
 Id signingKey = pair.PrivateKeyUniqueIdentifier!;
 Id verifyingKey = pair.PublicKeyUniqueIdentifier!;
@@ -110,9 +108,8 @@ An elliptic curve pair specifies its curve in *Common Attributes* with
 *Cryptographic Domain Parameters*:
 
 ```csharp
-CreateKeyPairResponse ec = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+CreateKeyPairResponse ec = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign)
     .WithAttribute(Structures.CryptographicDomainParameters(RecommendedCurve.P256))
-    .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
     .Send();
 Console.WriteLine($"private key {ec.PrivateKeyUniqueIdentifier}");
 ```
@@ -124,10 +121,12 @@ Deriving a key with PBKDF2 from a secret on the server (*Derive Key* has no
 shortcut, so use the request form):
 
 ```csharp
+// Keep it: the same key needs the same salt.
+byte[] salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
 Item derivation = Item.Structure(Tag.DerivationParameters,
     new CryptographicParameters().WithHashingAlgorithm(HashingAlgorithm.Sha256).ToItem(),
-    Item.Bytes(Tag.Salt, new byte[16]),
-    Item.Integer(Tag.IterationCount, 100_000));
+    Item.Bytes(Tag.Salt, salt),
+    Item.Integer(Tag.IterationCount, 600_000));
 
 Id derived = client.DeriveKey(new DeriveKeyRequest()
     .WithObjectType(ObjectType.SymmetricKey)
@@ -152,7 +151,7 @@ of a pair that signs only verifies. The purpose is `KeyPurpose.Encrypt`,
 `KeyPurpose.Wrap`, `KeyPurpose.Sign` or `KeyPurpose.KeyAgreement`.
 
 ```csharp
-CreateResponse made = client.CreateAesKeyFor(256, KeyPurpose.Encrypt)
+CreateResponse made = client.CreateAesKey(256, KeyPurpose.Encrypt)
     .WithName("payments")
     .WithActive()
     .Send();
@@ -166,11 +165,13 @@ CreateKeyPairResponse ofTomorrow = client.CreateKeyPairOf(CryptographicAlgorithm
 
 | | |
 |---|---|
-| `CreateAesKeyFor(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `CreateAesKey(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `CreateHmacKey(hashingAlgorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `CreateRsaKeyPair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `CreateEcKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `CreateKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `CreateSymmetricKey(algorithm, length, purpose)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `CreateKeyPair(algorithm, length, purpose)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `CreateKeyPair` of *ECDH* and 256 bits, with
@@ -180,8 +181,8 @@ the *Recommended Curve* CURVE25519 in the *Cryptographic Domain Parameters*.
 
 What is not of the table is a `KmipException` of the kind `InvalidRequest`, and
 nothing is sent: an RSA pair of 1024 bits, an AES key to sign, a curve whose
-name does not say its length. `CreateSymmetricKey` and `CreateKeyPair` make any
-other key, with the usage that the program says.
+name does not say its length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
 `.WithActive()` makes the new object *Active*, ready to use, in the same
 request, so that no program finds it half made; it is of *Create*, *Create Key
@@ -364,7 +365,7 @@ says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it wi
 the standard managed objects and `Register` infers *Object Type*:
 
 ```csharp
-byte[] material = new byte[32]; // key material to import
+byte[] material = File.ReadAllBytes("aes.key"); // the key the program has: 32 bytes
 Item obj = Structures.SymmetricKey(Structures.KeyBlock(
     KeyFormatType.Raw, material, CryptographicAlgorithm.Aes, 256));
 Id registered = client.Register(obj)
@@ -551,7 +552,7 @@ if (fetched.ObjectType == ObjectType.Certificate)
 }
 ```
 
-The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed.
+The DER bytes can be loaded directly into `X509CertificateLoader.LoadCertificate(der)` if needed.
 
 The request names no authority, and KMIP leaves to the server which one
 signs then. Eviden KMS 5.30.0 signs with the private key of the same pair

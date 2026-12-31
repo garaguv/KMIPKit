@@ -76,8 +76,7 @@ internal static class Quickstart
         Console.WriteLine($"connected, speaking KMIP {client.Version.Label()}");
 
         // The server makes a 256-bit AES key that may encrypt and decrypt, and answers with its identifier.
-        CreateResponse created = client.CreateAesKey(256)
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+        CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .Send();
         Id key = created.UniqueIdentifier!;
         Console.WriteLine($"created {key}");

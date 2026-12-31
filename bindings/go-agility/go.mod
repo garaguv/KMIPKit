@@ -5,7 +5,7 @@
 module github.com/garaguv/KMIPKit/bindings/go-agility
 
 // The core's minimum (runtime.AddCleanup).
-go 1.24
+go 1.26.0
 
 require (
 	github.com/garaguv/KMIPKit/bindings/go v1.6.1

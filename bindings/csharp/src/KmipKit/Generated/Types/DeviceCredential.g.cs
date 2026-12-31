@@ -32,7 +32,7 @@ public sealed class DeviceCredential : KmipStructure
     /// </summary>
     public string? DeviceSerialNumber { get; set; }
 
-    /// <summary>Sets <see cref="DeviceSerialNumber"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DeviceSerialNumber"/>, and returns the structure. From 2.0.0 on.</summary>
     public DeviceCredential WithDeviceSerialNumber(string? value)
     {
         DeviceSerialNumber = value;
@@ -45,7 +45,7 @@ public sealed class DeviceCredential : KmipStructure
     /// </summary>
     public string? DeviceIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="DeviceIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DeviceIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public DeviceCredential WithDeviceIdentifier(string? value)
     {
         DeviceIdentifier = value;
@@ -58,7 +58,7 @@ public sealed class DeviceCredential : KmipStructure
     /// </summary>
     public string? NetworkIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="NetworkIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="NetworkIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public DeviceCredential WithNetworkIdentifier(string? value)
     {
         NetworkIdentifier = value;
@@ -71,7 +71,7 @@ public sealed class DeviceCredential : KmipStructure
     /// </summary>
     public string? MachineIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="MachineIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="MachineIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public DeviceCredential WithMachineIdentifier(string? value)
     {
         MachineIdentifier = value;
@@ -84,7 +84,7 @@ public sealed class DeviceCredential : KmipStructure
     /// </summary>
     public string? MediaIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="MediaIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="MediaIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public DeviceCredential WithMediaIdentifier(string? value)
     {
         MediaIdentifier = value;

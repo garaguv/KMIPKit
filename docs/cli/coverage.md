@@ -112,6 +112,17 @@ that is not in these pages, is an error.
 | A message already encoded, sent through the library's own connection | `kmipkit send` with a *Request Message* that has its header |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | `kmipkit send` with `--asynchronous`; `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list` |
 | Waiting for the answer of a request that the server performs asynchronously, with a client, a pool and an asynchronous pool: how long, how often, and stopping it (from 2.0.0 on) | `kmipkit async poll` with `--wait`; Ctrl+C stops it |
+| Data encrypted and decrypted in one call, with AES-GCM or ChaCha20-Poly1305: the nonce is made by the server, and decrypting takes back what encrypting gave (from 2.0.0 on) | `kmipkit crypto encrypt` and `kmipkit crypto decrypt`, with `--mode gcm`, and the *IV* and the tag that they print |
+| An object by its name: none, one or several, told apart (from 2.0.0 on) | `kmipkit key list` with `--name`, which lists all that have it |
+| An AES key derived from another or from a password, with HKDF or PBKDF2 (from 2.0.0 on) | `kmipkit key derive` with `--method hkdf` or `pbkdf2`; the usage is given with `--attribute` |
+| A key wrapped with another, read, registered and imported (from 2.0.0 on) | `kmipkit key export` and `kmipkit key import` with `--wrapped-with`; *Import*, with `kmipkit send` |
+| A certificate from a certificate request (CSR) in PEM or DER (from 2.0.0 on) | `kmipkit certificate issue` with `--request` |
+| Whether a server is ready for post-quantum cryptography, as far as it says so (from 2.0.0 on) | To come. `kmipkit info` says what *Query* gives |
+| Post-quantum signatures, from the pair to the verification: ML-DSA, HashML-DSA and SLH-DSA, with contexts | `kmipkit key create`, `kmipkit crypto sign` and `kmipkit crypto verify` |
+| A secret agreed with a post-quantum key, and a key derived from it on both sides: ML-KEM, and its hybrids with X25519 and P-256 | `kmipkit crypto encapsulate`, `kmipkit crypto decapsulate` and `kmipkit key derive` |
+| A post-quantum private key by its seed: a pair made from it, registered, imported, and taken out (from 2.0.0 on) | To come. `kmipkit send` |
+| A post-quantum key, registered from a file and written to one (from 2.0.0 on) | `kmipkit key import`, and `kmipkit key export` with `--key-format pem` |
+| A key that says for how many years it has to protect, and what the server keeps of it (from 2.0.0 on) | `--attribute` of `kmipkit key create`, for each of the three attributes; `kmipkit attribute get` reads them |
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | Its message says it |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | *To come*. `kmipkit send` sends each part, one request at a time; for a file, `kmipkit encrypt` |
 | Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) | Not yet. `kmipkit key destroy` and `kmipkit key obliterate` do each step, without comparing anything |
@@ -187,7 +198,7 @@ that is not in these pages, is an error.
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | `--minimum-tls-version`, `--maximum-tls-version`, `--cipher-list`, `--cipher-suites`, `--groups`, `--server-name` |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | `--signature-algorithms`, `--crl-file` |
 | Reusing the TLS session of an earlier connection, or not | `--disable-tls-session-reuse` |
-| Looking for the name of the server only in the *Subject Alternative Name* of its certificate; without that, the same places with every version of OpenSSL | `--require-subject-alt-name` |
+| Taking the name of the server from the *Common Name* of its certificate, if it has no host name in its *Subject Alternative Name*; without that, only from the second, with every version of OpenSSL | `--allow-common-name` |
 | Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check` with `--offline` |
 | The version, cipher and group of an open connection: client | `kmipkit config check` |
 | The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | `kmipkit config check` |
@@ -199,6 +210,7 @@ that is not in these pages, is an error.
 | An asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | The version an asynchronous pool speaks | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A pool of size zero is refused | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
+| The counts of a pool, also once it is closed: its size, none idle and none in use | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Closing a pool closes the clients it lent, each after its call | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Closing a pool without waiting, or waiting, for the calls under way | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Opening an asynchronous pool without holding the thread, and ending it | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
@@ -258,7 +270,7 @@ that is not in these pages, is an error.
 |---|---|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | Every command: its kind, its message with the reason of the server, and a hint; with `--json` too |
 | The encoding of an answer that cannot be read, kept or not | Not for a command line: it is the one the command was told to speak |
-| An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent | Not for a command line: it has no such question, and the message says what failed |
+| An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent; one that came before any request does | Not for a command line: it has no such question, and the message says what failed |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | Every command, in its message |
 | Whether a field of a structure is missing or not expected, as values | Every command, in its message |
 | The operation, the encoding, the settings and the profile of a request that the server refused, as values | Every command, in its message |

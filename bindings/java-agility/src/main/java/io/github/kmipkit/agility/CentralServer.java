@@ -1,6 +1,7 @@
 package io.github.kmipkit.agility;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
@@ -122,6 +123,7 @@ public final class CentralServer extends Owned {
         private List<Path> crlFiles = List.of();
         private byte[] crlPem;
         private List<String> serverNames = List.of();
+        private boolean allowCommonName;
         private long maxMessageItems;
         private TlsVersion minimumTlsVersion;
         private String cipherList;
@@ -478,6 +480,20 @@ public final class CentralServer extends Owned {
         }
 
         /**
+         * Looks for the {@link #serverNames} in the <i>Common Name</i> too, of a
+         * certificate that has no host name in its <i>Subject Alternative Name</i>.
+         * Unless set, it does not count.
+         *
+         * @param allow whether it counts
+         * @return this
+         * @since 2.0.0
+         */
+        public Builder allowCommonName(boolean allow) {
+            this.allowCommonName = allow;
+            return this;
+        }
+
+        /**
          * The most items of a message of a client, counting each structure and each
          * field; 16,384 unless set, or with 0.
          *
@@ -576,6 +592,7 @@ public final class CentralServer extends Owned {
                 set(options, "crl_file", Native.c(arena, crlFile));
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "crl_pem", crlPem);
                 texts(arena, options, "server_names", serverNames);
+                options.set(JAVA_BOOLEAN, Native.offset(Native.CENTRAL_OPTIONS, "allow_common_name"), allowCommonName);
                 texts(arena, options, "ca_files", caFiles.stream().map(Path::toString).toList());
                 texts(arena, options, "crl_files", crlFiles.stream().map(Path::toString).toList());
                 set(options, "max_message_items", maxMessageItems);

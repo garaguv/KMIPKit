@@ -247,7 +247,7 @@ timeout (here half a second):
 <!-- python-output: guide#tls-to-https -->
 ```text
 KMIPKit: the server did not answer in time
-hint: the server did not answer in time: `Options.timeout_ms` sets how long to wait for each read and write (30 seconds unless told otherwise), and `Options.exchange_timeout_ms` how long a whole exchange may take (120 seconds). If the port is the server's HTTPS one, the server may be waiting for an HTTP request: `Options.https`.
+hint: the server did not answer in time: `Options.timeout` sets how long to wait for each read and write (30 seconds unless told otherwise), and `Options.exchange_timeout` how long a whole exchange may take (120 seconds). If the port is the server's HTTPS one, the server may be waiting for an HTTP request: `Options.https`.
 ```
 
 HTTPS sent to a port that expects TTLV: the server cannot read the request
@@ -454,12 +454,12 @@ decide to try.
 
 ## The pool has no free connection
 
-Every connection was lent for longer than `pool_wait_ms` (here 1 ms):
+Every connection was lent for longer than `pool_wait` (here 1 ms):
 
 <!-- python-output: guide#pool-timeout -->
 ```text
 KMIPKit: no connection of the pool was free after 1ms
-hint: every connection was in use: make the pool larger, wait longer (`Options.pool_wait_ms`), or give clients back sooner.
+hint: every connection was in use: make the pool larger, wait longer (`Options.pool_wait`), or give clients back sooner.
 ```
 
 Give clients back sooner (the end of their `with` block), make the pool
@@ -468,13 +468,13 @@ By default a call waits until 30 seconds pass without a connection coming back.
 
 ## A call that hangs
 
-A call waits for the server for `timeout_ms` (30 seconds by default) for
+A call waits for the server for `timeout` (30 seconds by default) for
 each read and write; a server that answers a few bytes at a time can make
-one exchange last longer, up to `exchange_timeout_ms` (120 seconds by
+one exchange last longer, up to `exchange_timeout` (120 seconds by
 default, no bound if negative; [waiting](settings.md#timeouts)). Ctrl+C is not seen until it returns
 ([concurrency](concurrency.md#a-call-cannot-be-interrupted)). A `Pool.get`
-fails once 30 seconds pass without any coming back unless `pool_wait_ms` says otherwise, and a listener's
-`accept` 5 minutes unless `accept_timeout_ms` says otherwise (another
+fails once 30 seconds pass without any coming back unless `pool_wait` says otherwise, and a listener's
+`accept` 5 minutes unless `accept_timeout` says otherwise (another
 thread can end it within a few milliseconds with `listener.close()`:
 [stopping](server-requests.md#more-than-one-server-and-stopping)). A trace
 shows the last thing that happened ([diagnostics](diagnostics.md#tracing-every-exchange)); in a

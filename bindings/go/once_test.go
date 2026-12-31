@@ -52,14 +52,12 @@ func TestABatchIsSentOnce(t *testing.T) {
 		return verdict
 	}) == nil, "a hook")
 	batch.AnyOrder = true
-	_, err = client.SendBatch(ctx, batch)
+	_, err = batch.Send(ctx)
 	refused(err, kmipkit.StatusRefused, "refused by the hook")
 	expect(t, anyOrder, "in any order")
 	batch.AnyOrder, verdict = false, kmipkit.Send()
-	_, err = s.connect(t, s.options()).SendBatch(ctx, batch)
-	refused(err, kmipkit.StatusInvalidArgument, "of another client")
 
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	if err != nil {
 		t.Fatalf("batch: %v", err)
 	}
@@ -69,7 +67,7 @@ func TestABatchIsSentOnce(t *testing.T) {
 	refused(results.Err(foreign), kmipkit.StatusInvalidArgument, "a receipt of another batch")
 	refused(results.Err(0), kmipkit.StatusInvalidArgument, "a plain place")
 
-	_, err = client.SendBatch(ctx, batch)
+	_, err = batch.Send(ctx)
 	refused(err, kmipkit.StatusInvalidRequest, "sent twice")
 	_, err = batch.Add(get, nil)
 	refused(err, kmipkit.StatusInvalidRequest, "added to after it was sent")
@@ -80,7 +78,7 @@ func TestABatchIsSentOnce(t *testing.T) {
 	left := client.NewBatch()
 	added(left.Add(get, nil))
 	client.Close()
-	_, err = client.SendBatch(ctx, left)
+	_, err = left.Send(ctx)
 	expect(t, errors.Is(err, kmipkit.ErrClosed), "a closed client")
 	_, err = client.NewBatch().Add(get, nil)
 	expect(t, errors.Is(err, kmipkit.ErrClosed), "a batch of a closed client")
@@ -191,20 +189,20 @@ func TestAListenerSaysItsAddressAfterClosing(t *testing.T) {
 
 func TestCommonStructureWithAZero(t *testing.T) {
 	block := kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: []byte{1}}
-	expect(t, block.Item().Find(kmipkit.TagCryptographicLength) == nil, "absent")
+	expect(t, must(block.ToItem()).Find(kmipkit.TagCryptographicLength) == nil, "absent")
 	block.CryptographicLength = new(int32)
-	item := block.Item()
+	item := must(block.ToItem())
 	length := item.Find(kmipkit.TagCryptographicLength)
 	expect(t, length != nil && length.Number == 0, "zero")
 	var read kmipkit.KeyBlock
 	expect(t, read.FromItem(item) == nil && read.CryptographicLength != nil && *read.CryptographicLength == 0, "read back")
 
 	domain := kmipkit.CryptographicDomainParameters{QLength: new(int32)}
-	item = domain.Item()
+	item = must(domain.ToItem())
 	length = item.Find(kmipkit.TagQlength)
 	expect(t, length != nil && length.Number == 0, "zero")
 	var back kmipkit.CryptographicDomainParameters
 	expect(t, back.FromItem(item) == nil && back.QLength != nil && *back.QLength == 0, "read back")
 	none := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}
-	expect(t, none.Item().Find(kmipkit.TagQlength) == nil, "absent")
+	expect(t, must(none.ToItem()).Find(kmipkit.TagQlength) == nil, "absent")
 }

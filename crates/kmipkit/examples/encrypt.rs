@@ -13,15 +13,16 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
     common::run(|client| {
         let created = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .name(common::unique_name("encrypt"))
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?;
         let key = created.unique_identifier;
         client.activate(&key).send()?;

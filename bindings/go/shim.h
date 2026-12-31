@@ -192,6 +192,8 @@ kmip_status kmipkit_go_async_purge(const kmip_async_pool *pool, const kmip_purge
                                    const kmip_call *call, uintptr_t handle, kmip_error **error);
 kmip_status kmipkit_go_async_detect_profile(const kmip_async_pool *pool, uintptr_t handle,
                                             kmip_error **error);
+kmip_status kmipkit_go_async_post_quantum_readiness(const kmip_async_pool *pool, uintptr_t handle,
+                                                    kmip_error **error);
 
 void kmipkit_go_completion(void *user, kmip_status status, const void *response,
                            const kmip_error *error);
@@ -220,7 +222,7 @@ kmip_status kmipkit_go_envelope_file(int seal, kmip_envelope *envelope, kmip_cli
                                      kmip_error **error);
 #ifndef KMIP_NO_ASYNC
 /* kmip_async_pool_cancel, kmip_async_send_operation, kmip_async_exchange and
- * kmip_async_pool_get, of a handle. */
+ * kmip_async_pool_acquire, of a handle. */
 size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user);
 kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_t operation,
                                             const kmip_item *payload, const kmip_call *call,

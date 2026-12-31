@@ -159,7 +159,7 @@ public class SameEverywhereTest
             {
                 using (client)
                 {
-                    client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 128).Send();
+                    client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 128, KeyPurpose.Encrypt).Send();
                 }
             })
             { IsBackground = true }.Start();

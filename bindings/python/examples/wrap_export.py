@@ -19,6 +19,7 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
     EncodingOption,
+    KeyPurpose,
     Tag,
     WrappingMethod,
 )
@@ -79,8 +80,8 @@ def with_keys(client: Client) -> None:
         # The wrapping key: it may wrap and unwrap other keys, nothing else.
         wrapping_key = client.create_aes_key(
             256,
+            KeyPurpose.WRAP,
             name=unique_name("wrapping"),
-            usage=CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
             attributes=Attributes(KEY_WRAP.to_item()),
         ).unique_identifier
         # The key to take out.

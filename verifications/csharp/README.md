@@ -1,6 +1,6 @@
 # kmipkit-verify-csharp
 
-The verification battery of KMIPKit, written in C# on the C# (.NET 8) binding
+The verification battery of KMIPKit, written in C# on the C# (.NET 10) binding
 (`bindings/csharp`) and its package of crypto-agility
 (`bindings/csharp-agility`). It is the counterpart of `verifications/rust`,
 `verifications/c`, `verifications/cpp`, `verifications/go`,
@@ -23,7 +23,7 @@ cargo build -p kmipkit-ffi -p kmipkit-agility-ffi                      # the lib
 dotnet build verifications/csharp/KmipKit.Verify/KmipKit.Verify.csproj # KmipKit.Verify.dll
 ```
 
-.NET 8 or later, with zero external NuGet dependencies: it references only
+.NET 10 or later, with zero external NuGet dependencies: it references only
 the projects of the two packages, which are built with it.
 
 ## Running
@@ -46,7 +46,7 @@ the projects of the two packages, which are built with it.
 C=/path/to/certs
 KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so \
 KMIPKIT_AGILITY_LIBRARY=$PWD/target/debug/libkmipkit_agility_c.so \
-dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll \
+dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll \
     --host localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
     --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian \
@@ -74,7 +74,7 @@ option or an operation that is not there is *not run*, which is no failure. The 
 ```sh
 KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so \
 KMIPKIT_AGILITY_LIBRARY=$PWD/target/debug/libkmipkit_agility_c.so \
-dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll \
+dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll \
     --host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem \
     --suite data,client
 ```
@@ -90,7 +90,7 @@ The report says which profile it was.
 ```sh
 KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so \
 KMIPKIT_AGILITY_LIBRARY=$PWD/target/debug/libkmipkit_agility_c.so \
-dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll \
+dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll \
     --host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem \
     --transports json-https --profile acme-kms-1.2.0-profile.yaml
 ```
@@ -120,10 +120,10 @@ In `KmipKit.Verify/`:
 | `Checks/Versions.cs` | What each KMIP version defines of its own: KMIP 3.0's operations, users, groups, credentials and attributes | `checks/versions.rs` |
 | `Checks/Agility.cs` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept | `checks/agility.rs` |
 | `Checks/Policies.cs` | The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
-| `Checks/PolicyPlaces.cs` | Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET 8 has no Ed25519, so the key that signs them is ECDSA P-256 | `checks/policy_places.rs` |
+| `Checks/PolicyPlaces.cs` | Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET has no Ed25519, so the key that signs them is ECDSA P-256 | `checks/policy_places.rs` |
 | `Checks/Envelopes.cs` | Envelope encryption against the server: values, streams, files, and the change of key ([what these rows are](../README.md#envelope-encryption)). A `Stream` of .NET takes all it is given or fails, so the row of a writer that takes a part is not run | `checks/envelope.rs` |
 | `Checks/DataChecks.cs` | The columns of a database, the index to find them by, and the secrets of a configuration, with the packages this program has: what `KmipKit.AspNetCore` puts in Entity Framework Core and in `IConfiguration` has its own tests | `checks/data.rs` |
-| `Checks/Signing.cs` | A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key in .NET 8, and the TLS of Bouncy Castle is a package that this program does not have | `checks/signing.rs` |
+| `Checks/Signing.cs` | A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key, and the TLS of Bouncy Castle is a package that this program does not have | `checks/signing.rs` |
 | `Checks/Transfers.cs` | A key wrapped for a cloud, and keys moved to a second server | `checks/transfer.rs` |
 | `Checks/ClientChecks.cs` | What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile | `checks/client.rs` |
 | `Checks/VendorChecks.cs` | What Eviden KMS (formerly Cosmian KMS) adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust | `checks/vendor.rs` |
@@ -137,10 +137,10 @@ tracked by the session and revoked and destroyed when it ends.
 
 The battery computes on its own side what it compares with the server's
 answers (a signature the server makes is verified here, a key it wraps is
-unwrapped here). It uses .NET 8 `System.Security.Cryptography` (MD5, SHA-1,
+unwrapped here). It uses `System.Security.Cryptography` (MD5, SHA-1,
 SHA-256, SHA-384, SHA-512, AES-ECB, AES-CBC, AES-GCM, 3DES-CBC, RSA, DSA,
 ECDsa, X.509 PKCS #12 export) and small self-contained implementations for what
-.NET 8 does not expose directly (SHA-224, SHA-512/224, SHA-512/256, SHA-3,
+.NET does not expose directly (SHA-224, SHA-512/224, SHA-512/256, SHA-3,
 HMAC, AES-CTR/CFB/OFB/CMAC/XTS/CCM, AES Key Wrap RFC 3394/5649,
 ChaCha20/ChaCha20-Poly1305, PBKDF2 over raw bytes, HKDF, RSA-PSS auto salt
 length verification, prime-field EC including secp256k1, Ed25519/Ed448

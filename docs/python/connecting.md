@@ -374,7 +374,7 @@ servers = {
 }
 for name, settings in servers.items():
     with Client(settings) as client:
-        created = client.create_aes_key(256)
+        created = client.create_aes_key(256, KeyPurpose.ENCRYPT)
         client.destroy(created.unique_identifier)
         print(f"{name}: a key made and destroyed")
 ```
@@ -710,9 +710,9 @@ everything and writes what it found.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `timeout_ms` | 30 000 | How long to wait for each read and write (a request, each read of its answer) and for the whole TLS handshake, in milliseconds; also for the connection to open when `connect_timeout_ms` is not set. Negative: forever. |
-| `connect_timeout_ms` | `timeout_ms` | How long to wait for the connection to open (TCP, for each address of the host). When set, it is what opening waits, and `timeout_ms` what everything after it waits ([which wins](settings.md#timeouts)). |
-| `exchange_timeout_ms` | `None`: 120 seconds | The longest a whole exchange may take (a request and its whole answer), against a server that answers a few bytes at a time; `TimeoutFailure` when it passes. Negative: no bound beyond `timeout_ms`. |
+| `timeout` | 30 | How long to wait for each read and write (a request, each read of its answer) and for the whole TLS handshake, in seconds (a number, or a `timedelta`, as every time of the package); also for the connection to open when `connect_timeout` is not set. Negative: forever. |
+| `connect_timeout` | `timeout` | How long to wait for the connection to open (TCP, for each address of the host). When set, it is what opening waits, and `timeout` what everything after it waits ([which wins](settings.md#timeouts)). |
+| `exchange_timeout` | `None`: 120 seconds | The longest a whole exchange may take (a request and its whole answer), against a server that answers a few bytes at a time; `TimeoutFailure` when it passes. Negative: no bound beyond `timeout`. |
 | `retry` | one more try, at once, of what only reads | When to send a request again after the connection failed (`Retry`). |
 | `connect_retry` | `None`: one attempt | How many more times `Client(options)` (and a pool, when it opens a connection) tries to open the first connection, and the waits (`Retry`; its `also` means nothing here): for a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`). |
@@ -730,9 +730,9 @@ from kmipkit.constants import Operation
 options = Options(
     host="kms.example.com",
     ca_file="ca.pem",
-    timeout_ms=10_000,
-    connect_timeout_ms=2_000,
-    retry=Retry(attempts=3, delay_ms=100, also=[Operation.ENCRYPT, Operation.DECRYPT]),
+    timeout=10,
+    connect_timeout=2,
+    retry=Retry(attempts=3, delay=0.1, also=[Operation.ENCRYPT, Operation.DECRYPT]),
 )
 ```
 
@@ -816,7 +816,7 @@ A transport may have more than `exchange` and `close`. From 1.4.0 on.
 |---|---|---|
 | `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
 | `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details`. Read each time that is. | None |
-| `limit_next_exchange(timeout_ms)` | Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True. | Such a call raises `ConfigurationError`, nothing sent |
+| `limit_exchange(seconds)` | Called before `exchange` for a call with `Call.exchange_timeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True. | Such a call raises `ConfigurationError`, nothing sent |
 | `receive()` and `reply(response)` | The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](server-requests.md). | `serve` raises `ConfigurationError`, nothing sent |
 | `max_message_size` and `max_depth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on. | 16 MiB and 64 levels |
 | `max_message_items` | The most items of such a request, counting each structure and each field. Read once, by `over`. From 1.6.0 on. | 262,144, or one for each 64 bytes of `max_message_size` if that is more |
@@ -828,5 +828,5 @@ given (16 MiB without one). From 1.4.0 on.
 
 For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a
 coroutine, with the same `encoding` and `tls_details`. The pool keeps the time
-of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which
+of each call itself, and tells it to `limit_exchange(seconds)`, which
 returns nothing here: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

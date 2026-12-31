@@ -41,9 +41,8 @@ second step fails.
 static Id createActiveKey(Client client, String name) {
     try (Batch batch = client.batch()) {
         batch.onError(BatchErrorContinuationOption.UNDO);
-        Receipt<CreateResponse> created = batch.add(client.createAesKey(256)
+        Receipt<CreateResponse> created = batch.add(client.createAesKey(256, KeyPurpose.ENCRYPT)
             .name(name)
-            .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
             .request());
         // The object of the request before this one.
         Receipt<ActivateResponse> activated = batch.add(

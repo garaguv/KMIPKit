@@ -110,7 +110,7 @@ static int run(const char *folder, const char *first)
         kmip_attributes *attributes = kmip_attributes_new();
         kmip_create_request chacha = KMIP_CREATE_REQUEST_INIT;
         status = kmip_create_request_set_symmetric_key(
-            &chacha, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20, 256, &error);
+            &chacha, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
         kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
         if (status == KMIP_STATUS_OK) {
             status = kmip_create(client, &chacha, &created, &error);

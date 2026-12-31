@@ -33,7 +33,7 @@ struct Name {
     /// *Name Type*.
     spec::NameType name_type{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Name& with_value(std::string value_) {
         this->value = std::move(value_);
         return *this;
@@ -46,7 +46,7 @@ struct Name {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -65,7 +65,7 @@ struct RotateName {
     /// *Rotate Name Type*.
     spec::RotateNameType name_type{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RotateName& with_value(std::string value_) {
         this->value = std::move(value_);
         return *this;
@@ -78,7 +78,7 @@ struct RotateName {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -95,7 +95,7 @@ struct AlternativeName {
     /// *Alternative Name Type*.
     spec::AlternativeNameType name_type{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     AlternativeName& with_value(std::string value_) {
         this->value = std::move(value_);
         return *this;
@@ -108,7 +108,7 @@ struct AlternativeName {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -126,7 +126,7 @@ struct ApplicationSpecificInformation {
     /// `std::nullopt` if absent.
     std::optional<std::string> data{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ApplicationSpecificInformation& with_namespace_(std::string value_) {
         this->namespace_ = std::move(value_);
         return *this;
@@ -139,7 +139,7 @@ struct ApplicationSpecificInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -158,7 +158,7 @@ struct CryptographicDomainParameters {
     /// `std::nullopt` if absent.
     std::optional<spec::RecommendedCurve> recommended_curve{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CryptographicDomainParameters& with_qlength(std::optional<std::int32_t> value_) {
         this->qlength = std::move(value_);
         return *this;
@@ -171,7 +171,7 @@ struct CryptographicDomainParameters {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -192,7 +192,7 @@ struct Digest {
     /// `std::nullopt` if absent.
     std::optional<spec::KeyFormatType> key_format_type{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Digest& with_hashing_algorithm(spec::HashingAlgorithm value_) {
         this->hashing_algorithm = std::move(value_);
         return *this;
@@ -209,7 +209,7 @@ struct Digest {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -226,7 +226,7 @@ struct KeyValueLocation {
     /// *Key Value Location Type*.
     spec::KeyValueLocationType location_type{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     KeyValueLocation& with_value(std::string value_) {
         this->value = std::move(value_);
         return *this;
@@ -239,7 +239,7 @@ struct KeyValueLocation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -258,7 +258,7 @@ struct Link {
     /// *Linked Object Identifier*.
     Id linked_object{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Link& with_link_type(spec::LinkType value_) {
         this->link_type = std::move(value_);
         return *this;
@@ -271,7 +271,7 @@ struct Link {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -311,7 +311,7 @@ struct RngParameters {
     /// `std::nullopt` if absent.
     std::optional<spec::Tag> tag{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RngParameters& with_rng_algorithm(spec::RNGAlgorithm value_) {
         this->rng_algorithm = std::move(value_);
         return *this;
@@ -352,7 +352,7 @@ struct RngParameters {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -369,7 +369,7 @@ struct RevocationReason {
     /// `std::nullopt` if absent.
     std::optional<std::string> message{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     RevocationReason& with_code(spec::RevocationReasonCode value_) {
         this->code = std::move(value_);
         return *this;
@@ -382,7 +382,7 @@ struct RevocationReason {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -399,7 +399,7 @@ struct DeactivationReason {
     /// `std::nullopt` if absent.
     std::optional<std::string> message{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DeactivationReason& with_code(spec::DeactivationReasonCode value_) {
         this->code = std::move(value_);
         return *this;
@@ -412,7 +412,7 @@ struct DeactivationReason {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -436,7 +436,7 @@ struct UsageLimits {
     /// *Usage Limits Unit*.
     spec::UsageLimitsUnit unit{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     UsageLimits& with_total(std::int64_t value_) {
         this->total = std::move(value_);
         return *this;
@@ -453,7 +453,7 @@ struct UsageLimits {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -470,7 +470,7 @@ struct X509CertificateIdentifier {
     /// *Certificate Serial Number*.
     std::vector<std::uint8_t> certificate_serial_number{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     X509CertificateIdentifier& with_issuer_distinguished_name(std::vector<std::uint8_t> value_) {
         this->issuer_distinguished_name = std::move(value_);
         return *this;
@@ -483,7 +483,7 @@ struct X509CertificateIdentifier {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -499,7 +499,7 @@ struct X509CertificateIssuer {
     /// *Issuer Alternative Name*, any number of them.
     std::vector<std::vector<std::uint8_t>> issuer_alternative_names{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     X509CertificateIssuer& with_issuer_distinguished_name(std::vector<std::uint8_t> value_) {
         this->issuer_distinguished_name = std::move(value_);
         return *this;
@@ -512,7 +512,7 @@ struct X509CertificateIssuer {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -528,7 +528,7 @@ struct X509CertificateSubject {
     /// *Subject Alternative Name*, any number of them.
     std::vector<std::vector<std::uint8_t>> subject_alternative_names{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     X509CertificateSubject& with_subject_distinguished_name(std::vector<std::uint8_t> value_) {
         this->subject_distinguished_name = std::move(value_);
         return *this;
@@ -541,7 +541,7 @@ struct X509CertificateSubject {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -562,7 +562,7 @@ struct VendorAttribute {
     /// `std::nullopt` if absent.
     std::optional<Item> attribute_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     VendorAttribute& with_vendor_identification(std::string value_) {
         this->vendor_identification = std::move(value_);
         return *this;
@@ -579,7 +579,7 @@ struct VendorAttribute {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -601,7 +601,7 @@ struct KeyInformation {
     /// `std::nullopt` if absent.
     std::optional<spec::Tag> tag{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     KeyInformation& with_unique_identifier(Id value_) {
         this->unique_identifier = std::move(value_);
         return *this;
@@ -618,7 +618,7 @@ struct KeyInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -648,7 +648,7 @@ struct KeyWrappingData {
     /// `std::nullopt` if absent.
     std::optional<spec::EncodingOption> encoding_option{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     KeyWrappingData& with_wrapping_method(spec::WrappingMethod value_) {
         this->wrapping_method = std::move(value_);
         return *this;
@@ -677,7 +677,7 @@ struct KeyWrappingData {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -707,7 +707,7 @@ struct KeyWrappingSpecification {
     /// `std::nullopt` if absent.
     std::optional<spec::EncodingOption> encoding_option{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     KeyWrappingSpecification& with_wrapping_method(spec::WrappingMethod value_) {
         this->wrapping_method = std::move(value_);
         return *this;
@@ -732,7 +732,7 @@ struct KeyWrappingSpecification {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -746,7 +746,7 @@ struct TransparentSymmetricKey {
     /// *Key*.
     Secret key{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentSymmetricKey& with_key(Secret value_) {
         this->key = std::move(value_);
         return *this;
@@ -755,7 +755,7 @@ struct TransparentSymmetricKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -776,7 +776,7 @@ struct TransparentDsaPrivateKey {
     /// *X*.
     Secret x{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentDsaPrivateKey& with_p(std::vector<std::uint8_t> value_) {
         this->p = std::move(value_);
         return *this;
@@ -797,7 +797,7 @@ struct TransparentDsaPrivateKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -818,7 +818,7 @@ struct TransparentDsaPublicKey {
     /// *Y*.
     std::vector<std::uint8_t> y{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentDsaPublicKey& with_p(std::vector<std::uint8_t> value_) {
         this->p = std::move(value_);
         return *this;
@@ -839,7 +839,7 @@ struct TransparentDsaPublicKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -875,7 +875,7 @@ struct TransparentRsaPrivateKey {
     /// `std::nullopt` if absent.
     std::optional<Secret> crt_coefficient{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentRsaPrivateKey& with_modulus(std::vector<std::uint8_t> value_) {
         this->modulus = std::move(value_);
         return *this;
@@ -912,7 +912,7 @@ struct TransparentRsaPrivateKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -929,7 +929,7 @@ struct TransparentRsaPublicKey {
     /// *Public Exponent*.
     std::vector<std::uint8_t> public_exponent{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentRsaPublicKey& with_modulus(std::vector<std::uint8_t> value_) {
         this->modulus = std::move(value_);
         return *this;
@@ -942,7 +942,7 @@ struct TransparentRsaPublicKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -967,7 +967,7 @@ struct TransparentDhPrivateKey {
     /// *X*.
     Secret x{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentDhPrivateKey& with_p(std::vector<std::uint8_t> value_) {
         this->p = std::move(value_);
         return *this;
@@ -992,7 +992,7 @@ struct TransparentDhPrivateKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1017,7 +1017,7 @@ struct TransparentDhPublicKey {
     /// *Y*.
     std::vector<std::uint8_t> y{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentDhPublicKey& with_p(std::vector<std::uint8_t> value_) {
         this->p = std::move(value_);
         return *this;
@@ -1042,7 +1042,7 @@ struct TransparentDhPublicKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1058,7 +1058,7 @@ struct TransparentEcPrivateKey {
     /// *D*, big-endian bytes in two's complement.
     Secret d{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentEcPrivateKey& with_recommended_curve(spec::RecommendedCurve value_) {
         this->recommended_curve = std::move(value_);
         return *this;
@@ -1071,7 +1071,7 @@ struct TransparentEcPrivateKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1087,7 +1087,7 @@ struct TransparentEcPublicKey {
     /// *Q String*: the public point, as a Byte String.
     std::vector<std::uint8_t> q_string{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     TransparentEcPublicKey& with_recommended_curve(spec::RecommendedCurve value_) {
         this->recommended_curve = std::move(value_);
         return *this;
@@ -1100,7 +1100,7 @@ struct TransparentEcPublicKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1119,7 +1119,7 @@ struct SeedPrivateKey {
     /// `std::nullopt` if absent.
     std::optional<Secret> key{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SeedPrivateKey& with_seed(std::optional<Secret> value_) {
         this->seed = std::move(value_);
         return *this;
@@ -1132,7 +1132,7 @@ struct SeedPrivateKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1176,7 +1176,7 @@ struct KeyBlock {
     /// `std::nullopt` if absent.
     std::optional<KeyWrappingData> key_wrapping_data{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     KeyBlock& with_key_format_type(spec::KeyFormatType value_) {
         this->key_format_type = std::move(value_);
         return *this;
@@ -1217,7 +1217,7 @@ struct KeyBlock {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1234,7 +1234,7 @@ struct Certificate {
     /// for X.509).
     std::vector<std::uint8_t> certificate_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Certificate& with_certificate_type(spec::CertificateType value_) {
         this->certificate_type = std::move(value_);
         return *this;
@@ -1247,7 +1247,7 @@ struct Certificate {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1263,7 +1263,7 @@ struct CertificateRequest {
     /// *Certificate Request Value*.
     std::vector<std::uint8_t> certificate_request_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CertificateRequest& with_certificate_request_type(spec::CertificateRequestType value_) {
         this->certificate_request_type = std::move(value_);
         return *this;
@@ -1276,7 +1276,7 @@ struct CertificateRequest {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1293,7 +1293,7 @@ struct OpaqueObject {
     /// *Opaque Data Value*.
     Secret opaque_data_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     OpaqueObject& with_opaque_data_type(std::uint32_t value_) {
         this->opaque_data_type = std::move(value_);
         return *this;
@@ -1306,7 +1306,7 @@ struct OpaqueObject {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1322,7 +1322,7 @@ struct PgpKey {
     /// *Key Block*.
     KeyBlock key_block{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     PgpKey& with_pgp_key_version(std::int32_t value_) {
         this->pgp_key_version = std::move(value_);
         return *this;
@@ -1335,7 +1335,7 @@ struct PgpKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1349,7 +1349,7 @@ struct PrivateKey {
     /// *Key Block*.
     KeyBlock key_block{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     PrivateKey& with_key_block(KeyBlock value_) {
         this->key_block = std::move(value_);
         return *this;
@@ -1358,7 +1358,7 @@ struct PrivateKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1372,7 +1372,7 @@ struct PublicKey {
     /// *Key Block*.
     KeyBlock key_block{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     PublicKey& with_key_block(KeyBlock value_) {
         this->key_block = std::move(value_);
         return *this;
@@ -1381,7 +1381,7 @@ struct PublicKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1397,7 +1397,7 @@ struct SecretData {
     /// *Key Block*.
     KeyBlock key_block{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SecretData& with_secret_data_type(spec::SecretDataType value_) {
         this->secret_data_type = std::move(value_);
         return *this;
@@ -1410,7 +1410,7 @@ struct SecretData {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1435,7 +1435,7 @@ struct SplitKey {
     /// *Key Block*.
     KeyBlock key_block{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SplitKey& with_split_key_parts(std::int32_t value_) {
         this->split_key_parts = std::move(value_);
         return *this;
@@ -1464,7 +1464,7 @@ struct SplitKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1478,7 +1478,7 @@ struct SymmetricKey {
     /// *Key Block*.
     KeyBlock key_block{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     SymmetricKey& with_key_block(KeyBlock value_) {
         this->key_block = std::move(value_);
         return *this;
@@ -1487,7 +1487,7 @@ struct SymmetricKey {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1515,7 +1515,7 @@ struct PasswordCredential {
     /// `std::nullopt` if absent.
     std::optional<std::int32_t> iteration_count{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     PasswordCredential& with_password(std::optional<Secret> value_) {
         this->password = std::move(value_);
         return *this;
@@ -1540,7 +1540,7 @@ struct PasswordCredential {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1567,7 +1567,7 @@ struct DeviceCredential {
     /// `std::nullopt` if absent.
     std::optional<std::string> media_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DeviceCredential& with_device_serial_number(std::optional<std::string> value_) {
         this->device_serial_number = std::move(value_);
         return *this;
@@ -1592,7 +1592,7 @@ struct DeviceCredential {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1622,7 +1622,7 @@ struct OtpCredential {
     /// `std::nullopt` if absent.
     std::optional<std::int32_t> otp_digits{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     OtpCredential& with_otp_algorithm(spec::OTPAlgorithm value_) {
         this->otp_algorithm = std::move(value_);
         return *this;
@@ -1651,7 +1651,7 @@ struct OtpCredential {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1671,7 +1671,7 @@ struct HashedPasswordCredential {
     /// *Hashed Password Username*: the hash of password then username.
     Secret hashed_password_username{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     HashedPasswordCredential& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> value_) {
         this->hashing_algorithm = std::move(value_);
         return *this;
@@ -1688,7 +1688,7 @@ struct HashedPasswordCredential {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1705,7 +1705,7 @@ struct Nonce {
     /// *Nonce Value*.
     std::vector<std::uint8_t> value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Nonce& with_id(std::vector<std::uint8_t> value_) {
         this->id = std::move(value_);
         return *this;
@@ -1718,7 +1718,7 @@ struct Nonce {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1734,7 +1734,7 @@ struct Ticket {
     /// *Ticket Value*.
     Secret ticket_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Ticket& with_ticket_type(spec::TicketType value_) {
         this->ticket_type = std::move(value_);
         return *this;
@@ -1747,7 +1747,7 @@ struct Ticket {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1764,7 +1764,7 @@ struct CredentialUsernameAndPassword {
     /// `std::nullopt` if absent.
     std::optional<Secret> password{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialUsernameAndPassword& with_username(std::string value_) {
         this->username = std::move(value_);
         return *this;
@@ -1777,7 +1777,7 @@ struct CredentialUsernameAndPassword {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1808,7 +1808,7 @@ struct CredentialDevice {
     /// `std::nullopt` if absent.
     std::optional<std::string> media_identifier{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialDevice& with_device_serial_number(std::optional<std::string> value_) {
         this->device_serial_number = std::move(value_);
         return *this;
@@ -1837,7 +1837,7 @@ struct CredentialDevice {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1860,7 +1860,7 @@ struct CredentialAttestation {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> attestation_assertion{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialAttestation& with_nonce(Nonce value_) {
         this->nonce = std::move(value_);
         return *this;
@@ -1881,7 +1881,7 @@ struct CredentialAttestation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1900,7 +1900,7 @@ struct CredentialOneTimePassword {
     /// *One Time Password*.
     Secret one_time_password{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialOneTimePassword& with_username(std::string value_) {
         this->username = std::move(value_);
         return *this;
@@ -1917,7 +1917,7 @@ struct CredentialOneTimePassword {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1938,7 +1938,7 @@ struct CredentialHashedPassword {
     /// *Hashed Password*.
     Secret hashed_password{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialHashedPassword& with_username(std::string value_) {
         this->username = std::move(value_);
         return *this;
@@ -1959,7 +1959,7 @@ struct CredentialHashedPassword {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -1974,7 +1974,7 @@ struct CredentialTicket {
     /// The *Ticket*.
     Ticket ticket{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialTicket& with_ticket(Ticket value_) {
         this->ticket = std::move(value_);
         return *this;
@@ -1983,7 +1983,7 @@ struct CredentialTicket {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2013,7 +2013,7 @@ struct CredentialPassword {
     /// `std::nullopt` if absent.
     std::optional<std::int32_t> iteration_count{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialPassword& with_password(std::optional<Secret> value_) {
         this->password = std::move(value_);
         return *this;
@@ -2038,7 +2038,7 @@ struct CredentialPassword {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2057,7 +2057,7 @@ struct CredentialCertificate {
     /// for X.509).
     std::vector<std::uint8_t> certificate_value{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialCertificate& with_certificate_type(spec::CertificateType value_) {
         this->certificate_type = std::move(value_);
         return *this;
@@ -2070,7 +2070,7 @@ struct CredentialCertificate {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2098,7 +2098,7 @@ struct DerivationParameters {
     /// `std::nullopt` if absent.
     std::optional<std::int32_t> iteration_count{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DerivationParameters& with_cryptographic_parameters(std::optional<CryptographicParameters> value_) {
         this->cryptographic_parameters = std::move(value_);
         return *this;
@@ -2123,7 +2123,7 @@ struct DerivationParameters {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2137,7 +2137,7 @@ struct Operations {
     /// *Operation*, once for each.
     std::vector<spec::Operation> operations{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Operations& with_operations(std::vector<spec::Operation> value_) {
         this->operations = std::move(value_);
         return *this;
@@ -2146,7 +2146,7 @@ struct Operations {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2160,7 +2160,7 @@ struct ObjectTypes {
     /// *Object Type*, once for each.
     std::vector<spec::ObjectType> object_types{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ObjectTypes& with_object_types(std::vector<spec::ObjectType> value_) {
         this->object_types = std::move(value_);
         return *this;
@@ -2169,7 +2169,7 @@ struct ObjectTypes {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2188,7 +2188,7 @@ struct ObjectGroups {
     /// The groups.
     std::vector<Id> groups{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ObjectGroups& with_groups(std::vector<Id> value_) {
         this->groups = std::move(value_);
         return *this;
@@ -2197,7 +2197,7 @@ struct ObjectGroups {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2225,7 +2225,7 @@ struct ObjectDefaults {
     /// `std::nullopt` if absent.
     std::optional<ObjectGroups> object_groups{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ObjectDefaults& with_object_type(std::optional<spec::ObjectType> value_) {
         this->object_type = std::move(value_);
         return *this;
@@ -2246,7 +2246,7 @@ struct ObjectDefaults {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2260,7 +2260,7 @@ struct DefaultsInformation {
     /// *Object Defaults*, once for each set of object types.
     std::vector<ObjectDefaults> object_defaults{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     DefaultsInformation& with_object_defaults(std::vector<ObjectDefaults> value_) {
         this->object_defaults = std::move(value_);
         return *this;
@@ -2269,7 +2269,7 @@ struct DefaultsInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2290,7 +2290,7 @@ struct Constraint {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Constraint& with_object_types(std::optional<ObjectTypes> value_) {
         this->object_types = std::move(value_);
         return *this;
@@ -2307,7 +2307,7 @@ struct Constraint {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2321,7 +2321,7 @@ struct Constraints {
     /// *Constraint*, once for each.
     std::vector<Constraint> constraints{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Constraints& with_constraints(std::vector<Constraint> value_) {
         this->constraints = std::move(value_);
         return *this;
@@ -2330,7 +2330,7 @@ struct Constraints {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2344,7 +2344,7 @@ struct Objects {
     /// *Unique Identifier*, once for each.
     std::vector<Id> unique_identifiers{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Objects& with_unique_identifiers(std::vector<Id> value_) {
         this->unique_identifiers = std::move(value_);
         return *this;
@@ -2353,7 +2353,7 @@ struct Objects {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2377,7 +2377,7 @@ struct Right {
     /// `std::nullopt` if absent.
     std::optional<ObjectGroups> object_groups{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Right& with_usage_limits(std::optional<UsageLimits> value_) {
         this->usage_limits = std::move(value_);
         return *this;
@@ -2398,7 +2398,7 @@ struct Right {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2412,7 +2412,7 @@ struct Rights {
     /// *Right*, once for each.
     std::vector<Right> rights{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     Rights& with_rights(std::vector<Right> value_) {
         this->rights = std::move(value_);
         return *this;
@@ -2421,7 +2421,7 @@ struct Rights {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2462,7 +2462,7 @@ struct ServerInformation {
     /// Any other items, which each vendor defines.
     std::vector<Item> vendor_specific{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ServerInformation& with_server_name(std::optional<std::string> value_) {
         this->server_name = std::move(value_);
         return *this;
@@ -2507,7 +2507,7 @@ struct ServerInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2541,7 +2541,7 @@ struct ExtensionInformation {
     /// `std::nullopt` if absent.
     std::optional<std::string> extension_description{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ExtensionInformation& with_extension_name(std::string value_) {
         this->extension_name = std::move(value_);
         return *this;
@@ -2574,7 +2574,7 @@ struct ExtensionInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2590,7 +2590,7 @@ struct ProfileVersion {
     /// *Profile Version Minor*.
     std::int32_t minor{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ProfileVersion& with_major(std::int32_t value_) {
         this->major = std::move(value_);
         return *this;
@@ -2603,7 +2603,7 @@ struct ProfileVersion {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2626,7 +2626,7 @@ struct ProfileInformation {
     /// `std::nullopt` if absent.
     std::optional<std::int32_t> server_port{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ProfileInformation& with_profile_name(spec::ProfileName value_) {
         this->profile_name = std::move(value_);
         return *this;
@@ -2647,7 +2647,7 @@ struct ProfileInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2688,7 +2688,7 @@ struct ValidationInformation {
     /// *Validation Profile*, once for each.
     std::vector<std::string> validation_profiles{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     ValidationInformation& with_validation_authority_type(spec::ValidationAuthorityType value_) {
         this->validation_authority_type = std::move(value_);
         return *this;
@@ -2737,7 +2737,7 @@ struct ValidationInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2782,7 +2782,7 @@ struct CapabilityInformation {
     /// `std::nullopt` if absent.
     std::optional<bool> performs_crl_checks{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CapabilityInformation& with_streaming_capability(std::optional<bool> value_) {
         this->streaming_capability = std::move(value_);
         return *this;
@@ -2831,7 +2831,7 @@ struct CapabilityInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2846,7 +2846,7 @@ struct CredentialInformation {
     /// *Credential Type*, once for each.
     std::vector<spec::CredentialType> credential_types{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     CredentialInformation& with_credential_types(std::vector<spec::CredentialType> value_) {
         this->credential_types = std::move(value_);
         return *this;
@@ -2855,7 +2855,7 @@ struct CredentialInformation {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2869,7 +2869,7 @@ struct AsynchronousCorrelationValues {
     /// *Asynchronous Correlation Value*, once for each.
     std::vector<std::vector<std::uint8_t>> values{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     AsynchronousCorrelationValues& with_values(std::vector<std::vector<std::uint8_t>> value_) {
         this->values = std::move(value_);
         return *this;
@@ -2878,7 +2878,7 @@ struct AsynchronousCorrelationValues {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.
@@ -2900,7 +2900,7 @@ struct AsynchronousRequest {
     /// *Processing Stage*: how far the request is.
     spec::ProcessingStage processing_stage{};
 
-    // Each gives the member of its name, and returns the structure. From 1.7.0 on.
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
     AsynchronousRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value_) {
         this->asynchronous_correlation_value = std::move(value_);
         return *this;
@@ -2921,7 +2921,7 @@ struct AsynchronousRequest {
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
     [[nodiscard]] Item to_item() const;
-    /// The same, where an item is asked for: a field of a request, a call. From 1.7.0 on.
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
     [[nodiscard]] operator Item() const { return to_item(); }
     /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
     /// structure, lacks a required field or has one this one has no place for.

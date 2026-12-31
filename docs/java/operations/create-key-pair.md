@@ -27,8 +27,8 @@ An RSA pair of 3072 bits to sign with: the private key signs and the public
 key verifies. The answer has an identifier for each key.
 
 ```java
-CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 3072)
-    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)  // private, public
+CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 3072, KeyPurpose.SIGN)
+      // private, public
     .send();
 System.out.println("private key " + pair.privateKeyUniqueIdentifier().text());
 System.out.println("public key  " + pair.publicKeyUniqueIdentifier().text());
@@ -45,10 +45,9 @@ goes in the *Cryptographic Domain Parameters*. Each key has a name of its
 own, so that a program can find the one it needs with [Locate](locate.md).
 
 ```java
-CreateKeyPairResponse ec = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+CreateKeyPairResponse ec = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
     .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
     .name("invoices-signing", "invoices-verifying")
-    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
     .send();
 
 // Both keys are Pre-Active, and each is activated apart.

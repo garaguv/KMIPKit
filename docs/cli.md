@@ -102,7 +102,7 @@ is for the `host` of that server alone ([below](#a-server-of-the-file-is-for-its
 | `--groups LIST` | `KMIP_GROUPS` | `groups` | The key exchange groups, the first preferred. |
 | `--signature-algorithms LIST` | `KMIP_SIGNATURE_ALGORITHMS` | `signature-algorithms` | The signature algorithms of the handshake. |
 | `--crl-file FILE` | `KMIP_CRL_FILE` | `crl-file` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection. |
-| `--require-subject-alt-name` | `KMIP_REQUIRE_SUBJECT_ALT_NAME` | `require-subject-alt-name` | `true`: the name of the server is looked for only in the *Subject Alternative Name* of its certificate. Default `false`: in the *Common Name* too, if it has no host name there ([where](tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
+| `--allow-common-name` | `KMIP_ALLOW_COMMON_NAME` | `allow-common-name` | `true`: a certificate that has no host name in its *Subject Alternative Name* is taken by its *Common Name*. Default `false` ([where the name is looked for](tls-recipes.md#the-name-of-the-server)). From 2.0.0 on. |
 | `--disable-tls-session-reuse` | `KMIP_DISABLE_TLS_SESSION_REUSE` | `disable-tls-session-reuse` | `true`: a whole TLS handshake for every connection. Default `false`: a later connection offers the server the [TLS session](tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `--kmip-version X.Y` | `KMIP_VERSION` | `kmip-version` | 2.0, 2.1 or 3.0. Default: negotiated. |
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |

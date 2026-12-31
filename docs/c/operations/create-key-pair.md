@@ -33,11 +33,8 @@ kmip_attributes *for_private = kmip_attributes_new();
 kmip_attributes *for_public = kmip_attributes_new();
 kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
 kmip_status status = kmip_create_key_pair_request_set_algorithm(
-    &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 3072, &error);
-kmip_attributes_add_usage(for_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN);
-kmip_attributes_add_usage(for_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY);
-request.private_key_attributes = for_private;
-request.public_key_attributes = for_public;
+    &request, common, for_private, for_public, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 3072,
+        KMIP_KEY_PURPOSE_SIGN, &error);
 
 kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK &&
@@ -71,18 +68,15 @@ static kmip_status create_signing_pair(kmip_client *client, const char *private_
 
     kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
     kmip_status status = kmip_create_key_pair_request_set_algorithm(
-        &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, error);
+        &request, common, for_private, for_public, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256,
+        KMIP_KEY_PURPOSE_SIGN, error);
     /* The list takes the item: there is nothing to free. */
     kmip_attributes_add_item(common, kmip_item_cryptographic_domain_parameters(
                                          KMIP_RECOMMENDED_CURVE_P_256, 0));
 
     kmip_attributes_add_name(for_private, private_name,
                              KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-    kmip_attributes_add_usage(for_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN);
     kmip_attributes_add_name(for_public, public_name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-    kmip_attributes_add_usage(for_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY);
-    request.private_key_attributes = for_private;
-    request.public_key_attributes = for_public;
 
     kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
     if (status == KMIP_STATUS_OK) {

@@ -49,7 +49,7 @@ internal static class PolicyAsyncExample
         {
             // Another request, on any connection of the pool: the same policy
             // refuses a DES key, and nothing is sent.
-            CreateResponse made = await pool.CreateSymmetricKey(CryptographicAlgorithm.Des, 64).Send();
+            CreateResponse made = await pool.CreateSymmetricKey(CryptographicAlgorithm.Des, 64, KeyPurpose.Encrypt).Send();
             Console.Error.WriteLine($"the policy did not refuse {made.UniqueIdentifier}");
             return 1;
         }

@@ -58,21 +58,70 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
     }
 
     /// <summary>
-    /// An object has one Cryptographic Usage Mask and one Activation Date: if the last attribute is one of them, it takes
-    /// the place of the one that was there.
+    /// Says for how many years, 1 to 136, what the object protects has to be safe, and how well (a
+    /// <see cref="ProtectionLevel"/>), also against a quantum computer: the attributes Protection Period, Protection Level and
+    /// Quantum Safe, in the place of those that are in the list. Of a pair, in the common attributes. KMIP does not say what the
+    /// server does with them: <see cref="Client.GetProtection"/> says what it kept. Another number of years is an
+    /// <see cref="ErrorKind.InvalidRequest"/>. A year is of 365.25 days.
+    /// <para>The NIST Security Category of KMIP 3.0 is not among them: it is a fact of the algorithm, which the server may set.
+    /// A program that has to say it writes <c>.AddInteger(Tag.NistSecurityCategory, 5)</c>.</para>
+    /// From 2.0.0 on.
+    /// </summary>
+    public Attributes AddProtection(int years, uint level)
+    {
+        nint list = Native.kmip_attributes_new();
+        try
+        {
+            using var arena = new MarshalArena();
+            nint error = arena.AllocPointer();
+            KmipException.Check(Native.kmip_attributes_add_protection(list, years, level, error), error);
+            foreach (Item item in FromNative(list))
+            {
+                _items.Add(item);
+                Settled();
+            }
+            return this;
+        }
+        finally
+        {
+            Native.kmip_attributes_free(list);
+        }
+    }
+
+    private static bool IsOneOnly(uint tag) =>
+        tag is Tag.CryptographicUsageMask or Tag.ActivationDate or Tag.ProtectionPeriod or Tag.ProtectionLevel
+            or Tag.QuantumSafe;
+
+    /// <summary>
+    /// An object has one Cryptographic Usage Mask, one Activation Date and one of what says how it protects: if the last
+    /// attribute is one of them, it takes the place of the one that was there.
     /// </summary>
     internal Attributes Settled()
     {
         int last = _items.Count - 1;
         uint tag = _items[last].Tag;
         int there = _items.FindIndex(item => item.Tag == tag);
-        if (tag is Tag.CryptographicUsageMask or Tag.ActivationDate && there < last)
+        if (IsOneOnly(tag) && there < last)
         {
             _items[there] = _items[last];
             _items.RemoveAt(last);
             _rawIndices.Remove(there);
         }
         return this;
+    }
+
+    /// <summary>These without the usage: null if nothing is left.</summary>
+    internal Attributes? WithoutUsage()
+    {
+        var left = new Attributes();
+        for (int at = 0; at < _items.Count; at++)
+        {
+            if (_items[at].Tag != Tag.CryptographicUsageMask)
+            {
+                _ = _rawIndices.Contains(at) ? left.AddRaw(_items[at]) : left.AddItem(_items[at]);
+            }
+        }
+        return left._items.Count == 0 ? null : left;
     }
 
     public Attributes AddLongInteger(uint tag, long value) { _items.Add(Item.LongInteger(tag, value)); return this; }

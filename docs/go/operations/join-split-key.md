@@ -65,7 +65,7 @@ func recoverPassword(
 	reason := kmipkit.RevocationReason{
 		Code:    kmipkit.RevocationReasonCodeSuperseded,
 		Message: "joined into " + joined.UniqueIdentifier.Text,
-	}.Item()
+	}
 	var failed error
 	for _, part := range parts {
 		if _, err := client.Retire(ctx, part, reason); err != nil {

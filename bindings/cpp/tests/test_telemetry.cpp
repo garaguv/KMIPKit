@@ -318,7 +318,7 @@ int main() {
                 const Program active(*tracer);
                 third = active.id();
                 auto batch = pool.batch();
-                (void)batch.add(pool.create_aes_key(128).into_request());
+                (void)batch.add(pool.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).into_request());
                 batched = batch.send_async();
             }
             (void)batched.get();
@@ -370,7 +370,7 @@ int main() {
             const std::vector<std::pair<std::string, std::string>> used{
                 {"kmip.pool.name", "kms"}, {"kmip.client.connection.state", "used"}};
             {
-                auto client = pool.get();
+                auto client = pool.acquire();
                 export_to(*metrics, *meters);
                 KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 1);
                 KMIP_CHECK_EQ(
@@ -388,7 +388,7 @@ int main() {
             // exporting under the other is the last it was told.
             auto again = telemetry.observe_pool("kms-2", pool);
             {
-                const auto client = pool.get();
+                const auto client = pool.acquire();
                 export_to(*metrics, *meters);
             }
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 0);
@@ -402,7 +402,7 @@ int main() {
             // Stopped, the pool is not read any more, and may go.
             again.stop();
             {
-                const auto client = pool.get();
+                const auto client = pool.acquire();
                 export_to(*metrics, *meters);
             }
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", renamed), 0);
@@ -447,7 +447,7 @@ int main() {
             KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), before + 1);
 
             kmip_async_pool* pool = nullptr;
-            KMIP_CHECK_EQ(kmip_async_pool_new(&options, 2, &pool, nullptr), KMIP_STATUS_OK);
+            KMIP_CHECK_EQ(kmip_async_pool_new(&options, 2, NULL, &pool, nullptr), KMIP_STATUS_OK);
             kmip_otel_observation* observed = kmip_otel_observe_async_pool(in_use, "c", pool);
             KMIP_CHECK(observed != nullptr);
             export_to(*metrics, *meters);

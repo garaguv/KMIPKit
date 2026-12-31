@@ -558,7 +558,7 @@ started it (setuid) reads none of the variables, from 1.6.0 on.
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
 | `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). From 1.5.0 on. |
 | `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |
-| `--require-subject-alt-name` | Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
+| `--allow-common-name` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name* ([where the name is looked for](tls-recipes.md#the-name-of-the-server)). From 2.0.0 on. |
 | `--disable-tls-session-reuse` | Make a whole TLS handshake for every connection, and not one that takes up [the session](tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `KMIPKIT_PROBE_KEY_PASSPHRASE` | The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on. |
 | `--timeout SECONDS` | How long to wait in each read and write, at least 1. Default: 30. |

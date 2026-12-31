@@ -20,7 +20,7 @@ public class ByokTest
     private static byte[] WrappingKey() =>
         File.ReadAllBytes(TestServer.Get().FilePath("wrapping-key.pem"));
 
-    private static string Key(Client client) => client.CreateAesKey(256).Send().UniqueIdentifier!.Text!;
+    private static string Key(Client client) => client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!.Text!;
 
     [Fact]
     public void EachCloudOpensTheKey()

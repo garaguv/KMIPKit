@@ -151,9 +151,10 @@ What the crate brings into a build, and how that is kept small, is in
 
 ## Minimum supported Rust version
 
-Rust 1.94, the edition 2024. It is checked on every change. When it may be
-raised is not decided: there is no policy yet, such as "the last N stable
-versions". Raising it changes `rust-version`, so cargo says so instead of
+Rust 1.94, the edition 2024. It is checked on every change. It may be raised in
+a MINOR, to a stable version that came out six months before or more
+([decision 0094](../decisions/0094-the-oldest-version-of-each-language.md)): the
+changelog says it, and `rust-version` changes, so cargo says so instead of
 failing in the middle of a build.
 
 ## Upgrading from one version to another

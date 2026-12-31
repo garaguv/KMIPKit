@@ -370,7 +370,7 @@ fn the_header_is_accepted_by_a_c_plus_plus_compiler() {
                    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;\n    \
                    kmip_agility_renew_certificate(nullptr, &renewal, &step, nullptr, nullptr);\n    \
                    kmip_agility_inventory_options options = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;\n    \
-                   kmip_agility_inventory_with(nullptr, nullptr, &options, nullptr, nullptr, nullptr);\n}\n";
+                   kmip_agility_inventory(nullptr, nullptr, &options, nullptr, nullptr, nullptr);\n}\n";
     fs::write(&source, program).unwrap();
     for standard in ["-std=c++11", "-std=c++17"] {
         let output = Command::new(&compiler)

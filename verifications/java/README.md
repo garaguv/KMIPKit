@@ -24,7 +24,7 @@ mvn -B -f bindings/java-agility/pom.xml install -DskipTests  # the package of cr
 mvn -B -f verifications/java/pom.xml package                 # target/kmipkit-verify.jar
 ```
 
-Java 22 or later. The jar has both inside (maven-shade-plugin), so it
+Java 25 or later. The jar has both inside (maven-shade-plugin), so it
 runs from anywhere with nothing next to it but the C libraries. It is a file
 of its own, next to `kmipkit-verify-classes.jar` (the battery's classes
 alone): each build puts in it the binding installed at that moment, so after

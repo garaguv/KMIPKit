@@ -2,6 +2,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
@@ -81,9 +82,8 @@ public final class WrapExport {
         Id dataKey = null;
         try {
             // The wrapping key: it may wrap and unwrap other keys, nothing else.
-            wrappingKey = client.createAesKey(256)
+            wrappingKey = client.createAesKey(256, KeyPurpose.WRAP)
                 .name(Common.uniqueName("wrapping"))
-                .usage(CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY)
                 .attribute(keyWrap().item())
                 .send().uniqueIdentifier();
             // The key to take out.

@@ -26,8 +26,8 @@ internal static class ByokExample
         return Common.Run(client =>
         {
             // The key to take to the cloud; yours is there already.
-            Id? key = client.CreateAesKey(256).WithName($"kmipkit-example-byok-{Environment.ProcessId}")
-                .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier;
+            Id? key = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName($"kmipkit-example-byok-{Environment.ProcessId}")
+                .Send().UniqueIdentifier;
             try
             {
                 Example(client, key!, file);

@@ -23,6 +23,7 @@ use std::time::Duration;
 
 use kmipkit::codec::{Naming, json, xml};
 use kmipkit::protocol::message::{RequestMessage, ResponseHeader, ResponseMessage};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{Enumeration, Operation, ResultReason, Tag};
 use kmipkit::transport::Encoding;
 use kmipkit::transport::tls::TlsTransport;
@@ -339,7 +340,12 @@ impl Deviant {
         let transport = TlsTransport::connect("127.0.0.1", self.tls_port, &config).unwrap();
         let mut client = Client::over(transport, Version::V2_1);
         for name in names {
-            client.create_aes_key(256).name(*name).send().unwrap();
+            client
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .name(*name)
+                .send()
+                .unwrap();
         }
     }
 

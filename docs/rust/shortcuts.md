@@ -5,12 +5,12 @@ with a *call*: a method that takes what the operation needs, refined by
 more methods, and sent with `send`:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicUsageMask;
 
 let created = client
-    .create_aes_key(256)                 // Create, Symmetric Key, AES, 256 bits
+    .create_aes_key(256, KeyPurpose::Encrypt)?                 // Create, Symmetric Key, AES, 256 bits
     .name("backups")                     // + Name
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
     .send()?;
 ```
 
@@ -34,10 +34,9 @@ in the rustdoc of `kmipkit::Client`.
 | Rust | Builds | Bindings |
 |---|---|---|
 | `create(object_type)` | *Create* of that object type | all |
-| `create_symmetric_key(algorithm, length)` | *Create*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
-| `create_aes_key(length)` | *Create*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
-| `create_key_pair(algorithm, length)` | *Create Key Pair*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
-| `create_aes_key_for(length, purpose)` | *Create*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
+| `create_symmetric_key(algorithm, length, purpose)` | *Create*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
+| `create_aes_key(length, purpose)` | *Create*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
+| `create_key_pair(algorithm, length, purpose)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
 | `create_hmac_key(hashing_algorithm, length)` | *Create*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
 | `create_rsa_key_pair(length, purpose)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
 | `create_ec_key_pair(curve, purpose)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |

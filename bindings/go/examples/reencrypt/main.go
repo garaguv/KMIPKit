@@ -31,7 +31,7 @@ var (
 		IVLength:        &ivLength,
 		TagLength:       &tagLength,
 		RandomIV:        &randomIV,
-	}.Item()
+	}
 )
 
 func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID) error {
@@ -57,11 +57,10 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 	if err != nil {
 		return err
 	}
-	encrypt, err := batch.Add(&kmipkit.EncryptRequest{
-		UniqueIdentifier:        newKey,
-		CryptographicParameters: gcm,
-		Data:                    kmipkit.DataOutputOf(kmipkit.DataDecrypt),
-	}, &encrypted)
+	encrypt, err := batch.Add((&kmipkit.EncryptRequest{
+		UniqueIdentifier: newKey,
+		Data:             kmipkit.DataOutputOf(kmipkit.DataDecrypt),
+	}).WithCryptographicParameters(gcm), &encrypted)
 	if err != nil {
 		return err
 	}
@@ -70,7 +69,7 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 	if err := batch.Ephemeral(decrypt); err != nil {
 		return err
 	}
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	// [/batch]
 	if err != nil {
 		return err

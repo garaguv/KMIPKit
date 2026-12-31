@@ -27,11 +27,11 @@ This creates an RSA pair of 3072 bits. The private key signs and the public
 key verifies.
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
 
 let pair = client
-    .create_key_pair(CryptographicAlgorithm::Rsa, 3072)
-    .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
+    .create_key_pair(CryptographicAlgorithm::Rsa, 3072, KeyPurpose::Sign)?
     .send()?;
 println!("private key: {}", pair.private_key_unique_identifier);
 println!("public key:  {}", pair.public_key_unique_identifier);
@@ -50,15 +50,15 @@ find one or the other with *Locate*.
 ```rust
 use kmipkit::client::WithAttributes;
 use kmipkit::protocol::attributes::CryptographicDomainParameters;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
 
 let pair = client
-    .create_key_pair(CryptographicAlgorithm::Ec, 256)
+    .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
     .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
         RecommendedCurve::P256,
     ))
     .name("orders-private", "orders-public")
-    .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
     .send()?;
 
 // Both keys have to be Active before they are used.

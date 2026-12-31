@@ -245,7 +245,7 @@ fn create(client: *mut kmip_client) -> CString {
         let attributes = kmip_attributes_new();
         let mut request: kmip_create_request = init();
         let mut error = null_mut();
-        let status = kmip_create_request_set_aes_key(&mut request, attributes, 256, &mut error);
+        let status = kmip_create_request_set_aes_key(&mut request, attributes, 256, 1, &mut error);
         ok(status, error);
         send(
             client,
@@ -363,7 +363,7 @@ fn pool_profiles_and_logs() {
         ok(status, error);
         let mut client = null_mut();
         let status = measures.add("Client of the pool", || {
-            kmip_pool_get(pool, &mut client, &mut error)
+            kmip_pool_acquire(pool, &mut client, &mut error)
         });
         ok(status, error);
         let id = create(client);
@@ -454,7 +454,7 @@ fn without_waiting() {
         kmip_client_free(client);
         let (mut pool, mut error) = (null_mut(), null_mut());
         let status = measures.add("Async pool", || {
-            kmip_async_pool_new(&options, 2, &mut pool, &mut error)
+            kmip_async_pool_new(&options, 2, null(), &mut pool, &mut error)
         });
         ok(status, error);
         let (done, answers) = mpsc::channel();
@@ -581,12 +581,19 @@ fn nested_items() {
                 let mut item = null_mut();
                 unsafe {
                     let status = measures.add(&format!("Read {name}, {levels} levels"), || {
-                        kmip_item_decode(encoding, text.as_ptr(), text.len(), &mut item, &mut error)
+                        kmip_item_decode(
+                            encoding,
+                            text.as_ptr(),
+                            text.len(),
+                            null(),
+                            &mut item,
+                            &mut error,
+                        )
                     });
                     ok(status, error);
                     let mut out: kmip_buffer = init();
                     let status = measures.add(&format!("Write {name}, {levels} levels"), || {
-                        kmip_item_encode(item, encoding, &mut out, &mut error)
+                        kmip_item_encode(item, encoding, null(), &mut out, &mut error)
                     });
                     ok(status, error);
                     kmip_buffer_free(&mut out);
@@ -594,7 +601,7 @@ fn nested_items() {
                         let copy = measures
                             .add(&format!("Copy, {levels} levels"), || kmip_item_clone(item));
                         let text = measures.add(&format!("Describe, {levels} levels"), || {
-                            kmip_item_describe(item)
+                            kmip_item_describe(item, null())
                         });
                         kmip_string_free(text);
                         measures.add(&format!("Free, {levels} levels"), || kmip_item_free(copy));

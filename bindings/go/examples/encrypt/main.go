@@ -32,7 +32,7 @@ var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	IVLength:               &ivLength,
 	TagLength:              &tagLength,
 	RandomIV:               &randomIV,
-}.Item())
+})
 
 func example(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
 	plaintext := []byte("the invoice of March")

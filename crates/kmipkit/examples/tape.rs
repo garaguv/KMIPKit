@@ -11,7 +11,8 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::client::WithAttributes;
-use kmipkit::spec::{CryptographicUsageMask, ObjectType};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::ObjectType;
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::{Client, Error};
 
@@ -24,8 +25,8 @@ fn main() -> ExitCode {
         let attributes =
             tape::attributes_to_create(TapeFormat::Lto6, kad.as_bytes(), &[], "XXA012L6")?;
         let key = client
-            .create_aes_key(256)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .with(|create| create.attributes.extend(attributes))
             .send()?
             .unique_identifier;

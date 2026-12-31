@@ -106,7 +106,7 @@ run "java: KmsCbomExample" "${java[@]}" KmsCbomExample
 run "java: PolicySignedExample" "${java[@]}" PolicySignedExample "${signing[@]}"
 
 # C#.
-csharp=(dotnet bindings/csharp-agility/examples/bin/Debug/net8.0/KmipKit.Agility.Examples.dll)
+csharp=(dotnet bindings/csharp-agility/examples/bin/Debug/net10.0/KmipKit.Agility.Examples.dll)
 run "csharp: PolicyExample" "${csharp[@]}" PolicyExample
 run "csharp: StoreExample" "${csharp[@]}" StoreExample
 run "csharp: CentralExample" "${csharp[@]}" CentralExample "$(central csharp)"

@@ -66,14 +66,14 @@ stateDiagram-v2
 
 ```rust
 use kmipkit::protocol::attributes::RevocationReason;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicUsageMask, RevocationReasonCode};
 
 // Create. The server makes the key and answers with its identifier. The
 // usage mask says what the key may do; the server refuses the rest.
 let key = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .name("backups-2026")
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
     .send()?
     .unique_identifier;
 
@@ -133,23 +133,22 @@ it again: the server may have made the key. What to do then is in
 
 ## Other key types
 
-`create_aes_key(bits)` is a shortcut. The general forms:
+`create_aes_key(length, purpose)` is a shortcut. The general forms:
 
 ```rust
 use kmipkit::client::WithAttributes;
 use kmipkit::protocol::attributes::CryptographicDomainParameters;
-use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, ObjectType, RecommendedCurve};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, ObjectType, RecommendedCurve};
 
 // Any symmetric algorithm.
 client
-    .create_symmetric_key(CryptographicAlgorithm::HmacSha256, 256)
-    .usage(CryptographicUsageMask::MAC_GENERATE | CryptographicUsageMask::MAC_VERIFY)
+    .create_hmac_key(HashingAlgorithm::Sha256, 256)?
     .send()?;
 
 // A key pair: two objects, each with its usage.
 let pair = client
-    .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
-    .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
+    .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)?
     .send()?;
 let (private_key, public_key) = (
     pair.private_key_unique_identifier,
@@ -158,12 +157,11 @@ let (private_key, public_key) = (
 
 // An elliptic curve pair: the curve is an attribute of both keys.
 client
-    .create_key_pair(CryptographicAlgorithm::Ec, 256)
+    .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
     .cryptographic_domain_parameters(CryptographicDomainParameters {
         recommended_curve: Some(RecommendedCurve::P256.into()),
         ..CryptographicDomainParameters::default()
     })
-    .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
     .send()?;
 
 // Anything else: the object type, and every attribute by its name.
@@ -192,7 +190,7 @@ use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, RecommendedCurve};
 
 let key = client
-    .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .name("payments")
     .active()
     .send()?;
@@ -210,11 +208,13 @@ let of_tomorrow = client
 
 | | |
 |---|---|
-| `create_aes_key_for(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `create_aes_key(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `create_hmac_key(hashing_algorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `create_rsa_key_pair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `create_ec_key_pair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `create_key_pair_of(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `create_symmetric_key(algorithm, length, purpose)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `create_key_pair(algorithm, length, purpose)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `create_key_pair` of *ECDH* and 256 bits,
@@ -225,8 +225,8 @@ Parameters*.
 
 What is not of the table is `Error::InvalidRequest`, and nothing is sent: an
 RSA pair of 1024 bits, an AES key to sign, a curve whose name does not say its
-length. `create_symmetric_key` and `create_key_pair` make any other key, with
-the usage that the program says.
+length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
 `.active()` makes the new object *Active*, ready to use, in the same request,
 so that no program finds it half made; it is of *Create*, *Create Key Pair*
@@ -256,11 +256,13 @@ Rust value inside.
 look for objects take attributes in two ways, which can be mixed:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 use kmipkit::client::WithAttributes;      // the methods named after attributes
 use kmipkit::protocol::attributes::Attribute;
 
 client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .attribute(Attribute::Sensitive(true))   // any attribute, as a value
     .sensitive(true)                         // the same, by its name
     .contact_information("ops@example.com")
@@ -273,11 +275,12 @@ client
 
 ```rust
 use kmipkit::protocol::attributes::{Attribute, Link};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::LinkType;
 
 let link = Link::new(LinkType::ParentLink, "the-parent-key");
 client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .attribute(link.to_attribute(client.version())?)
     .send()?;
 

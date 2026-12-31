@@ -37,6 +37,13 @@ spec:
               A connection to a KMIP server, for the resources and the volumes of its
               own namespace and no other.
             properties:
+              allowCommonName:
+                default: false
+                description: |-
+                  Takes the certificate of the server by its Common Name, if it has no host
+                  name in its Subject Alternative Name. Default: `false`, the name is looked
+                  for only there.
+                type: boolean
               ca:
                 description: |-
                   The authority that signed the certificate of the server, in PEM.
@@ -146,11 +153,8 @@ spec:
                 minimum: 10.0
                 type: integer
               requireSubjectAltName:
-                default: false
-                description: |-
-                  Looks for the name of the server only in the Subject Alternative Name of
-                  its certificate. Default: `false`, a certificate with no host name there
-                  is taken by its Common Name.
+                description: "Gone from 2.0.0 on, and refused: it is what is always done."
+                nullable: true
                 type: boolean
               secretName:
                 description: |-

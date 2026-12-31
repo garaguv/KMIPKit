@@ -31,7 +31,7 @@ struct KmsKey {
     /// The signature of `message` with ECDSA and SHA-256, in DER. Any thread calls it. A library that
     /// gives the digest and not the message needs `sign_digest`.
     std::vector<std::uint8_t> sign(std::span<const std::uint8_t> message) const {
-        auto client = pool.get(); // it goes back to the pool at the end
+        auto client = pool.acquire(); // it goes back to the pool at the end
         return key.sign(client, spec::HashingAlgorithm::SHA256, std::nullopt, message);
     }
 };
@@ -59,9 +59,8 @@ std::string base64(std::span<const std::uint8_t> bytes) {
 
 void example(Client& client, Pool& pool) {
     // A real program has the identifiers of its key in its settings.
-    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256, kmipkit::KeyPurpose::Sign)
                           .curve(spec::RecommendedCurve::P256)
-                          .usage(Mask::Sign, Mask::Verify)
                           .send();
     const Id private_key = pair.private_key_unique_identifier;
     const Id public_key = pair.public_key_unique_identifier;

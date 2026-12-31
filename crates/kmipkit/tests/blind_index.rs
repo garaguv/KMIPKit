@@ -9,7 +9,8 @@ use fake::Shared;
 use kmipkit::blind_index::BlindIndex;
 use kmipkit::client::Verdict;
 use kmipkit::envelope::Envelope;
-use kmipkit::spec::{CryptographicUsageMask, Operation};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::Operation;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
 /// What the key of an index is sealed with (docs/blind-index.md).
@@ -27,8 +28,8 @@ fn connected() -> (Client, Shared, String) {
 
 fn kms_key(client: &mut Client) -> String {
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     client.activate(&created.unique_identifier).send().unwrap();

@@ -12,7 +12,7 @@ import sys
 from _common import retire, run, unique_name
 
 from kmipkit import Client, tape
-from kmipkit.constants import CryptographicUsageMask, ObjectType, Tag, TapeFormat
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose, ObjectType, Tag, TapeFormat
 
 
 def find(client: Client, kad: bytes) -> None:
@@ -37,7 +37,9 @@ def example(client: Client) -> None:
     kad = unique_name("tape").encode()
     usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
     named = tape.attributes_to_create(TapeFormat.LTO6, kad, b"", "XXA012L6")
-    key = client.create_aes_key(256, usage=usage, attributes=named).unique_identifier
+    key = client.create_aes_key(
+        256, KeyPurpose.ENCRYPT, usage=usage, attributes=named
+    ).unique_identifier
     try:
         find(client, kad)
     finally:

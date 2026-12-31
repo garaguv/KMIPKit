@@ -10,9 +10,8 @@ C# (F#, VB.NET).
 static EncryptResponse EncryptWithNewKey(ClientOptions options, byte[] data)
 {
     using var client = Client.Connect(options);
-    Id key = client.CreateAesKey(256)
+    Id key = client.CreateAesKey(256, KeyPurpose.Encrypt)
         .WithName("backups")
-        .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
         .Send()
         .UniqueIdentifier!;
     client.Activate(key).Send(); // a new key is Pre-Active: it encrypts nothing yet
@@ -29,13 +28,13 @@ static EncryptResponse EncryptWithNewKey(ClientOptions options, byte[] data)
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](csharp/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName("k").Send()` ([shortcuts](csharp/shortcuts.md)). The server-to-client ones are answered ([guide](csharp/server-requests.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](csharp/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("k").Send()` ([shortcuts](csharp/shortcuts.md)). The server-to-client ones are answered ([guide](csharp/server-requests.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`. |
 | **Shape** | A blocking `Client`, disposed with `using`. A `Pool` for threads. An `AsyncPool` whose methods return `Task<T>` and implements `IAsyncDisposable`. |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through source-generated `[LibraryImport("kmipkit_c")]` P/Invoke and `[UnmanagedCallersOnly]` callbacks. No C glue code, and NativeAOT compatible (`IsAotCompatible=true`). |
-| **Needs** | .NET 8 (LTS) or later. The native library `kmipkit_c`: inside the package from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)). |
-| **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 8, on every change ([where it is tested](csharp/install.md#where-it-is-tested)). |
-| **Brings in** | Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library: the package's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
+| **Needs** | .NET 10 (LTS) or later. The native library `kmipkit_c`: inside the package from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)). |
+| **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 10, on every change ([where it is tested](csharp/install.md#where-it-is-tested)). |
+| **Brings in** | Zero external NuGet runtime dependencies: only the .NET 10 BCL. One native library: the package's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure managed C#. A key store, or a provider that `SslStream` could use: the operations are the server's. Two classes of `System.Security.Cryptography`, [`KmipRsa` and `KmipECDsa`](csharp/platform-keys.md), use keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](csharp/envelope.md), what needs only the public key of those two classes, of a `KmipEd25519` or of a [`JwsKey`](csharp/jwt.md), and the hash of a long message to sign. An Ed25519 key, for which .NET has no class, is a [`KmipEd25519`](csharp/platform-keys.md#ed25519). A KMIP server. |
 | **State** | Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](releases.md)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against five servers so far ([what was tested](interop.md)). See [stability](csharp/stability.md). |
 | **License** | Apache-2.0. |
@@ -45,7 +44,7 @@ Using it from another language: [Rust](rust.md), [C](c-abi.md),
 
 ## Installation
 
-`KmipKit` is on [NuGet](https://www.nuget.org/packages/KmipKit). Add it to your project, of .NET 8 or later:
+`KmipKit` is on [NuGet](https://www.nuget.org/packages/KmipKit). Add it to your project, of .NET 10 or later:
 
 ```bash
 dotnet add package KmipKit
@@ -69,7 +68,7 @@ first; up to 1.0.0 it was needed, as the package had none
 ([finding the native library](csharp/install.md#finding-the-native-library)).
 
 **From source**, for another platform or a commit that is not released: with
-Rust, OpenSSL 3 with its headers, and the .NET 8 SDK installed,
+Rust, OpenSSL 3 with its headers, and the .NET 10 SDK installed,
 
 ```bash
 git clone https://github.com/garaguv/KMIPKit
@@ -120,8 +119,7 @@ try
     using var client = Client.Connect(opts);
     Console.WriteLine($"connected, speaking KMIP {client.Version.Label()}");
 
-    CreateResponse created = client.CreateAesKey(256)
-        .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+    CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt)
         .Send();
     Id id = created.UniqueIdentifier!;
     Console.WriteLine($"created {id}");
@@ -231,7 +229,7 @@ static Id NewKey(ClientOptions options)
 {
     using var client = Client.Connect(options);       // a `Client`: one connection
     CreateResponse response = client
-        .CreateAesKey(256)                            // a shortcut starts the request...
+        .CreateAesKey(256, KeyPurpose.Encrypt)                            // a shortcut starts the request...
         .WithName("backups")                          // ...its methods add to it...
         .Send();                                      // ...Send() exchanges it...
     return response.UniqueIdentifier!;                // ...and returns a response object.

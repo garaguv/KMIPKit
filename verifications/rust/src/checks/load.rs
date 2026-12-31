@@ -10,6 +10,7 @@ use std::time::Duration;
 use kmipkit::Error;
 use kmipkit::client::Client;
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{QueryFunction, Tag};
 
 use crate::harness::{Area, Checked, Fail, Session};
@@ -58,7 +59,7 @@ const OPERATIONS: &[(&str, &str, Again)] = &[
     }),
     ("Create and Destroy", "an AES-256 key, both", |c, key| {
         let number = key.made.fetch_add(1, Ordering::Relaxed);
-        let made = c.create_aes_key(256).usage(kit::cipher_usage());
+        let made = c.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
         let made = made.name(format!("{}-{number}", key.name)).send()?;
         let id = made.unique_identifier;
         c.destroy(&id).send().inspect_err(|_| {
@@ -128,7 +129,9 @@ fn measure(s: &mut Session, area: Area, (row, variant): (&str, &str), workers: u
     s.check_once(area, row, variant, &sent, &[], |s| {
         let name = s.name();
         let made = s.go("Create", |c| {
-            c.create_aes_key(256).name(&name).usage(kit::cipher_usage())
+            c.create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .name(&name)
         })?;
         let key = Key {
             id: made.unique_identifier,

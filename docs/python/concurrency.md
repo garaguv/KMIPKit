@@ -61,13 +61,13 @@ A call blocks its thread until the server answers, the connection fails, or
 a timeout runs out. Nothing in Python can stop it before that: not
 `KeyboardInterrupt` (Ctrl+C), which Python raises in the main thread only
 after the call returns (and which then replaces the call's own outcome),
-and not another thread. Measured on Linux: with `timeout_ms=3000` and a
+and not another thread. Measured on Linux: with `timeout=3` and a
 server that never answers, Ctrl+C sent half a second into the call raised
 `KeyboardInterrupt` 3.6 seconds after the call started.
 
-So the timeouts are what bound a call: `timeout_ms` for each read and
-write, `exchange_timeout_ms` for a request and its whole answer,
-`connect_timeout_ms` for connecting, `pool_wait_ms` for waiting for a
+So the timeouts are what bound a call: `timeout` for each read and
+write, `exchange_timeout` for a request and its whole answer,
+`connect_timeout` for connecting, `pool_wait` for waiting for a
 connection of a pool ([settings](settings.md#timeouts)). The defaults are
 30 seconds, 120 seconds for a whole exchange and, for the pool, until 30
 seconds pass without a connection coming back.
@@ -79,11 +79,11 @@ as they are needed, and lends them to whichever thread asks:
 
 <!-- python-example: bindings/python/tests/guide.py#pool -->
 ```python
-with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
+with Pool(dataclasses.replace(options, pool_wait=5), 2) as pool:
 
     def work() -> None:
-        with pool.get() as client:  # waits for a free connection
-            key = client.create_aes_key(256)
+        with pool.acquire() as client:  # waits for a free connection
+            key = client.create_aes_key(256, KeyPurpose.ENCRYPT)
             client.destroy(key.unique_identifier)
         # the connection went back to the pool with the end of `with`
 
@@ -103,13 +103,13 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 
 | | |
 |---|---|
-| `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default 30 seconds without any coming back); past it, `PoolTimeout`. |
-| `pool.try_get()` | The same without waiting: `None` if every connection is in use. |
+| `pool.acquire()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait` says (by default 30 seconds without any coming back); past it, `PoolTimeout`. |
+| `pool.try_acquire()` | The same without waiting: `None` if every connection is in use. |
 | `pool.send(request, call=None)` | Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on. |
 | `pool.validate_request(request)`, `pool.preview_request(request)` | Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on. |
 | `client.close()`, or the end of its `with` | Gives the connection back. |
-| `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`. |
-| `pool.close()`, or the end of its `with` | Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections. |
+| `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, its `size`, and 0. |
+| `pool.close()`, or the end of its `with` | Closes the clients it lent, each after the call it is in, waits for an `acquire` in progress, and closes the connections. |
 | `pool.close_now()` | The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`. |
 
 - The first connection agrees the KMIP version with the server; the others
@@ -131,12 +131,14 @@ program, with retries.
 ## asyncio: the asynchronous pool
 
 `AsyncPool` sends requests without blocking a thread per request: every
-operation is a coroutine of it, as `send` and `send_batch` are.
+operation is a coroutine of it, as `send` is, and `send` of its batches.
 
 <!-- python-example: bindings/python/tests/guide.py#asyncio -->
 ```python
 async def create_and_destroy(pool: AsyncPool) -> None:
-    created = await pool.create_aes_key(256)  # the methods of Client, as coroutines
+    created = await pool.create_aes_key(
+        256, KeyPurpose.ENCRYPT
+    )  # the methods of Client, as coroutines
     await pool.destroy(created.unique_identifier)
 
 async def main() -> None:
@@ -165,14 +167,14 @@ blocked meanwhile.
 | `await AsyncPool.connect(options, size)` | Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on. |
 | `await AsyncPool.over(transport, version)` | The same [over a transport of yours](#the-asynchronous-pool-over-a-transport-of-your-own). |
 | `pool.add_credential(...)`, `pool.set_settings(...)`, `pool.set_trace(...)`... | [Change the pool](#changing-the-asynchronous-pool). Not coroutines. |
-| `await pool.create(...)`, `await pool.create_aes_key(256)`, `await pool.send(request)`, `await pool.send_batch(batch)` | A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](shortcuts.md)), as a coroutine. |
+| `await pool.create(...)`, `await pool.create_aes_key(256, KeyPurpose.ENCRYPT)`, `await pool.send(request)`, `await batch.send()` | A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](shortcuts.md)), as a coroutine. |
 | `await pool.retire(unique_identifier, reason)` | [`Client.retire`](shortcuts.md#retiring-an-object) without blocking: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, one after the other on one connection of the pool. |
 | `await pool.detect_profile()` | Which profile the server needs: [`Client.detect_profile`](connecting.md#detecting-a-servers-profile) without blocking. Only a suggestion: the pool goes on as it was. |
 | `await pool.send_raw(request)` | The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](requests.md#requests-as-objects) without blocking. |
 | `await pool.send_operation(number, fields)`, `await pool.exchange(message)` | [A payload you write yourself](requests.md#a-payload-you-write-yourself) and [a message already encoded](requests.md#a-message-already-encoded), without blocking. |
 | `await pool.acquire()` | [One connection to keep](#keeping-one-connection) for several requests. |
 | `await pool.validate_request(request)`, `await pool.preview_request(request)` | As for a client, in the version the pool speaks. They need no connection: they neither open one nor wait for one, send nothing, and return at once. |
-| `pool.version`, `pool.size`, `pool.idle`, `pool.in_use`, `pool.in_flight` | The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with. |
+| `pool.version`, `pool.size`, `pool.idle`, `pool.in_use`, `pool.in_flight` | The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with. On a closed pool, the version, the size, and 0. |
 | `await pool.aclose()`, or the end of `async with` | Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking. |
 | `pool.close_now()` | Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`. |
 
@@ -197,7 +199,7 @@ from kmipkit import Pool
 
 async def fetch(pool: Pool, key: str) -> bytes:
     def blocking() -> bytes:
-        with pool.get() as client:
+        with pool.acquire() as client:
             return client.get(key).object.key_bytes(client.version)
 
     return await asyncio.to_thread(blocking)
@@ -234,7 +236,7 @@ async def over_one_connection(pool: AsyncPool, key: str) -> None:
 - **It is an `AsyncPool` of one connection**, with every method of a pool. Its
   requests go one after the other, however many you send at once.
 - **It is one connection less for the others** until it is closed. If all are in
-  use, `acquire` waits for one, as long as `Options.pool_wait_ms` says.
+  use, `acquire` waits for one, as long as `Options.pool_wait` says.
 - **A wait that is cancelled** (`task.cancel()`, `asyncio.wait_for`) loses no
   connection: a client that was already on its way goes back by itself.
 - **What you change on it is its own** (a credential, the settings, the trace,
@@ -318,10 +320,10 @@ async def through(host: str, port: int) -> AsyncPool:
 - A `ConfigurationError` that `exchange` raises says that nothing was sent: the
   request raises one too, its `nothing_was_sent` is true, and the transport
   stays for the next one.
-- An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit)
-  says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the
+- An exchange that is not answered in the time that `exchange_timeout` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit)
+  says, or in the `exchange_timeout` of its `Call`, raises `TimeoutFailure`, and the
   coroutine is cancelled. A transport that passes the limit of a call on
-  defines `limit_next_exchange(timeout_ms)`, which is called before `exchange`
+  defines `limit_exchange(seconds)`, which is called before `exchange`
   on a thread of the pool.
 - `close()` is called once: when an exchange fails or runs out of time,
   before its request is answered on that loop, or when the pool is closed
@@ -359,11 +361,12 @@ hook of the pool took more than a second to return.
 import asyncio
 
 from kmipkit import AsyncPool, KmipError
+from kmipkit.constants import KeyPurpose
 
 
 async def create(pool: AsyncPool) -> None:
     try:
-        await pool.create_aes_key(256, name="k")
+        await pool.create_aes_key(256, KeyPurpose.ENCRYPT, name="k")
     except asyncio.CancelledError as cancelled:
         cause = cancelled.__cause__
         if not (isinstance(cause, KmipError) and cause.nothing_was_sent):
@@ -372,27 +375,25 @@ async def create(pool: AsyncPool) -> None:
 ```
 
 `asyncio.timeout` and `asyncio.wait_for` raise their `TimeoutError` from that
-`CancelledError`: it is the `__cause__` of theirs. With Python 3.10, who awaits a
-task that was cancelled gets another `CancelledError`, whose `__context__` is
-this one.
+`CancelledError`: it is the `__cause__` of theirs.
 
 ```python
 import asyncio
 
 from kmipkit import AsyncPool, Id
+from kmipkit.constants import KeyPurpose
 
 
 async def create_within(pool: AsyncPool, seconds: float) -> str | Id | None:
     try:
-        created = await asyncio.wait_for(pool.create_aes_key(256, name="k"), seconds)
-    except asyncio.TimeoutError:
+        created = await asyncio.wait_for(pool.create_aes_key(256, KeyPurpose.ENCRYPT, name="k"), seconds)
+    except TimeoutError:
         # The key may exist all the same: look for it by name before trying again.
         return None
     return created.unique_identifier
 ```
 
-(`asyncio.TimeoutError` is the built-in `TimeoutError` from Python 3.11;
-on 3.10 it is its own class, so it is the one to catch.) If the event loop is closed while requests are in
+If the event loop is closed while requests are in
 flight, their answers are dropped and nothing is left registered. If an
 answer cannot be converted into Python, the coroutine that awaits it gets
 the exception.
@@ -443,7 +444,7 @@ Rules for all of them:
 - A function the library calls cannot use, or close, the object that is
   calling it: that raises `RuntimeError` (`the client is already in a call
   on this thread...`). It would deadlock or free what is in use. Nor can one
-  that a client lent by a `Pool` calls close the pool, or wait in its `get`.
+  that a client lent by a `Pool` calls close the pool, or wait in its `acquire`.
 - An `AsyncPool` cannot be closed, by `close()` or `aclose()`, from its own
   thread (from a trace of it,
   or from what runs while an answer is delivered), nor from a handler of the

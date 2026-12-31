@@ -83,9 +83,9 @@ public sealed class CommonPartsTest
     private static async Task GivesWhatOneRequestGives(AsyncClient? later, Client client, byte[] data, int count)
     {
         List<byte[]> pieces = Cut(data, count);
-        Id key = Active(client, client.CreateAesKey(256).Send().UniqueIdentifier);
+        Id key = Active(client, client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier);
         Id macKey = Active(client, client.CreateHmacKey(HashingAlgorithm.Sha256, 256).Send().UniqueIdentifier);
-        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048).Send();
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048, KeyPurpose.Sign).Send();
         Id secret = Active(client, pair.PrivateKeyUniqueIdentifier);
         Id shared = Active(client, pair.PublicKeyUniqueIdentifier);
         EncryptRequest whole = Encrypting(key);
@@ -158,7 +158,7 @@ public sealed class CommonPartsTest
             ClientOptions options = To(Script(row[0]));
             using Client client = Client.Connect(options);
             using AsyncPool pool = AsyncPool.Open(options, 1);
-            using AsyncClient later = await pool.GetAsync();
+            using AsyncClient later = await pool.AcquireAsync();
             foreach (AsyncClient? way in new[] { null, later })
             {
                 await GivesWhatOneRequestGives(way, client, Unhex(row[2]), int.Parse(row[1], Plain));
@@ -207,7 +207,7 @@ public sealed class CommonPartsTest
         foreach (string[] row in Rows("parts_decrypted_are_unverified"))
         {
             using Client client = Client.Connect(To(Script(row[0])));
-            Id key = Active(client, client.CreateAesKey(256).Send().UniqueIdentifier);
+            Id key = Active(client, client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier);
             EncryptRequest whole = Encrypting(key);
             whole.Data = Unhex(row[1]);
             byte[] ciphertext = client.Send(whole).Data!;
@@ -279,7 +279,7 @@ public sealed class CommonPartsTest
         {
             int port = Script(row[0]);
             using AsyncPool pool = AsyncPool.Open(To(port), 1);
-            using AsyncClient client = await pool.GetAsync();
+            using AsyncClient client = await pool.AcquireAsync();
             AsyncParts<HashResponse> parts = client.HashParts(Hashing());
             await parts.AddAsync([1]);
             await parts.AddAsync([2]);
@@ -300,6 +300,22 @@ public sealed class CommonPartsTest
     }
 
     [Fact]
+    public async Task CommonAsyncPoolClosedWithPartsKept()
+    {
+        foreach (string[] row in Rows("async_pool_closed_with_parts_kept"))
+        {
+            AsyncPool pool = AsyncPool.Open(To(Script(row[0])), 1);
+            AsyncParts<HashResponse> parts = (await pool.AcquireAsync()).HashParts(Hashing());
+            await parts.AddAsync([1]);
+            Task<QueryResponse> waiting = pool.SendAsync(new QueryRequest());
+            await pool.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(20));
+            KmipException refused = await Assert.ThrowsAnyAsync<KmipException>(() => waiting);
+            Assert.True(refused.Kind == ErrorKind.Configuration && refused.NothingWasSent);
+            parts.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task CommonPartsClosedByWhatWasNotAdded()
     {
         foreach (string[] row in Rows("parts_closed_by_what_was_not_added"))
@@ -307,7 +323,7 @@ public sealed class CommonPartsTest
             int port = Script(row[0]);
             using Client client = Client.Connect(To(port));
             using AsyncPool pool = AsyncPool.Open(To(port), 1);
-            using AsyncClient later = await pool.GetAsync();
+            using AsyncClient later = await pool.AcquireAsync();
             foreach (Action<Parts<HashResponse>> what in new Action<Parts<HashResponse>>[]
             {
                 parts => parts.File("there-is-none"), parts => parts.File("there-is-none", -1),
@@ -358,7 +374,7 @@ public sealed class CommonPartsTest
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Lose(Pool pool)
     {
-        Parts<HashResponse> parts = pool.Get().HashParts(Hashing());
+        Parts<HashResponse> parts = pool.Acquire().HashParts(Hashing());
         parts.Add([1]);
         parts.Add([2]);
     }
@@ -369,7 +385,7 @@ public sealed class CommonPartsTest
     {
         var alone = new Thread(() =>
         {
-            AsyncParts<HashResponse> parts = pool.GetAsync().GetAwaiter().GetResult().HashParts(Hashing());
+            AsyncParts<HashResponse> parts = pool.AcquireAsync().GetAwaiter().GetResult().HashParts(Hashing());
             parts.AddAsync([1]).GetAwaiter().GetResult();
             parts.AddAsync([2]).GetAwaiter().GetResult();
         });

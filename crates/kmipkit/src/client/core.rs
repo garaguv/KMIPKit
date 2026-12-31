@@ -867,6 +867,7 @@ pub(crate) fn written<O: Operation>(
         request.encode(version)
     }
     .map_err(Error::InvalidRequest)?;
+    crate::protocol::operations::check_seed(&payload).map_err(Error::InvalidRequest)?;
     if !texts_as_given {
         fields::no_zero(&payload).map_err(Error::InvalidRequest)?;
     }

@@ -108,7 +108,15 @@ func (p onPool) SendRaw(ctx context.Context, request kmipkit.Request, options *k
 	return pending.Payload, nil
 }
 
-func (p onPool) SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error) {
+// sendBatch sends a batch of client, which an onPool waits for as it does.
+func sendBatch(ctx context.Context, client sender, batch *kmipkit.Batch) (*kmipkit.BatchResults, error) {
+	if pool, is := client.(onPool); is {
+		return pool.sendBatch(ctx, batch)
+	}
+	return batch.Send(ctx)
+}
+
+func (p onPool) sendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error) {
 	pending, err := answered(p.of(ctx).GoBatch(batch, nil))
 	if err != nil {
 		return nil, err

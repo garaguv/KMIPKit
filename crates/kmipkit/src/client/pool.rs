@@ -22,6 +22,7 @@ use crate::protocol::operations::Operation;
 /// client for as long as it needs one:
 ///
 /// ```no_run
+/// use kmipkit::protocol::operations::KeyPurpose;
 /// use kmipkit::Client;
 ///
 /// let pool = Client::builder("kms.example.com").pool(4)?;
@@ -29,8 +30,8 @@ use crate::protocol::operations::Operation;
 ///     .map(|_| {
 ///         let pool = pool.clone();
 ///         std::thread::spawn(move || -> Result<(), kmipkit::Error> {
-///             let mut client = pool.get()?; // waits if the four are in use
-///             client.create_aes_key(256).send()?;
+///             let mut client = pool.acquire()?; // waits if the four are in use
+///             client.create_aes_key(256, KeyPurpose::Encrypt)?.send()?;
 ///             Ok(()) // the connection goes back to the pool here
 ///         })
 ///     })
@@ -58,7 +59,7 @@ struct Shared {
     state: Mutex<State>,
     #[cfg(test)]
     ahead: Mutex<Duration>,
-    /// Set by `Pool::close`, with the state locked; each client lent has it.
+    /// Set by `Pool::close_now`, with the state locked; each client lent has it.
     /// What each client lent knows of the pool.
     lender: Arc<Lender>,
 }
@@ -329,15 +330,15 @@ impl Pool {
     ///
     /// If every connection is in use and the pool is at its size, waits for
     /// one to come back. Fails only if a new connection cannot be opened, or
-    /// if the pool was closed ([`close`](Pool::close)).
+    /// if the pool was closed ([`close_now`](Pool::close_now)).
     ///
     /// Once 30 seconds pass without any coming back, or what the builder said
     /// ([`ClientBuilder::pool_wait`]), it fails with [`Error::PoolTimeout`].
-    pub fn get(&self) -> Result<PooledClient, Error> {
+    pub fn acquire(&self) -> Result<PooledClient, Error> {
         self.get_until(None, None)
     }
 
-    /// [`get`](Pool::get) before `until`, if it is said: waiting for a connection
+    /// [`acquire`](Pool::acquire) before `until`, if it is said: waiting for a connection
     /// and opening one. While it waits, `asked` is asked each so often whether to give
     /// up, which is a [`Error::PoolTimeout`] too.
     pub(crate) fn get_until(
@@ -400,9 +401,9 @@ impl Pool {
         }
     }
 
-    /// Like [`get`](Pool::get), without waiting: `None` if every connection
+    /// Like [`acquire`](Pool::acquire), without waiting: `None` if every connection
     /// is in use and the pool is at its size.
-    pub fn try_get(&self) -> Option<Result<PooledClient, Error>> {
+    pub fn try_acquire(&self) -> Option<Result<PooledClient, Error>> {
         let place = {
             // With the lock: the pool is not closed between the two.
             let mut state = self.lock();
@@ -418,7 +419,7 @@ impl Pool {
     }
 
     /// Sends one request through a client of the pool, taken for it with
-    /// [`get`](Pool::get) and given back at the end: [`Client::send`].
+    /// [`acquire`](Pool::acquire) and given back at the end: [`Client::send`].
     ///
     /// ```no_run
     /// # fn example(pool: &kmipkit::client::Pool) -> Result<(), kmipkit::Error> {
@@ -435,7 +436,7 @@ impl Pool {
     ///
     /// For several calls one after another take a client. From 1.5.0 on.
     pub fn send<O: Operation>(&self, request: &O) -> Result<O::Response, Error> {
-        self.get()?.send(request)
+        self.acquire()?.send(request)
     }
 
     /// [`send`](Pool::send) with what the request is sent with besides its
@@ -445,13 +446,13 @@ impl Pool {
         request: &O,
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
-        self.get()?.send_with(request, options)
+        self.acquire()?.send_with(request, options)
     }
 
     /// Closes the pool, for every clone of it, and the clients it lent, each
     /// after the call it is in, which ends as it would have.
     ///
-    /// Then [`get`](Pool::get), one that waits for a connection too, and
+    /// Then [`acquire`](Pool::acquire), one that waits for a connection too, and
     /// every call of a client lent before fail with [`Error::PoolClosed`],
     /// and nothing is sent. The connections nobody uses are closed now, and
     /// that of each client lent when it is dropped. Closing twice does
@@ -459,8 +460,9 @@ impl Pool {
     ///
     /// Dropping every clone of a pool closes it too, but a client it lent
     /// goes on working until it is dropped. It does not wait for the calls under
-    /// way: [`close_and_wait`](Pool::close_and_wait) does. From 1.5.0 on.
-    pub fn close(&self) {
+    /// way: [`close_and_wait`](Pool::close_and_wait) does. It was `close` before
+    /// 2.0.0.
+    pub fn close_now(&self) {
         let mut state = self.lock();
         if self.shared.lender.closed.swap(true, Ordering::SeqCst) {
             return;
@@ -476,12 +478,12 @@ impl Pool {
         self.shared.log_closed(idle.len());
     }
 
-    /// [`close`](Pool::close), and waits until no request of the clients it
+    /// [`close_now`](Pool::close_now), and waits until no request of the clients it
     /// lent is under way. It does not wait for those clients to be dropped. Not
     /// to be called by what a request waits for (a trace, a request hook, a
     /// transport): it would wait for itself. From 1.6.0 on.
     pub fn close_and_wait(&self) {
-        self.close();
+        self.close_now();
         let mut running = self.shared.lender.running();
         while *running > 0 {
             let none = &self.shared.lender.none;
@@ -489,7 +491,7 @@ impl Pool {
         }
     }
 
-    /// Whether it was closed ([`close`](Pool::close),
+    /// Whether it was closed ([`close_now`](Pool::close_now),
     /// [`close_and_wait`](Pool::close_and_wait)). From 1.5.0 on.
     pub fn is_closed(&self) -> bool {
         self.shared.lender.closed.load(Ordering::SeqCst)
@@ -508,9 +510,12 @@ impl Pool {
         self.lock().idle.len()
     }
 
-    /// How many connections are lent now: taken with [`get`](Pool::get)
-    /// and not given back yet. From 1.2.0 on.
+    /// How many connections are lent now: taken with [`acquire`](Pool::acquire)
+    /// and not given back yet. 0 once it is closed. From 1.2.0 on.
     pub fn in_use(&self) -> usize {
+        if self.is_closed() {
+            return 0;
+        }
         let state = self.lock();
         state.open - state.idle.len()
     }
@@ -873,7 +878,7 @@ mod tests {
     /// waits still a moment before `end`, and then no more.
     fn second_of_two(wait: Option<Option<Duration>>, end: u64) {
         let pool = of_one(wait);
-        let lent = pool.get().unwrap();
+        let lent = pool.acquire().unwrap();
         let (first, second) = (pool.turn(None, None), pool.turn(None, None));
         passes(&pool, S(25));
         assert!(!first.left().unwrap().is_zero());
@@ -905,7 +910,7 @@ mod tests {
     fn a_connection_that_comes_back_late_is_for_another() {
         for wait in [None, Some(Some(S(30)))] {
             let pool = of_one(wait);
-            let lent = pool.get().unwrap();
+            let lent = pool.acquire().unwrap();
             let late = pool.turn(None, None);
             passes(&pool, S(20));
             let other = pool.turn(None, None);
@@ -930,7 +935,7 @@ mod tests {
         let now = |turn: &Turn| turn.left() == Some(Duration::ZERO);
         assert!(now(&first) && now(&second) && !now(&third) && !now(&fourth));
         assert_eq!((pool.in_use(), *told.lock().unwrap()), (2, 0));
-        assert!(pool.try_get().is_none());
+        assert!(pool.try_acquire().is_none());
         // It is left, for the one that waits first.
         drop(first);
         assert!(now(&third) && !now(&fourth));
@@ -943,7 +948,7 @@ mod tests {
         drop(fifth);
         drop(third);
         assert!(now(&sixth));
-        pool.close();
+        pool.close_now();
         assert!(now(&fourth));
         assert!(matches!(fourth.take(), Err(Error::PoolClosed)));
         assert!(matches!(turn().take(), Err(Error::PoolClosed)));
@@ -956,7 +961,7 @@ mod tests {
     #[test]
     fn calls_that_come_again_and_again_take_turns() {
         let pool = of_one(None);
-        let mut lent = pool.get().unwrap();
+        let mut lent = pool.acquire().unwrap();
         let mut waits = pool.turn(None, None);
         for _ in 0..4 {
             drop(lent);
@@ -972,12 +977,12 @@ mod tests {
     #[test]
     fn only_a_connection_that_is_there_again_comes_back() {
         let pool = of_one(None);
-        let mut lent = pool.get().unwrap();
+        let mut lent = pool.acquire().unwrap();
         *lent = Client::over(Nothing, Version::V2_1);
         drop(lent);
         assert!(pool.lock().came_back.is_none());
         // Its place is for one that is opened now: nobody listens there.
-        assert!(matches!(pool.get(), Err(Error::Transport(_))));
+        assert!(matches!(pool.acquire(), Err(Error::Transport(_))));
         assert!(pool.lock().came_back.is_none() && pool.lock().open == 0);
     }
 
@@ -1004,7 +1009,7 @@ mod tests {
     fn a_thread_that_waits_ends_with_what_comes() {
         const LONG: Duration = Duration::from_secs(30);
         let pool = of_one(None);
-        let lent = pool.get().unwrap();
+        let lent = pool.acquire().unwrap();
         let call = waits(&pool, || false);
         passes(&pool, S(29));
         assert!(call.recv_timeout(MS * 50).is_err());
@@ -1036,7 +1041,7 @@ mod tests {
     fn a_wait_without_limit_and_one_of_none() {
         for wait in [None, Some(Duration::MAX)] {
             let pool = of_one(Some(wait));
-            let lent = pool.get().unwrap();
+            let lent = pool.acquire().unwrap();
             let turn = pool.turn(None, None);
             passes(&pool, S(1_000_000));
             assert!(turn.left().is_none_or(|left| !left.is_zero()));
@@ -1044,9 +1049,9 @@ mod tests {
             turn.take().unwrap();
         }
         let pool = of_one(Some(Some(Duration::ZERO)));
-        let lent = pool.get().unwrap();
-        assert!(matches!(pool.get(), Err(Error::PoolTimeout { .. })));
+        let lent = pool.acquire().unwrap();
+        assert!(matches!(pool.acquire(), Err(Error::PoolTimeout { .. })));
         drop(lent);
-        pool.get().unwrap();
+        pool.acquire().unwrap();
     }
 }

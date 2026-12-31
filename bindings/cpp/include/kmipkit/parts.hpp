@@ -157,7 +157,7 @@ private:
     std::shared_ptr<detail::AsyncPartsState> state_;
 };
 
-/// `Parts` without blocking, of a client that `AsyncPool::get` gave: every part goes over its
+/// `Parts` without blocking, of a client that `AsyncPool::acquire` gave: every part goes over its
 /// connection. The next part is added when the one before has ended; before it, its future has an
 /// `InvalidArgumentError`. What was not added closes the parts: one that is refused or fails, and one
 /// that `stop` cancels at any moment. From 2.0.0 on.

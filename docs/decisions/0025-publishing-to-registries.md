@@ -71,6 +71,7 @@ workflow, started by a commit to `master` or by hand.
   the Java package has the same name. When the project has a domain, both
   move to it in a MAJOR release of the Java binding, announced in its
   changelog, and a relocation pom is published under the old coordinates.
+  (2026-12-31: it is final. Neither moves.)
 
 ## Consequences
 

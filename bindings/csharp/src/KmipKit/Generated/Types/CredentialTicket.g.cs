@@ -29,7 +29,7 @@ public sealed class CredentialTicket : KmipStructure
     /// </summary>
     public Ticket Ticket { get; set; } = null!;
 
-    /// <summary>Sets <see cref="Ticket"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="Ticket"/>, and returns the structure. From 2.0.0 on.</summary>
     public CredentialTicket WithTicket(Ticket value)
     {
         Ticket = value;

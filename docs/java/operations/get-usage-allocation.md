@@ -43,8 +43,7 @@ for each message. When the limit is spent, it needs another key.
 
 ```java
 static Id createLimitedKey(Client client) {
-    return client.createAesKey(256)
-        .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
+    return client.createAesKey(256, KeyPurpose.ENCRYPT)
         .attribute(Item.structure(Tag.USAGE_LIMITS,
             Item.longInteger(Tag.USAGE_LIMITS_TOTAL, 10_000),
             Item.enumeration(Tag.USAGE_LIMITS_UNIT, UsageLimitsUnit.OBJECT)))

@@ -42,9 +42,8 @@ static Id CreateActiveKey(Client client, string name)
 {
     using Batch batch = client.Batch();
     batch.WithOnError(BatchErrorContinuationOption.Undo);
-    Receipt<CreateResponse> created = batch.Add(client.CreateAesKey(256)
+    Receipt<CreateResponse> created = batch.Add(client.CreateAesKey(256, KeyPurpose.Encrypt)
         .WithName(name)
-        .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
         .Request);
     // The object of the request before this one.
     Receipt<ActivateResponse> activated = batch.Add(

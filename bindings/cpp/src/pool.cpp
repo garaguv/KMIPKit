@@ -73,7 +73,7 @@ void Pool::close() {
     // A second one waits for the first, unless it is of a logger the first calls: refused above.
     const std::lock_guard<std::mutex> freeing(state->freeing);
     const detail::Inside inside(state.get());
-    // First the clients, so that a get() that waits for one of them ends.
+    // First the clients, so that an acquire() that waits for one of them ends.
     for (const auto& client : lent) {
         detail::close_client(client);
     }
@@ -106,7 +106,7 @@ void Pool::close_now() {
             state->closing = true;
         }
         if (pool.handle() != nullptr) {
-            kmip_pool_close(pool.handle());
+            kmip_pool_close_now(pool.handle());
         }
     }
     std::thread([state] { Pool(state).close(); }).detach();
@@ -129,10 +129,11 @@ Pool Pool::open(const ClientOptions& options, std::size_t size) {
         detail::throw_error(st, err);
     }
     state->handle = pool;
+    state->size = kmip_pool_size(pool);
     return Pool(std::move(state));
 }
 
-Client Pool::get() const {
+Client Pool::acquire() const {
     // A logger called meanwhile may destroy or move this object.
     const auto state = state_;
     const detail::Share pool(state);
@@ -147,7 +148,7 @@ Client Pool::get() const {
     }
     kmip_client* client = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = kmip_pool_get(pool.handle(), &client, &err);
+    const kmip_status st = kmip_pool_acquire(pool.handle(), &client, &err);
     if (st != KMIP_STATUS_OK) {
         if (client != nullptr) {
             kmip_client_free(client);
@@ -174,7 +175,7 @@ PollResponse Pool::wait_for(const std::vector<std::uint8_t>& value,
         });
 }
 
-std::optional<Client> Pool::try_get() const {
+std::optional<Client> Pool::try_acquire() const {
     // A logger called meanwhile may destroy or move this object.
     const auto state = state_;
     const detail::Share pool(state);
@@ -183,7 +184,7 @@ std::optional<Client> Pool::try_get() const {
     }
     kmip_client* client = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = kmip_pool_try_get(pool.handle(), &client, &err);
+    const kmip_status st = kmip_pool_try_acquire(pool.handle(), &client, &err);
     if (st != KMIP_STATUS_OK) {
         if (client != nullptr) {
             kmip_client_free(client);
@@ -201,8 +202,7 @@ bool Pool::is_open() const noexcept {
 }
 
 std::size_t Pool::size() const noexcept {
-    const detail::Share pool(state_);
-    return pool.handle() != nullptr ? kmip_pool_size(pool.handle()) : 0;
+    return state_ ? state_->size : 0;
 }
 
 std::size_t Pool::idle() const noexcept {

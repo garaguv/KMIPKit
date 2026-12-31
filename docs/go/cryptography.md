@@ -35,9 +35,9 @@ func printPlaintext(decrypted *kmipkit.DecryptResponse) {
 How a key is used is said in its *Cryptographic Parameters*:
 `kmipkit.CryptographicParameters` has a field for each of the structure's,
 every one optional (an enumeration left at 0, a number or a Boolean left
-nil, bytes left nil are not sent). From 1.7.0 on it is itself an option of
+nil, bytes left nil are not sent). From 2.0.0 on it is itself an option of
 any of the six cryptographic requests; before, `kmipkit.WithParameters` gives
-them its `Item`. Kept in a variable, the same one serves *Encrypt* and
+it to them. Kept in a variable, the same one serves *Encrypt* and
 *Decrypt*.
 
 ```go
@@ -210,12 +210,11 @@ func macHashRandom(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, 
 
 	// A digest: no key, the algorithm in the parameters. In the
 	// request form, as RNG Retrieve below.
-	digest, err := client.Hash(ctx, &kmipkit.HashRequest{
-		CryptographicParameters: kmipkit.CryptographicParameters{
-			HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-		}.Item(),
+	digest, err := client.Hash(ctx, (&kmipkit.HashRequest{
 		Data: kmipkit.DataBytes(message),
-	})
+	}).WithCryptographicParameters(kmipkit.CryptographicParameters{
+			HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+		}))
 	if err != nil {
 		return err
 	}
@@ -248,10 +247,8 @@ give where to add the data, in pieces of any length. From 2.0.0 on.
 ```go
 // encryptInParts gives the ciphertext, and what has to be kept with it: the IV and the tag.
 func encryptInParts(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, blocks [][]byte) (ciphertext, iv, tag []byte, err error) {
-	parts, err := client.EncryptParts(ctx, &kmipkit.EncryptRequest{
-		UniqueIdentifier:        key,
-		CryptographicParameters: kmipkit.AESGCMParameters(true).Item(), // the server makes the IV
-	}, nil)
+	parts, err := client.EncryptParts(ctx, (&kmipkit.EncryptRequest{UniqueIdentifier: key}).
+		WithCryptographicParameters(kmipkit.AESGCMParameters(true)), nil) // the server makes the IV
 	if err != nil {
 		return nil, nil, nil, err
 	}

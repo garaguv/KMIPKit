@@ -941,6 +941,8 @@ static void common_agility_central_that_looks_at_who_comes(kmip_agility_central_
     options.crl_file = getenv("KMIP_TEST_CRL");
     options.server_names = names;
     options.server_names_count = 2;
+    CHECK(let_in(&options, connection) == 0);
+    options.allow_common_name = true;
     CHECK(let_in(&options, connection) == 1);
     options.server_names_count = 1;
     CHECK(let_in(&options, connection) == 0);
@@ -1102,7 +1104,7 @@ static void on_request(void *user, const uint8_t *message, size_t len, kmip_verd
     struct program *program = user;
     atomic_fetch_add(&program->asked, 1);
     kmip_item *item = NULL;
-    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &item, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, len, NULL, &item, NULL) == KMIP_STATUS_OK);
     const kmip_item *batch = kmip_item_child(item, KMIP_TAG_BATCH_ITEM);
     uint32_t operation = 0;
     kmip_item_get_enumeration(kmip_item_child(batch, KMIP_TAG_OPERATION), &operation);

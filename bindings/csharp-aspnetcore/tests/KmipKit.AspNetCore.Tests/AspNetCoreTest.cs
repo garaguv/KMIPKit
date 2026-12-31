@@ -49,8 +49,8 @@ public sealed class AspNetCoreTest
     internal static string AesKey()
     {
         using IHost host = Host();
-        using Client client = host.Services.GetRequiredService<Pool>().Get();
-        Id id = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+        using Client client = host.Services.GetRequiredService<Pool>().Acquire();
+        Id id = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .Send().UniqueIdentifier!;
         client.Activate(id).Send();
         return id.Text!;
@@ -64,7 +64,7 @@ public sealed class AspNetCoreTest
     {
         using IHost host = Host();
         await host.StartAsync();
-        using Client client = host.Services.GetRequiredService<Pool>().Get();
+        using Client client = host.Services.GetRequiredService<Pool>().Acquire();
         Assert.NotEmpty(client.DiscoverVersions(new DiscoverVersionsRequest()).ProtocolVersions!);
         Assert.Throws<InvalidOperationException>(() => host.Services.GetRequiredService<Envelope>());
         await host.StopAsync();
@@ -114,7 +114,7 @@ public sealed class AspNetCoreTest
             pool = host.Services.GetRequiredService<Pool>();
             await host.StopAsync();
         }
-        Assert.ThrowsAny<Exception>(() => pool.Get());
+        Assert.ThrowsAny<Exception>(() => pool.Acquire());
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public sealed class AspNetCoreTest
             ["KmipKit:CrlFile"] = TestServer.Get().PathOf("ca.crl"),
         }))
         {
-            using Client client = host.Services.GetRequiredService<Pool>().Get();
+            using Client client = host.Services.GetRequiredService<Pool>().Acquire();
             Assert.Equal("TLS_AES_128_GCM_SHA256", client.TlsDetails()!.CipherSuite);
             Assert.Equal("secp384r1", client.TlsDetails()!.Group);
         }
@@ -283,12 +283,12 @@ public sealed class AspNetCoreTest
         {
             using IHost host = Host(new Dictionary<string, string?> { [$"KmipKit:{setting}"] = value });
             Pool pool = host.Services.GetRequiredService<Pool>();
-            Assert.ThrowsAny<KmipException>(() => pool.Get());
+            Assert.ThrowsAny<KmipException>(() => pool.Acquire());
         }
     }
 
     [Fact]
-    public void TheNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo()
+    public void TheNameOfTheServerIsNotTakenFromTheCommonNameUnlessToldSo()
     {
         string port = TestServer.Get().Say("common-name").Split(' ')[1];
         Pool PoolOf(IHost host) => host.Services.GetRequiredService<Pool>();
@@ -299,13 +299,19 @@ public sealed class AspNetCoreTest
         };
         using (IHost host = Host(named))
         {
-            PoolOf(host).Get().Dispose();
+            var refused = Assert.ThrowsAny<KmipException>(() => PoolOf(host).Acquire());
+            Assert.Contains("Subject Alternative Name", refused.Message, StringComparison.Ordinal);
         }
-        named["KmipKit:RequireSubjectAltName"] = "true";
+        named["KmipKit:AllowCommonName"] = "true";
         using (IHost host = Host(named))
         {
-            var refused = Assert.ThrowsAny<KmipException>(() => PoolOf(host).Get());
-            Assert.Contains("Subject Alternative Name", refused.Message, StringComparison.Ordinal);
+            PoolOf(host).Acquire().Dispose();
+        }
+        named["KmipKit:RequireSubjectAltName"] = "false";
+        using (IHost host = Host(named))
+        {
+            var gone = Assert.Throws<InvalidOperationException>(() => PoolOf(host).Acquire());
+            Assert.Contains("KmipKit:AllowCommonName", gone.Message, StringComparison.Ordinal);
         }
     }
 
@@ -321,7 +327,7 @@ public sealed class AspNetCoreTest
                 ["KmipKit:Connection"] = "per-request",
                 ["KmipKit:DisableTlsSessionReuse"] = disabled,
             });
-            using (Client client = host.Services.GetRequiredService<Pool>().Get())
+            using (Client client = host.Services.GetRequiredService<Pool>().Acquire())
             {
                 client.DiscoverVersions(new DiscoverVersionsRequest());
                 client.DiscoverVersions(new DiscoverVersionsRequest());
@@ -342,9 +348,9 @@ public sealed class AspNetCoreTest
             ["KmipKit:PoolWait"] = "00:00:00.050",
         });
         Pool pool = host.Services.GetRequiredService<Pool>();
-        using Client client = pool.Get();
+        using Client client = pool.Acquire();
         client.DiscoverVersions(new DiscoverVersionsRequest());
-        Assert.Equal(ErrorKind.PoolTimeout, Assert.ThrowsAny<KmipException>(() => pool.Get()).Kind);
+        Assert.Equal(ErrorKind.PoolTimeout, Assert.ThrowsAny<KmipException>(() => pool.Acquire()).Kind);
     }
 
     /// <summary>What a server receives over HTTPS: the path, the certificate of the archive, and the device.</summary>
@@ -392,7 +398,7 @@ public sealed class AspNetCoreTest
             ["KmipKit:MediaIdentifier"] = "media-1",
         }))
         {
-            using Client client = host.Services.GetRequiredService<Pool>().Get();
+            using Client client = host.Services.GetRequiredService<Pool>().Acquire();
             Assert.ThrowsAny<KmipException>(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
         }
         string said = await received.WaitAsync(TimeSpan.FromSeconds(20));
@@ -414,7 +420,7 @@ public sealed class AspNetCoreTest
                 settings["KmipKit:Envelope:Suite"] = "2";
             }
             using IHost host = Host(settings);
-            using Client client = host.Services.GetRequiredService<Pool>().Get();
+            using Client client = host.Services.GetRequiredService<Pool>().Acquire();
             byte[] sealedData = host.Services.GetRequiredService<Envelope>().Seal(client, "data"u8, "context"u8);
             Assert.Equal(suite, sealedData[5]);
         }
@@ -464,7 +470,7 @@ public sealed class AspNetCoreTest
             settings["KmipKit:Envelope:Key"] = first;
             using (IHost host = Host(settings, ring: ring))
             {
-                using Client client = host.Services.GetRequiredService<Pool>().Get();
+                using Client client = host.Services.GetRequiredService<Pool>().Acquire();
                 byte[] other = host.Services.GetRequiredService<Envelope>().Seal(client, "<key/>"u8, "other"u8);
                 var decryptor = new KmipXmlDecryptor(host.Services);
                 Assert.ThrowsAny<Exception>(() =>
@@ -509,12 +515,12 @@ public sealed class AspNetCoreTest
             await File.WriteAllTextAsync(Path.Combine(directory, "Guide.csproj"), $"""
                 <Project Sdk="Microsoft.NET.Sdk">
                   <PropertyGroup>
-                    <TargetFramework>net8.0</TargetFramework>
+                    <TargetFramework>net10.0</TargetFramework>
                     <ImplicitUsings>enable</ImplicitUsings>
                   </PropertyGroup>
                   <ItemGroup>
                     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-                    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
+                    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
                     <Using Include="Microsoft.AspNetCore.Builder;Microsoft.AspNetCore.Http;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
                     <Reference Include="KmipKit"><HintPath>{typeof(Client).Assembly.Location}</HintPath></Reference>
                     <Reference Include="KmipKit.AspNetCore"><HintPath>{typeof(KmipHealthCheck).Assembly.Location}</HintPath></Reference>
@@ -573,9 +579,9 @@ public sealed class AspNetCoreTest
         Dictionary<string, string?> settings = TestServer.Get().Settings();
         settings["KmipKit:Port"] = TestServer.Get().SigningPort();
         using IHost host = Host(settings);
-        using Client client = host.Services.GetRequiredService<Pool>().Get();
-        var ids = Enumerable.Range(0, 2).Select(_ => client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
-            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send()).ToArray();
+        using Client client = host.Services.GetRequiredService<Pool>().Acquire();
+        var ids = Enumerable.Range(0, 2).Select(_ => client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign)
+            .Send()).ToArray();
         client.Activate(ids[0].PrivateKeyUniqueIdentifier!).Send();
         string output = await Run("KmipKit.AspNetCore.Tokens.dll", $"--KmipKit:Port={settings["KmipKit:Port"]}",
             $"--Tokens:PrivateKey={ids[0].PrivateKeyUniqueIdentifier!.Text}",

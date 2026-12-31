@@ -96,9 +96,8 @@ internal static class EnvelopeExample
     /// <summary>An Active AES key that may Encrypt and Decrypt: a KMS key.</summary>
     private static Id KmsKey(Client client, string name)
     {
-        Id id = client.CreateAesKey(256)
+        Id id = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .WithName(name)
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
             .Send().UniqueIdentifier!;
         try
         {

@@ -48,9 +48,8 @@ func example(ctx context.Context, client *kmipkit.Client) (err error) {
 	//    usage mask says what the key may do, and the server refuses the
 	//    rest. CreateAESKey writes the algorithm and the length; each option
 	//    adds an attribute (kmipkit.WithAttribute adds any other).
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithName(name),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName(name))
 	if err != nil {
 		return err
 	}

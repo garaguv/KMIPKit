@@ -24,6 +24,7 @@ from kmipkit.constants import (
     IdKind,
     JsonDateTimes,
     JsonNumbers,
+    KeyPurpose,
     Negotiation,
     StructureTypes,
     Tag,
@@ -59,8 +60,8 @@ def retry(value: str) -> Retry:
     attempts, delay, backoff, most = map(int, value.split(":"))
     more: dict[str, Any] = {"backoff": backoff} if backoff else {}
     if most:
-        more["max_delay_ms"] = most
-    return Retry(attempts=attempts, delay_ms=delay, **more)
+        more["max_delay"] = most / 1000
+    return Retry(attempts=attempts, delay=delay / 1000, **more)
 
 
 def device(serial: str) -> Item:
@@ -123,6 +124,8 @@ def setting(server: Server, name: str, value: str) -> tuple[str, Any]:
         return name, None if value == "-" else server.file(value)
     if name.endswith("_pem") or name == "pkcs12":
         return name, server.file(value).read_bytes()
+    if name.endswith("_ms"):
+        return name.removesuffix("_ms"), int(value) / 1000
     if value.isdecimal():
         return name, int(value)
     return name, True if value == "yes" else value
@@ -190,7 +193,9 @@ def test_common_agility_renewal_of_a_reference(server: Server) -> None:
     with Client(links) as client:
         found = certificates(client, timedelta(0)).certificates
         web = next(one for one in found if one.names == ["web"])
-        key = client.create_key_pair(CryptographicAlgorithm.EC, 256).public_key_unique_identifier
+        key = client.create_key_pair(
+            CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN
+        ).public_key_unique_identifier
         client.activate(key)
         assert isinstance(key, Id) and key.kind == IdKind.REFERENCE
         with pytest.raises(KmipError, match="reference"):

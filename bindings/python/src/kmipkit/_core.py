@@ -9,7 +9,8 @@ from ctypes import c_int32
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeAlias, TypeVar
 
-from ._values import number
+from ._removed import in_seconds, without
+from ._values import Time, number
 from .constants import (
     DataKind,
     EnumerationNames,
@@ -161,6 +162,7 @@ class HeaderFields:
         return dataclasses.replace(fallback, **said)
 
 
+@without(**in_seconds("exchange_timeout"))
 @dataclass(kw_only=True)
 class Call:
     """What a request is sent with besides its own fields.
@@ -217,8 +219,8 @@ class Call:
         identifier_check: `IdentifierCheck`: whether the response must be
             about the object the request named (`MATCH`, the default) or
             is not compared (`OFF`).
-        exchange_timeout_ms: The longest the exchange of this call may
-            take, in milliseconds, instead of `Options.exchange_timeout_ms`:
+        exchange_timeout: The longest the exchange of this call may
+            take, in seconds or a `timedelta`, instead of `Options.exchange_timeout`:
             None, what the connection says; negative, no limit. When it passes
             the call raises `TimeoutFailure` and the connection is closed;
             the server may still do what was asked.
@@ -247,7 +249,7 @@ class Call:
     unreadable_attributes: int = 0
     keep_unread_answer: int | None = None
     identifier_check: int = 0
-    exchange_timeout_ms: int | None = None
+    exchange_timeout: Time | None = None
     #: The request is not sent again once it may have reached the server, whatever
     #: `Options.retry_also` says. For kmipkit-agility: it is not an API for
     #: programs and may change in any release.

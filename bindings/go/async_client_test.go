@@ -103,9 +103,9 @@ func TestAClientOfAnAsyncPoolKeepsItsConnection(t *testing.T) {
 		}()
 	}
 	senders.Wait()
-	batch := pool.NewBatch()
+	batch := client.NewBatch()
 	receipt := added(batch.Add(serverQuery, nil))
-	results, err := client.SendBatch(ctx, batch)
+	results, err := batch.Send(ctx)
 	expect(t, err == nil && results.Err(receipt) == nil && traced.Load() > 0, fmt.Sprint(err))
 
 	// The only connection is taken, for the pool and for the client.

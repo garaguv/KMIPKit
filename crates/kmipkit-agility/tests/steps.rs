@@ -8,7 +8,7 @@ use keys::{fake::Shared, payload, turns};
 use kmipkit::client::CallOptions;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, Link};
-use kmipkit::protocol::operations::{self, Payload};
+use kmipkit::protocol::operations::{self, KeyPurpose, Payload};
 use kmipkit::spec::{BlockCipherMode, LinkType, Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
@@ -633,7 +633,13 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
     let found = certificates(&mut client, within, InventoryOptions::default()).unwrap();
     let web = found.certificates[0].unique_identifier.clone();
     // The new key has a certificate that the server knows nothing of.
-    let pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::Ec, 256);
+    let pair = client
+        .create_key_pair(
+            kmipkit::spec::CryptographicAlgorithm::Ec,
+            256,
+            KeyPurpose::Sign,
+        )
+        .unwrap();
     let public = pair.send().unwrap().public_key_unique_identifier;
     let link = Attribute::Link(Link {
         link_type: LinkType::CertificateLink.into(),
@@ -965,7 +971,13 @@ fn a_certificate_is_renewed_step_by_step() {
 
         // Of a new key: a Certify, whose attributes are in the fields.
         shared.0.lock().unwrap().issued_days = 500;
-        let pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::Ec, 256);
+        let pair = client
+            .create_key_pair(
+                kmipkit::spec::CryptographicAlgorithm::Ec,
+                256,
+                KeyPurpose::Sign,
+            )
+            .unwrap();
         let public = pair.send().unwrap().public_key_unique_identifier;
         let options = RenewOptions::default().public_key(public);
         let steps = Steps::renew_certificate(new, options, version);

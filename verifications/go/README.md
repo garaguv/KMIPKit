@@ -34,7 +34,7 @@ On macOS, with OpenSSL 3 from Homebrew, its `.pc` files are added:
 export PKG_CONFIG_PATH=$PWD/bindings/go/.pkgconfig:$(brew --prefix openssl@3)/lib/pkgconfig
 ```
 
-It needs Go 1.24 or later, a C compiler (cgo), the two KMIPKit libraries and
+It needs Go 1.26 or later, a C compiler (cgo), the two KMIPKit libraries and
 their headers, and OpenSSL 3 (`libcrypto` and its headers, found with pkg-config).
 Linux and macOS are the targets; Windows, where the C battery does not build
 either, has not been tried.

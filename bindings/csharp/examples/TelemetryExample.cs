@@ -52,8 +52,8 @@ internal static class TelemetryExample
             // Every client of the pool gives its events to Telemetry.Record.
             using var pool = Pool.Open(Common.Options().WithTrace(Telemetry.Record), 2);
             Telemetry.ObservePool("kms", pool);
-            using var client = pool.Get();
-            var key = client.CreateAesKey(256).WithName($"kmipkit-csharp-telemetry-{Environment.ProcessId}").Send().UniqueIdentifier;
+            using var client = pool.Acquire();
+            var key = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName($"kmipkit-csharp-telemetry-{Environment.ProcessId}").Send().UniqueIdentifier;
             // A failure is measured too, with its kind and the server's reason.
             try
             {

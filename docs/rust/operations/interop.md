@@ -39,6 +39,7 @@ the case also when it fails, so that the next one can run.
 
 ```rust
 use kmipkit::Error;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::InteropFunction;
 
 type Case = fn(&mut Client) -> Result<(), Error>;
@@ -55,7 +56,7 @@ fn run(client: &mut Client, name: &str, case: Case) -> Result<(), Error> {
 
 let cases: [(&str, Case); 2] = [
     ("TC-PING-1-21", |client| client.ping().send().map(|_| ())),
-    ("create-aes", |client| client.create_aes_key(256).send().map(|_| ())),
+    ("create-aes", |client| client.create_aes_key(256, KeyPurpose::Encrypt)?.send().map(|_| ())),
 ];
 for (name, case) in cases {
     match run(&mut client, name, case) {

@@ -268,7 +268,7 @@ func TestDocumentationCompiles(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("go.mod", "module docs\n\ngo 1.24\n\nrequire github.com/garaguv/KMIPKit/bindings/go v0.0.0\n\n"+
+	write("go.mod", "module docs\n\ngo 1.26.0\n\nrequire github.com/garaguv/KMIPKit/bindings/go v0.0.0\n\n"+
 		"replace github.com/garaguv/KMIPKit/bindings/go => "+filepath.ToSlash(binding)+"\n")
 	blocks := 0
 	for n, page := range docPages(t) {
@@ -350,7 +350,7 @@ func TestDocumentationModules(t *testing.T) {
 			} else {
 				// In a workspace the module needs no require: the
 				// workspace has the package.
-				files["go.mod"] = "module example.com/app\n\ngo 1.24\n"
+				files["go.mod"] = "module example.com/app\n\ngo 1.26.0\n"
 				files["go.work"] = text
 				flags = "" // -mod=mod is refused in workspace mode
 			}
@@ -510,9 +510,9 @@ func TestDocumentationOutputs(t *testing.T) {
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		CryptographicLength:    &bits,
-	}}.Item()
-	_, err = pusher.Put(ctx, &kmipkit.PutRequest{UniqueIdentifier: kmipkit.TextID("key-1"),
-		PutFunction: kmipkit.PutFunctionNew, Object: key})
+	}}
+	_, err = pusher.Put(ctx, (&kmipkit.PutRequest{UniqueIdentifier: kmipkit.TextID("key-1"),
+		PutFunction: kmipkit.PutFunctionNew}).WithObject(key))
 	if err == nil {
 		_, err = pusher.Notify(ctx, &kmipkit.NotifyRequest{UniqueIdentifier: kmipkit.TextID("key-1"),
 			Attributes: kmipkit.NewAttributes().Add(kmipkit.Enumeration(kmipkit.TagState, kmipkit.StateActive))})

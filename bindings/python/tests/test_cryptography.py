@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa,
 from cryptography.hazmat.primitives.serialization import pkcs7
 
 from kmipkit import ConfigurationError, InvalidResponse, Pool
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask
+from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose
 from kmipkit.cryptography import private_key
 
 from .conftest import ROOT, Servers
@@ -39,10 +39,11 @@ def pool(servers: Servers) -> Iterator[Pool]:
 
 
 def pair(pool: Pool, algorithm: int, length: int = 256) -> tuple[str, str]:
-    with pool.get() as client:
+    with pool.acquire() as client:
         made = client.create_key_pair(
             algorithm,
             length,
+            KeyPurpose.SIGN,
             usage=(
                 CryptographicUsageMask.SIGN | CryptographicUsageMask.DECRYPT,
                 CryptographicUsageMask.VERIFY | CryptographicUsageMask.ENCRYPT,
@@ -157,7 +158,7 @@ def test_what_would_not_verify_is_refused(pool: Pool) -> None:
     for call in refused:
         with pytest.raises(ConfigurationError) as error:
             call()
-        assert not error.value.nothing_was_sent
+        assert error.value.nothing_was_sent
     assert copy.copy(ec_) is ec_
     assert copy.deepcopy(ec_) is ec_
 
@@ -171,7 +172,7 @@ def test_what_would_not_verify_is_refused(pool: Pool) -> None:
 
 
 def test_requests_certificates_and_pkcs7_are_signed_by_the_kms(pool: Pool) -> None:
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     pss = padding.PSS(padding.MGF1(hashes.SHA256()), padding.PSS.DIGEST_LENGTH)
     for key, algorithm, padded in (
         (rsa_key(pool), hashes.SHA256(), None),

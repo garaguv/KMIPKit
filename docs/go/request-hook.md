@@ -217,7 +217,10 @@ func policy(message *kmipkit.Item) kmipkit.Verdict {
 func example(ctx context.Context, client *kmipkit.Client) error {
 	// 1. A key the rule lets through, filled with the group. What would be
 	//    sent shows it, without sending anything.
-	request := kmipkit.NewAESKeyRequest(256)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)
+	if err != nil {
+		return err
+	}
 	preview, err := client.PreviewRequest(request, nil)
 	if err != nil {
 		return err
@@ -237,7 +240,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	}()
 
 	// 2. A key the rule refuses: nothing reaches the server.
-	refused, err := client.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithmTripleDES, 192)
+	refused, err := client.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithmTripleDES, 192, kmipkit.KeyPurposeEncrypt)
 	var failure *kmipkit.Error
 	switch {
 	case err == nil:

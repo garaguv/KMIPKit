@@ -148,10 +148,10 @@ void are_closed(P parts) {
 template <typename On>
 void gives_what_one_request_gives(On& on, Client& client, const Bytes& data, std::size_t count) {
     const auto pieces = cut(data, count);
-    const Id key = active(client, client.create_aes_key(256).send().unique_identifier);
+    const Id key = active(client, client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier);
     const Id mac_key = active(
         client, client.create_hmac_key(spec::HashingAlgorithm::SHA256, 256).send().unique_identifier);
-    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048).send();
+    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, KeyPurpose::Sign).send();
     const Id secret = active(client, pair.private_key_unique_identifier);
     const Id shared = active(client, pair.public_key_unique_identifier);
 
@@ -214,7 +214,7 @@ int main() {
                 const ClientOptions options = to(row[0]);
                 auto client = Client::connect(options);
                 const auto pool = AsyncPool::open(options, 1);
-                auto later = pool.get().get();
+                auto later = pool.acquire().get();
                 const auto count = static_cast<std::size_t>(std::stoi(row[1]));
                 gives_what_one_request_gives(client, client, unhex_bytes(row[2]), count);
                 gives_what_one_request_gives(later, client, unhex_bytes(row[2]), count);
@@ -251,7 +251,7 @@ int main() {
         {"common_parts_decrypted_are_unverified", [] {
             for (const auto& row : rows("parts_decrypted_are_unverified")) {
                 auto client = Client::connect(to(row[0]));
-                const Id key = active(client, client.create_aes_key(256).send().unique_identifier);
+                const Id key = active(client, client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier);
                 EncryptRequest whole = encrypting(key);
                 whole.data = OperationData::of(unhex_bytes(row[1]));
                 const Bytes ciphertext = client.encrypt(whole).data.value().bytes();
@@ -301,7 +301,7 @@ int main() {
             for (const auto& row : rows("parts_closed_by_a_cancellation")) {
                 const ClientOptions options = to(row[0]);
                 const auto pool = AsyncPool::open(options, 1);
-                auto client = pool.get().get();
+                auto client = pool.acquire().get();
                 auto parts = client.hash_parts(hashing());
                 parts.add(Bytes{1}).get();
                 parts.add(Bytes{2}).get();
@@ -320,12 +320,24 @@ int main() {
                 KMIP_CHECK_EQ(hashes(options), row[1]);
             }
         }},
+        {"common_async_pool_closed_with_parts_kept", [] {
+            for (const auto& row : rows("async_pool_closed_with_parts_kept")) {
+                auto pool = AsyncPool::open(to(row[0]), 1);
+                auto client = pool.acquire().get();
+                auto parts = client.hash_parts(hashing());
+                parts.add(Bytes{1}).get();
+                auto waiting = pool.query(QueryRequest{});
+                pool.close();
+                KMIP_CHECK(failure([&] { (void)waiting.get(); }).nothing_was_sent());
+                parts.close();
+            }
+        }},
         {"common_parts_closed_by_what_was_not_added", [] {
             for (const auto& row : rows("parts_closed_by_what_was_not_added")) {
                 const ClientOptions options = to(row[0]);
                 auto client = Client::connect(options);
                 const auto pool = AsyncPool::open(options, 1);
-                auto later = pool.get().get();
+                auto later = pool.acquire().get();
                 for (const std::size_t size : {std::size_t{0}, std::size_t{1}}) {
                     auto parts = client.hash_parts(hashing());
                     parts.add(Bytes{1});

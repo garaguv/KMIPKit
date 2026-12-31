@@ -152,7 +152,7 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
      * library. */
     char *inventory = NULL;
     if (status == KMIP_STATUS_OK) {
-        status = kmip_agility_inventory(client, guard, 0, &inventory, refused, error);
+        status = kmip_agility_inventory(client, guard, NULL, &inventory, refused, error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("every page was read: %s\n",

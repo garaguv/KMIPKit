@@ -41,7 +41,7 @@ Verdict grouped(Item message) {
 RefusedError refused_by(Client& client, RequestHook hook) {
     client.set_request_hook(std::move(hook));
     return error_of<RefusedError>(
-        [&] { (void)client.create_aes_key(256).send(); }, ErrorKind::Refused);
+        [&] { (void)client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send(); }, ErrorKind::Refused);
 }
 
 bool says(const Error& error, std::string_view text) {
@@ -64,7 +64,7 @@ int main() {
                 return Verdict::send();
             };
             auto client = Client::connect(options);
-            const Id key = client.create_aes_key(256).send().unique_identifier;
+            const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier;
             (void)client.destroy(key).send();
             KMIP_CHECK_EQ(seen.size(), std::size_t{2});
             KMIP_CHECK(operations_of(seen[0]) == std::vector{spec::Operation::Create});
@@ -78,7 +78,7 @@ int main() {
             auto options = server.tls_options();
             options.request_hook = no_destroy;
             auto client = Client::connect(options);
-            const Id key = client.create_aes_key(128).send().unique_identifier;
+            const Id key = client.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).send().unique_identifier;
             const auto error = error_of<RefusedError>(
                 [&] { (void)client.destroy(key).send(); }, ErrorKind::Refused);
             KMIP_CHECK(error.from_library());
@@ -100,7 +100,7 @@ int main() {
                 }
             };
             auto client = Client::connect(options);
-            auto create = client.create_aes_key(256);
+            auto create = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt);
             KMIP_CHECK(create.preview().find("by-policy") != std::string::npos);
             const Id key = create.send().unique_identifier;
             client.set_request_hook({});
@@ -181,7 +181,7 @@ int main() {
             {
                 auto client = Client::connect(options);
                 auto pool = Pool::open(options, 1);
-                auto lent = pool.get();
+                auto lent = pool.acquire();
                 auto later = AsyncPool::open(options, 1);
                 KMIP_CHECK(!later.query(query_operations()).get().operations.empty());
                 client.close();
@@ -195,7 +195,7 @@ int main() {
                 (void)error_of<ConfigurationError>(open, ErrorKind::Configuration);
             };
             fails([&] { (void)Client::connect(options); });
-            fails([&] { (void)Pool::open(options, 1).get(); });
+            fails([&] { (void)Pool::open(options, 1).acquire(); });
             fails([&] { (void)AsyncPool::open(options, 1).query(query_operations()).get(); });
             KMIP_CHECK_EQ(kept.use_count(), given);
         }},
@@ -208,8 +208,8 @@ int main() {
             for (int i = 0; i < 4; ++i) {
                 threads.emplace_back([&] {
                     try {
-                        auto client = pool.get();
-                        const Id key = client.create_aes_key(256).send().unique_identifier;
+                        auto client = pool.acquire();
+                        const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier;
                         (void)error_of<RefusedError>(
                             [&] { (void)client.destroy(key).send(); }, ErrorKind::Refused);
                         // Until the client is given back to the pool.
@@ -230,7 +230,7 @@ int main() {
             auto options = server.tls_options();
             options.request_hook = no_destroy;
             auto pool = AsyncPool::open(options, 1);
-            const Id key = pool.create_aes_key(256).send().get().unique_identifier;
+            const Id key = pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().get().unique_identifier;
             (void)error_of<RefusedError>(
                 [&] { (void)pool.destroy(key).send().get(); }, ErrorKind::Refused);
             auto batch = pool.batch();

@@ -44,7 +44,7 @@ NOT_WRAPPED = {
     "kmip_loaded_also": "kmipkit-agility calls it, with its own function",
     # kmip_send_with with no call is the same, and the binding always passes one.
     "kmip_send": "kmip_send_with with a null call",
-    "kmip_pool_turn_new": "kmip_pool_get: a thread of the program may wait",
+    "kmip_pool_turn_new": "kmip_pool_acquire: a thread of the program may wait",
     "kmip_pool_turn_left_ms": "as kmip_pool_turn_new",
     "kmip_pool_turn_take": "as kmip_pool_turn_new",
     "kmip_pool_turn_free": "as kmip_pool_turn_new",
@@ -55,15 +55,10 @@ NOT_WRAPPED = {
     "kmip_pool_close_and_wait": "Pool.close",
     "kmip_pool_is_closed": "Pool.closed",
     "kmip_async_pool_is_closed": "AsyncPool.closed",
-    "kmip_async_pool_new": "kmip_async_pool_open with a null opening",
-    "kmip_respond": "kmip_respond_within with neither a time nor limits",
-    "kmip_respond_with": "kmip_respond_within with 0 items",
     # An error is copied into the exception at once: nothing is lent to keep.
     "kmip_error_clone": "errors are copied into a KmipError",
     # The class of an error says it (test_origin_and_logs.py compares them).
     "kmip_error_origin": "KmipServerError and KmipLibraryError",
-    # The most items are given too, 0 or not.
-    "kmip_item_decode_with": "Item.decode calls kmip_item_decode_within",
     # kmip_item_get_text gives the same text without a copy to free.
     "kmip_item_copy_text": "Item.get_text reads it without a copy",
     # kmip_profile_find says the same and gives the profile found.
@@ -78,15 +73,18 @@ NOT_WRAPPED = {
     # same request as a dataclass (_shortcuts.py, with kmip_item_object_type and
     # the kmip_attributes_add_* the setters use), and test_shortcuts.py
     # compares each with the request form.
-    "kmip_create_request_set_symmetric_key": "Client.create_symmetric_key",
-    "kmip_create_request_set_aes_key": "Client.create_aes_key",
-    "kmip_create_key_pair_request_set_algorithm": "Client.create_key_pair",
     "kmip_register_request_set_object": "Client.register",
+    "kmip_encrypt_request_set_aead": "Client.encrypt_aes_gcm",
+    "kmip_decrypt_request_set_aead": "Client.decrypt_aes_gcm",
+    "kmip_locate_request_set_name": "Client.find_by_name",
+    "kmip_import_request_set_wrapped_key": "Client.import_wrapped_key",
+    "kmip_import_request_set_private_key_seed": "Client.import_private_key_seed",
+    "kmip_get_request_set_private_key_seed": "Client.get_private_key_seed",
     # An Item read from another is a copy (Item.find, Item.child): a change is
     # made by building the new item, so nothing is lent to be changed in place.
     "kmip_item_at_mut": "items read from an Item are copies",
     # What the binding knows without asking the library.
-    "kmip_pool_close": "Pool.close closes its clients itself",
+    "kmip_pool_close_now": "Pool.close closes its clients itself",
     "kmip_settings_naming": "Settings.naming makes a Naming of Python",
     "kmip_listener_is_closed": "Listener.closed says whether close was called",
     "kmip_envelope_key": "Envelope.key gives what it was made with",
@@ -681,7 +679,7 @@ def test_c_names_become_python_names() -> None:
     ) == (
         "`Client.query` with `QueryFunction.QUERY_OPERATIONS`; "
         "`unreadable_attributes = UnreadableAttributes.KEEP` in `Options`; "
-        "`Options.timeout_ms`; send it with AsyncPool.send_batch."
+        "`Options.timeout`; send it with AsyncBatch.send."
     )
     # KMIP_DATA_ is the prefix of two enumerations.
     assert in_python("not one of KMIP_DATA_*; `KMIP_DATA_OUTPUT_OF`, `KMIP_DATA_DECRYPT`") == (

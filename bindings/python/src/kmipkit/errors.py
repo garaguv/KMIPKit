@@ -17,7 +17,7 @@ to keep it (`keep_unread_answer`).
 The library writes its messages and hints for C: the names of the C ABI in
 them (`kmip_locate`, `kmip_options.timeout_ms`, `KMIP_QUERY_FUNCTION_...`)
 are replaced with what Python calls the same thing (`Client.locate`,
-`Options.timeout_ms`, `QueryFunction....`), from the table `cargo xtask
+`Options.timeout`, `QueryFunction....`), from the table `cargo xtask
 python` generates (`_names.py`). A name with no Python equivalent stays,
 and what the server wrote (its *Result Message*) is never changed.
 
@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from . import _ffi, _library, constants
 from ._names import CONSTANT_PREFIXES, NAMES
+from ._removed import in_seconds, without
 from .constants import Encoding, Origin, Status, TtlvProblem
 
 if TYPE_CHECKING:
@@ -50,6 +51,7 @@ class ClosedError(ValueError):
     `ValueError`, which it still is."""
 
 
+@without(**in_seconds("waited"))
 @dataclass(frozen=True, kw_only=True)
 class ErrorValues:
     """What an error knows as values, apart from its text
@@ -63,8 +65,8 @@ class ErrorValues:
             are not as KMIP defines them.
         server_versions: No version of KMIP in common: those the server
             offered, as `"1.4"`.
-        waited_ms: Every connection of the pool was in use: how long the call
-            waited, in milliseconds.
+        waited: Every connection of the pool was in use: how long the call
+            waited, in seconds.
         item_name: The version of KMIP (`kmip_version`), or that of the
             vendor's product (`product_version`), lacks something of the
             request: the name of the field, tag or value.
@@ -124,7 +126,7 @@ class ErrorValues:
     answered_identifier: str | None = None
     unreadable_attributes: tuple[int, ...] = ()
     server_versions: tuple[str, ...] = ()
-    waited_ms: int | None = None
+    waited: float | None = None
     item_name: str | None = None
     kmip_version: str | None = None
     product: str | None = None
@@ -472,7 +474,7 @@ class TimeoutFailure(KmipLibraryError):
     """The server did not answer in time. It may have received the request.
 
     From `Listener.accept`: no server connected within
-    `ListenerOptions.accept_timeout_ms` (5 minutes by default). Nothing is
+    `ListenerOptions.accept_timeout` (5 minutes by default). Nothing is
     wrong, and the listener can accept again."""
 
 
@@ -717,7 +719,7 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
             v.unreadable_attributes.items[n] for n in range(v.unreadable_attributes.count)
         ),
         server_versions=_texts(v.server_versions),
-        waited_ms=None if v.waited_ms < 0 else v.waited_ms,
+        waited=None if v.waited_ms < 0 else v.waited_ms / 1000,
         item_name=_text(v.item_name),
         kmip_version=_text(v.kmip_version),
         product=_text(v.product),

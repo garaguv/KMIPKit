@@ -1,6 +1,7 @@
 # 0090. The name of the server, in the same places with every OpenSSL
 
-**Status:** Accepted · 2026-12-29, from KMIPKit 1.6.0 on.
+**Status:** Accepted · 2026-12-29, from KMIPKit 1.6.0 on. Points 2 and 3 are superseded by
+[0095](0095-the-name-of-the-server-as-rfc-9525-says.md) from 2.0.0 on.
 
 ## Context
 

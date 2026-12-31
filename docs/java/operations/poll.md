@@ -28,7 +28,7 @@ failure.
 static Id createLater(Client client) throws InterruptedException {
     byte[] correlation;
     try {
-        return client.createAesKey(256)
+        return client.createAesKey(256, KeyPurpose.ENCRYPT)
             .asynchronous(AsynchronousIndicator.OPTIONAL)
             .send().uniqueIdentifier();           // the server answered at once
     } catch (KmipException pending) {

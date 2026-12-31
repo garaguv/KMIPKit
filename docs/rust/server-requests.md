@@ -148,8 +148,8 @@ let config = ListenerConfig::new()
 
 `.server_name(name)` takes host names and IP addresses, and a certificate for any of them is
 enough. They are looked for as a client looks for the name of its server: in the
-*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
-host name there.
+*Subject Alternative Name* of the certificate or, with `.allow_common_name()`, in its *Common Name*
+if it has no host name there.
 
 `.crl_file(path)`, or `.crl_pem(pem)` in memory, has the revocation lists of the authorities
 of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
@@ -170,6 +170,7 @@ behind a firewall where others than the servers can reach it. From 1.6.0 on.
 | `.key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `.ca_file(..)`, `.ca_pem(..)` | none: required | The authorities whose servers are accepted. May be called several times. A revocation list in them is refused by `bind`: nobody would look at it. |
 | `.server_name(name)` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. May be called several times. From 1.6.0 on. |
+| `.allow_common_name()` | the *Common Name* does not count | Whether those names are looked for in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on. |
 | `.crl_file(path)`, `.crl_pem(pem)` | nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. May be called several times. From 1.6.0 on. |
 | `.max_handshakes(n)`, `.max_handshakes_per_address(n)` | 64 (`listener::DEFAULT_MAX_HANDSHAKES`), 16 (`listener::DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`) | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default; `usize::MAX`, no limit. From 1.6.0 on. |
 | `.encoding(Encoding::..)` | TTLV | The encoding of the messages, straight over TLS. |
@@ -410,11 +411,11 @@ less; `s2c::default_query` is the default answer to start from.
 
 *Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
 *Credential Information* are only in the answer of a server, as KMIP says. With one of
-them in yours the server is told *General Failure*, from 1.7.0 on.
+them in yours the server is told *General Failure*, from 2.0.0 on.
 
 ## Answering Discover Versions and Set Endpoint Role
 
-From 1.7.0 on, `Handler::on_discover_versions` answers *Discover Versions* and `Handler::on_set_endpoint_role`
+From 2.0.0 on, `Handler::on_discover_versions` answers *Discover Versions* and `Handler::on_set_endpoint_role`
 *Set Endpoint Role*, as `on_query` answers *Query*.
 
 The first starts from the versions of the library that the server lists, or all if it

@@ -20,6 +20,7 @@ import pytest
 
 import kmipkit
 from kmipkit import (
+    AsyncBatch,
     AsyncPool,
     Attributes,
     Batch,
@@ -80,7 +81,7 @@ def echo_options(servers: Servers, encoding: int = Encoding.JSON, **changes: Any
         encoding=encoding,
         # The echo server answers Discover Versions with a failure too.
         version=Version.V2_1,
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)
 
@@ -384,10 +385,10 @@ def test_settings_change_on_a_connected_client(servers: Servers) -> None:
 
 def test_a_client_of_a_pool_has_its_settings_until_it_goes_back(servers: Servers) -> None:
     with Pool(echo_options(servers), 1) as pool:
-        with pool.get() as lent:
+        with pool.acquire() as lent:
             lent.set_settings(Settings(mask_names=MaskNames.NUMBER))
             assert NUMBERS in create(lent)
-        with pool.get() as lent:
+        with pool.acquire() as lent:
             assert lent.settings() == Settings()
             assert NAMES in create(lent)
 
@@ -415,26 +416,26 @@ def test_a_batch_takes_the_settings_of_a_call(servers: Servers) -> None:
     with Client(echo_options(servers, profile=profile)) as client:
         batch = Batch(client, mask_names=MaskNames.BY_NAME)
         receipt = batch.add(request())
-        sent = echoed(lambda: client.send_batch(batch).get(receipt))
+        sent = echoed(lambda: batch.send().get(receipt))
         assert NAMES in sent and HEXADECIMAL in sent, sent
         # Set afterwards, as an attribute.
         batch = client.batch()
         batch.enumeration_names = EnumerationNames.BY_NAME
         receipt = batch.add(request())
-        sent = echoed(lambda: client.send_batch(batch).get(receipt))
+        sent = echoed(lambda: batch.send().get(receipt))
         assert NUMBERS in sent and BY_NAME in sent, sent
         with pytest.raises(ValueError, match=r"Batch\.mask_names"):
-            client.send_batch(Batch(client, mask_names=-1))
+            Batch(client, mask_names=-1).send()
         # A value that is not one of the constants: the library refuses it.
         wrong = Batch(client, mask_names=7)
         wrong.add(request())
         with pytest.raises(kmipkit.InvalidArgument):
-            client.send_batch(wrong)
+            wrong.send()
 
 
 def test_a_pool_and_the_asynchronous_pool_take_the_same_settings(servers: Servers) -> None:
     profile = Profile.find("Cosmian KMS", "5.30.0")
-    with Pool(echo_options(servers, profile=profile), 2) as pool, pool.get() as lent:
+    with Pool(echo_options(servers, profile=profile), 2) as pool, pool.acquire() as lent:
         assert NUMBERS in create(lent)
         assert NAMES in create(lent, Call(mask_names=MaskNames.BY_NAME))
 
@@ -454,9 +455,9 @@ def test_a_pool_and_the_asynchronous_pool_take_the_same_settings(servers: Server
             assert NAMES in await typed(by_name)
             await pool.validate_request(request(), by_name)
             assert await pool.preview_request(request(), by_name)
-            batch = Batch(pool, mask_names=MaskNames.BY_NAME)
+            batch = AsyncBatch(pool, mask_names=MaskNames.BY_NAME)
             receipt = batch.add(request())
-            results = await pool.send_batch(batch)
+            results = await batch.send()
             with pytest.raises(kmipkit.ServerError) as answered:
                 results.get(receipt)
             assert NAMES in (answered.value.result_message or "")
@@ -536,7 +537,7 @@ def test_a_listener_writes_its_answers_as_its_naming_says(servers: Servers) -> N
         key_file=servers.server_key,
         ca_file=servers.ca,
         encoding=Encoding.JSON,
-        timeout_ms=10_000,
+        timeout=10,
         naming=Naming(hexadecimal_numbers=True, hexadecimal_tags=True),
     )
     with Listener(listen) as listener:

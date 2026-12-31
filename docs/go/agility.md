@@ -48,7 +48,7 @@ export CGO_LDFLAGS="-Wl,-rpath,<the agility archive>/lib -Wl,-rpath,<the core's>
 
 ## Building and running
 
-From `bindings/go-agility` (Rust, Go 1.24 or later, a C compiler,
+From `bindings/go-agility` (Rust, Go 1.26 or later, a C compiler,
 pkg-config):
 
 ```sh
@@ -651,14 +651,17 @@ Two signatures, and whether both are good:
 contract := []byte("contract 1")
 // An RSA key has to be told how it signs; Ed25519 has one way.
 saltLength := int32(32) // that of the digest
-pss := kmipkit.CryptographicParameters{
+pss, err := kmipkit.CryptographicParameters{
 	CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
 	PaddingMethod:                 kmipkit.PaddingMethodPSS,
 	HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
 	SaltLength:                    &saltLength,
 	MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 	MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-}.Item()
+}.ToItem()
+if err != nil {
+	return err
+}
 keys := [2]agility.SignWith{
 	{Recipe: "archive-rsa", Name: rsa, CryptographicParameters: pss},
 	{Recipe: "archive-ed25519", Name: ed25519},
@@ -945,7 +948,7 @@ fmt.Println("made", key.Text, "as the recipe payments-dek says")
 var made kmipkit.CreateResponse
 failure := pool.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmDES, 64), &made)
 
-reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 if _, err := pool.Retire(ctx, key, reason); err != nil {
 	return err
 }
@@ -1431,6 +1434,7 @@ and numbers above:
 | `MaxConnectionsPerClient` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `CRLFile`, `CRLFiles`, `CRLPEM` | none: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
 | `ServerNames` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
+| `AllowCommonName` | false: it does not count | Looks for those names in the *Common Name* too, of a certificate that has no host name in its *Subject Alternative Name*. From 2.0.0 on. |
 | `MaxMessageItems` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on. |
 

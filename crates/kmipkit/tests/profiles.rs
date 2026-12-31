@@ -17,7 +17,8 @@ use kmipkit::client::{
 };
 use kmipkit::profiles::{self, Setting};
 use kmipkit::protocol::attributes::Attribute;
-use kmipkit::protocol::operations::{QueryResponse, ServerInformation};
+use kmipkit::protocol::operations::{KeyPurpose, QueryResponse, ServerInformation};
+#[cfg(feature = "tokio")]
 use kmipkit::spec::CryptographicUsageMask;
 use kmipkit::transport::Encoding;
 use kmipkit::vendors::{ProductVersion, cosmian};
@@ -52,8 +53,8 @@ fn echoed(result: Result<impl std::fmt::Debug, Error>) -> String {
 fn create(client: &mut Client, settings: Settings) -> String {
     echoed(
         client
-            .create_aes_key(256)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .attribute(Attribute::ActivationDate(DATE))
             .settings(settings)
             .send(),
@@ -248,8 +249,8 @@ fn hand_made_requests_batches_and_previews_take_the_settings_too() {
         .connect()
         .unwrap();
     let request = client
-        .create_aes_key(128)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
         .into_request();
 
     let options = CallOptions::new().mask_names(MaskNames::Number);
@@ -279,16 +280,28 @@ async fn the_asynchronous_client_takes_the_same_settings() {
         .connect_async()
         .await
         .unwrap();
-    let sent = echoed(client.create_aes_key(256).usage(mask).send().await);
+    let sent = echoed(
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .usage(mask)
+            .send()
+            .await,
+    );
     assert!(sent.contains(numbers), "{sent}");
     let call = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .usage(mask)
         .mask_names(MaskNames::ByName);
     let sent = echoed(call.send().await);
     assert!(sent.contains(names), "{sent}");
 
-    let request = client.create_aes_key(256).usage(mask).into_request();
+    let request = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .usage(mask)
+        .into_request();
     let options = CallOptions::new().mask_names(MaskNames::ByName);
     let sent = echoed(client.send_with(&request, &options).await);
     assert!(sent.contains(names), "{sent}");

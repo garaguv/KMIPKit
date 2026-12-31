@@ -101,7 +101,7 @@ tests that need them are skipped.
 | `tests/test_profiles.py` | Server profiles and the settings of a connection, a call and a batch: what reaches the wire for each setting, in both its forms, and which level decides, against the test server's `--echo` server. What `crates/kmipkit/tests/profiles.rs` does in Rust. |
 | `tests/test_unread_answer.py` | `keep_unread_answer`: the start of an answer that cannot be read kept in the error, against the test server's `--unreadable` server. |
 | `tests/test_identifier_check.py` | `identifier_check`: a response about another object than its request named refused, and the setting on `Options`, `Call`, `Batch`, `Settings` and the asynchronous pool, against the test server's `--other-identifier` server. |
-| `tests/test_exchange.py` | One exchange, through a relay that holds the server's answers back or passes them a byte at a time: `exchange_timeout_ms`; the asynchronous pool validating and previewing while its only connection is busy; a transport of Python closed after a failed exchange, and nothing sent after it. |
+| `tests/test_exchange.py` | One exchange, through a relay that holds the server's answers back or passes them a byte at a time: `exchange_timeout`; the asynchronous pool validating and previewing while its only connection is busy; a transport of Python closed after a failed exchange, and nothing sent after it. |
 | `tests/test_envelope.py`, `tests/test_blind_index.py` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads, a forked process. |
 | `tests/test_sqlalchemy.py` | [Encrypted columns](field-encryption.md) on SQLite in memory: sealed on write and opened on read, a row found by its fingerprint, no value in an error or in a statement. |
 | `tests/test_telemetry.py` | Every call is an event, a measure and a span of [OpenTelemetry](telemetry.md), read back from its SDK. |
@@ -123,7 +123,7 @@ battery's README is checked by `tests/test_docs.py`:
 
 | What | How |
 |---|---|
-| A fragment (a ```` ```python ```` block without a marker) | Compiled, then type-checked by mypy (`--check-untyped-defs`, Python 3.10), with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared with their types first. |
+| A fragment (a ```` ```python ```` block without a marker) | Compiled, then type-checked by mypy (`--check-untyped-defs`, Python 3.11), with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared with their types first. |
 | A block marked `<!-- python-example: path#part -->` | Must be the text of that file, or of the part of it between `# [part]` and `# [/part]`, dedented. The file is a program the tests run, so the code shown has run. |
 | A block marked `<!-- python-output: program#part -->` | Must be what that program printed in the tests (the examples `quickstart`, `batch`, `reencrypt`, `listener` and `profiles`, and `tests/guide.py`, which has the parts of this guide), against the test server. The tests of `signing_key`, `jwt_tokens` and `post_quantum` compare them with the block marked `<!-- output: name -->` of their page. Compared on Linux, with OpenSSL's file names and line numbers, durations and long numbers left out. |
 | A command in a `bash` block | Every path it names exists. |

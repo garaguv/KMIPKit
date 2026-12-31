@@ -12,6 +12,7 @@ mod common;
 
 use std::process::ExitCode;
 
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicAlgorithm;
 use kmipkit::{Client, Error};
 use kmipkit_agility::{Guard, Mode, Policy};
@@ -55,7 +56,7 @@ fn example(guard: &Guard, client: &mut Client) -> Result<(), Error> {
 
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     let legacy = client
-        .create_symmetric_key(CryptographicAlgorithm::Des, 64)
+        .create_symmetric_key(CryptographicAlgorithm::Des, 64, KeyPurpose::Encrypt)?
         .name(common::unique_name("legacy"))
         .send();
     let outcome = match legacy {

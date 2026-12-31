@@ -705,8 +705,8 @@ def _set_by_the_client(s: Session) -> None:
         #     <Attributes>
         #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         #       <CryptographicLength type="Integer" value="256"/>
-        #       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        #       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         #     </Attributes>
         #   </RequestPayload>
         s.check(
@@ -1440,8 +1440,8 @@ def _special_cases(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
-    #       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
     #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
     #     </Attributes>
     #   </RequestPayload>
     s.check(
@@ -1519,8 +1519,8 @@ def _special_cases(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
-    #       <Sensitive type="Boolean" value="true"/>
     #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <Sensitive type="Boolean" value="true"/>
     #     </Attributes>
     #   </RequestPayload>
     s.check(
@@ -1560,8 +1560,8 @@ def _special_cases(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
-    #       <Extractable type="Boolean" value="false"/>
     #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <Extractable type="Boolean" value="false"/>
     #     </Attributes>
     #   </RequestPayload>
     s.check(
@@ -1618,11 +1618,11 @@ def _special_cases(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #       <UsageLimits>
     #         <UsageLimitsTotal type="LongInteger" value="2"/>
     #         <UsageLimitsUnit type="Enumeration" value="Object"/>
     #       </UsageLimits>
-    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #     </Attributes>
     #   </RequestPayload>
     s.check(
@@ -1643,8 +1643,8 @@ def _special_cases(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
-    #       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
     #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
     #     </Attributes>
     #   </RequestPayload>
     s.check(

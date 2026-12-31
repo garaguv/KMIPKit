@@ -45,7 +45,7 @@ def main() -> int:
     try:
         with Pool(settings, 2) as pool:
             telemetry.observe_pool("kms", pool)
-            with pool.get() as client:
+            with pool.acquire() as client:
                 key = create_aes_key(
                     client, unique_name("telemetry"), CryptographicUsageMask.ENCRYPT
                 )

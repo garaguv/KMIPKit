@@ -257,6 +257,11 @@ impl FakeServer {
             .and_then(|block| block.key_wrapping_data.as_ref())
             .and_then(|how| how.encryption_key_information.as_ref())
             .map(|key| key.unique_identifier.to_string());
+        // So that it can be used here.
+        let object = match self.derives && wrapping.is_some() {
+            true => self.unwrapped(object)?,
+            false => object,
+        };
         let mut id = self.keep_moved(object, attributes);
         if let Some(given) = given {
             self.renumber(&id, &given);
@@ -282,7 +287,19 @@ impl FakeServer {
             let with = (how.encryption_key_information).ok_or_else(|| field("with what?"))?;
             let key = self.usable(&with.unique_identifier.to_string(), Usage::UNWRAP_KEY)?;
             let private = PKey::private_key_from_der(&key).ok();
-            let mode = (with.cryptographic_parameters)
+            // Those of the wrapping key, if they are not said (KMIP 2.1 3.3).
+            let its = || {
+                let stored = self.object(&with.unique_identifier.to_string()).ok()?;
+                stored
+                    .attributes
+                    .iter()
+                    .find_map(|attribute| match attribute {
+                        Attribute::CryptographicParameters(its) => Some(its.clone()),
+                        _ => None,
+                    })
+            };
+            let mode = (with.cryptographic_parameters.clone())
+                .or_else(its)
                 .and_then(|parameters| parameters.block_cipher_mode?.known());
             let Some(KeyValue::Wrapped(wrapped)) = &block.key_value else {
                 return Err(field("it is not wrapped"));
@@ -308,12 +325,14 @@ impl FakeServer {
                 block.key_value = KeyBlock::new(block.key_format_type, plain).key_value;
                 return Ok(());
             }
-            if mode != Some(BlockCipherMode::AESKeyWrapPadding) || key.len() != 32 {
-                return Err(refused("only AES-256 Key Wrap with Padding"));
-            }
+            let cipher = match (mode, key.len()) {
+                (Some(BlockCipherMode::AESKeyWrapPadding), 32) => Cipher::aes_256_wrap_pad(),
+                (Some(BlockCipherMode::NISTKeyWrap), 32) => Cipher::aes_256_wrap(),
+                _ => return Err(refused("only AES-256 Key Wrap, with padding or without")),
+            };
             let unwrap = || -> Result<Vec<u8>, openssl::error::ErrorStack> {
                 let mut context = CipherCtx::new()?;
-                context.decrypt_init(Some(Cipher::aes_256_wrap_pad()), Some(&key), None)?;
+                context.decrypt_init(Some(cipher), Some(&key), None)?;
                 let mut plain = Vec::new();
                 context.cipher_update_vec(wrapped, &mut plain)?;
                 context.cipher_final_vec(&mut plain)?;

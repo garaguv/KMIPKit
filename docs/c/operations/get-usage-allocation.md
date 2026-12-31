@@ -55,9 +55,7 @@ static kmip_status create_limited_key(kmip_client *client, char *made, size_t si
 
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, error);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
+    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     kmip_attributes_add_date_time(attributes, KMIP_TAG_ACTIVATION_DATE, (int64_t)time(NULL));
     kmip_attributes_add_item(attributes, limits); /* the list takes the item */
 

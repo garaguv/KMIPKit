@@ -32,7 +32,7 @@ public sealed class ProfileInformation : KmipStructure
     /// </summary>
     public uint ProfileName { get; set; }
 
-    /// <summary>Sets <see cref="ProfileName"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ProfileName"/>, and returns the structure. From 2.0.0 on.</summary>
     public ProfileInformation WithProfileName(uint value)
     {
         ProfileName = value;
@@ -45,7 +45,7 @@ public sealed class ProfileInformation : KmipStructure
     /// </summary>
     public ProfileVersion? ProfileVersion { get; set; }
 
-    /// <summary>Sets <see cref="ProfileVersion"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ProfileVersion"/>, and returns the structure. From 2.0.0 on.</summary>
     public ProfileInformation WithProfileVersion(ProfileVersion? value)
     {
         ProfileVersion = value;
@@ -58,7 +58,7 @@ public sealed class ProfileInformation : KmipStructure
     /// </summary>
     public string? ServerUri { get; set; }
 
-    /// <summary>Sets <see cref="ServerUri"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ServerUri"/>, and returns the structure. From 2.0.0 on.</summary>
     public ProfileInformation WithServerUri(string? value)
     {
         ServerUri = value;
@@ -71,7 +71,7 @@ public sealed class ProfileInformation : KmipStructure
     /// </summary>
     public int? ServerPort { get; set; }
 
-    /// <summary>Sets <see cref="ServerPort"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ServerPort"/>, and returns the structure. From 2.0.0 on.</summary>
     public ProfileInformation WithServerPort(int? value)
     {
         ServerPort = value;

@@ -27,13 +27,12 @@ Makes an RSA pair of 3072 bits: the private key signs and the public key
 verifies.
 
 ```python
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask
+from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose
 
 pair = client.create_key_pair(
     CryptographicAlgorithm.RSA,
     3072,
-    usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
-)
+    KeyPurpose.SIGN)
 print("private key:", pair.private_key_unique_identifier)
 print("public key:", pair.public_key_unique_identifier)
 ```
@@ -53,16 +52,15 @@ Parameters*, which are common to both keys.
 
 ```python
 from kmipkit import Attributes, CryptographicDomainParameters
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
+from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose, RecommendedCurve
 
 curve = CryptographicDomainParameters(recommended_curve=RecommendedCurve.P_256)
 pair = client.create_key_pair(
     CryptographicAlgorithm.EC,
     256,
+    KeyPurpose.SIGN,
     common_attributes=Attributes(curve.to_item()),
-    name=("orders-signing-private", "orders-signing-public"),
-    usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
-)
+    name=("orders-signing-private", "orders-signing-public"))
 
 # Two objects: each one is activated on its own.
 for identifier in (pair.private_key_unique_identifier, pair.public_key_unique_identifier):

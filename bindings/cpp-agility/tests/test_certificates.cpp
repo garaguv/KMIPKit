@@ -102,7 +102,7 @@ void the_same_key_and_a_new_one() {
     const auto again = by_hand(renew_certificate_steps(client.version(), old), client);
     KMIP_CHECK_EQ(again.created.unique_identifier, id);
 
-    const std::string key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+    const std::string key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256, kmipkit::KeyPurpose::Sign)
                                 .send()
                                 .public_key_unique_identifier.text;
     // Without the O of the old one: it does not take the name.

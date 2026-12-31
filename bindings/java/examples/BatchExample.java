@@ -5,6 +5,7 @@ import io.github.kmipkit.CreateResponse;
 import io.github.kmipkit.DestroyResponse;
 import io.github.kmipkit.GetResponse;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Receipt;
 import io.github.kmipkit.spec.BatchErrorContinuationOption;
@@ -33,9 +34,8 @@ public final class BatchExample {
             //    shortcut built. The second names the ID Placeholder: it acts on
             //    the object the first made.
             try (Batch batch = client.batch()) {
-                Receipt<CreateResponse> created = batch.add(client.createAesKey(256)
+                Receipt<CreateResponse> created = batch.add(client.createAesKey(256, KeyPurpose.ENCRYPT)
                     .name(Common.uniqueName("batch"))
-                    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
                     .request());
                 Receipt<GetResponse> fetched = batch.add(
                     client.get(Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)).request());

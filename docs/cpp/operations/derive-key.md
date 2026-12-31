@@ -36,7 +36,7 @@ req.derivation_parameters = kmipkit::Item::structure(
     kmipkit::spec::Tag::DerivationParameters,
     {
         kmipkit::Item::bytes(kmipkit::spec::Tag::Salt, salt),
-        kmipkit::Item::integer(kmipkit::spec::Tag::IterationCount, 100000),
+        kmipkit::Item::integer(kmipkit::spec::Tag::IterationCount, 600000),
     });
 req.attributes = kmipkit::Attributes{}
     .cryptographic_algorithm(kmipkit::spec::CryptographicAlgorithm::AES)

@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
         {"each_cloud_opens_the_key", [&] {
             const std::string port = wraps("well");
             auto client = connected(port);
-            const std::string key = client.create_aes_key(256).send().unique_identifier.text;
+            const std::string key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier.text;
             const std::pair<Cloud, std::string> clouds[] = {
                 {Cloud::Aws, "aws"}, {Cloud::Azure, "azure"}, {Cloud::Google, "google"}};
             for (const auto& [cloud, name] : clouds) {
@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
                 {"only-with-aes", "RSA public key"}, {"in-clear", "the key is not given"}};
             for (const auto& [how, hint] : kinds) {
                 auto client = connected(wraps(how));
-                const std::string key = client.create_aes_key(256).send().unique_identifier.text;
+                const std::string key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier.text;
                 bool thrown = false;
                 try {
                     (void)Byok::wrap(client, key, Cloud::Aws, public_key());

@@ -24,6 +24,7 @@ from kmipkit.constants import (
     CertificateType,
     CryptographicAlgorithm,
     CryptographicUsageMask,
+    KeyPurpose,
     ObjectType,
     Tag,
 )
@@ -96,6 +97,7 @@ def with_key_pair(client: Client) -> None:
     pair = client.create_key_pair(
         CryptographicAlgorithm.RSA,
         2048,
+        KeyPurpose.SIGN,
         usage=(
             CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN,
             CryptographicUsageMask.VERIFY,

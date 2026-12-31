@@ -443,7 +443,7 @@ async function ephemeralBatch(s: Session): Promise<boolean> {
   );
   batch.ephemeral(decrypted);
   try {
-    results = await client.sendBatch(batch);
+    results = await batch.send();
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
     // As s.go() settles a request: a failure of the transport makes the

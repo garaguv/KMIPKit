@@ -22,7 +22,7 @@ use crate::spec::{
     CertificateRequestType, CredentialType, CryptographicAlgorithm, CryptographicUsageMask,
     DerivationMethod, HashingAlgorithm, KeyCompressionType, KeyFormatType, KeyWrapType,
     ObjectClassMask, ObjectGroupMember, ObjectType, ProtectionStorageMask, PutFunction,
-    RecommendedCurve, SecretDataType, SplitKeyMethod, StorageStatusMask,
+    RecommendedCurve, SecretDataType, SplitKeyMethod, StorageStatusMask, Tag,
 };
 
 calls_on_one_object! {
@@ -50,46 +50,17 @@ for_both_clients! {
         })
     }
 
-    /// *Create*: generates a symmetric key for `algorithm`, `length` bits
-    /// long.
-    pub fn create_symmetric_key(
-        &mut self,
-        algorithm: CryptographicAlgorithm,
-        length: i32,
-    ) -> Call<'_, CreateRequest, Self> {
-        self.create(ObjectType::SymmetricKey)
-            .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
-            .attribute(Attribute::CryptographicLength(length))
-    }
-
-    /// *Create*: generates an AES key of 128, 192 or 256 bits.
-    pub fn create_aes_key(&mut self, length: i32) -> Call<'_, CreateRequest, Self> {
-        self.create_symmetric_key(CryptographicAlgorithm::Aes, length)
-    }
-
-    /// *Create Key Pair*: generates a public and private key pair for
-    /// `algorithm`, `length` bits long.
-    pub fn create_key_pair(
-        &mut self,
-        algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
-        length: i32,
-    ) -> Call<'_, CreateKeyPairRequest, Self> {
-        Call::new(self, CreateKeyPairRequest::default())
-            .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
-            .attribute(Attribute::CryptographicLength(length))
-    }
-
     /// *Create*: generates an AES key of 128, 192 or 256 bits that can only do
     /// what `purpose` needs, to encrypt or to wrap
-    /// ([`CreateRequest::aes_key_for`]). What is not so is
-    /// [`Error::InvalidRequest`], as in the four that follow.
+    /// ([`CreateRequest::aes_key`]). What is not so is
+    /// [`Error::InvalidRequest`], as in those that follow.
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
     /// use kmipkit::protocol::operations::KeyPurpose;
     ///
     /// let key = client
-    ///     .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    ///     .create_aes_key(256, KeyPurpose::Encrypt)?
     ///     .name("payments")
     ///     .active()
     ///     .send()?;
@@ -97,17 +68,36 @@ for_both_clients! {
     /// # Ok(())
     /// # }
     /// ```
-    pub fn create_aes_key_for(
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
+    pub fn create_aes_key(
         &mut self,
         length: i32,
         purpose: KeyPurpose,
     ) -> Result<Call<'_, CreateRequest, Self>, Error> {
-        let request = CreateRequest::aes_key_for(length, purpose);
+        let request = CreateRequest::aes_key(length, purpose);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
+    /// *Create*: generates a key of any symmetric algorithm, `length` bits long, to
+    /// encrypt or to wrap: for what has no function of its own, as Camellia. The
+    /// server says whether there is such a key ([`CreateRequest::symmetric_key`]).
+    pub fn create_symmetric_key(
+        &mut self,
+        algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
+        length: i32,
+        purpose: KeyPurpose,
+    ) -> Result<Call<'_, CreateRequest, Self>, Error> {
+        let request = CreateRequest::symmetric_key(algorithm, length, purpose);
         Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
     }
 
     /// *Create*: generates a key of `length` bits, 112 or more, to make and
     /// verify HMAC codes with a hash ([`CreateRequest::hmac_key`]).
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
     pub fn create_hmac_key(
         &mut self,
         hashing_algorithm: HashingAlgorithm,
@@ -120,6 +110,10 @@ for_both_clients! {
     /// *Create Key Pair*: generates an RSA pair of 2048 bits or more, each of
     /// whose keys can only do its part of `purpose`: to sign, to encrypt or to
     /// wrap ([`CreateKeyPairRequest::rsa`]).
+    ///
+    /// The server decides whether the private key may be taken out of it;
+    /// `.private_key_attribute(Attribute::Sensitive(true))` lets it out only wrapped,
+    /// and `Attribute::Extractable(false)` never.
     pub fn create_rsa_key_pair(
         &mut self,
         length: i32,
@@ -132,6 +126,10 @@ for_both_clients! {
     /// *Create Key Pair*: generates a pair of an elliptic curve, to sign or to
     /// agree on a secret, with the length of the curve
     /// ([`CreateKeyPairRequest::ec`]).
+    ///
+    /// The server decides whether the private key may be taken out of it;
+    /// `.private_key_attribute(Attribute::Sensitive(true))` lets it out only wrapped,
+    /// and `Attribute::Extractable(false)` never.
     pub fn create_ec_key_pair(
         &mut self,
         curve: RecommendedCurve,
@@ -141,9 +139,27 @@ for_both_clients! {
         Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
     }
 
+    /// *Create Key Pair*: generates a pair of any algorithm, `length` bits long,
+    /// each of whose keys can only do its part of `purpose`: for what has no
+    /// function of its own, as DSA. The server says whether there is such a pair
+    /// ([`CreateKeyPairRequest::key_pair`]).
+    pub fn create_key_pair(
+        &mut self,
+        algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
+        length: i32,
+        purpose: KeyPurpose,
+    ) -> Result<Call<'_, CreateKeyPairRequest, Self>, Error> {
+        let request = CreateKeyPairRequest::key_pair(algorithm, length, purpose);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
     /// *Create Key Pair*: generates a pair of an algorithm whose name says all:
     /// Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA, ML-KEM and the hybrids of
     /// ML-KEM ([`CreateKeyPairRequest::of`]).
+    ///
+    /// The server decides whether the private key may be taken out of it;
+    /// `.private_key_attribute(Attribute::Sensitive(true))` lets it out only wrapped,
+    /// and `Attribute::Extractable(false)` never.
     pub fn create_key_pair_of(
         &mut self,
         algorithm: CryptographicAlgorithm,
@@ -164,6 +180,9 @@ for_both_clients! {
 
     /// *Register*: stores a symmetric key from its bytes, for `usage`
     /// ([`RegisterRequest::symmetric_key`]).
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
     pub fn register_symmetric_key(
         &mut self,
         algorithm: CryptographicAlgorithm,
@@ -193,6 +212,9 @@ for_both_clients! {
     /// # Ok(())
     /// # }
     /// ```
+    ///
+    /// The server decides whether the key may be taken out of it; `.sensitive(true)`
+    /// lets it out only wrapped, and `.extractable(false)` never.
     pub fn register_private_key(
         &mut self,
         key: &[u8],
@@ -514,11 +536,15 @@ for_both_clients! {
 
 /// Adds what a program says of a new object. An object has one *Cryptographic
 /// Usage Mask* and one *Activation Date*: the last one said takes the place of
-/// the one there is, as after `create_aes_key_for` or `active`.
+/// the one there is, as after `create_aes_key` or `active`.
 fn say(attributes: &mut Vec<Attribute>, attribute: Attribute) {
     let only_one = matches!(
         attribute,
-        Attribute::CryptographicUsageMask(_) | Attribute::ActivationDate(_)
+        Attribute::CryptographicUsageMask(_)
+            | Attribute::ActivationDate(_)
+            | Attribute::ProtectionPeriod(_)
+            | Attribute::ProtectionLevel(_)
+            | Attribute::QuantumSafe(_)
     );
     let there = attributes
         .iter_mut()
@@ -586,7 +612,13 @@ macro_rules! calls_that_can_activate {
     };
 }
 
-calls_that_can_activate!(CreateRequest, CreateKeyPairRequest, RegisterRequest);
+calls_that_can_activate!(
+    CreateRequest,
+    CreateKeyPairRequest,
+    RegisterRequest,
+    DeriveKeyRequest,
+    ImportRequest
+);
 
 /// A method for each attribute, for both keys: see `calls_with_attributes`.
 impl<C> WithAttributes for Call<'_, CreateKeyPairRequest, C> {
@@ -601,14 +633,30 @@ impl<C> WithAttributes for Call<'_, ReKeyKeyPairRequest, C> {
     }
 }
 
+/// Takes the usage out of the attributes of one key of a pair.
+fn without_usage(attributes: &mut Option<Vec<Attribute>>) {
+    if let Some(own) = attributes {
+        own.retain(|each| each.tag() != Tag::CryptographicUsageMask);
+        if own.is_empty() {
+            *attributes = None;
+        }
+    }
+}
+
 macro_rules! key_pair_attribute_methods {
     ($($request:ident),*) => {
         $(
             impl<C> Call<'_, $request, C> {
-                /// Adds an attribute for both keys.
+                /// Adds an attribute for both keys. A *Cryptographic Usage Mask* takes
+                /// the place of those that each key has, which would win over it.
                 pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
+                    let attribute = attribute.into();
+                    if attribute.tag() == Tag::CryptographicUsageMask {
+                        without_usage(&mut self.request.private_key_attributes);
+                        without_usage(&mut self.request.public_key_attributes);
+                    }
                     let attributes = &mut self.request.common_attributes;
-                    say(attributes.get_or_insert_default(), attribute.into());
+                    say(attributes.get_or_insert_default(), attribute);
                     self
                 }
 
@@ -882,8 +930,13 @@ macro_rules! key_pair_protection_masks {
 key_pair_protection_masks!(CreateKeyPairRequest, ReKeyKeyPairRequest);
 
 impl<C> Call<'_, CreateKeyPairRequest, C> {
-    /// Sets *Seed* for deterministic key-pair generation (KMIP 3.0; 64 bytes
-    /// for ML-KEM, 32 bytes for ML-DSA).
+    /// The pair comes from `seed`, and the same seed makes the same pair: of 32 bytes for
+    /// ML-DSA; of 64 for ML-KEM, *d* and then *z*; and of 48, 72 or 96 for SLH-DSA,
+    /// *SK.seed*, *SK.prf* and *PK.seed*. One of another size is refused before it is
+    /// sent. KMIP 3.0.
+    ///
+    /// > **Warning**: the seed is the private key. Who has it has the key, wherever the
+    /// > server keeps it.
     pub fn seed(mut self, seed: impl Into<Secret<Vec<u8>>>) -> Self {
         self.request.seed = Some(seed.into());
         self

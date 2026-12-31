@@ -7,6 +7,7 @@
 //! ```no_run
 //! use kmipkit::Client;
 //! use kmipkit::protocol::attributes::CryptographicParameters;
+//! use kmipkit::protocol::operations::KeyPurpose;
 //! use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 //! use kmipkit::transport::tls::TlsConfig;
 //!
@@ -18,7 +19,7 @@
 //!
 //! // The server makes the key and keeps it.
 //! let key = client
-//!     .create_aes_key(256)
+//!     .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
 //!     .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
 //!     .send()?
 //!     .unique_identifier;

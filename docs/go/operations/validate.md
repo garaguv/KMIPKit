@@ -43,13 +43,14 @@ need to have them, only the authority they end at.
 ```go
 func validateChain(ctx context.Context, client *kmipkit.Client, chain []*x509.Certificate, at time.Time) error {
 	date := at.Unix()
-	request := &kmipkit.ValidateRequest{ValidityDate: &date}
+	var certificates []kmipkit.ItemSource
 	for _, certificate := range chain {
-		request.Certificates = append(request.Certificates, kmipkit.Certificate{
+		certificates = append(certificates, kmipkit.Certificate{
 			CertificateType:  kmipkit.CertificateTypeX509,
 			CertificateValue: certificate.Raw,
-		}.Item())
+		})
 	}
+	request := (&kmipkit.ValidateRequest{ValidityDate: &date}).WithCertificates(certificates...)
 	validated, err := client.Validate(ctx, request)
 	if err != nil {
 		return fmt.Errorf("not validated: %w", err)

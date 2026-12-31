@@ -22,7 +22,7 @@ internal static class Certificate
     internal static int Run() => Common.Run(client =>
     {
         // The private key signs the certificate (CertificateSign); the public key is the one certified.
-        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048, KeyPurpose.Sign)
             .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.CertificateSign, CryptographicUsageMask.Verify)
             .Send();
         Id privateKey = pair.PrivateKeyUniqueIdentifier!;

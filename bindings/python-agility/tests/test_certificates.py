@@ -5,13 +5,14 @@ from __future__ import annotations
 
 import json
 import signal
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
 from kmipkit import Client, Item, KmipError, RevocationReason
 from kmipkit.constants import (
     CryptographicAlgorithm,
+    KeyPurpose,
     Operation,
     RevocationReasonCode,
     State,
@@ -62,7 +63,7 @@ def test_the_list_says_which_expire(server: Server) -> None:
         assert (web.issuer, web.serial_number) == ("CN=Fake authority", "1234")
         assert web.state is State.ACTIVE
         assert web.not_before is not None and web.not_after is not None
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         assert web.not_before < now
         assert timedelta(days=9) < web.not_after - now < timedelta(days=11)
         assert web.public_key is not None
@@ -116,7 +117,9 @@ def test_the_same_key_and_a_new_one(server: Server) -> None:
         again = by_hand(agility.renew_certificate_steps(client.version, old), client)
         assert again.created.unique_identifier == new
 
-        key = client.create_key_pair(CryptographicAlgorithm.EC, 256).public_key_unique_identifier
+        key = client.create_key_pair(
+            CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN
+        ).public_key_unique_identifier
         # Without the O of the old one: it does not take the name.
         wrong = renew_certificate(
             client,
@@ -192,4 +195,4 @@ def test_a_renewal_that_is_stopped_has_one_problem(server: Server, ctrl_c: Any) 
 
 def test_a_date_python_does_not_have() -> None:
     year_0 = -62_167_219_200
-    assert _date(year_0) == datetime.min.replace(tzinfo=timezone.utc)
+    assert _date(year_0) == datetime.min.replace(tzinfo=UTC)

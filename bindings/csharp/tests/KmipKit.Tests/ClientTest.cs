@@ -51,7 +51,7 @@ public sealed class ClientTest
                 return Verdict.Send();
             }),
             1);
-        Client client = pool.Get();
+        Client client = pool.Acquire();
         Task<DiscoverVersionsResponse> sending = Task.Run(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
         Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
         Task closed = Task.CompletedTask;
@@ -65,7 +65,7 @@ public sealed class ClientTest
             pool.CloseNow();
         }
         Assert.True(pool.IsClosed);
-        Assert.Throws<ObjectDisposedException>(pool.Get);
+        Assert.Throws<ObjectDisposedException>(pool.Acquire);
         await Task.Delay(200);
         Assert.False(sending.IsCompleted);
         Assert.Equal(!waits, closed.IsCompleted);
@@ -134,7 +134,7 @@ public sealed class ClientTest
         if (encoding == Encoding.Json) Assert.NotNull(query.RawJson);
         if (encoding == Encoding.Xml) Assert.NotNull(query.RawXml);
 
-        var created = client.CreateAesKey(128).WithName($"csharp-https-{encoding}").Send();
+        var created = client.CreateAesKey(128, KeyPurpose.Encrypt).WithName($"csharp-https-{encoding}").Send();
         Assert.NotNull(created.UniqueIdentifier);
         client.Destroy(created.UniqueIdentifier!).Send();
     }
@@ -230,8 +230,8 @@ public sealed class ClientTest
         Assert.DoesNotContain("hunter2", options.ToString());
         var request = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
         using (var pool = Pool.Open(options, 2))
-        using (var one = pool.Get())
-        using (var two = pool.Get())
+        using (var one = pool.Acquire())
+        using (var two = pool.Acquire())
         {
             foreach (var client in new[] { one, two })
             {
@@ -308,7 +308,7 @@ public sealed class ClientTest
         using var batch = client.Batch()
             .WithOnError(BatchErrorContinuationOption.Stop)
             .WithUnreadableAttributes(UnreadableAttributes.Keep);
-        var rCreate = batch.Add(client.CreateAesKey(256).WithName("csharp-batch-key").Request);
+        var rCreate = batch.Add(client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("csharp-batch-key").Request);
         var rActivate = batch.Add(new ActivateRequest().WithUniqueIdentifier(Id.Placeholder()));
         var rAttrs = batch.Add(new GetAttributesRequest()
             .WithUniqueIdentifier(Id.Placeholder())
@@ -404,8 +404,8 @@ public sealed class ClientTest
         var server = TestServer.Get();
         int port = int.Parse(server.Ask("common-name").Split(' ')[1], CultureInfo.InvariantCulture);
         ClientOptions Named() => server.Options().WithHost("127.0.0.1").WithPort(port).WithServerName("kms.example.com");
-        Client.Connect(Named()).Dispose();
-        var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(Named().WithRequireSubjectAltName()));
+        Client.Connect(Named().WithAllowCommonName()).Dispose();
+        var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(Named()));
         Assert.Equal(ErrorKind.Tls, refused.Kind);
         Assert.Contains("Subject Alternative Name", refused.Message);
     }
@@ -483,8 +483,8 @@ public sealed class ClientTest
     {
         var server = TestServer.Get();
         using var client = Client.Connect(server.Options());
-        Id old = client.CreateAesKey(256).Send().UniqueIdentifier!;
-        Id fresh = client.CreateAesKey(256).Send().UniqueIdentifier!;
+        Id old = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
+        Id fresh = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
         client.Activate(old).Send();
         client.Activate(fresh).Send();
         byte[] secret = System.Text.Encoding.UTF8.GetBytes("secret");
@@ -574,8 +574,8 @@ public sealed class ClientTest
     public void APoolWaitOfZeroDoesNotWait()
     {
         using var pool = Pool.Open(TestServer.Get().Options().WithPoolWait(TimeSpan.Zero), 1);
-        using Client lent = pool.Get();
-        Assert.Contains("after 0", Assert.Throws<KmipLibraryException>(() => pool.Get()).Message);
+        using Client lent = pool.Acquire();
+        Assert.Contains("after 0", Assert.Throws<KmipLibraryException>(() => pool.Acquire()).Message);
     }
 
     [Fact]
@@ -585,12 +585,12 @@ public sealed class ClientTest
         using var pool = Pool.Open(server.Options().WithPoolWait(TimeSpan.FromMilliseconds(150)), 2);
         Assert.Equal(2, pool.Size);
 
-        using (var c1 = pool.Get())
-        using (var c2 = pool.TryGet())
+        using (var c1 = pool.Acquire())
+        using (var c2 = pool.TryAcquire())
         {
             Assert.NotNull(c2);
-            Assert.Null(pool.TryGet());
-            var timeout = Assert.Throws<KmipLibraryException>(() => pool.Get());
+            Assert.Null(pool.TryAcquire());
+            var timeout = Assert.Throws<KmipLibraryException>(() => pool.Acquire());
             Assert.Equal(ErrorKind.PoolTimeout, timeout.Kind);
             c1.DiscoverVersions(new DiscoverVersionsRequest());
             c2!.DiscoverVersions(new DiscoverVersionsRequest());
@@ -600,7 +600,7 @@ public sealed class ClientTest
 
         var tasks = Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
         {
-            using var c = pool.Get();
+            using var c = pool.Acquire();
             c.DiscoverVersions(new DiscoverVersionsRequest());
         })).ToArray();
         await Task.WhenAll(tasks);

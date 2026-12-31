@@ -25,11 +25,11 @@ it had when the tests began. A server in production must not have it.
 Tells the server under test that a test case begins, and that it ends.
 
 ```python
-from kmipkit.constants import InteropFunction
+from kmipkit.constants import InteropFunction, KeyPurpose
 
 case = "SKLC-M-1-21"
 client.interop(interop_function=InteropFunction.BEGIN, interop_identifier=case)
-created = client.create_aes_key(256)
+created = client.create_aes_key(256, KeyPurpose.ENCRYPT)
 client.interop(interop_function=InteropFunction.END, interop_identifier=case)
 print(case, "done with", created.unique_identifier)
 ```
@@ -44,7 +44,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 from kmipkit import Client, KmipError
-from kmipkit.constants import InteropFunction
+from kmipkit.constants import InteropFunction, KeyPurpose
 
 
 @contextmanager
@@ -70,7 +70,7 @@ def run(server: Client, cases: dict[str, Callable[[Client], None]]) -> dict[str,
 
 
 def create_and_destroy(server: Client) -> None:
-    server.destroy(server.create_aes_key(256).unique_identifier)
+    server.destroy(server.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier)
 
 
 for name, result in run(client, {"SKLC-M-1-21": create_and_destroy}).items():

@@ -15,6 +15,7 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
 use kmipkit::protocol::message::{RequestBatchItem, ResponseBatchItem};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     CryptographicAlgorithm as Algorithm, CryptographicUsageMask, KeyFormatType, Operation,
     RecommendedCurve, ResultReason, State, Tag,
@@ -234,7 +235,7 @@ fn a_wrapping_key_that_is_not_of_the_cloud_is_refused_before_anything_is_sent() 
         let error = byok::wrap(&mut client, "any", cloud, key).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Configuration, "{error}");
         assert!(error.to_string().contains(says), "{error}");
-        assert!(!error.nothing_was_sent());
+        assert!(error.nothing_was_sent(), "{error}");
     }
     assert_eq!(shared.0.lock().unwrap().received.len(), 0);
 }
@@ -314,7 +315,8 @@ fn too_few_bytes_are_not_a_private_key() {
 fn a_key_that_may_not_leave_is_an_error_that_says_why() {
     let (mut client, shared) = connected(Version::V2_1);
     let id = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .usage(CryptographicUsageMask::ENCRYPT)
         .attribute(Attribute::CryptographicAlgorithm(Algorithm::Aes.into()))
         .attribute(Attribute::Extractable(false))

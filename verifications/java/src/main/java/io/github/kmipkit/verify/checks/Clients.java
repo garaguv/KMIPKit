@@ -253,11 +253,11 @@ public final class Clients {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
         //       </Name>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.checkIf(Area.RETRY, "Retry: a Create that may have arrived is not sent again",
@@ -275,11 +275,11 @@ public final class Clients {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
         //       </Name>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.checkIf(Area.HOOKS, "Hook: refuses a request", "every Destroy",
@@ -505,7 +505,7 @@ public final class Clients {
     }
 
     private static void keyOfTheThread(Pool pool, List<String> made) {
-        try (Client client = pool.get()) {
+        try (Client client = pool.acquire()) {
             String id = Kit.text(client.create(aes(256)).uniqueIdentifier());
             made.add(id);
             // The client compares: an answer of another thread is an error.
@@ -516,11 +516,11 @@ public final class Clients {
 
     private static void poolClosedWithAClientLent(Session s) throws Fail {
         try (Pool pool = Pool.open(s.options(), 2)) {
-            Client client = s.step("connect", pool::get);
+            Client client = s.step("connect", pool::acquire);
             s.run("close the pool", pool::close);
             saysClosed("a request of the client that was lent",
                 () -> client.discoverVersions(new DiscoverVersionsRequest()));
-            saysClosed("asking the pool for another", pool::get);
+            saysClosed("asking the pool for another", pool::acquire);
         }
     }
 
@@ -606,7 +606,7 @@ public final class Clients {
 
     private static void asyncOneClient(Session s) throws Fail {
         try (AsyncPool pool = s.step("connect", () -> AsyncPool.open(s.options(), 2))) {
-            try (AsyncClient client = s.await("connect", pool.get())) {
+            try (AsyncClient client = s.await("connect", pool.acquire())) {
                 String id = Kit.text(s.await("Create", client.create(aes(256))).uniqueIdentifier());
                 s.track(id);
                 s.await("Get", client.get(new GetRequest().uniqueIdentifier(id)));
@@ -973,7 +973,7 @@ public final class Clients {
             }
             DiscoverVersionsRequest ask = new DiscoverVersionsRequest();
             saysClosed("a request of a client", () -> client.discoverVersions(ask));
-            saysClosed("asking a pool for a client", pool::get);
+            saysClosed("asking a pool for a client", pool::acquire);
             saysClosed("a request of an asynchronous pool", () -> async.discoverVersions(ask).join());
             saysClosed("a setting of an envelope", () -> envelope.accept("another"));
         }

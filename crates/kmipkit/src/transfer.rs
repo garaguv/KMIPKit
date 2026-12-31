@@ -695,7 +695,7 @@ struct Journal {
 
 impl Journal {
     fn open(path: &Path, source: &str, dry_run: bool) -> Result<Journal, Error> {
-        let failed = |what: String| Error::Transfer(format!("{}: {what}", path.display()));
+        let failed = |what: String| Error::Transfer(format!("{}: {what}", path.display()).into());
         let io = |error: io::Error| failed(format!("the journal cannot be used: {error}"));
         let mut journal = Journal {
             file: None,
@@ -1185,13 +1185,13 @@ fn every_page(
         if found.len() > MOST {
             return Err(Error::Transfer(format!(
                 "it lists more than {MOST} objects, and does not end: name those to move (`only`)"
-            )));
+            ).into()));
         }
         if bytes > MOST_BYTES {
             return Err(Error::Transfer(format!(
                 "the identifiers it lists have more than {MOST_BYTES} bytes in all: name those to \
                  move (`only`)"
-            )));
+            ).into()));
         }
     }
 }
@@ -1226,10 +1226,12 @@ impl Run<'_> {
         let Some((in_source, in_target)) = &self.options.wrapping_key else {
             return Ok(());
         };
-        let wrong = |what: String| Err(Error::Transfer(what));
+        let wrong = |what: String| Err(Error::Transfer(what.into()));
         let read = |client: &mut Client, place: &str, id: &str| {
             attributes_of(client, id).map_err(|error| match error.is_server() {
-                true => Error::Transfer(format!("the wrapping key `{id}` of the {place}: {error}")),
+                true => Error::Transfer(
+                    format!("the wrapping key `{id}` of the {place}: {error}").into(),
+                ),
                 false => error,
             })
         };
@@ -1329,7 +1331,7 @@ impl Run<'_> {
         let (mut archived, mut unlisted) = (Vec::new(), None);
         if self.options.only.is_none() {
             let (all, more) = locate(self.source, None).map_err(|error| match error {
-                Error::Transfer(why) => Error::Transfer(format!("source: {why}")),
+                Error::Transfer(why) => Error::Transfer(format!("source: {why}").into()),
                 error => error,
             })?;
             unlisted = more;
@@ -2706,7 +2708,7 @@ impl Run<'_> {
                     return skip("the source does not link it to its public key");
                 };
                 let key = match SigningKey::read(self.source, new, &public) {
-                    Err(Error::Key(why)) => return skip(&why),
+                    Err(Error::Key(why)) => return skip(&why.message),
                     key => key,
                 };
                 let key = match refused("source", key)? {

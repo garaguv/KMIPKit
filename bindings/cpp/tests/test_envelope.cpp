@@ -29,8 +29,7 @@ bool same(const Secret& opened, const std::vector<std::uint8_t>& expected) {
 }
 
 std::string kms_key(Client& client) {
-    const Id id = client.create_aes_key(256)
-                      .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+    const Id id = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                       .send()
                       .unique_identifier;
     (void)client.activate(id).send();
@@ -135,6 +134,35 @@ int main() {
             const auto rewrapped = accepting.rewrap(client, sealed, rotated);
             KMIP_CHECK_EQ(Envelope::info(rewrapped).key, rotated);
             KMIP_CHECK(same(strict.open(client, rewrapped, kContext), bytes(40)));
+        }},
+        {"common_envelope_stream_fails_with_another_call", [&] {
+            struct Fails : std::streambuf {
+                int overflow(int) override { throw InvalidArgumentError("of another call"); }
+            };
+            auto client = Client::connect(options);
+            for (const bool keeps : {false, true}) {
+                Envelope envelope(kms_key(client));
+                if (keeps) {
+                    envelope.reuse_data_key(100, std::chrono::hours(1));
+                    (void)envelope.seal(client, bytes(5), kContext);
+                }
+                std::istringstream plain("ten bytes.");
+                Fails fails;
+                std::ostream sealed(&fails);
+                sealed.exceptions(std::ios::badbit);
+                bool nested = false;
+                try {
+                    envelope.seal_stream(client, plain, sealed, kContext);
+                } catch (const ConfigurationError& failure) {
+                    KMIP_CHECK_EQ(failure.nothing_was_sent(), keeps);
+                    try {
+                        std::rethrow_if_nested(failure);
+                    } catch (const InvalidArgumentError& other) {
+                        nested = other.nothing_was_sent();
+                    }
+                }
+                KMIP_CHECK(nested);
+            }
         }},
         {"streams_and_files", [&] {
             auto client = Client::connect(options);
@@ -587,7 +615,7 @@ int main() {
                 threads.emplace_back([&] {
                     try {
                         for (std::size_t i = 0; i < 10; ++i) {
-                            auto client = pool.get();
+                            auto client = pool.acquire();
                             const auto sealed = envelope.seal(client, bytes(i), kContext);
                             if (!same(envelope.open(client, sealed, kContext), bytes(i))) {
                                 ++failures;

@@ -189,7 +189,7 @@ bindings they are one setting each: C `timeout_ms`, `connect_timeout_ms`
 and `exchange_timeout_ms` of `kmip_options`, Java `ClientOptions.timeout`,
 `connectTimeout` and `exchangeTimeout`, C# `ClientOptions.Timeout`,
 `ConnectTimeout` and `ExchangeTimeout`, C++ `ClientOptions::timeout`,
-`connect_timeout` and `exchange_timeout`, Python `Options.timeout_ms`,
+`connect_timeout` and `exchange_timeout`, Python `Options.timeout`,
 `connect_timeout_ms` and `exchange_timeout_ms`, Go `Options.Timeout`,
 `ConnectTimeout` and `ExchangeTimeout`, Node.js `timeoutMs`, `connectTimeoutMs`
 and `exchangeTimeoutMs`. In C and Go, 0 is the
@@ -202,7 +202,7 @@ failure like any other (kind `Timeout`): the connection is discarded, and
 the request is sent again only if [the table above](#what-is-sent-again-and-what-is-not)
 says so. A call can therefore take longer than one timeout: opening
 the connection, writing and reading are separate waits, and a repetition
-starts again. `pool_wait`, how long `pool.get()` waits for a free
+starts again. `pool_wait`, how long `pool.acquire()` waits for a free
 connection, is another wait, before any of these.
 
 Every setting of the client, its default and when to change it is in

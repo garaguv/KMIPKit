@@ -49,7 +49,7 @@ system's authorities, which it trusts when there is no `ca_file`, and
 | `ca_pem` | | The same, in memory: a `kmip_bytes` with the PEM text. |
 | `server_name` | `host` | The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel. |
 | `insecure_skip_verification` | `false` | Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else. |
-| `require_subject_alt_name` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `allow_common_name` | `false` | Take by its *Common Name* a certificate that has no host name in its *Subject Alternative Name*, for a server with an old one. Without it, the name of the server is looked for only in the second ([decision 0095](../decisions/0095-the-name-of-the-server-as-rfc-9525-says.md)). From 2.0.0 on. |
 
 A KMIP server almost always has a certificate from a private authority,
 so `ca_file` is almost always needed.
@@ -616,7 +616,7 @@ kmip_response_free(&response);
 | `timeout_ms` | 30 seconds | The wait for each read and each write. Negative: forever. |
 | `connect_timeout_ms` | As `timeout_ms` | The wait for the connection to open. |
 | `exchange_timeout_ms` | 0: 120 seconds (negative: no bound beyond `timeout_ms`) | The wait for a whole exchange: writing a request and reading all of its response. Opening the connection is not part of it. |
-| `pool_wait_ms` | 0: until 30 seconds pass without any coming back (negative: for as long as it takes) | How long `kmip_pool_get` waits for a free connection ([pools](pools.md)). |
+| `pool_wait_ms` | 0: until 30 seconds pass without any coming back (negative: for as long as it takes) | How long `kmip_pool_acquire` waits for a free connection ([pools](pools.md)). |
 | `retry` | Once, for the operations that only read | When a request is sent again after the connection failed: a `kmip_retry`. |
 | `connect_retry` | Null: one attempt | How `kmip_connect` tries again to open the first connection: a `kmip_retry`. For a server that is starting or restarting, which may accept the TCP connection before its TLS is ready. |
 | `connection` | `KMIP_CONNECTION_PERSISTENT` | Or `KMIP_CONNECTION_PER_REQUEST`: a connection opened and closed for each request. |

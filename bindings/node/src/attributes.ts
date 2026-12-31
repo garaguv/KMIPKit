@@ -2,12 +2,14 @@
 
 import { inspect } from 'node:util';
 
-import { withArena } from './errors.ts';
+import { attempt, withArena } from './errors.ts';
 import { Tag } from './constants.ts';
-import type { CryptographicUsageMask, NameType } from './constants.ts';
+import type { CryptographicUsageMask, NameType, ProtectionLevel } from './constants.ts';
 import { copiesOf, Item, shown, tagOf, takeText, vendorNameOf } from './item.ts';
 import type { VendorAttributeName, VendorAttributeValue } from './item.ts';
 import { Owned } from './life.ts';
+import type { AttributeSource } from './named.ts';
+import { attributeSource } from './named.ts';
 import type { Pointer } from './native.ts';
 import { lib } from './native.ts';
 import { StandardAttributes } from './standard_attributes.ts';
@@ -29,8 +31,9 @@ export class Attributes extends StandardAttributes {
   /** The indexes of what `addRaw` added: a copy of the list keeps them so. */
   readonly #asTheyAre = new Set<number>();
 
-  /** An empty list, or one with copies of `items` (added with `addItem`). */
-  constructor(...items: Item[]) {
+  /** An empty list, or one with copies of `items` (added with `addItem`); a structure is given as it
+   * is, by its name in `types`: `new Attributes({ name: {...} })`. */
+  constructor(...items: (Item | AttributeSource)[]) {
     super();
     const handle = lib().kmip_attributes_new();
     if (handle === null) throw new Error('no memory for a list of attributes');
@@ -42,7 +45,7 @@ export class Attributes extends StandardAttributes {
       },
       'list of attributes',
     );
-    for (const item of items) this.addItem(item);
+    for (const item of items) this.addItem(attributeSource.item(item));
   }
 
   /** A copy of a list that belongs to something else (a response). @internal */
@@ -111,6 +114,30 @@ export class Attributes extends StandardAttributes {
    * made then, and the program asks again without it and sends an Activate. */
   addActive(): this {
     return this.#added(Tag.ACTIVATION_DATE, lib().kmip_attributes_add_active(this.handle));
+  }
+
+  /** Says for how many years, 1 to 136, what the object protects has to be safe, and how well
+   * (`ProtectionLevel`), also against a quantum computer: the attributes *Protection Period*,
+   * *Protection Level* and *Quantum Safe*, in the place of those that are in the list. Of a pair, in
+   * the common attributes. Another number of years is an `InvalidRequest`. A year is of 365.25 days.
+   *
+   * KMIP does not say what the server does with them: it may refuse the key, which is its error as it
+   * came, keep what it was told, or drop it. `client.getProtection` says what it kept.
+   *
+   * The *NIST Security Category* of KMIP 3.0 is not among them: it is a fact of the algorithm, which
+   * the server may set. A program that has to say it writes
+   * `addInteger(Tag.NIST_SECURITY_CATEGORY, 5)`.
+   *
+   * Rust: `.protected_for(years, level)`. From 2.0.0 on. */
+  addProtection(years: number, level: ProtectionLevel): this {
+    const forYears = number(years, 'int32_t', 'the years');
+    const of = number(level, 'uint32_t', 'the level');
+    withArena((arena) => {
+      attempt(arena, (error) =>
+        lib().kmip_attributes_add_protection(this.handle, forYears, of, error),
+      );
+    });
+    return this;
   }
 
   /** An attribute whose value is a Long Integer. */

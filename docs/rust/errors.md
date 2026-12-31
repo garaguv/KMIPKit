@@ -75,7 +75,9 @@ The question that matters after a failed *Create* or *Destroy* is whether
 the server may have done it:
 
 ```rust
-match client.create_aes_key(256).name("backups").send() {
+use kmipkit::protocol::operations::KeyPurpose;
+
+match client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send() {
     Ok(created) => println!("{}", created.unique_identifier),
     // The request never left: asking again cannot make a second key.
     Err(error) if error.nothing_was_sent() => return Err(error.into()),
@@ -88,9 +90,8 @@ match client.create_aes_key(256).name("backups").send() {
 }
 ```
 
-`error.nothing_was_sent()` is what the kind says
-(`error.kind().nothing_was_sent()`: `Configuration`, `Tls`,
-`InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a
+`error.nothing_was_sent()` is true of a request that failed before it left (of the kinds
+`Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed` and `Refused`), and of a
 connection that never opened: nothing listened at the address, the host name
 has no address, or connecting or the TLS handshake took too long. Those are of
 the kind `Connection` or `Timeout`, like a connection lost half way, which may
@@ -101,14 +102,13 @@ may have been sent. Nor of an error of input and output of a transport of the pr
 `io::ErrorKind` does not say when it came (from 1.6.0 on; before, it was true of a
 connection refused and of what is not found).
 
-Of a call that sends several requests the kind does not say it, and the error does, from
-1.6.0 on. The library counts the requests that may have left, and
+Of a call that sends several requests it is of them all, from 1.6.0 on. The library counts the requests that may have left, and
 
 - a request that never left, of a call that had sent others before it (`retire`, `rewrap`,
   `transfer`), is an `Error::LaterRequest`, and it is false;
-- an `Error::Key`, an `Error::Envelope` or an `Error::Transfer` may have come after a request, as for a
-  signature that cannot be checked here, and does not say when it came: it is false, also when the
-  call ended before it sent anything, as for a hash that the key does not take.
+- of an `Error::Key`, an `Error::Envelope` or an `Error::Transfer` it is false if the call had sent a
+  request, as for a signature that cannot be checked here, and true if it ended before, as for a hash that
+  the key does not take (from 2.0.0 on; it was always false before).
 
 The `kind()` of an `Error::LaterRequest` is that of the error inside, which `cause()` gives: a `match` on the
 variant looks at `error.cause()`.
@@ -170,10 +170,10 @@ can be added without breaking programs.
 | `Refused(String)` | `Refused` | The request hook ([`ClientBuilder::request_hook`](request-hook.md)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent. |
 | `Integrity(String)` | `Integrity` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on. |
 | `PlanChanged(String)` | `PlanChanged` | What a plan says is not so any more: the object of a [purge](../shortcuts.md#destroying-an-object-and-all-trace-of-it), the server or the connection is another, and the message says how. From 2.0.0 on. Nothing was touched: make another plan. |
-| `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
-| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` is false of it, whether the KMS was asked or not (from 1.6.0 on). From 1.3.0 on. |
-| `Interrupted(of)` | That of `of.error` | A call of several requests stopped after one of them did something, or may have: wrapping a key [for a cloud](byok.md), [waiting](batches.md#asynchronous-operations) for a deferred answer, a [purge](../shortcuts.md#destroying-an-object-and-all-trace-of-it), or `key_or_create` of [crypto-agility](agility.md#keys-by-name-rotation-and-the-inventory). `of.during` is the request that failed, `of.done` what was done to your objects and `of.left` what the call made and is in the server, each with whether it is sure; `of.may_repeat`, whether to make the call again does nothing twice; `of.correlation_value`, what to wait for again. `cause()` gives `of.error`. From 2.0.0 on; before, `Byok`. |
-| `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
+| `Envelope(why)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
+| `Key(why)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `why.message` is the text. From 1.3.0 on. |
+| `Interrupted(of)` | That of `of.error` | A call of several requests stopped after one of them did something, or may have: wrapping a key [for a cloud](byok.md), [waiting](batches.md#asynchronous-operations) for a deferred answer, or `key_or_create` of [crypto-agility](agility.md#keys-by-name-rotation-and-the-inventory). `of.during` is the request that failed, `of.done` what was done to your objects and `of.left` what the call made and is in the server, each with whether it is sure; `of.may_repeat`, whether to make the call again does nothing twice; `of.correlation_value`, what to wait for again. `cause()` gives `of.error`. From 2.0.0 on; before, `Byok`. |
+| `Transfer(why)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
 | `LaterRequest(error)` | That of `error` | A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`, and those of [crypto-agility](agility.md) on keys and certificates. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |
 | `Encode(_)` | `InvalidRequest` | The request is too large or too deeply nested to encode. |
@@ -188,7 +188,7 @@ can be added without breaking programs.
 | `Pending(correlation_value)` | `Pending` | The server will perform the request later: not a failure ([batches](batches.md#asynchronous-operations)). |
 | `NotPerformed` | `NotPerformed` | A request of a batch the server skipped after an earlier one failed. |
 | `PoolTimeout { waited }` | `PoolTimeout` | Every connection of the pool was in use for as long as `pool_wait` allows. |
-| `PoolClosed` | `Configuration` | The pool, or the one that lent the client, was closed with `Pool::close`. From 1.5.0 on. |
+| `PoolClosed` | `Configuration` | The pool, or the one that lent the client, was closed. From 1.5.0 on. |
 | `NoCommonVersion { server }` | `NoCommonVersion` | The server offers none of the KMIP versions the client may speak. `server` is what it offers. |
 
 The text in `Configuration`, `Setting`, `Handshake` and `Encoding` is one line with
@@ -310,7 +310,9 @@ run time with those built in (`profiles::find("Acme KMS", "2.4.1")` for a
 loaded one).
 
 ```rust
-match client.create_aes_key(256).send() {
+use kmipkit::protocol::operations::KeyPurpose;
+
+match client.create_aes_key(256, KeyPurpose::Encrypt)?.send() {
     Err(error) if error.kind() == kmipkit::ErrorKind::Server => {
         eprintln!("error: {error}");
         if let Some(hint) = error.hint() {

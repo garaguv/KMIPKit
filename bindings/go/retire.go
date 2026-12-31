@@ -17,7 +17,8 @@ type RetireOption interface{ applyRetire(*retirement) }
 
 // retirement is what Retire is told besides the object and the reason.
 type retirement struct {
-	state State
+	reason *Item
+	state  State
 }
 
 type retireOption func(*retirement)
@@ -52,7 +53,7 @@ func WithState(state State) RetireOption {
 //     read is set aside (UnreadableAttributesKeep), whatever the options
 //     say;
 //  2. only if the state is Active, Revoke with reason (a
-//     RevocationReason{...}.Item()); in KMIP 3.0, where Revoke always makes
+//     RevocationReason{...}); in KMIP 3.0, where Revoke always makes
 //     the object Compromised (§6.1.51), Deactivate unless reason is a
 //     compromise, with the message of reason or the name of its code;
 //  3. Destroy, whose response it returns.
@@ -65,10 +66,10 @@ func WithState(state State) RetireOption {
 // is sent, and so are the zero ID and a nil reason.
 //
 //	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
-//	_, err := client.Retire(ctx, kmipkit.TextID(key), reason.Item())
+//	_, err := client.Retire(ctx, kmipkit.TextID(key), reason)
 //
 // Rust: `client.retire(id, reason).send()`.
-func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...RetireOption) (*DestroyResponse, error) {
+func (c *Client) Retire(ctx context.Context, id ID, reason ItemSource, options ...RetireOption) (*DestroyResponse, error) {
 	told, err := retireArguments(ctx, reason, options)
 	if err != nil {
 		return nil, err
@@ -78,7 +79,7 @@ func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...Ret
 		a := newArena()
 		defer a.free()
 		named := a.idPointer(id)
-		r := a.item(reason)
+		r := a.item(told.reason)
 		if a.err != nil {
 			return a.err
 		}
@@ -101,15 +102,15 @@ func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...Ret
 
 // retireArguments checks what Retire is given, before anything is sent,
 // and reads its options.
-func retireArguments(ctx context.Context, reason *Item, options []RetireOption) (retirement, error) {
+func retireArguments(ctx context.Context, reason ItemSource, options []RetireOption) (retirement, error) {
 	var told retirement
 	if ctx != nil {
 		if err := ended(ctx); err != nil {
 			return told, err
 		}
 	}
-	if reason == nil {
-		return told, argumentError("Retire needs a reason: RevocationReason{...}.Item()")
+	if told.reason = itemOf(reason); told.reason == nil {
+		return told, argumentError("Retire needs a reason: RevocationReason{...}")
 	}
 	for _, o := range options {
 		if o != nil {
@@ -123,7 +124,13 @@ func retireArguments(ctx context.Context, reason *Item, options []RetireOption) 
 // does, and gives the connection back.
 //
 // Rust: `client.retire(id, reason).send()`, on a client of the pool.
-func (p *Pool) Retire(ctx context.Context, id ID, reason *Item, options ...RetireOption) (*DestroyResponse, error) {
+func (p *Pool) Retire(ctx context.Context, id ID, reason ItemSource, options ...RetireOption) (*DestroyResponse, error) {
+	// Before a connection is taken: it may use the pool.
+	if given := itemOf(reason); given != nil {
+		reason = given
+	} else {
+		reason = nil
+	}
 	client, err := p.Acquire(ctx)
 	if err != nil {
 		return nil, err

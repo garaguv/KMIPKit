@@ -16,6 +16,7 @@ use kmipkit::client::{CallOptions, ClientBuilder, SharedKey};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     AsynchronousIndicator, BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask,
     Enumeration as _, Mask as _, Operation, ResultReason, State, Tag,
@@ -517,7 +518,11 @@ fn what_was_not_made_as_asked_is_not_given() {
 fn an_object_of_somebody_else_is_not_touched() {
     for at in [Operation::Encapsulate, Operation::DeriveKey] {
         let (wire, mut client, public, _) = Wire::new();
-        let other = client.create_aes_key(256).name("of somebody else").send();
+        let other = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .name("of somebody else")
+            .send();
         let other = other.unwrap().unique_identifier;
         for named in [&other, &public] {
             let before = names(&wire.server);

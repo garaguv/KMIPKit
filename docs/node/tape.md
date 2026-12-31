@@ -7,14 +7,13 @@ your program are on the [page for every language](../tape.md).
 list of attributes, for the `attributes` of the call. To make the key:
 
 ```ts
-import { CryptographicUsageMask, tape, TapeFormat } from 'kmipkit';
+import { CryptographicUsageMask, KeyPurpose, tape, TapeFormat } from 'kmipkit';
 
 // What the program writes on the tape: in LTO-6, at most 32 bytes that the drive does not
 // authenticate, and 60 that it does. Here there are none of these.
 const kad = Buffer.from('backup-00042');
 const none = new Uint8Array();
-const created = await client.createAesKey(256, {
-  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
+const created = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
   attributes: tape.attributesToCreate(TapeFormat.LTO6, kad, none, 'XXA012L6'),
 });
 ```

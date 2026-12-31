@@ -33,7 +33,7 @@ public class KmipKitExample {
     @Bean
     CommandLineRunner example(Pool pool, ObjectProvider<Envelope> envelope) {
         return args -> {
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 System.out.println("the server speaks KMIP "
                     + ProtocolVersion.all(client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions()));
                 Envelope sealer = envelope.getIfAvailable();

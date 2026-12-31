@@ -148,7 +148,7 @@ func getDone(list C.kmip_done_list) (all []Done) {
 //	}
 //
 // The steps depend on the State: Deactivate if it is Active, or Revoke if reason (a
-// RevocationReason{...}.Item(), or nil) is a compromise; Destroy, unless it is
+// RevocationReason{...}, or nil) is a compromise; Destroy, unless it is
 // destroyed already; and Obliterate. The reason is sent only with the first. options
 // is what each request is sent with: settings, a time limit and fields of the header;
 // or nil.
@@ -159,12 +159,12 @@ func getDone(list C.kmip_done_list) (all []Done) {
 // read, is StatusInvalidResponse. From 2.0.0 on.
 //
 // Rust: `client.plan_purge(id, reason)`.
-func (c *Client) PlanPurge(ctx context.Context, id ID, reason *Item, options *CallOptions) (*PurgePlan, error) {
-	plan := &PurgePlan{}
+func (c *Client) PlanPurge(ctx context.Context, id ID, reason ItemSource, options *CallOptions) (*PurgePlan, error) {
+	plan, given := &PurgePlan{}, itemOf(reason)
 	err := c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		named, why, call := a.idPointer(id), a.item(reason), a.call(options)
+		named, why, call := a.idPointer(id), a.item(given), a.call(options)
 		if a.err != nil {
 			return a.err
 		}
@@ -232,7 +232,13 @@ func (c *Client) Purge(ctx context.Context, plan *PurgePlan, options *CallOption
 }
 
 // PlanPurge is Client.PlanPurge on a connection of the pool. From 2.0.0 on.
-func (p *Pool) PlanPurge(ctx context.Context, id ID, reason *Item, options *CallOptions) (*PurgePlan, error) {
+func (p *Pool) PlanPurge(ctx context.Context, id ID, reason ItemSource, options *CallOptions) (*PurgePlan, error) {
+	// Before a connection is taken: it may use the pool.
+	if given := itemOf(reason); given != nil {
+		reason = given
+	} else {
+		reason = nil
+	}
 	client, err := p.Acquire(ctx)
 	if err != nil {
 		return nil, err

@@ -33,11 +33,11 @@ Homebrew's. On Windows the build is told where OpenSSL is with
 |---|---|---|---|
 | Rust | 1.94 or later | Nothing. The asynchronous client is the feature `tokio`. | [rust.md](rust.md) |
 | C | C11; the header is also checked as C++11 and C++17 | `make` or CMake for the examples | [c-abi.md](c-abi.md) |
-| Java | 22 or later | Maven to build. No JNI: the Foreign Function & Memory API. | [java.md](java.md) |
-| C# (.NET) | .NET 8 (LTS) or later | .NET 8 SDK to build. Source-generated `[LibraryImport]` P/Invoke; NativeAOT compatible. | [csharp.md](csharp.md) |
+| Java | 25 or later | Maven to build. No JNI: the Foreign Function & Memory API. | [java.md](java.md) |
+| C# (.NET) | .NET 10 (LTS) or later | .NET 10 SDK to build. Source-generated `[LibraryImport]` P/Invoke; NativeAOT compatible. | [csharp.md](csharp.md) |
 | C++ | C++20 | CMake 3.21+ (`find_package(kmipkit-cpp)` or `pkg-config`). Zero third-party runtime dependencies. | [cpp.md](cpp.md) |
-| Python | 3.10 or later | Nothing: `ctypes`. | [python.md](python.md) |
-| Go | 1.24 or later | cgo, so a C compiler; on Windows, a MinGW-w64 GCC. | [go.md](go.md) |
+| Python | 3.11 or later | Nothing: `ctypes`. | [python.md](python.md) |
+| Go | 1.26 or later | cgo, so a C compiler; on Windows, a MinGW-w64 GCC. | [go.md](go.md) |
 | Node.js | 22.13 or later | Nothing to use it from npm. To build it: a C compiler; npm brings the headers and the tools, by its lock file. | [node.md](node.md) |
 
 C, Java, C#, C++, Python, Go and Node.js load the native library `kmipkit_c`
@@ -135,11 +135,11 @@ and Windows on x86-64.
 | The stack each call uses, in the build a release has ([the measures](evaluating/stack.md)) | yes | yes | yes | `ci.yml` |
 | The C library without its asynchronous pool and the probe: its tests, the C program included, and a program built against it | yes | | | `ci.yml` |
 | The C library installed with `make install` and found with pkg-config | yes | yes | | `ci.yml` |
-| Java 22 and Java 25 | yes | yes | yes | `java.yml` |
-| C# (.NET 8) | yes | yes | yes | `csharp.yml` |
+| Java 25 | yes | yes | yes | `java.yml` |
+| C# (.NET 10) | yes | yes | yes | `csharp.yml` |
 | C++20 (`bindings/cpp`, CMake + CTest + install) | yes | yes | yes | `cpp.yml` |
-| Python 3.10 and Python 3.15 | yes | yes | yes | `python.yml` |
-| Go 1.24 and the current stable Go | yes, also with the race detector | yes | yes, with MinGW-w64 | `go.yml` |
+| Python 3.11 and Python 3.15 | yes | yes | yes | `python.yml` |
+| Go 1.26 and the current stable Go | yes, also with the race detector | yes | yes, with MinGW-w64 | `go.yml` |
 | Node.js 22 and 26, and 24 on Linux | yes | yes | yes | `node.yml` |
 | The [PKCS#11 module](pkcs11.md) as it is released, through its functions, when it or the library changes | yes, on arm64 too | yes | yes | `pkcs11.yml` |
 | The [Terraform provider](terraform.md) as it is released, with Terraform, when it or the library changes | yes, on arm64 too | yes | yes | `terraform.yml` |

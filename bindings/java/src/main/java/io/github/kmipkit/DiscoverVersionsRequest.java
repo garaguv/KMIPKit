@@ -66,7 +66,7 @@ public final class DiscoverVersionsRequest extends Request<DiscoverVersionsRespo
      * Items with tag {@code ProtocolVersion}.
      * Null if absent, which is not the same as empty.
      *
-     * The same, from each: an item, or a structure. From 1.7.0 on.
+     * The same, from each: an item, or a structure. From 2.0.0 on.
      *
      * @param first the first
      * @param more the others

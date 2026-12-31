@@ -59,14 +59,13 @@ int main(int argc, char** argv) {
             auto options = server.tls_options(static_cast<std::uint16_t>(std::stoi(answer.substr(11))));
             options.versions = {Version::V3_0};
             auto client = Client::connect(options);
-            const auto pair = client.create_key_pair(Algorithm::EC, 256)
-                .usage(spec::CryptographicUsageMask::Sign, spec::CryptographicUsageMask::Verify).send();
+            const auto pair = client.create_key_pair(Algorithm::EC, 256, kmipkit::KeyPurpose::Sign)
+                .send();
             const Id& secret = pair.private_key_unique_identifier;
             const Id& shared = pair.public_key_unique_identifier;
             KMIP_CHECK(secret.kind == IdKind::Reference);
             client.activate(secret).send();
-            const Id key = client.create_aes_key(256)
-                .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+            const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                 .send().unique_identifier;
             client.activate(key).send();
 
@@ -116,8 +115,7 @@ int main(int argc, char** argv) {
         }},
         {"common_key_error_after_the_server_was_asked", [&] {
             auto client = connected();
-            const Id key = client.create_aes_key(256)
-                               .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+            const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                .send()
                                .unique_identifier;
             (void)client.activate(key).send();
@@ -131,19 +129,18 @@ int main(int argc, char** argv) {
             KMIP_CHECK(!rewrapped.nothing_was_sent());
             const auto unsealed = error_of<ConfigurationError>(
                 [&] { (void)other.seal(client, data, {}); }, ErrorKind::Configuration);
-            KMIP_CHECK(!unsealed.nothing_was_sent());
+            KMIP_CHECK(unsealed.nothing_was_sent());
             const auto read = error_of<ConfigurationError>(
                 [&] { (void)JwsKey(client, key); }, ErrorKind::Configuration);
             KMIP_CHECK(!read.nothing_was_sent());
             const std::vector<std::uint8_t> none{'n', 'o', 'n', 'e'};
             const auto wrapped = error_of<ConfigurationError>(
                 [&] { (void)Byok::wrap(client, key, Cloud::Aws, none); }, ErrorKind::Configuration);
-            KMIP_CHECK(!wrapped.nothing_was_sent());
+            KMIP_CHECK(wrapped.nothing_was_sent());
         }},
         {"common_later_request_refused", [&] {
             auto client = connected();
-            const Id key = client.create_aes_key(256)
-                               .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+            const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                .send()
                                .unique_identifier;
             (void)client.activate(key).send();

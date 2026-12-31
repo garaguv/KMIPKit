@@ -20,7 +20,8 @@ use kmipkit::client::WithAttributes;
 use kmipkit::jws::{self, JwsKey};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicDomainParameters;
-use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, RecommendedCurve};
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
@@ -47,11 +48,10 @@ impl Signer {
     /// its settings.
     fn new(client: &mut Client, made: &mut Vec<Identifier>) -> Result<Signer, Error> {
         let pair = client
-            .create_key_pair(CryptographicAlgorithm::Ec, 256)
+            .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
             .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
                 RecommendedCurve::P256,
             ))
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
             .send()?;
         let private = pair.private_key_unique_identifier;
         let public = pair.public_key_unique_identifier;

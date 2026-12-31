@@ -31,7 +31,7 @@ public sealed class Digest : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
-    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="HashingAlgorithm"/>, and returns the structure. From 2.0.0 on.</summary>
     public Digest WithHashingAlgorithm(uint value)
     {
         HashingAlgorithm = value;
@@ -44,7 +44,7 @@ public sealed class Digest : KmipStructure
     /// </summary>
     public byte[]? DigestValue { get; set; }
 
-    /// <summary>Sets <see cref="DigestValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="DigestValue"/>, and returns the structure. From 2.0.0 on.</summary>
     public Digest WithDigestValue(byte[]? value)
     {
         DigestValue = value;
@@ -59,7 +59,7 @@ public sealed class Digest : KmipStructure
     /// </summary>
     public uint KeyFormatType { get; set; }
 
-    /// <summary>Sets <see cref="KeyFormatType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="KeyFormatType"/>, and returns the structure. From 2.0.0 on.</summary>
     public Digest WithKeyFormatType(uint value)
     {
         KeyFormatType = value;

@@ -462,6 +462,7 @@ public sealed class CommonRestTest
         // An algorithm, a type of object and a tag.
         _ when type == typeof(uint) => shortcut == "DeleteAttribute" ? Tag.Comment : CryptographicAlgorithm.Aes,
         _ when type == typeof(int) => 256,
+        _ when type == typeof(KeyPurpose) => shortcut == "CreateKeyPair" ? KeyPurpose.Sign : KeyPurpose.Encrypt,
         _ when type == typeof(byte[]) => new byte[] { 1, 2 },
         _ when type == typeof(OperationData) => OperationData.OutputOf(1),
         _ when type == typeof(VendorAttributeName) => new VendorAttributeName("acme", "tier"),
@@ -543,14 +544,14 @@ public sealed class CommonRestTest
             new CreateRequest().WithObjectType(ObjectType.SecretData));
         Same(() => client.SetAttribute("k", comment).Send(),
             new SetAttributeRequest().WithUniqueIdentifier("k").WithNewAttribute(comment));
-        Same(() => client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048).WithPrivateKeyAttribute(comment)
+        Same(() => client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048, KeyPurpose.Sign).WithPrivateKeyAttribute(comment)
                 .WithPublicKeyAttribute(contact).Send(),
             new CreateKeyPairRequest()
                 .WithCommonAttributes(new Attributes()
                     .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Rsa)
                     .AddInteger(Tag.CryptographicLength, 2048))
-                .WithPrivateKeyAttributes(new Attributes().AddItem(comment))
-                .WithPublicKeyAttributes(new Attributes().AddItem(contact)));
+                .WithPrivateKeyAttributes(new Attributes().AddUsage(CryptographicUsageMask.Sign).AddItem(comment))
+                .WithPublicKeyAttributes(new Attributes().AddUsage(CryptographicUsageMask.Verify).AddItem(contact)));
         Same(() => client.Locate().WithOffsetItems(5).Send(), new LocateRequest().WithOffsetItems(5));
         Same(() => client.Get("k").WithKeyFormat(KeyFormatType.Raw).WithKeyWrapType(KeyWrapType.AsRegistered)
                 .WithKeyCompression(KeyCompressionType.EcPublicKeyTypeUncompressed).WithWrappedWith(wrapped).Send(),

@@ -19,7 +19,7 @@ import (
 
 // purger is what plans and purges: a client, a pool and an asynchronous pool.
 type purger interface {
-	PlanPurge(ctx context.Context, id kmipkit.ID, reason *kmipkit.Item, options *kmipkit.CallOptions) (*kmipkit.PurgePlan, error)
+	PlanPurge(ctx context.Context, id kmipkit.ID, reason kmipkit.ItemSource, options *kmipkit.CallOptions) (*kmipkit.PurgePlan, error)
 	Purge(ctx context.Context, plan *kmipkit.PurgePlan, options *kmipkit.CallOptions) (*kmipkit.Purged, error)
 }
 
@@ -48,7 +48,7 @@ func (s *testServer) purgings(t *testing.T, script string) []purging {
 		options := s.scripted(t, script)
 		options.Version = kmipkit.Version30
 		client := s.connect(t, options)
-		key := must(client.CreateAESKey(t.Context(), 256, kmipkit.WithName("purged"))).UniqueIdentifier
+		key := must(client.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("purged"))).UniqueIdentifier
 		must(client.Activate(t.Context(), new(kmipkit.ActivateRequest).WithUniqueIdentifier(key)))
 		one := purging{client, client, key}
 		switch way {
@@ -222,7 +222,7 @@ func TestAPurgeNeedsAPlan(t *testing.T) {
 			expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
 		}
 		reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise}
-		plan := must(of.PlanPurge(t.Context(), of.key, reason.Item(), nil))
+		plan := must(of.PlanPurge(t.Context(), of.key, reason, nil))
 		expect(t, plan.Steps[0] == kmipkit.OperationRevoke, fmt.Sprint(plan.Steps))
 		expect(t, must(of.Purge(t.Context(), plan, nil)).Confirmed, "confirmed")
 	}

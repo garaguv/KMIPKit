@@ -39,6 +39,10 @@ func (o startOption) applyRegister(r *RegisterRequest) { r.Attributes = o.made }
 // SM4, ChaCha20, ChaCha20-Poly1305 or an HMAC, or that has no key of that
 // length, is a StatusConfiguration error.
 //
+// The server decides whether the key may be taken out of it:
+// WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
+//
 // Rust: `client.register_symmetric_key(algorithm, key, usage)`.
 func NewSymmetricKeyRegisterRequest(algorithm CryptographicAlgorithm, key []byte, usage CryptographicUsageMask, options ...RegisterOption) (*RegisterRequest, error) {
 	return fileRequest(key, options, func(list *C.kmip_attributes, object **C.kmip_item, data *C.uint8_t, size C.size_t, failure **C.kmip_error) C.kmip_status {
@@ -61,6 +65,10 @@ func (o operations) RegisterSymmetricKey(ctx context.Context, algorithm Cryptogr
 // NewPrivateKeyRegisterRequest is a Register of a private key as a file has it, in PEM
 // or DER. One that is encrypted needs its passphrase, which is "" for none:
 // without it that is a StatusConfiguration error, and nobody is asked for it.
+//
+// The server decides whether the key may be taken out of it:
+// WithAttribute(Boolean(TagSensitive, true)) lets it out only wrapped, and
+// Boolean(TagExtractable, false) never.
 //
 // Rust: `client.register_private_key(key, usage, passphrase)`.
 func NewPrivateKeyRegisterRequest(key []byte, usage CryptographicUsageMask, passphrase string, options ...RegisterOption) (*RegisterRequest, error) {

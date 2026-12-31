@@ -191,15 +191,14 @@ std::cout << back.describe() << '\n'; // for a log: key material is hidden
 a [`Naming`](settings.md#naming) for the forms of JSON and XML that are not
 the standard's.
 
-For bytes the program does not trust, `Item::decode_with(encoding, bytes,
-max_message_size, max_depth)` reads within limits: the most bytes, in the three
-encodings, and the deepest nesting (at most 128); 0 is the default of each, 16
-MiB and 64 levels. What is beyond one throws `LibraryError` of kind
-`InvalidArgument`. And `item.describe(naming)` writes what is of the products
-in `naming.vendors` by its name instead of its number. Both from 1.4.0 on.
-`Item::decode_within`, from 1.6.0 on, takes after the depth the most items,
-counting each structure and each field; 0 is 262,144, or one for each 64 bytes
-of `max_message_size` if that is more.
+For bytes the program does not trust, `Item::decode(encoding, bytes, limits)`
+reads within a `DecodeLimits`: `max_message_size`, the most bytes, in the three
+encodings; `max_depth`, the deepest nesting (at most 128); and
+`max_message_items`, the most items, counting each structure and each field. 0 is
+the default of each: 16 MiB, for TTLV too, 64 levels, and 262,144 items, or one
+for each 64 bytes of the first if that is more. What is beyond one throws
+`LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what
+is of the products in `naming.vendors` by its name instead of its number.
 
 An item that cannot be written throws `InvalidArgumentError`, and nothing is
 sent: an empty `Item` inside another, a tag that is not one, or a text that is
@@ -237,7 +236,7 @@ if (wrapped.key_block.wrapped_key_value) {
 }
 ```
 
-From 1.7.0 on a structure can be given where an item is asked for, in a field of a
+From 2.0.0 on a structure can be given where an item is asked for, in a field of a
 request, a shortcut or a list of attributes, with no `to_item()`; and each member of
 a request and of a structure has a method, `with_` and its name, that returns the
 object, to give several in a chain:

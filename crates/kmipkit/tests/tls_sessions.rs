@@ -86,11 +86,11 @@ fn every_request_after_the_first_reuses_a_session() {
         let kept_open =
             builder(server.port, config(&certificates)).connection(Connection::Persistent);
         let pool = Pool::new(kept_open, 2).unwrap();
-        pool.get().unwrap().send(&discover()).unwrap();
+        pool.acquire().unwrap().send(&discover()).unwrap();
         server.lose(1);
-        pool.get().unwrap().send(&discover()).unwrap();
+        pool.acquire().unwrap().send(&discover()).unwrap();
         assert_eq!(counts(&server), (2, 1), "{tls:?}");
-        let (mut one, mut two) = (pool.get().unwrap(), pool.get().unwrap());
+        let (mut one, mut two) = (pool.acquire().unwrap(), pool.acquire().unwrap());
         one.send(&discover()).unwrap();
         two.send(&discover()).unwrap();
         assert_eq!(counts(&server), (3, 2), "{tls:?}");
@@ -184,11 +184,11 @@ fn a_session_does_not_pass_a_common_name_for_who_does_not_take_it() {
     for tls in BOTH {
         let server = serve_with_sessions(&certificates, tls);
         let config = certificates.config().server_name("kms.example.com");
-        let lax = builder(server.port, config.clone());
+        let lax = builder(server.port, config.clone().allow_common_name());
         requests(&lax, 2);
         let before = counts(&server).1;
         assert!(before > 0, "{tls:?}");
-        let strict = lax.clone().tls(config.require_subject_alt_name());
+        let strict = lax.clone().tls(config);
         let error = strict.connect().and_then(|mut client| {
             client.send(&discover())?;
             Ok(())

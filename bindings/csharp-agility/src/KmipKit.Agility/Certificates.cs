@@ -137,8 +137,8 @@ public sealed record CertificateInventory(IReadOnlyList<InventoryCertificate> Ce
     /// </summary>
     public string? Json { get; init; }
 
-    /// <summary>Whether they have the same certificates and are as complete, as before 1.4.0: <see cref="Json"/> says the
-    /// same again, and is not compared.</summary>
+    /// <summary>Whether they have the same certificates and are as complete. <see cref="Json"/> is not compared: one made by
+    /// the program has none, and is equal to the one read that has its certificates.</summary>
     public bool Equals(CertificateInventory? other) =>
         other is not null
         && EqualityComparer<IReadOnlyList<InventoryCertificate>>.Default.Equals(Certificates, other.Certificates)
@@ -272,7 +272,7 @@ public static unsafe class Certificates
         {
             KmipAgilityInventoryOptions given = options;
             AgilityException.Check(
-                AgilityNative.kmip_agility_certificates_start_with(
+                AgilityNative.kmip_agility_certificates_start(
                     (ulong)(within.Ticks / TimeSpan.TicksPerSecond),
                     (nint)(&given),
                     (uint)sender.Version,

@@ -51,10 +51,10 @@ public class KmipKitProperties {
      */
     private Path crlFile;
     /**
-     * Looks for the name of the server only in the <i>Subject Alternative Name</i> of its certificate. Default: a
-     * certificate with no host name there is taken by its <i>Common Name</i>.
+     * Takes the certificate of the server by its <i>Common Name</i>, if it has no host name in its <i>Subject Alternative
+     * Name</i>. Default: the name is looked for only there.
      */
-    private boolean requireSubjectAltName;
+    private boolean allowCommonName;
     /** Makes a whole TLS handshake for every connection. Default: a later one offers the TLS session of an earlier one. */
     private boolean disableTlsSessionReuse;
     /** The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. */
@@ -549,19 +549,29 @@ public class KmipKitProperties {
     public void setCrlFile(Path crlFile) { this.crlFile = crlFile; }
 
     /**
-     * Gives {@code kmipkit.require-subject-alt-name}.
+     * Gives {@code kmipkit.allow-common-name}.
      *
      * @return its value
      */
-    public boolean isRequireSubjectAltName() { return requireSubjectAltName; }
+    public boolean isAllowCommonName() { return allowCommonName; }
 
     /**
-     * Sets {@code kmipkit.require-subject-alt-name}.
+     * Sets {@code kmipkit.allow-common-name}.
      *
-     * @param requireSubjectAltName its value
+     * @param allowCommonName its value
      */
-    public void setRequireSubjectAltName(boolean requireSubjectAltName) {
-        this.requireSubjectAltName = requireSubjectAltName;
+    public void setAllowCommonName(boolean allowCommonName) {
+        this.allowCommonName = allowCommonName;
+    }
+
+    /**
+     * Refuses {@code kmipkit.require-subject-alt-name}, which is gone: Spring would pass over a property it does not know.
+     *
+     * @param required its value
+     */
+    public void setRequireSubjectAltName(boolean required) {
+        throw new IllegalArgumentException("kmipkit.require-subject-alt-name is what is always done from 2.0.0 on: take it "
+            + "out; for a certificate with only a Common Name, kmipkit.allow-common-name=true");
     }
 
     /**

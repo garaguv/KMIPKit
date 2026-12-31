@@ -82,7 +82,7 @@ def private_key(pool: Pool, private_key: str | Id, public_key: str | Id) -> _RSA
 
 
 def _refused(what: str) -> ConfigurationError:
-    return ConfigurationError(f"KMIPKit: {what}")
+    return ConfigurationError(f"KMIPKit: {what}", nothing_was_sent=True)
 
 
 def _no_material() -> NoReturn:
@@ -98,7 +98,7 @@ class _Held(Uncopied):
         public = id_pointer(public_key, "public_key")
         error = c_void_p()
         with received(lib.kmip_signing_key_free) as out:
-            with pool.get() as client, client._life.call() as c:
+            with pool.acquire() as client, client._life.call() as c:
                 status = lib.kmip_signing_key_read(c, private, public, byref(out), byref(error))
             check(status, error)
             self._handle = taken(out)
@@ -127,7 +127,7 @@ class _Held(Uncopied):
         given, length = buffer(data, "data")
         error = c_void_p()
         with _received_buffer() as out:
-            with self.pool.get() as client, client._life.call() as c:
+            with self.pool.acquire() as client, client._life.call() as c:
                 status = lib.kmip_signing_key_sign(
                     self._handle,
                     c,
@@ -215,7 +215,7 @@ class _RSA(_Remote, rsa.RSAPrivateKey):
         parameters = _oaep(padding)
         if not isinstance(ciphertext, BYTES):
             raise TypeError(f"ciphertext is bytes, not {type(ciphertext).__name__}")
-        with self._held.pool.get() as client:
+        with self._held.pool.acquire() as client:
             answer = client.send(
                 DecryptRequest(
                     unique_identifier=self._held.private_key,

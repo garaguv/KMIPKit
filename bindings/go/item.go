@@ -50,11 +50,11 @@ type Item struct {
 
 // ItemSource is what can be given where an item is asked for: an item, or a
 // structure of KMIP by its fields (CryptographicParameters, KeyBlock...). From
-// 1.7.0 on.
+// 2.0.0 on.
 type ItemSource interface{ ToItem() (*Item, error) }
 
 // ToItem is the item itself: with it an item is an ItemSource, as the
-// structures are. From 1.7.0 on.
+// structures are. From 2.0.0 on.
 func (i *Item) ToItem() (*Item, error) { return i, nil }
 
 // itemOf is the item of source; nil for nil, a structure too. If the structure
@@ -375,7 +375,7 @@ func (i *Item) String() string {
 		return "<" + a.err.Error() + ">"
 	}
 	// The library ends its description with a newline; a String does not.
-	return strings.TrimSuffix(takeText(C.kmip_item_describe(item)), "\n")
+	return strings.TrimSuffix(takeText(C.kmip_item_describe(item, nil)), "\n")
 }
 
 // DescribeNaming is String with the items and values of the products in
@@ -396,7 +396,7 @@ func (i *Item) DescribeNaming(naming *Naming) (string, error) {
 	if a.err != nil {
 		return "", a.err
 	}
-	text := C.kmip_item_describe_naming(item, names)
+	text := C.kmip_item_describe(item, names)
 	if text == nil {
 		return "", argumentError("Naming.Vendors: the library knows no product called so")
 	}
@@ -710,7 +710,7 @@ func EncodeNaming(item *Item, encoding Encoding, naming *Naming) ([]byte, error)
 	}
 	out := newBuffer()
 	var failure *C.kmip_error
-	status := C.kmip_item_encode_naming(c, C.uint32_t(encoding), names, &out, &failure)
+	status := C.kmip_item_encode(c, C.uint32_t(encoding), names, &out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
@@ -725,16 +725,30 @@ func Decode(encoding Encoding, data []byte) (*Item, error) {
 // DecodeNaming is Decode with the names said by naming (nil: those of the
 // specification only).
 func DecodeNaming(encoding Encoding, data []byte, naming *Naming) (*Item, error) {
+	// The names are for text: none for TTLV, which is then of any size.
+	if naming == nil || encoding == EncodingTTLV {
+		return readItem(encoding, data, nil)
+	}
+	return readItem(encoding, data, func(a *arena, how *C.kmip_reading) { how.names = a.naming(naming) })
+}
+
+// readItem reads an item as fill says; without it, TTLV of any size.
+func readItem(encoding Encoding, data []byte, fill func(*arena, *C.kmip_reading)) (*Item, error) {
 	a := newArena()
 	defer a.free()
 	bytes := a.bytes(nonNil(data))
-	names := a.naming(naming)
+	var how *C.kmip_reading
+	if fill != nil {
+		how = (*C.kmip_reading)(a.alloc(C.sizeof_kmip_reading))
+		*how = C.kmip_reading{size: C.sizeof_kmip_reading}
+		fill(a, how)
+	}
 	if a.err != nil {
 		return nil, a.err
 	}
 	var out *C.kmip_item
 	var failure *C.kmip_error
-	status := C.kmip_item_decode_naming(C.uint32_t(encoding), bytes.data, bytes.len, names, &out, &failure)
+	status := C.kmip_item_decode(C.uint32_t(encoding), bytes.data, bytes.len, how, &out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
@@ -770,24 +784,12 @@ type DecodeLimits struct {
 // trust. What is beyond one is an error of kind StatusInvalidArgument, as
 // anything else that cannot be read. From 1.6.0 on.
 func DecodeWithin(encoding Encoding, data []byte, naming *Naming, limits DecodeLimits) (*Item, error) {
-	a := newArena()
-	defer a.free()
-	bytes := a.bytes(nonNil(data))
-	names := a.naming(naming)
-	size := a.count("maxMessageSize", limits.MaxMessageSize)
-	depth := a.count("maxDepth", limits.MaxDepth)
-	items := a.count("maxMessageItems", limits.MaxMessageItems)
-	if a.err != nil {
-		return nil, a.err
-	}
-	var out *C.kmip_item
-	var failure *C.kmip_error
-	status := C.kmip_item_decode_within(C.uint32_t(encoding), bytes.data, bytes.len, names, size, depth, items, &out, &failure)
-	if status != C.KMIP_STATUS_OK {
-		return nil, newError(status, failure)
-	}
-	defer C.kmip_item_free(out)
-	return getItem(out), nil
+	return readItem(encoding, data, func(a *arena, how *C.kmip_reading) {
+		how.names = a.naming(naming)
+		how.max_message_size = a.count("maxMessageSize", limits.MaxMessageSize)
+		how.max_depth = a.count("maxDepth", limits.MaxDepth)
+		how.max_message_items = a.count("maxMessageItems", limits.MaxMessageItems)
+	})
 }
 
 // ObjectKeyBytes is the key (or secret) of an object as bytes: what is

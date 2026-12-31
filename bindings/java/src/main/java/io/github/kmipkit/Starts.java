@@ -1,6 +1,5 @@
 package io.github.kmipkit;
 
-import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
@@ -21,30 +20,6 @@ final class Starts {
     /** Rust's {@code create(object_type)}: the type, and nothing else. */
     static CreateRequest create(int objectType) {
         return new CreateRequest().objectType(objectType);
-    }
-
-    /**
-     * Rust's {@code create_symmetric_key(algorithm, length)}: a Symmetric Key,
-     * with the algorithm and then the length first in its attributes.
-     */
-    static CreateRequest createSymmetricKey(int algorithm, int length) {
-        return create(ObjectType.SYMMETRIC_KEY).attributes(algorithmAndLength(algorithm, length));
-    }
-
-    /** Rust's {@code create_aes_key(length)}: {@link #createSymmetricKey} with AES. */
-    static CreateRequest createAesKey(int length) {
-        return createSymmetricKey(CryptographicAlgorithm.AES, length);
-    }
-
-    /** Rust's {@code create_key_pair(algorithm, length)}: both in the common attributes. */
-    static CreateKeyPairRequest createKeyPair(int algorithm, int length) {
-        return new CreateKeyPairRequest().commonAttributes(algorithmAndLength(algorithm, length));
-    }
-
-    private static Attributes algorithmAndLength(int algorithm, int length) {
-        return new Attributes()
-            .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm)
-            .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
     }
 
     /** A function of C that fills the lists of a new key: one, or the three of a pair. */
@@ -78,11 +53,18 @@ final class Starts {
             .commonAttributes(made[0]).privateKeyAttributes(made[1]).publicKeyAttributes(made[2]);
     }
 
-    /** Rust's {@code create_aes_key_for(length, purpose)}. */
-    static CreateRequest createAesKeyFor(int length, KeyPurpose purpose) {
+    /** Rust's {@code create_aes_key(length, purpose)}. */
+    static CreateRequest createAesKey(int length, KeyPurpose purpose) {
         Objects.requireNonNull(purpose, "purpose");
-        return key((lists, error) -> Native.kmip_create_request_set_aes_key_for(
+        return key((lists, error) -> Native.kmip_create_request_set_aes_key(
             MemorySegment.NULL, lists[0], length, purpose.number(), error));
+    }
+
+    /** Rust's {@code create_symmetric_key(algorithm, length, purpose)}. */
+    static CreateRequest createSymmetricKey(int algorithm, int length, KeyPurpose purpose) {
+        Objects.requireNonNull(purpose, "purpose");
+        return key((lists, error) -> Native.kmip_create_request_set_symmetric_key(
+            MemorySegment.NULL, lists[0], algorithm, length, purpose.number(), error));
     }
 
     /** Rust's {@code create_hmac_key(hashing_algorithm, length)}. */
@@ -103,6 +85,13 @@ final class Starts {
         Objects.requireNonNull(purpose, "purpose");
         return pair((lists, error) -> Native.kmip_create_key_pair_request_set_ec(
             MemorySegment.NULL, lists[0], lists[1], lists[2], curve, purpose.number(), error));
+    }
+
+    /** Rust's {@code create_key_pair(algorithm, length, purpose)}. */
+    static CreateKeyPairRequest createKeyPair(int algorithm, int length, KeyPurpose purpose) {
+        Objects.requireNonNull(purpose, "purpose");
+        return pair((lists, error) -> Native.kmip_create_key_pair_request_set_algorithm(
+            MemorySegment.NULL, lists[0], lists[1], lists[2], algorithm, length, purpose.number(), error));
     }
 
     /** Rust's {@code create_key_pair_of(algorithm)}. */

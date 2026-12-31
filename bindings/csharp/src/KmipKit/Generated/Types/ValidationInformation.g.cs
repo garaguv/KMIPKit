@@ -40,7 +40,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public uint ValidationAuthorityType { get; set; }
 
-    /// <summary>Sets <see cref="ValidationAuthorityType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationAuthorityType"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationAuthorityType(uint value)
     {
         ValidationAuthorityType = value;
@@ -53,7 +53,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationAuthorityCountry { get; set; }
 
-    /// <summary>Sets <see cref="ValidationAuthorityCountry"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationAuthorityCountry"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationAuthorityCountry(string? value)
     {
         ValidationAuthorityCountry = value;
@@ -66,7 +66,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationAuthorityUri { get; set; }
 
-    /// <summary>Sets <see cref="ValidationAuthorityUri"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationAuthorityUri"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationAuthorityUri(string? value)
     {
         ValidationAuthorityUri = value;
@@ -78,7 +78,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public int ValidationVersionMajor { get; set; }
 
-    /// <summary>Sets <see cref="ValidationVersionMajor"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationVersionMajor"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationVersionMajor(int value)
     {
         ValidationVersionMajor = value;
@@ -91,7 +91,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public int? ValidationVersionMinor { get; set; }
 
-    /// <summary>Sets <see cref="ValidationVersionMinor"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationVersionMinor"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationVersionMinor(int? value)
     {
         ValidationVersionMinor = value;
@@ -105,7 +105,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public uint ValidationType { get; set; }
 
-    /// <summary>Sets <see cref="ValidationType"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationType"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationType(uint value)
     {
         ValidationType = value;
@@ -117,7 +117,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public int ValidationLevel { get; set; }
 
-    /// <summary>Sets <see cref="ValidationLevel"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationLevel"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationLevel(int value)
     {
         ValidationLevel = value;
@@ -130,7 +130,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationCertificateIdentifier { get; set; }
 
-    /// <summary>Sets <see cref="ValidationCertificateIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationCertificateIdentifier"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationCertificateIdentifier(string? value)
     {
         ValidationCertificateIdentifier = value;
@@ -143,7 +143,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationCertificateUri { get; set; }
 
-    /// <summary>Sets <see cref="ValidationCertificateUri"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationCertificateUri"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationCertificateUri(string? value)
     {
         ValidationCertificateUri = value;
@@ -156,7 +156,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public string? ValidationVendorUri { get; set; }
 
-    /// <summary>Sets <see cref="ValidationVendorUri"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationVendorUri"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationVendorUri(string? value)
     {
         ValidationVendorUri = value;
@@ -169,7 +169,7 @@ public sealed class ValidationInformation : KmipStructure
     /// </summary>
     public IReadOnlyList<string> ValidationProfiles { get; set; } = [];
 
-    /// <summary>Sets <see cref="ValidationProfiles"/>, and returns the structure. From 1.7.0 on.</summary>
+    /// <summary>Sets <see cref="ValidationProfiles"/>, and returns the structure. From 2.0.0 on.</summary>
     public ValidationInformation WithValidationProfiles(IReadOnlyList<string> value)
     {
         ValidationProfiles = value;

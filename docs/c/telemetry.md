@@ -176,7 +176,7 @@ int main(void)
     kmip_error *error = NULL;
     kmip_status status = kmip_pool_new(&options, 2, &pool, &error);
     if (status == KMIP_STATUS_OK) {
-        status = kmip_pool_get(pool, &client, &error);
+        status = kmip_pool_acquire(pool, &client, &error);
     }
     char name[64];
     common_unique_name(name, sizeof name, "telemetry");

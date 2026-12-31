@@ -281,10 +281,17 @@ void register_the_line(On& on, const Row& row) {
 template <typename On>
 void make_the_key(On& client, const Row& row) {
     const std::string& kind = row[1];
-    const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stol(row[at])); };
-    const auto purpose = [&] { return static_cast<KeyPurpose>(std::stoul(row[3])); };
-    if (kind == "aes_key_for") {
-        sent_by(client.create_aes_key_for(number(2), purpose()).active());
+    // Unsigned: a vendor's algorithm does not fit in the `long` of Windows.
+    const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stoul(row[at])); };
+    const auto purpose = [&](std::size_t at = 3) { return static_cast<KeyPurpose>(std::stoul(row[at])); };
+    if (kind == "aes_key") {
+        sent_by(client.create_aes_key(number(2), purpose()).active());
+    } else if (kind == "symmetric_key") {
+        const auto algorithm = static_cast<spec::CryptographicAlgorithm>(number(2));
+        sent_by(client.create_symmetric_key(algorithm, number(3), purpose(4)).active());
+    } else if (kind == "algorithm") {
+        const auto algorithm = static_cast<spec::CryptographicAlgorithm>(number(2));
+        sent_by(client.create_key_pair(algorithm, number(3), purpose(4)).active());
     } else if (kind == "hmac_key") {
         const auto hash = static_cast<spec::HashingAlgorithm>(number(2));
         sent_by(client.create_hmac_key(hash, number(3)).active());
@@ -357,12 +364,8 @@ int main() {
         {"common_item_read_within_limits", [] {
             for (const auto& row : rows("item_read_within_limits")) {
                 const auto read = [&] {
-                    (void)Item::decode_within(
-                        Encoding::Ttlv,
-                        unhex_bytes(row[0]),
-                        std::stoul(row[1]),
-                        std::stoul(row[2]),
-                        std::stoul(row[3]));
+                    (void)Item::decode(Encoding::Ttlv, unhex_bytes(row[0]),
+                        DecodeLimits{std::stoul(row[1]), std::stoul(row[2]), std::stoul(row[3])});
                 };
                 if (row[4] == "read") {
                     read();
@@ -594,7 +597,7 @@ int main() {
             }
             Connected on;
             fails([&] {
-                (void)on.client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256)
+                (void)on.client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256, kmipkit::KeyPurpose::Encrypt)
                     .vendor_attribute(name, 365).send();
             });
             fails([&] { (void)on.client.get_attributes("key").attribute({"example", "tier"}).send(); });
@@ -634,7 +637,7 @@ int main() {
             (void)error_of<InvalidResponseError>(
                 [&] { (void)on.client.add_attribute("a-key", name).send(); }, ErrorKind::InvalidResponse);
             (void)error_of<InvalidResponseError>(
-                [&] { (void)on.client.create_aes_key_for(128, KeyPurpose::Encrypt).attribute(name).send(); },
+                [&] { (void)on.client.create_aes_key(128, KeyPurpose::Encrypt).attribute(name).send(); },
                 ErrorKind::InvalidResponse);
             types::Certificate certificate{};
             certificate.with_certificate_type(spec::CertificateType::X509)
@@ -1131,7 +1134,8 @@ int main() {
             Connected on;
             const auto date = [](std::int64_t seconds) { return Item::date_time(Tag::ActivationDate, seconds); };
             fails([&] {
-                (void)on.client.create_aes_key_for(256, KeyPurpose::Encrypt).active().usage(Usage::Encrypt)
+                (void)on.client.create_aes_key(256, KeyPurpose::Encrypt).active()
+                    .attributes(Attributes{}.usage(Usage::Encrypt))
                     .attribute(date(1000)).send();
             });
             fails([&] {
@@ -1139,6 +1143,13 @@ int main() {
                     .usage(Usage::Sign | Usage::CertificateSign, Usage::Verify).send();
             });
             fails([&] { (void)on.client.locate().attribute(date(1000)).attribute(date(2000)).send(); });
+            {
+                const auto both = static_cast<std::int32_t>(Usage::Sign | Usage::Verify);
+                Batch batch = on.client.batch();
+                (void)batch.add(on.client.create_rsa_key_pair(3072, KeyPurpose::Sign)
+                    .attribute(Item::integer(Tag::CryptographicUsageMask, both)).request());
+                (void)batch.send();
+            }
             const auto list = [&](std::size_t at, Tag tag) -> const Item& {
                 return *on.sent->at(at).child(Tag::BatchItem)->child(Tag::RequestPayload)->child(tag);
             };
@@ -1161,6 +1172,10 @@ int main() {
             KMIP_CHECK_EQ(masks(list(1, Tag::PrivateKeyAttributes)), std::string("4097 "));
             KMIP_CHECK_EQ(masks(list(1, Tag::PublicKeyAttributes)), std::string("2 "));
             KMIP_CHECK_EQ(dates(list(2, Tag::Attributes)), std::string("1000 2000 "));
+            KMIP_CHECK_EQ(masks(list(3, Tag::CommonAttributes)), std::string("3 "));
+            const Item* payload = on.sent->at(3).child(Tag::BatchItem)->child(Tag::RequestPayload);
+            KMIP_CHECK(payload->child(Tag::PrivateKeyAttributes) == nullptr);
+            KMIP_CHECK(payload->child(Tag::PublicKeyAttributes) == nullptr);
         }},
         // Functions of the program.
         {"common_hook_that_throws", [] {
@@ -1521,6 +1536,20 @@ int main() {
             (void)error_of([] { (void)Pool::open(nobody(), 0); });
             (void)error_of([] { (void)AsyncPool::open(nobody(), 0); });
         }},
+        {"common_pool_counts_after_closing", [] {
+            struct Unused : AsyncTransport {
+                void exchange(std::span<const std::uint8_t>, AsyncReply) override {
+                    throw std::runtime_error("nothing is asked");
+                }
+            };
+            Pool pool = Pool::open(nobody(), 3);
+            AsyncPool other = AsyncPool::over(std::make_unique<Unused>(), Version::V2_1);
+            KMIP_CHECK(pool.size() == 3 && other.size() == 1);
+            pool.close();
+            other.close();
+            KMIP_CHECK(pool.size() == 3 && pool.idle() == 0 && pool.in_use() == 0);
+            KMIP_CHECK(other.size() == 1 && other.idle() == 0 && other.in_use() == 0 && other.in_flight() == 0);
+        }},
         {"common_credentials_in_their_order", [] {
             types::CredentialDevice device{};
             device.device_serial_number = "serial-1";
@@ -1596,13 +1625,52 @@ int main() {
             }
             auto pool = AsyncPool::over(
                 std::make_unique<Tunnel>(std::make_shared<Told>()), Version::V2_1);
-            auto client = pool.get().get();
+            auto client = pool.acquire().get();
             pool.close_now();
             KMIP_CHECK(!client.is_open());
             try {
                 (void)client.send(DiscoverVersionsRequest{}).get();
                 KMIP_CHECK(false);
             } catch (const ClosedError&) {
+            }
+        }},
+        {"common_async_pool_closed_by_its_hook", [] {
+            const auto over = [] {
+                return AsyncPool::over(
+                    std::make_unique<Tunnel>(std::make_shared<Told>()), Version::V2_1);
+            };
+            auto own = over();
+            own.set_request_hook([&](const Item&) {
+                own.close_now();
+                return Verdict::send();
+            });
+            own.validate_request(DiscoverVersionsRequest{});
+            KMIP_CHECK(!own.is_open());
+            own.close();
+            for (const bool lent : {false, true}) {
+                auto pool = over();
+                std::optional<AsyncClient> client;
+                if (lent) {
+                    client = pool.acquire().get();
+                }
+                AsyncPool& on = lent ? *client : pool;
+                std::promise<void> asked, told;
+                on.set_request_hook([&](const Item&) {
+                    asked.set_value();
+                    told.get_future().wait();
+                    return Verdict::send();
+                });
+                auto check = std::async(std::launch::async,
+                    [&] { on.validate_request(DiscoverVersionsRequest{}); });
+                asked.get_future().wait();
+                auto closed = std::async(std::launch::async, [&] { pool.close_now(); });
+                const bool at_once =
+                    closed.wait_for(std::chrono::seconds(20)) == std::future_status::ready;
+                KMIP_CHECK(at_once && !pool.is_open() && !on.is_open());
+                told.set_value();
+                check.get();
+                closed.get();
+                pool.close();
             }
         }},
         {"common_async_transport_with_a_time_of_its_own", [] {
@@ -1656,7 +1724,7 @@ int main() {
                 };
                 refuses(pool);
                 // The one connection of the pool: nothing else is asked of the pool while it is out.
-                AsyncClient client = pool.get().get();
+                AsyncClient client = pool.acquire().get();
                 refuses(client);
             }
         }},

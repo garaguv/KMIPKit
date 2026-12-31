@@ -30,9 +30,7 @@ static kmip_status create_later(kmip_client *client, kmip_error **error)
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    kmip_create_request_set_aes_key(&request, attributes, 256, NULL);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
+    kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, NULL);
     kmip_call call = KMIP_CALL_INIT;
     call.asynchronous = KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL;
     kmip_error *pending = NULL; /* if it is pending, this has the value to ask with */

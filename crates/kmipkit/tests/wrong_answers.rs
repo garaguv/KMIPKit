@@ -25,7 +25,7 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::message::{
     RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
-use kmipkit::protocol::operations::{CreateKeyPairRequest, NotifyRequest, PutRequest};
+use kmipkit::protocol::operations::{CreateKeyPairRequest, KeyPurpose, NotifyRequest, PutRequest};
 use kmipkit::s2c::{Handler, Refusal};
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{
@@ -161,7 +161,8 @@ fn an_envelope_needs_all_of_what_the_kms_encrypts() {
         let shared = Shared::new(&[Version::V2_1]);
         shared.0.lock().unwrap().authenticates = true;
         let created = Client::over(shared.clone(), Version::V2_1)
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .usage(CryptographicUsageMask::ENCRYPT)
             .send()
             .unwrap();
@@ -213,7 +214,8 @@ fn a_key_for_a_cloud_says_how_it_was_wrapped() {
         let shared = Shared::new(&[Version::V2_1]);
         shared.0.lock().unwrap().wraps = Wraps::Well;
         let created = Client::over(shared.clone(), Version::V2_1)
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .send()
             .unwrap();
         let changed = Changed(
@@ -302,7 +304,11 @@ fn a_hook_adds_fields_wherever_it_wants_and_takes_none() {
         fewer.batch_items[0].payload.pop();
         Verdict::Fill(fewer)
     });
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(matches!(error, Error::Refused(_)), "{error:?}");
     assert!(shared.0.lock().unwrap().received.is_empty());
     client.set_request_hook(|message| {
@@ -312,7 +318,11 @@ fn a_hook_adds_fields_wherever_it_wants_and_takes_none() {
         more.batch_items[0].payload.insert(0, masks);
         Verdict::Fill(more)
     });
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     let state = shared.0.lock().unwrap();
     let payload = &state.received[0].batch_items[0].payload;
     assert_eq!(payload[0].tag, Tag::ProtectionStorageMasks);
@@ -364,9 +374,9 @@ fn a_pool_closed_while_it_connects_lends_nothing() {
         .pool(1)
         .unwrap();
     let error = thread::scope(|scope| {
-        let waiting = scope.spawn(|| pool.get().map(drop).unwrap_err());
+        let waiting = scope.spawn(|| pool.acquire().map(drop).unwrap_err());
         thread::sleep(Duration::from_millis(500));
-        pool.close();
+        pool.close_now();
         waiting.join().unwrap()
     });
     assert!(matches!(error, Error::PoolClosed), "{error:?}");
@@ -415,7 +425,7 @@ fn a_call_over_https_has_a_time_of_its_own() {
     let server = serve_http(|_| None);
     let mut client = over_https(&server).connect().unwrap();
     let started = Instant::now();
-    let call = client.create_aes_key(256);
+    let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     let error = call.timeout(Some(Duration::from_millis(300))).send();
     assert_eq!(error.unwrap_err().kind(), ErrorKind::Timeout);
     assert!(started.elapsed() < Duration::from_secs(20));
@@ -432,7 +442,7 @@ mod asynchronous {
         let server = serve_http(|_| None);
         let mut client = over_https(&server).connect_async().await.unwrap();
         let started = Instant::now();
-        let call = client.create_aes_key(256);
+        let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
         let error = call.timeout(Some(Duration::from_millis(300))).send().await;
         assert_eq!(error.unwrap_err().kind(), ErrorKind::Timeout);
         assert!(started.elapsed() < Duration::from_secs(20));
@@ -471,7 +481,12 @@ mod asynchronous {
         for answer in answers {
             let server = serve_http(answer);
             let mut client = over_https(&server).connect_async().await.unwrap();
-            client.create_aes_key(256).send().await.unwrap();
+            client
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .send()
+                .await
+                .unwrap();
         }
     }
 
@@ -484,7 +499,12 @@ mod asynchronous {
             Some([&head("Connection: close\r\n")[..], half, b" cut"].concat())
         });
         let mut client = over_https(&server).connect_async().await.unwrap();
-        let error = client.create_aes_key(256).send().await.unwrap_err();
+        let error = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap_err();
         assert!(!error.nothing_was_sent(), "{error:?}");
         // As the OpenSSL tells it: an end like any other, or a connection cut (always, in 4).
         let kinds = [ErrorKind::InvalidResponse, ErrorKind::Connection];
@@ -520,10 +540,10 @@ mod asynchronous {
                 .encoding(encoding)
                 .connection(Connection::PerRequest);
             let mut client = builder.clone().connect_async().await.unwrap();
-            let call = client.create_aes_key(256);
+            let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
             call.tag_names(TagNames::Hexadecimal).send().await.unwrap();
             let mut client = builder.connect().unwrap();
-            let call = client.create_aes_key(256);
+            let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
             call.tag_names(TagNames::Hexadecimal).send().unwrap();
         }
         let seen = std::mem::take(&mut *SEEN.lock().unwrap());

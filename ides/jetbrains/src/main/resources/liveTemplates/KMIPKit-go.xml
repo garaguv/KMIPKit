@@ -9,7 +9,7 @@
       <option name="GO" value="true" />
     </context>
   </template>
-  <template name="kmip-create-key" value="created, err := client.CreateAESKey(ctx, 256,&#10;&#9;kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))&#10;id := created.UniqueIdentifier&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
+  <template name="kmip-create-key" value="created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)&#10;id := created.UniqueIdentifier&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
     <context>
       <option name="GO" value="true" />
     </context>

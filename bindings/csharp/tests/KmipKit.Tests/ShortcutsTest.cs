@@ -21,9 +21,8 @@ public sealed class ShortcutsTest
         using var client = Client.Connect(server.Options());
 
         // CreateAesKey + Validate + Preview
-        var createCall = client.CreateAesKey(256)
+        var createCall = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .WithName("csharp-shortcut-aes")
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
             .WithAttribute(Item.Text(Tag.ContactInformation, "ops@example.com"));
         createCall.Validate();
         Assert.Contains("Create", createCall.Preview());
@@ -70,9 +69,8 @@ public sealed class ShortcutsTest
         Assert.Equal(ErrorKind.InvalidArgument, badReg.Kind);
 
         // Validate & preview shortcuts for operations not implemented by the fake test server
-        var pairCall = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-            .WithName("csharp-rsa-signing", "csharp-rsa-verifying")
-            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify);
+        var pairCall = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048, KeyPurpose.Sign)
+            .WithName("csharp-rsa-signing", "csharp-rsa-verifying");
         pairCall.Validate();
         Assert.Contains("CreateKeyPair", pairCall.Preview());
         // A name is of one object: each key has its own.

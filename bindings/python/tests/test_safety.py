@@ -59,8 +59,8 @@ from kmipkit._life import Life
 from kmipkit.constants import (
     Cloud,
     CryptographicAlgorithm,
-    CryptographicUsageMask,
     Encoding,
+    KeyPurpose,
     ObjectType,
     Operation,
     ResultReason,
@@ -106,7 +106,7 @@ def message(operation, *payload):
 def options(**changes):
     port, ca, certificate, key = sys.argv[1:5]
     return Options(host="localhost", port=int(port), ca_file=ca,
-                   certificate_file=certificate, key_file=key, timeout_ms=10_000, **changes)
+                   certificate_file=certificate, key_file=key, timeout=10, **changes)
 """
 
 
@@ -146,7 +146,7 @@ def options(servers: Servers, **changes: Any) -> Options:
         ca_file=servers.ca,
         certificate_file=servers.certificate,
         key_file=servers.key,
-        timeout_ms=10_000,
+        timeout=10,
         **changes,
     )
 
@@ -238,7 +238,7 @@ def test_the_trace_of_a_borrower_ends_when_it_gives_the_client_back(
                 return trace
             pool = Pool(options(trace=counter("pool")), 1)
             for borrower in ("first", "second"):
-                client = pool.get()
+                client = pool.acquire()
                 client.set_trace(counter(borrower))
                 client.discover_versions()
                 client.close()
@@ -248,7 +248,7 @@ def test_the_trace_of_a_borrower_ends_when_it_gives_the_client_back(
                 del junk
                 gc.collect()
             before = dict(seen)
-            third = pool.get()
+            third = pool.acquire()
             third.discover_versions()
             third.close()
             pool.close()
@@ -271,12 +271,12 @@ def test_closing_a_pool_fails_every_get_that_waits(
     servers: Servers, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pool = Pool(options(servers), 1)
-    lent = pool.get()
+    lent = pool.acquire()
     failures: list[BaseException] = []
 
     def wait() -> None:
         try:
-            pool.get()
+            pool.acquire()
         except ValueError as error:
             failures.append(error)
 
@@ -304,7 +304,7 @@ def test_closing_a_pool_fails_every_get_that_waits(
 
     monkeypatch.setattr(Client, "_lent", late)
     with pytest.raises(ValueError, match="the pool was closed"):
-        pool.get()
+        pool.acquire()
     closes.join(10)
     assert not closes.is_alive()
 
@@ -323,13 +323,13 @@ def test_closing_a_pool_waits_for_a_get_in_progress() -> None:
         ).start()
         pool = Pool(
             Options(host="127.0.0.1", port=server.getsockname()[1],
-                    insecure_skip_verification=True, timeout_ms=1500, connect_timeout_ms=1500),
+                    insecure_skip_verification=True, timeout=1.5, connect_timeout=1.5),
             2,
         )
         out = []
         def work():
             try:
-                out.append(pool.get())
+                out.append(pool.acquire())
             except BaseException as error:
                 out.append(error)
         workers = [threading.Thread(target=work) for _ in range(2)]
@@ -343,7 +343,7 @@ def test_closing_a_pool_waits_for_a_get_in_progress() -> None:
             worker.join(10)
         print([type(o).__name__ for o in out])
         try:
-            pool.get()
+            pool.acquire()
         except ValueError as error:
             print("after:", error)
         """)
@@ -363,7 +363,7 @@ def test_closing_a_listener_interrupts_and_waits_for_an_accept_in_progress(
             _, ca, certificate, key = sys.argv[1:5]
             listener = Listener(ListenerOptions(
                 address="127.0.0.1:0", certificate_file=certificate, key_file=key, ca_file=ca,
-                timeout_ms=2000))
+                timeout=2))
             out = []
             def accept():
                 try:
@@ -548,11 +548,11 @@ def test_a_trace_cannot_wait_for_a_connection_of_its_pool(servers: Servers) -> N
 
     def trace(event: object) -> None:
         try:
-            pool.get()
+            pool.acquire()
         except (RuntimeError, kmipkit.KmipError) as error:
             refused.append(type(error))
 
-    with Pool(options(servers, trace=trace, pool_wait_ms=100), 1) as pool, pool.get() as client:
+    with Pool(options(servers, trace=trace, pool_wait=0.1), 1) as pool, pool.acquire() as client:
         refused.clear()  # the trace of connecting, while `get` is in the pool
         client.discover_versions()
     assert refused
@@ -669,9 +669,7 @@ def test_numbers_out_of_range_are_refused() -> None:
         )
     for name, value in (
         ("port", 70000),
-        ("timeout_ms", 2**63 + 5),
         ("max_message_size", -1),
-        ("pool_wait_ms", -(2**63) - 1),
     ):
         changes: dict[str, Any] = {name: value}
         with pytest.raises(ValueError, match=rf"Options\.{name}"):
@@ -729,7 +727,7 @@ def test_the_numbers_of_a_batch_are_refused_out_of_range(
         batch = Batch(client, **changes)
         batch.add(operations.QueryRequest())
         with pytest.raises(error, match=match):
-            client.send_batch(batch)
+            batch.send()
 
 
 def test_the_flags_of_a_naming_are_flags() -> None:
@@ -1306,11 +1304,11 @@ def test_an_empty_batch(servers: Servers) -> None:
     with Client(options(servers)) as client:
         batch = client.batch()
         with pytest.raises(kmipkit.InvalidRequest) as refused:
-            client.send_batch(batch)
+            batch.send()
         assert refused.value.nothing_was_sent
         # It stays as it was.
         receipt = batch.discover_versions()
-        assert client.send_batch(batch).get(receipt).protocol_versions
+        assert batch.send().get(receipt).protocol_versions
 
 
 def test_a_batch_refuses_what_it_cannot_send_and_keeps_the_rest(servers: Servers) -> None:
@@ -1322,7 +1320,7 @@ def test_a_batch_refuses_what_it_cannot_send_and_keeps_the_rest(servers: Servers
         with pytest.raises(kmipkit.InvalidRequest) as refused:
             batch.deactivate(unique_identifier="key-1")  # Of KMIP 3.0.
         assert refused.value.is_not_in_version and len(batch) == 1
-        assert client.send_batch(batch).get(receipt).protocol_versions
+        assert batch.send().get(receipt).protocol_versions
 
 
 # ---------------------------------------------------------------------------
@@ -1384,7 +1382,7 @@ def test_a_life_is_freed_once_by_two_that_close_it() -> None:
 
 def test_what_holds_a_handle_cannot_be_copied(servers: Servers) -> None:
     stop = kmipkit.probe.ProbeStop()
-    with Pool(options(servers), 1) as pool, pool.get() as client:
+    with Pool(options(servers), 1) as pool, pool.acquire() as client:
         for each in (stop, pool, client):
             for way in (copy.copy, copy.deepcopy, pickle.dumps):
                 with pytest.raises(TypeError, match="cannot be copied nor pickled"):
@@ -1434,18 +1432,18 @@ def test_an_item_is_not_freed_at_the_exit() -> None:
         assert not finalizer.atexit
 
 
-@pytest.mark.parametrize("function", ["kmip_connect", "kmip_pool_get", "kmip_send_raw"])
+@pytest.mark.parametrize("function", ["kmip_connect", "kmip_pool_acquire", "kmip_send_raw"])
 def test_an_interruption_does_not_lose_what_c_gave(
     servers: Servers, monkeypatch: pytest.MonkeyPatch, function: str
 ) -> None:
     library = _Interrupted(function)
-    with Pool(options(servers), 2) as pool, pool.get() as client:
+    with Pool(options(servers), 2) as pool, pool.acquire() as client:
         monkeypatch.setattr(kmipkit.client, "_lib", lambda: library)
         with pytest.raises(KeyboardInterrupt):
             if function == "kmip_connect":
                 Client(options(servers))
-            elif function == "kmip_pool_get":
-                pool.get()
+            elif function == "kmip_pool_acquire":
+                pool.acquire()
             else:
                 client.send_raw(operations.DiscoverVersionsRequest())
         monkeypatch.undo()
@@ -1475,16 +1473,12 @@ def test_an_interruption_does_not_lose_what_1_3_0_gives(
         Client(target) as new,
         Envelope(kms_key(seals)) as envelope,
     ):
-        made = signs.create_key_pair(
-            CryptographicAlgorithm.EC,
-            256,
-            usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
-        )
+        made = signs.create_key_pair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
         ids = str(made.private_key_unique_identifier), str(made.public_key_unique_identifier)
         signs.activate(ids[0])
         token, key = JwsKey(signs, ids[1]), private_key(pool, *ids)
         assert isinstance(key, ec.EllipticCurvePrivateKey)
-        wrapped = str(cloud.create_aes_key(256).unique_identifier)
+        wrapped = str(cloud.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier)
         index = BlindIndex(
             envelope, seals, BlindIndex.new_key_for_any_column(envelope, seals), b"t.c"
         )
@@ -1562,20 +1556,20 @@ def test_a_pool_is_not_closed_by_a_function_of_its_clients(servers: Servers) -> 
             refused.append(str(error))
 
     with Pool(options(servers), 1) as pool:
-        with pool.get() as client:
+        with pool.acquire() as client:
             client.set_trace(closes)
             client.discover_versions()
             client.set_trace(None)
         assert refused and "one of its clients" in refused[0]
         # It is still open.
-        with pool.get() as client:
+        with pool.acquire() as client:
             client.discover_versions()
 
 
 def test_a_pool_waits_for_a_client_that_is_being_closed(servers: Servers) -> None:
     """Also when the one that closes it was interrupted."""
     pool = Pool(options(servers), 1)
-    client = pool.get()
+    client = pool.acquire()
     client._life.stop()
     closing = threading.Thread(target=pool.close, daemon=True)
     closing.start()
@@ -1648,7 +1642,7 @@ def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
         one, other = client.batch(), client.batch()
         mine, theirs = one.add(request), other.add(request)
         assert isinstance(one.requests, tuple) and one.ephemeral_requests == set()
-        results = client.send_batch(one)
+        results = one.send()
         # One copy of the message, however many answers it holds.
         assert results.get(mine).raw_ttlv is results.raw_ttlv is not None
         for wrong in (results.get, results.error, one.ephemeral):
@@ -1657,25 +1651,23 @@ def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
             with pytest.raises(TypeError, match="expected a Receipt, not Batch"):
                 wrong(one)  # type: ignore[arg-type]
         # A setting that is not one is refused also when it is empty.
-        other.exchange_timeout_ms = ""  # type: ignore[assignment]
+        other.exchange_timeout = ""  # type: ignore[assignment]
         with pytest.raises((TypeError, ValueError)):
-            client.send_batch(other)
+            other.send()
 
 
 def test_a_batch_is_sent_once(servers: Servers) -> None:
-    with Client(options(servers)) as client, Client(options(servers)) as stranger:
+    with Client(options(servers)) as client:
         batch = client.batch()
         receipt = batch.discover_versions()
         batch.asynchronous = 1 << 32
         with pytest.raises(ValueError):
-            client.send_batch(batch)
+            batch.send()
         batch.asynchronous = 0
-        with pytest.raises(kmipkit.InvalidArgument, match="another client"):
-            stranger.send_batch(batch)
         # Nothing was sent: it still can be.
-        assert client.send_batch(batch).get(receipt).protocol_versions
+        assert batch.send().get(receipt).protocol_versions
         spent: tuple[Callable[[], object], ...] = (
-            lambda: client.send_batch(batch),
+            batch.send,
             batch.discover_versions,
             lambda: batch.ephemeral(receipt),
         )
@@ -1690,11 +1682,11 @@ def test_a_batch_is_sent_once(servers: Servers) -> None:
         async with await AsyncPool.connect(options(servers), 1) as pool:
             batch = pool.batch()
             with pytest.raises(kmipkit.InvalidRequest):
-                await pool.send_batch(batch)
+                await batch.send()
             receipt = batch.discover_versions()
-            assert (await pool.send_batch(batch)).get(receipt).protocol_versions
+            assert (await batch.send()).get(receipt).protocol_versions
             with pytest.raises(kmipkit.InvalidRequest, match="sent once"):
-                await pool.send_batch(batch)
+                await batch.send()
 
     asyncio.run(main())
 
@@ -1760,7 +1752,7 @@ def test_an_order_to_stop_in_the_hook_of_an_async_pool_refuses(servers: Servers)
     async def main() -> None:
         async with AsyncPool(options(servers, request_hook=stops), 1) as pool:
             with pytest.raises(kmipkit.Refused):
-                await pool.create_aes_key(256)
+                await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
 
     asyncio.run(main())
 

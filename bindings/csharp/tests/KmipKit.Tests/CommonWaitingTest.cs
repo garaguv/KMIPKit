@@ -31,7 +31,7 @@ public sealed class CommonWaitingTest
 
     /// <summary>The value of a key asked for that the server answers later.</summary>
     private static byte[] Asked(Client client) => Assert.ThrowsAny<KmipException>(() =>
-        client.CreateAesKey(256).WithCall(new Call().WithAsynchronous(AsynchronousIndicator.Optional)).Send())
+        client.CreateAesKey(256, KeyPurpose.Encrypt).WithCall(new Call().WithAsynchronous(AsynchronousIndicator.Optional)).Send())
         .CorrelationValue!;
 
     /// <summary>
@@ -188,7 +188,7 @@ public sealed class CommonWaitingTest
         {
             using Client client = Client.Connect(To(Script(row[0])));
             byte[] wrappingKey = File.ReadAllBytes(TestServer.Get().FilePath("wrapping-key.pem"));
-            Id key = client.CreateAesKey(256).Send().UniqueIdentifier!;
+            Id key = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
             ErrorValues values =
                 Assert.ThrowsAny<KmipException>(() => Byok.Wrap(client, key, Cloud.Aws, wrappingKey)).Values!;
             Assert.True(values.Interrupted && !values.MayRepeat);

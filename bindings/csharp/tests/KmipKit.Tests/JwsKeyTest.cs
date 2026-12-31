@@ -90,7 +90,7 @@ public class JwsKeyTest
     public void CommonKeyErrorAfterTheServerWasAsked()
     {
         using Client client = Connect();
-        Id key = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+        Id key = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .Send().UniqueIdentifier;
         client.Activate(key).Send();
         string tooLong = new('a', 1025);
@@ -103,15 +103,15 @@ public class JwsKeyTest
         var wrapped = Assert.ThrowsAny<KmipException>(() => Byok.Wrap(client, key, Cloud.Aws, "none"u8.ToArray()));
         Assert.Equal((ErrorKind.Configuration, false), (read.Kind, read.NothingWasSent));
         Assert.Equal((ErrorKind.Configuration, false), (rewrapped.Kind, rewrapped.NothingWasSent));
-        Assert.Equal((ErrorKind.Configuration, false), (wrapped.Kind, wrapped.NothingWasSent));
-        Assert.Equal((ErrorKind.Configuration, false), (unsealed.Kind, unsealed.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, true), (wrapped.Kind, wrapped.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, true), (unsealed.Kind, unsealed.NothingWasSent));
     }
 
     [Fact]
     public void CommonLaterRequestRefused()
     {
         using Client client = Connect();
-        Id key = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+        Id key = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .Send().UniqueIdentifier;
         client.Activate(key).Send();
         using var envelope = new Envelope(key);
@@ -219,15 +219,15 @@ public class JwsKeyTest
         Item reason = Structures.RevocationReason(RevocationReasonCode.CessationOfOperation);
         using Pool pool = Pool.Open(options, 2);
         using AsyncPool asynchronous = AsyncPool.Open(options, 1);
-        using Client client = pool.Get();
-        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
-            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
+        using Client client = pool.Acquire();
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign)
+            .Send();
         Id secret = pair.PrivateKeyUniqueIdentifier!;
         Id shared = pair.PublicKeyUniqueIdentifier!;
         Assert.Equal(IdKind.Reference, secret.Kind);
         client.Activate(secret).Send();
-        Id key = client.CreateAesKey(256)
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+        Id key = client.CreateAesKey(256, KeyPurpose.Encrypt)
+            .Send().UniqueIdentifier!;
         client.Activate(key).Send();
 
         JwsKey.Read(client, shared).Sign(client, secret, [1]);

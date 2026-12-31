@@ -7,12 +7,12 @@ secrets, without knowing how the protocol is written.
 
 ```python
 from kmipkit import Client, CryptographicParameters, Options
-from kmipkit.constants import BlockCipherMode, CryptographicUsageMask
+from kmipkit.constants import BlockCipherMode, CryptographicUsageMask, KeyPurpose
 
 options = Options(host="kms.example.com", ca_file="ca.pem", certificate_file="client.pem", key_file="client.key")
 with Client(options) as client:
     usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-    key = client.create_aes_key(256, name="backups", usage=usage).unique_identifier
+    key = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups", usage=usage).unique_identifier
     client.activate(key)  # a new key is Pre-Active: it encrypts nothing yet
     gcm = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
@@ -26,13 +26,13 @@ with Client(options) as client:
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method of `Client` ([the list](python/operations.md)); the server-to-client ones are answered ([guide](python/server-requests.md)). The shortcuts of the Rust client are there too, with the same names and arguments: `client.create_aes_key(256, name="backups")` ([shortcuts](python/shortcuts.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method of `Client` ([the list](python/operations.md)); the server-to-client ones are answered ([guide](python/server-requests.md)). The shortcuts of the Rust client are there too, with the same names and arguments: `client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups")` ([shortcuts](python/shortcuts.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by Python's `ssl` module. |
 | **Servers that are not strict** | The default is what KMIP says. A server that reads only some of the forms KMIP allows gets them from a setting of its connection, of one call or of a batch, or from its **profile** (`Options(profile=Profile.find("Cosmian KMS", "5.30.0"))`); a program that talks to several servers gives each its own, and never asks which one it talks to ([connecting](python/connecting.md#a-server-that-is-not-strict-its-profile), [profiles.md](profiles.md)). `client.detect_profile()` asks a server which profile it needs, and only suggests it; a profile the library does not have is loaded from a file at run time (`Profile.from_file`). |
 | **Shape** | A blocking `Client`, closed by a `with` block. A `Pool` for threads. An `AsyncPool` whose methods are coroutines, for `asyncio`. |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through `ctypes`. The package is pure Python: no compiled extension, nothing to build at install time. |
-| **Needs** | Python 3.10 or later. The native library `kmipkit_c`: the wheels on PyPI carry it, with OpenSSL built in, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64) ([from PyPI](python/install.md#from-pypi)). Elsewhere it is built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)) and links to the system's OpenSSL 3. |
-| **Systems** | Linux, macOS and Windows: the tests run on the three, with Python 3.10 and 3.15, on every change ([where it is tested](python/install.md#where-it-is-tested)). |
+| **Needs** | Python 3.11 or later. The native library `kmipkit_c`: the wheels on PyPI carry it, with OpenSSL built in, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64) ([from PyPI](python/install.md#from-pypi)). Elsewhere it is built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)) and links to the system's OpenSSL 3. |
+| **Systems** | Linux, macOS and Windows: the tests run on the three, with Python 3.11 and 3.15, on every change ([where it is tested](python/install.md#where-it-is-tested)). |
 | **Brings in** | No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Typed** | Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`. |
 | **Is not** | A KMIP server or proxy. A cryptography library: the server computes. What is computed in the program is [envelope encryption and the blind index](python/envelope.md), the check of each signature made for a [token](python/jwt.md) or with a [private key of the KMS](python/platform-keys.md), and the hash of a long message to sign. Pure Python all the way down: the protocol runs in native code. |
@@ -128,7 +128,7 @@ import os
 import sys
 
 from kmipkit import Client, KmipError, Options, Profile
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit.constants import KeyPurpose
 
 
 def run() -> None:
@@ -161,10 +161,8 @@ def run() -> None:
 
         # The server makes a 256-bit AES key that may encrypt and decrypt,
         # and answers with its identifier. Rust's
-        # `client.create_aes_key(256).usage(...)`.
-        created = client.create_aes_key(
-            256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-        )
+        # `client.create_aes_key(256, KeyPurpose::Encrypt)`.
+        created = client.create_aes_key(256, KeyPurpose.ENCRYPT)
         key = created.unique_identifier
         print(f"created {key}")
 
@@ -265,14 +263,14 @@ There is one pattern, and the sixty-six operations follow it:
 
 ```python
 from kmipkit import Attributes, operations
-from kmipkit.constants import ObjectType
+from kmipkit.constants import KeyPurpose, ObjectType
 
 response = client.create(                         # one method per operation...
     ObjectType.SYMMETRIC_KEY,                     # ...what Rust's call takes, in its order...
     attributes=Attributes().add_name("backups"),  # ...and every field of the request by name
 )
 key = response.unique_identifier                  # a frozen dataclass per response
-created = client.create_aes_key(256, name="backups")  # Rust's shortcuts, with their names
+created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups")  # Rust's shortcuts, with their names
 
 request = operations.GetRequest(unique_identifier=key)  # the same, as an object to keep, check or batch
 got = client.send(request)                              # a GetResponse, and mypy knows it
@@ -330,7 +328,7 @@ What almost every program needs.
 |---|---|---|
 | Connect: TLS, a client certificate, HTTPS, JSON or XML, a user name and password, a KMIP version | [Connecting](python/connecting.md) | [`connect.py`](../bindings/python/examples/connect.py) |
 | Write a request and read a response: fields, identifiers, attributes, items, constants, `Call` | [How KMIP looks in Python](python/requests.md) | [`diagnostics.py`](../bindings/python/examples/diagnostics.py) (the request form) |
-| Write what a Rust program writes: `create_aes_key(256, name=...)`, `encrypt(key, data)`; each Rust call and refinement in Python | [Shortcuts: the Rust calls in Python](python/shortcuts.md) | [`key_lifecycle.py`](../bindings/python/examples/key_lifecycle.py) |
+| Write what a Rust program writes: `create_aes_key(256, KeyPurpose.ENCRYPT, name=...)`, `encrypt(key, data)`; each Rust call and refinement in Python | [Shortcuts: the Rust calls in Python](python/shortcuts.md) | [`key_lifecycle.py`](../bindings/python/examples/key_lifecycle.py) |
 | Build *Cryptographic Parameters*, a *Revocation Reason*, a key to register... from named fields | [Structures from named fields](python/requests.md#structures-from-named-fields) | [`encrypt.py`](../bindings/python/examples/encrypt.py) |
 | Create a key, find it, activate it, rotate it, retire it; attributes and *Locate* | [Keys, certificates and attributes](python/keys.md) | [`key_lifecycle.py`](../bindings/python/examples/key_lifecycle.py) |
 | Store a key you have; take one out, wrapped or in the clear | [Keys: getting keys in and out](python/keys.md#importing-and-exporting-keys) | [`wrap_export.py`](../bindings/python/examples/wrap_export.py) |

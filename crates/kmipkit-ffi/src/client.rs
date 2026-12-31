@@ -595,11 +595,12 @@ pub struct kmip_options {
     /// same options, and with a list of revoked certificates none is offered. From
     /// 1.6.0 on.
     pub disable_tls_session_reuse: bool,
-    /// Look for the name of the server only in the *Subject Alternative Name*
-    /// of its certificate, as RFC 9525 asks. `false`: a certificate that has no
-    /// host name there is taken by its *Common Name*. With it, such a certificate
-    /// fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
-    pub require_subject_alt_name: bool,
+    /// Take by its *Common Name* a certificate that has no host name in its
+    /// *Subject Alternative Name*, for a server with an old one. `false`: the name
+    /// of the server is looked for only in the second, as RFC 9525 says, and such a
+    /// certificate fails with `KMIP_STATUS_TLS`, and the message says so. From 2.0.0
+    /// on.
+    pub allow_common_name: bool,
     /// More files with revocation lists, in PEM, each read again when the client
     /// connects: those of all of them, of `crl_file` and of `crl_pem` count. None by
     /// default. A null text in the list is refused. From 1.6.0 on.
@@ -2103,7 +2104,7 @@ pub unsafe extern "C" fn kmip_profile_settings(
 }
 
 /// Fills `naming` with how a client with these settings writes and reads JSON
-/// and XML, for a codec (`kmip_item_encode_naming`...) or a listener
+/// and XML, for a codec (`kmip_item_encode`...) or a listener
 /// (`kmip_listener_options.naming`) that should do as it does: `settings` are
 /// those of the client (`kmip_client_settings`), and what they do not say is
 /// the standard's. All of `naming` is written but its `vendors`, which stay as
@@ -2199,8 +2200,8 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if options.insecure_skip_verification {
         tls = tls.insecure_skip_verification();
     }
-    if options.require_subject_alt_name {
-        tls = tls.require_subject_alt_name();
+    if options.allow_common_name {
+        tls = tls.allow_common_name();
     }
     if let Some(list) = text(options.cipher_list)? {
         tls = tls.cipher_list(list);
@@ -2702,7 +2703,7 @@ pub unsafe extern "C" fn kmip_client_add_vendor(
 /// start after this returns, and to the connections the client opens again.
 ///
 /// Like every function that takes a client, not while another thread uses
-/// it. On a client of a pool (`kmip_pool_get`) they last until it is freed:
+/// it. On a client of a pool (`kmip_pool_acquire`) they last until it is freed:
 /// the pool lends the connection again with its own options. A `kmip_pool`
 /// has no settings to change once made: its threads share them; a request
 /// that needs others says so in its `kmip_call`. Those of an asynchronous
@@ -2816,14 +2817,14 @@ pub(crate) fn pool<'a>(pool: *const kmip_pool) -> Result<&'a Pool, Failure> {
 /// long as `pool_wait_ms` says). It is a client like any other; freeing it
 /// gives it back.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_pool_get(
+pub unsafe extern "C" fn kmip_pool_acquire(
     pool_pointer: *const kmip_pool,
     client: *mut *mut kmip_client,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
         place_for(client)?;
-        let lent = pool(pool_pointer)?.get()?;
+        let lent = pool(pool_pointer)?.acquire()?;
         hand_over(client, kmip_client::pooled(lent))
     })
 }
@@ -2831,7 +2832,7 @@ pub unsafe extern "C" fn kmip_pool_get(
 /// The same without waiting: if every connection is in use, `client`
 /// receives null and the call succeeds.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_pool_try_get(
+pub unsafe extern "C" fn kmip_pool_try_acquire(
     pool_pointer: *const kmip_pool,
     client: *mut *mut kmip_client,
     error: *mut *mut kmip_error,
@@ -2840,7 +2841,7 @@ pub unsafe extern "C" fn kmip_pool_try_get(
         if client.is_null() {
             return Err(Failure::argument("client is required"));
         }
-        match pool(pool_pointer)?.try_get() {
+        match pool(pool_pointer)?.try_acquire() {
             Some(lent) => hand_over(client, kmip_client::pooled(lent?)),
             None => {
                 // SAFETY: the caller gave a place for one pointer.
@@ -2873,7 +2874,7 @@ impl TurnTold {
     }
 }
 
-/// `kmip_pool_get` in two parts, for a program with a loop of its own, which must not
+/// `kmip_pool_acquire` in two parts, for a program with a loop of its own, which must not
 /// wait in a thread: this takes a turn, in the same queue as every other call, and does
 /// not wait. When `kmip_pool_turn_left_ms` gives 0, `kmip_pool_turn_take` has a connection
 /// for it, or its error. Ask it at once, and when `told` is called or that time passes.
@@ -2912,7 +2913,7 @@ pub unsafe extern "C" fn kmip_pool_turn_left_ms(turn: *const kmip_pool_turn) -> 
     })
 }
 
-/// The connection of the turn, as `kmip_pool_get` gives it, which may have to open it;
+/// The connection of the turn, as `kmip_pool_acquire` gives it, which may have to open it;
 /// or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
 /// returns.
 #[unsafe(no_mangle)]
@@ -2966,22 +2967,22 @@ pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usi
 /// Closes the pool and the clients it lent, each after the call it is in,
 /// which ends as it would have. May be called from any thread.
 ///
-/// Then `kmip_pool_get`, one that waits for a connection too, and every call
+/// Then `kmip_pool_acquire`, one that waits for a connection too, and every call
 /// of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
 /// is sent. The connections nobody uses are closed now, and that of each
 /// client lent when it is freed. The clients and the pool are still to be
 /// freed. Closing twice does nothing. Null is accepted. It does not wait for
 /// the calls under way: `kmip_pool_close_and_wait` does. From 1.5.0 on.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
+pub unsafe extern "C" fn kmip_pool_close_now(pool_pointer: *const kmip_pool) {
     guard_void(|| {
         if let Ok(pool) = pool(pool_pointer) {
-            pool.close();
+            pool.close_now();
         }
     })
 }
 
-/// `kmip_pool_close`, and waits until no request of the clients it lent is
+/// `kmip_pool_close_now`, and waits until no request of the clients it lent is
 /// under way. It does not wait for those clients to be freed. Not to be called
 /// from a function that a request waits for (a trace, a request hook, a
 /// `kmip_transport`): it would wait for itself. Null is accepted. From 1.6.0 on.
@@ -2994,15 +2995,15 @@ pub unsafe extern "C" fn kmip_pool_close_and_wait(pool_pointer: *const kmip_pool
     })
 }
 
-/// Whether the pool was closed (`kmip_pool_close`, `kmip_pool_close_and_wait`).
+/// Whether the pool was closed (`kmip_pool_close_now`, `kmip_pool_close_and_wait`).
 /// True if `pool` is null. From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_is_closed(pool_pointer: *const kmip_pool) -> bool {
     guard_value(true, || pool(pool_pointer).map_or(true, Pool::is_closed))
 }
 
-/// Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
-/// be using the pool: where another thread may be, call `kmip_pool_close` first,
+/// Closes the pool, as `kmip_pool_close_now` does, and frees it. No other call may
+/// be using the pool: where another thread may be, call `kmip_pool_close_now` first,
 /// and this once that thread is done. A client it lent may be freed before or
 /// after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. Null is
 /// accepted.
@@ -3012,7 +3013,7 @@ pub unsafe extern "C" fn kmip_pool_free(pool: *mut kmip_pool) {
         if !pool.is_null() {
             // SAFETY: a pool this library returned, freed once (kmipkit.h).
             let pool = unsafe { Box::from_raw(pool) };
-            pool.0.close();
+            pool.0.close_now();
         }
     })
 }

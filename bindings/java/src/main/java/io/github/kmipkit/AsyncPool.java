@@ -23,6 +23,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.ToLongFunction;
 
 /**
  * Connections to one server for requests that do not block
@@ -43,7 +44,7 @@ import java.util.function.Function;
  *
  * <p>It has the operations of a {@link Client} ({@link AsyncOperations}) and
  * its shortcuts ({@link AsyncShortcuts}), whose {@code send()} returns the
- * future: {@code pool.createAesKey(256).name("backups").send()}.
+ * future: {@code pool.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send()}.
  *
  * <p>The response is read on the library's thread, and the future is completed
  * on an executor (by default {@link ForkJoinPool#commonPool()}), so that what
@@ -58,7 +59,7 @@ import java.util.function.Function;
  * <p>What the options said can be changed while it is used
  * ({@link #addCredential}, {@link #setSettings}, {@link #setTrace},
  * {@link #setRequestHook}...), and {@link #over} makes one over a transport of
- * the caller. {@link #get} takes one of its connections for several requests.
+ * the caller. {@link #acquire} takes one of its connections for several requests.
  */
 @SuppressWarnings("restricted")
 public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCloseable permits AsyncClient {
@@ -76,7 +77,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * send again (and must then fail, not wait for the lock).
      */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-    /** Set, under the write lock, when the pool starts closing. The clients taken from it read it with no lock. */
+    /** Set when the pool starts closing; {@link #close} waits then for who has the read lock. The clients taken from it read it with no lock. */
     private volatile boolean closing;
     /** The pool a client was taken from; else null. */
     private final AsyncPool from;
@@ -156,6 +157,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     private final KmipVersion version;
+    private final int size;
 
     private AsyncPool(MemorySegment pointer, Functions given, Executor executor) {
         this.executor = executor;
@@ -165,6 +167,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.requests = pointer;
         this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
         this.from = null;
+        this.size = (int) Native.kmip_async_pool_size(pointer);
     }
 
     /** The one connection a client taken from {@code pool} is. */
@@ -176,6 +179,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.requests = pool.pointer;
         this.version = pool.version;
         this.from = pool;
+        this.size = (int) Native.kmip_async_pool_size(pointer);
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -268,7 +272,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         try (Marshal marshal = new Marshal()) {
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_async_pool_open(
+            KmipException.check(Native.kmip_async_pool_new(
                 options.write(marshal, given.trace.user, given.hook.user),
                 Marshal.size(size, "size"), opening, out, error), error);
             return new AsyncPool(out.get(ADDRESS, 0), given, executor);
@@ -600,7 +604,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * {@link ClientOptions#poolWait} says. From 1.5.0 on.
      *
      * <pre>{@code
-     * try (AsyncClient client = pool.get().join()) {
+     * try (AsyncClient client = pool.acquire().join()) {
      *     client.send(first).join();
      *     client.send(second).join();
      * }
@@ -614,14 +618,14 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      *     ({@link ErrorKind#POOL_TIMEOUT}), or if this is a client itself
      *     ({@link ErrorKind#INVALID_ARGUMENT})
      */
-    public CompletableFuture<AsyncClient> get() {
+    public CompletableFuture<AsyncClient> acquire() {
         // Those the connection may have, or those that replace them.
         Registered trace = functions.trace;
         Registered hook = functions.hook;
         return asking(
             client -> keep(new AsyncClient(this, client, functions.since(trace, hook))),
             (pool, marshal, user, error) ->
-                Native.kmip_async_pool_get(pool, Upcalls.Completions.FUNCTION, user, error));
+                Native.kmip_async_pool_acquire(pool, Upcalls.Completions.FUNCTION, user, error));
     }
 
     private AsyncClient keep(AsyncClient client) {
@@ -687,7 +691,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #retire(String, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #retire(String, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure
@@ -712,7 +716,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #retire(Id, Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #retire(Id, Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param id the identifier of the object
      * @param reason the item, or the structure
@@ -1103,6 +1107,36 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         return future;
     }
 
+    /**
+     * Whether the server is ready for post-quantum cryptography, as
+     * {@link Client#postQuantumReadiness()}, without waiting, for the connection of the
+     * pool that is used. From 2.0.0 on.
+     *
+     * @return what is known, when the answer arrives; a future that failed with a
+     *     {@link KmipException} if the server refused <em>Query</em>
+     */
+    public CompletableFuture<PostQuantumReadiness> postQuantumReadiness() {
+        InFlight<PostQuantumReadiness> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, response, error) -> {
+            // It lives only during this call: read now, deliver later.
+            PostQuantumReadiness value = null;
+            Throwable failure = null;
+            try {
+                if (status == 0) {
+                    value = PostQuantumReadiness.lent(response);
+                } else {
+                    failure = KmipException.lent(status, error);
+                }
+            } catch (Throwable unread) {
+                failure = unread;
+            }
+            deliver(future, value, failure);
+        });
+        start(future, user, (pool, marshal, error) ->
+            Native.kmip_async_post_quantum_readiness(pool, Upcalls.Completions.FUNCTION, user, error));
+        return future;
+    }
+
     /** Makes a change of the pool: any thread, without waiting. */
     private void change(Change change) {
         shared(pool -> {
@@ -1183,7 +1217,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #addCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #addCredential(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param credential the item, or the structure
      */
@@ -1212,7 +1246,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * {@link #removeCredential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     * {@link #removeCredential(Item)}, with a structure by its fields too. From 2.0.0 on.
      *
      * @param credential the item, or the structure
      * @return whether there was one
@@ -1375,40 +1409,53 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * request counts until the library's completion function, which
      * completes its future, has returned: code that waits on the future can
      * run while the count still includes it, and the count drops right
-     * after.
+     * after. 0 once the pool is closed.
      *
      * @return how many
      */
     public int inFlight() {
-        return shared(pool -> (int) Native.kmip_async_pool_in_flight(pool));
+        return count(Native::kmip_async_pool_in_flight);
+    }
+
+    /** What the library counts of the pool; 0 from when it begins to close, for it may be freed. */
+    private int count(ToLongFunction<MemorySegment> of) {
+        lock.readLock().lock();
+        try {
+            return closing ? 0 : (int) of.applyAsLong(pointer);
+        } finally {
+            lock.readLock().unlock();
+            Reference.reachabilityFence(this);
+        }
     }
 
     /**
-     * How many connections the pool may have open at once.
+     * How many connections the pool may have open at once, also once it is
+     * closed.
      *
      * @return the size
      */
     public int size() {
-        return shared(pool -> (int) Native.kmip_async_pool_size(pool));
+        return size;
     }
 
     /**
      * How many connections nobody is using. One that was closed, after a failure, a cancelled
-     * request or each request, counts too: its next request opens it again.
+     * request or each request, counts too: its next request opens it again. 0 once it is closed.
      *
      * @return how many
      */
     public int idle() {
-        return shared(pool -> (int) Native.kmip_async_pool_idle(pool));
+        return count(Native::kmip_async_pool_idle);
     }
 
     /**
-     * How many connections the pool has lent and not had back. From 1.2.0 on.
+     * How many connections the pool has lent and not had back: 0 once the pool
+     * is closed. From 1.2.0 on.
      *
      * @return how many
      */
     public int inUse() {
-        return shared(pool -> (int) Native.kmip_async_pool_in_use(pool));
+        return count(Native::kmip_async_pool_in_use);
     }
 
     /**
@@ -1426,22 +1473,18 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * wait for a connection fail with a {@link KmipException} of kind
      * {@link ErrorKind#CONFIGURATION}, and are not sent; those made from now on
      * fail with {@link IllegalStateException}. A {@link #close()} after it
-     * waits. It may be called on the library's thread, but not by the pool's own
-     * request hook. From 1.6.0 on.
-     *
-     * @throws IllegalStateException if called by its own request hook
+     * waits. It may be called from anywhere, a function the pool calls too. From
+     * 1.6.0 on.
      */
     public void closeNow() {
-        if (inCall()) {
-            throw new IllegalStateException("an asynchronous pool cannot be closed by its own request hook");
-        }
-        shut();
-        handle.ifOpen(open -> Native.kmip_async_pool_close(pointer));
+        // Not with the lock: a request hook that waits for this has it.
+        closing = true;
+        handle.ifOpen(open -> Native.kmip_async_pool_close_now(pointer));
         Handle.closeLater(this);
     }
 
     /**
-     * Gives back the clients taken from the pool ({@link #get}), waits until
+     * Gives back the clients taken from the pool ({@link #acquire}), waits until
      * every request given has been answered, closes the
      * connections and stops the library's thread. From the moment it starts,
      * a request sent (also from what is chained to a future of the pool)
@@ -1500,11 +1543,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         } finally {
             lock.readLock().unlock();
         }
-        try {
-            return name() + "[" + version() + ", size=" + size() + ", in flight=" + inFlight() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return name() + "[closed]";
-        }
+        return name() + "[" + version() + ", size=" + size + ", in flight=" + inFlight() + "]";
     }
 
     private String name() {

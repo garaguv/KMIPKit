@@ -245,7 +245,7 @@ impl Token {
             }
             access.pool.clone().ok_or(CKR_FUNCTION_FAILED)?
         };
-        pool.get()
+        pool.acquire()
             .map_err(|why| failed("Connect", &self.name, &why))
     }
 
@@ -279,7 +279,7 @@ impl Token {
         let pool = builder.pool(self.pool);
         let pool = pool.map_err(|why| failed("Login", &self.name, &why))?;
         let tried = pool
-            .get()
+            .acquire()
             .and_then(|mut client| client.locate().maximum_items(1).send());
         if let Err(why) = tried {
             return Err(match why.kind() {

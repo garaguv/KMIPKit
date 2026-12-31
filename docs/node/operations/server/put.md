@@ -123,7 +123,7 @@ Failure*, without the text of the error, and can send the key again.
 | `uniqueIdentifier` | `Identifier` | **Required.** *Unique Identifier* of the object. |
 | `putFunction` | `PutFunction` | **Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`. |
 | `replacedUniqueIdentifier` | `Identifier` | *Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it. |
-| `object` | `Item` | **Required.** The object. An item whose tag is the type of the object. |
+| `object` | `Item \| ManagedObject` | **Required.** The object. An item whose tag is the type of the object. |
 | `attributes` | `Attributes` | *Attributes* the server sends with the object. |
 
 ## What the client answers

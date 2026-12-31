@@ -9,7 +9,7 @@
 //     node batch.ts
 
 import type { BatchResults, Client, Identifier, Receipt, Response } from 'kmipkit';
-import { BatchErrorContinuationOption, CryptographicUsageMask, Id } from 'kmipkit';
+import { BatchErrorContinuationOption, Id, KeyPurpose } from 'kmipkit';
 
 import { retire, run, uniqueName } from './_common.ts';
 
@@ -20,14 +20,14 @@ function outcome(results: BatchResults, receipt: Receipt<Response>): string {
 }
 
 async function destroy(client: Client, key: Identifier): Promise<void> {
-  // 2. Each request has its own outcome. `sendBatch` fails only if the message
+  // 2. Each request has its own outcome. `send` fails only if the message
   //    could not be exchanged; a request the server refuses is an error of that
   //    request alone. By default the server stops at the first failure;
   //    CONTINUE asks it to go on.
   const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.CONTINUE });
   const destroyed = batch.destroy(key);
   const fetchedAgain = batch.get(key);
-  const results = await client.sendBatch(batch);
+  const results = await batch.send();
 
   console.log(`destroy: ${outcome(results, destroyed)}`);
   console.log(`get after destroy: ${outcome(results, fetchedAgain)}`);
@@ -42,12 +42,11 @@ await run(async (client) => {
   //    shortcuts among them. The second names no object: it acts on the one the
   //    first made.
   const batch = client.batch();
-  const created = batch.createAesKey(256, {
+  const created = batch.createAesKey(256, KeyPurpose.ENCRYPT, {
     name: uniqueName('batch'),
-    usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
   const fetched = batch.get(Id.placeholder());
-  const results = await client.sendBatch(batch);
+  const results = await batch.send();
 
   // A receipt remembers the operation, so each answer has its own type.
   const key = results.get(created).uniqueIdentifier;

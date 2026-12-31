@@ -100,7 +100,7 @@ func TestTheGuideCompiles(t *testing.T) {
 	binding, err := filepath.Abs(".")
 	check(t, err)
 	core := filepath.Join(binding, "..", "go")
-	module := "module guide\n\ngo 1.24\n\n" +
+	module := "module guide\n\ngo 1.26.0\n\n" +
 		"require (\n\tgithub.com/garaguv/KMIPKit/bindings/go v0.0.0\n\tgithub.com/garaguv/KMIPKit/bindings/go-agility v0.0.0\n)\n\n" +
 		"replace github.com/garaguv/KMIPKit/bindings/go => " + filepath.ToSlash(core) + "\n\n" +
 		"replace github.com/garaguv/KMIPKit/bindings/go-agility => " + filepath.ToSlash(binding) + "\n"

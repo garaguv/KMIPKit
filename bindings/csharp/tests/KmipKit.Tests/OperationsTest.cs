@@ -217,7 +217,7 @@ public sealed class OperationsTest
                 object request = Build(operation, samples[$"{operation} request"].Lines);
                 object response = Call(client, request);
                 Check(operation, sample, response);
-                using (Client lent = pool.Get())
+                using (Client lent = pool.Acquire())
                 {
                     object other = Call(lent, request);
                     Check(operation, sample, other);
@@ -233,7 +233,7 @@ public sealed class OperationsTest
                     List<Line> lines = samples[$"{operation} request"].Lines;
                     last = Complete(started, lines);
                     Check(operation, sample, Send(started));
-                    using (Client lent = pool.Get())
+                    using (Client lent = pool.Acquire())
                     {
                         Check(operation, sample, Call(lent, last));
                     }
@@ -354,6 +354,7 @@ public sealed class OperationsTest
         "Id" => Id.Of($"id-{place}"),
         "UInt32" => (uint)Spec.Tag.CryptographicLength,
         "Int32" => 128 + place,
+        "KeyPurpose" => KeyPurpose.Encrypt,
         "Byte[]" => new byte[3 + place],
         "OperationData" => OperationData.Of(new byte[3 + place]),
         "VendorAttributeName" => new VendorAttributeName("x.vendor", "tier"),

@@ -18,11 +18,9 @@ use std::sync::Arc;
 use kmipkit::client::{Pool, WithAttributes};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicDomainParameters;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::signing::SigningKey;
-use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, PaddingMethod,
-    RecommendedCurve,
-};
+use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, RecommendedCurve};
 use kmipkit::{Client, Error};
 use openssl::asn1::Asn1Time;
 use openssl::ec::{EcGroup, EcKey};
@@ -110,7 +108,7 @@ impl Signer for KmsSigner {
     fn sign(&self, message: &[u8]) -> Result<Vec<u8>, rustls::Error> {
         let (_, hash, padding) = self.scheme;
         let sign = || {
-            let mut client = self.key.pool.get()?;
+            let mut client = self.key.pool.acquire()?;
             self.key.key.sign(&mut client, hash, padding, message)
         };
         // The peer sees a failed handshake, and this program why.
@@ -137,11 +135,10 @@ fn main() -> ExitCode {
 fn example(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), Error> {
     // A real program has the identifiers of its key in its settings.
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Ec, 256)
+        .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
         .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
             RecommendedCurve::P256,
         ))
-        .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
         .send()?;
     let private = pair.private_key_unique_identifier;
     let public = pair.public_key_unique_identifier;

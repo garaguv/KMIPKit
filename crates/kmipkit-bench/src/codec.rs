@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicUsageMask;
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::{Client, Version, codec, ttlv};
@@ -72,8 +73,8 @@ pub fn run(plan: &Plan, only: Option<&str>, progress: &dyn Fn(&str, Duration)) -
         Version::V2_1,
     );
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .expect("a key to encrypt")
         .send()
         .expect("the in-process server creates a key");
     let key = created.unique_identifier;
@@ -125,7 +126,8 @@ pub fn run(plan: &Plan, only: Option<&str>, progress: &dyn Fn(&str, Duration)) -
         let time = harness::repeat(plan, || {
             black_box(
                 client
-                    .create_aes_key(256)
+                    .create_aes_key(256, KeyPurpose::Encrypt)
+                    .expect("a key to encrypt")
                     .usage(CryptographicUsageMask::ENCRYPT)
                     .send()
                     .expect("Create"),

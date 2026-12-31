@@ -355,11 +355,10 @@ class ClientTest {
         TestServer server = TestServer.get();
         int port = Integer.parseInt(server.ask("common-name").split(" ")[1]);
         ClientOptions named = server.options().host("127.0.0.1").port(port).serverName("kms.example.com");
-        Client.connect(named).close();
-        KmipException refused = assertThrows(KmipException.class,
-            () -> Client.connect(named.requireSubjectAltName(true)));
+        KmipException refused = assertThrows(KmipException.class, () -> Client.connect(named));
         assertEquals(ErrorKind.TLS, refused.kind());
         assertTrue(refused.getMessage().contains("Subject Alternative Name"), refused.getMessage());
+        Client.connect(named.allowCommonName(true)).close();
     }
 
     @Test
@@ -455,7 +454,7 @@ class ClientTest {
                 }
                 return Verdict.send();
             }), 1);
-            Client client = pool.get();
+            Client client = pool.acquire();
             CompletableFuture<DiscoverVersionsResponse> sending =
                 CompletableFuture.supplyAsync(() -> client.discoverVersions(new DiscoverVersionsRequest()));
             assertTrue(asked.await(30, TimeUnit.SECONDS));
@@ -469,7 +468,7 @@ class ClientTest {
                 pool.closeNow();
             }
             assertTrue(pool.isClosed());
-            assertThrows(IllegalStateException.class, pool::get);
+            assertThrows(IllegalStateException.class, pool::acquire);
             Thread.sleep(200);
             assertFalse(sending.isDone());
             assertEquals(!waits, closed.isDone());
@@ -494,7 +493,7 @@ class ClientTest {
                 String name = "java-pool-key-" + worker;
                 futures.add(workers.submit(() -> {
                     for (int i = 0; i < 3; i++) {
-                        try (Client client = pool.get()) {
+                        try (Client client = pool.acquire()) {
                             destroy(client, createKey(client, name));
                             done.incrementAndGet();
                         }
@@ -508,9 +507,9 @@ class ClientTest {
             assertEquals(12, done.get());
             assertTrue(pool.idle() >= 1 && pool.idle() <= 2);
 
-            Optional<Client> one = pool.tryGet();
-            Optional<Client> two = pool.tryGet();
-            Optional<Client> three = pool.tryGet();
+            Optional<Client> one = pool.tryAcquire();
+            Optional<Client> two = pool.tryAcquire();
+            Optional<Client> three = pool.tryAcquire();
             assertTrue(one.isPresent() && two.isPresent());
             assertTrue(three.isEmpty());
             one.get().close();

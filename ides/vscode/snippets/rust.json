@@ -16,8 +16,7 @@
     "description": "KMIPKit: create a 256-bit AES key",
     "body": [
       "let created = client",
-      "    .create_aes_key(256)",
-      "    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)",
+      "    .create_aes_key(256, KeyPurpose::Encrypt)?",
       "    .send()?;",
       "let id = created.unique_identifier;",
       "$0"

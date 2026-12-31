@@ -330,6 +330,9 @@ pub struct kmip_agility_central_options {
     pub crl_files: *const *const c_char,
     /// How many.
     pub crl_files_count: usize,
+    /// Look for the `server_names` in the Common Name too, of a certificate that has
+    /// no host name in its Subject Alternative Name.
+    pub allow_common_name: bool,
 }
 
 /// The listener with the certificate of `options`, given in one of the three
@@ -429,6 +432,9 @@ unsafe fn identity(options: &kmip_agility_central_options) -> Result<ListenerCon
     for name in names {
         // SAFETY: each is a text of the caller.
         listener = listener.server_name(unsafe { str_at(*name, "a name of server_names") }?);
+    }
+    if options.allow_common_name {
+        listener = listener.allow_common_name();
     }
     Ok(listener)
 }

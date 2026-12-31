@@ -6,9 +6,9 @@ with a sealed column and how the context works are on the
 [page for every language](../field-encryption.md): read it first.
 
 `IsEncryptedWithKmip` is in the package
-[`KmipKit.AspNetCore`](aspnetcore.md). It needs EF Core 8 or later, which
+[`KmipKit.AspNetCore`](aspnetcore.md). It needs EF Core 10 or later, which
 the program references itself: the package does not bring it. Tested with EF
-Core 8.0.34 and 9.0.23 on .NET 8 and with 10.0.16 on .NET 10.
+Core 10.0.16.
 
 ## Marking a property
 

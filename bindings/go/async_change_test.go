@@ -86,7 +86,7 @@ func TestAnAsyncPoolIsChangedWhileItIsUsed(t *testing.T) {
 func TestAnAsyncPoolKeepsUnreadableAttributesOnceTold(t *testing.T) {
 	s := needServer(t)
 	pool := openAsync(t, s.options(), 1)
-	key, err := pool.CreateAESKey(ctx, 256)
+	key, err := pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		t.Fatal(err)
 	}

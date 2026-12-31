@@ -60,7 +60,7 @@ public final class SetConstraintsRequest extends Request<SetConstraintsResponse>
      * An item with tag {@code Constraints}.
      * Null if absent.
      *
-     * The same, from an item, or a structure. From 1.7.0 on.
+     * The same, from an item, or a structure. From 2.0.0 on.
      *
      * @param value an item, or a structure
      * @return this request

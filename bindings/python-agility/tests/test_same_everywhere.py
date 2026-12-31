@@ -11,7 +11,14 @@ from typing import Any
 
 import pytest
 from kmipkit import Client, CryptographicParameters, Id, Item, Send
-from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, Operation, Tag, Version
+from kmipkit.constants import (
+    BlockCipherMode,
+    CryptographicAlgorithm,
+    KeyPurpose,
+    Operation,
+    Tag,
+    Version,
+)
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -195,7 +202,7 @@ def test_two_listeners_do_not_wait_for_each_other(server: Server) -> None:
 
     def send(guard: Guard) -> None:
         with Client(options(server, request_hook=guard.hook)) as client:
-            client.create_symmetric_key(CryptographicAlgorithm.AES, 128)
+            client.create_symmetric_key(CryptographicAlgorithm.AES, 128, KeyPurpose.ENCRYPT)
 
     text = (
         "format: 1\nname: orders\nrules:\n"

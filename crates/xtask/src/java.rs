@@ -2083,7 +2083,7 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
             let mut docs = docs.clone();
             docs.push(String::new());
             let since = match field.kind {
-                Kind::Item => " From 1.7.0 on.",
+                Kind::Item => " From 2.0.0 on.",
                 _ => "",
             };
             docs.push(format!("The same, from {what}.{since}"));
@@ -2102,7 +2102,7 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         if field.kind == Kind::Items {
             let mut docs = docs.clone();
             docs.push(String::new());
-            docs.push("The same, from each: an item, or a structure. From 1.7.0 on.".into());
+            docs.push("The same, from each: an item, or a structure. From 2.0.0 on.".into());
             method_doc(
                 &mut out,
                 &docs,

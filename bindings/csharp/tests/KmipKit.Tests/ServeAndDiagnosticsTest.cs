@@ -391,15 +391,19 @@ public sealed class ServeAndDiagnosticsTest
         var server = TestServer.Get();
         foreach (string[] names in new string[][] { ["client"], ["kms.example.com", "client"] })
         {
-            using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithServerNames(names));
+            using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithServerNames(names).WithAllowCommonName());
             Assert.Equal((Posted, null), await Post(server, listener, "once"));
         }
-        ListenerOptions other = Listening(server, 10, 10).WithHttps().WithServerNames("kms.example.com");
+        ListenerOptions other = Listening(server, 10, 10).WithHttps().WithServerNames("kms.example.com").WithAllowCommonName();
         Assert.Contains("kms.example.com", other.ToString());
         using var refusing = Listener.Bind(other);
         var (answer, refused) = await Post(server, refusing, "once");
         Assert.Equal("posts closed", answer);
         Assert.Contains("hostname mismatch", refused, StringComparison.OrdinalIgnoreCase);
+        using var strict = Listener.Bind(Listening(server, 10, 10).WithHttps().WithServerNames("client"));
+        (answer, refused) = await Post(server, strict, "once");
+        Assert.Equal("posts closed", answer);
+        Assert.Contains("Subject Alternative Name", refused, StringComparison.Ordinal);
     }
 
     /// <summary>The file of the lists is read again for each connection.</summary>
@@ -785,8 +789,8 @@ public sealed class ServeAndDiagnosticsTest
     private static byte[] Lifecycle(Encoding encoding, string password, byte[] plaintext, string missing)
     {
         using var client = Client.Connect(TestServer.Get().HttpsOptions(encoding).WithCredential("logs", password));
-        Id key = client.CreateAesKey(256)
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+        Id key = client.CreateAesKey(256, KeyPurpose.Encrypt)
+            .Send().UniqueIdentifier!;
         client.Activate(key).Send();
         client.Encrypt(key, plaintext).Send();
         byte[] material = client.KeyBytes(client.Get(key).Send().Object!);
@@ -868,7 +872,7 @@ public sealed class ServeAndDiagnosticsTest
     {
         var server = TestServer.Get();
         using var strict = Client.Connect(server.OtherIdentifierOptions());
-        Id id = strict.CreateAesKey(128).WithName("csharp-idcheck").Send().UniqueIdentifier!;
+        Id id = strict.CreateAesKey(128, KeyPurpose.Encrypt).WithName("csharp-idcheck").Send().UniqueIdentifier!;
 
         var mismatch = Assert.Throws<KmipLibraryException>(() => strict.Get(id).Send());
         Assert.Equal(ErrorKind.InvalidResponse, mismatch.Kind);

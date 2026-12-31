@@ -41,12 +41,12 @@ use kmipkit::Error;
 use kmipkit::client::WithAttributes;
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::attributes::UsageLimits;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicUsageMask, ResultReason, UsageLimitsUnit};
 
 const BLOCK: i64 = 1_000_000;
 let key = client
-    .create_aes_key(256)
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .usage_limits(UsageLimits {
         total: 10 * BLOCK,
         count: None,    // the server keeps it

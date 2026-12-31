@@ -49,7 +49,7 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID) error {
 		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
-	}.Item())
+	})
 
 	// One channel receives every answer. It is buffered for all that can be
 	// in flight at once, so the pool never waits for this goroutine.
@@ -115,9 +115,8 @@ func example(ctx context.Context) (err error) {
 	defer pool.Close()
 
 	// Create the key. The program has nothing else to do: it waits.
-	created, err := pool.CreateAESKey(ctx, 256,
-		kmipkit.WithName(common.UniqueName("async")),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName(common.UniqueName("async")))
 	if err != nil {
 		return err
 	}

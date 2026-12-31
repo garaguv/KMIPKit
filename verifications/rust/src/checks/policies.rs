@@ -16,6 +16,7 @@ use kmipkit::protocol::attributes::{
     ApplicationSpecificInformation, Attribute, CryptographicParameters,
 };
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     CertificateRequestType, CertificateType, CryptographicAlgorithm, HashingAlgorithm, LinkType,
     PaddingMethod, Tag,
@@ -418,7 +419,12 @@ fn rules(s: &mut Session) {
         |s| {
             under_policy(s, 256, |s, _| {
                 let name = s.name();
-                let call = s.client()?.create_aes_key(128).name(&name).send();
+                let call = s
+                    .client()?
+                    .create_aes_key(128, KeyPurpose::Encrypt)
+                    .unwrap()
+                    .name(&name)
+                    .send();
                 match s.keep(call) {
                     Err(Error::Refused(reason)) => {
                         ensure(reason.contains("length"), || {
@@ -447,11 +453,11 @@ fn rules(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
     //       </Name>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
     //       <ApplicationSpecificInformation>
     //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
@@ -487,11 +493,11 @@ fn rules(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
     //       </Name>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     ours(
@@ -603,7 +609,7 @@ fn marks(s: &mut Session) {
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of every key",
         |s| {
             let old = s.go("Create", |c| {
-                c.create_aes_key(128).usage(kit::cipher_usage())
+                c.create_aes_key(128, KeyPurpose::Encrypt).unwrap()
             })?;
             let old = old.unique_identifier;
             s.track(&old);
@@ -857,7 +863,7 @@ fn rotation_over_the_pool(s: &mut Session) {
                 let builder = s.builder().request_hook(guard.hook());
                 let rotated = super::client::wait_for(async {
                     Ok(async {
-                        let mut client = builder.pool_async(2).await?.get().await?;
+                        let mut client = builder.pool_async(2).await?.acquire().await?;
                         let options = RotateOptions::default();
                         guard.rotate_async(&mut client, "dek", &name, options).await
                     }

@@ -234,7 +234,7 @@ data date-time-extended 4201620b0000000800000000000003e8
 case structure_that_is_registered
 row A structure by its fields where an item is asked for
 server none
-except c,node 33
+except c 33
 do The same with the shortcut of Register, given a Symmetric Key by its fields: the 16 bytes from 00 to 0f, of AES, of 128 bits.
 then The message ends with the bytes of the line, whose Object Type is Symmetric Key.
 data 420079010000007842005705000000040000000200000000420125010000000042008f010000005842004001000000504200420500000004000000010000000042004501000000184200430800000010000102030405060708090a0b0c0d0e0f4200280500000004000000030000000042002a02000000040000008000000000
@@ -714,12 +714,12 @@ data 3.0 ml_dsa_alone 42002b010000001042002805000000040000003d00000000
 case keys_made_for_one_thing
 row A key, or a pair, of one kind made in one call
 server none
-do With a client over a transport of the program, in the version of KMIP that each line says, asks for the key or the pair of the line, to be active: `aes_key_for` (length, purpose), `hmac_key` (hash, length), `rsa` (length, purpose), `ec` (curve, purpose) and `algorithm_of` (algorithm). The purposes are 1, to encrypt, 2, to wrap, 3, to sign, and 4, to agree on a secret. `register` registers an AES key of 16 zero bytes, active.
+do With a client over a transport of the program, in the version of KMIP that each line says, asks for the key or the pair of the line, to be active: `aes_key` (length, purpose), `symmetric_key` and `algorithm` (algorithm, length, purpose), `hmac_key` (hash, length), `rsa` (length, purpose), `ec` (curve, purpose) and `algorithm_of` (algorithm). The purposes are 1, to encrypt, 2, to wrap, 3, to sign, and 4, to agree on a secret. `register` registers an AES key of 16 zero bytes, active.
 then The Request Payload of the message that left is that of the line, whose Activation Date is written as 0 and in the message is one hour before the moment. `refused` is an error of an invalid request, and nothing left.
-data 2.0 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
-data 2.1 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
-data 3.0 aes_key_for 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
-data 2.1 aes_key_for 128 2 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000000800000000042002c0200000004000000300000000042000109000000080000000000000000
+data 2.0 aes_key 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
+data 2.1 aes_key 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
+data 3.0 aes_key 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000030000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
+data 2.1 aes_key 128 2 42007901000000804200570500000004000000020000000042012501000000684200280500000004000000030000000042002a0200000004000000800000000042002c0200000004000000300000000042002b010000002042001105000000040000000c000000004200280500000004000000030000000042000109000000080000000000000000
 data 2.1 hmac_key 6 256 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000090000000042002a0200000004000001000000000042002c0200000004000001800000000042000109000000080000000000000000
 data 2.1 hmac_key 17 112 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000260000000042002a0200000004000000700000000042002c0200000004000001800000000042000109000000080000000000000000
 data 2.1 rsa 3072 3 420079010000006842012601000000304200280500000004000000040000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c02000000040000000100000000420128010000001042002c02000000040000000200000000
@@ -746,10 +746,23 @@ data 3.0 algorithm_of 58 4200790100000058420126010000002042002805000000040000003
 data 3.0 algorithm_of 59 4200790100000058420126010000002042002805000000040000003b0000000042000109000000080000000000000000420127010000001042002c02000000040000080000000000420128010000001042002c02000000040000080000000000
 data 3.0 algorithm_of 92 4200790100000058420126010000002042002805000000040000005c0000000042000109000000080000000000000000420127010000001042002c02000000040000080000000000420128010000001042002c02000000040000080000000000
 data 3.0 algorithm_of 93 4200790100000058420126010000002042002805000000040000005d0000000042000109000000080000000000000000420127010000001042002c02000000040000080000000000420128010000001042002c02000000040000080000000000
+data 2.1 symmetric_key 16 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000100000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
+data 2.1 symmetric_key 16 128 2 42007901000000584200570500000004000000020000000042012501000000404200280500000004000000100000000042002a0200000004000000800000000042002c0200000004000000300000000042000109000000080000000000000000
+data 2.1 algorithm 5 3072 3 420079010000006842012601000000304200280500000004000000050000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c02000000040000000100000000420128010000001042002c02000000040000000200000000
+data 2.1 symmetric_key 3 128 2 42007901000000804200570500000004000000020000000042012501000000684200280500000004000000030000000042002a0200000004000000800000000042002c0200000004000000300000000042002b010000002042001105000000040000000c000000004200280500000004000000030000000042000109000000080000000000000000
+data 2.1 symmetric_key 2290089985 256 1 42007901000000584200570500000004000000020000000042012501000000404200280500000004888000010000000042002a0200000004000001000000000042002c02000000040000000c0000000042000109000000080000000000000000
+data 2.1 algorithm 4 3072 1 420079010000006842012601000000304200280500000004000000040000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c02000000040000000800000000420128010000001042002c02000000040000000400000000
+data 2.1 algorithm 4 3072 2 420079010000006842012601000000304200280500000004000000040000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c02000000040000002000000000420128010000001042002c02000000040000001000000000
+data 2.1 algorithm 14 3072 4 4200790100000068420126010000003042002805000000040000000e0000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c020000000400000a0000000000420128010000001042002c020000000400000a0000000000
+data 2.1 algorithm 2290089985 3072 3 420079010000006842012601000000304200280500000004888000010000000042002a020000000400000c000000000042000109000000080000000000000000420127010000001042002c02000000040000000100000000420128010000001042002c02000000040000000200000000
 data 2.1 register - 42007901000000884200570500000004000000020000000042012501000000104200010900000008000000000000000042008f010000005842004001000000504200420500000004000000010000000042004501000000184200430800000010000000000000000000000000000000004200280500000004000000030000000042002a02000000040000008000000000
-data 2.1 aes_key_for 100 1 refused
-data 2.1 aes_key_for 256 3 refused
-data 2.1 aes_key_for 256 4 refused
+data 2.1 aes_key 100 1 refused
+data 2.1 aes_key 256 3 refused
+data 2.1 aes_key 256 4 refused
+data 2.1 symmetric_key 16 256 3 refused
+data 2.1 symmetric_key 16 256 4 refused
+data 2.1 symmetric_key 9 256 1 refused
+data 2.1 symmetric_key 9 256 2 refused
 data 2.1 hmac_key 6 104 refused
 data 2.1 hmac_key 6 113 refused
 data 2.1 hmac_key 3 256 refused
@@ -793,7 +806,7 @@ data private_key - 1 - 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a4
 data private_key - 1 - 6e6f742061206b6579 unreadable
 data private_key - 1 - - unreadable
 data private_key - 1 - 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a4d494943645149424144414e42676b71686b6947397730424151454641415343416c387767674a6241674541416f4742414b3649684c4d787963584d517944650a4c73563958425a754b565069444c506558524b347735644a49336952504675454a6f37375644567a6b794d6557474749754f746b5a666c533444346c354d48520a77646b2f2f552f6865374b5743354658454a4135754966433933726e514f6f2f4a4f794e713362526f33424f68466e4f6c5a432f6a2f4a58427632433265787a0a4864474377314578587861426738436f73346e2b3731744646484f3141674d42414145436759414a474f5352306f364a324e50473673335654577433583961580a6f4c693478325a696932376d653946316631782b434b315a316f2f5647576b5a38344c33306f435242484b73524432622f36326b7a4b496d434d665452416e670a71302f5974394e70516166334636574f514b686a32777942673151454b466b573271313157582f53737578724433496c594d6b49644b537847654c795832416a0a544a346a57736b673056716e5946596649514a42414e6e47416950472f757676347a4b354d686d3952696f5839616678347055724f694b51466646476a6150540a6a4d47516b57645969764d2f496844716b4669616657422f683772555675416c324a496f4335444a596738435151444e4b334730787666446a494b754c4e664a0a326e41353974736e44314d6751564d6a6c30394b565331656834766853555771386456446c553142634a4e6f4e526b77417272492b6348595a36634c2f6d6e630a444d4837416b417a6830477357344b6f4b77765554625049475677487938474a71706456656e50344236585a67447331663348337678425970722f43444c63760a7a3443324a6c2f795046724f587a33724c616c50382f2f416b35594c416b4250505173694e5948314c53772f567152556d682b6a30316f61674d6d712b472f430a6e43714d5738383035676135454a4a756a67322b6c30674b45513974504b796f7054553862334656516472375039766b6c367a48416b4247494b7547706866700a4a6f77344d33524f666231435a31336f2b6d484167496877764f5633544d46325855574d746c2b6f46415a7674417964684c625a37587538416c7a4a71635a4a0a794547424d586848486a76360a2d2d2d2d2d454e442050524956415445204b45592d2d2d2d2d0a 42007901000002f842005705000000040000000400000000420125010000001042002c0200000004000000010000000042006401000002c842004001000002c0420042050000000400000004000000004200450100000288420043080000027930820275020100300d06092a864886f70d01010105000482025f3082025b02010002818100ae8884b331c9c5cc4320de2ec57d5c166e2953e20cb3de5d12b8c397492378913c5b84268efb54357393231e586188b8eb6465f952e03e25e4c1d1c1d93ffd4fe17bb2960b9157109039b887c2f77ae740ea3f24ec8dab76d1a3704e8459ce9590bf8ff25706fd82d9ec731dd182c351315f168183c0a8b389feef5b451473b502030100010281800918e491d28e89d8d3c6eacdd54d6b775fd697a0b8b8c766628b6ee67bd1757f5c7e08ad59d68fd5196919f382f7d280910472ac443d9bffada4cca22608c7d34409e0ab4fd8b7d36941a7f717a58e40a863db0c81835404285916daad75597fd2b2ec6b0f722560c90874a4b119e2f25f60234c9e235ac920d15aa760561f21024100d9c60223c6feebefe332b93219bd462a17f5a7f1e2952b3a229015f1468da3d38cc1909167588af33f2210ea90589a7d607f87bad456e025d892280b90c9620f024100cd2b71b4c6f7c38c82ae2cd7c9da7039f6db270f5320415323974f4a552d5e878be14945aaf1d543954d4170936835193002bac8f9c1d867a70bfe69dc0cc1fb0240338741ac5b82a82b0bd44db3c8195c07cbc189aa97557a73f807a5d9803b357f71f7bf1058a6bfc20cb72fcf80b6265ff23c5ace5f3deb2da94ff3ffc093960b02404f3d0b223581f52d2c3f56a4549a1fa3d35a1a80c9aaf86fc29c2a8c5bcf34e606b910926e8e0dbe97480a110f6d3caca8a5353c6f715541dafb3fdbe497acc702404620ab86a617e9268c3833744e7dbd42675de8fa61c0808870bce5774cc1765d458cb65fa814066fb40c9d84b6d9ed7bbc025cc9a9c649c841813178471e3bfa000000000000004200280500000004000000040000000042002a02000000040000040000000000
-data private_key - 1 - 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a4d464943415141774377594a59495a494157554442414d55424544634a414434644a44464234544468366b68556a3475657a41344662516a37597878334a516a0a7052344d6b6b627151756f5a7657582b6c30325457373070374e596f4b306971537576344c526c2f316c6f77413856470a2d2d2d2d2d454e442050524956415445204b45592d2d2d2d2d0a unreadable
+data private_key - 1 - 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a4d464943415141774377594a59495a494157554442414e6a424544634a414434644a44464234544468366b68556a3475657a41344662516a37597878334a516a0a7052344d6b6b627151756f5a7657582b6c30325457373070374e596f4b306971537576344c526c2f316c6f77413856470a2d2d2d2d2d454e442050524956415445204b45592d2d2d2d2d0a unreadable
 data private_key - 1 - 308187020100301306072a8648ce3d020106082a8648ce3d030107046d306b020101042073c0bbd72778fea5a1e00089a6a8aad043b23a54a34a7f132c514cde44bdd3a1a14403420004f59a7e42da90441335c4a8eea9bd3f4106305f9db217b9acc17830d1a9feab826b702660511989ad4fb103b9edd4e29bbe340cf366b22d812409ce4fc50dd88200 unreadable
 data private_key - 1 6f70656e206d65 3081f4305f06092a864886f70d01050d3052303106092a864886f70d01050c302404108a93cbd4d98ad83a3b45243864b2a0b5020203e8300c06082a864886f70d02090500301d060960864801650304012a04105226fe07b59bb503e5b1162c4c0487180481905780e6a0220cf296df1a7401df4c94e4481845979af86f9a8064d974c034167f5b0e3e678ca6d70358bff9ee60b54ab093e3e9386d9e5b6119c7d74d91cfb00e06c31a6bf7b843f8c4682b325b580b70bc732fcce69c14215d5d641feb0c66288ab9ed371c67f55026e2b984a73ef9907ef4295e0b86e5ee63a0f965f33b04d80673e6410c07256a79eb6ced4636974c00 unreadable
 data private_key - 0 - 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a4d494748416745414d424d4742797147534d34394167454743437147534d34394177454842473077617749424151516763384337317964342f7157683441434a0a7071697130454f794f6c536a536e38544c46464d336b53393036476852414e43414154316d6e354332704245457a5845714f367076543942426a42666e6249580a75617a426544445271663672676d74774a6d425247596d7454374544756533553470752b4e417a7a5a7249746753514a7a6b2f46446469430a2d2d2d2d2d454e442050524956415445204b45592d2d2d2d2d0a refused
@@ -802,7 +815,7 @@ data public_key - 2 - 3059301306072a8648ce3d020106082a8648ce3d03010703420004f59a
 data public_key - 2 - 2d2d2d2d2d424547494e20525341205055424c4943204b45592d2d2d2d2d0a4d49494243674b43415145416d37394e764d75765654516d6c67474b503147515a563171627876666a364f646c6e3346384f62553842624b75384b6d693647670a554f39714b4a56306657665955733245712f76694d762b4864624938732f58774a457762346f35435550794844326937574257705343434c497439453847716b0a2b594d38465a38787774434d6872322b6158675077423270514b58316a43596858677472507059715372464d434c6243732b594d716e2b44676a4b6a793864430a745a57337a616477505064336d525665334d3930436b377163747a656b6847545257352b6a6b72555173456d6a534337334c372b3033674377616e54596d73670a4f7559302b4a4657624a6e6e4c5a746d6a5039716e614236564632646c746c546d544b516c7131497675486d4349416e2f316d596d6e4a6b645a664e476846650a4c6349706f5339395a454b504e58783367316955452f6c476c3349486139704f38514944415141420a2d2d2d2d2d454e4420525341205055424c4943204b45592d2d2d2d2d0a 42007901000001a042005705000000040000000300000000420125010000001042002c0200000004000000020000000042006d01000001704200400100000168420042050000000400000005000000004200450100000130420043080000012630820122300d06092a864886f70d01010105000382010f003082010a02820101009bbf4dbccbaf55342696018a3f5190655d6a6f1bdf8fa39d967dc5f0e6d4f016cabbc2a68ba1a050ef6a2895747d67d852cd84abfbe232ff8775b23cb3f5f0244c1be28e4250fc870f68bb5815a948208b22df44f06aa4f9833c159f31c2d08c86bdbe69780fc01da940a5f58c26215e0b6b3e962a4ab14c08b6c2b3e60caa7f838232a3cbc742b595b7cda7703cf77799155edccf740a4eea72dcde921193456e7e8e4ad442c1268d20bbdcbefed37802c1a9d3626b203ae634f891566c99e72d9b668cff6a9da07a545d9d96d95399329096ad48bee1e6088027ff59989a72647597cd1a115e2dc229a12f7d64428f357c7783589413f9469772076bda4ef1020301000100004200280500000004000000040000000042002a02000000040000080000000000
 data public_key - 2 - 2d2d2d2d2d424547494e205055424c4943204b45592d2d2d2d2d0a4d436f77425159444b32567741794541357a504b64323073395443445a436d456a5449445973585579695863524433794e5445737141476f4c696f3d0a2d2d2d2d2d454e44205055424c4943204b45592d2d2d2d2d0a 42007901000000a842005705000000040000000300000000420125010000001042002c0200000004000000020000000042006d01000000784200400100000070420042050000000400000005000000004200450100000038420043080000002c302a300506032b6570032100e733ca776d2cf530836429848d320362c5d4ca25dc443df235312ca801a82e2a000000004200280500000004000000370000000042002a02000000040000010000000000
 data public_key - 2 - 3082010a02820101009bbf4dbccbaf55342696018a3f5190655d6a6f1bdf8fa39d967dc5f0e6d4f016cabbc2a68ba1a050ef6a2895747d67d852cd84abfbe232ff8775b23cb3f5f0244c1be28e4250fc870f68bb5815a948208b22df44f06aa4f9833c159f31c2d08c86bdbe69780fc01da940a5f58c26215e0b6b3e962a4ab14c08b6c2b3e60caa7f838232a3cbc742b595b7cda7703cf77799155edccf740a4eea72dcde921193456e7e8e4ad442c1268d20bbdcbefed37802c1a9d3626b203ae634f891566c99e72d9b668cff6a9da07a545d9d96d95399329096ad48bee1e6088027ff59989a72647597cd1a115e2dc229a12f7d64428f357c7783589413f9469772076bda4ef10203010001 42007901000001a042005705000000040000000300000000420125010000001042002c0200000004000000020000000042006d01000001704200400100000168420042050000000400000005000000004200450100000130420043080000012630820122300d06092a864886f70d01010105000382010f003082010a02820101009bbf4dbccbaf55342696018a3f5190655d6a6f1bdf8fa39d967dc5f0e6d4f016cabbc2a68ba1a050ef6a2895747d67d852cd84abfbe232ff8775b23cb3f5f0244c1be28e4250fc870f68bb5815a948208b22df44f06aa4f9833c159f31c2d08c86bdbe69780fc01da940a5f58c26215e0b6b3e962a4ab14c08b6c2b3e60caa7f838232a3cbc742b595b7cda7703cf77799155edccf740a4eea72dcde921193456e7e8e4ad442c1268d20bbdcbefed37802c1a9d3626b203ae634f891566c99e72d9b668cff6a9da07a545d9d96d95399329096ad48bee1e6088027ff59989a72647597cd1a115e2dc229a12f7d64428f357c7783589413f9469772076bda4ef1020301000100004200280500000004000000040000000042002a02000000040000080000000000
-data public_key - 2 - 2d2d2d2d2d424547494e205055424c4943204b45592d2d2d2d2d0a4d4441774377594a59495a494157554442414d55417945415275704336686d395a663658545a4e6276536e7331696772534b704b362f677447582f57576a41440a7855593d0a2d2d2d2d2d454e44205055424c4943204b45592d2d2d2d2d0a unreadable
+data public_key - 2 - 2d2d2d2d2d424547494e205055424c4943204b45592d2d2d2d2d0a4d4441774377594a59495a494157554442414e6a417945415275704336686d395a663658545a4e6276536e7331696772534b704b362f677447582f57576a41440a7855593d0a2d2d2d2d2d454e44205055424c4943204b45592d2d2d2d2d0a unreadable
 data public_key - 2 - 3059301306072a8648ce3d020106082a8648ce3d03010703420004f59a7e42da90441335c4a8eea9bd3f4106305f9db217b9acc17830d1a9feab826b702660511989ad4fb103b9edd4e29bbe340cf366b22d812409ce4fc50dd88200 unreadable
 data public_key - 2 - 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a4d494748416745414d424d4742797147534d34394167454743437147534d34394177454842473077617749424151516763384337317964342f7157683441434a0a7071697130454f794f6c536a536e38544c46464d336b53393036476852414e43414154316d6e354332704245457a5845714f367076543942426a42666e6249580a75617a426544445271663672676d74774a6d425247596d7454374544756533553470752b4e417a7a5a7249746753514a7a6b2f46446469430a2d2d2d2d2d454e442050524956415445204b45592d2d2d2d2d0a unreadable
 data public_key - 2 - 2d2d2d2d2d424547494e2043455254494649434154452d2d2d2d2d0a4d494942656a4343415347674177494241674955574a306d626358754c5776586e6b594c51524b39706d6d7775783077436759494b6f5a497a6a3045417749770a456a45514d4134474131554541777748613231706347747064444167467730794e6a45794d7a41794d6a45794d6a6461474138794d5449324d5449774e6a49790a4d5449794e316f77456a45514d413447413155454177774861323170634774706444425a4d424d4742797147534d34394167454743437147534d3439417745480a4130494142505761666b4c616b4551544e63536f37716d39503045474d462b6473686535724d46344d4e47702f7175436133416d5946455a6961315073514f350a376454696d37343044504e6d736932424a416e4f5438554e32494b6a557a42524d42304741315564446751574242526b3141336d7472457873656c3568472f460a71797443325747463344416642674e5648534d45474441576742526b3141336d7472457873656c3568472f4671797443325747463344415042674e5648524d420a41663845425441444151482f4d416f4743437147534d343942414d43413063414d45514349424b2b4b414b67562b5a34307947736d79453044594945536a33660a6f4d6173616e77506d654e4b63797836416942623669434d66646375414878796a4247494a3838335a302f375536536b6d542f50507a7053502f2b4c33513d3d0a2d2d2d2d2d454e442043455254494649434154452d2d2d2d2d0a unreadable
@@ -847,8 +860,8 @@ data 420013010000019842001d0500000004000000020000000042001e080000017e3082017a308
 case usage_and_date_said_again
 row A key, or a pair, of one kind made in one call
 server none
-do With a client over a transport of the program: makes an AES key to encrypt, active, and says after it that its usage is Encrypt and its Activation Date the second 1000; makes an RSA pair to sign and says after it that the usage of its private key is Sign and Certificate Sign; and looks for the objects activated between the seconds 1000 and 2000. In Python and Node.js, what is said after is in the attributes given.
-then The first message has one Cryptographic Usage Mask, 4, and one Activation Date, 1000; the second, one mask of the private key, 4097, and one of the public one, 2; the third, the two dates. In C, which has no call of Locate, they are the lists of the first two, and a date said before `active` gives way to it.
+do With a client over a transport of the program: makes an AES key to encrypt, active, and says after it that its usage is Encrypt and its Activation Date the second 1000; makes an RSA pair to sign and says after it that the usage of its private key is Sign and Certificate Sign; looks for the objects activated between the seconds 1000 and 2000; and asks in a batch for an RSA pair to sign, saying of both keys, in the common attributes, that their usage is Sign and Verify. In Python and Node.js, what is said after is in the attributes given.
+then The first message has one Cryptographic Usage Mask, 4, and one Activation Date, 1000; the second, one mask of the private key, 4097, and one of the public one, 2; the third, the two dates; the fourth, the mask 3 in the common attributes, and none in those of a key. In C, which has no call of Locate, the first two are their lists, and a date said before `active` gives way to it.
 
 # Functions of the program.
 
@@ -1012,10 +1025,10 @@ server test
 do Sends three requests to a server that gives TLS sessions, over a connection each, and asks the test server how many connections took one up (`resumed`). Then the same with a client of `disable_tls_session_reuse`, and one request with a client that has the certificate `other.pem`.
 then Of the first client, some did. The two others add none.
 case server_named_by_its_common_name
-row Looking for the name of the server only
+row Taking the name of the server from
 server test
-do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that asks for the second.
-then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
+do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that takes the first.
+then The first is a TLS error that says `Subject Alternative Name`, whatever version of OpenSSL there is. The second connects.
 
 case settings_in_each_place
 row The settings of [server compatibility](configuration.md#server-compatibility)
@@ -1066,8 +1079,8 @@ then Both connections make a whole handshake and are answered, and the program h
 case listener_that_knows_its_servers
 row The names of the servers a listener lets in
 server test
-do Posts a request, with a certificate whose Common Name is `client`, to three listeners over HTTPS: one with the name `client`, one with `kms.example.com` and `client`, and one with `kms.example.com` alone.
-then The first two answer it. In the third the program that accepts has an error of TLS that speaks of the name, and the client is closed.
+do Posts a request, with a certificate whose Common Name is `client`, to four listeners over HTTPS. Three take the Common Name: one with the name `client`, one with `kms.example.com` and `client`, and one with `kms.example.com` alone. The fourth has the name `client` and does not take it.
+then The first two answer it. In the third the program that accepts has an error of TLS that speaks of the name, in the fourth one that says `Subject Alternative Name`, and the client is closed in both.
 
 case listener_that_looks_for_what_was_revoked
 row The revocation lists of a listener
@@ -1119,6 +1132,12 @@ row Any, added to an open client or asynchronous pool, and taken away
 server test
 do With a client, and with an asynchronous pool, that are open: adds a Device Credential of the serial number SN-0042, and takes it away twice; says that the server is Cosmian KMS to one that writes the names of vendors by name; and sends each time to the server `echo`, in JSON, a Create with a field that is a Certificate Attributes of that product. Then, on the server `watch given`, asks for the attributes of the object `fake-1`; says that what cannot be read is kept, and asks again; and that it is an error, and asks again. Says that masks are written as numbers, and reads the settings.
 then The request has SN-0042 only between the first two changes; taking it away gives that it was there, and then that it was not. The field is written with its name only once the product is known, and before as 0x540001. The attributes are read only while what cannot be read is kept. The settings have what was said.
+
+case pool_counts_after_closing
+row The counts of a pool, also once it is closed
+server none
+do Makes a pool of 3 connections for port 1 of 127.0.0.1, where nobody listens, and an asynchronous pool over a transport of the program, and closes both. In C, the first alone: to close the other is to free it.
+then Before and after, the first one says that its size is 3 and the second one that it is 1, with none idle and none in use once they are closed.
 
 case credentials_in_their_order
 row A user name goes before
@@ -1179,6 +1198,25 @@ row Closing a pool without waiting, or waiting
 server none
 do Gives two requests to an asynchronous pool over a transport of the program that answers when it is told to, and with the first in the transport closes the pool without waiting; then the transport answers. Then the same with another pool, which it closes waiting. Last, takes a client of a third one, and closes that pool without waiting.
 then The first pool says that it is closed, the request that waited for the connection is not sent and is the error of what is closed, and the other is answered. With the second pool both are answered before it is closed. The client is closed as soon as its pool is: a request with it is the error of what is closed.
+
+case async_pool_closed_by_its_hook
+row Closing a pool without waiting, or waiting
+server none
+do Checks a request, that is not sent, with an asynchronous pool over a transport of the program, whose request hook closes the pool without waiting. Then with another, whose hook waits to be told, and who closes that pool without waiting tells it after.
+then No closing waits, nor is it an error. The check ends, the pool says that it is closed, and closing it again, waiting, ends too.
+
+case async_pool_closed_with_parts_kept
+row Closing a pool without waiting, or waiting
+server test
+do Takes the only client of an asynchronous pool, begins a *Hash* in parts with it and adds one, and gives a *Query* to the pool, which waits for the connection. Then closes the pool, waiting, and the parts after it.
+then The closing ends. The *Query* is the error of what is closed, and it was not sent.
+data Streams
+
+case envelope_stream_fails_with_another_call
+row An error of what the server gave
+server test
+do Seals a stream whose writer fails with an error of the library that says that nothing was sent, with an envelope that asks the KMS for each data key, and with one that has one kept.
+then The error is one of the envelope, whose cause is that of the writer, as it was; in Rust and C, whose writer gives none of the library, there is no cause. The first says that something may have been sent, and the second that nothing was.
 
 case async_pool_opening_that_is_ended
 row Opening an asynchronous pool without holding the thread, and ending it
@@ -1357,7 +1395,7 @@ case key_error_after_the_server_was_asked
 row An error of what the server gave
 server test
 do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then reads the key as the public key of a signer of tokens; rewraps what was sealed for a key whose identifier is 1025 letters `a`; wraps the key for AWS (BYOK) with the text `none` in place of the public key of the cloud; and seals `data` with an envelope of that identifier of 1025 letters.
-then The four are an error of the kind Configuration. None says that nothing was sent, also the last two, which come before any request.
+then The four are an error of the kind Configuration. The first two do not say that nothing was sent; the last two, which come before any request, do.
 
 case tape_key_attributes
 row The attributes of the key of a tape
@@ -1677,7 +1715,7 @@ then The program is told the new key, and, except in Rust, what was left to do i
 case agility_central_that_looks_at_who_comes
 row Whom a central server lets in
 server test
-do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; the authorities in the list of more files (`ca_files`), with each of the two lists in that of more files of theirs (`crl_files`); and 2 as the most items of a message.
+do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`, taking the Common Name; the name `client` without taking it; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; the authorities in the list of more files (`ca_files`), with each of the two lists in that of more files of theirs (`crl_files`); and 2 as the most items of a message.
 then The store has the policy with the first server, with the empty list in memory and with it in the list of files. With the others it says that its policies cannot be had.
 
 case agility_vendor_of_the_program
@@ -1730,7 +1768,7 @@ data certificate_file=-,key_file=-,certificate_pem=client.pem,key_pem=client.key
 data certificate_file=-,key_file=-,pkcs12_password=yes,pkcs12=server.p12 plain taken - -
 data key_file=client-encrypted.key,key_passphrase=yes plain taken - -
 data host=127.0.0.1,server_name=localhost plain taken name localhost
-data server_name=kms.example.com,require_subject_alt_name=yes common-name refused - -
+data server_name=kms.example.com,allow_common_name=yes common-name taken - -
 data cipher_list=ECDHE-ECDSA-AES128-GCM-SHA256 plain taken ciphers c02b
 data cipher_suites=TLS_AES_256_GCM_SHA384 plain taken suites 1302
 data groups=P-256 plain taken groups 0017
@@ -1990,3 +2028,190 @@ then The ciphertext, and the tag after it, are those of the line: the same in ev
 data KEM 128 6f72646572732c2032303237 e2ca8fc6337cd338c9317f837d3160409c78379e29e80c3c
 data KEM 192 6f72646572732c2032303237 f6195e3df896fee39d37eab0aa2f69aac72be0845535e0c1
 data KEM 256 6f72646572732c2032303237 82acd4f21a2bfa23444c17a8a4eef50ee1fad302da274285
+
+# The calls that programs use most (docs/shortcuts.md). The servers are of
+# `shortcuts WORDS` (docs/testing.md), one for each case or line.
+
+case shortcut_data_in_one_call
+row Data encrypted and decrypted in one call
+server test
+do On the server `plain`, for each line, creates two active keys of the algorithm of the line, 256 bits, to encrypt. Encrypts `a text`, and nothing at all, with the first key and the call of the algorithm, with a client and with an asynchronous pool, with the additional data `for 42`; makes the result again from its four fields, and decrypts it with the same additional data.
+then The result has the identifier of the key, 12 bytes of nonce, 16 of tag and as many of data as the text has; what is decrypted is the text. Without the additional data, with another, with a bit changed in the data, in the nonce or in the tag, and with the identifier of the second key, the error is of the server, its reason is *Cryptographic Failure*, and its hint says that all of them have to be the same.
+data AES
+data ChaCha20Poly1305
+
+case shortcut_data_of_a_vector
+row Data encrypted and decrypted in one call
+server test
+do On the server `plain`, registers the key of the line, active and to decrypt, and decrypts the data of the line with its nonce, its tag and its additional data. The lines are RFC 7714 16.2.1 and RFC 8439 2.8.2.
+then It is the text of the line. The fields are the algorithm, the key, the nonce, the additional data, the encrypted data, the tag and the text.
+data ChaCha20Poly1305 808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f 070000004041424344454647 50515253c0c1c2c3c4c5c6c7 d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116 1ae10b594f09e26a7e902ecbd0600691 4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e
+data AES 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f 51753c6580c2726f20718414 8040f17b8041f8d35501a0b2 32b1de78a822fe12ef9f78fa332e33aab18012389a58e2f3b50b2a0276ffae0f1ba63799b87b 7aa3db36dfffd6b0f9bb7878d7a76c13 47616c6c696120657374206f6d6e69732064697669736120696e207061727465732074726573
+
+case shortcut_data_that_is_not_whole
+row Data encrypted and decrypted in one call
+server test
+do On the server of the line, creates an active AES key to encrypt, and encrypts `a text` with AES-GCM; if the line says `decrypt`, decrypts then what it gave. Then, on the server `plain`, decrypts with AES-GCM a result whose nonce or tag has the sizes of each line of `before`.
+then On the first, the error is of an invalid response, and says the words of the line, with a space for each `_`. On the second it is of an invalid request, says the words, and nothing was sent.
+data encrypt no-iv a_nonce_of_0_bytes
+data encrypt no-tag a_tag_of_0_bytes
+data encrypt half-tag a_tag_of_8_bytes
+data decrypt no-data 0_bytes_of_the_6
+data before 11 16 the_nonce_has_12_bytes
+data before 12 15 the_tag_has_16_bytes
+data before 12 0 the_tag_has_16_bytes
+
+case shortcut_object_by_its_name
+row An object by its name
+server test
+do On the server of the line, creates as many AES keys named `the name` as the line says, and looks for that name, with a client and with an asynchronous pool.
+then There is one only if the line says so, and it is the key; and there are as many in all as the line says. If the line says `refused`, it is an invalid response.
+data plain 0 no 0
+data plain 1 yes 1
+data plain 2 no 2
+data one-alone 1 yes 1
+data one-alone 2 no 1
+data none-given 1 refused 0
+
+case shortcut_key_derived
+row An AES key derived from another or from a password
+server test
+do On the server `plain`, registers the bytes of the line, active and for *Derive Key*: a *Secret Data*, of the type *Seed* for `hkdf` and *Password* for `pbkdf2`. Derives an active AES key from it to encrypt, with the salt, the information (or, for `pbkdf2`, the iterations), the length and the hash of the line, where `-` is not given, and reads it with a *Get*. The first lines are RFC 5869 A.1 to A.3, up to 32 bytes.
+then The key is that of the line, and it encrypts and decrypts `a text` with AES-GCM.
+data hkdf 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b 000102030405060708090a0b0c f0f1f2f3f4f5f6f7f8f9 256 - 3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf
+data hkdf 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f 606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf b0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff 256 - b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c
+data hkdf 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b - - 256 - 8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d
+data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f - 256 - ef177144eec9420cbc1093d2a8b344a92bc506d0d4ec9c028dd19f8324d8c1e6
+data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f 1000 128 - a69b179e3add3c1e0aaf227a0eb3aa2a
+data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f 210000 256 SHA_512 b5f3fa7459cc14b9bce1eac5142fe1583cdbe9f02300f080b3446f24b8aee716
+
+case shortcut_key_derived_refused
+row An AES key derived from another or from a password
+server test
+do On the server `plain`, derives an AES key with the method of the line from an object of any name, with a salt of as many bytes, as many iterations (`-`: not given), a length, a purpose and a hash as the line says.
+then The error is of an invalid request, says the words of the line, with a space for each `_`, and nothing was sent.
+data pbkdf2 15 - 256 encrypt - 16_bytes_or_more
+data pbkdf2 16 999 256 encrypt - 1000_iterations_or_more
+data pbkdf2 16 - 512 encrypt - 128,_192_or_256_bits
+data pbkdf2 16 - 256 encrypt SHA_1 not_derived_with_SHA-1
+data hkdf 16 - 256 sign - encrypting_or_wrapping
+data hkdf 16 - 100 wrap - 128,_192_or_256_bits
+data hkdf 16 - 256 encrypt SHA_1 not_derived_with_SHA-1
+
+case shortcut_key_wrapped_with_another
+row A key wrapped with another, read, registered and imported
+server test
+do On the server `plain`, for each line: creates an active AES key to wrap, saying nothing else, but in the line 1, whose key has besides the *Cryptographic Parameters* of AES Key Wrap without padding; and registers the AES key `000102030405060708090a0b0c0d0e0f`, active and to encrypt and decrypt. Reads it wrapped with the first, with a client and with an asynchronous pool, in the way of the line: 0, which is with padding and is not said, 1 without padding, or 2 that of the wrapping key. Registers what it reads, in the same way, active and to encrypt and decrypt, and imports it, the same, with the identifier `imported`; gets the two; and encrypts `a text` with the one that was registered, in one call, and decrypts it with the first key.
+then What was read has 24 bytes, and is not the key. The two are the key of 16 bytes, and have its algorithm and its length. What was decrypted is `a text`.
+data 0
+data 1
+data 2
+
+case shortcut_key_that_is_not_wrapped
+row A key wrapped with another, read, registered and imported
+server test
+do The same as the line 0 on the servers `in-clear`, `another-key` and `another-way`, up to the reading. Then, on `plain`, registers and imports as an AES key of 128 bits wrapped with a key of any name the bytes that each line of `before` has, for the usage that it says, in decimal, and with the length that it says.
+then The first three are of an invalid response, and say `without wrapping it`, `and not with` and `and not with AESKeyWrapPadding`. The others are errors of the kind of the line that say its words, with a space for each `_`, and nothing was sent.
+data before 16 12 128 Configuration not_a_key_of_128_bits_wrapped
+data before 24 12 100 Configuration whole_bytes
+data before 24 12 512 Configuration no_key_of_64_bytes
+data before 24 0 128 InvalidRequest what_the_object_may_be_used_for
+
+case shortcut_certificate_of_a_request
+row A certificate from a certificate request
+server test
+do On the server `plain`, asks for a certificate for the request of the line `csr`, in base 64, in PEM, with the first label of each line of `label`, and in DER; and gets it. Then for bytes that are not one: those of `not`, in hexadecimal; the PEM twice; and the DER with a byte more.
+then Each certificate is an X.509 one whose DER is given. The others are errors of the configuration, and nothing was sent.
+data csr MIHZMIGBAgEAMB8xHTAbBgNVBAMMFHNob3J0Y3V0LmV4YW1wbGUuY29tMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7uCVtMg8cUbpqjVFRecR0MWaN6IKCAvzWip1ygkMkry47J8UyoaxCdpZEECCpR5XvtJ7reCbSA0J8tDaKVWBK6AAMAoGCCqGSM49BAMCA0cAMEQCIBNanco9pCn+fhaZpvxUsAFJCXDAUYdDMC6zV+7hisESAiAyBLXgimvVNjM4CC3MKczzAZiFo7d6rGUirOZiXU6Z3w==
+data label CERTIFICATE_REQUEST
+data label NEW_CERTIFICATE_REQUEST
+data not -
+data not 00
+data not 3003020101
+
+case shortcut_ready_for_post_quantum
+row Whether a server is ready for post-quantum cryptography
+server test
+do On the server of the line, with TLS and the group `secp256r1`, asks whether it is ready for post-quantum cryptography, with a client and with an asynchronous pool.
+then The connection is not, and neither is the whole; what the server says of itself and its *Encapsulate* are what the line says, where `-` is that it is not known; and the explanation begins with `Not ready for post-quantum`, and has the words of the line, with a space for each `_`.
+data plain - - does_not_say_whether_it_is_quantum_safe
+data safe yes - says_that_it_is_quantum_safe
+data not-safe no - says_that_it_is_not_quantum_safe
+data profile yes - KMIP_2.1
+data safe,3.0 yes no does_not_have_Encapsulate
+
+# Post-quantum keys, from beginning to end. The server is `shortcuts post-quantum`
+# (docs/testing.md), of KMIP 3.0, which is there only with OpenSSL 3.5 or later: with the port 0
+# these are skipped, but for what is refused before it is sent. The algorithms are the numbers of
+# KMIP.
+
+case post_quantum_signatures
+row Post-quantum signatures, from the pair to the verification
+server test
+do For each line, makes an active pair of the first algorithm; signs `a text` with the parameters of the second one, which are those of ML-DSA (60 to 62), of HashML-DSA (88) or of SLH-DSA (64 and 70), and the context of the line, in hexadecimal; and verifies the signature with the same parameters.
+then It is *Valid*. It is *Invalid* for `a test`, with a bit of the signature changed, and with the context `6f74686572`.
+data 60 60 -
+data 61 61 636f6e74657874
+data 62 62 -
+data 61 88 -
+data 61 88 636f6e74657874
+data 64 64 636f6e74657874
+data 70 70 -
+
+case post_quantum_secret_for_two
+row A secret agreed with a post-quantum key, and a key derived from it on both sides
+server test
+do For each line, makes an active pair of the algorithm: ML-KEM (57 to 59), X25519MLKEM768 (92) or SECP256R1MLKEM768 (93). Encapsulates with the public key and decapsulates with the private one, each time with a secret that is active and for *Derive Key*, and derives from each of the two an active AES key of 256 bits, with HKDF and the information `for two`. Then does it again with a bit of the first byte of what was encapsulated changed.
+then What was encapsulated has the bytes of the line. The two keys are the same. With the bit changed they are not, or the server refuses. A line that ends in `not_in_fips` is not tried with the FIPS provider of OpenSSL, which has not its curve.
+data 57 768
+data 58 1088
+data 59 1568
+data 92 1120 not_in_fips
+data 93 1153
+
+case post_quantum_key_by_its_seed
+row A post-quantum private key by its seed
+server test
+do For each line, makes a pair of the algorithm from the seed, active, and gets its public key in X.509. Takes the seed out of the server, with a client and with an asynchronous pool. Registers the seed as a private key, active, and imports it with the identifier `seeded`, for the usage of the line; and takes the seed out of each. Then makes two pairs of SLH-DSA (64) from the 48 bytes 0 to 47, and asks for the seed of the first.
+then The public key ends with the 64 bytes of the line, which are those of a published one: of Wycheproof for ML-DSA and of RFC 9935 for ML-KEM. The seed is always that of the line. The two of SLH-DSA have the same public key, and the server gives no seed of it.
+data 60 2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a 1 62acaa9737b039efa7a9d1d175577c6bcf9dddcf692877af38e75263bebe2453155be61f0723c274388a532abe29dd7023e327085f4c9dda41839b7b3357ab9d
+data 61 2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a 1 f0f7501201feca4a81d334c642fc8d38e9a90fa77429665e09e214797dfa455ff47c4f219d3a2cb0176bc2236455123c1c5da714ad29d580fb194f87173a18dc
+data 62 2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a 1 aa312fc3d5af77909b0649cbbacea10c9831273922b5b05172face9ce6cf324edf6e2f5f5fa0a9f0463eee938b30adf3e55664f94d274cd87dea901a7e08e805
+data 57 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f 2048 4ab082363683f04bf7a09cc5c41dfe830a1b162e0b324334362f084a14467723344badd000f8d8c537c48f998f05307cebd1ede0b81c3bc59a065a1b6d63b26c
+data 58 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f 2048 8080a0b124a8558df72bbe37b75f4edbb6be8216d6c633fb2b2280e25113d8695e43481c3eeb397eb192505229b67a201ea893c3e2cb32da8bc342fa4dea0578
+data 59 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f 2048 6a0cdfb446f8189182d2bf5eac4ec1cc5deaf599c8a13e48235406d17ffddc8344b6c66984a868aa92fa02227a086950eb0c8701ed58dc628776b983882e1175
+
+case post_quantum_seed_refused
+row A post-quantum private key by its seed
+server test
+do On the server `3.0` of `shortcuts`, with a seed of as many bytes 171 as each line says: for `pair` and `both`, makes a pair of the algorithm from the seed; for `key` and `both`, registers it and imports it for the usage of the line. Then, with the server `plain`, of KMIP 2.1, makes a pair of ML-DSA (61) from a seed of 32 bytes, registers it and imports it to sign (1), and takes the seed of the key `a`.
+then Each is an error of an invalid request, which was not sent, that says the words of the line, with a space for each `_`; and the last four, `KMIP 2.1`. No error has the seed.
+data both 61 64 1 has_32_bytes
+data both 58 32 2048 has_64_bytes
+data pair 64 32 1 has_48_bytes
+data key 64 48 1 only_ML-DSA_and_ML-KEM
+data key 1 32 1 only_ML-DSA_and_ML-KEM
+data key 61 32 0 what_the_object_may_be_used_for
+
+case post_quantum_key_in_a_file
+row A post-quantum key, registered from a file and written to one
+server test
+do For each line, makes a pair of the algorithm, gets its public key in *Raw*, and writes it as a file in PEM. Registers that file as a public key, for the usage of the line; and the private key, got in PKCS#8, from its bytes, for the other usage.
+then The file is a `PUBLIC KEY`, and what was registered from it comes in X.509 with the same bytes that the public key of the pair has in X.509. The *Cryptographic Algorithm* of both is that of the line.
+data 57 4 8
+data 59 4 8
+data 62 2 1
+data 64 2 1
+data 70 2 1
+
+case protected_for_years
+row A key that says for how many years it has to protect
+server test
+do On the server `plain` of `shortcuts`, creates an active AES key to encrypt that has to protect for the years and at the level of each line of `for`, by its number, and asks what the server kept of it. Does the same for 13 years at the level 1 on the servers `drops-protection` and `another-type`, which says the period as a *Long Integer*. Then asks for the years of each line of `not`; makes that key on the server `refuses-protection`; and checks, without sending it, a key with the *NIST Security Category* 5.
+then The period has the seconds of the line, the level is that of the line, and it is *Quantum Safe*. Of the key of the server that drops it nothing is known, and it is no error. Of the other, the period is told as one that could not be read, and the rest is known. The refusal of the server comes with its text, `not so safe`. The others are errors of an invalid request: those of the years say `1 to 136 years, and not for` and the number, and the last one is because KMIP 2.1 does not have it.
+data for 1 1 31557600
+data for 20 1 631152000
+data for 136 2 4291833600
+data not 0
+data not 137
+data not -5

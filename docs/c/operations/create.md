@@ -31,10 +31,8 @@ length; the program adds the rest.
 ```c
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, &error);
+kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
 kmip_attributes_add_name(attributes, "payments-2027", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
 
 kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK &&
@@ -48,7 +46,7 @@ kmip_attributes_free(attributes);
 The text of the identifier belongs to the response: copy it before
 `kmip_response_free` to keep it.
 
-`kmip_create_request_set_aes_key_for` and others like it say the usage by what
+`kmip_create_request_set_aes_key` and others like it say the usage by what
 the key is for, and `kmip_attributes_add_active` makes it *Active* in the same
 request: [keys made for one thing](../keys.md#keys-made-for-one-thing).
 
@@ -69,8 +67,6 @@ static kmip_status create_server_only_key(kmip_client *client, const char *name,
     kmip_attributes_add_enumeration(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
                                     KMIP_CRYPTOGRAPHIC_ALGORITHM_AES);
     kmip_attributes_add_integer(attributes, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
     kmip_attributes_add_name(attributes, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
     /* A date that has come: the key is made Active, with no Activate. */
     kmip_attributes_add_date_time(attributes, KMIP_TAG_ACTIVATION_DATE, (int64_t)time(NULL));

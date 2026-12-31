@@ -51,7 +51,7 @@ func retireKeys(ctx context.Context, client *kmipkit.Client, keys []kmipkit.ID) 
 	reason := kmipkit.RevocationReason{
 		Code:    kmipkit.RevocationReasonCodeCessationOfOperation,
 		Message: "test environment removed",
-	}.Item()
+	}
 	for _, key := range keys {
 		if _, failed := client.Retire(ctx, key, reason); failed != nil {
 			left = append(left, key)

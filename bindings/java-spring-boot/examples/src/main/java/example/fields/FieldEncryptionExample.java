@@ -82,7 +82,7 @@ public class FieldEncryptionExample {
     CommandLineRunner example(Envelope envelope, Pool pool) {
         return args -> {
             // Once: a real program keeps it, sealed as it is, in kmipkit.envelope.column-index-keys.
-            try (Client client = pool.get()) {
+            try (Client client = pool.acquire()) {
                 byte[] key = BlindIndex.newKey(envelope, client, "customer.iban".getBytes(StandardCharsets.UTF_8));
                 KmipFieldEncryption.use(envelope, pool, List.of(), Map.of("customer.iban", List.of(key)));
             }

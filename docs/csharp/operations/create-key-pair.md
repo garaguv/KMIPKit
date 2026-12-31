@@ -27,8 +27,8 @@ An RSA pair of 3072 bits to sign with: the private key signs and the public
 key verifies. The answer has an identifier for each key.
 
 ```csharp
-CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 3072)
-    .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)  // private, public
+CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 3072, KeyPurpose.Sign)
+      // private, public
     .Send();
 Console.WriteLine($"private key {pair.PrivateKeyUniqueIdentifier!.Text}");
 Console.WriteLine($"public key  {pair.PublicKeyUniqueIdentifier!.Text}");
@@ -45,10 +45,9 @@ goes in the *Cryptographic Domain Parameters*. Each key has a name of its
 own, so that a program can find the one it needs with [Locate](locate.md).
 
 ```csharp
-CreateKeyPairResponse ec = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+CreateKeyPairResponse ec = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign)
     .WithAttribute(Structures.CryptographicDomainParameters(RecommendedCurve.P256, 0))
     .WithName("invoices-signing", "invoices-verifying")
-    .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
     .Send();
 
 // Both keys are Pre-Active, and each is activated apart.

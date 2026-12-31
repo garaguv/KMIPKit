@@ -114,9 +114,9 @@ let tls = TlsConfig::new().ca_file("ca.pem").server_name("kms.example.com");
 let mut client = Client::builder("10.0.0.7").tls(tls).connect()?;
 ```
 
-With `require_subject_alt_name()`, a certificate that has its name only in the
-*Common Name* is refused with a message that says so. It needs another certificate,
-with the name in its *Subject Alternative Name*.
+From 2.0.0 on, a certificate that has its name only in the *Common Name* is refused
+with a message that says so. It needs another certificate, with the name in its
+*Subject Alternative Name*; until there is one, `allow_common_name()` takes it.
 
 ## The server does not accept the client
 
@@ -403,7 +403,7 @@ error: KMIPKit: no connection of the pool was free after 200ms
 hint: every connection was in use: make the pool larger, wait longer (`ClientBuilder::pool_wait`), or give clients back sooner.
 ```
 
-By default `pool.get()` fails once 30 seconds pass without any
+By default `pool.acquire()` fails once 30 seconds pass without any
 coming back; `pool_wait` says how long it waits in all. A client goes back to the pool when it is dropped,
 so the usual cause is a client kept in a variable across work that does not
 use it ([A pool for several threads](concurrency.md#a-pool-for-several-threads)).
