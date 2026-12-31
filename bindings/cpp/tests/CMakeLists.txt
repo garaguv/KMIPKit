@@ -41,6 +41,7 @@ add_kmipkit_cpp_test(test_operations test_operations.cpp)
 add_kmipkit_cpp_test(test_common_cases test_common_cases.cpp)
 add_kmipkit_cpp_test(test_common_rest test_common_rest.cpp)
 add_kmipkit_cpp_test(test_common_waiting test_common_waiting.cpp)
+add_kmipkit_cpp_test(test_common_parts test_common_parts.cpp)
 add_kmipkit_cpp_test(test_values test_values.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 

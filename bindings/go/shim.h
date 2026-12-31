@@ -115,6 +115,16 @@ uint32_t kmipkit_go_on_message_extensions(void *user, uint32_t operation,
                                           kmip_item *answers, kmip_refusal *refusal);
 
 #ifndef KMIP_NO_ASYNC
+/* kmip_async_parts_add (or that of a Decrypt), kmip_async_parts_add_file and
+ * kmip_async_parts_finish, answered to handle. */
+kmip_status kmipkit_go_async_parts_add(const kmip_async_parts *parts, const uint8_t *data,
+                                       size_t len, bool unverified, uintptr_t handle,
+                                       kmip_error **error);
+kmip_status kmipkit_go_async_parts_add_file(const kmip_async_parts *parts, const char *path,
+                                            size_t part_size, uintptr_t handle, kmip_error **error);
+kmip_status kmipkit_go_async_parts_finish(const kmip_async_parts *parts, uintptr_t handle,
+                                          kmip_error **error);
+
 /* kmip_async_wait_for, answered to handle. */
 kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
                                       const kmip_wait *wait, const kmip_call *call, uintptr_t handle,

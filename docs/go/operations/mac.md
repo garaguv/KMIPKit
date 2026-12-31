@@ -8,6 +8,8 @@ It proves that who made the code had the key, and that the data has not
 changed. The algorithm (HMAC-SHA256...) is in the *Cryptographic
 Parameters* or is that of the key.
 
+For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

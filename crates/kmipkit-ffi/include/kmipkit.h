@@ -294,6 +294,12 @@ typedef struct kmip_reply kmip_reply;
 typedef struct kmip_tls_details kmip_tls_details;
 
 /**
+ * Data that goes to the server in several requests: made by `kmip_parts_new`, and
+ * freed with `kmip_parts_free`. Used by one thread at a time. From 2.0.0 on.
+ */
+typedef struct kmip_parts kmip_parts;
+
+/**
  * A batch being filled. It belongs to the client it was made for, which
  * must outlive it and is not to be used until the batch is sent or freed.
  *
@@ -338,6 +344,12 @@ typedef struct kmip_async_client kmip_async_client;
  * reply is freed as always: a reply must be given even when it is late.
  */
 typedef struct kmip_async_reply kmip_async_reply;
+
+/**
+ * Data that goes to the server in several requests without blocking: made by
+ * `kmip_async_parts_new`, and freed with `kmip_async_parts_free`. From 2.0.0 on.
+ */
+typedef struct kmip_async_parts kmip_async_parts;
 
 #endif /* KMIP_NO_ASYNC */
 
@@ -5195,6 +5207,112 @@ kmip_status kmip_pool_request_preview(
  */
 void kmip_response_free(void *response);
 
+/* ---- parts ---- */
+
+/**
+ * Sends the data of `request` in several requests, for what is not whole in memory:
+ * `operation` is *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* or
+ * *Hash* (`KMIP_OPERATION_*`), and `request` its structure, whose `data`, if it has any,
+ * is the first part. `call` may be null. Nothing is sent yet. `kmip_encrypt_parts` and
+ * the like are this with the types of each.
+ *
+ * ```c
+ * kmip_parts *parts = NULL;
+ * kmip_encrypt_parts(client, &request, NULL, &parts, &error);
+ * while ((len = fread(block, 1, sizeof block, source)) > 0) {
+ *     kmip_buffer out = KMIP_BUFFER_INIT;
+ *     kmip_parts_add(parts, block, len, &out, &error);
+ *     fwrite(out.data, 1, out.len, target);
+ *     kmip_buffer_free(&out);
+ * }
+ * kmip_encrypt_response end = KMIP_ENCRYPT_RESPONSE_INIT;
+ * kmip_encrypt_parts_finish(parts, &end, &error); // the rest, the IV and the tag
+ * kmip_parts_free(parts);
+ * ```
+ *
+ * One part is always held back here, so what `kmip_parts_add` gave lacks the end until
+ * it is finished. The parameters have to say the *Block Cipher Mode* of an *Encrypt* or
+ * a *Decrypt*, for what comes back is checked: that there is a tag where there has to be
+ * one, and how much came out. With GCM, CTR and the like it is as much as went in; an
+ * *Encrypt* with CBC, ECB or PCBC gives no less than that, and a *Decrypt* at most a block
+ * less, if its *Padding Method* is said and is not *Zeros*.
+ *
+ * **Whatever cannot be added closes the parts**: if a function that adds fails, for any
+ * reason, each later one fails too, and the data has to begin again. No part is sent again
+ * by `retry_also`.
+ *
+ * **Meanwhile the client sends nothing else**: a function that would fails with
+ * `KMIP_STATUS_INVALID_ARGUMENT`. What sends nothing may be called. The client and the
+ * parts are freed in any order: without its client the parts are closed. From 2.0.0 on.
+ *
+ * Fails, and sends nothing, if the data cannot go in parts.
+ */
+kmip_status kmip_parts_new(
+    kmip_client *client,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    kmip_parts **parts,
+    kmip_error **error);
+
+/**
+ * Adds data, of any length. The part before leaves, and what the server gave for it
+ * fills `out`, freed with `kmip_buffer_free`: often nothing, which is no sign of a
+ * failure. Only an *Encrypt* gives something: for the others `out` may be null. A
+ * *Decrypt* is refused: `kmip_decrypt_parts_add`. From 2.0.0 on.
+ */
+kmip_status kmip_parts_add(
+    kmip_parts *parts,
+    const uint8_t *data,
+    size_t len,
+    kmip_buffer *out,
+    kmip_error **error);
+
+/**
+ * `kmip_parts_add` of a *Decrypt*. **Nothing says yet that the plaintext is right**: a
+ * server may give it before it looks at the tag, and if the end is refused all of it is
+ * false. Without a tag (CBC, CTR) nothing ever says it. From 2.0.0 on.
+ */
+kmip_status kmip_decrypt_parts_add(
+    kmip_parts *parts,
+    const uint8_t *data,
+    size_t len,
+    kmip_buffer *unverified,
+    kmip_error **error);
+
+/**
+ * Adds a file, from its beginning to its end, in parts of `part_size` bytes (from 16 to
+ * 16 MiB; 0: 64 KiB); then `kmip_parts_finish`. Not for an *Encrypt* or a *Decrypt*, which
+ * are refused: `kmip_envelope_seal_file` is for files. From 2.0.0 on.
+ */
+kmip_status kmip_parts_add_file(
+    kmip_parts *parts,
+    const char *path,
+    size_t part_size,
+    kmip_error **error);
+
+/**
+ * Sends the last part, and fills `response`, that of the operation from its `_INIT`
+ * macro, freed with `kmip_response_free`: what was left of the output, and the tag and
+ * the IV, the signature, the MAC, the digest or whether it is valid. Those are never
+ * missing: if the server gives none, it is an error. The parts are closed after it,
+ * whatever its end, and are freed all the same. From 2.0.0 on.
+ */
+kmip_status kmip_parts_finish(kmip_parts *parts, void *response, kmip_error **error);
+
+/**
+ * The parts take nothing more, and the client can send again: for a program that had to
+ * add something and could not. After it, to add or to finish is an error. They are freed all
+ * the same. Null is accepted. From 2.0.0 on.
+ */
+void kmip_parts_close(const kmip_parts *parts);
+
+/**
+ * Frees the parts, finished or not, before or after their client, which can send again.
+ * Null is accepted. From 2.0.0 on.
+ */
+void kmip_parts_free(kmip_parts *parts);
+
 /* ---- batch ---- */
 
 /**
@@ -6077,6 +6195,90 @@ kmip_status kmip_async_wait_for(
     kmip_completion completion,
     void *user,
     kmip_error **error);
+
+/**
+ * `kmip_parts_new` without blocking, over a client of the pool (`kmip_async_pool_get`),
+ * so that every part goes through one connection. Nothing is sent yet.
+ * `kmip_async_encrypt_parts` and the like are this with the types of each.
+ *
+ * Each part has its completion: the next is added when the one before has ended, from
+ * the completion function itself if that is wanted. The client and the parts are freed
+ * in any order, and the connection goes back to its pool when both are. A part that is
+ * cancelled (`kmip_async_pool_cancel`), at any moment, closes the parts. From 2.0.0 on.
+ *
+ * Fails, and sends nothing, if the data cannot go in parts.
+ */
+kmip_status kmip_async_parts_new(
+    const kmip_async_client *client,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    kmip_async_parts **parts,
+    kmip_error **error);
+
+/**
+ * `kmip_parts_add` without blocking. The data is copied. The `response` of `completion`
+ * is a `const kmip_bytes *` that lives only during the call: what the server gave for
+ * the part before, often nothing. A *Decrypt* is refused:
+ * `kmip_async_decrypt_parts_add`. From 2.0.0 on.
+ *
+ * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and `completion` is never called, if the
+ * part before has not ended. **Whatever does not go in closes the parts**: this, a failure,
+ * and a part that is cancelled, also before it begins.
+ */
+kmip_status kmip_async_parts_add(
+    const kmip_async_parts *parts,
+    const uint8_t *data,
+    size_t len,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_async_parts_add` of a *Decrypt*. **Nothing says yet that the plaintext is
+ * right**, as `kmip_decrypt_parts_add` says. From 2.0.0 on.
+ */
+kmip_status kmip_async_decrypt_parts_add(
+    const kmip_async_parts *parts,
+    const uint8_t *data,
+    size_t len,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_parts_add_file` without blocking: the file is read on another thread. The
+ * `response` of `completion` is a `const kmip_bytes *` with nothing. From 2.0.0 on.
+ */
+kmip_status kmip_async_parts_add_file(
+    const kmip_async_parts *parts,
+    const char *path,
+    size_t part_size,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_parts_finish` without blocking: the `response` of `completion` is the response
+ * structure of the operation, lent for the call. From 2.0.0 on.
+ */
+kmip_status kmip_async_parts_finish(
+    const kmip_async_parts *parts,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_parts_close` of these: from any thread, and also with a part under way, which ends as
+ * it would. From 2.0.0 on.
+ */
+void kmip_async_parts_close(const kmip_async_parts *parts);
+
+/**
+ * Frees the parts, finished or not, before or after their client. It does not wait: a
+ * part under way ends as it would. Null is accepted. From 2.0.0 on.
+ */
+void kmip_async_parts_free(kmip_async_parts *parts);
 
 /**
  * `kmip_profile_detect` without waiting: asks the server what it is

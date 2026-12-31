@@ -203,27 +203,47 @@ KMIP 3.0 adds key encapsulation: `client.encapsulate(&public_key)` and
 
 ## Data in several parts
 
-Data that does not fit in one message, or that arrives in parts, is sent in
-several requests that the server joins. The first says so; each answer
-carries a *Correlation Value* that the next request gives back:
+Data that is not whole in memory goes in several requests that the server joins: `in_parts`, of the
+call of each operation on data (`encrypt`, `decrypt`, `sign`, `signature_verify`, `mac`,
+`mac_verify`, `hash`), takes what the operation needs, and gives where to add the data, in pieces of
+any length. From 2.0.0 on.
 
 ```rust
-let first = client.encrypt(&key, b"part one, ").first_part().send()?;
-let correlation = first.correlation_value.expect("the server streams");
-let middle = client
-    .encrypt(&key, b"part two, ")
-    .next_part(correlation.clone())
-    .send()?;
-let last = client
-    .encrypt(&key, b"part three")
-    .next_part(correlation)
-    .last_part()
-    .send()?;
+use kmipkit::protocol::attributes::CryptographicParameters;
+
+let gcm = CryptographicParameters::aes_gcm(true); // the server makes the IV
+let mut parts = client.encrypt(&key, b"").parameters(gcm).in_parts()?;
+let mut ciphertext = parts.add(b"part one, ")?;
+ciphertext.extend(parts.add(b"part two")?);
+let end = parts.finish()?; // what was left
+ciphertext.extend_from_slice(&end.data.unwrap_or_default());
+// To keep with the ciphertext, for Decrypt.
+let (iv, tag) = (end.iv_counter_nonce, end.authenticated_encryption_tag);
 ```
 
-Each response has the ciphertext of what the server could process so far.
-`decrypt`, `sign`, `signature_verify`, `mac`, `mac_verify` and `hash` have
-the same three methods. Not every server streams: a *Query* with
-`QueryFunction::QueryCapabilities` answers `streaming_capability`, where the
-server says it. The largest message the library reads is a setting, 16 MiB
-by default ([configuration.md](../configuration.md#what-is-accepted)).
+- **For a file, or for data that is kept, use an [envelope](envelope.md#streams-and-files)**: the
+  server sees 32 bytes of it, and the IV and the tag are not lost. This is for data that the server
+  itself has to process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `add` of an *Encrypt* gives what the server had of the part before, often
+  nothing; the rest comes with `finish`.
+- **What a *Decrypt* gives before `finish` is not verified**: it is `Unverified`
+  (`unverified_bytes()`). Keep it apart until `finish` ends well, and delete all of it if it does
+  not. Without a tag (CBC, CTR) nothing ever says that it is right: have the data authenticated in
+  another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. So does a
+  part whose future is dropped, also before it begins. No part is sent twice, whatever `Retry` says.
+- Meanwhile the parts have the client: that it sends anything else does not compile. The
+  asynchronous client has it too.
+- `file(path)` adds a whole file, for the operations that give a result at the end.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `QueryFunction::QueryCapabilities` is where
+  one says it. How much data it takes is its own limit too: one may keep all of it until the tag,
+  and refuse it at the end.
+
+To write each request by hand there are `.first_part()`, `.next_part(value)` and `.last_part()`: the
+first and the last say so, and each after the first gives the *Correlation Value* of the answer to
+the first (KMIP 2.1, section 6.1). The largest message the library reads is a setting, 16 MiB by
+default ([configuration.md](../configuration.md#what-is-accepted)).

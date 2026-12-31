@@ -262,52 +262,63 @@ adds key encapsulation: `kmip_encapsulate` and `kmip_decapsulate`.
 
 ## Data in several parts
 
-Data that does not fit in one message, or that arrives in parts, is sent
-in several requests that the server joins. The first says so; each answer
-carries a *Correlation Value* that the next request gives back. The two
-indicators are optional Booleans, so they are pointers
-([the fields](messages.md#the-fields)):
+Data that is not whole in memory goes in several requests that the server joins:
+`kmip_encrypt_parts`, `kmip_decrypt_parts`, `kmip_sign_parts`, `kmip_signature_verify_parts`,
+`kmip_mac_parts`, `kmip_mac_verify_parts` and `kmip_hash_parts` take what the operation needs, and
+give where to add the data, in pieces of any length. From 2.0.0 on.
 
 ```c
-static const bool yes = true;
-
-kmip_encrypt_request first = KMIP_ENCRYPT_REQUEST_INIT;
-first.unique_identifier.text = key;
-first.data.data = (const uint8_t *)"part one, ";
-first.data.len = 10;
-first.init_indicator = &yes;                 /* more follows */
-kmip_encrypt_response one = KMIP_ENCRYPT_RESPONSE_INIT;
-kmip_encrypt_response two = KMIP_ENCRYPT_RESPONSE_INIT;
-if (kmip_encrypt(client, &first, &one, &error) == KMIP_STATUS_OK &&
-    one.correlation_value.data != NULL) {    /* null: the server does not stream */
-    kmip_encrypt_request last = KMIP_ENCRYPT_REQUEST_INIT;
-    last.unique_identifier.text = key;
-    last.data.data = (const uint8_t *)"part two";
-    last.data.len = 8;
-    last.correlation_value = one.correlation_value;
-    last.final_indicator = &yes;             /* nothing follows */
-    if (kmip_encrypt(client, &last, &two, &error) == KMIP_STATUS_OK) {
-        /* one.data and then two.data: the whole ciphertext, only if both calls worked. */
-        printf("%zu bytes\n", one.data.len + two.data.len);
-    }
+kmip_item *sha256 = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
+kmip_item_add(sha256, kmip_item_enumeration(KMIP_TAG_HASHING_ALGORITHM,
+                                            KMIP_HASHING_ALGORITHM_SHA_256));
+kmip_hash_request hash = KMIP_HASH_REQUEST_INIT;
+hash.cryptographic_parameters = sha256;
+kmip_hash_response digest = KMIP_HASH_RESPONSE_INIT;
+kmip_parts *parts = NULL;
+if (kmip_hash_parts(client, &hash, NULL, &parts, &error) == KMIP_STATUS_OK &&
+    kmip_parts_add(parts, (const uint8_t *)"part one, ", 10, NULL, &error) == KMIP_STATUS_OK &&
+    kmip_parts_add(parts, (const uint8_t *)"part two", 8, NULL, &error) == KMIP_STATUS_OK &&
+    kmip_hash_parts_finish(parts, &digest, &error) == KMIP_STATUS_OK) {
+    printf("%zu bytes\n", digest.data.len);
 }
-kmip_response_free(&two);
-kmip_response_free(&one);
+kmip_parts_free(parts);
+kmip_response_free(&digest);
+kmip_item_free(sha256);
 ```
 
-**Keep the IV and the tag too**, if the mode has them, as AES-GCM does: without
-them the data cannot be decrypted. An IV that the server chose comes in the
-`iv_counter_nonce` of an answer, and the tag in the
-`authenticated_encryption_tag` of the last one. The whole loop, with both, is in
-[Encrypt](operations/encrypt.md#advanced-example).
+- **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32
+  bytes of it, and the IV and the tag are not lost. This is for data that the server itself has to
+  process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `kmip_parts_add` of an *Encrypt* gives what the server had of the part before,
+  often nothing; the rest comes with the end.
+- **What a *Decrypt* gives before the end is not verified**: keep it apart until
+  `kmip_decrypt_parts_finish` ends well, and delete all of it if it does not. Without a tag (CBC,
+  CTR) nothing ever says that it is right: have the data authenticated in another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. So does a
+  part that is cancelled, at any moment; `kmip_parts_close` and `kmip_async_parts_close` close them
+  for the program. No part is sent twice, whatever `retry` says.
+- Meanwhile the client sends nothing else: it is a `KMIP_STATUS_INVALID_ARGUMENT`. The client and
+  the parts are freed in any order.
+- The pieces of a *Decrypt* are added with `kmip_decrypt_parts_add`. `kmip_parts_new` and
+  `kmip_parts_finish` are those functions for any of the operations, by its number.
+- `kmip_async_encrypt_parts` and the like do it without blocking, over a client of an asynchronous
+  pool (`kmip_async_pool_get`): they give a `kmip_async_parts`, with `kmip_async_parts_add`,
+  `kmip_async_decrypt_parts_add`, `kmip_async_parts_add_file`, `kmip_async_parts_finish` and
+  `kmip_async_parts_free`, and are `kmip_async_parts_new` with the types of each. A part is added when
+  the completion of the one before was called.
+- `kmip_parts_add_file` adds a whole file, for the operations that give a result at the end.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` is
+  where one says it. How much data it takes is its own limit too: one may keep all of it until the
+  tag, and refuse it at the end.
 
-A request in the middle has the correlation value and neither indicator.
-*Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have
-the same three fields. Not every server streams: a *Query* with
-`KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` answers, in
-`capability_information`, whether it does. The largest message the
-library reads is a setting, 16 MiB by default
-([options](options.md#what-is-accepted)).
+To write each request by hand there are `init_indicator`, `correlation_value` and `final_indicator`:
+the first and the last say so, and each after the first gives the *Correlation Value* of the answer
+to the first (KMIP 2.1, section 6.1). The largest message the library reads is a setting, 16 MiB by
+default ([options](options.md#what-is-accepted)).
 
 ## Chaining operations in a batch
 

@@ -12,6 +12,8 @@ of the key.
 What has to be kept with the ciphertext is what *Decrypt* will need: the
 IV and, with GCM or another authenticated mode, the tag.
 
+For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

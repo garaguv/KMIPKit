@@ -78,6 +78,7 @@ from .errors import (
 )
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, PollResponse, QueryResponse
+from .parts import InParts
 
 if TYPE_CHECKING:
     from ._convert import Structure
@@ -1631,7 +1632,7 @@ def _waited(
         _lib().kmip_response_free(byref(polled))
 
 
-class Client(_Changeable, Operations):
+class Client(_Changeable, Operations, InParts):
     """A connection to a KMIP server.
 
     Made from `Options` (`Client(options)`), lent by a `Pool`

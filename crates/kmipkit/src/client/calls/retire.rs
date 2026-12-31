@@ -194,7 +194,7 @@ impl<'c, C> Retire<'c, C> {
 }
 
 /// Whether `id` is of one object, always the same: a *Name* may pass to another.
-fn names_one(id: &Identifier) -> bool {
+pub(super) fn names_one(id: &Identifier) -> bool {
     matches!(id, Identifier::Id(_) | Identifier::Reference(_))
 }
 

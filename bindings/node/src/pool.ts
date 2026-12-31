@@ -44,6 +44,7 @@ import {
   waitedValues,
 } from './errors.ts';
 import * as ffi from './ffi.ts';
+import { BEGIN, inParts } from './in_parts.ts';
 import { Item, takeText } from './item.ts';
 import { keptBy, Life, tell, TRACE } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
@@ -60,6 +61,7 @@ import {
   readStruct,
 } from './native.ts';
 import { DestroyResponse, Operations, PollResponse } from './operations.ts';
+import type { Line, Made } from './parts.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
@@ -417,6 +419,8 @@ interface Taken {
   readonly of: Life;
   readonly giveBack: () => void;
   readonly tls: (() => TlsDetails | null) | undefined;
+  /** The client itself. */
+  readonly client: Pointer;
 }
 
 /** Checks the signal of a call before anything is made for it: one already aborted ends it here. */
@@ -454,6 +458,8 @@ export class AsyncPool extends Operations<'client'> {
   readonly #has = new Map<Promise<unknown>, readonly Callback[]>();
   /** The pool C cancels the requests of this one in: itself, or the one a client was taken from. */
   readonly #requests: Pointer;
+  /** What C calls the client, if it is one that was taken from a pool. */
+  readonly #client: Pointer | undefined;
   readonly #lent = new Set<WeakRef<AsyncClient>>();
   /** What the transport of the program says, if it has one. */
   readonly #tls: (() => TlsDetails | null) | undefined;
@@ -471,6 +477,7 @@ export class AsyncPool extends Operations<'client'> {
     this.#tls = tls;
     this.#traced = traced;
     this.#requests = taken?.requests ?? handle;
+    this.#client = taken?.client;
     const releases = new Map<'trace' | 'hook', () => void>();
     const first = given?.map((each) => each.release);
     keptBy.set(this, given);
@@ -991,7 +998,13 @@ export class AsyncPool extends Operations<'client'> {
             returned();
           };
           const handle = lib().kmip_async_client_pool(taken)!;
-          const of = { requests: this.#requests, of: this.#life, giveBack, tls: this.#tls };
+          const of = {
+            requests: this.#requests,
+            of: this.#life,
+            giveBack,
+            tls: this.#tls,
+            client: taken,
+          };
           // It has one of those of when it was asked for, which wait for it, or these; not later ones.
           this.#has.set(back.promise, [...this.#callbacks.values()]);
           this.#inFlight.delete(back.promise);
@@ -1057,6 +1070,38 @@ export class AsyncPool extends Operations<'client'> {
       },
       (answer) => responseFromC(PollResponse, readStruct(ffi.kmip_poll_response, answer)),
       options?.signal,
+    );
+  }
+
+  /** The parts of a client taken from a pool. @internal */
+  protected async parting(
+    request: Request<Response>,
+    call: Call | null | undefined,
+  ): Promise<Line> {
+    const parts = await this.#use(() =>
+      keeping(async (keep) => {
+        const c = requestToC(request, keep).address;
+        const given = callToC(call, keep, true);
+        const made = keep.cell('p');
+        attempt(keep, (error) =>
+          lib().kmip_async_parts_new(
+            this.#client!,
+            specificationOf(request).operation,
+            c,
+            given,
+            made.address,
+            error,
+          ),
+        );
+        return await Promise.resolve(made.get('value')!);
+      }),
+    );
+    return new AsyncLine(
+      parts,
+      (prepare, read) => this.#submit('kmip_completion', prepare, read, call?.signal),
+      () => {
+        this.#life.outside();
+      },
     );
   }
 
@@ -1142,4 +1187,87 @@ export class AsyncPool extends Operations<'client'> {
  * whole pool. The promise of `close` is kept once its requests in flight end. Closing the pool closes
  * it.
  */
-export class AsyncClient extends AsyncPool {}
+export class AsyncClient extends inParts(AsyncPool) {
+  /** @internal */
+  override async [BEGIN](request: Request<Response>, call: Call | null | undefined): Promise<Line> {
+    return await this.parting(request, call);
+  }
+}
+
+type Prepare = (keep: Keep) => Give;
+type Submit = <T>(prepare: Prepare, read: (answer: Pointer) => T) => Promise<T>;
+
+/** The parts of an `AsyncClient`. */
+class AsyncLine implements Line {
+  readonly #life: Life;
+  readonly #submit: Submit;
+  readonly #outside: () => void;
+
+  constructor(parts: Pointer, submit: Submit, outside: () => void) {
+    this.#submit = submit;
+    this.#outside = outside;
+    const free = (handle: Pointer) => {
+      lib().kmip_async_parts_free(handle);
+      return Promise.resolve();
+    };
+    this.#life = new Life(this, parts, free, 'data in parts');
+  }
+
+  async #send<T>(
+    prepare: (parts: Pointer, keep: Keep) => ReturnType<Prepare>,
+    read: (answer: Pointer) => T,
+  ): Promise<T> {
+    return await this.#life.use((parts) => this.#submit((keep) => prepare(parts, keep), read));
+  }
+
+  async add(data: Uint8Array, unverified: boolean): Promise<Buffer> {
+    const { length } = bytes(data, 'data');
+    const c = lib();
+    const send = unverified ? c.kmip_async_decrypt_parts_add : c.kmip_async_parts_add;
+    return await this.#send((parts, keep) => {
+      const given = keep.bytes(data);
+      return (_, completion, user, error) => send(parts, given, length, completion, user, error);
+    }, pieceOf);
+  }
+
+  async addFile(path: string, partSize: bigint): Promise<void> {
+    await this.#send((parts, keep) => {
+      const given = keep.text(path);
+      return (_, completion, user, error) =>
+        lib().kmip_async_parts_add_file(parts, given, partSize, completion, user, error);
+    }, pieceOf);
+  }
+
+  async finish<R extends Response>(response: Made<R>): Promise<R> {
+    return await this.#send(
+      (parts) => (_, completion, user, error) =>
+        lib().kmip_async_parts_finish(parts, completion, user, error),
+      (answer) =>
+        responseFromC<R>(
+          response as never,
+          readStruct((response as unknown as typeof Response).SPECIFICATION.struct, answer),
+        ),
+    );
+  }
+
+  shut(): void {
+    this.#life.whileOpen((parts) => {
+      lib().kmip_async_parts_close(parts);
+    });
+  }
+
+  async close(): Promise<void> {
+    this.#outside();
+    await this.#life.close();
+  }
+
+  get closed(): boolean {
+    return this.#life.closed;
+  }
+}
+
+/** The bytes the server gave for a part, lent to the completion. */
+function pieceOf(answer: Pointer): Buffer {
+  const piece = readStruct(ffi.kmip_bytes, answer);
+  return readBytes(piece.get('data'), piece.get('len')) ?? Buffer.alloc(0);
+}

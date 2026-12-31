@@ -310,9 +310,12 @@ impl Error {
             Error::NoCommonVersion { .. } => ErrorKind::NoCommonVersion,
             Error::Refused(_) => ErrorKind::Refused,
             Error::Integrity(_) => ErrorKind::Integrity,
-            Error::PoolClosed | Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => {
-                ErrorKind::Configuration
-            }
+            Error::PoolClosed
+            | Error::Closed
+            | Error::File(_)
+            | Error::Envelope(_)
+            | Error::Key(_)
+            | Error::Transfer(_) => ErrorKind::Configuration,
             Error::Interrupted(of) => of.error.kind(),
             Error::LaterRequest(error) => error.kind(),
         }

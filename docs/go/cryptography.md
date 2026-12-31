@@ -240,45 +240,65 @@ public key, and `client.Decapsulate` with the private one.
 
 ## Data in several parts
 
-Data that does not fit in one message, or that arrives in parts, is sent in
-several requests that the server joins. The first says so
-(`WithFirstPart`); each answer carries a *Correlation Value* that the next
-request gives back (`WithNextPart`); the last says so too
-(`WithLastPart`):
+Data that is not whole in memory goes in several requests that the server joins:
+`client.EncryptParts`, `Client.DecryptParts`, `Client.SignParts`, `Client.SignatureVerifyParts`,
+`Client.MACParts`, `Client.MACVerifyParts` and `Client.HashParts` take what the operation needs, and
+give where to add the data, in pieces of any length. From 2.0.0 on.
 
 ```go
-func encryptInParts(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, parts [][]byte) ([]byte, error) {
-	var ciphertext []byte
-	var correlation []byte
-	for n, part := range parts {
-		var options []kmipkit.EncryptOption
-		if n == 0 {
-			options = append(options, kmipkit.WithFirstPart())
-		} else {
-			options = append(options, kmipkit.WithNextPart(correlation))
-		}
-		if n == len(parts)-1 {
-			options = append(options, kmipkit.WithLastPart())
-		}
-		answer, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, part, options...))
-		if err != nil {
-			return nil, err
-		}
-		ciphertext = append(ciphertext, answer.Data...)
-		correlation = answer.CorrelationValue
+// encryptInParts gives the ciphertext, and what has to be kept with it: the IV and the tag.
+func encryptInParts(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, blocks [][]byte) (ciphertext, iv, tag []byte, err error) {
+	parts, err := client.EncryptParts(ctx, &kmipkit.EncryptRequest{
+		UniqueIdentifier:        key,
+		CryptographicParameters: kmipkit.AESGCMParameters(true).Item(), // the server makes the IV
+	}, nil)
+	if err != nil {
+		return nil, nil, nil, err
 	}
-	return ciphertext, nil
+	defer parts.Close()
+	for _, block := range blocks {
+		piece, err := parts.Add(ctx, block)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		ciphertext = append(ciphertext, piece...)
+	}
+	end, err := parts.Finish(ctx) // what was left
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return append(ciphertext, end.Data...), end.IVCounterNonce, end.AuthenticatedEncryptionTag, nil
 }
 ```
 
-Each response has the ciphertext of what the server could process so far.
-The same three options refine *Decrypt*, *Sign*, *Signature Verify*, *MAC*
-and *MAC Verify*; `HashRequest` has the same three fields
-(`InitIndicator`, `CorrelationValue`, `FinalIndicator`), set in the
-request form. Not every
-server streams; a *Query* with `QueryFunctionQueryCapabilities` is where a
-server says whether it does. The largest message the library reads is a
-setting, 16 MiB by default
+- **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32
+  bytes of it, and the IV and the tag are not lost. This is for data that the server itself has to
+  process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `Add` of an *Encrypt* gives what the server had of the part before, often
+  nothing; the rest comes with `Finish`.
+- **What a *Decrypt* gives before `Finish` is not verified**: it is an `Unverified`
+  (`Unverified.UnverifiedBytes`). Keep it apart until `Finish` ends well, and delete all of it if it
+  does not. Without a tag (CBC, CTR) nothing ever says that it is right: have the data authenticated
+  in another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. A context
+  that has ended is such a reason too. No part is sent twice, whatever `Retry` says.
+- Meanwhile the client sends nothing else: it is an error of kind `StatusInvalidArgument`. A client
+  of an asynchronous pool (`AsyncPool.Acquire`) has them too: `AsyncClient.EncryptParts` and the
+  others. They give a `Parts`, an `EncryptParts` or a `DecryptParts`, with `Add`, `Finish` and
+  `Close`.
+- `File` adds a whole file, for the operations that give a result at the end.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `QueryFunctionQueryCapabilities` is where one
+  says it. How much data it takes is its own limit too: one may keep all of it until the tag, and
+  refuse it at the end.
+
+To write each request by hand there are `WithFirstPart`, `WithNextPart` and `WithLastPart`, and the
+fields `InitIndicator`, `CorrelationValue` and `FinalIndicator`: the first and the last say so, and
+each after the first gives the *Correlation Value* of the answer to the first (KMIP 2.1, section
+6.1). The largest message the library reads is a setting, 16 MiB by default
 ([`MaxMessageSize`](settings.md#what-is-accepted)).
 
 ## Chaining operations in a batch

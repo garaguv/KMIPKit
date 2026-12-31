@@ -1298,6 +1298,34 @@ fn operations_header(
              return kmip_batch_get(results, receipt, {constant}, response, error);\n}}\n",
             v = operation.variant,
         );
+        if operation
+            .request
+            .fields
+            .iter()
+            .any(|field| field.name == "init_indicator")
+        {
+            let _ = write!(
+                out,
+                "\n/** Sends the data of a *{v}* in several requests (`kmip_parts_new`). */\n\
+                 static inline kmip_status kmip_{snake}_parts(kmip_client *client,\n    \
+                 const kmip_{snake}_request *request, const kmip_call *call, kmip_parts **parts,\n    \
+                 kmip_error **error)\n{{\n    \
+                 return kmip_parts_new(client, {constant}, request, call, parts, error);\n}}\n\n\
+                 /** Ends the parts of a *{v}*, whose answer fills `response` (`kmip_parts_finish`). */\n\
+                 static inline kmip_status kmip_{snake}_parts_finish(kmip_parts *parts,\n    \
+                 kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
+                 return kmip_parts_finish(parts, response, error);\n}}\n\n\
+                 #ifndef KMIP_NO_ASYNC\n\
+                 /** Sends the data of a *{v}* in several requests without blocking\n \
+                 * (`kmip_async_parts_new`). */\n\
+                 static inline kmip_status kmip_async_{snake}_parts(const kmip_async_client *client,\n    \
+                 const kmip_{snake}_request *request, const kmip_call *call,\n    \
+                 kmip_async_parts **parts, kmip_error **error)\n{{\n    \
+                 return kmip_async_parts_new(client, {constant}, request, call, parts, error);\n}}\n\
+                 #endif\n",
+                v = operation.variant,
+            );
+        }
         if snake == "poll" {
             continue;
         }

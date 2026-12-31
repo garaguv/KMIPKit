@@ -188,34 +188,50 @@ KMIP 3.0 also provides key encapsulation via `client.Encapsulate(...)` and
 
 ## Data in several parts
 
-Data that does not fit in a single message or arrives as a stream can be
-processed in chunks using multi-part calls. Mark the first chunk with
-`FirstPart()`, pass the server's `CorrelationValue` to subsequent chunks with
-`NextPart(correlation)`, and mark the final chunk with `LastPart()`:
+Data that is not whole in memory goes in several requests that the server joins:
+`client.EncryptParts`, `DecryptParts`, `SignParts`, `SignatureVerifyParts`, `MacParts`,
+`MacVerifyParts` and `HashParts` take what the operation needs, and give where to add the data, in
+pieces of any length. From 2.0.0 on.
 
 ```csharp
-EncryptResponse first = client.Encrypt(key, System.Text.Encoding.UTF8.GetBytes("part one, "))
-    .FirstPart()                     // Init Indicator = true
-    .Send();
-byte[] correlation = first.CorrelationValue!;
-
-EncryptResponse middle = client.Encrypt(key, System.Text.Encoding.UTF8.GetBytes("part two, "))
-    .NextPart(correlation)           // Correlation Value
-    .Send();
-
-EncryptResponse last = client.Encrypt(key, System.Text.Encoding.UTF8.GetBytes("part three"))
-    .NextPart(correlation)
-    .LastPart()                      // Final Indicator = true
-    .Send();
+var request = new EncryptRequest
+{
+    UniqueIdentifier = key,
+    CryptographicParameters = Parameters.AesGcm(true), // the server makes the IV
+};
+using EncryptParts parts = client.EncryptParts(request);
+byte[] one = parts.Add(System.Text.Encoding.UTF8.GetBytes("part one, "));
+byte[] two = parts.Add(System.Text.Encoding.UTF8.GetBytes("part two"));
+EncryptResponse end = parts.Finish(); // what was left
+// To keep with the ciphertext, for Decrypt.
+(byte[]? iv, byte[]? tag) = (end.IvCounterNonce, end.AuthenticatedEncryptionTag);
 ```
 
-Each response returns the output produced so far. All six cryptographic
-shortcuts (`Encrypt`, `Decrypt`, `Sign`, `SignatureVerify`, `Mac`, `MacVerify`)
-have `FirstPart()`, `NextPart(byte[])`, and `LastPart()`. In the request form,
-these correspond to `WithInitIndicator(true)`, `WithCorrelationValue(bytes)`,
-and `WithFinalIndicator(true)` (also available on `HashRequest`). Not every
-server supports streaming; query `QueryFunction.QueryCapabilities` to check.
-The maximum single message size defaults to 16 MiB
+- **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32
+  bytes of it, and the IV and the tag are not lost. This is for data that the server itself has to
+  process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `Add` of an *Encrypt* gives what the server had of the part before, often
+  nothing; the rest comes with `Finish`.
+- **What a *Decrypt* gives before `Finish` is not verified**: it is an `Unverified`
+  (`UnverifiedBytes()`). Keep it apart until `Finish` ends well, and delete all of it if it does
+  not. Without a tag (CBC, CTR) nothing ever says that it is right: have the data authenticated in
+  another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. So does a
+  part that is cancelled, at any moment. No part is sent twice, whatever `Retry` says.
+- Meanwhile the client sends nothing else: it is an `ErrorKind.InvalidArgument`. A client of an
+  asynchronous pool (`AsyncPool.GetAsync()`) has them too, with `AddAsync` and `FinishAsync`.
+- `File(path)` adds a whole file, for the operations that give a result at the end.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `QueryFunction.QueryCapabilities` is where
+  one says it. How much data it takes is its own limit too: one may keep all of it until the tag,
+  and refuse it at the end.
+
+To write each request by hand there are `FirstPart()`, `NextPart(value)` and `LastPart()`: the first
+and the last say so, and each after the first gives the *Correlation Value* of the answer to the
+first (KMIP 2.1, section 6.1). The largest message the library reads is a setting, 16 MiB by default
 ([settings](settings.md#what-is-accepted)).
 
 ## Chaining operations in a batch

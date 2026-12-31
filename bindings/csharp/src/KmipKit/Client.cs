@@ -204,6 +204,75 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         });
     }
 
+    /// <summary>Runs <paramref name="body"/> as a call of this client.</summary>
+    internal T Within<T>(Func<nint, T> body) => _lock.Use(body);
+
+    /// <summary>
+    /// <em>Encrypt</em> of data that is given in parts, for what is not whole in memory. The data of
+    /// <paramref name="request"/>, if it has any, is the first.
+    /// The parameters have to say the <em>Block Cipher Mode</em>, and the <em>Tag Length</em> of GCM; and the request the
+    /// IV, unless they ask the server for a random one. Rust: <c>client.encrypt(id, data).in_parts()</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="call">What each part is sent with, or null for nothing more.</param>
+    /// <exception cref="KmipException">The data cannot go in parts: nothing is sent.</exception>
+    public EncryptParts EncryptParts(EncryptRequest request, Call? call = null) => new(this, request, call);
+
+    /// <summary>
+    /// <em>Decrypt</em> of data that is given in parts, for what is not whole in memory. The data of
+    /// <paramref name="request"/>, if it has any, is the first.
+    /// Nothing says that the plaintext is right until it is finished: see <see cref="Unverified"/>. Rust: <c>client.decrypt(id, data).in_parts()</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="call">What each part is sent with, or null for nothing more.</param>
+    /// <exception cref="KmipException">The data cannot go in parts: nothing is sent.</exception>
+    public DecryptParts DecryptParts(DecryptRequest request, Call? call = null) => new(this, request, call);
+
+    /// <summary>
+    /// <em>Sign</em> of data that is given in parts, for what is not whole in memory. The data of
+    /// <paramref name="request"/>, if it has any, is the first. Rust: <c>client.sign(id, data).in_parts()</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="call">What each part is sent with, or null for nothing more.</param>
+    /// <exception cref="KmipException">The data cannot go in parts: nothing is sent.</exception>
+    public Parts<SignResponse> SignParts(SignRequest request, Call? call = null) => new(this, request, call);
+
+    /// <summary>
+    /// <em>Signature Verify</em> of data that is given in parts, for what is not whole in memory. The data of
+    /// <paramref name="request"/>, if it has any, is the first. Rust: <c>client.signature_verify(id, data, signature).in_parts()</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="call">What each part is sent with, or null for nothing more.</param>
+    /// <exception cref="KmipException">The data cannot go in parts: nothing is sent.</exception>
+    public Parts<SignatureVerifyResponse> SignatureVerifyParts(SignatureVerifyRequest request, Call? call = null) => new(this, request, call);
+
+    /// <summary>
+    /// <em>MAC</em> of data that is given in parts, for what is not whole in memory. The data of
+    /// <paramref name="request"/>, if it has any, is the first. Rust: <c>client.mac(id, data).in_parts()</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="call">What each part is sent with, or null for nothing more.</param>
+    /// <exception cref="KmipException">The data cannot go in parts: nothing is sent.</exception>
+    public Parts<MacResponse> MacParts(MacRequest request, Call? call = null) => new(this, request, call);
+
+    /// <summary>
+    /// <em>MAC Verify</em> of data that is given in parts, for what is not whole in memory. The data of
+    /// <paramref name="request"/>, if it has any, is the first. Rust: <c>client.mac_verify(id, data, mac).in_parts()</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="call">What each part is sent with, or null for nothing more.</param>
+    /// <exception cref="KmipException">The data cannot go in parts: nothing is sent.</exception>
+    public Parts<MacVerifyResponse> MacVerifyParts(MacVerifyRequest request, Call? call = null) => new(this, request, call);
+
+    /// <summary>
+    /// <em>Hash</em> of data that is given in parts, for what is not whole in memory. The data of
+    /// <paramref name="request"/>, if it has any, is the first. Rust: <c>client.hash(parameters, data).in_parts()</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="call">What each part is sent with, or null for nothing more.</param>
+    /// <exception cref="KmipException">The data cannot go in parts: nothing is sent.</exception>
+    public Parts<HashResponse> HashParts(HashRequest request, Call? call = null) => new(this, request, call);
+
     /// <summary>Sends a request and returns the raw decoded Response Payload <see cref="Item"/>.</summary>
     public Item SendRaw(Request request, Call? call = null)
     {

@@ -94,7 +94,9 @@ class OperationsTest {
     /** Calls the method of {@code on} that is of the operation. */
     private static Object call(Object on, Request<?> request) throws Exception {
         List<Method> methods = Arrays.stream(on.getClass().getMethods())
-            .filter(m -> m.getParameterCount() == 1 && m.getParameterTypes()[0] == request.getClass()).toList();
+            .filter(m -> m.getParameterCount() == 1 && m.getParameterTypes()[0] == request.getClass())
+            // Those of data in parts send nothing yet (CommonPartsTest).
+            .filter(m -> !m.getName().endsWith("Parts")).toList();
         assertEquals(1, methods.size(), request.getClass().getSimpleName());
         try {
             return methods.get(0).invoke(on, request);

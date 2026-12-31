@@ -225,6 +225,17 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
         }
     }
 
+    /** Runs {@code body} when no call of this client is under way, also if it is closed. */
+    void alone(Runnable body) {
+        refuseReentry();
+        lock.lock();
+        try {
+            body.run();
+        } finally {
+            lock.unlock();
+        }
+    }
+
     /** Whether this thread is in a call of this client. */
     boolean inCall() {
         return lock.isHeldByCurrentThread();
@@ -808,6 +819,180 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
             (bytes, length, how, call, polled, error) ->
                 Native.kmip_wait_for(pointer(), bytes, length, how, call, polled, error),
             () -> false)), value, upTo);
+    }
+
+    // --- Data in parts --------------------------------------------------------
+
+    /**
+     * {@link #encryptParts(EncryptRequest, Call)} without a call.
+     *
+     * @param request the request
+     * @return the parts, to close when done
+     */
+    public EncryptParts encryptParts(EncryptRequest request) {
+        return encryptParts(request, null);
+    }
+
+    /**
+     * <em>Encrypt</em> of data that is given in parts, for what is not whole in
+     * memory. The data of {@code request}, if it has any, is the first. The
+     * parameters have to say the <em>Block Cipher Mode</em>, and the <em>Tag
+     * Length</em> of GCM; and the request the IV, unless they ask the server for a
+     * random one.
+     * Rust: {@code client.encrypt(id, data).in_parts()}. From 2.0.0 on.
+     *
+     * @param request the request
+     * @param call what each part is sent with, or null for nothing more
+     * @return the parts, to close when done
+     * @throws KmipException if the data cannot go in parts: nothing is sent
+     */
+    public EncryptParts encryptParts(EncryptRequest request, Call call) {
+        return new EncryptParts(this, request, call);
+    }
+
+    /**
+     * {@link #decryptParts(DecryptRequest, Call)} without a call.
+     *
+     * @param request the request
+     * @return the parts, to close when done
+     */
+    public DecryptParts decryptParts(DecryptRequest request) {
+        return decryptParts(request, null);
+    }
+
+    /**
+     * <em>Decrypt</em> of data that is given in parts, for what is not whole in
+     * memory. The data of {@code request}, if it has any, is the first. Nothing
+     * says that the plaintext is right until {@code finish}: see {@link Unverified}.
+     * Rust: {@code client.decrypt(id, data).in_parts()}. From 2.0.0 on.
+     *
+     * @param request the request
+     * @param call what each part is sent with, or null for nothing more
+     * @return the parts, to close when done
+     * @throws KmipException if the data cannot go in parts: nothing is sent
+     */
+    public DecryptParts decryptParts(DecryptRequest request, Call call) {
+        return new DecryptParts(this, request, call);
+    }
+
+    /**
+     * {@link #signParts(SignRequest, Call)} without a call.
+     *
+     * @param request the request
+     * @return the parts, to close when done
+     */
+    public Parts<SignResponse> signParts(SignRequest request) {
+        return signParts(request, null);
+    }
+
+    /**
+     * <em>Sign</em> of data that is given in parts, for what is not whole in
+     * memory. The data of {@code request}, if it has any, is the first.
+     * Rust: {@code client.sign(id, data).in_parts()}. From 2.0.0 on.
+     *
+     * @param request the request
+     * @param call what each part is sent with, or null for nothing more
+     * @return the parts, to close when done
+     * @throws KmipException if the data cannot go in parts: nothing is sent
+     */
+    public Parts<SignResponse> signParts(SignRequest request, Call call) {
+        return new Parts<>(this, request, call);
+    }
+
+    /**
+     * {@link #signatureVerifyParts(SignatureVerifyRequest, Call)} without a call.
+     *
+     * @param request the request
+     * @return the parts, to close when done
+     */
+    public Parts<SignatureVerifyResponse> signatureVerifyParts(SignatureVerifyRequest request) {
+        return signatureVerifyParts(request, null);
+    }
+
+    /**
+     * <em>Signature Verify</em> of data that is given in parts, for what is not whole in
+     * memory. The data of {@code request}, if it has any, is the first.
+     * Rust: {@code client.signature_verify(id, data, signature).in_parts()}. From 2.0.0 on.
+     *
+     * @param request the request
+     * @param call what each part is sent with, or null for nothing more
+     * @return the parts, to close when done
+     * @throws KmipException if the data cannot go in parts: nothing is sent
+     */
+    public Parts<SignatureVerifyResponse> signatureVerifyParts(SignatureVerifyRequest request, Call call) {
+        return new Parts<>(this, request, call);
+    }
+
+    /**
+     * {@link #macParts(MacRequest, Call)} without a call.
+     *
+     * @param request the request
+     * @return the parts, to close when done
+     */
+    public Parts<MacResponse> macParts(MacRequest request) {
+        return macParts(request, null);
+    }
+
+    /**
+     * <em>MAC</em> of data that is given in parts, for what is not whole in
+     * memory. The data of {@code request}, if it has any, is the first.
+     * Rust: {@code client.mac(id, data).in_parts()}. From 2.0.0 on.
+     *
+     * @param request the request
+     * @param call what each part is sent with, or null for nothing more
+     * @return the parts, to close when done
+     * @throws KmipException if the data cannot go in parts: nothing is sent
+     */
+    public Parts<MacResponse> macParts(MacRequest request, Call call) {
+        return new Parts<>(this, request, call);
+    }
+
+    /**
+     * {@link #macVerifyParts(MacVerifyRequest, Call)} without a call.
+     *
+     * @param request the request
+     * @return the parts, to close when done
+     */
+    public Parts<MacVerifyResponse> macVerifyParts(MacVerifyRequest request) {
+        return macVerifyParts(request, null);
+    }
+
+    /**
+     * <em>MAC Verify</em> of data that is given in parts, for what is not whole in
+     * memory. The data of {@code request}, if it has any, is the first.
+     * Rust: {@code client.mac_verify(id, data, mac).in_parts()}. From 2.0.0 on.
+     *
+     * @param request the request
+     * @param call what each part is sent with, or null for nothing more
+     * @return the parts, to close when done
+     * @throws KmipException if the data cannot go in parts: nothing is sent
+     */
+    public Parts<MacVerifyResponse> macVerifyParts(MacVerifyRequest request, Call call) {
+        return new Parts<>(this, request, call);
+    }
+
+    /**
+     * {@link #hashParts(HashRequest, Call)} without a call.
+     *
+     * @param request the request
+     * @return the parts, to close when done
+     */
+    public Parts<HashResponse> hashParts(HashRequest request) {
+        return hashParts(request, null);
+    }
+
+    /**
+     * <em>Hash</em> of data that is given in parts, for what is not whole in
+     * memory. The data of {@code request}, if it has any, is the first.
+     * Rust: {@code client.hash(parameters, data).in_parts()}. From 2.0.0 on.
+     *
+     * @param request the request
+     * @param call what each part is sent with, or null for nothing more
+     * @return the parts, to close when done
+     * @throws KmipException if the data cannot go in parts: nothing is sent
+     */
+    public Parts<HashResponse> hashParts(HashRequest request, Call call) {
+        return new Parts<>(this, request, call);
     }
 
     /**

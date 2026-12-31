@@ -195,21 +195,22 @@ macro_rules! calls_in_several_parts {
         $(
             impl<C> Call<'_, $request, C> {
                 /// Marks this request as the first of several that carry
-                /// the data in parts.
+                /// the data in parts. Low level: [`in_parts`](Call::in_parts)
+                /// does it all, and checks what comes back.
                 pub fn first_part(mut self) -> Self {
                     self.request.init_indicator = Some(true);
                     self
                 }
 
-                /// Continues the operation whose previous response had this
-                /// *Correlation Value*.
+                /// Continues the operation whose first response had this
+                /// *Correlation Value*. Low level, as `first_part`.
                 pub fn next_part(mut self, correlation_value: impl Into<Vec<u8>>) -> Self {
                     self.request.correlation_value = Some(correlation_value.into());
                     self
                 }
 
                 /// Marks this request as the last part: the response has
-                /// the final result.
+                /// the final result. Low level, as `first_part`.
                 pub fn last_part(mut self) -> Self {
                     self.request.final_indicator = Some(true);
                     self

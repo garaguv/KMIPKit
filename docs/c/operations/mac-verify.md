@@ -7,6 +7,8 @@ Part of the [C guide](../../c-abi.md): [every operation](../operations.md).
 As *Signature Verify*, the answer has a *Validity Indicator* that says
 whether the code is valid, and the operation succeeds in both cases.
 
+For data that is not whole in memory: [in several parts](../cryptography.md#data-in-several-parts).
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

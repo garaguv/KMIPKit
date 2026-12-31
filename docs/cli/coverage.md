@@ -113,6 +113,7 @@ that is not in these pages, is an error.
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | `kmipkit send` with `--asynchronous`; `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list` |
 | Waiting for the answer of a request that the server performs asynchronously, with a client, a pool and an asynchronous pool: how long, how often, and stopping it (from 2.0.0 on) | `kmipkit async poll` with `--wait`; Ctrl+C stops it |
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | Its message says it |
+| Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | *To come*. `kmipkit send` sends each part, one request at a time; for a file, `kmipkit encrypt` |
 | The answer of *Poll* as the response of the operation polled | `kmipkit async poll` |
 | The same, read in the version of the connection, which the program gives | `kmipkit async poll` |
 | The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection | `kmipkit async poll` with `--out` or `--show` |

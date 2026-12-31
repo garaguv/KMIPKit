@@ -56,6 +56,7 @@ from .constants import Version
 from .errors import ClosedError, KmipError, check, error_from
 from .item import Item, _take_string
 from .operations import AsyncOperations, DestroyResponse
+from .parts import AsyncInParts
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -202,6 +203,8 @@ def _deliver(user: int | None, read: Any) -> None:
 _RAW = object()
 # What an exchange waits for: the `kmip_bytes` lent to the completion.
 _MESSAGE = object()
+# What a part of data waits for: the bytes the server gave, lent to the completion.
+_PIECE = object()
 # What a detection waits for: the `kmip_detected` lent to the completion.
 _DETECTED = object()
 
@@ -217,6 +220,9 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
         if response_class is _MESSAGE:
             answer = _ffi.kmip_bytes.from_address(response or 0)
             return string_at(answer.data, answer.len)
+        if response_class is _PIECE:
+            piece = _ffi.kmip_bytes.from_address(response or 0)
+            return string_at(piece.data, piece.len) if piece.len else b""
         if response_class is _DETECTED:
             # The detection of kmip_async_detect_profile, lent: copied.
             from .client import _read_detected
@@ -1335,7 +1341,7 @@ def _give_back(life: Life, _: list[Any]) -> None:
     life.finalize()
 
 
-class AsyncClient(AsyncPool):
+class AsyncClient(AsyncPool, AsyncInParts):
     """One connection of an `AsyncPool`, kept for several requests: what
     `await pool.acquire()` gives. It is a pool of one connection, with every
     method of one, until it is closed: at the end of an `async with` block, or
@@ -1351,6 +1357,8 @@ class AsyncClient(AsyncPool):
     """
 
     _pool: AsyncPool
+    # What C calls the client, whose pool is `_life`.
+    _c_client: int
 
     def __init__(self, *_: object) -> None:
         raise TypeError("an AsyncClient is what `await pool.acquire()` gives")
@@ -1374,6 +1382,7 @@ class AsyncClient(AsyncPool):
                 hooked.lent(),
             )
             self._pool = pool  # Freed after it.
+            self._c_client = client
             with pool._lent_lock:
                 if pool._life.closed:
                     raise ClosedError("the pool is closed")

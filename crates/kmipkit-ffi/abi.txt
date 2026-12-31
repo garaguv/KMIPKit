@@ -309,12 +309,20 @@ opaque kmip_async_client
 function-type kmip_async_client_completion(void *, kmip_status, kmip_async_client *, const kmip_error *) -> void
 function kmip_async_client_free(kmip_async_client *) -> void
 function kmip_async_client_pool(const kmip_async_client *) -> const kmip_async_pool *
+function kmip_async_decrypt_parts_add(const kmip_async_parts *, const uint8_t *, size_t, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_detect_profile(const kmip_async_pool *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_exchange(const kmip_async_pool *, const uint8_t *, size_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 opaque kmip_async_opening
 function kmip_async_opening_cancel(const kmip_async_opening *) -> void
 function kmip_async_opening_free(kmip_async_opening *) -> void
 function kmip_async_opening_new() -> kmip_async_opening *
+opaque kmip_async_parts
+function kmip_async_parts_add(const kmip_async_parts *, const uint8_t *, size_t, kmip_completion, void *, kmip_error **) -> kmip_status
+function kmip_async_parts_add_file(const kmip_async_parts *, const char *, size_t, kmip_completion, void *, kmip_error **) -> kmip_status
+function kmip_async_parts_close(const kmip_async_parts *) -> void
+function kmip_async_parts_finish(const kmip_async_parts *, kmip_completion, void *, kmip_error **) -> kmip_status
+function kmip_async_parts_free(kmip_async_parts *) -> void
+function kmip_async_parts_new(const kmip_async_client *, uint32_t, const void *, const kmip_call *, kmip_async_parts **, kmip_error **) -> kmip_status
 opaque kmip_async_pool
 function kmip_async_pool_add_credential(const kmip_async_pool *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_async_pool_add_vendor(const kmip_async_pool *, const kmip_vendor *, kmip_error **) -> kmip_status
@@ -834,6 +842,7 @@ struct-sized kmip_decapsulate_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
+function kmip_decrypt_parts_add(kmip_parts *, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 struct-sized kmip_decrypt_request
     size_t size
     kmip_id unique_identifier
@@ -1836,6 +1845,13 @@ function kmip_parameters_rsa_oaep(uint32_t, uint32_t, kmip_bytes, kmip_item **, 
 function kmip_parameters_rsa_pkcs1_v15(uint32_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_parameters_rsa_pss(uint32_t, int32_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_parameters_slh_dsa(uint32_t, kmip_bytes, bool, kmip_item **, kmip_error **) -> kmip_status
+opaque kmip_parts
+function kmip_parts_add(kmip_parts *, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
+function kmip_parts_add_file(kmip_parts *, const char *, size_t, kmip_error **) -> kmip_status
+function kmip_parts_close(const kmip_parts *) -> void
+function kmip_parts_finish(kmip_parts *, void *, kmip_error **) -> kmip_status
+function kmip_parts_free(kmip_parts *) -> void
+function kmip_parts_new(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_parts **, kmip_error **) -> kmip_status
 struct-sized kmip_password_credential
     size_t size
     kmip_owner * owner

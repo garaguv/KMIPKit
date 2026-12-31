@@ -197,36 +197,53 @@ random_bytes = client.rng_retrieve(data_length=32).data
 
 ## Data in several parts
 
-Data too large for one message is sent in parts: the first request says
-`init_indicator=True`, the server answers with a `correlation_value`, each
-following part gives it back, and the last says `final_indicator=True`.
-Every operation on data has the three fields (*Encrypt*, *Decrypt*, *Sign*,
-*Signature Verify*, *MAC*, *MAC Verify*, *Hash*); they are Rust's
-`.first_part()`, `.next_part(value)` and `.last_part()`:
+Data that is not whole in memory goes in several requests that the server joins:
+`client.encrypt_parts`, `decrypt_parts`, `sign_parts`, `signature_verify_parts`, `mac_parts`,
+`mac_verify_parts` and `hash_parts` take what the operation needs, and give where to add the data,
+in pieces of any length. From 2.0.0 on.
 
 ```python
-from kmipkit import Item
+from collections.abc import Iterable
+
+from kmipkit import parameters
 
 
-def hash_in_parts(parameters: Item, parts: list[bytes]) -> bytes | None:
-    digest, correlation = None, None
-    for number, part in enumerate(parts, start=1):
-        # With one part, the first request is also the last.
-        answer = client.hash(
-            cryptographic_parameters=parameters,
-            data=part,
-            init_indicator=True if number == 1 else None,
-            final_indicator=True if number == len(parts) else None,
-            correlation_value=correlation,
-        )
-        digest, correlation = answer.data, answer.correlation_value
-    return digest
+def encrypt_in_parts(blocks: Iterable[bytes]) -> tuple[bytes, bytes | None, bytes | None]:
+    """The ciphertext, and what has to be kept with it: the IV and the tag."""
+    gcm = parameters.aes_gcm(True)  # the server makes the IV
+    with client.encrypt_parts(key, cryptographic_parameters=gcm) as parts:
+        ciphertext = b"".join([parts.add(block) for block in blocks])
+        end = parts.finish()  # what was left
+    return ciphertext + (end.data or b""), end.iv_counter_nonce, end.authenticated_encryption_tag
 ```
 
-Not every server offers it. A part of a stream cannot be repeated, so after
-a lost connection the library never sends one again by itself
-([what is sent again](../connections.md#what-is-sent-again-and-what-is-not)):
-the program starts the stream over.
+- **For a file, or for data that is kept, use an [envelope](envelope.md#files)**: the server sees 32
+  bytes of it, and the IV and the tag are not lost. This is for data that the server itself has to
+  process.
+- *Encrypt* and *Decrypt* need the *Block Cipher Mode* in the parameters, the *Tag Length* with GCM,
+  and the IV. Each `add` of an *Encrypt* gives what the server had of the part before, often
+  nothing; the rest comes with `finish`.
+- **What a *Decrypt* gives before `finish` is not verified**: it is an `Unverified`
+  (`unverified_bytes`). Keep it apart until `finish` ends well, and delete all of it if it does not.
+  Without a tag (CBC, CTR) nothing ever says that it is right: have the data authenticated in
+  another way.
+- What could not be added, for any reason, closes the parts, and the data begins again. So does a
+  task that is cancelled, at any moment. No part is sent twice, whatever `Retry` says.
+- Meanwhile the client sends nothing else: it raises `InvalidArgument`. A client of an asynchronous
+  pool (`await pool.acquire()`) has them too, with `await` in `add`, `file` and `finish`:
+  `AsyncParts`, `AsyncEncryptParts` and `AsyncDecryptParts`. The others are `Parts`, `EncryptParts`
+  and `DecryptParts`, in `kmipkit.parts`.
+- `file(path)` adds a whole file, for the operations that give a result at the end.
+- How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*
+  with CBC, ECB or PCBC gives no less, and a *Decrypt* at most a block less, if its *Padding Method*
+  is said and is not *Zeros*.
+- Not every server takes data in parts: a *Query* with `QueryFunction.QUERY_CAPABILITIES` is where
+  one says it. How much data it takes is its own limit too: one may keep all of it until the tag,
+  and refuse it at the end.
+
+To write each request by hand there are `init_indicator`, `correlation_value` and `final_indicator`:
+the first and the last say so, and each after the first gives the *Correlation Value* of the answer
+to the first (KMIP 2.1, section 6.1).
 
 ## In a batch
 

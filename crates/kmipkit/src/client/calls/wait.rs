@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use super::of_several;
 use crate::client::interrupted::{Done, Interrupted};
 use crate::client::{CallOptions, Client, Error, HeaderFields, Pool, Settings, core};
 use crate::protocol;
@@ -339,18 +340,7 @@ impl Wait {
             let why = "the time without an answer is zero: None is no limit";
             return Err(transport::Error::Configuration(why.into()).into());
         }
-        let own = &self.options;
-        if own.asynchronous.is_some()
-            || !own.extensions.is_empty()
-            || !own.message_extensions.is_empty()
-            || own.values_as_given
-        {
-            let why = "a call of several requests takes settings, a time limit and fields of the \
-                       header: an asynchronous indicator, extensions and values as given are of \
-                       one request";
-            return refused(Tag::RequestMessage, why);
-        }
-        core::check_limit(own.timeout)?;
+        of_several(&self.options)?;
         let begins = Instant::now();
         let single = self.up_to == Some(Duration::ZERO);
         let until = self.up_to.filter(|_| !single);

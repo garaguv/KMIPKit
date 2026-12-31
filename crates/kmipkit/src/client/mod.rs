@@ -70,7 +70,9 @@ pub use batch::{Batch, BatchResults, Receipt};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
 pub use batch::Requests;
-pub use calls::{Call, PoolWaitFor, Retire, WaitFor};
+#[doc(hidden)]
+pub use calls::Machine;
+pub use calls::{Call, InParts, Parts, PoolWaitFor, Retire, Unverified, WaitFor};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
 pub use core::operation_numbered;
@@ -256,6 +258,11 @@ pub enum Error {
     /// The pool, or the one that lent this client, was closed
     /// ([`Pool::close`]). Nothing was sent. From 1.5.0 on.
     PoolClosed,
+    /// The data in parts ended before: they failed, they were finished, or a request
+    /// of theirs did not end ([`Parts`]). Nothing was sent. From 2.0.0 on.
+    Closed,
+    /// A file could not be read ([`Parts::file`]): which, and why. From 2.0.0 on.
+    File(String),
     /// The server supports none of the KMIP versions the client speaks:
     /// those of this library, or those it was limited to
     /// ([`ClientBuilder::versions`]).
@@ -468,6 +475,8 @@ impl fmt::Display for Message<'_> {
                 )
             }
             Error::PoolClosed => f.write_str("the pool was closed"),
+            Error::Closed => f.write_str("the data in parts ended before"),
+            Error::File(what) => write!(f, "the file cannot be read: {what}"),
             Error::NoCommonVersion { server } if server.is_empty() => {
                 f.write_str("the server offers no KMIP version this client speaks")
             }
@@ -556,7 +565,14 @@ impl Error {
                 message,
                 sent,
                 ..
-            } => return server_hint(reason.as_ref(), message.as_deref(), sent.as_deref()),
+            } => {
+                let hint = server_hint(reason.as_ref(), message.as_deref(), sent.as_deref());
+                if !sent.as_ref().is_some_and(|sent| sent.first_of_several) {
+                    return hint;
+                }
+                let parts = "the server may not take data in parts: try the same in one request.";
+                return Some(hint.map_or(parts.into(), |hint| format!("{parts} {hint}")));
+            }
             Error::Pending(_) => {
                 "ask for the result later with `Client::poll` and the value in this error."
             }
@@ -592,8 +608,12 @@ impl Error {
                  its key (`Envelope::accept`); if both are right, the data was changed: do not \
                  use it."
             }
+            Error::Closed => {
+                "after an error or their end the parts take nothing more: begin again with the first."
+            }
             Error::Encode(_)
             | Error::UnexpectedResponse(_)
+            | Error::File(_)
             | Error::NotPerformed
             | Error::Envelope(_)
             | Error::Key(_)
@@ -848,6 +868,8 @@ pub struct Sent {
     pub(crate) answered_in: Option<ProtocolVersion>,
     /// Whether `encoding` is that of the connection.
     pub(crate) encoding_known: bool,
+    /// Whether it was the first of the requests of data in parts.
+    pub(crate) first_of_several: bool,
 }
 
 impl Sent {
@@ -861,6 +883,7 @@ impl Sent {
             operation: None,
             answered_in: None,
             encoding_known: true,
+            first_of_several: false,
         }
     }
 
@@ -1542,6 +1565,8 @@ impl std::error::Error for Error {
             | Error::Transfer(_)
             | Error::PoolTimeout { .. }
             | Error::PoolClosed
+            | Error::Closed
+            | Error::File(_)
             | Error::NoCommonVersion { .. } => None,
         }
     }
@@ -3441,6 +3466,8 @@ mod tests {
                 waited: Duration::from_secs(1),
             },
             Error::PoolClosed,
+            Error::Closed,
+            Error::File("a.tar: gone".into()),
             Error::NoCommonVersion {
                 server: vec![ProtocolVersion::from(Version::V2_0)],
             },
@@ -3619,6 +3646,8 @@ mod tests {
                 | Error::NotPerformed
                 | Error::PoolTimeout { .. }
                 | Error::PoolClosed
+                | Error::Closed
+                | Error::File(_)
                 | Error::NoCommonVersion { .. }
                 | Error::NotInProduct { .. }
                 | Error::Refused(_)

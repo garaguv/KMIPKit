@@ -29,6 +29,7 @@ use kmipkit::{Client, Secret, Version};
 
 use crate::item::{self, kmip_item, kmip_naming};
 use crate::memory::{self, kmip_bytes, kmip_list};
+use crate::parts::{self, Lent};
 use crate::relay::{KMIP_LOADED_PROFILE, KMIP_LOADED_VENDOR, also_loaded};
 use crate::status::{
     Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
@@ -41,6 +42,17 @@ pub struct kmip_client {
     /// That of `client`, which does not change: what is read without it.
     version: Version,
     client: Connected,
+    /// That of the last data in parts, whose stream may be open (`kmip_parts_new`).
+    lent: Option<Lent>,
+}
+
+impl Drop for kmip_client {
+    fn drop(&mut self) {
+        // A part under way ends first; what comes after finds no client.
+        if let Some(lent) = &self.lent {
+            parts::close(lent);
+        }
+    }
 }
 
 enum Connected {
@@ -55,6 +67,7 @@ impl kmip_client {
         Self {
             version: client.version(),
             client: Connected::Own(Box::new(client)),
+            lent: None,
         }
     }
 
@@ -62,15 +75,46 @@ impl kmip_client {
         Self {
             version: client.version(),
             client: Connected::Pooled(Box::new(client)),
+            lent: None,
         }
     }
 
-    /// The client behind a pointer of the caller.
+    /// The client behind a pointer of the caller, to send with it: an error if data in
+    /// parts goes through it.
     ///
     /// # Safety
     /// `client` is null or a client this library returned, not freed and
     /// not in use by another thread.
     pub(crate) unsafe fn of<'a>(client: *mut kmip_client) -> Result<&'a mut Client, Failure> {
+        // SAFETY: the caller's promise. Only of this field.
+        let lent = (!client.is_null()).then(|| unsafe { &(*client).lent });
+        if lent.is_some_and(|lent| lent.as_ref().is_some_and(parts::is_open)) {
+            return Err(Failure::argument(
+                "data in parts goes through this client: finish it, or free it, before the \
+                 client sends anything else",
+            ));
+        }
+        // SAFETY: the caller's promise.
+        unsafe { kmip_client::of_stream(client) }
+    }
+
+    /// The parts of `lent` go through the client.
+    ///
+    /// # Safety
+    /// `client` is a client of the caller that `of` gave.
+    pub(crate) unsafe fn lend(client: *mut kmip_client, lent: &Lent) {
+        // SAFETY: the caller's promise.
+        unsafe { (*client).lent = Some(Lent::clone(lent)) };
+    }
+
+    /// The client behind a pointer of the caller, for what sends nothing, and for the
+    /// data in parts itself.
+    ///
+    /// # Safety
+    /// As [`kmip_client::of`]; and nobody else uses it, as the cell of the parts says.
+    pub(crate) unsafe fn of_stream<'a>(
+        client: *mut kmip_client,
+    ) -> Result<&'a mut Client, Failure> {
         if client.is_null() {
             return Err(Failure::argument("client is required"));
         }
@@ -2508,7 +2552,9 @@ pub unsafe extern "C" fn kmip_client_copy_tls_detail(
     guard_pointer(|| {
         // SAFETY: the caller's promise (kmipkit.h).
         tls_detail(
-            &unsafe { kmip_client::of(client) }.ok()?.tls_details()?,
+            &unsafe { kmip_client::of_stream(client) }
+                .ok()?
+                .tls_details()?,
             detail,
         )
     })
@@ -2548,7 +2594,7 @@ pub unsafe extern "C" fn kmip_client_copy_tls_details(
         // SAFETY: the caller's promises.
         unsafe {
             tls_details([version, cipher_suite, group], || {
-                kmip_client::of(client).ok()?.tls_details()
+                kmip_client::of_stream(client).ok()?.tls_details()
             })
         }
     })
@@ -2596,7 +2642,7 @@ pub unsafe extern "C" fn kmip_client_add_credential(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         let credential = self::credential(credential, client.version())?;
         client.add_credential(credential);
         Ok(())
@@ -2616,7 +2662,7 @@ pub unsafe extern "C" fn kmip_client_remove_credential(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         let mut was = false;
         for reading in readings(credential, client.version())? {
             was |= client.remove_credential(&reading);
@@ -2642,7 +2688,7 @@ pub unsafe extern "C" fn kmip_client_add_vendor(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         // SAFETY: a `kmip_vendor` of the caller, which starts with its size.
         client.add_vendor(unsafe { vendor_given(vendor) }?);
         Ok(())
@@ -2659,7 +2705,7 @@ pub unsafe extern "C" fn kmip_client_set_unreadable_attributes(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         client.set_unreadable_attributes(unreadable(unreadable_attributes)?);
         Ok(())
     })
@@ -2685,7 +2731,7 @@ pub unsafe extern "C" fn kmip_client_set_settings(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         // SAFETY: a structure of the caller that starts with its size.
         client.set_settings(unsafe { settings_given(settings) }?);
         Ok(())
@@ -2703,7 +2749,7 @@ pub unsafe extern "C" fn kmip_client_settings(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         // SAFETY: a structure of the caller that starts with its size.
         unsafe { write_settings(settings, &client.settings()) }
     })
@@ -2719,7 +2765,7 @@ pub unsafe extern "C" fn kmip_client_set_trace(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         match tracer(trace, user) {
             Some(trace) => client.set_trace(trace),
             None => client.clear_trace(),
@@ -2740,7 +2786,7 @@ pub unsafe extern "C" fn kmip_client_set_request_hook(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        let client = unsafe { kmip_client::of(client) }?;
+        let client = unsafe { kmip_client::of_stream(client) }?;
         match request_hook(hook, user) {
             Some(hook) => client.set_request_hook(hook),
             None => client.clear_request_hook(),

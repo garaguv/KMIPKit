@@ -1332,6 +1332,34 @@ static void call_kmip_response_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(void *))f)(a[0].p);
 }
+static void call_kmip_parts_new(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_parts **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_parts_add(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_parts *, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p, a[4].p);
+}
+static void call_kmip_decrypt_parts_add(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_parts *, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p, a[4].p);
+}
+static void call_kmip_parts_add_file(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_parts *, const char *, size_t, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p);
+}
+static void call_kmip_parts_finish(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_parts *, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_parts_close(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(const kmip_parts *))f)(a[0].p);
+}
+static void call_kmip_parts_free(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(kmip_parts *))f)(a[0].p);
+}
 static void call_kmip_batch_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_batch * (*)(kmip_client *))f)(a[0].p);
@@ -1575,6 +1603,34 @@ static void call_kmip_async_retire(void *f, const value *a, value *r) {
 static void call_kmip_async_wait_for(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p, a[4].p, (kmip_completion)a[5].p, a[6].p, a[7].p);
+}
+static void call_kmip_async_parts_new(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_client *, uint32_t, const void *, const kmip_call *, kmip_async_parts **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_async_parts_add(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_parts *, const uint8_t *, size_t, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, (kmip_completion)a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_async_decrypt_parts_add(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_parts *, const uint8_t *, size_t, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, (kmip_completion)a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_async_parts_add_file(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_parts *, const char *, size_t, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, (kmip_completion)a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_async_parts_finish(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_parts *, kmip_completion, void *, kmip_error **))f)(a[0].p, (kmip_completion)a[1].p, a[2].p, a[3].p);
+}
+static void call_kmip_async_parts_close(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(const kmip_async_parts *))f)(a[0].p);
+}
+static void call_kmip_async_parts_free(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(kmip_async_parts *))f)(a[0].p);
 }
 static void call_kmip_async_detect_profile(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4759,6 +4815,13 @@ static const struct function FUNCTIONS[] = {
     {"kmip_pool_request_validate", call_kmip_pool_request_validate, "puppp", 'u'},
     {"kmip_pool_request_preview", call_kmip_pool_request_preview, "pupppp", 'u'},
     {"kmip_response_free", call_kmip_response_free, "p", 'v'},
+    {"kmip_parts_new", call_kmip_parts_new, "pupppp", 'u'},
+    {"kmip_parts_add", call_kmip_parts_add, "ppzpp", 'u'},
+    {"kmip_decrypt_parts_add", call_kmip_decrypt_parts_add, "ppzpp", 'u'},
+    {"kmip_parts_add_file", call_kmip_parts_add_file, "ppzp", 'u'},
+    {"kmip_parts_finish", call_kmip_parts_finish, "ppp", 'u'},
+    {"kmip_parts_close", call_kmip_parts_close, "p", 'v'},
+    {"kmip_parts_free", call_kmip_parts_free, "p", 'v'},
     {"kmip_batch_new", call_kmip_batch_new, "p", 'p'},
     {"kmip_batch_free", call_kmip_batch_free, "p", 'v'},
     {"kmip_batch_set_error_continuation", call_kmip_batch_set_error_continuation, "pup", 'u'},
@@ -4817,6 +4880,13 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_request_preview", call_kmip_async_request_preview, "pupppp", 'u'},
     {"kmip_async_retire", call_kmip_async_retire, "pppuppp", 'u'},
     {"kmip_async_wait_for", call_kmip_async_wait_for, "ppzppppp", 'u'},
+    {"kmip_async_parts_new", call_kmip_async_parts_new, "pupppp", 'u'},
+    {"kmip_async_parts_add", call_kmip_async_parts_add, "ppzppp", 'u'},
+    {"kmip_async_decrypt_parts_add", call_kmip_async_decrypt_parts_add, "ppzppp", 'u'},
+    {"kmip_async_parts_add_file", call_kmip_async_parts_add_file, "ppzppp", 'u'},
+    {"kmip_async_parts_finish", call_kmip_async_parts_finish, "pppp", 'u'},
+    {"kmip_async_parts_close", call_kmip_async_parts_close, "p", 'v'},
+    {"kmip_async_parts_free", call_kmip_async_parts_free, "p", 'v'},
     {"kmip_async_detect_profile", call_kmip_async_detect_profile, "pppp", 'u'},
     {"kmip_async_batch_new", call_kmip_async_batch_new, "p", 'p'},
     {"kmip_async_batch_send", call_kmip_async_batch_send, "ppppp", 'u'},

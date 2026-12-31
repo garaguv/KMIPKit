@@ -1225,6 +1225,74 @@ fn the_common_tests_of_waiting_pass_from_c() {
     assert_eq!(marked.sent(kmipkit::spec::Operation::Create), 4);
 }
 
+/// Those of data in parts (`tests/c/common_parts.c`), with a server for each script.
+#[test]
+fn the_common_tests_of_parts_pass_from_c() {
+    let ground = Ground::new("c-common-parts");
+    let list = root().join("tests/common/cases.txt");
+    let text = fs::read_to_string(&list).unwrap();
+    // Two for each line: that of nothing uses both.
+    let lines: Vec<(&str, fake::line::Line, u16)> = (text.lines())
+        .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
+        .filter(|script| script.starts_with("Streams"))
+        .flat_map(|script| [script; 2])
+        .map(|script| {
+            let line = fake::line::Line::script(script);
+            let port = servers::serve_line(&ground.certificates, &line);
+            (script, line, port)
+        })
+        .collect();
+    let scripts: Vec<String> = (lines.iter())
+        .map(|(script, _, port)| format!("{script}={port}"))
+        .collect();
+    let printed = ground.run_test_program_with(
+        "common_parts",
+        &[
+            ("KMIP_TEST_CASES", list.display().to_string()),
+            ("KMIP_TEST_SCRIPTS", scripts.join(" ")),
+        ],
+    );
+    let mut printed: Vec<&str> = printed.lines().collect();
+    assert_eq!(printed.pop(), Some("ok"));
+    // Those that say how many: one *Hash* each, or none.
+    let mut looked = 0;
+    for said in printed {
+        let (case, port) = said.split_once(' ').unwrap();
+        if ["nothing", "closed", "cancelled", "not_added"].contains(&case) {
+            let of = |line: &&(&str, fake::line::Line, u16)| line.2.to_string() == port;
+            let line = &lines.iter().find(of).unwrap().1;
+            let sent = usize::from(case != "not_added");
+            assert_eq!(line.sent(kmipkit::spec::Operation::Hash), sent, "{said}");
+            looked += 1;
+        }
+    }
+    assert_eq!(looked, 5);
+}
+
+/// Data in parts (`tests/c/parts.c`), and each order of freeing it and its client.
+#[test]
+fn data_goes_in_parts_from_c() {
+    let ground = Ground::new("c-parts");
+    let server = servers::serve(&ground.certificates, 0);
+    {
+        let mut state = server.state.lock().unwrap();
+        (state.computes, state.hashes, state.streams) = (true, true, true);
+    }
+    let file = ground.file("data");
+    fs::write(&file, [7; 100]).unwrap();
+    let printed = ground.run_test_program_with(
+        "parts",
+        &[
+            ("KMIP_TEST_PARTS_PORT", server.port.to_string()),
+            ("KMIP_TEST_PARTS_FILE", file.display().to_string()),
+        ],
+    );
+    let digest: String = (openssl::sha::sha256(&[7; 100]).iter())
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    assert_eq!(printed, digest);
+}
+
 /// Every operation with every field, in every form of a call (`tests/c/operations.c`).
 #[test]
 fn every_operation_is_written_and_read_from_c() {

@@ -3,6 +3,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/parts.hpp"
 #include "detail/state.hpp"
 
 #include <array>
@@ -69,6 +70,35 @@ namespace {
 }
 
 } // namespace
+
+namespace detail {
+struct AsyncPartsState {};
+} // namespace detail
+
+template <typename Response>
+template <typename Piece>
+std::future<Piece> AsyncPartsOf<Response>::add_c(
+    std::span<const std::uint8_t>, bool, std::stop_token) {
+    throw_no_async();
+}
+template <typename Response>
+std::future<void> AsyncPartsOf<Response>::add_file_c(
+    std::string_view, std::size_t, std::stop_token) {
+    throw_no_async();
+}
+template <typename Response>
+std::future<Response> AsyncPartsOf<Response>::finish(std::stop_token) {
+    throw_no_async();
+}
+template <typename Response>
+void AsyncPartsOf<Response>::close() {}
+
+#define KMIPKIT_NONE(name, Name, Made)                                              \
+    Async##Made AsyncClient::name##_parts(const Name##Request&, const CallOptions&) const { \
+        throw_no_async();                                                           \
+    }
+KMIPKIT_PARTS(KMIPKIT_NONE)
+#undef KMIPKIT_NONE
 
 AsyncPool AsyncPool::open(const ClientOptions&, std::size_t, std::stop_token) { throw_no_async(); }
 std::future<AsyncPool> AsyncPool::open_async(ClientOptions, std::size_t, std::stop_token) {
@@ -1106,6 +1136,163 @@ void Batch::send_async_then(
         });
 }
 
+namespace detail {
+
+/// The parts of a client of a pool.
+struct AsyncPartsState {
+    std::shared_ptr<AsyncPoolState> client;
+    /// Had by whoever gives a part, or frees them: C keeps what a part under way needs.
+    std::mutex mutex;
+    kmip_async_parts* handle{nullptr};
+
+    AsyncPartsState() = default;
+    AsyncPartsState(const AsyncPartsState&) = delete;
+    AsyncPartsState& operator=(const AsyncPartsState&) = delete;
+    ~AsyncPartsState() noexcept { kmip_async_parts_free(handle); }
+};
+
+} // namespace detail
+
+namespace {
+
+/// The parts take nothing more: something was not added, and with what comes after, the result would
+/// be of other data.
+void shut(const std::shared_ptr<detail::AsyncPartsState>& state) {
+    if (state) {
+        const std::lock_guard<std::mutex> lock(state->mutex);
+        kmip_async_parts_close(state->handle);
+    }
+}
+
+/// The future of what `call(parts, user, &error)` starts, as `parse` reads it.
+template <typename Response, typename Parse, typename Call>
+std::future<Response> part_of(const std::shared_ptr<detail::AsyncPartsState>& state,
+    const std::stop_token& stop,
+    Parse parse,
+    const Call& call) {
+    if (!state) {
+        detail::throw_closed("data in parts");
+    }
+    const auto start = [&](const kmip_async_pool*, void* user, kmip_error** err) {
+        const std::lock_guard<std::mutex> lock(state->mutex);
+        if (state->handle == nullptr) {
+            detail::throw_closed("data in parts");
+        }
+        return call(state->handle, user, err);
+    };
+    auto promise = std::make_shared<std::promise<Response>>();
+    auto future = promise->get_future();
+    launch(
+        state->client, stop,
+        [promise, parse = std::move(parse)]([[maybe_unused]] const void* raw) {
+            if constexpr (std::is_void_v<Response>) {
+                static_cast<void>(parse); // Clang: it is not used here.
+                promise->set_value();
+            } else {
+                try {
+                    promise->set_value(parse(raw));
+                } catch (...) {
+                    promise->set_exception(std::current_exception());
+                }
+            }
+        },
+        // Also what never reached the library: a client that is closed, a stop that came before.
+        [promise, state](std::exception_ptr ex) {
+            shut(state);
+            promise->set_exception(std::move(ex));
+        },
+        start);
+    return future;
+}
+
+} // namespace
+
+template <typename Response>
+template <typename Piece>
+std::future<Piece> AsyncPartsOf<Response>::add_c(
+    std::span<const std::uint8_t> data, bool unverified, std::stop_token stop) {
+    return part_of<Piece>(
+        state_, stop,
+        [](const void* raw) { return Piece(detail::get_bytes(*static_cast<const kmip_bytes*>(raw))); },
+        [&](const kmip_async_parts* parts, void* user, kmip_error** err) {
+            const auto add = unverified ? kmip_async_decrypt_parts_add : kmip_async_parts_add;
+            return add(parts, data.data(), data.size(), &completion_trampoline, user, err);
+        });
+}
+
+template <typename Response>
+std::future<void> AsyncPartsOf<Response>::add_file_c(
+    std::string_view source, std::size_t part_size, std::stop_token stop) {
+    detail::Arena arena;
+    return part_of<void>(state_, stop, nullptr,
+        [&](const kmip_async_parts* parts, void* user, kmip_error** err) {
+            return kmip_async_parts_add_file(
+                parts, arena.c_str(source), part_size, &completion_trampoline, user, err);
+        });
+}
+
+template <typename Response>
+std::future<Response> AsyncPartsOf<Response>::finish(std::stop_token stop) {
+    using Answer = typename detail::ResponseOf<Response>::type;
+    return part_of<Response>(
+        state_, stop,
+        [](const void* raw) { return detail::from_c(*static_cast<const Answer*>(raw)); },
+        [&](const kmip_async_parts* parts, void* user, kmip_error** err) {
+            return kmip_async_parts_finish(parts, &completion_trampoline, user, err);
+        });
+}
+
+template <typename Response>
+void AsyncPartsOf<Response>::close() {
+    if (state_) {
+        const std::lock_guard<std::mutex> lock(state_->mutex);
+        kmip_async_parts_free(std::exchange(state_->handle, nullptr));
+    }
+}
+
+namespace {
+
+std::shared_ptr<detail::AsyncPartsState> begin_parts(
+    const std::shared_ptr<detail::AsyncPoolState>& client,
+    spec::Operation operation,
+    const void* request,
+    const CallOptions& call,
+    detail::Arena& arena) {
+    auto state = std::make_shared<detail::AsyncPartsState>();
+    state->client = client;
+    with_pool(client, [&](const kmip_async_pool*, kmip_error** err) {
+        return kmip_async_parts_new(client->client, spec::to_raw(operation), request,
+            arena.call_options(call), &state->handle, err);
+    });
+    return state;
+}
+
+} // namespace
+
+#define KMIPKIT_MADE(name, Name, Made)                                              \
+    Async##Made AsyncClient::name##_parts(                                          \
+        const Name##Request& request, const CallOptions& call) const {              \
+        detail::Arena arena;                                                        \
+        const auto* c = detail::to_c(request, arena);                               \
+        return Async##Made(begin_parts(state_, spec::Operation::Name, c, call, arena)); \
+    }
+KMIPKIT_PARTS(KMIPKIT_MADE)
+#undef KMIPKIT_MADE
+
 #endif // KMIP_NO_ASYNC
+
+#define KMIPKIT_INSTANCE(name, Name, Made) template class AsyncPartsOf<Name##Response>;
+KMIPKIT_PARTS(KMIPKIT_INSTANCE)
+#undef KMIPKIT_INSTANCE
+#define KMIPKIT_INSTANCE(name, Name, Made)                                                               \
+    template std::future<void> AsyncPartsOf<Name##Response>::add_c<void>(                          \
+        std::span<const std::uint8_t>, bool, std::stop_token);
+KMIPKIT_PARTS(KMIPKIT_INSTANCE)
+#undef KMIPKIT_INSTANCE
+template std::future<std::vector<std::uint8_t>>
+AsyncPartsOf<EncryptResponse>::add_c<std::vector<std::uint8_t>>(
+    std::span<const std::uint8_t>, bool, std::stop_token);
+template std::future<Unverified> AsyncPartsOf<DecryptResponse>::add_c<Unverified>(
+    std::span<const std::uint8_t>, bool, std::stop_token);
 
 } // namespace kmipkit

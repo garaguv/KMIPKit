@@ -1787,3 +1787,64 @@ do Makes a key, and wraps it for AWS with `wrapping-key.pem`, on the server of t
 then The error says that it was interrupted, the operation that failed (its number) and that it may not be made again, since that would make another of what is left; that nothing was done to objects of the program; and that one object is left, of type *Public Key*, whose name starts with `kmipkit-byok-`: sure and with its identifier if the line says yes, not sure and without one if it says no.
 data Destroy:Refuses:PermissionDenied 20 yes
 data Register:LostAfter 3 no
+
+# Data in parts: on a new server of the script `script`, whose cryptography is real and
+# which takes data in parts (Streams), in KMIP 2.1.
+
+case parts_give_what_one_request_gives
+row Data in several requests, one part after another
+server test
+do On a server of the line, makes and activates an AES key of 256 bits, an HMAC key of SHA-256 and an RSA key pair of 2048 bits. Then sends the data, cut in as many pieces as the line says, in parts, with a client and with a client of an asynchronous pool: *Encrypt* with GCM, a tag of 16 bytes and an IV of twelve bytes 07; *Decrypt* of what that gave, with its tag; *Hash* with SHA-256; *MAC* and *MAC Verify*; *Sign* and *Signature Verify* with PKCS1 v1.5 and SHA-256.
+then What *Encrypt* gives piece by piece and at the end is the ciphertext and the tag of one request, and *Decrypt* gives the data. The digest and the MAC are those of one request, and the MAC and the signature are valid.
+data Streams 1 77686174206973206c6f6e6720656e6f75676820746f20676f20696e207365766572616c207061727473
+data Streams 2 77686174206973206c6f6e6720656e6f75676820746f20676f20696e207365766572616c207061727473
+data Streams 5 77686174206973206c6f6e6720656e6f75676820746f20676f20696e207365766572616c207061727473
+
+case parts_of_nothing
+row Data in several requests, one part after another
+server test
+do Begins a *Hash* with SHA-256 in parts, adds nothing or only an empty piece, and finishes it.
+then The digest is that of the line, and one *Hash* was sent.
+data Streams e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+case parts_closed_by_an_error
+row Data in several requests, one part after another
+server test
+do With a retry of two attempts that is also for *Hash*, adds two pieces to a *Hash* in parts. The answer to the first is lost.
+then The second piece says that it was interrupted, during *Hash*, that nothing is left and that it may be made again. To add or to finish after it is an error, and nothing is sent. One *Hash* was sent: a part never goes twice.
+data Streams,Hash:LostAfter 1
+
+case parts_decrypted_are_unverified
+row Data in several requests, one part after another
+server test
+do Encrypts the data of the line with GCM in one request, and decrypts it in two parts with a tag of sixteen bytes that is not its own.
+then The pieces are of the type that says that nobody verified them, whose text does not show them. To finish is an error.
+data Streams 77686174206973206c6f6e6720656e6f75676820746f20676f20696e207365766572616c207061727473
+
+case parts_say_a_missing_result
+row Data in several requests, one part after another
+server test
+do Ends a *MAC* in parts, of one piece. The server answers that it did it, and gives no MAC.
+then It is an error that says that it was interrupted, and its text has that of the line.
+data Streams,MAC:Empty 746865206c61737420686173206e6f
+
+case parts_refuse_the_client_meanwhile
+row Data in several requests, one part after another
+server test
+do Begins a *Hash* in parts with a client and adds a piece. Sends a *Query* with the client, closes the parts, and sends it again. Then begins another, and closes the client before the parts.
+then The first *Query* is refused as an argument that is not valid, or cannot be written, and is not sent; the second is answered. With the client closed, to add is an error, and the parts are closed without one.
+data Streams
+
+case parts_closed_by_a_cancellation
+row Data in several requests, one part after another
+server test
+do With a client of an asynchronous pool, adds two pieces to a *Hash* in parts. Sends a *Query*, whose answer takes half a second; meanwhile adds a third piece, which waits for the connection, and cancels it as the language cancels a request. In Rust, whose parts have the client, the third is dropped before it begins. When the *Query* is answered, adds a fourth and finishes.
+then To add and to finish after it is an error, and nothing is sent: no digest lacks a piece. One *Hash* was sent.
+data Streams,Query:Holds 1
+
+case parts_closed_by_what_was_not_added
+row Data in several requests, one part after another
+server test
+do With a client and with one of an asynchronous pool, adds a piece to a *Hash* in parts, and then something that cannot be added: a file that is not there and, where the language lets it be given, what is not data (null, another type) and with a context that has ended. Each to parts of its own. In Rust a file ends its parts, and a request hook refuses the piece.
+then Each is an error. To add and to finish after it is one too, and no *Hash* was sent.
+data Streams 0

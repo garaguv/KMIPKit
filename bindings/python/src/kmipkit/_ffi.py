@@ -49,6 +49,8 @@ from typing import Any
 
 # kmip_tls_details: an opaque handle, a c_void_p.
 
+# kmip_parts: an opaque handle, a c_void_p.
+
 # kmip_batch: an opaque handle, a c_void_p.
 
 # kmip_batch_results: an opaque handle, a c_void_p.
@@ -60,6 +62,8 @@ from typing import Any
 # kmip_async_client: an opaque handle, a c_void_p.
 
 # kmip_async_reply: an opaque handle, a c_void_p.
+
+# kmip_async_parts: an opaque handle, a c_void_p.
 
 # kmip_refusal: an opaque handle, a c_void_p.
 
@@ -3411,6 +3415,13 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_pool_request_validate": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p))),
     "kmip_pool_request_preview": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_response_free": (None, (c_void_p,)),
+    "kmip_parts_new": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_parts_add": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_decrypt_parts_add": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_parts_add_file": (c_uint32, (c_void_p, c_char_p, c_size_t, POINTER(c_void_p))),
+    "kmip_parts_finish": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p))),
+    "kmip_parts_close": (None, (c_void_p,)),
+    "kmip_parts_free": (None, (c_void_p,)),
     "kmip_batch_new": (c_void_p, (c_void_p,)),
     "kmip_batch_free": (None, (c_void_p,)),
     "kmip_batch_set_error_continuation": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
@@ -3469,6 +3480,13 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_request_preview": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_async_retire": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, c_uint32, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_wait_for": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_wait), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_parts_new": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_async_parts_add": (c_uint32, (c_void_p, c_void_p, c_size_t, kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_decrypt_parts_add": (c_uint32, (c_void_p, c_void_p, c_size_t, kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_parts_add_file": (c_uint32, (c_void_p, c_char_p, c_size_t, kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_parts_finish": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_parts_close": (None, (c_void_p,)),
+    "kmip_async_parts_free": (None, (c_void_p,)),
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
     "kmip_async_batch_send": (c_uint32, (c_void_p, c_void_p, kmip_batch_completion, c_void_p, POINTER(c_void_p))),
@@ -3673,6 +3691,13 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_request_preview": "async",
     "kmip_async_retire": "async",
     "kmip_async_wait_for": "async",
+    "kmip_async_parts_new": "async",
+    "kmip_async_parts_add": "async",
+    "kmip_async_decrypt_parts_add": "async",
+    "kmip_async_parts_add_file": "async",
+    "kmip_async_parts_finish": "async",
+    "kmip_async_parts_close": "async",
+    "kmip_async_parts_free": "async",
     "kmip_async_detect_profile": "async",
     "kmip_async_batch_new": "async",
     "kmip_async_batch_send": "async",

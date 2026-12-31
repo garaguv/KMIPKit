@@ -9168,6 +9168,32 @@ static inline kmip_status kmip_batch_get_decrypt(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DECRYPT, response, error);
 }
 
+
+/** Sends the data of a *Decrypt* in several requests (`kmip_parts_new`). */
+static inline kmip_status kmip_decrypt_parts(kmip_client *client,
+    const kmip_decrypt_request *request, const kmip_call *call, kmip_parts **parts,
+    kmip_error **error)
+{
+    return kmip_parts_new(client, KMIP_OPERATION_DECRYPT, request, call, parts, error);
+}
+
+/** Ends the parts of a *Decrypt*, whose answer fills `response` (`kmip_parts_finish`). */
+static inline kmip_status kmip_decrypt_parts_finish(kmip_parts *parts,
+    kmip_decrypt_response *response, kmip_error **error)
+{
+    return kmip_parts_finish(parts, response, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+/** Sends the data of a *Decrypt* in several requests without blocking
+ * (`kmip_async_parts_new`). */
+static inline kmip_status kmip_async_decrypt_parts(const kmip_async_client *client,
+    const kmip_decrypt_request *request, const kmip_call *call,
+    kmip_async_parts **parts, kmip_error **error)
+{
+    return kmip_async_parts_new(client, KMIP_OPERATION_DECRYPT, request, call, parts, error);
+}
+#endif
 /* ---- DelegatedLogin -------------------------------------------------------- */
 
 /**
@@ -9956,6 +9982,32 @@ static inline kmip_status kmip_batch_get_encrypt(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_ENCRYPT, response, error);
 }
 
+
+/** Sends the data of a *Encrypt* in several requests (`kmip_parts_new`). */
+static inline kmip_status kmip_encrypt_parts(kmip_client *client,
+    const kmip_encrypt_request *request, const kmip_call *call, kmip_parts **parts,
+    kmip_error **error)
+{
+    return kmip_parts_new(client, KMIP_OPERATION_ENCRYPT, request, call, parts, error);
+}
+
+/** Ends the parts of a *Encrypt*, whose answer fills `response` (`kmip_parts_finish`). */
+static inline kmip_status kmip_encrypt_parts_finish(kmip_parts *parts,
+    kmip_encrypt_response *response, kmip_error **error)
+{
+    return kmip_parts_finish(parts, response, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+/** Sends the data of a *Encrypt* in several requests without blocking
+ * (`kmip_async_parts_new`). */
+static inline kmip_status kmip_async_encrypt_parts(const kmip_async_client *client,
+    const kmip_encrypt_request *request, const kmip_call *call,
+    kmip_async_parts **parts, kmip_error **error)
+{
+    return kmip_async_parts_new(client, KMIP_OPERATION_ENCRYPT, request, call, parts, error);
+}
+#endif
 /* ---- Export ---------------------------------------------------------------- */
 
 /**
@@ -10732,6 +10784,32 @@ static inline kmip_status kmip_batch_get_hash(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_HASH, response, error);
 }
 
+
+/** Sends the data of a *Hash* in several requests (`kmip_parts_new`). */
+static inline kmip_status kmip_hash_parts(kmip_client *client,
+    const kmip_hash_request *request, const kmip_call *call, kmip_parts **parts,
+    kmip_error **error)
+{
+    return kmip_parts_new(client, KMIP_OPERATION_HASH, request, call, parts, error);
+}
+
+/** Ends the parts of a *Hash*, whose answer fills `response` (`kmip_parts_finish`). */
+static inline kmip_status kmip_hash_parts_finish(kmip_parts *parts,
+    kmip_hash_response *response, kmip_error **error)
+{
+    return kmip_parts_finish(parts, response, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+/** Sends the data of a *Hash* in several requests without blocking
+ * (`kmip_async_parts_new`). */
+static inline kmip_status kmip_async_hash_parts(const kmip_async_client *client,
+    const kmip_hash_request *request, const kmip_call *call,
+    kmip_async_parts **parts, kmip_error **error)
+{
+    return kmip_async_parts_new(client, KMIP_OPERATION_HASH, request, call, parts, error);
+}
+#endif
 /* ---- Import ---------------------------------------------------------------- */
 
 /**
@@ -11608,6 +11686,32 @@ static inline kmip_status kmip_batch_get_mac(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_MAC, response, error);
 }
 
+
+/** Sends the data of a *Mac* in several requests (`kmip_parts_new`). */
+static inline kmip_status kmip_mac_parts(kmip_client *client,
+    const kmip_mac_request *request, const kmip_call *call, kmip_parts **parts,
+    kmip_error **error)
+{
+    return kmip_parts_new(client, KMIP_OPERATION_MAC, request, call, parts, error);
+}
+
+/** Ends the parts of a *Mac*, whose answer fills `response` (`kmip_parts_finish`). */
+static inline kmip_status kmip_mac_parts_finish(kmip_parts *parts,
+    kmip_mac_response *response, kmip_error **error)
+{
+    return kmip_parts_finish(parts, response, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+/** Sends the data of a *Mac* in several requests without blocking
+ * (`kmip_async_parts_new`). */
+static inline kmip_status kmip_async_mac_parts(const kmip_async_client *client,
+    const kmip_mac_request *request, const kmip_call *call,
+    kmip_async_parts **parts, kmip_error **error)
+{
+    return kmip_async_parts_new(client, KMIP_OPERATION_MAC, request, call, parts, error);
+}
+#endif
 /* ---- MacVerify ------------------------------------------------------------- */
 
 /**
@@ -11750,6 +11854,32 @@ static inline kmip_status kmip_batch_get_mac_verify(const kmip_batch_results *re
     return kmip_batch_get(results, receipt, KMIP_OPERATION_MAC_VERIFY, response, error);
 }
 
+
+/** Sends the data of a *MacVerify* in several requests (`kmip_parts_new`). */
+static inline kmip_status kmip_mac_verify_parts(kmip_client *client,
+    const kmip_mac_verify_request *request, const kmip_call *call, kmip_parts **parts,
+    kmip_error **error)
+{
+    return kmip_parts_new(client, KMIP_OPERATION_MAC_VERIFY, request, call, parts, error);
+}
+
+/** Ends the parts of a *MacVerify*, whose answer fills `response` (`kmip_parts_finish`). */
+static inline kmip_status kmip_mac_verify_parts_finish(kmip_parts *parts,
+    kmip_mac_verify_response *response, kmip_error **error)
+{
+    return kmip_parts_finish(parts, response, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+/** Sends the data of a *MacVerify* in several requests without blocking
+ * (`kmip_async_parts_new`). */
+static inline kmip_status kmip_async_mac_verify_parts(const kmip_async_client *client,
+    const kmip_mac_verify_request *request, const kmip_call *call,
+    kmip_async_parts **parts, kmip_error **error)
+{
+    return kmip_async_parts_new(client, KMIP_OPERATION_MAC_VERIFY, request, call, parts, error);
+}
+#endif
 /* ---- ModifyAttribute ------------------------------------------------------- */
 
 /**
@@ -14429,6 +14559,32 @@ static inline kmip_status kmip_batch_get_sign(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SIGN, response, error);
 }
 
+
+/** Sends the data of a *Sign* in several requests (`kmip_parts_new`). */
+static inline kmip_status kmip_sign_parts(kmip_client *client,
+    const kmip_sign_request *request, const kmip_call *call, kmip_parts **parts,
+    kmip_error **error)
+{
+    return kmip_parts_new(client, KMIP_OPERATION_SIGN, request, call, parts, error);
+}
+
+/** Ends the parts of a *Sign*, whose answer fills `response` (`kmip_parts_finish`). */
+static inline kmip_status kmip_sign_parts_finish(kmip_parts *parts,
+    kmip_sign_response *response, kmip_error **error)
+{
+    return kmip_parts_finish(parts, response, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+/** Sends the data of a *Sign* in several requests without blocking
+ * (`kmip_async_parts_new`). */
+static inline kmip_status kmip_async_sign_parts(const kmip_async_client *client,
+    const kmip_sign_request *request, const kmip_call *call,
+    kmip_async_parts **parts, kmip_error **error)
+{
+    return kmip_async_parts_new(client, KMIP_OPERATION_SIGN, request, call, parts, error);
+}
+#endif
 /* ---- SignatureVerify ------------------------------------------------------- */
 
 /**
@@ -14582,6 +14738,32 @@ static inline kmip_status kmip_batch_get_signature_verify(const kmip_batch_resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SIGNATURE_VERIFY, response, error);
 }
 
+
+/** Sends the data of a *SignatureVerify* in several requests (`kmip_parts_new`). */
+static inline kmip_status kmip_signature_verify_parts(kmip_client *client,
+    const kmip_signature_verify_request *request, const kmip_call *call, kmip_parts **parts,
+    kmip_error **error)
+{
+    return kmip_parts_new(client, KMIP_OPERATION_SIGNATURE_VERIFY, request, call, parts, error);
+}
+
+/** Ends the parts of a *SignatureVerify*, whose answer fills `response` (`kmip_parts_finish`). */
+static inline kmip_status kmip_signature_verify_parts_finish(kmip_parts *parts,
+    kmip_signature_verify_response *response, kmip_error **error)
+{
+    return kmip_parts_finish(parts, response, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+/** Sends the data of a *SignatureVerify* in several requests without blocking
+ * (`kmip_async_parts_new`). */
+static inline kmip_status kmip_async_signature_verify_parts(const kmip_async_client *client,
+    const kmip_signature_verify_request *request, const kmip_call *call,
+    kmip_async_parts **parts, kmip_error **error)
+{
+    return kmip_async_parts_new(client, KMIP_OPERATION_SIGNATURE_VERIFY, request, call, parts, error);
+}
+#endif
 /* ---- Validate -------------------------------------------------------------- */
 
 /**

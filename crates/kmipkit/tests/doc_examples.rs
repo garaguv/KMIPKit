@@ -1203,18 +1203,21 @@ mod docs_rust_cryptography_5 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        let correlation_value: Vec<u8> = todo!();
-        let first = client.encrypt(&key, b"part one, ").first_part().send()?;
-        let correlation = first.correlation_value.expect("the server streams");
-        let middle = client
-            .encrypt(&key, b"part two, ")
-            .next_part(correlation.clone())
-            .send()?;
-        let last = client
-            .encrypt(&key, b"part three")
-            .next_part(correlation)
-            .last_part()
-            .send()?;
+        let data: Vec<u8> = todo!();
+        let ciphertext: Vec<u8> = todo!();
+        let iv: Vec<u8> = todo!();
+        let tag: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::CryptographicParameters;
+
+        let gcm = CryptographicParameters::aes_gcm(true); // the server makes the IV
+        let mut parts = client.encrypt(&key, b"").parameters(gcm).in_parts()?;
+        let mut ciphertext = parts.add(b"part one, ")?;
+        ciphertext.extend(parts.add(b"part two")?);
+        let end = parts.finish()?; // what was left
+        ciphertext.extend_from_slice(&end.data.unwrap_or_default());
+        // To keep with the ciphertext, for Decrypt.
+        let (iv, tag) = (end.iv_counter_nonce, end.authenticated_encryption_tag);
         Ok(())
     }
 }

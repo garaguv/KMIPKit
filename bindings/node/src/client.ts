@@ -30,11 +30,13 @@ import {
   withArena,
 } from './errors.ts';
 import * as ffi from './ffi.ts';
+import { BEGIN, inParts } from './in_parts.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
 import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, Operations, PollResponse } from './operations.ts';
+import type { Line, Made } from './parts.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import type { DetectedProfile } from './profiles.ts';
@@ -289,7 +291,7 @@ export function closeTransport(transport: Transport): void {
  * It sends one request at a time: calls made while one is in progress wait for their turn. For
  * several at once, an `AsyncPool` or a `Pool`. Nothing waits on the thread of JavaScript.
  */
-export class Client extends Operations<'client'> {
+export class Client extends inParts(Operations<'client'>) {
   readonly #life: Life;
   readonly #turns = new Turns();
   readonly #version: Version;
@@ -872,6 +874,25 @@ export class Client extends Operations<'client'> {
     );
   }
 
+  /** @internal */
+  override async [BEGIN](request: Request<Response>, call: Call | null | undefined): Promise<Line> {
+    const parts = await this.#given(request, call, async (handle, c, given, keep) => {
+      const made = keep.cell('p');
+      await attemptOff(keep, (error) =>
+        off().kmip_parts_new(
+          handle,
+          specificationOf(request).operation,
+          c,
+          given,
+          made.address,
+          error,
+        ),
+      );
+      return made.get('value')!;
+    });
+    return new ClientLine(this, parts);
+  }
+
   /** Asks the server what it is (*Query* with *Query Server Information*) and which profile there is
    * for it, built in or loaded (`Profile.identify` of the answer). Only a suggestion: the connection
    * goes on exactly as it was, and the program decides whether to make another with the profile
@@ -891,6 +912,68 @@ export class Client extends Operations<'client'> {
     return this.#call((handle) =>
       serveWith(handler, (c, how, error) => off().kmip_client_serve(handle, c, how, error)),
     );
+  }
+}
+
+/** The parts of a client, one call at a time with the rest of what it does. */
+class ClientLine implements Line {
+  readonly #client: Client;
+  readonly #life: Life;
+
+  constructor(client: Client, parts: Pointer) {
+    this.#client = client;
+    this.#life = new Life(this, parts, (handle) => off().kmip_parts_free(handle), 'data in parts');
+  }
+
+  async #with<T>(body: (parts: Pointer, keep: Keep) => Promise<T>): Promise<T> {
+    return await Client.within(this.#client, (_, keep) =>
+      this.#life.use((parts) => body(parts, keep)),
+    );
+  }
+
+  async add(data: Uint8Array, unverified: boolean): Promise<Buffer> {
+    return await keeping(async (keep) => {
+      // Read now: the program may change it after.
+      const given = keep.bytes(bytes(data, 'data'));
+      const out = keep.struct(ffi.kmip_buffer);
+      const c = off();
+      const send = unverified ? c.kmip_decrypt_parts_add : c.kmip_parts_add;
+      await this.#with((parts) =>
+        attemptOff(keep, (error) => send(parts, given, data.length, out.address, error)),
+      );
+      return takeBuffer(out);
+    });
+  }
+
+  async addFile(path: string, partSize: bigint): Promise<void> {
+    await this.#with((parts, keep) =>
+      attemptOff(keep, (error) =>
+        off().kmip_parts_add_file(parts, keep.text(path), partSize, error),
+      ),
+    );
+  }
+
+  async finish<R extends Response>(response: Made<R>): Promise<R> {
+    return await this.#with(async (parts, keep) => {
+      const answer = keep.struct((response as unknown as typeof Response).SPECIFICATION.struct);
+      await attemptOff(keep, (error) => off().kmip_parts_finish(parts, answer.address, error));
+      return takeResponse<R>(response as never, answer);
+    });
+  }
+
+  shut(): void {
+    this.#life.whileOpen((parts) => {
+      lib().kmip_parts_close(parts);
+    });
+  }
+
+  async close(): Promise<void> {
+    this.#client.life.outside();
+    await this.#life.close();
+  }
+
+  get closed(): boolean {
+    return this.#life.closed;
   }
 }
 

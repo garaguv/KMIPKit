@@ -486,6 +486,19 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             errPtr), cancellationToken);
     }
 
+    /// <summary>Runs <paramref name="body"/> with the client that this is, which is not freed meanwhile.</summary>
+    internal T WithClient<T>(Func<nint, T> body) => _lock.Use(_ => body(_client));
+
+    /// <summary>Sends a part of data; what the server gives for it.</summary>
+    internal Task<byte[]> PartAsync(
+        Func<MarshalArena, nint, nint, uint> send, CancellationToken cancellationToken) =>
+        PartAsync(ReadBytes, send, cancellationToken);
+
+    /// <summary>The same, for what <paramref name="read"/> reads.</summary>
+    internal Task<T> PartAsync<T>(
+        Func<nint, T> read, Func<MarshalArena, nint, nint, uint> send, CancellationToken cancellationToken) =>
+        Start(read, (_, arena, user, error) => send(arena, user, error), cancellationToken);
+
     private static unsafe byte[] ReadBytes(nint bytes) => NativeRead.Bytes(*(KmipBytes*)bytes) ?? [];
 
     /// <summary>
