@@ -341,7 +341,8 @@ impl Pool {
                 };
                 // If this fails the permit is dropped, and whoever waits
                 // may open the connection this one could not.
-                let mut client = builder.connect_async_by(until).await?;
+                // In a box, as in the requests of a client.
+                let mut client = Box::pin(builder.connect_async_by(until)).await?;
                 // The first of several opened at once decides for them all.
                 let first = client.version();
                 let version = *self.shared.state().version.get_or_insert(first);

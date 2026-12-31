@@ -607,7 +607,9 @@ impl Client {
                     .as_ref()
                     .ok_or((core::connection_lost(), false))?;
                 connector.reopening(&self.core);
-                let opened = connector.open_async_by(options.until);
+                // In a box: it is seldom needed, and is most of what the future of every
+                // request would hold.
+                let opened = Box::pin(connector.open_async_by(options.until));
                 opened.await.map_err(|error| (error, false))?
             }
         };
