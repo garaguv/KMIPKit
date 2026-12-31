@@ -179,11 +179,10 @@ What it cannot rule out: a defect in OpenSSL, one of the JVM itself ([the
 one of Windows before JDK 28](troubleshooting.md#on-windows-without-a-report)
 is worked around), and **a native library that does not agree with the jar**.
 When it loads the library, the jar checks its binary interface: a library of another ABI is refused
-([troubleshooting](troubleshooting.md#the-library-has-another-abi)), unless
-`-Dkmipkit.library.checkAbi=false` turns the check off. A function that is
+([troubleshooting](troubleshooting.md#the-library-has-another-abi)). A function that is
 missing is detected when it is called. A library that claims the jar's ABI
 and lays out a structure otherwise (one built apart from a modified
-source, or with the check turned off) is not detected, and using it is
+source) is not detected, and using it is
 undefined. Ship the jar with a library of its ABI, the release it was
 generated against or newer, or both built from the same commit
 ([releases](../releases.md#the-abi-of-the-c-library)).

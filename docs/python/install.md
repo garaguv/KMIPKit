@@ -157,8 +157,7 @@ The package is generated for one binary interface of the library, its ABI
 - that the library's ABI (`kmip_abi_version()`) is the package's, and
   refuses one of another (`<file>: it has ABI 2 of the KMIPKit library, and
   this package needs ABI 3: use a release of kmipkit_c with ABI 3
-  (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it
-  anyway`);
+  (docs/releases.md)`);
 - that every function the package needs is there, and refuses a library that
   lacks one: `... has no function kmip_...: it is not
   the KMIPKit library this package was generated for`.

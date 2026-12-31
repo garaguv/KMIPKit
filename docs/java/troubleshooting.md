@@ -172,7 +172,7 @@ why.
 ## The library has another ABI
 
 ```text
-Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 2, and this jar needs ABI 3: use a release of kmipkit_c with ABI 3 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
+Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 2, and this jar needs ABI 3: use a release of kmipkit_c with ABI 3 (docs/releases.md; docs/java/troubleshooting.md#the-library-has-another-abi)
 ```
 
 The jar is generated for one binary interface of the C library, its ABI
@@ -185,8 +185,7 @@ loaded and both numbers.
 Use a library of the jar's ABI: a release of `kmipkit_c` with that ABI,
 the one the jar was generated against or newer
 ([releases](../releases.md#the-abi-of-the-c-library)), or a library built
-from the same commit as the jar. `-Dkmipkit.library.checkAbi=false` uses
-the library anyway, for who knows that the two agree.
+from the same commit as the jar.
 
 A library with no ABI at all is refused with another message:
 

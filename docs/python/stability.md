@@ -26,8 +26,7 @@ to `ctypes` from a table generated from the C headers
 the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `3`). When it loads
 a library, it checks that its ABI (`kmip_abi_version()`) is the package's
 and that every function it needs is there, and refuses a library of
-another ABI or that lacks one (`load_library(check_abi=False)` takes a
-library of another ABI anyway)
+another ABI or that lacks one
 ([troubleshooting](troubleshooting.md#the-library-is-not-found)).
 
 A package and a library work together when they have the same ABI and the

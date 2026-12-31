@@ -35,8 +35,7 @@ import java.util.List;
  * <p>The working directory is not one of them.
  *
  * <p>The library found must have the binary interface this jar was generated
- * for ({@link Abi#ABI_VERSION}, compared with {@code kmip_abi_version()}),
- * unless the system property {@value #CHECK_ABI} is {@code false}. Its
+ * for ({@link Abi#ABI_VERSION}, compared with {@code kmip_abi_version()}). Its
  * version ({@link Kmip#libraryVersion()}) is only information: the jar and
  * the library are released apart (docs/releases.md).
  *
@@ -52,12 +51,6 @@ final class Library {
 
     /** The environment variable that names the file of the library. */
     static final String VARIABLE = "KMIPKIT_LIBRARY";
-
-    /**
-     * The system property that, {@code false}, lets a library of another ABI
-     * than the jar's be used.
-     */
-    static final String CHECK_ABI = "kmipkit.library.checkAbi";
 
     /** The name of the library, without what each system adds to it. */
     static final String NAME = "kmipkit_c";
@@ -97,8 +90,7 @@ final class Library {
         String[] file = new String[2];
         try {
             lookup = lookup(file);
-            String problem = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"))
-                ? abiProblem(lookup, file[0]) : null;
+            String problem = abiProblem(lookup, file[0]);
             if (problem != null) {
                 lookup = null;
                 failure = new UnsatisfiedLinkError(problem);
@@ -158,10 +150,9 @@ final class Library {
         try {
             return NativeLibraries.load(Library.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
-            boolean checking = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"));
             List<String> problems = new ArrayList<>();
             SymbolLookup installed = NativeLibraries.installed(NAME, Abi.ABI_VERSION, file,
-                found -> checking ? abiProblem(found, file[0]) : null, problems);
+                found -> abiProblem(found, file[0]), problems);
             if (installed != null) {
                 return installed;
             }
@@ -231,8 +222,7 @@ final class Library {
         }
         return "the KMIPKit library " + file + " has ABI " + found + ", and this jar needs ABI "
             + expected + ": use a release of kmipkit_c with ABI " + expected
-            + " (docs/releases.md), or -D" + CHECK_ABI + "=false to use it anyway "
-            + "(docs/java/troubleshooting.md#the-library-has-another-abi)";
+            + " (docs/releases.md; docs/java/troubleshooting.md#the-library-has-another-abi)";
     }
 
     /** Whether the library can be used; the first call loads it. */
