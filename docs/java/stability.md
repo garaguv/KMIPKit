@@ -46,20 +46,8 @@ labels), since the jar in the local Maven repository does not carry it.
 `io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic
 module.
 
-**They are expected to move.** `io.github.kmipkit` is the namespace that the
-GitHub organisation `KMIPKit` gives on Maven Central, without a domain.
-When the project has a domain of its own, the group id and the Java package
-move to it:
-
-- in a **MAJOR** release of the Java binding (a program has to change its
-  imports and its dependency), announced in its
-  [changelog](../../bindings/java/CHANGELOG.md) before it is made;
-- with a **relocation pom** published under the old coordinates, so that
-  Maven and Gradle tell whoever asks for `io.github.kmipkit:kmipkit` where
-  the new artifact is.
-
-No domain has been chosen, and there is no date. Until then the
-coordinates and the package do not change.
+**They are final**, and so is the name of the Java package. `io.github.kmipkit` is the
+namespace that the GitHub organisation `KMIPKit` gives on Maven Central.
 
 ## What can change
 

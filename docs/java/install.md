@@ -70,9 +70,7 @@ Javadoc, each with a GPG signature (`.asc`) made with the project's
 release key ([a signature from Maven
 Central](../releases.md#a-signature-from-maven-central)). The jar of Maven
 Central is the jar of the GitHub release, with the C library inside from
-1.1.0 on ([the library inside the jar](#the-library-inside-the-jar)). The group id is
-expected to move to a domain of the project's own in a future MAJOR
-version ([stability](stability.md#the-maven-coordinates)).
+1.1.0 on ([the library inside the jar](#the-library-inside-the-jar)).
 
 Maven:
 
