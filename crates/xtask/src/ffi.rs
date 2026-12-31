@@ -29,6 +29,7 @@ const CONSTANTS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_constants.h";
 const STARTS_TEST: &str = "crates/kmipkit/tests/starts/mod.rs";
 const OPERATIONS_TEST: &str = "crates/kmipkit-ffi/tests/c/operations.inc";
 const ATTRIBUTES_TEST: &str = "crates/kmipkit-ffi/tests/c/attributes.inc";
+const TYPES_TEST: &str = "crates/kmipkit-ffi/tests/c/types.inc";
 
 /// Where every payload can be named from.
 const OPERATIONS: &str = "kmipkit::protocol::operations";
@@ -222,6 +223,10 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
                 "/* {NOTICE} */\n\n{}",
                 crate::samples::c(&operations, &spec)?
             ),
+        ),
+        (
+            TYPES_TEST,
+            format!("/* {NOTICE} */\n\n{}", crate::samples::types_of_c(&types)),
         ),
         (
             crate::ffi_header::HEADER,
