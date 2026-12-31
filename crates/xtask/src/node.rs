@@ -1195,7 +1195,7 @@ fn structure_of(field: &PayloadField) -> Option<(&str, bool)> {
 fn named_of(field: &PayloadField) -> Option<(&'static str, &'static str)> {
     match field.crossing.as_str() {
         "object" => Some(("ManagedObject", "managedObject")),
-        "attribute" => Some(("AttributeSource", "attributeSource")),
+        "attribute" | "optional_attribute" => Some(("AttributeSource", "attributeSource")),
         _ => None,
     }
 }

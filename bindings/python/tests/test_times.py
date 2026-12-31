@@ -17,7 +17,7 @@ from kmipkit import (
     Retry,
     _convert,
 )
-from kmipkit._values import milliseconds
+from kmipkit._values import milliseconds, whole_seconds
 from kmipkit.client import _retry, options_to_c
 from kmipkit.constants import Version
 from kmipkit.serve import _listener_options
@@ -56,6 +56,9 @@ def test_a_number_is_of_seconds(five: Any) -> None:
 def test_the_edges_of_a_time() -> None:
     of = [milliseconds(value, "a time") for value in (0, 1e-9, -1e-9, 0.029, float("inf"), 1e300)]
     assert of == [0, 1, -1, 29, 2**62, 2**62]
+    assert milliseconds(10**400, "a time") == 2**62
+    almost = (timedelta(microseconds=999_999), 0.999999, 1, 10**400, float("inf"))
+    assert [whole_seconds(value, "a time") for value in almost] == [0, 0, 1, 2**62, 2**62]
     for wrong in (True, "5", None):
         with pytest.raises(TypeError, match="a time is a number of seconds"):
             milliseconds(wrong, "a time")
@@ -86,6 +89,22 @@ def test_an_old_name_says_the_new_one_and_its_number(of: Any, names: str) -> Non
             setattr(made, f"{name}_ms", 5000)
 
 
+def test_an_old_time_is_said_with_every_digit() -> None:
+    for old, now in ((1234567, "1234.567"), (1, "0.001"), (-1, "-0.001"), (0.5, "0.0005")):
+        with pytest.raises(TypeError, match=f"write timeout={now}$"):
+            Options(host="h", timeout_ms=old)  # type: ignore[call-arg]
+    with pytest.raises(TypeError, match=f"write timeout=1{'0' * 397}$"):
+        Options(host="h", timeout_ms=10**400)  # type: ignore[call-arg]
+
+
+@pytest.mark.parametrize("name", ["allow_common_name", "hand_over_unreadable"])
+@pytest.mark.parametrize("wrong", ["false", "", 0, 1, None])
+def test_a_yes_is_only_true(name: str, wrong: Any) -> None:
+    given = ListenerOptions(**{"address": "127.0.0.1:0", name: wrong})
+    with pytest.raises(TypeError, match=f"{name} is True or False"):
+        _listener_options(given, _convert.Keep())
+
+
 def test_a_transport_with_the_times_of_before_is_refused() -> None:
     class Old:
         def exchange(self, request: bytes) -> bytes:
@@ -96,6 +115,15 @@ def test_a_transport_with_the_times_of_before_is_refused() -> None:
 
     with pytest.raises(TypeError, match=r"write limit_exchange\(seconds\)"):
         Client.over(Old(), Version.V2_1)
+
+    class Older:
+        exchange_timeout_ms = 1500
+
+        def exchange(self, request: bytes) -> bytes:
+            raise AssertionError("it is not asked")
+
+    with pytest.raises(TypeError, match=r"write exchange_timeout=1\.5, in seconds"):
+        Client.over(Older(), Version.V2_1)
 
 
 def test_a_batch_has_no_time_of_before() -> None:

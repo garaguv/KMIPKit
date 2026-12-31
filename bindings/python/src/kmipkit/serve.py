@@ -686,10 +686,8 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     if options.accept_timeout is not None:
         wait = milliseconds(options.accept_timeout, "ListenerOptions.accept_timeout")
         c.accept_timeout_ms = wait or -(2**63)  # KMIP_NO_WAIT
-    if options.hand_over_unreadable:
-        set_field(c, "hand_over_unreadable", True, "ListenerOptions.hand_over_unreadable")
-    if options.allow_common_name:
-        set_field(c, "allow_common_name", True, "ListenerOptions.allow_common_name")
+    for name in ("hand_over_unreadable", "allow_common_name"):
+        set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
     if options.naming is not None:
         if not isinstance(options.naming, Naming):
             kind = type(options.naming).__name__

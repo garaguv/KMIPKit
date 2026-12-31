@@ -52,6 +52,10 @@ def number(value: object, ctype: Any, what: str) -> int:
     return int(value)
 
 
+#: The longest time for C, in either unit.
+_LONGEST = 2**62
+
+
 def milliseconds(value: object, what: str) -> int:
     """A time of the program, a number of seconds or a `timedelta`, in
     milliseconds for C. One that is not zero is never zero there, and one longer
@@ -62,11 +66,20 @@ def milliseconds(value: object, what: str) -> int:
         raise TypeError(
             f"{what} is a number of seconds, or a timedelta, not {type(value).__name__}"
         )
-    if math.isnan(value):
+    if isinstance(value, float) and math.isnan(value):
         raise ValueError(f"{what} is not a number")
-    longest = 2**62
-    given = round(max(-longest, min(value * 1000, longest)))
+    given = round(max(-_LONGEST, min(value * 1000, _LONGEST)))
     return given or (value > 0) - (value < 0)
+
+
+def whole_seconds(value: object, what: str) -> int:
+    """A time of the program for C, which has it in seconds there: what is left of
+    one is not counted."""
+    if isinstance(value, timedelta):
+        return value // timedelta(seconds=1)
+    milliseconds(value, what)
+    assert isinstance(value, (int, float))
+    return math.floor(max(-_LONGEST, min(value, _LONGEST)))
 
 
 def seconds(limit_ms: int) -> float:

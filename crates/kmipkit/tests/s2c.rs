@@ -1286,6 +1286,11 @@ fn common_listener_that_knows_its_servers() {
             if why.to_lowercase().contains("hostname mismatch")),
         "{failure:?}"
     );
+    // An address is never looked for in it, so the way out is not to allow it.
+    let listener = Listener::bind("127.0.0.1:0", &config(&["192.0.2.1"])).unwrap();
+    let (_, failure) = posted(&certificates, &listener, "once");
+    let failure = failure.expect("it is not accepted").to_string();
+    assert!(!failure.contains("Subject Alternative Name"), "{failure}");
     // Unless it is allowed, the Common Name does not count.
     let listener = Listener::bind("127.0.0.1:0", &config(&["client"])).unwrap();
     let (answer, failure) = posted(&certificates, &listener, "once");

@@ -32,7 +32,7 @@ envelope does not accept throws `ConfigurationError` before anything is
 sent.
 
 An envelope is used by many threads at once, each with its own client:
-`Pool::get` gives them ([threads and pools](concurrency.md)).
+`Pool::acquire` gives them ([threads and pools](concurrency.md)).
 
 ## A column of a database
 

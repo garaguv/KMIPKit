@@ -17,7 +17,7 @@ from kmipkit._values import Time
 
 from . import _ffi
 from ._ffi import lib
-from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
+from ._owned import Owned, c_bytes, expect, flag, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from ._owned import ms as _ms
 from .checks import CheckAnswer, answers_of, asked, wait_ms, written
@@ -381,7 +381,7 @@ class CentralServer(Owned):
             ),
             crl_file=_c(crl_file),
             max_message_items=whole(max_message_items, "max_message_items", size_t),
-            allow_common_name=allow_common_name,
+            allow_common_name=flag(allow_common_name, "allow_common_name"),
         )
         for name, texts in (
             ("server_names", server_names),

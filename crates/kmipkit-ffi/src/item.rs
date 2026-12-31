@@ -837,8 +837,10 @@ pub unsafe extern "C" fn kmip_item_encode(
 
 /// How an item is read (`kmip_item_decode`). A field that is 0 is its default.
 ///
-/// To give one is to read what the program does not trust: with one of zeros
-/// TTLV has at most 16 MiB, and with none it may have any size. From 2.0.0 on.
+/// To give one is to read what the program does not trust. With
+/// `KMIP_READING_INIT` as it is, TTLV has at most 16 MiB; with null in place of a
+/// `kmip_reading` it may have any size; and one that is `{0}` is an error, for its
+/// `size` is not set. From 2.0.0 on.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct kmip_reading {

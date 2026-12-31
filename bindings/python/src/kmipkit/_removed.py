@@ -4,7 +4,9 @@ used, so its error says what to write now."""
 from __future__ import annotations
 
 import functools
+import math
 from collections.abc import Callable
+from decimal import Decimal
 from typing import Any, NoReturn, TypeAlias, TypeVar
 
 _T = TypeVar("_T")
@@ -59,14 +61,21 @@ def without(**gone: _Now) -> Callable[[type[_T]], type[_T]]:
     return change
 
 
+def seconds_of(name: str, value: object) -> str:
+    """`name` with `value`, of milliseconds, in seconds: every digit of it."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return name
+    if isinstance(value, float) and not math.isfinite(value):
+        return f"{name}={value}"
+    return f"{name}={Decimal(str(value)).scaleb(-3).normalize():f}"
+
+
 def in_seconds(*names: str) -> dict[str, _Now]:
     """The times that were `<name>_ms`, in milliseconds."""
 
     def now(name: str) -> _Now:
         def said(value: object) -> str:
-            known = isinstance(value, (int, float)) and not isinstance(value, bool)
-            example = f"{name}={value / 1000:g}" if known else name  # type: ignore[operator]
-            return f"times are in seconds, so write {example}"
+            return f"times are in seconds, so write {seconds_of(name, value)}"
 
         return said
 

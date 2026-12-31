@@ -657,7 +657,7 @@ impl Error {
                  (`ClientBuilder::pool_wait`), or give clients back sooner."
             }
             Error::PoolClosed => {
-                "the program closed it (`Pool::close`): nothing is wrong. Make another pool to go on."
+                "the program closed it: nothing is wrong. Make another pool to go on."
             }
             Error::NotInProduct { .. } => {
                 "the client was told the product and version of the server \
@@ -1772,7 +1772,7 @@ pub struct Client {
     closed_tls: Option<transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
-    /// The pool that lent it, which may be closed (`Pool::close`).
+    /// The pool that lent it, which may be closed (`Pool::close_now`).
     lender: Option<Arc<pool::Lender>>,
     /// Everything that is not the connection.
     pub(crate) core: Core,

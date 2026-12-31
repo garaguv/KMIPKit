@@ -605,6 +605,12 @@ pub(crate) unsafe fn sized_known<T>(pointer: *const T) -> Result<T, Failure> {
             "the size field of the structure is not set: start from its _INIT macro",
         ));
     }
+    // The size of any version of a structure of the ABI: none ends inside a pointer.
+    if !size.is_multiple_of(size_of::<usize>()) {
+        return Err(Failure::argument(
+            "the size field of the structure is not a size: start from its _INIT macro",
+        ));
+    }
     let mut value = std::mem::MaybeUninit::<T>::zeroed();
     // SAFETY: both have at least this many bytes and do not overlap.
     unsafe {

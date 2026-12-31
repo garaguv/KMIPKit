@@ -1519,7 +1519,7 @@ export interface DelegatedLoginResponse {
   readonly ticket: Item;
 }
 
-/** What `DeleteAttributeRequest` is made with: its fields. */
+/** What `DeleteAttributeRequest` is made with: its fields, where a structure is an item or its own fields. */
 export interface DeleteAttributeFields {
   /**
    * *Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP
@@ -1530,7 +1530,7 @@ export interface DeleteAttributeFields {
    * *Current Attribute*: the attribute and value to delete.
    * The item of one attribute.
    */
-  currentAttribute?: Item | null | undefined;
+  currentAttribute?: Item | AttributeSource | null | undefined;
   /**
    * *Attribute Reference*: the attribute to delete, with all its
    * values.
@@ -1552,7 +1552,7 @@ export class DeleteAttributeRequest extends Request<DeleteAttributeResponse> {
     ],
   } as const;
   constructor(fields: DeleteAttributeFields = {}) {
-    super(fields);
+    super(structured(fields, { currentAttribute: attributeSource }));
   }
 
 
@@ -1568,7 +1568,13 @@ export class DeleteAttributeRequest extends Request<DeleteAttributeResponse> {
     return requestFromItem(DeleteAttributeRequest, Operation.DELETE_ATTRIBUTE, payload, version);
   }
 }
-export interface DeleteAttributeRequest extends DeleteAttributeFields {}
+export interface DeleteAttributeRequest extends Omit<DeleteAttributeFields, 'currentAttribute'> {
+  /**
+   * *Current Attribute*: the attribute and value to delete.
+   * The item of one attribute.
+   */
+  currentAttribute?: Item | null | undefined;
+}
 
 /** The response payload of *Delete Attribute*. */
 export class DeleteAttributeResponse extends Response {
@@ -3535,7 +3541,7 @@ export interface ModifyAttributeFields {
    * attribute has several.
    * The item of one attribute.
    */
-  currentAttribute?: Item | null | undefined;
+  currentAttribute?: Item | AttributeSource | null | undefined;
   /**
    * *New Attribute*: the new value.
    * The item of one attribute.
@@ -3556,7 +3562,7 @@ export class ModifyAttributeRequest extends Request<ModifyAttributeResponse> {
     ],
   } as const;
   constructor(fields: ModifyAttributeFields = {}) {
-    super(structured(fields, { newAttribute: attributeSource }));
+    super(structured(fields, { currentAttribute: attributeSource, newAttribute: attributeSource }));
   }
 
 
@@ -3572,7 +3578,13 @@ export class ModifyAttributeRequest extends Request<ModifyAttributeResponse> {
     return requestFromItem(ModifyAttributeRequest, Operation.MODIFY_ATTRIBUTE, payload, version);
   }
 }
-export interface ModifyAttributeRequest extends Omit<ModifyAttributeFields, 'newAttribute'> {
+export interface ModifyAttributeRequest extends Omit<ModifyAttributeFields, 'currentAttribute' | 'newAttribute'> {
+  /**
+   * *Current Attribute*: the value to replace, needed when the
+   * attribute has several.
+   * The item of one attribute.
+   */
+  currentAttribute?: Item | null | undefined;
   /**
    * *New Attribute*: the new value.
    * The item of one attribute.

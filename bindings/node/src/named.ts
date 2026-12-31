@@ -84,8 +84,9 @@ export const managedObject = new OneOf(
 
 /** The *Object Type* of a managed object given by its name. @internal */
 export function objectTypeOf(given: ManagedObject): ObjectType {
-  const name = snake(managedObject.nameOf(given)).toUpperCase();
-  return ObjectType[name as keyof typeof ObjectType];
+  const name = managedObject.nameOf(given);
+  if (name === 'otpCredential') return ObjectType.ONE_TIME_PASSWORD_CREDENTIAL;
+  return ObjectType[snake(name).toUpperCase() as keyof typeof ObjectType];
 }
 
 /** An attribute that is a structure, by its name in `types` (`{ name: {...} }`). From 2.0.0 on. */

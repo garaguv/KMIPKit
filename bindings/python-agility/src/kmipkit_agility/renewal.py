@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from kmipkit import Client, Id, Item
-from kmipkit._values import Time, milliseconds
+from kmipkit._values import Time, whole_seconds
 from kmipkit.aio import AsyncPool
 from kmipkit.constants import State, Tag, Version
 
@@ -151,7 +151,7 @@ def certificates_steps(
 async def _certificates(
     client: Sender, within: Time, page_size: int, time_limit: Time | None
 ) -> CertificateInventory:
-    seconds = whole(milliseconds(within, "within") // 1000, "within", 64)
+    seconds = whole(whole_seconds(within, "within"), "within", 64)
     options = inventory_options(page_size, time_limit)
     start = lib().kmip_agility_certificates_start
     done = await run_steps(

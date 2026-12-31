@@ -109,9 +109,11 @@ type Batch struct {
 // batchHeld is what the copies of a Batch share.
 type batchHeld struct {
 	batch *C.kmip_batch
-	// client or pool is what sends it; the other is nil.
+	// client is what sends it, or pool, with its context; the other is nil.
 	client *Client
-	pool   *AsyncPool
+	pool   interface {
+		sendBatch(ctx context.Context, batch *Batch) (*BatchResults, error)
+	}
 	// err is why there is no batch: the client was closed.
 	err error
 	batchEntries

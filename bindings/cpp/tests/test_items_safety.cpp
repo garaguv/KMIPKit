@@ -195,6 +195,13 @@ int main() {
                     [&] { (void)Item::decode(enc, whole, DecodeLimits{.max_depth = 1}); }, ErrorKind::InvalidArgument);
             }
         }},
+        {"braces_are_the_limits_and_not_no_names", [&] {
+            const Item item = Item::bytes(Tag::Data, std::vector<std::uint8_t>(17 << 20));
+            const auto whole = item.encode(Encoding::Ttlv);
+            KMIP_CHECK(Item::decode(Encoding::Ttlv, whole) == item);
+            (void)error_of<Error>(
+                [&] { (void)Item::decode(Encoding::Ttlv, whole, {}); }, ErrorKind::InvalidArgument);
+        }},
         {"an_item_read_deep_is_used", [&] {
             // Deeper than a message is sent: handed back to the library all the same.
             std::string xml =

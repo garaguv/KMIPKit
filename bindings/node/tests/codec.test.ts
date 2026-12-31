@@ -8,6 +8,7 @@ import { inspect } from 'node:util';
 import './server.ts';
 import * as k from '../src/index.ts';
 import { inBraces } from '../src/item.ts';
+import { objectTypeOf } from '../src/named.ts';
 import { addon } from '../src/native.ts';
 import { milliseconds } from '../src/values.ts';
 
@@ -469,4 +470,18 @@ test('a time of less than a millisecond is not none', () => {
     assert.throws(() => milliseconds(wrong, 'int64_t', 'ms'), RangeError);
   }
   assert.throws(() => milliseconds('1', 'int64_t', 'ms'), TypeError);
+});
+
+test('every managed object by its name has its type', () => {
+  let names: string[] = [];
+  try {
+    objectTypeOf({} as never);
+  } catch (error) {
+    names = (error as Error).message.split(': ')[1]!.split(', ');
+  }
+  assert.equal(names.length, 13);
+  for (const name of names) {
+    const type = objectTypeOf({ [name]: {} } as never);
+    assert.ok(Object.values<number>(k.ObjectType).includes(type), name);
+  }
 });

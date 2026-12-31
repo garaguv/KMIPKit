@@ -5,7 +5,7 @@
 </head>
 <body>
 <p>KMIPKit for Java: a client of the Key Management Interoperability Protocol
-(KMIP 2.0, 2.1 and 3.0), for Java 22 and later. A program uses it to have a
+(KMIP 2.0, 2.1 and 3.0), for Java 25 and later. A program uses it to have a
 key management server create, store, hand out and use keys, certificates and
 secrets: every operation of KMIP, over TLS or HTTPS, in TTLV, JSON or XML.</p>
 
@@ -38,8 +38,8 @@ java --enable-native-access=ALL-UNNAMED \
      -cp kmipkit-1.6.1.jar:app.jar app.Main
 </pre>
 
-<p>{@code --enable-native-access} lets the jar call native code (Java 22 to 25
-warn without it; a later Java will refuse). {@code kmipkit.library.path}
+<p>{@code --enable-native-access} lets the jar call native code (Java 25
+warns without it; a later one will refuse). {@code kmipkit.library.path}
 names the file of the native library ({@code libkmipkit_c.so},
 {@code libkmipkit_c.dylib}, {@code kmipkit_c.dll}), built from the same commit
 as the jar or taken from the archive of a release of the C library of the

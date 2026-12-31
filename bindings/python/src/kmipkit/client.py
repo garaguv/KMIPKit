@@ -55,7 +55,7 @@ from ._core import (
 )
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, closed_meanwhile, received, taken
-from ._removed import Removed, in_seconds, without
+from ._removed import Removed, in_seconds, seconds_of, without
 from ._values import (
     Time,
     buffer,
@@ -1442,9 +1442,10 @@ def say_tls(transport: object, out: int) -> None:
 def in_time(transport: object) -> None:
     """Refuses a transport whose times are those of before 2.0.0: it would take
     seconds for milliseconds."""
+    timeout = getattr(transport, "exchange_timeout_ms", None)
     for old, now in (
         ("limit_next_exchange", "limit_exchange(seconds)"),
-        ("exchange_timeout_ms", "exchange_timeout, in seconds"),
+        ("exchange_timeout_ms", f"{seconds_of('exchange_timeout', timeout)}, in seconds"),
     ):
         if hasattr(transport, old):
             raise TypeError(f"{old} of a transport is gone from 2.0.0 on: write {now}")

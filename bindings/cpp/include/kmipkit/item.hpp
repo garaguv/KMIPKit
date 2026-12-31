@@ -152,10 +152,16 @@ public:
 
     /// Decodes TTLV, JSON, or XML bytes into an `Item`: TTLV of any size, JSON and XML up to
     /// 16 MiB.
+    [[nodiscard]] static Item decode(Encoding encoding, std::span<const std::uint8_t> bytes) {
+        return decode_named(encoding, bytes, nullptr);
+    }
+
+    /// The same, with the names of `naming` too. Not with `{}`, which are the limits below.
+    template <std::same_as<Naming> Names>
     [[nodiscard]] static Item decode(
-        Encoding encoding,
-        std::span<const std::uint8_t> bytes,
-        const Naming* naming = nullptr);
+        Encoding encoding, std::span<const std::uint8_t> bytes, const Names* naming) {
+        return decode_named(encoding, bytes, naming);
+    }
 
     /// Decodes JSON or XML text into an `Item`.
     [[nodiscard]] static Item decode(
@@ -178,6 +184,8 @@ public:
 
 private:
     static Item make(Tag tag, ItemType type, Value value);
+    static Item decode_named(
+        Encoding encoding, std::span<const std::uint8_t> bytes, const Naming* naming);
     void wipe_own() noexcept;
 
     bool empty_{true};

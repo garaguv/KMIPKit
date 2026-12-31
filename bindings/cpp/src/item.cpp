@@ -351,7 +351,8 @@ std::vector<std::uint8_t> Item::encode(Encoding encoding, const Naming* naming) 
     return buf.copy();
 }
 
-Item Item::decode(Encoding encoding, std::span<const std::uint8_t> bytes, const Naming* naming) {
+Item Item::decode_named(
+    Encoding encoding, std::span<const std::uint8_t> bytes, const Naming* naming) {
     // Names are for text, and TTLV may have any size.
     if (naming == nullptr || encoding == Encoding::Ttlv) {
         return read_item(encoding, bytes, nullptr);
@@ -377,7 +378,7 @@ Item Item::decode(
 }
 
 Item Item::decode(Encoding encoding, std::string_view text, const Naming* naming) {
-    return decode(
+    return decode_named(
         encoding,
         std::span<const std::uint8_t>(
             reinterpret_cast<const std::uint8_t*>(text.data()), text.size()),

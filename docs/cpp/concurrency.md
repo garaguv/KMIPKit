@@ -74,7 +74,7 @@ auto r2 = f2.get();
 `AsyncPool` also supports `send(req, call_opts, stop_token)`,
 `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`,
 `detect_profile(stop_token)`, `retire(id, reason, state, stop_token)`, and
-`get(stop_token)` for [one connection to keep](#keeping-one-connection).
+`acquire(stop_token)` for [one connection to keep](#keeping-one-connection).
 `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, of the same
 arguments, and `batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a
 function instead, for a program that goes on when the answer comes and has no

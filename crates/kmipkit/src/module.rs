@@ -304,12 +304,15 @@ fn has_host_name(certificate: &X509Ref) -> bool {
     names.is_some_and(|names| names.iter().any(is_host))
 }
 
-/// What a certificate that is for another name is refused with, as `verify` does.
+/// What a certificate that is for none of `names` is refused with, as `verify` does. An
+/// address is never looked for in the Common Name.
 pub(crate) fn of_another_name(
     certificate: Option<&X509Ref>,
+    names: &[String],
     allow_common_name: bool,
 ) -> X509VerifyResult {
-    let lacks = !allow_common_name && certificate.is_some_and(|it| !has_host_name(it));
+    let hosts = names.iter().any(|name| name.parse::<IpAddr>().is_err());
+    let lacks = hosts && !allow_common_name && certificate.is_some_and(|it| !has_host_name(it));
     let why = match lacks {
         true => ffi::X509_V_ERR_APPLICATION_VERIFICATION,
         false => ffi::X509_V_ERR_HOSTNAME_MISMATCH,

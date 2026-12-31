@@ -360,7 +360,7 @@ connections, without blocking the caller.
 |---|---|---|---|
 | Rust | `client.retire(..)` | `pool.acquire()?.retire(..)`: a pool lends clients and has no calls of its own | `pool.acquire().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s) |
 | Java | `client.retire(..)`, `RetireCall<DestroyResponse>` | `pool.acquire().retire(..)`: as in Rust | `pool.retire(..).send()`, `RetireCall<CompletableFuture<DestroyResponse>>` |
-| C# | `client.Retire(..)`, `RetireCall<DestroyResponse>` | `pool.Get().Retire(..)`: as in Rust | `await pool.Retire(..).Send()`, `RetireCall<Task<DestroyResponse>>` |
+| C# | `client.Retire(..)`, `RetireCall<DestroyResponse>` | `pool.Acquire().Retire(..)`: as in Rust | `await pool.Retire(..).Send()`, `RetireCall<Task<DestroyResponse>>` |
 | C++ | `client.retire(..)`, which sends at once | `pool.acquire().retire(..)`: as in Rust | `pool.retire(..)`, a `std::future<DestroyResponse>` |
 | Python | `client.retire(..)` | `pool.acquire().retire(..)`: as in Rust | `await pool.retire(..)` |
 | Go | `client.Retire(..)` | `pool.Retire(..)`: a Go pool has the methods of a client | `pool.Retire(..)`, which waits for the answer as the pool's other methods do |

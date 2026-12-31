@@ -159,7 +159,7 @@ auto digest_of_both = parts.finish().data;
 - What could not be added, for any reason, closes the parts, and the data begins again. So does a
   part that its `stop` cancels, at any moment. No part is sent twice, whatever `RetryPolicy` says.
 - Meanwhile the client sends nothing else: it is an `InvalidArgumentError`. A client of an
-  asynchronous pool (`AsyncPool::get`) has them too, and gives futures.
+  asynchronous pool (`AsyncPool::acquire`) has them too, and gives futures.
 - `file(path)` adds a whole file, for the operations that give a result at the end. Without blocking
   it is `add_file(path)`, and then `finish`.
 - How much comes out is checked: with GCM, CTR and the like it is as much as went in; an *Encrypt*

@@ -604,7 +604,7 @@ impl ListenerConfig {
                         || chain.error_depth() > 0
                         || chain.current_cert().is_some_and(named);
                     if accepted && !expected {
-                        let why = module::of_another_name(chain.current_cert(), allowed);
+                        let why = module::of_another_name(chain.current_cert(), &names, allowed);
                         chain.set_error(why);
                     }
                     accepted && expected

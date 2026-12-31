@@ -75,8 +75,8 @@ const OWN: ReadonlySet<string> = new Set([
   'valuesAsGiven',
 ]);
 
-/** @internal */
-export type Sender = (batch: Batch, signal: Call['signal']) => Promise<BatchResults>;
+/** What sends a batch. */
+type Sender = (batch: Batch, signal: Call['signal']) => Promise<BatchResults>;
 
 /**
  * Requests to send in one message. Every operation is a method that adds its request

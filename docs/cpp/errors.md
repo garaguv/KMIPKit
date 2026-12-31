@@ -25,7 +25,7 @@ A `catch` of a class goes before that of its family.
 | `HttpError` | HTTPS transport returned an HTTP-level error. |
 | `InvalidRequestError` | Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`). |
 | `InvalidResponseError` | Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set). |
-| `PoolTimeoutError` | `Pool::get()` timed out waiting for a free connection. |
+| `PoolTimeoutError` | `Pool::acquire()` timed out waiting for a free connection. |
 | `NoCommonVersionError` | Client and server share no compatible KMIP version. |
 | `ListenerClosedError` | `Listener::accept()` or `Listener::incoming()` returned because `close()` was called. |
 | `RefusedError` | The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: that request was not sent, and its reason is in the message ([checking requests](request-hook.md)). |
