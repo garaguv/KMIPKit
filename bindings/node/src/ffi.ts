@@ -580,6 +580,18 @@ export const kmip_purged = {
   },
 } as const;
 
+export const kmip_shared_key = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    key: [16, kmip_id],
+    encapsulated: [32, kmip_bytes],
+    kem_key: [48, kmip_id],
+    left: [64, kmip_left_list],
+  },
+} as const;
+
 export const kmip_async_transport = {
   size: 88,
   fields: {
@@ -3621,6 +3633,8 @@ export interface Functions {
   kmip_parts_free(parts: Memory): undefined;
   kmip_plan_purge(client: Memory, uniqueIdentifier: Memory, reason: Memory, call: Memory, plan: Memory, error: Memory): number;
   kmip_purge(client: Memory, plan: Memory, call: Memory, purged: Memory, error: Memory): number;
+  kmip_encapsulate_aes_key(client: Memory, publicKey: Memory, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, shared: Memory, error: Memory): number;
+  kmip_decapsulate_aes_key(client: Memory, privateKey: Memory, encapsulated: Memory, encapsulatedLen: number | bigint, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, shared: Memory, error: Memory): number;
   kmip_batch_new(client: Memory): Pointer | null;
   kmip_batch_free(batch: Memory): undefined;
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
@@ -3679,6 +3693,8 @@ export interface Functions {
   kmip_async_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_async_retire(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_wait_for(poolPointer: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_encapsulate_aes_key(poolPointer: Memory, publicKey: Memory, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_decapsulate_aes_key(poolPointer: Memory, privateKey: Memory, encapsulated: Memory, encapsulatedLen: number | bigint, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_parts_new(client: Memory, operation: number, request: Memory, call: Memory, parts: Memory, error: Memory): number;
   kmip_async_parts_add(parts: Memory, data: Memory, len: number | bigint, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_decrypt_parts_add(parts: Memory, data: Memory, len: number | bigint, completion: Memory, user: Memory, error: Memory): number;
@@ -3892,6 +3908,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_request_preview: 'async',
   kmip_async_retire: 'async',
   kmip_async_wait_for: 'async',
+  kmip_async_encapsulate_aes_key: 'async',
+  kmip_async_decapsulate_aes_key: 'async',
   kmip_async_parts_new: 'async',
   kmip_async_parts_add: 'async',
   kmip_async_decrypt_parts_add: 'async',

@@ -374,6 +374,20 @@ kmip_status kmipkit_go_async_send(const kmip_async_pool *pool, uint32_t operatio
                                 (void *)handle, error);
 }
 
+kmip_status kmipkit_go_async_shared_key(const kmip_async_pool *pool, bool receives,
+                                        const kmip_id *kem_key, kmip_bytes encapsulated, int32_t bits,
+                                        kmip_bytes information, uint32_t usage, const kmip_call *call,
+                                        uintptr_t handle, kmip_error **error)
+{
+    if (receives) {
+        return kmip_async_decapsulate_aes_key(pool, kem_key, encapsulated.data, encapsulated.len, bits,
+                                              information.data, information.len, usage, call,
+                                              kmipkit_go_completion, (void *)handle, error);
+    }
+    return kmip_async_encapsulate_aes_key(pool, kem_key, bits, information.data, information.len, usage,
+                                          call, kmipkit_go_completion, (void *)handle, error);
+}
+
 kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
                                       const kmip_wait *wait, const kmip_call *call, uintptr_t handle,
                                       kmip_error **error)

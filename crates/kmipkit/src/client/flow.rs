@@ -228,11 +228,20 @@ fn refused_with(error: &Error, reasons: &[ResultReason]) -> bool {
 /// The objects that a call makes for itself, and takes away before it ends. One is
 /// destroyed only if it is proved to be of the call: its random name and its type
 /// were read by the identifier that the server gave.
-pub(crate) struct Temporaries<'c> {
-    pub(crate) client: &'c mut Client,
+///
+/// Written once for both clients ([`Sends`]); the synchronous one takes the end of each
+/// with [`now`].
+pub(crate) struct Temporaries<'c, C: Sends = Client> {
+    pub(crate) client: &'c mut C,
     flow: &'static str,
     /// The object of the program: never one of these, whatever the server says.
     given: &'c Identifier,
+    /// How its own requests are sent.
+    options: CallOptions,
+    /// What is read of an object besides what proves it.
+    reads: &'static [Tag],
+    /// The name of what is being asked for: the server may have it, or not.
+    asked: Option<String>,
     made: Vec<Temporary>,
     left: Vec<Left>,
 }
@@ -244,23 +253,46 @@ struct Temporary {
     object_type: ObjectType,
 }
 
-impl<'c> Temporaries<'c> {
-    pub(crate) fn new(client: &'c mut Client, flow: &'static str, given: &'c Identifier) -> Self {
+impl<'c, C: Sends> Temporaries<'c, C> {
+    pub(crate) fn new(client: &'c mut C, flow: &'static str, given: &'c Identifier) -> Self {
         Temporaries {
             client,
             flow,
             given,
+            options: CallOptions::new(),
+            reads: &[],
+            asked: None,
             made: Vec::new(),
             left: Vec::new(),
         }
     }
 
-    /// The name of the next object: nobody else has it.
-    pub(crate) fn name(&self) -> Result<String, Error> {
+    /// Its requests with `options`, and `reads` of each object besides what proves it.
+    pub(crate) fn with(self, options: CallOptions, reads: &'static [Tag]) -> Self {
+        // `..self` does not take what has a `Drop`.
+        let mut own = self;
+        (own.options, own.reads) = (options, reads);
+        own
+    }
+
+    /// The name of the next object, about to be asked for: nobody else has it.
+    pub(crate) fn name(&mut self) -> Result<String, Error> {
         let mut random = [0; 16];
         openssl::rand::rand_bytes(&mut random).map_err(|error| crate::signing::crypto(&error))?;
         let random = u128::from_ne_bytes(random);
-        Ok(format!("kmipkit-{}-{random:032x}", self.flow))
+        let name = format!("kmipkit-{}-{random:032x}", self.flow);
+        self.asked = Some(name.clone());
+        Ok(name)
+    }
+
+    /// What was asked for last was not made.
+    pub(crate) fn nothing(&mut self) {
+        self.asked = None;
+    }
+
+    /// How it sends a request that changes something.
+    pub(crate) fn once(&self) -> CallOptions {
+        once(&self.options)
     }
 
     /// Whether `id` is of an object that this call made.
@@ -269,33 +301,45 @@ impl<'c> Temporaries<'c> {
     }
 
     /// Remembers what a request made with `name`, to take it away, once it is
-    /// proved; or says which request failed, and why.
-    pub(crate) fn keep(
+    /// proved, and gives what was read; or says which request failed, and why.
+    pub(crate) async fn keep(
         &mut self,
         during: Operation,
         made: Result<Identifier, Error>,
         name: String,
         object_type: ObjectType,
-    ) -> Result<Identifier, (Operation, Error)> {
+    ) -> Result<(Identifier, GetAttributesResponse), (Operation, Error)> {
+        let kept = self.kept(during, made, name, object_type).await;
+        self.asked = None;
+        kept
+    }
+
+    async fn kept(
+        &mut self,
+        during: Operation,
+        made: Result<Identifier, Error>,
+        name: String,
+        object_type: ObjectType,
+    ) -> Result<(Identifier, GetAttributesResponse), (Operation, Error)> {
         let id = match made {
             Ok(id) => id,
             Err(error) => {
                 // Its answer did not come: the server may have it, now or later.
-                if may_have_been_done(&error) && !self.found(&name, object_type) {
+                if may_have_been_done(&error) && !self.found(&name, object_type).await {
                     let why = "the answer of the request that makes it did not come";
                     self.leave(None, name, object_type, false, why.into());
                 }
                 return Err((during, error));
             }
         };
-        match self.proved(&id, &name, object_type) {
-            Ok(_) => {
+        match self.proved(&id, &name, object_type).await {
+            Ok(read) => {
                 self.made.push(Temporary {
                     id: id.clone(),
                     name,
                     object_type,
                 });
-                Ok(id)
+                Ok((id, read))
             }
             Err(error) => {
                 // Without the identifier: it may be of another's object.
@@ -306,13 +350,28 @@ impl<'c> Temporaries<'c> {
         }
     }
 
+    /// Reads again one that this call made.
+    pub(crate) async fn read(&mut self, id: &Identifier) -> Result<GetAttributesResponse, Error> {
+        let made = self.made.iter().find(|made| made.id == *id);
+        let Some(Temporary {
+            name, object_type, ..
+        }) = made
+        else {
+            return Err(Error::UnexpectedResponse(
+                "it is not of this call".to_string(),
+            ));
+        };
+        let (name, object_type) = (name.clone(), *object_type);
+        self.proved(id, &name, object_type).await
+    }
+
     /// Looks for the object `name`, which may have been made: whether it is there,
     /// alone and proved, and so will be taken away.
-    fn found(&mut self, name: &str, object_type: ObjectType) -> bool {
-        let Ok(Some(id)) = self.located(name) else {
+    async fn found(&mut self, name: &str, object_type: ObjectType) -> bool {
+        let Ok(Some(id)) = self.located(name).await else {
             return false;
         };
-        if self.proved(&id, name, object_type).is_err() {
+        if self.proved(&id, name, object_type).await.is_err() {
             return false;
         }
         self.made.push(Temporary {
@@ -324,7 +383,7 @@ impl<'c> Temporaries<'c> {
     }
 
     /// The only object with this name, of all the pages.
-    fn located(&mut self, name: &str) -> Result<Option<Identifier>, Error> {
+    async fn located(&mut self, name: &str) -> Result<Option<Identifier>, Error> {
         let (mut found, mut offset) = (Pages::default(), None);
         loop {
             let request = LocateRequest {
@@ -335,9 +394,8 @@ impl<'c> Temporaries<'c> {
                 object_class_mask: None,
                 attributes: vec![Attribute::Name(Name::new(name))],
             };
-            let page = self
-                .client
-                .send_with(&request, &reading(&CallOptions::new()))?;
+            let options = reading(&self.options);
+            let page = self.client.ask(&request, &options).await?;
             match found.add(page.unique_identifiers, page.located_items) {
                 After::Ask(next) if found.ids.len() < 2 => offset = Some(next),
                 After::Whole if found.ids.len() == 1 => return Ok(found.ids.pop()),
@@ -347,7 +405,7 @@ impl<'c> Temporaries<'c> {
     }
 
     /// Reads `id`, which has to be the object of this call with this name.
-    fn proved(
+    async fn proved(
         &mut self,
         id: &Identifier,
         name: &str,
@@ -372,12 +430,13 @@ impl<'c> Temporaries<'c> {
         let request = GetAttributesRequest {
             unique_identifier: Some(id.clone()),
             attribute_references: [Tag::Name, Tag::ObjectType, Tag::State]
-                .map(Into::into)
-                .into(),
+                .iter()
+                .chain(self.reads)
+                .map(|tag| (*tag).into())
+                .collect(),
         };
-        let read = self
-            .client
-            .send_with(&request, &reading(&CallOptions::new()))?;
+        let options = reading(&self.options);
+        let read = self.client.ask(&request, &options).await?;
         let its = |attribute: &Attribute| match attribute {
             Attribute::Name(its) => its.value == name,
             _ => false,
@@ -409,14 +468,19 @@ impl<'c> Temporaries<'c> {
         });
     }
 
-    /// Takes away all that the call made, the last first: what is left, and the
-    /// first that failed, with its request.
-    pub(crate) fn clean(mut self) -> (Vec<Left>, Option<(Operation, Error)>) {
+    /// Takes away all that the call made, the last first, but `result`, which is for the
+    /// program: what is left, and the first that failed, with its request.
+    pub(crate) async fn clean(
+        mut self,
+        result: Option<&Identifier>,
+    ) -> (Vec<Left>, Option<(Operation, Error)>) {
         let mut first = None;
-        while let Some(made) = self.made.last() {
+        let others = |made: &Temporary| Some(&made.id) != result;
+        while let Some(at) = self.made.iter().rposition(others) {
+            let made = &self.made[at];
             let (id, name, object_type) = (made.id.clone(), made.name.clone(), made.object_type);
-            let taken = self.take_away(&id, &name, object_type);
-            self.made.pop();
+            let taken = self.take_away(&id, &name, object_type).await;
+            self.made.remove(at);
             if let Err((during, sure, error)) = taken {
                 log_line!(
                     warn,
@@ -427,11 +491,12 @@ impl<'c> Temporaries<'c> {
                 first.get_or_insert((during, error));
             }
         }
+        self.made.clear();
         (std::mem::take(&mut self.left), first)
     }
 
     /// The request that failed, whether the object is there for sure, and why.
-    fn take_away(
+    async fn take_away(
         &mut self,
         id: &Identifier,
         name: &str,
@@ -440,7 +505,7 @@ impl<'c> Temporaries<'c> {
         let destroyed = |error: &Error| refused_with(error, &[ResultReason::ObjectDestroyed]);
         let (mut again, mut looked, mut ended) = (true, 0, false);
         loop {
-            let read = match self.proved(id, name, object_type) {
+            let read = match self.proved(id, name, object_type).await {
                 Err(error) if destroyed(&error) => return Ok(()),
                 read => read.map_err(|error| {
                     let there = !is_not_found(&error);
@@ -462,6 +527,7 @@ impl<'c> Temporaries<'c> {
             }
             let mut failed = self
                 .step(id, *step, looked)
+                .await
                 .err()
                 .map(|error| (*step, error));
             // On the same connection: what is there is what it was.
@@ -470,7 +536,7 @@ impl<'c> Temporaries<'c> {
                 if !self.client.keeps_connection() {
                     continue;
                 }
-                let sent = self.step(id, Operation::Destroy, looked);
+                let sent = self.step(id, Operation::Destroy, looked).await;
                 failed = sent.err().map(|error| (Operation::Destroy, error));
             }
             let Some((during, error)) = failed else {
@@ -493,7 +559,18 @@ impl<'c> Temporaries<'c> {
             }
             // Nothing is asked for twice: only looked at. Not found is not gone here
             // either: the request may not have arrived, and another node may answer.
-            return match self.proved(id, name, object_type) {
+            let read = self.proved(id, name, object_type).await;
+            // It was taken out of use, though the answer was lost: it goes on.
+            let state = read.as_ref().ok().and_then(state_of);
+            let out_of_use = matches!(
+                state.and_then(|state| state.known()),
+                Some(State::Deactivated | State::Compromised)
+            );
+            if during != Operation::Destroy && out_of_use {
+                ended = true;
+                continue;
+            }
+            return match read {
                 Err(gone) if destroyed(&gone) => Ok(()),
                 Ok(read) if to_destroy(state_of(&read), Version::V3_0, None) == Some(vec![]) => {
                     Ok(())
@@ -504,27 +581,34 @@ impl<'c> Temporaries<'c> {
     }
 
     /// Asks for a step, on the connection of the last look.
-    fn step(&mut self, id: &Identifier, step: Operation, looked: usize) -> Result<(), Error> {
+    async fn step(&mut self, id: &Identifier, step: Operation, looked: usize) -> Result<(), Error> {
         let options = CallOptions {
             opens: after_a_look(self.client, looked),
-            ..once(&CallOptions::new())
+            ..once(&self.options)
         };
         if step == Operation::Destroy {
             let request = DestroyRequest {
                 unique_identifier: Some(id.clone()),
             };
-            return self.client.send_with(&request, &options).map(drop);
+            return self.client.ask(&request, &options).await.map(drop);
         }
         match Ending::of(id, self.client.version(), None) {
-            Ending::Revoke(request) => self.client.send_with(&request, &options).map(drop),
-            Ending::Deactivate(request) => self.client.send_with(&request, &options).map(drop),
+            Ending::Revoke(request) => self.client.ask(&request, &options).await.map(drop),
+            Ending::Deactivate(request) => self.client.ask(&request, &options).await.map(drop),
         }
     }
 }
 
-/// A panic in the middle: nobody else is told.
-impl Drop for Temporaries<'_> {
+/// A panic in the middle, or a future that is dropped before its end: nobody else is told.
+impl<C: Sends> Drop for Temporaries<'_, C> {
     fn drop(&mut self) {
+        if let Some(name) = &self.asked {
+            log_line!(
+                warn,
+                logging::CLIENT,
+                "{name} was asked for, and may be in the server: it was not destroyed"
+            );
+        }
         for made in &self.made {
             log_line!(warn, logging::CLIENT, "{} was not destroyed", made.name);
         }

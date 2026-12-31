@@ -1899,3 +1899,40 @@ row Destroying an object and all trace of it
 server test
 do Plans the purge of a key over KMIP 2.1.
 then It is an invalid request that says *Obliterate*, nothing was sent, and its hint names what retires an object, as the language writes it.
+
+case kem_key_the_same_on_both_sides
+row An AES key that two sides have from a KEM
+server test
+do With a client of KMIP 3.0, makes an ML-KEM-768 pair and activates both keys. Encapsulates an AES key of the bits and the information of the line for the public key, and decapsulates it with the private one. Then the same with a client of an asynchronous pool.
+then What one key encrypts with AES-GCM the other opens. Nothing is said to be left, who receives has nothing to send, and each side sent one *Destroy*: that of its secret.
+data KEM 128 6f7264657273
+data KEM 192 6f7264657273
+data KEM 256 6f72646572732c2032303237
+
+case kem_key_says_what_is_left
+row An AES key that two sides have from a KEM
+server test
+do Encapsulates an AES key of 256 bits against a server that fails as the script says.
+then The line says how it ends, with the key or with an error that says that it was interrupted, and which types of object are said to be left: each with its identifier, a name that starts with "kmipkit-kem-", that it is there for sure, and why. The error may be repeated only if nothing was left.
+data KEM,Destroy:Refuses:PermissionDenied,Destroy:Refuses:PermissionDenied key SecretData
+data KEM,DeriveKey:Refuses:PermissionDenied,Destroy:Refuses:PermissionDenied,Destroy:Refuses:PermissionDenied error SecretData
+data KEM,DeriveKey:Refuses:PermissionDenied error -
+
+case kem_key_refused_before_sending
+row An AES key that two sides have from a KEM
+server test
+do With the key "key", decapsulates as many zeros as the line says, for the bits and the information of the line; and encapsulates for the same, if it says "both". The first is with KMIP 2.1, which has no KEM; the others with 3.0.
+then Each is an error, and nothing is sent.
+data Streams 256 6f7264657273 1088 both
+data KEM 100 6f7264657273 1088 both
+data KEM 256 - 1088 both
+data KEM 256 6f7264657273 1000 one
+
+case kem_key_of_fixed_bytes
+row An AES key that two sides have from a KEM
+server test
+do Decapsulates 1088 bytes 07 for the bits and the information of the line, with the private key of an ML-KEM-768 pair: the secret of this server is the SHA-256 of those bytes. Encrypts "an order" with the key, AES-GCM, a tag of 16 bytes and an IV of twelve bytes 07.
+then The ciphertext, and the tag after it, are those of the line: the same in every language, and for who derives with HKDF (RFC 5869) with SHA-256, no salt and the information "orders, 2027".
+data KEM 128 6f72646572732c2032303237 e2ca8fc6337cd338c9317f837d3160409c78379e29e80c3c
+data KEM 192 6f72646572732c2032303237 f6195e3df896fee39d37eab0aa2f69aac72be0845535e0c1
+data KEM 256 6f72646572732c2032303237 82acd4f21a2bfa23444c17a8a4eef50ee1fad302da274285

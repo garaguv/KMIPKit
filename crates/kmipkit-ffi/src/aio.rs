@@ -1841,6 +1841,87 @@ pub unsafe extern "C" fn kmip_async_wait_for(
     })
 }
 
+/// `kmip_encapsulate_aes_key` without blocking, over one connection of the pool. The
+/// `response` of `completion` is a `const kmip_shared_key *`, lent for the call. One that is
+/// cancelled half way leaves in the server what it had made, whose names begin with
+/// `kmipkit-kem-`. From 2.0.0 on.
+///
+/// # Safety
+/// As `kmip_encapsulate_aes_key`; `pool` is null or a pool of the caller.
+#[allow(clippy::too_many_arguments)] // Each is said by the program.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_encapsulate_aes_key(
+    pool_pointer: *const kmip_async_pool,
+    public_key: *const kmip_id,
+    bits: i32,
+    information: *const u8,
+    information_len: usize,
+    usage: u32,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    // SAFETY: the caller's promises, passed on.
+    guard(error, || unsafe {
+        let (key, context) = ((public_key, "public_key"), pool(pool_pointer)?.context);
+        let info = (information, information_len);
+        let told = crate::kem::told(key, None, bits, info, usage, call, context)?;
+        spawn_shared_key(pool_pointer, told, completion, user)
+    })
+}
+
+/// `kmip_decapsulate_aes_key` without blocking, as `kmip_async_encapsulate_aes_key`. From
+/// 2.0.0 on.
+///
+/// # Safety
+/// As `kmip_decapsulate_aes_key`; `pool` is null or a pool of the caller.
+#[allow(clippy::too_many_arguments)] // Each is said by the program.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_decapsulate_aes_key(
+    pool_pointer: *const kmip_async_pool,
+    private_key: *const kmip_id,
+    encapsulated: *const u8,
+    encapsulated_len: usize,
+    bits: i32,
+    information: *const u8,
+    information_len: usize,
+    usage: u32,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    // SAFETY: the caller's promises, passed on.
+    guard(error, || unsafe {
+        let (info, sent) = (
+            (information, information_len),
+            (encapsulated, encapsulated_len),
+        );
+        let (key, context) = ((private_key, "private_key"), pool(pool_pointer)?.context);
+        let told = crate::kem::told(key, Some(sent), bits, info, usage, call, context)?;
+        spawn_shared_key(pool_pointer, told, completion, user)
+    })
+}
+
+fn spawn_shared_key(
+    pool_pointer: *const kmip_async_pool,
+    told: crate::kem::Told,
+    completion: kmip_completion,
+    user: *mut c_void,
+) -> Result<(), Failure> {
+    let pool = pool(pool_pointer)?;
+    let function =
+        completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+    let context = pool.context;
+    pool.spawn(
+        Completion::new(function, user),
+        async move |mut client| crate::kem::asked!(client, told).await,
+        move |completion, made| completion.complete::<crate::kem::kmip_shared_key>(made, context),
+    );
+    Ok(())
+}
+
 /// Data that goes to the server in several requests without blocking: made by
 /// `kmip_async_parts_new`, and freed with `kmip_async_parts_free`. From 2.0.0 on.
 pub struct kmip_async_parts {

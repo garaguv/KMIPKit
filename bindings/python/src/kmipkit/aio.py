@@ -35,7 +35,8 @@ from ctypes import byref, c_int64, c_size_t, c_uint32, c_void_p, sizeof, string_
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
 from . import _convert, _ffi, _library
-from ._core import Call, Id, Request, Response
+from . import kem as _kem
+from ._core import Bytes, Call, Id, Request, Response
 from ._life import Life, closed_meanwhile, received, taken
 from ._logs import in_a_line
 from ._values import buffer, number, spoken, wipe
@@ -55,6 +56,7 @@ from .client import (
 from .constants import Version
 from .errors import ClosedError, KmipError, check, error_from
 from .item import Item, _take_string
+from .kem import SharedKey
 from .operations import AsyncOperations, DestroyResponse
 from .parts import AsyncInParts
 from .purge import Purged, PurgePlan, _asked, _planned
@@ -230,7 +232,7 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
 
             return _read_detected(response or 0)
         c_response = response_class._C.from_address(response)
-        if response_class in (PurgePlan, Purged):
+        if response_class in (PurgePlan, Purged, SharedKey):
             return response_class._read(c_response)
         # The structure lives only during this call: everything is copied.
         return _convert.payload_from_c(response_class, c_response)
@@ -1250,6 +1252,54 @@ class AsyncPool(_Changeable, AsyncOperations):
             keep.wipe()
         purged: Purged = await _waited(future)
         return purged
+
+    async def encapsulate_aes_key(
+        self,
+        public_key: str | Id,
+        bits: int,
+        information: Bytes,
+        *,
+        usage: int | None = None,
+        call: Call | None = None,
+    ) -> SharedKey:
+        """`Client.encapsulate_aes_key` without blocking, over one connection of the
+        pool. If its task is cancelled half way, what it had made stays in the server:
+        its names begin with `kmipkit-kem-`. From 2.0.0 on."""
+        given, keep = _kem._to_c(public_key, "public_key", None, (bits, information, usage, call))
+        return await self._shared(_lib().kmip_async_encapsulate_aes_key, given, keep)
+
+    async def decapsulate_aes_key(
+        self,
+        private_key: str | Id,
+        encapsulated: Bytes,
+        bits: int,
+        information: Bytes,
+        *,
+        usage: int | None = None,
+        call: Call | None = None,
+    ) -> SharedKey:
+        """`Client.decapsulate_aes_key` without blocking, over one connection of the
+        pool. If its task is cancelled half way, what it had made stays in the server:
+        its names begin with `kmipkit-kem-`. From 2.0.0 on."""
+        if encapsulated is None:
+            raise TypeError("encapsulated is bytes, not None")
+        given, keep = _kem._to_c(
+            private_key, "private_key", encapsulated, (bits, information, usage, call)
+        )
+        return await self._shared(_lib().kmip_async_decapsulate_aes_key, given, keep)
+
+    async def _shared(
+        self, function: Any, given: tuple[Any, ...], keep: _convert.Keep
+    ) -> SharedKey:
+        try:
+            future = self._submit(
+                SharedKey,
+                lambda pool, ticket, error: function(pool, *given, _COMPLETION, ticket, error),
+            )
+        finally:
+            keep.wipe()
+        shared: SharedKey = await _waited(future)
+        return shared
 
     async def wait_for(
         self,

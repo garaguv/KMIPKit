@@ -6719,6 +6719,30 @@ mod docs_rust_post_quantum_3 {
     }
 }
 
+/// `docs/rust/post-quantum.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let sent = client
+            .encapsulate_aes_key(&public_key, 256, b"orders, 2027")
+            .send()?;
+
+        // `sent.encapsulated` goes to the receiver, who has the private key.
+        let received = client
+            .decapsulate_aes_key(&private_key, sent.encapsulated, 256, b"orders, 2027")
+            .send()?;
+
+        println!("{} and {} are the same key", sent.key, received.key);
+        Ok(())
+    }
+}
+
 /// `docs/rust/request-hook.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_request_hook_1 {

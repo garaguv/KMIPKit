@@ -1300,6 +1300,53 @@ fn the_common_tests_of_parts_pass_from_c() {
     assert_eq!(looked, 6);
 }
 
+/// Those of an AES key from a KEM (`tests/c/common_kem.c`), with a server for each script.
+#[test]
+fn the_common_tests_of_a_kem_key_pass_from_c() {
+    use kmipkit::spec::Operation;
+
+    let ground = Ground::new("c-common-kem");
+    let list = root().join("tests/common/cases.txt");
+    let text = fs::read_to_string(&list).unwrap();
+    let of_a_kem = text
+        .lines()
+        .skip_while(|line| !line.starts_with("case kem_key_"));
+    // The program takes the first of a script, and the three first differ in their bits.
+    let mut lines: Vec<(&str, fake::line::Line, u16)> = Vec::new();
+    for script in of_a_kem.filter_map(|line| line.strip_prefix("data ")?.split(' ').next()) {
+        if !lines.iter().any(|(known, ..)| *known == script) {
+            let line = fake::line::Line::script(script);
+            let port = servers::serve_line(&ground.certificates, &line);
+            lines.push((script, line, port));
+        }
+    }
+    let scripts: Vec<String> = (lines.iter())
+        .map(|(script, _, port)| format!("{script}={port}"))
+        .collect();
+    let printed = ground.run_test_program_with(
+        "common_kem",
+        &[
+            ("KMIP_TEST_CASES", list.display().to_string()),
+            ("KMIP_TEST_SCRIPTS", scripts.join(" ")),
+        ],
+    );
+    assert_eq!(printed.lines().last(), Some("ok"));
+    // The three of "KEM", on both sides, with a client and without blocking: and nothing for
+    // what is refused, which uses it too. And the three of fixed bytes, that only receive.
+    let (_, line, _) = lines.iter().find(|(script, ..)| *script == "KEM").unwrap();
+    let sent = [
+        Operation::Encapsulate,
+        Operation::Decapsulate,
+        Operation::Destroy,
+    ];
+    assert_eq!(sent.map(|operation| line.sent(operation)), [6, 9, 15]);
+    let (_, line, _) = lines
+        .iter()
+        .find(|(script, ..)| *script == "Streams")
+        .unwrap();
+    assert_eq!(sent.map(|operation| line.sent(operation)), [0, 0, 0]);
+}
+
 /// Data in parts (`tests/c/parts.c`), and each order of freeing it and its client.
 #[test]
 fn data_goes_in_parts_from_c() {

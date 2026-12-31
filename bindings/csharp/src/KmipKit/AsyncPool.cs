@@ -636,6 +636,75 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             errPtr), cancellationToken);
 
     /// <summary>
+    /// <see cref="Client.EncapsulateAesKey(Id, int, byte[], uint?, Call?)"/> over one connection of the pool. A task that is
+    /// cancelled half way leaves in the server what it had made, whose names begin with <c>kmipkit-kem-</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="publicKey">The ML-KEM public key of the other side, in this server.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    /// <param name="cancellationToken">Cancels it.</param>
+    public Task<SharedKey> EncapsulateAesKeyAsync(
+        Id publicKey,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default) =>
+        Start(SharedKey.Read, new SharedKeyRequest(publicKey, null, bits, information, usage, call).Later, cancellationToken);
+
+    /// <inheritdoc cref="EncapsulateAesKeyAsync(Id, int, byte[], uint?, Call?, CancellationToken)"/>
+    public Task<SharedKey> EncapsulateAesKeyAsync(
+        string publicKey,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default) =>
+        EncapsulateAesKeyAsync(Id.Of(publicKey), bits, information, usage, call, cancellationToken);
+
+    /// <summary>
+    /// <see cref="Client.DecapsulateAesKey(Id, byte[], int, byte[], uint?, Call?)"/> over one connection of the pool. A task that is
+    /// cancelled half way leaves in the server what it had made, whose names begin with <c>kmipkit-kem-</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="privateKey">The ML-KEM private key.</param>
+    /// <param name="encapsulated">What the other side sent.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    /// <param name="cancellationToken">Cancels it.</param>
+    public Task<SharedKey> DecapsulateAesKeyAsync(
+        Id privateKey,
+        byte[] encapsulated,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(encapsulated);
+        var request = new SharedKeyRequest(privateKey, encapsulated, bits, information, usage, call);
+        return Start(SharedKey.Read, request.Later, cancellationToken);
+    }
+
+    /// <inheritdoc cref="DecapsulateAesKeyAsync(Id, byte[], int, byte[], uint?, Call?, CancellationToken)"/>
+    public Task<SharedKey> DecapsulateAesKeyAsync(
+        string privateKey,
+        byte[] encapsulated,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default) =>
+        DecapsulateAesKeyAsync(Id.Of(privateKey), encapsulated, bits, information, usage, call, cancellationToken);
+
+    /// <summary>
     /// Waits for the answer of a request that the server performs asynchronously: <paramref name="value"/> is
     /// <see cref="KmipException.CorrelationValue"/> of an error of the kind <see cref="ErrorKind.Pending"/>. It sends
     /// <em>Poll</em> until the server has the answer, a convenience of this library and not an operation of KMIP.

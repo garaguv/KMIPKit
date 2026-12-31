@@ -79,6 +79,55 @@ Then activate each secret; each side derives a key from its secret with
 *Derivation Data*. Bytes altered on the way give another secret and no
 error: use the key with AES-GCM or a MAC, which notice.
 
+### An AES key in one call
+
+`client.EncapsulateAESKey` and `client.DecapsulateAESKey` do all of that in one call: *Encapsulate*
+or *Decapsulate*, and *Derive Key* with HKDF. Then they destroy the secret, and only the key stays
+in the server. From 2.0.0 on.
+
+> [!WARNING]
+> **Nobody is authenticated, and altered bytes are not noticed.** Anyone with the public key can
+> make a key for its owner: say who sends it in another way, for example with a signature of what is
+> sent. If those bytes were altered on the way, each side has another key and there is no error: it
+> is seen when the first message does not open.
+
+- **The pair needs the usage *Key Agreement***, as that of [a key pair](#a-key-pair), and KMIP 3.0.
+- **It was only tried on test servers.**
+
+```go
+// shareKey gives the same AES key on both sides: the sender's and the receiver's.
+func shareKey(ctx context.Context, client *kmipkit.Client,
+	privateKey, publicKey kmipkit.ID) (sender, receiver kmipkit.ID, err error) {
+	orders := []byte("orders, 2027")
+	sent, err := client.EncapsulateAESKey(ctx, publicKey, 256, orders, nil)
+	if err != nil {
+		return kmipkit.ID{}, kmipkit.ID{}, err
+	}
+
+	// sent.Encapsulated goes to the receiver, who has the private key.
+	received, err := client.DecapsulateAESKey(ctx, privateKey, sent.Encapsulated, 256, orders, nil)
+	if err != nil {
+		return sent.Key, kmipkit.ID{}, err
+	}
+	return sent.Key, received.Key, nil
+}
+```
+
+- The bits (128, 192 or 256) and the information, which says what the key is for and is no secret,
+  have to be the same on both sides, byte for byte: if not, the keys are different, with no error.
+- The other side may be another product: the key is HKDF (RFC 5869) with SHA-256 of the ML-KEM
+  secret, with no *Salt* and the information as its `info`, which KMIP calls *Derivation Data*.
+- A failure half way has `Interrupted` in its `Values`, and says in `Left` what could not be
+  destroyed. If only the secret stayed, the key is given, and its own `Left` says it: destroy it,
+  for whoever may use it can make the key again.
+- A call of an asynchronous pool whose context ends leaves in the server what it had made: the
+  secret, from which the key can be made again, and the key. The log says their names, which start
+  with `kmipkit-kem-`: look for them with *Locate* and destroy them. The secret ends by itself in a
+  day, if the server keeps its *Deactivation Date*.
+- The key is not *Extractable*, and has a random name that starts with `kmipkit-kem-`. They give a
+  `SharedKey`, take a `SharedKeyOptions`, and an asynchronous pool has them too
+  (`AsyncPool.EncapsulateAESKey` and `AsyncPool.DecapsulateAESKey`).
+
 ## The whole of it
 
 [`examples/post_quantum`](../../bindings/go/examples/post_quantum/main.go) does all this, up to

@@ -588,6 +588,70 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         new((of, why, state, _) => SendRetire(of, why, state), id, reason);
 
     /// <summary>
+    /// Makes a secret for the holder of the private key of <paramref name="publicKey"/>, an ML-KEM key of the server, and
+    /// derives from it an AES key that stays in the server. The other side makes the same key from
+    /// <see cref="SharedKey.Encapsulated"/> with <c>DecapsulateAesKey</c> and the same information. KMIP 3.0. From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Nothing says who the other side is.</b> Anyone with the public key can do this, and bytes that were changed on the
+    /// way give another key and no error (FIPS 203): it is seen when the first message does not open. The pair needs the
+    /// usage <em>Key Agreement</em>. <b>It was only tried on test servers.</b>
+    /// </para>
+    /// <para>
+    /// A convenience of this library over <em>Encapsulate</em> and <em>Derive Key</em> with HKDF, not an operation of KMIP.
+    /// The secret and the key are made <em>Sensitive</em> and not <em>Extractable</em>, and if the server does not say so of
+    /// either it is an error, and both are destroyed. The secret is destroyed at the end. A failure after the first request
+    /// has <see cref="ErrorValues.Interrupted"/>, and in <see cref="ErrorValues.Left"/> what could not be destroyed. If the
+    /// key is good and the secret could not be destroyed, it is no error: it is in <see cref="SharedKey.Left"/>. Rust:
+    /// <c>client.encapsulate_aes_key(id, bits, information)</c>.
+    /// </para>
+    /// </remarks>
+    /// <param name="publicKey">The ML-KEM public key of the other side, in this server.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    public SharedKey EncapsulateAesKey(
+        Id publicKey, int bits, byte[] information, uint? usage = null, Call? call = null) =>
+        Shared(new SharedKeyRequest(publicKey, null, bits, information, usage, call));
+
+    /// <inheritdoc cref="EncapsulateAesKey(Id, int, byte[], uint?, Call?)"/>
+    public SharedKey EncapsulateAesKey(
+        string publicKey, int bits, byte[] information, uint? usage = null, Call? call = null) =>
+        EncapsulateAesKey(Id.Of(publicKey), bits, information, usage, call);
+
+    /// <summary>
+    /// Makes, with an ML-KEM private key of the server, the AES key of who sent <paramref name="encapsulated"/>, as
+    /// <c>EncapsulateAesKey</c> says, with <em>Decapsulate</em>. KMIP 3.0. Rust:
+    /// <c>client.decapsulate_aes_key(id, encapsulated, bits, information)</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="privateKey">The ML-KEM private key.</param>
+    /// <param name="encapsulated">What the other side sent.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    public SharedKey DecapsulateAesKey(
+        Id privateKey, byte[] encapsulated, int bits, byte[] information, uint? usage = null, Call? call = null)
+    {
+        ArgumentNullException.ThrowIfNull(encapsulated);
+        return Shared(new SharedKeyRequest(privateKey, encapsulated, bits, information, usage, call));
+    }
+
+    private SharedKey Shared(SharedKeyRequest request) =>
+        Filled((nuint)Unsafe.SizeOf<KmipSharedKey>(), SharedKey.Read, request.Blocking);
+
+    /// <inheritdoc cref="DecapsulateAesKey(Id, byte[], int, byte[], uint?, Call?)"/>
+    public SharedKey DecapsulateAesKey(
+        string privateKey, byte[] encapsulated, int bits, byte[] information, uint? usage = null, Call? call = null) =>
+        DecapsulateAesKey(Id.Of(privateKey), encapsulated, bits, information, usage, call);
+
+    /// <summary>
     /// Waits for the answer of a request that the server performs asynchronously: <paramref name="value"/> is
     /// <see cref="KmipException.CorrelationValue"/> of an error of the kind <see cref="ErrorKind.Pending"/>. It sends
     /// <em>Poll</em> until the server has the answer, a convenience of this library and not an operation of KMIP.
@@ -656,7 +720,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     public PurgePlan PlanPurge(Id id, Item? reason = null, Call? call = null)
     {
         ArgumentNullException.ThrowIfNull(id);
-        return Purging((nuint)Unsafe.SizeOf<KmipPurgePlan>(), PurgePlan.Read, (h, arena, plan, error) =>
+        return Filled((nuint)Unsafe.SizeOf<KmipPurgePlan>(), PurgePlan.Read, (h, arena, plan, error) =>
             Native.kmip_plan_purge(
                 h, arena.IdPointer(id, nameof(id)), arena.WriteItem(reason), arena.WriteCall(call), plan, error));
     }
@@ -688,12 +752,12 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     public Purged Purge(PurgePlan plan, Call? call = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return Purging((nuint)Unsafe.SizeOf<KmipPurged>(), Purged.Read, (h, arena, purged, error) =>
+        return Filled((nuint)Unsafe.SizeOf<KmipPurged>(), Purged.Read, (h, arena, purged, error) =>
             Native.kmip_purge(h, plan.Write(arena), arena.WriteCall(call), purged, error));
     }
 
     /// <summary>What <paramref name="send"/> fills, a structure of this size.</summary>
-    private unsafe T Purging<T>(nuint size, Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send) =>
+    private unsafe T Filled<T>(nuint size, Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send) =>
         _lock.Use(h =>
         {
             using var arena = new MarshalArena();

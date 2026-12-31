@@ -76,13 +76,14 @@ pub use calls::Machine;
 #[doc(hidden)]
 pub use calls::Purging;
 pub use calls::{
-    Call, InParts, Parts, PoolWaitFor, PurgePlan, Purged, Retire, Unverified, WaitFor,
+    AesKeyFromKem, Call, InParts, Parts, PoolWaitFor, PurgePlan, Purged, Retire, SharedKey,
+    Unverified, WaitFor,
 };
 // For the C library, whose batches are filled before there is a `Batch`.
 pub(crate) use core::connection_lost;
 #[doc(hidden)]
 pub use core::operation_numbered;
-pub(crate) use flow::Temporaries;
+pub(crate) use flow::{Temporaries, now};
 pub use header::{HeaderFields, TimeStamp};
 pub use hook::Verdict;
 pub use interrupted::{Done, Interrupted, Left};

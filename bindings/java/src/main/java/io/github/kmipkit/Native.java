@@ -4438,6 +4438,65 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ENCAPSULATE_AES_KEY =
+        Library.function("kmip_encapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Makes a secret for the holder of the private key of {@code public_key}, an ML-KEM key of the
+     * server, and derives from it an AES key of {@code bits} (128, 192 or 256) that stays in the
+     * server: {@code shared}, from {@code KMIP_SHARED_KEY_INIT} and freed with {@code kmip_response_free}. The
+     * other side makes the same key from its {@code encapsulated} with {@code kmip_decapsulate_aes_key} and
+     * the same {@code information}: bytes that say what the key is for, not empty, and no secret.
+     * KMIP 3.0. A convenience of this library over <em>Encapsulate</em> and <em>Derive Key</em> with HKDF, not
+     * an operation of KMIP.
+     *
+     * <strong>Nothing says who the other side is.</strong> Anyone with the public key can do this, and bytes
+     * that were changed on the way give another key and no error (FIPS 203): it is seen when the
+     * first message does not open. The pair needs the usage <em>Key Agreement</em>. <strong>It was only tried</strong>
+     * on test servers.**
+     *
+     * <pre>{@code
+     * kmip_shared_key sent = KMIP_SHARED_KEY_INIT;
+     * kmip_encapsulate_aes_key(client, &their_public_key, 256, (const uint8_t *)"orders", 6, 0, NULL,
+     *                          &sent, &error);
+     * // Send them sent.encapsulated, and what sent.key encrypts.
+     * kmip_response_free(&sent);
+     * }</pre>
+     *
+     * {@code usage} is what the key may be used for ({@code KMIP_CRYPTOGRAPHIC_USAGE_MASK_*}); 0: <em>Encrypt</em>
+     * and <em>Decrypt</em>. {@code call} says what each request is sent with, or null; what is of one request
+     * alone is refused.
+     *
+     * The secret and the key are made <em>Sensitive</em> and not <em>Extractable</em>, and if the server does
+     * not say so of either it is an error, and both are destroyed. The secret is destroyed at the
+     * end. A failure after the first request has {@code interrupted} in {@code kmip_error_get_values}, and in
+     * {@code left} what could not be destroyed. If the key is good and the secret could not be destroyed,
+     * it is no error: it is in {@code shared-&gt;left}. From 2.0.0 on.
+     */
+    static int kmip_encapsulate_aes_key(MemorySegment client, MemorySegment publicKey, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment shared, MemorySegment error) {
+        try {
+            return (int) KMIP_ENCAPSULATE_AES_KEY.invokeExact(client, publicKey, bits, information, informationLen, usage, call, shared, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DECAPSULATE_AES_KEY =
+        Library.function("kmip_decapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Makes, with an ML-KEM private key of the server, the AES key of who sent {@code encapsulated}:
+     * {@code kmip_encapsulate_aes_key} says how, with <em>Decapsulate</em>. {@code bits} and {@code information} have to
+     * be the same. KMIP 3.0. From 2.0.0 on.
+     */
+    static int kmip_decapsulate_aes_key(MemorySegment client, MemorySegment privateKey, MemorySegment encapsulated, long encapsulatedLen, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment shared, MemorySegment error) {
+        try {
+            return (int) KMIP_DECAPSULATE_AES_KEY.invokeExact(client, privateKey, encapsulated, encapsulatedLen, bits, information, informationLen, usage, call, shared, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_NEW =
         Library.function("kmip_batch_new", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -5626,6 +5685,42 @@ final class Native {
     static int kmip_async_wait_for(MemorySegment poolPointer, MemorySegment value, long valueLen, MemorySegment wait, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
         try {
             return (int) KMIP_ASYNC_WAIT_FOR.invokeExact(poolPointer, value, valueLen, wait, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_ENCAPSULATE_AES_KEY =
+        Library.function("kmip_async_encapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_encapsulate_aes_key} without blocking, over one connection of the pool. The
+     * {@code response} of {@code completion} is a {@code const kmip_shared_key *}, lent for the call. One that is
+     * cancelled half way leaves in the server what it had made, whose names begin with
+     * {@code kmipkit-kem-}. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_encapsulate_aes_key(MemorySegment poolPointer, MemorySegment publicKey, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_ENCAPSULATE_AES_KEY.invokeExact(poolPointer, publicKey, bits, information, informationLen, usage, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_DECAPSULATE_AES_KEY =
+        Library.function("kmip_async_decapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_decapsulate_aes_key} without blocking, as {@code kmip_async_encapsulate_aes_key}. From
+     * 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_decapsulate_aes_key(MemorySegment poolPointer, MemorySegment privateKey, MemorySegment encapsulated, long encapsulatedLen, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_DECAPSULATE_AES_KEY.invokeExact(poolPointer, privateKey, encapsulated, encapsulatedLen, bits, information, informationLen, usage, call, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -9361,6 +9456,8 @@ final class Native {
         "kmip_parts_free",
         "kmip_plan_purge",
         "kmip_purge",
+        "kmip_encapsulate_aes_key",
+        "kmip_decapsulate_aes_key",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -9419,6 +9516,8 @@ final class Native {
         "kmip_async_request_preview",
         "kmip_async_retire",
         "kmip_async_wait_for",
+        "kmip_async_encapsulate_aes_key",
+        "kmip_async_decapsulate_aes_key",
         "kmip_async_parts_new",
         "kmip_async_parts_add",
         "kmip_async_decrypt_parts_add",

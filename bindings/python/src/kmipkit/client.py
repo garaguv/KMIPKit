@@ -42,9 +42,11 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
 from . import _convert, _ffi, _library
+from . import kem as _kem
 from ._core import (
     CALL_SETTINGS,
     SETTING_TYPES,
+    Bytes,
     Call,
     HeaderFields,
     Id,
@@ -77,6 +79,7 @@ from .errors import (
     stopped,
 )
 from .item import Item, _take_string, decode_memory
+from .kem import SharedKey
 from .operations import DestroyResponse, Operations, PollResponse, QueryResponse
 from .parts import InParts
 from .purge import Purged, PurgePlan, _asked, _planned
@@ -87,7 +90,7 @@ if TYPE_CHECKING:
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
-_P = TypeVar("_P", PurgePlan, Purged)
+_P = TypeVar("_P", PurgePlan, Purged, SharedKey)
 _log = logging.getLogger("kmipkit")
 
 
@@ -2090,7 +2093,7 @@ class Client(_Changeable, Operations, InParts):
         keep = _convert.Keep()
         try:
             identifier, why, sent = _asked(unique_identifier, reason, call, keep)
-            return self._purging(
+            return self._filled(
                 PurgePlan,
                 lambda c, plan, error: _lib().kmip_plan_purge(
                     c, identifier, why, sent, plan, error
@@ -2127,14 +2130,14 @@ class Client(_Changeable, Operations, InParts):
         keep = _convert.Keep()
         try:
             told, sent = _planned(plan, call, keep)
-            return self._purging(
+            return self._filled(
                 Purged,
                 lambda c, purged, error: _lib().kmip_purge(c, byref(told), sent, purged, error),
             )
         finally:
             keep.wipe()
 
-    def _purging(self, kind: type[_P], give: Callable[[int, Any, Any], int]) -> _P:
+    def _filled(self, kind: type[_P], give: Callable[[int, Any, Any], int]) -> _P:
         """What `give(client, answer, error)` fills, a structure of `kind`."""
         answer = kind._C()
         answer.size = sizeof(kind._C)
@@ -2146,6 +2149,76 @@ class Client(_Changeable, Operations, InParts):
             return kind._read(answer)
         finally:
             _lib().kmip_response_free(byref(answer))
+
+    def encapsulate_aes_key(
+        self,
+        public_key: str | Id,
+        bits: int,
+        information: Bytes,
+        *,
+        usage: int | None = None,
+        call: Call | None = None,
+    ) -> SharedKey:
+        """Makes a secret for the holder of the private key of `public_key`, an
+        ML-KEM key of the server, and derives from it an AES key of `bits` (128,
+        192 or 256) that stays in the server. The other side makes the same key
+        from `encapsulated` with `decapsulate_aes_key` and the same `information`:
+        bytes that say what the key is for, not empty, and no secret. KMIP 3.0. A
+        convenience of this library over *Encapsulate* and *Derive Key* with HKDF,
+        not an operation of KMIP.
+
+        **Nothing says who the other side is.** Anyone with the public key can do
+        this, and bytes that were changed on the way give another key and no error
+        (FIPS 203): it is seen when the first message does not open. The pair needs
+        the usage *Key Agreement*. **It was only tried on test servers.**
+
+            sent = client.encapsulate_aes_key(their_public_key, 256, b"orders, 2027")
+            # Send them sent.encapsulated, and what sent.key encrypts.
+
+        `usage` is what the key may be used for (`CryptographicUsageMask`), if not
+        *Encrypt* and *Decrypt*. `call` says what each request is sent with; what is
+        of one request alone is refused.
+
+        The secret and the key are made *Sensitive* and not *Extractable*, and if the
+        server does not say so of either it is an error, and both are destroyed. The
+        secret is destroyed at the end. A failure after the first request has
+        `values.interrupted`, and in `values.left` what could not be destroyed. If
+        the key is good and the secret could not be destroyed, it is no error: it is
+        in `SharedKey.left`. From 2.0.0 on.
+
+        Rust: `client.encapsulate_aes_key(id, bits, information)`."""
+        given, keep = _kem._to_c(public_key, "public_key", None, (bits, information, usage, call))
+        return self._shared(_lib().kmip_encapsulate_aes_key, given, keep)
+
+    def decapsulate_aes_key(
+        self,
+        private_key: str | Id,
+        encapsulated: Bytes,
+        bits: int,
+        information: Bytes,
+        *,
+        usage: int | None = None,
+        call: Call | None = None,
+    ) -> SharedKey:
+        """Makes, with an ML-KEM private key of the server, the AES key of who sent
+        `encapsulated`: `encapsulate_aes_key` says how, with *Decapsulate*. `bits` and
+        `information` have to be the same. KMIP 3.0. From 2.0.0 on.
+
+        Rust: `client.decapsulate_aes_key(id, encapsulated, bits, information)`."""
+        if encapsulated is None:
+            raise TypeError("encapsulated is bytes, not None")
+        given, keep = _kem._to_c(
+            private_key, "private_key", encapsulated, (bits, information, usage, call)
+        )
+        return self._shared(_lib().kmip_decapsulate_aes_key, given, keep)
+
+    def _shared(self, function: Any, given: tuple[Any, ...], keep: _convert.Keep) -> SharedKey:
+        try:
+            return self._filled(
+                SharedKey, lambda c, shared, error: function(c, *given, shared, error)
+            )
+        finally:
+            keep.wipe()
 
     def wait_for(
         self,

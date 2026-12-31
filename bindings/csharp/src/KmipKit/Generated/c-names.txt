@@ -1714,6 +1714,7 @@ kmip_async_create_split_key	AsyncPool.CreateSplitKeyAsync
 kmip_async_create_user	AsyncPool.CreateUserAsync
 kmip_async_deactivate	AsyncPool.DeactivateAsync
 kmip_async_decapsulate	AsyncPool.DecapsulateAsync
+kmip_async_decapsulate_aes_key	AsyncPool.DecapsulateAesKeyAsync()
 kmip_async_decrypt	AsyncPool.DecryptAsync
 kmip_async_delegated_login	AsyncPool.DelegatedLoginAsync
 kmip_async_delete_attribute	AsyncPool.DeleteAttributeAsync
@@ -1722,6 +1723,7 @@ kmip_async_destroy	AsyncPool.DestroyAsync
 kmip_async_detect_profile	AsyncPool.DetectProfileAsync()
 kmip_async_discover_versions	AsyncPool.DiscoverVersionsAsync
 kmip_async_encapsulate	AsyncPool.EncapsulateAsync
+kmip_async_encapsulate_aes_key	AsyncPool.EncapsulateAesKeyAsync()
 kmip_async_encrypt	AsyncPool.EncryptAsync
 kmip_async_exchange	AsyncPool.ExchangeAsync()
 kmip_async_export	AsyncPool.ExportAsync
@@ -2098,6 +2100,7 @@ kmip_deactivate_request	DeactivateRequest
 kmip_deactivate_response	DeactivateResponse
 kmip_deactivation_reason	DeactivationReason
 kmip_decapsulate	Client.Decapsulate
+kmip_decapsulate_aes_key	Client.DecapsulateAesKey()
 kmip_decapsulate_request	DecapsulateRequest
 kmip_decapsulate_response	DecapsulateResponse
 kmip_decrypt	Client.Decrypt
@@ -2127,6 +2130,7 @@ kmip_done.object	Done.Object
 kmip_done.operation	Done.Operation
 kmip_done.sure	Done.Sure
 kmip_encapsulate	Client.Encapsulate
+kmip_encapsulate_aes_key	Client.EncapsulateAesKey()
 kmip_encapsulate_request	EncapsulateRequest
 kmip_encapsulate_response	EncapsulateResponse
 kmip_encrypt	Client.Encrypt
@@ -2691,6 +2695,11 @@ kmip_settings.text_reading	Settings.TextReading
 kmip_settings.unreadable_attributes	Settings.UnreadableAttributes
 kmip_settings.xml_namespace	Settings.XmlNamespace
 kmip_settings_naming	Settings.ToNaming()
+kmip_shared_key	SharedKey
+kmip_shared_key.encapsulated	SharedKey.Encapsulated
+kmip_shared_key.kem_key	SharedKey.KemKey
+kmip_shared_key.key	SharedKey.Key
+kmip_shared_key.left	SharedKey.Left
 kmip_sign	Client.Sign
 kmip_sign_request	SignRequest
 kmip_sign_response	SignResponse

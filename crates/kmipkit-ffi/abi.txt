@@ -310,8 +310,10 @@ opaque kmip_async_client
 function-type kmip_async_client_completion(void *, kmip_status, kmip_async_client *, const kmip_error *) -> void
 function kmip_async_client_free(kmip_async_client *) -> void
 function kmip_async_client_pool(const kmip_async_client *) -> const kmip_async_pool *
+function kmip_async_decapsulate_aes_key(const kmip_async_pool *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_decrypt_parts_add(const kmip_async_parts *, const uint8_t *, size_t, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_detect_profile(const kmip_async_pool *, kmip_completion, void *, kmip_error **) -> kmip_status
+function kmip_async_encapsulate_aes_key(const kmip_async_pool *, const kmip_id *, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_exchange(const kmip_async_pool *, const uint8_t *, size_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 opaque kmip_async_opening
 function kmip_async_opening_cancel(const kmip_async_opening *) -> void
@@ -829,6 +831,7 @@ struct-sized kmip_deactivation_reason
     kmip_owner * owner
     uint32_t code
     const char * message
+function kmip_decapsulate_aes_key(kmip_client *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **) -> kmip_status
 struct-sized kmip_decapsulate_request
     size_t size
     kmip_id unique_identifier
@@ -990,6 +993,7 @@ struct-sized kmip_done
 struct kmip_done_list
     const kmip_done * items
     size_t count
+function kmip_encapsulate_aes_key(kmip_client *, const kmip_id *, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **) -> kmip_status
 struct-sized kmip_encapsulate_request
     size_t size
     kmip_id unique_identifier
@@ -2511,6 +2515,13 @@ struct-sized kmip_settings
     int64_t keep_unread_answer
     uint32_t identifier_check
 function kmip_settings_naming(const kmip_settings *, kmip_naming *, kmip_error **) -> kmip_status
+struct-sized kmip_shared_key
+    size_t size
+    kmip_owner * owner
+    kmip_id key
+    kmip_bytes encapsulated
+    kmip_id kem_key
+    kmip_left_list left
 struct-sized kmip_sign_request
     size_t size
     kmip_id unique_identifier

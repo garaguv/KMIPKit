@@ -5552,6 +5552,112 @@ kmip_status kmip_purge(
     kmip_purged *purged,
     kmip_error **error);
 
+/* ---- kem ---- */
+
+/**
+ * An AES key that the other side can make too: what `kmip_encapsulate_aes_key` and
+ * `kmip_decapsulate_aes_key` fill, from `KMIP_SHARED_KEY_INIT`. Freed with
+ * `kmip_response_free`, as a response. From 2.0.0 on.
+ */
+typedef struct kmip_shared_key {
+    /**
+     * `sizeof(kmip_shared_key)`: set by `KMIP_SHARED_KEY_INIT`.
+     */
+    size_t size;
+    /**
+     * What the other fields point to.
+     */
+    kmip_owner *owner;
+    /**
+     * The AES key, *Active* and in the server. It is not *Extractable*. Its name is
+     * random: give it another with *Modify Attribute*.
+     */
+    kmip_id key;
+    /**
+     * What the other side needs to make the same key: it is no secret. Empty for who
+     * received it.
+     */
+    kmip_bytes encapsulated;
+    /**
+     * The key of the KEM that was used, by its identifier.
+     */
+    kmip_id kem_key;
+    /**
+     * The shared secret, if it could not be destroyed. Whoever may use it can derive this
+     * key again: destroy it. Empty: nothing was left.
+     */
+    kmip_left_list left;
+} kmip_shared_key;
+
+/** A `kmip_shared_key` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_SHARED_KEY_INIT \
+    ([] { kmip_shared_key value = kmip_shared_key(); value.size = sizeof(kmip_shared_key); return value; }())
+#else
+#define KMIP_SHARED_KEY_INIT { .size = sizeof(kmip_shared_key) }
+#endif
+
+/**
+ * Makes a secret for the holder of the private key of `public_key`, an ML-KEM key of the
+ * server, and derives from it an AES key of `bits` (128, 192 or 256) that stays in the
+ * server: `shared`, from `KMIP_SHARED_KEY_INIT` and freed with `kmip_response_free`. The
+ * other side makes the same key from its `encapsulated` with `kmip_decapsulate_aes_key` and
+ * the same `information`: bytes that say what the key is for, not empty, and no secret.
+ * KMIP 3.0. A convenience of this library over *Encapsulate* and *Derive Key* with HKDF, not
+ * an operation of KMIP.
+ *
+ * **Nothing says who the other side is.** Anyone with the public key can do this, and bytes
+ * that were changed on the way give another key and no error (FIPS 203): it is seen when the
+ * first message does not open. The pair needs the usage *Key Agreement*. **It was only tried
+ * on test servers.**
+ *
+ * ```c
+ * kmip_shared_key sent = KMIP_SHARED_KEY_INIT;
+ * kmip_encapsulate_aes_key(client, &their_public_key, 256, (const uint8_t *)"orders", 6, 0, NULL,
+ *                          &sent, &error);
+ * // Send them sent.encapsulated, and what sent.key encrypts.
+ * kmip_response_free(&sent);
+ * ```
+ *
+ * `usage` is what the key may be used for (`KMIP_CRYPTOGRAPHIC_USAGE_MASK_*`); 0: *Encrypt*
+ * and *Decrypt*. `call` says what each request is sent with, or null; what is of one request
+ * alone is refused.
+ *
+ * The secret and the key are made *Sensitive* and not *Extractable*, and if the server does
+ * not say so of either it is an error, and both are destroyed. The secret is destroyed at the
+ * end. A failure after the first request has `interrupted` in `kmip_error_get_values`, and in
+ * `left` what could not be destroyed. If the key is good and the secret could not be destroyed,
+ * it is no error: it is in `shared->left`. From 2.0.0 on.
+ */
+kmip_status kmip_encapsulate_aes_key(
+    kmip_client *client,
+    const kmip_id *public_key,
+    int32_t bits,
+    const uint8_t *information,
+    size_t information_len,
+    uint32_t usage,
+    const kmip_call *call,
+    kmip_shared_key *shared,
+    kmip_error **error);
+
+/**
+ * Makes, with an ML-KEM private key of the server, the AES key of who sent `encapsulated`:
+ * `kmip_encapsulate_aes_key` says how, with *Decapsulate*. `bits` and `information` have to
+ * be the same. KMIP 3.0. From 2.0.0 on.
+ */
+kmip_status kmip_decapsulate_aes_key(
+    kmip_client *client,
+    const kmip_id *private_key,
+    const uint8_t *encapsulated,
+    size_t encapsulated_len,
+    int32_t bits,
+    const uint8_t *information,
+    size_t information_len,
+    uint32_t usage,
+    const kmip_call *call,
+    kmip_shared_key *shared,
+    kmip_error **error);
+
 /* ---- batch ---- */
 
 /**
@@ -6430,6 +6536,42 @@ kmip_status kmip_async_wait_for(
     const uint8_t *value,
     size_t value_len,
     const kmip_wait *wait,
+    const kmip_call *call,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_encapsulate_aes_key` without blocking, over one connection of the pool. The
+ * `response` of `completion` is a `const kmip_shared_key *`, lent for the call. One that is
+ * cancelled half way leaves in the server what it had made, whose names begin with
+ * `kmipkit-kem-`. From 2.0.0 on.
+ */
+kmip_status kmip_async_encapsulate_aes_key(
+    const kmip_async_pool *pool_pointer,
+    const kmip_id *public_key,
+    int32_t bits,
+    const uint8_t *information,
+    size_t information_len,
+    uint32_t usage,
+    const kmip_call *call,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_decapsulate_aes_key` without blocking, as `kmip_async_encapsulate_aes_key`. From
+ * 2.0.0 on.
+ */
+kmip_status kmip_async_decapsulate_aes_key(
+    const kmip_async_pool *pool_pointer,
+    const kmip_id *private_key,
+    const uint8_t *encapsulated,
+    size_t encapsulated_len,
+    int32_t bits,
+    const uint8_t *information,
+    size_t information_len,
+    uint32_t usage,
     const kmip_call *call,
     kmip_completion completion,
     void *user,

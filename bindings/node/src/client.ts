@@ -31,6 +31,7 @@ import {
 } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { BEGIN, inParts } from './in_parts.ts';
+import { type SharedKey, type SharedKeyOptions, sharedFromC, sharedToC } from './kem.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Arena, Callback, Layout, Pointer, Struct } from './native.ts';
@@ -876,7 +877,7 @@ export class Client extends inParts(Operations<'client'>) {
     reason?: Item | Given<RevocationReason> | null,
     call?: Call | null,
   ): Promise<PurgePlan> {
-    return await this.#purging(
+    return await this.#filled(
       ffi.kmip_purge_plan,
       (keep) => {
         const asked = askedToC(uniqueIdentifier, reason, call, keep, false);
@@ -904,7 +905,7 @@ export class Client extends inParts(Operations<'client'>) {
    * does not list. The audit log and the backups of the server stay, and so do the links of other objects to it, the
    * keys derived from it and the copies given out or wrapped. From 2.0.0 on. */
   async purge(plan: PurgePlan, call?: Call | null): Promise<Purged> {
-    return await this.#purging(
+    return await this.#filled(
       ffi.kmip_purged,
       (keep) => {
         const [told, sent] = [planOf(plan).toC(keep), callToC(call, keep)];
@@ -915,7 +916,7 @@ export class Client extends inParts(Operations<'client'>) {
   }
 
   /** What the function that `write` gives fills, read. */
-  async #purging<L extends Layout, T>(
+  async #filled<L extends Layout, T>(
     layout: L,
     write: (keep: Keep) => (handle: Pointer, answer: Pointer, error: Pointer) => Promise<number>,
     read: (answer: Struct<L>) => T,
@@ -932,6 +933,84 @@ export class Client extends inParts(Operations<'client'>) {
         }
       });
     });
+  }
+
+  /** Makes a secret for the holder of the private key of `publicKey`, an ML-KEM key of the server, and
+   * derives from it an AES key of `bits` (128, 192 or 256) that stays in the server. The other side
+   * makes the same key from `encapsulated` with `decapsulateAesKey` and the same `information`: bytes
+   * that say what the key is for, not empty, and no secret. KMIP 3.0. A convenience of this library
+   * over *Encapsulate* and *Derive Key* with HKDF, not an operation of KMIP.
+   *
+   * **Nothing says who the other side is.** Anyone with the public key can do this, and bytes that were
+   * changed on the way give another key and no error (FIPS 203): it is seen when the first message does
+   * not open. The pair needs the usage *Key Agreement*. **It was only tried on test servers.**
+   *
+   *     const sent = await client.encapsulateAesKey(theirPublicKey, 256, Buffer.from('orders, 2027'));
+   *     // Send them sent.encapsulated, and what sent.key encrypts.
+   *
+   * The secret and the key are made *Sensitive* and not *Extractable*, and if the server does not say so
+   * of either it is an error, and both are destroyed. The secret is destroyed at the end. A failure
+   * after the first request has `values.interrupted`, and in `values.left` what could not be destroyed.
+   * If the key is good and the secret could not be destroyed, it is no error: it is in the `left` of the
+   * `SharedKey`. From 2.0.0 on.
+   *
+   * Rust: `client.encapsulate_aes_key(id, bits, information)`. */
+  async encapsulateAesKey(
+    publicKey: string | Id,
+    bits: number,
+    information: Uint8Array,
+    options: SharedKeyOptions = {},
+  ): Promise<SharedKey> {
+    return await this.#filled(
+      ffi.kmip_shared_key,
+      (keep) => {
+        const { key, rest } = sharedToC(
+          publicKey,
+          'publicKey',
+          undefined,
+          bits,
+          information,
+          options,
+          keep,
+          false,
+        );
+        return (handle, answer, error) =>
+          off().kmip_encapsulate_aes_key(handle, key, ...rest, answer, error);
+      },
+      sharedFromC,
+    );
+  }
+
+  /** Makes, with an ML-KEM private key of the server, the AES key of who sent `encapsulated`:
+   * `encapsulateAesKey` says how, with *Decapsulate*. `bits` and `information` have to be the same.
+   * KMIP 3.0. From 2.0.0 on.
+   *
+   * Rust: `client.decapsulate_aes_key(id, encapsulated, bits, information)`. */
+  async decapsulateAesKey(
+    privateKey: string | Id,
+    encapsulated: Uint8Array,
+    bits: number,
+    information: Uint8Array,
+    options: SharedKeyOptions = {},
+  ): Promise<SharedKey> {
+    return await this.#filled(
+      ffi.kmip_shared_key,
+      (keep) => {
+        const { key, sent, rest } = sharedToC(
+          privateKey,
+          'privateKey',
+          bytes(encapsulated, 'encapsulated'),
+          bits,
+          information,
+          options,
+          keep,
+          false,
+        );
+        return (handle, answer, error) =>
+          off().kmip_decapsulate_aes_key(handle, key, ...sent, ...rest, answer, error);
+      },
+      sharedFromC,
+    );
   }
 
   /** Waits for the answer of a request that the server performs asynchronously, and gives it as *Poll*

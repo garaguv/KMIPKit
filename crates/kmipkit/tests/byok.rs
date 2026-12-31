@@ -528,6 +528,8 @@ fn only_what_is_proved_is_destroyed() {
             let given = "the object of the program";
             assert_eq!(left.why.contains(given), keys == 1, "{left:?}");
             assert!(!of.may_repeat && error.to_string().contains("was not touched"));
+            let end = "Look for it by its name";
+            assert!(of.message.ends_with(end), "{error}");
             let state = line.server.0.lock().unwrap();
             assert_eq!(state.look("fake-1").unwrap().1, State::PreActive);
             // Those of the program, and the one that the server misnamed.
@@ -619,6 +621,30 @@ fn what_was_made_is_destroyed_in_the_state_it_is() {
         let reason = |field: &Ttlv| field.tag == Tag::DeactivationReason;
         assert!(!request.iter().any(reason));
         assert_eq!(request.len(), if version == Version::V3_0 { 1 } else { 2 });
+    }
+}
+
+/// The answer of what takes it out of use is lost: it is destroyed all the same if it is
+/// seen *Deactivated*, and the key is given; if it is not, nothing is asked for again.
+#[test]
+fn a_lost_end_of_use_does_not_keep_the_key() {
+    let certificates = certificates::Certificates::new();
+    for (version, ends) in [
+        (Version::V2_1, Operation::Revoke),
+        (Version::V3_0, Operation::Deactivate),
+    ] {
+        for (how, given) in [(How::LostAfter, true), (How::LostBefore, false)] {
+            let line = Line::new(FakeServer::new(&[version]));
+            let mut client = over_tls(&certificates, &line, version, Retry::never());
+            let (id, _) = aes(&mut client);
+            line.cut(ends, 0, how);
+            let ended = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key());
+            assert_eq!(ended.is_ok(), given, "{version:?} {how:?} {ended:?}");
+            let stored = line.server.0.lock().unwrap().stored();
+            assert_eq!(stored, if given { 1 } else { 2 }, "{version:?} {how:?}");
+            let sent = (line.sent(ends), line.sent(Operation::Destroy));
+            assert_eq!(sent, (1, usize::from(given)), "{version:?} {how:?}");
+        }
     }
 }
 

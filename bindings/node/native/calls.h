@@ -1401,6 +1401,21 @@ static void call_kmip_purge(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_purge_plan *, const kmip_call *, kmip_purged *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
+_Static_assert(sizeof(kmip_shared_key) == 80, "kmip_shared_key");
+_Static_assert(offsetof(kmip_shared_key, size) == 0, "kmip_shared_key.size");
+_Static_assert(offsetof(kmip_shared_key, owner) == 8, "kmip_shared_key.owner");
+_Static_assert(offsetof(kmip_shared_key, key) == 16, "kmip_shared_key.key");
+_Static_assert(offsetof(kmip_shared_key, encapsulated) == 32, "kmip_shared_key.encapsulated");
+_Static_assert(offsetof(kmip_shared_key, kem_key) == 48, "kmip_shared_key.kem_key");
+_Static_assert(offsetof(kmip_shared_key, left) == 64, "kmip_shared_key.left");
+static void call_kmip_encapsulate_aes_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **))f)(a[0].p, a[1].p, (int32_t)a[2].i, a[3].p, (size_t)a[4].u, (uint32_t)a[5].u, a[6].p, a[7].p, a[8].p);
+}
+static void call_kmip_decapsulate_aes_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, (int32_t)a[4].i, a[5].p, (size_t)a[6].u, (uint32_t)a[7].u, a[8].p, a[9].p, a[10].p);
+}
 static void call_kmip_batch_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_batch * (*)(kmip_client *))f)(a[0].p);
@@ -1644,6 +1659,14 @@ static void call_kmip_async_retire(void *f, const value *a, value *r) {
 static void call_kmip_async_wait_for(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, const uint8_t *, size_t, const kmip_wait *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p, a[4].p, (kmip_completion)a[5].p, a[6].p, a[7].p);
+}
+static void call_kmip_async_encapsulate_aes_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_id *, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, (int32_t)a[2].i, a[3].p, (size_t)a[4].u, (uint32_t)a[5].u, a[6].p, (kmip_completion)a[7].p, a[8].p, a[9].p);
+}
+static void call_kmip_async_decapsulate_aes_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, (int32_t)a[4].i, a[5].p, (size_t)a[6].u, (uint32_t)a[7].u, a[8].p, (kmip_completion)a[9].p, a[10].p, a[11].p);
 }
 static void call_kmip_async_parts_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4873,6 +4896,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_parts_free", call_kmip_parts_free, "p", 'v'},
     {"kmip_plan_purge", call_kmip_plan_purge, "pppppp", 'u'},
     {"kmip_purge", call_kmip_purge, "ppppp", 'u'},
+    {"kmip_encapsulate_aes_key", call_kmip_encapsulate_aes_key, "ppipzuppp", 'u'},
+    {"kmip_decapsulate_aes_key", call_kmip_decapsulate_aes_key, "pppzipzuppp", 'u'},
     {"kmip_batch_new", call_kmip_batch_new, "p", 'p'},
     {"kmip_batch_free", call_kmip_batch_free, "p", 'v'},
     {"kmip_batch_set_error_continuation", call_kmip_batch_set_error_continuation, "pup", 'u'},
@@ -4931,6 +4956,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_request_preview", call_kmip_async_request_preview, "pupppp", 'u'},
     {"kmip_async_retire", call_kmip_async_retire, "pppuppp", 'u'},
     {"kmip_async_wait_for", call_kmip_async_wait_for, "ppzppppp", 'u'},
+    {"kmip_async_encapsulate_aes_key", call_kmip_async_encapsulate_aes_key, "ppipzupppp", 'u'},
+    {"kmip_async_decapsulate_aes_key", call_kmip_async_decapsulate_aes_key, "pppzipzupppp", 'u'},
     {"kmip_async_parts_new", call_kmip_async_parts_new, "pupppp", 'u'},
     {"kmip_async_parts_add", call_kmip_async_parts_add, "ppzppp", 'u'},
     {"kmip_async_decrypt_parts_add", call_kmip_async_decrypt_parts_add, "ppzppp", 'u'},

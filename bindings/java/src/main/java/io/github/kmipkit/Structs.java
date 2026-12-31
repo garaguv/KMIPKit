@@ -618,6 +618,19 @@ final class Structs {
         JAVA_BOOLEAN.withName("confirmed"));
 
     /**
+     * An AES key that the other side can make too: what {@code kmip_encapsulate_aes_key} and
+     * {@code kmip_decapsulate_aes_key} fill, from {@code KMIP_SHARED_KEY_INIT}. Freed with
+     * {@code kmip_response_free}, as a response. From 2.0.0 on.
+     */
+    static final StructLayout KMIP_SHARED_KEY = Layouts.struct("kmip_shared_key",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("owner"),
+        Structs.KMIP_ID.withName("key"),
+        Structs.KMIP_BYTES.withName("encapsulated"),
+        Structs.KMIP_ID.withName("kem_key"),
+        Structs.KMIP_LEFT_LIST.withName("left"));
+
+    /**
      * A way of the caller's own to carry the messages of an asynchronous pool
      * without blocking a thread: what {@code kmip_transport} is for a client.
      */

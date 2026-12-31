@@ -278,10 +278,6 @@ impl PurgePlan {
         }
         message += ". No other step was sent: make another plan, which says what is left to do";
         Interrupted {
-            correlation_value: match error.cause() {
-                Error::Pending(value) => Some(value.clone()),
-                _ => None,
-            },
             done,
             may_repeat: false,
             ..Interrupted::new(during, message, error)

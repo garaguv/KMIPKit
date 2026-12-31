@@ -806,6 +806,12 @@ internal static unsafe partial class Native
     internal static partial uint kmip_purge(nint client, nint plan, nint call, nint purged, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_encapsulate_aes_key(nint client, nint publicKey, int bits, nint information, nuint informationLen, uint usage, nint call, nint shared, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_decapsulate_aes_key(nint client, nint privateKey, nint encapsulated, nuint encapsulatedLen, int bits, nint information, nuint informationLen, uint usage, nint call, nint shared, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_batch_new(nint client);
 
     [LibraryImport(LibraryName)]
@@ -980,6 +986,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_wait_for(nint poolPointer, nint value, nuint valueLen, nint wait, nint call, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_encapsulate_aes_key(nint poolPointer, nint publicKey, int bits, nint information, nuint informationLen, uint usage, nint call, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_decapsulate_aes_key(nint poolPointer, nint privateKey, nint encapsulated, nuint encapsulatedLen, int bits, nint information, nuint informationLen, uint usage, nint call, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_parts_new(nint client, uint operation, nint request, nint call, nint parts, nint error);
@@ -1743,6 +1755,8 @@ internal static unsafe partial class Native
         "kmip_parts_free",
         "kmip_plan_purge",
         "kmip_purge",
+        "kmip_encapsulate_aes_key",
+        "kmip_decapsulate_aes_key",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -1801,6 +1815,8 @@ internal static unsafe partial class Native
         "kmip_async_request_preview",
         "kmip_async_retire",
         "kmip_async_wait_for",
+        "kmip_async_encapsulate_aes_key",
+        "kmip_async_decapsulate_aes_key",
         "kmip_async_parts_new",
         "kmip_async_parts_add",
         "kmip_async_decrypt_parts_add",
@@ -2013,6 +2029,8 @@ internal static unsafe partial class Native
         ("kmip_async_request_preview", "async"),
         ("kmip_async_retire", "async"),
         ("kmip_async_wait_for", "async"),
+        ("kmip_async_encapsulate_aes_key", "async"),
+        ("kmip_async_decapsulate_aes_key", "async"),
         ("kmip_async_parts_new", "async"),
         ("kmip_async_parts_add", "async"),
         ("kmip_async_decrypt_parts_add", "async"),

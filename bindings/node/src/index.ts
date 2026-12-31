@@ -25,6 +25,7 @@ export { Attributes } from './attributes.ts';
 export { Batch, BatchResults } from './batch.ts';
 export type { BatchOptions } from './batch.ts';
 export { BlindIndex } from './blind_index.ts';
+export type { SharedKey, SharedKeyOptions } from './kem.ts';
 export { DecryptParts, EncryptParts, Parts, type PartsOf, Unverified } from './parts.ts';
 export * as byok from './byok.ts';
 export { Client } from './client.ts';

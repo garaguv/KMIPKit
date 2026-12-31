@@ -26,7 +26,7 @@ pub struct Line {
     pub travelled: Arc<Mutex<Vec<u8>>>,
     /// Every request that was sent, answered or not.
     pub sent: Arc<Mutex<Vec<RequestMessage>>>,
-    cuts: Arc<Mutex<Vec<Cut>>>,
+    pub cuts: Arc<Mutex<Vec<Cut>>>,
     deferred: Arc<Mutex<Option<Deferred>>>,
     turns: Arc<Mutex<Vec<(usize, Turn)>>>,
     late: Arc<Mutex<Vec<Late>>>,
@@ -60,7 +60,7 @@ struct Deferred {
 
 /// What happens to one request of an operation, once `spare` of them went well.
 #[derive(Clone, Copy)]
-struct Cut {
+pub struct Cut {
     at: Operation,
     spare: usize,
     how: How,
@@ -200,6 +200,13 @@ impl Line {
             if step == "Streams" {
                 let mut server = line.server.0.lock().unwrap();
                 (server.computes, server.hashes, server.streams) = (true, true, true);
+                continue;
+            }
+            // KMIP 3.0, with a KEM that needs no program.
+            if step == "KEM" {
+                let mut server = line.server.0.lock().unwrap();
+                server.versions = vec![Version::V3_0];
+                (server.post_quantum, server.pretends_kem) = (true, true);
                 continue;
             }
             let mut words = step.split(':');

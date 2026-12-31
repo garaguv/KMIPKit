@@ -845,7 +845,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      */
     public PurgePlan planPurge(Id id, Item reason, Call call) {
         Objects.requireNonNull(id, "id");
-        return purging(Structs.KMIP_PURGE_PLAN, PurgePlan::read, (marshal, plan, error) ->
+        return filled(Structs.KMIP_PURGE_PLAN, PurgePlan::read, (marshal, plan, error) ->
             Native.kmip_plan_purge(pointer(), marshal.cId(id, "id"), marshal.cItem(reason),
                 Call.write(marshal, call), plan, error));
     }
@@ -892,22 +892,22 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      */
     public Purged purge(PurgePlan plan, Call call) {
         Objects.requireNonNull(plan, "plan");
-        return purging(Structs.KMIP_PURGED, Purged::read, (marshal, purged, error) ->
+        return filled(Structs.KMIP_PURGED, Purged::read, (marshal, purged, error) ->
             Native.kmip_purge(pointer(), plan.write(marshal), Call.write(marshal, call), purged, error));
     }
 
     @FunctionalInterface
-    private interface Purging {
+    private interface Filling {
         int send(Marshal marshal, MemorySegment answer, MemorySegment error);
     }
 
-    /** What {@code purging} fills, a structure that {@code read} reads. */
-    private <T> T purging(StructLayout layout, Function<MemorySegment, T> read, Purging purging) {
+    /** What {@code filling} fills, a structure that {@code read} reads. */
+    private <T> T filled(StructLayout layout, Function<MemorySegment, T> read, Filling filling) {
         return with(() -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment answer = marshal.sized(layout);
                 MemorySegment error = marshal.pointer();
-                int status = purging.send(marshal, answer, error);
+                int status = filling.send(marshal, answer, error);
                 try {
                     KmipException.check(status, error);
                     return read.apply(answer);
@@ -917,6 +917,74 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
                 }
             }
         });
+    }
+
+    /**
+     * An AES key that the holder of the private key of {@code publicKey} can make too:
+     * {@link SharedKeyCall} says what it does, and that it does not say who the other side
+     * is. KMIP 3.0. From 2.0.0 on. Rust:
+     * {@code client.encapsulate_aes_key(id, bits, information)}.
+     *
+     * @param publicKey the ML-KEM public key of the other side, in this server
+     * @param bits how long the key is: 128, 192 or 256
+     * @param information what the key is for: not empty, and the same on both sides
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<SharedKey> encapsulateAesKey(String publicKey, int bits, byte[] information) {
+        return encapsulateAesKey(Id.of(publicKey), bits, information);
+    }
+
+    /**
+     * An AES key that the holder of the private key of {@code publicKey} can make too:
+     * {@link SharedKeyCall} says what it does, and that it does not say who the other side
+     * is. KMIP 3.0. From 2.0.0 on. Rust:
+     * {@code client.encapsulate_aes_key(id, bits, information)}.
+     *
+     * @param publicKey the ML-KEM public key of the other side, in this server
+     * @param bits how long the key is: 128, 192 or 256
+     * @param information what the key is for: not empty, and the same on both sides
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<SharedKey> encapsulateAesKey(Id publicKey, int bits, byte[] information) {
+        return new SharedKeyCall<>(this::sendShared, publicKey, null, bits, information);
+    }
+
+    /**
+     * The AES key of who sent {@code encapsulated}, with an ML-KEM private key of the
+     * server: {@link SharedKeyCall} says what it does. KMIP 3.0. From 2.0.0 on. Rust:
+     * {@code client.decapsulate_aes_key(id, encapsulated, bits, information)}.
+     *
+     * @param privateKey the ML-KEM private key
+     * @param encapsulated what the other side sent
+     * @param bits how long the key is, as the other side said it
+     * @param information what the key is for, as the other side said it
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<SharedKey> decapsulateAesKey(String privateKey, byte[] encapsulated, int bits,
+                                                byte[] information) {
+        return decapsulateAesKey(Id.of(privateKey), encapsulated, bits, information);
+    }
+
+    /**
+     * The AES key of who sent {@code encapsulated}, with an ML-KEM private key of the
+     * server: {@link SharedKeyCall} says what it does. KMIP 3.0. From 2.0.0 on. Rust:
+     * {@code client.decapsulate_aes_key(id, encapsulated, bits, information)}.
+     *
+     * @param privateKey the ML-KEM private key
+     * @param encapsulated what the other side sent
+     * @param bits how long the key is, as the other side said it
+     * @param information what the key is for, as the other side said it
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<SharedKey> decapsulateAesKey(Id privateKey, byte[] encapsulated, int bits,
+                                                byte[] information) {
+        return new SharedKeyCall<>(this::sendShared, privateKey,
+            Objects.requireNonNull(encapsulated, "encapsulated").clone(), bits, information);
+    }
+
+    private SharedKey sendShared(SharedKeyCall<SharedKey> call) {
+        return filled(Structs.KMIP_SHARED_KEY, SharedKey::read,
+            (marshal, shared, error) -> call.blocking(pointer(), marshal, shared, error));
     }
 
     /**

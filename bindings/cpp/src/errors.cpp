@@ -1,6 +1,7 @@
 #include "kmipkit/errors.hpp"
 #include "detail/convert.hpp"
 #include "detail/purge.hpp"
+#include "detail/kem.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -148,6 +149,16 @@ std::string translate_c_names(std::string_view text) {
     return out;
 }
 
+std::vector<Left> get_left(const kmip_left_list& list) {
+    std::vector<Left> all;
+    for (const kmip_left& left : std::span(list.items, list.count)) {
+        all.push_back({left.has_object ? std::optional(get_id(left.object)) : std::nullopt,
+            get_optional_text(left.name), static_cast<spec::ObjectType>(left.object_type), left.sure,
+            get_text(left.why)});
+    }
+    return all;
+}
+
 namespace {
 
 /// None for 0, which is no value of any enumeration here.
@@ -205,11 +216,7 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     values.during = known<spec::Operation>(v->during);
     values.may_repeat = v->may_repeat;
     values.done = get_done(v->done);
-    for (const kmip_left& left : std::span(v->left.items, v->left.count)) {
-        values.left.push_back({left.has_object ? std::optional(get_id(left.object)) : std::nullopt,
-            get_optional_text(left.name), static_cast<spec::ObjectType>(left.object_type), left.sure,
-            get_text(left.why)});
-    }
+    values.left = get_left(v->left);
     return values;
 }
 

@@ -856,6 +856,82 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             value, upTo);
     }
 
+    /**
+     * An AES key that the holder of the private key of {@code publicKey} can make too:
+     * {@link SharedKeyCall} says what it does, and that it does not say who the other side
+     * is. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.encapsulate_aes_key(id, bits, information)}.
+     *
+     * @param publicKey the ML-KEM public key of the other side, in this server
+     * @param bits how long the key is: 128, 192 or 256
+     * @param information what the key is for: not empty, and the same on both sides
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> encapsulateAesKey(String publicKey, int bits, byte[] information) {
+        return encapsulateAesKey(Id.of(publicKey), bits, information);
+    }
+
+    /**
+     * An AES key that the holder of the private key of {@code publicKey} can make too:
+     * {@link SharedKeyCall} says what it does, and that it does not say who the other side
+     * is. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.encapsulate_aes_key(id, bits, information)}.
+     *
+     * @param publicKey the ML-KEM public key of the other side, in this server
+     * @param bits how long the key is: 128, 192 or 256
+     * @param information what the key is for: not empty, and the same on both sides
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> encapsulateAesKey(Id publicKey, int bits, byte[] information) {
+        return new SharedKeyCall<>(this::sendShared, publicKey, null, bits, information);
+    }
+
+    /**
+     * The AES key of who sent {@code encapsulated}, with an ML-KEM private key of the
+     * server: {@link SharedKeyCall} says what it does. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.decapsulate_aes_key(id, encapsulated, bits, information)}.
+     *
+     * @param privateKey the ML-KEM private key
+     * @param encapsulated what the other side sent
+     * @param bits how long the key is, as the other side said it
+     * @param information what the key is for, as the other side said it
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> decapsulateAesKey(String privateKey, byte[] encapsulated, int bits,
+                                                byte[] information) {
+        return decapsulateAesKey(Id.of(privateKey), encapsulated, bits, information);
+    }
+
+    /**
+     * The AES key of who sent {@code encapsulated}, with an ML-KEM private key of the
+     * server: {@link SharedKeyCall} says what it does. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.decapsulate_aes_key(id, encapsulated, bits, information)}.
+     *
+     * @param privateKey the ML-KEM private key
+     * @param encapsulated what the other side sent
+     * @param bits how long the key is, as the other side said it
+     * @param information what the key is for, as the other side said it
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> decapsulateAesKey(Id privateKey, byte[] encapsulated, int bits,
+                                                byte[] information) {
+        return new SharedKeyCall<>(this::sendShared, privateKey,
+            Objects.requireNonNull(encapsulated, "encapsulated").clone(), bits, information);
+    }
+
+    private CompletableFuture<SharedKey> sendShared(SharedKeyCall<CompletableFuture<SharedKey>> call) {
+        return answered(Structs.KMIP_SHARED_KEY, SharedKey::read,
+            user -> (pool, marshal, error) -> call.later(pool, marshal, user, error));
+    }
+
     /** The data in parts of {@code request}, of a client. */
     MemorySegment parts(Request<?> request, Call call) {
         MemorySegment[] made = new MemorySegment[1];

@@ -545,6 +545,17 @@ internal unsafe struct KmipPurged
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipSharedKey
+{
+    public nuint Size;
+    public nint Owner;
+    public KmipId Key;
+    public KmipBytes Encapsulated;
+    public KmipId KemKey;
+    public KmipLeftList Left;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipAsyncTransport
 {
     public nuint Size;

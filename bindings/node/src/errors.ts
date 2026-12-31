@@ -737,14 +737,19 @@ function readValues(handle: Pointer): ErrorValues | null {
     during: c.get('during') || null,
     mayRepeat: c.get('may_repeat'),
     done: readDone(c.get('done')),
-    left: readList(ffi.kmip_left, c.get('left')).map((each) => ({
-      object: each.get('has_object') ? readId(each.get('object')) : null,
-      name: readText(each.get('name')),
-      objectType: each.get('object_type'),
-      sure: each.get('sure'),
-      why: readText(each.get('why')) ?? '',
-    })),
+    left: readLeft(c.get('left')),
   });
+}
+
+/** A copy of a `kmip_left_list`. */
+export function readLeft(list: Parameters<typeof readList<typeof ffi.kmip_left>>[1]): Left[] {
+  return readList(ffi.kmip_left, list).map((each) => ({
+    object: each.get('has_object') ? readId(each.get('object')) : null,
+    name: readText(each.get('name')),
+    objectType: each.get('object_type'),
+    sure: each.get('sure'),
+    why: readText(each.get('why')) ?? '',
+  }));
 }
 
 /** A copy of all that was wrong in a file. */

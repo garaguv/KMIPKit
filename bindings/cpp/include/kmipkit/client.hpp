@@ -16,6 +16,7 @@
 #include "kmipkit/item.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/options.hpp"
+#include "kmipkit/kem.hpp"
 #include "kmipkit/parts.hpp"
 #include "kmipkit/profile.hpp"
 #include "kmipkit/purge.hpp"
@@ -187,6 +188,37 @@ public:
     /// does not list. The audit log and the backups of the server stay, and so do the links of other objects to it, the
     /// keys derived from it and the copies given out or wrapped. From 2.0.0 on.
     Purged purge(const PurgePlan& plan, const CallOptions& call = {});
+
+    /// Makes a secret for the holder of the private key of `public_key`, an ML-KEM key of the server,
+    /// and derives from it an AES key of `bits` (128, 192 or 256) that stays in the server. The other
+    /// side makes the same key from `encapsulated` with `decapsulate_aes_key` and the same
+    /// `information`: bytes that say what the key is for, not empty, and no secret. KMIP 3.0. A
+    /// convenience of this library over *Encapsulate* and *Derive Key* with HKDF, not an operation of
+    /// KMIP.
+    ///
+    /// **Nothing says who the other side is.** Anyone with the public key can do this, and bytes that
+    /// were changed on the way give another key and no error (FIPS 203): it is seen when the first
+    /// message does not open. The pair needs the usage *Key Agreement*. **It was only tried on test
+    /// servers.**
+    ///
+    /// The secret and the key are made *Sensitive* and not *Extractable*, and if the server does not
+    /// say so of either it is an error, and both are destroyed. The secret is destroyed at the end. A
+    /// failure after the first request has `interrupted` in `Error::values`, and in `left` what could
+    /// not be destroyed. If the key is good and the secret could not be destroyed, it is no error: it
+    /// is in the `left` of the `SharedKey`. Rust: `client.encapsulate_aes_key(id, bits, information)`.
+    /// From 2.0.0 on.
+    SharedKey encapsulate_aes_key(const Id& public_key,
+        std::int32_t bits,
+        const std::vector<std::uint8_t>& information,
+        const SharedKeyOptions& how = {});
+    /// Makes, with an ML-KEM private key of the server, the AES key of who sent `encapsulated`:
+    /// `encapsulate_aes_key` says how, with *Decapsulate*. `bits` and `information` have to be the
+    /// same. Rust: `client.decapsulate_aes_key(id, encapsulated, bits, information)`. From 2.0.0 on.
+    SharedKey decapsulate_aes_key(const Id& private_key,
+        const std::vector<std::uint8_t>& encapsulated,
+        std::int32_t bits,
+        const std::vector<std::uint8_t>& information,
+        const SharedKeyOptions& how = {});
 
     /// Waits for the answer of a request that the server performs asynchronously: `value` is the
     /// `Error::correlation_value` of a `PendingError`. It sends *Poll* until the server has the

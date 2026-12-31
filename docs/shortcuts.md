@@ -156,6 +156,9 @@ Rust; in the bindings an item of that structure, as each makes one: Java
 Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`,
 C `kmip_item_revocation_reason`.
 
+Another call of several requests, `encapsulate_aes_key` and `decapsulate_aes_key`, gives two sides
+the same AES key from ML-KEM ([post-quantum keys](post-quantum.md#agreeing-on-a-key)).
+
 ### Where retire is
 
 Retire is wherever the shortcuts send something: on every client, on a

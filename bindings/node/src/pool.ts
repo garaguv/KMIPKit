@@ -45,6 +45,7 @@ import {
 } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { BEGIN, inParts } from './in_parts.ts';
+import { type SharedKey, type SharedKeyOptions, sharedFromC, sharedToC } from './kem.ts';
 import { Item, takeText } from './item.ts';
 import { keptBy, Life, tell, TRACE } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
@@ -1083,6 +1084,73 @@ export class AsyncPool extends Operations<'client'> {
       },
       (answer) => purgedFromC(readStruct(ffi.kmip_purged, answer)),
       call?.signal,
+    );
+  }
+
+  /** `Client.encapsulateAesKey` over one connection of the pool. The `signal` of the call cancels it; what it had
+   * made then stays in the server, and its names begin with `kmipkit-kem-`. From 2.0.0 on. */
+  async encapsulateAesKey(
+    publicKey: string | Id,
+    bits: number,
+    information: Uint8Array,
+    options: SharedKeyOptions = {},
+  ): Promise<SharedKey> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const { key, rest } = sharedToC(
+          publicKey,
+          'publicKey',
+          undefined,
+          bits,
+          information,
+          options,
+          keep,
+          true,
+        );
+        return (pool, completion, user, error) =>
+          lib().kmip_async_encapsulate_aes_key(pool, key, ...rest, completion, user, error);
+      },
+      (answer) => sharedFromC(readStruct(ffi.kmip_shared_key, answer)),
+      options.call?.signal,
+    );
+  }
+
+  /** `Client.decapsulateAesKey` over one connection of the pool. The `signal` of the call cancels it; what it had
+   * made then stays in the server, and its names begin with `kmipkit-kem-`. From 2.0.0 on. */
+  async decapsulateAesKey(
+    privateKey: string | Id,
+    encapsulated: Uint8Array,
+    bits: number,
+    information: Uint8Array,
+    options: SharedKeyOptions = {},
+  ): Promise<SharedKey> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const { key, sent, rest } = sharedToC(
+          privateKey,
+          'privateKey',
+          bytes(encapsulated, 'encapsulated'),
+          bits,
+          information,
+          options,
+          keep,
+          true,
+        );
+        return (pool, completion, user, error) =>
+          lib().kmip_async_decapsulate_aes_key(
+            pool,
+            key,
+            ...sent,
+            ...rest,
+            completion,
+            user,
+            error,
+          );
+      },
+      (answer) => sharedFromC(readStruct(ffi.kmip_shared_key, answer)),
+      options.call?.signal,
     );
   }
 

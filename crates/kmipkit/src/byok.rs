@@ -25,7 +25,7 @@
 
 use openssl::pkey::{Id, PKey, Public};
 
-use crate::client::{CallOptions, Interrupted, Quoted, Temporaries, UnreadableAttributes};
+use crate::client::{CallOptions, Interrupted, Quoted, Temporaries, UnreadableAttributes, now};
 use crate::jws::base64url;
 use crate::protocol::Identifier;
 use crate::protocol::attributes::{Attribute, CryptographicParameters};
@@ -487,7 +487,7 @@ impl Run<'_> {
         name: String,
         object_type: ObjectType,
     ) -> Result<Identifier, Error> {
-        let id = (self.0.keep(during, made, name, object_type))
+        let (id, _) = now(self.0.keep(during, made, name, object_type))
             .map_err(|(during, error)| Error::from(stopped(during, doing, None, error)))?;
         match self.0.client.activate(id.clone()).once().send() {
             // A server that makes its keys Active already.
@@ -614,7 +614,7 @@ impl Run<'_> {
 
     /// Destroys what was made, whatever the result, and adds to it what is left.
     fn clean(self, result: Result<Vec<u8>, Error>) -> Result<Vec<u8>, Error> {
-        let (left, why) = self.0.clean();
+        let (left, why) = now(self.0.clean(None));
         let mut of = match (result, why) {
             (Err(Error::Interrupted(of)), _) => of,
             (Err(error), _) => return Err(error),
@@ -639,7 +639,7 @@ impl Run<'_> {
                     format!("; {left} could not be destroyed and is still in the KMS")
                 }
                 (true, None) => format!(
-                    "; {left} is still in the KMS and was not touched: {}",
+                    "; {left} is still in the KMS and was not touched: {}. Look for it by its name",
                     left.why
                 ),
                 (false, Some(_)) => {

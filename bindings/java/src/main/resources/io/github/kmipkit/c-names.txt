@@ -1622,6 +1622,7 @@ kmip_async_create_split_key	AsyncPool.createSplitKey
 kmip_async_create_user	AsyncPool.createUser
 kmip_async_deactivate	AsyncPool.deactivate
 kmip_async_decapsulate	AsyncPool.decapsulate
+kmip_async_decapsulate_aes_key	AsyncPool.decapsulateAesKey
 kmip_async_decrypt	AsyncPool.decrypt
 kmip_async_delegated_login	AsyncPool.delegatedLogin
 kmip_async_delete_attribute	AsyncPool.deleteAttribute
@@ -1630,6 +1631,7 @@ kmip_async_destroy	AsyncPool.destroy
 kmip_async_detect_profile	AsyncPool.detectProfile()
 kmip_async_discover_versions	AsyncPool.discoverVersions
 kmip_async_encapsulate	AsyncPool.encapsulate
+kmip_async_encapsulate_aes_key	AsyncPool.encapsulateAesKey
 kmip_async_encrypt	AsyncPool.encrypt
 kmip_async_exchange	AsyncPool.exchange
 kmip_async_export	AsyncPool.export
@@ -1983,6 +1985,7 @@ kmip_deactivate_request	DeactivateRequest
 kmip_deactivate_response	DeactivateResponse
 kmip_deactivation_reason	DeactivationReason
 kmip_decapsulate	Client.decapsulate
+kmip_decapsulate_aes_key	Client.decapsulateAesKey
 kmip_decapsulate_request	DecapsulateRequest
 kmip_decapsulate_response	DecapsulateResponse
 kmip_decrypt	Client.decrypt
@@ -2010,6 +2013,7 @@ kmip_discover_versions_response	DiscoverVersionsResponse
 kmip_done	Done
 kmip_done.sure	Done.sure()
 kmip_encapsulate	Client.encapsulate
+kmip_encapsulate_aes_key	Client.encapsulateAesKey
 kmip_encapsulate_request	EncapsulateRequest
 kmip_encapsulate_response	EncapsulateResponse
 kmip_encrypt	Client.encrypt
@@ -2529,6 +2533,8 @@ kmip_settings.text_reading	Settings.textReading
 kmip_settings.unreadable_attributes	Settings.unreadableAttributes
 kmip_settings.xml_namespace	Settings.xmlNamespace
 kmip_settings_naming	Settings.naming
+kmip_shared_key	SharedKey
+kmip_shared_key.left	SharedKey.left()
 kmip_sign	Client.sign
 kmip_sign_request	SignRequest
 kmip_sign_response	SignResponse

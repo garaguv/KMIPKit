@@ -12,3 +12,5 @@ Changed: rust, c, java, csharp, cpp, python, go, node
   `left`, not sure.
 - Retiring an object, and the clean-up of wrapping a key, look again if the connection is lost between reading
   the *State* and what is asked for: what was read before a server came back is not acted on.
+- If the answer to the request that deactivates an object made to wrap a key is lost, the object is read, and
+  destroyed if it is seen *Deactivated*, or *Compromised* where it was revoked: the wrapped key is given.

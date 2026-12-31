@@ -96,11 +96,15 @@ impl Interrupted {
     /// of a call that may be made again. For the crates of this library.
     #[doc(hidden)]
     pub fn new(during: Operation, message: impl Into<String>, error: Error) -> Interrupted {
+        let correlation_value = match error.cause() {
+            Error::Pending(value) => Some(value.clone()),
+            _ => None,
+        };
         Interrupted {
             during,
             done: Vec::new(),
             left: Vec::new(),
-            correlation_value: None,
+            correlation_value,
             may_repeat: true,
             message: message.into(),
             error: Box::new(error),

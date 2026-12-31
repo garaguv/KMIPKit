@@ -499,7 +499,7 @@ export function idFromC(c: Loose): string | Id | null {
 
 setReadId((id) => idFromC(id));
 
-function bytesFromC(c: Loose): Buffer | null {
+export function bytesFromC(c: Loose): Buffer | null {
   return readBytes(c.get('data') as Pointer | null, c.get('len') as number);
 }
 

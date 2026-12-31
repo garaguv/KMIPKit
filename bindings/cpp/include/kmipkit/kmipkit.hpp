@@ -27,6 +27,7 @@
 #include "kmipkit/shortcuts.hpp"
 #include "kmipkit/kmip_key.hpp"
 #include "kmipkit/parameters.hpp"
+#include "kmipkit/kem.hpp"
 #include "kmipkit/parts.hpp"
 #include "kmipkit/structures.hpp"
 #include "kmipkit/tape.hpp"

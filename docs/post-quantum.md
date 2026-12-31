@@ -110,7 +110,12 @@ notices: AES-GCM, as the example does, or a MAC.
 encapsulate. If it matters, sign the bytes, with ML-DSA for instance.
 
 The examples derive with HMAC (SHA-256), which the first three servers of
-[the reports](interop/README.md) take; HKDF, only Eviden KMS 5.30.0.
+[the reports](interop/README.md) take; of those three, HKDF only Eviden KMS 5.30.0.
+
+From 2.0.0 on one call does the three steps and destroys the secret: `encapsulate_aes_key` on one
+side and `decapsulate_aes_key` on the other, in the page of each language (*An AES key in one
+call*). It derives with HKDF (SHA-256), with no *Salt* and the information as *Derivation Data*,
+which is not what the examples derive: use the call on both sides, or the same steps on both.
 
 ## Moving a key that signs to ML-DSA
 

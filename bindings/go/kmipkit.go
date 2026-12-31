@@ -582,19 +582,8 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
 		values.UnreadableAttributes = append(values.UnreadableAttributes, Tag(tag))
 	}
-	object := func(has C.bool, id C.kmip_id) *ID {
-		if !has {
-			return nil
-		}
-		return ptrTo(getID(id))
-	}
 	values.Done = getDone(v.done)
-	for _, l := range unsafe.Slice(v.left.items, int(v.left.count)) {
-		values.Left = append(values.Left, Left{
-			Object: object(l.has_object, l.object), Name: goText(l.name),
-			ObjectType: ObjectType(l.object_type), Sure: bool(l.sure), Why: goText(l.why),
-		})
-	}
+	values.Left = readLeft(v.left)
 	return values
 }
 

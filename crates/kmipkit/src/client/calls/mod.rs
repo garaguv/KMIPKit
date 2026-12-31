@@ -47,6 +47,7 @@
 
 mod attributes;
 mod cryptography;
+mod kem;
 mod objects;
 mod parts;
 mod purge;
@@ -54,6 +55,7 @@ mod retire;
 mod server;
 mod wait;
 
+pub use kem::{AesKeyFromKem, SharedKey};
 #[doc(hidden)]
 pub use parts::Machine;
 pub use parts::{InParts, Parts, Unverified};
