@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 
 import { rows, unhex } from './cases.ts';
 import { closing, PROFILE_FILE, Server } from './server.ts';
@@ -1041,6 +1043,50 @@ test('the payload of a response that cannot be read', async () => {
   assert.throws(() => results.get(query), k.InvalidResponse);
   assert.ok([...results.payload(query)].some((each) => each.type === k.ItemType.INTEGER));
   assert.throws(() => results.payload(read), /get gives it/);
+});
+
+test('a transport is closed with its pool, whatever is kept of it', async () => {
+  const sha256 = { hashingAlgorithm: k.HashingAlgorithm.SHA_256 };
+  for (const givenBack of ['parts, client', 'client, parts']) {
+    let [closed, asked] = [0, 0];
+    const pool = await AsyncPool.over(
+      {
+        async exchange(request) {
+          asked += 1;
+          return (await k.respond({}, request)).response;
+        },
+        close: () => (closed += 1),
+      },
+      Version.V2_1,
+    );
+    const client = await pool.acquire();
+    const parts = await client.hashParts(sha256);
+    await parts.add(Buffer.from('one'));
+    await pool.close();
+    assert.equal(closed, 1, givenBack);
+    await assert.rejects(parts.finish());
+    for (const each of givenBack === 'parts, client' ? [parts, client] : [client, parts]) {
+      await each.close();
+    }
+    // A function of it called now would come in a turn of its own.
+    await sleep(20);
+    assert.deepEqual([closed, asked], [1, 0], givenBack);
+  }
+  // All of it left to the collector, which chooses the order.
+  setFlagsFromString('--expose-gc');
+  const gc = runInNewContext('gc') as () => void;
+  let closed = 0;
+  await (async () => {
+    const exchange = () => Promise.reject(new Error('nothing is sent'));
+    const pool = await AsyncPool.over({ exchange, close: () => (closed += 1) }, Version.V2_1);
+    await (await (await pool.acquire()).hashParts(sha256)).add(Buffer.from('one'));
+  })();
+  for (let i = 0; i < 500 && closed === 0; i += 1) {
+    await sleep(10);
+    gc();
+  }
+  await sleep(20);
+  assert.equal(closed, 1);
 });
 
 test('a batch reads what is added at once', async () => {
