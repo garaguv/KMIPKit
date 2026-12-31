@@ -4,8 +4,10 @@ use kmipkit::Client;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
-use kmipkit::protocol::operations::{CertifyRequest, ValidateRequest};
-use kmipkit::spec::{CertificateRequestType, CertificateType, Enumeration, ValidityIndicator};
+use kmipkit::protocol::operations::{CertifyRequest, RegisterRequest, ValidateRequest};
+use kmipkit::spec::{
+    CertificateRequestType, CertificateType, CryptographicUsageMask, Enumeration, ValidityIndicator,
+};
 use kmipkit_agility::{
     Guard, InventoryCertificate, KeyError, RenewOptions, certificates, renew_certificate,
 };
@@ -16,7 +18,7 @@ use openssl::x509::{X509, X509NameRef, X509Req};
 use serde_json::{Value, json};
 
 use super::material::algorithm_of;
-use super::objects::{ATTRIBUTE, activated, given, made, shell_word, unless_given};
+use super::objects::{ATTRIBUTE, activated, agrees, given, made, shell_word, unless_given};
 use super::{DRY_RUN, TIME_LIMIT, describe, hex, listing, number};
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
 use crate::{Done, FINDINGS, Failure, items, one_line};
@@ -250,8 +252,29 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
             all.len()
         )));
     };
-    let attributes = given(args, client)?;
+    let mut attributes = given(args, client)?;
     let der = one.to_der().map_err(unreadable(path))?;
+    let size = i32::try_from(der.len()).unwrap_or(i32::MAX);
+    let algorithm = one.public_key().ok().and_then(|key| algorithm_of(&key));
+    let usage = match algorithm {
+        Some(algorithm) if agrees(algorithm) => CryptographicUsageMask::KEY_AGREEMENT,
+        _ => CryptographicUsageMask::VERIFY,
+    };
+    // What Register requires of a certificate, where --attribute does not say it.
+    match RegisterRequest::certificate(&der, usage) {
+        Ok(its) => {
+            for attribute in its.attributes {
+                unless_given(&mut attributes, attribute);
+            }
+        }
+        // It could be read: it is its key that is not known.
+        Err(_) => {
+            unless_given(&mut attributes, Attribute::CertificateLength(size));
+            eprintln!(
+                "kmipkit: {path}: the algorithm of its key is not known here: it goes without it and without a usage, unless --attribute says them"
+            );
+        }
+    }
     let call = client.register(ManagedObject::Certificate(x509(der)));
     let call = call.with(|request| request.attributes = attributes);
     let id = call.send()?.unique_identifier;

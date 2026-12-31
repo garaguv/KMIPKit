@@ -9,7 +9,8 @@ is in [its page](key.md); what is not a key, and any object whole with its attri
 Makes a key. AES 256 by default; an algorithm of pairs, such as `RSA`, `EC`, `Ed25519`, `X25519`, `ML-DSA-65`,
 `SLH-DSA-SHA2-128s` or `ML-KEM-768`, makes a key pair (from 1.6.0 on; before, `RSA`, `EC`, `ECDSA`, `ECDH` and `DSA`,
 and the others only with a recipe). Which of them there are depends on the server and on the version of KMIP: those
-of post-quantum cryptography came with 3.0. A key is made *Pre-Active*.
+of post-quantum cryptography came with 3.0. A key is made *Pre-Active*, unless its *Activation Date* has passed or the
+server does otherwise: the command says the state that the server gives.
 
 | Option | |
 |---|---|
