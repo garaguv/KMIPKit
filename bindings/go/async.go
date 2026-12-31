@@ -355,6 +355,9 @@ type Pending struct {
 	// was sent: not Response, which the program can change meanwhile. Nil if
 	// only the success matters.
 	into Response
+	// read is what reads the answer of AsyncPool.PlanPurge or Purge, which is no
+	// Response.
+	read func(unsafe.Pointer)
 	// retire is a Pending of AsyncPool.Retire, which has no Request.
 	retire bool
 	// detected is where AsyncPool.DetectProfile, which has no Request,
@@ -829,6 +832,8 @@ func goCompletion(user C.uintptr_t, status C.kmip_status, response unsafe.Pointe
 		} else if pending.detected != nil {
 			// The detection of kmip_async_detect_profile, lent: copied.
 			*pending.detected = readDetected((*C.kmip_detected)(response))
+		} else if pending.read != nil {
+			pending.read(response)
 		} else if pending.into != nil {
 			pending.into.fromC(response)
 		}

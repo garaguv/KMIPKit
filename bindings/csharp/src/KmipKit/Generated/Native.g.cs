@@ -800,6 +800,12 @@ internal static unsafe partial class Native
     internal static partial void kmip_parts_free(nint parts);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_plan_purge(nint client, nint uniqueIdentifier, nint reason, nint call, nint plan, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_purge(nint client, nint plan, nint call, nint purged, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_batch_new(nint client);
 
     [LibraryImport(LibraryName)]
@@ -995,6 +1001,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial void kmip_async_parts_free(nint parts);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_plan_purge(nint poolPointer, nint uniqueIdentifier, nint reason, nint call, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_purge(nint poolPointer, nint plan, nint call, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_detect_profile(nint poolPointer, nint completion, nint user, nint error);
@@ -1729,6 +1741,8 @@ internal static unsafe partial class Native
         "kmip_parts_finish",
         "kmip_parts_close",
         "kmip_parts_free",
+        "kmip_plan_purge",
+        "kmip_purge",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -1794,6 +1808,8 @@ internal static unsafe partial class Native
         "kmip_async_parts_finish",
         "kmip_async_parts_close",
         "kmip_async_parts_free",
+        "kmip_async_plan_purge",
+        "kmip_async_purge",
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
@@ -2004,6 +2020,8 @@ internal static unsafe partial class Native
         ("kmip_async_parts_finish", "async"),
         ("kmip_async_parts_close", "async"),
         ("kmip_async_parts_free", "async"),
+        ("kmip_async_plan_purge", "async"),
+        ("kmip_async_purge", "async"),
         ("kmip_async_detect_profile", "async"),
         ("kmip_async_batch_new", "async"),
         ("kmip_async_batch_send", "async"),

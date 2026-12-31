@@ -490,7 +490,8 @@ export function callToC(
 // C to JavaScript
 // ---------------------------------------------------------------------------
 
-function idFromC(c: Loose): string | Id | null {
+/** An identifier the library gave. @internal */
+export function idFromC(c: Loose): string | Id | null {
   const said = readText(c.get('text') as Pointer | null);
   const kind = c.get('kind') as number;
   return kind === IdKind.TEXT ? said : new Id(kind, said, c.get('number') as number);

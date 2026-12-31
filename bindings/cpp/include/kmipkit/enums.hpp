@@ -270,6 +270,8 @@ enum class ErrorKind : std::uint32_t {
     ListenerClosed = 13u,
     Refused = 14u,
     Integrity = 15u,
+    /// What a plan says is not so any more (`PlanChangedError`). From 2.0.0 on.
+    PlanChanged = 16u,
     InvalidArgument = 100u,
     Internal = 101u,
     /// The `std::stop_token` of the call was stopped (`CancelledError`). From 1.4.0 on.

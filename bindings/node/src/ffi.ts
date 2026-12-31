@@ -527,6 +527,59 @@ export const kmip_wait = {
   },
 } as const;
 
+export const kmip_purge_link = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    link_type: [8, 'u'],
+    object: [16, kmip_id],
+  },
+} as const;
+
+export const kmip_purge_link_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_purge_plan = {
+  size: 184,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    plan: [16, kmip_bytes],
+    text: [32, 'p'],
+    kmip_version: [40, 'p'],
+    vendor_identification: [48, 'p'],
+    server_name: [56, 'p'],
+    server_serial_number: [64, 'p'],
+    unique_identifier: [72, kmip_id],
+    object_type: [88, 'u'],
+    initial_date: [96, 'l'],
+    state: [104, 'u'],
+    names: [112, kmip_text_list],
+    cryptographic_algorithm: [128, 'u'],
+    cryptographic_length: [132, 'i'],
+    links: [136, kmip_purge_link_list],
+    reason_code: [152, 'u'],
+    reason_message: [160, 'p'],
+    steps: [168, kmip_u32_list],
+  },
+} as const;
+
+export const kmip_purged = {
+  size: 56,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    unique_identifier: [16, kmip_id],
+    done: [32, kmip_done_list],
+    confirmed: [48, 'b'],
+  },
+} as const;
+
 export const kmip_async_transport = {
   size: 88,
   fields: {
@@ -3566,6 +3619,8 @@ export interface Functions {
   kmip_parts_finish(parts: Memory, response: Memory, error: Memory): number;
   kmip_parts_close(parts: Memory): undefined;
   kmip_parts_free(parts: Memory): undefined;
+  kmip_plan_purge(client: Memory, uniqueIdentifier: Memory, reason: Memory, call: Memory, plan: Memory, error: Memory): number;
+  kmip_purge(client: Memory, plan: Memory, call: Memory, purged: Memory, error: Memory): number;
   kmip_batch_new(client: Memory): Pointer | null;
   kmip_batch_free(batch: Memory): undefined;
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
@@ -3631,6 +3686,8 @@ export interface Functions {
   kmip_async_parts_finish(parts: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_parts_close(parts: Memory): undefined;
   kmip_async_parts_free(parts: Memory): undefined;
+  kmip_async_plan_purge(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_purge(poolPointer: Memory, plan: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
@@ -3842,6 +3899,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_parts_finish: 'async',
   kmip_async_parts_close: 'async',
   kmip_async_parts_free: 'async',
+  kmip_async_plan_purge: 'async',
+  kmip_async_purge: 'async',
   kmip_async_detect_profile: 'async',
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',

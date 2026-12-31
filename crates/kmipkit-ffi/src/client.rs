@@ -3094,7 +3094,10 @@ pub struct kmip_transport {
     /// Sends one request message (in TTLV, or in `encoding`) and leaves the
     /// response, written in the same, in `reply`
     /// with `kmip_reply_set`, or the reason there is none with
-    /// `kmip_reply_fail` or `kmip_reply_fail_with`.
+    /// `kmip_reply_fail` or `kmip_reply_fail_with`. If its connection is lost it
+    /// fails, and does not open another by itself: the library cannot see that,
+    /// and `kmip_purge` would destroy an object through a connection on which
+    /// nobody looked at it.
     pub exchange: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, *mut kmip_reply)>,
     /// Called once: when the client is freed; when an exchange fails (the
     /// function said `kmip_reply_fail`, or gave no answer), since a late

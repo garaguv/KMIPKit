@@ -222,6 +222,12 @@ extern "C" {
  */
 #define KMIP_STATUS_INTEGRITY 15u
 
+/**
+ * What a plan says is not so any more (`Error::PlanChanged`). Nothing was
+ * touched: make another plan. From 2.0.0 on.
+ */
+#define KMIP_STATUS_PLAN_CHANGED 16u
+
 /* ---- The objects C only sees pointers to ---- */
 
 /**
@@ -4468,7 +4474,10 @@ typedef struct kmip_transport {
      * Sends one request message (in TTLV, or in `encoding`) and leaves the
      * response, written in the same, in `reply`
      * with `kmip_reply_set`, or the reason there is none with
-     * `kmip_reply_fail` or `kmip_reply_fail_with`.
+     * `kmip_reply_fail` or `kmip_reply_fail_with`. If its connection is lost it
+     * fails, and does not open another by itself: the library cannot see that,
+     * and `kmip_purge` would destroy an object through a connection on which
+     * nobody looked at it.
      */
     void (*exchange)(void *, const uint8_t *, size_t, kmip_reply *);
     /**
@@ -5312,6 +5321,236 @@ void kmip_parts_close(const kmip_parts *parts);
  * Null is accepted. From 2.0.0 on.
  */
 void kmip_parts_free(kmip_parts *parts);
+
+/* ---- purge ---- */
+
+/**
+ * What an object is linked to (`kmip_purge_plan.links`). From 2.0.0 on.
+ */
+typedef struct kmip_purge_link {
+    /**
+     * `sizeof(kmip_purge_link)` of the library that made it.
+     */
+    size_t size;
+    /**
+     * How (`KMIP_LINK_TYPE_*`).
+     */
+    uint32_t link_type;
+    /**
+     * To which object.
+     */
+    kmip_id object;
+} kmip_purge_link;
+
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
+typedef struct kmip_purge_link_list {
+    const kmip_purge_link *items;
+    size_t count;
+} kmip_purge_link_list;
+
+/**
+ * What `kmip_purge` would do to an object, and all that it compares before:
+ * what `kmip_plan_purge` read. Of one moment: it is not for later, nor for a
+ * second time. Freed with `kmip_response_free`. From 2.0.0 on.
+ */
+typedef struct kmip_purge_plan {
+    /**
+     * `sizeof(kmip_purge_plan)`: set by `KMIP_PURGE_PLAN_INIT`.
+     */
+    size_t size;
+    /**
+     * What the fields point to.
+     */
+    kmip_owner *owner;
+    /**
+     * The plan, as `kmip_purge` reads it: **only this field**. The others are for
+     * the program and for a person, and changing them changes nothing.
+     */
+    kmip_bytes plan;
+    /**
+     * All of it as text of several lines, for a person to read before saying yes.
+     */
+    const char *text;
+    /**
+     * The version of KMIP of the connection, as `"3.0"`.
+     */
+    const char *kmip_version;
+    /**
+     * Who the server says it is, or null: its *Vendor Identification*. With the
+     * two after it, what tells one server from another.
+     */
+    const char *vendor_identification;
+    /**
+     * Its *Server Name*, or null.
+     */
+    const char *server_name;
+    /**
+     * Its *Server Serial Number*, or null.
+     */
+    const char *server_serial_number;
+    /**
+     * The object, as the server identifies it.
+     */
+    kmip_id unique_identifier;
+    /**
+     * Its *Object Type* (`KMIP_OBJECT_TYPE_*`).
+     */
+    uint32_t object_type;
+    /**
+     * When it was made: its *Initial Date*, in seconds since 1970.
+     */
+    int64_t initial_date;
+    /**
+     * Its *State* (`KMIP_STATE_*`).
+     */
+    uint32_t state;
+    /**
+     * Its names.
+     */
+    kmip_text_list names;
+    /**
+     * Its *Cryptographic Algorithm* (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`), or 0.
+     */
+    uint32_t cryptographic_algorithm;
+    /**
+     * Its *Cryptographic Length*, or 0.
+     */
+    int32_t cryptographic_length;
+    /**
+     * What it is linked to, which stays as it is.
+     */
+    kmip_purge_link_list links;
+    /**
+     * Why, as the program said it (`KMIP_REVOCATION_REASON_CODE_*`), or 0.
+     */
+    uint32_t reason_code;
+    /**
+     * The message of that reason, or null.
+     */
+    const char *reason_message;
+    /**
+     * What would be asked for, in order (`KMIP_OPERATION_*`).
+     */
+    kmip_u32_list steps;
+} kmip_purge_plan;
+
+/** A `kmip_purge_plan` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_PURGE_PLAN_INIT \
+    ([] { kmip_purge_plan value = kmip_purge_plan(); value.size = sizeof(kmip_purge_plan); return value; }())
+#else
+#define KMIP_PURGE_PLAN_INIT { .size = sizeof(kmip_purge_plan) }
+#endif
+
+/**
+ * What `kmip_purge` did. Freed with `kmip_response_free`. From 2.0.0 on.
+ */
+typedef struct kmip_purged {
+    /**
+     * `sizeof(kmip_purged)`: set by `KMIP_PURGED_INIT`.
+     */
+    size_t size;
+    /**
+     * What the fields point to.
+     */
+    kmip_owner *owner;
+    /**
+     * The object that was.
+     */
+    kmip_id unique_identifier;
+    /**
+     * What was done to it, in order.
+     */
+    kmip_done_list done;
+    /**
+     * Whether the server, asked after, says that there is no such object: that it
+     * no longer shows it to this client, and nothing of its disks.
+     */
+    bool confirmed;
+} kmip_purged;
+
+/** A `kmip_purged` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_PURGED_INIT \
+    ([] { kmip_purged value = kmip_purged(); value.size = sizeof(kmip_purged); return value; }())
+#else
+#define KMIP_PURGED_INIT { .size = sizeof(kmip_purged) }
+#endif
+
+/**
+ * Says what `kmip_purge` would do to the object `unique_identifier`, and
+ * **changes nothing**: it reads who the server is, what it does and what the
+ * object is, and fills `plan`, from `KMIP_PURGE_PLAN_INIT` and freed with
+ * `kmip_response_free`. A convenience of this library, not an operation of KMIP.
+ *
+ * The steps depend on the *State*: *Deactivate* if it is *Active*, or *Revoke* if
+ * `reason` (`kmip_item_revocation_reason`, or null) is a compromise; *Destroy*,
+ * unless it is destroyed already; and *Obliterate*. The reason is sent only with
+ * the first. `call` says what each request is sent with, or null; an asynchronous
+ * indicator, extensions and `values_as_given` are of one request, and are refused.
+ *
+ * KMIP 3.0 only: before it there is no *Obliterate*, and it is
+ * `KMIP_STATUS_INVALID_REQUEST` with nothing sent; so is a server that does not
+ * list one of the steps in its *Query*. A type, a state, a date or a name that the
+ * server does not say, or that cannot be read, is `KMIP_STATUS_INVALID_RESPONSE`.
+ *
+ * ```c
+ * kmip_purge_plan plan = KMIP_PURGE_PLAN_INIT;
+ * if (kmip_plan_purge(client, &id, NULL, NULL, &plan, &error) == KMIP_STATUS_OK) {
+ *     puts(plan.text);
+ *     kmip_purged purged = KMIP_PURGED_INIT;
+ *     if (yes && kmip_purge(client, &plan, NULL, &purged, &error) == KMIP_STATUS_OK)
+ *         puts(purged.confirmed ? "gone" : "not confirmed");
+ *     kmip_response_free(&purged);
+ *     kmip_response_free(&plan);
+ * }
+ * ```
+ *
+ * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if `client` or
+ * `unique_identifier` is null, it has no text, `reason` is not a *Revocation
+ * Reason*, or `plan` does not come from its `_INIT` macro. From 2.0.0 on.
+ */
+kmip_status kmip_plan_purge(
+    kmip_client *client,
+    const kmip_id *unique_identifier,
+    const kmip_item *reason,
+    const kmip_call *call,
+    kmip_purge_plan *plan,
+    kmip_error **error);
+
+/**
+ * Destroys the object of `plan` and has the server erase all trace of it, **for
+ * ever**: the steps of the plan, all of them and no other. It fills `purged`, from
+ * `KMIP_PURGED_INIT` and freed with `kmip_response_free`.
+ *
+ * Before the first it reads again who the server is and what the object is. If
+ * anything is not as in the plan (another server or version, another state, a name
+ * that it did not have, no such object), it is `KMIP_STATUS_PLAN_CHANGED`, and
+ * nothing was touched. Every step is sent once. If one is refused or has no answer
+ * no other is sent, and the error has `interrupted` in `kmip_error_get_values`, with
+ * what was done and whether it is sure. After either, make another plan.
+ *
+ * **KMIP has no request that compares and destroys.** Between the last reading and
+ * *Destroy* there is a moment in which another program can begin to use the object,
+ * or give it a name, and it is destroyed all the same; or put another in its place
+ * with the same identifier, and then that one is. While a purge runs, nobody else
+ * should change the object.
+ *
+ * **What only the object opens is lost**: data, and every key that was wrapped with it,
+ * which KMIP does not list. The audit log and the backups of the server stay, and so do the links of other
+ * objects to it, the keys derived from it and the copies given out or wrapped.
+ *
+ * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if `client` or
+ * `plan` is null, `plan` is not one that `kmip_plan_purge` gave, or `purged` does not
+ * come from its `_INIT` macro. From 2.0.0 on.
+ */
+kmip_status kmip_purge(
+    kmip_client *client,
+    const kmip_purge_plan *plan,
+    const kmip_call *call,
+    kmip_purged *purged,
+    kmip_error **error);
 
 /* ---- batch ---- */
 
@@ -6279,6 +6518,40 @@ void kmip_async_parts_close(const kmip_async_parts *parts);
  * part under way ends as it would. Null is accepted. From 2.0.0 on.
  */
 void kmip_async_parts_free(kmip_async_parts *parts);
+
+/**
+ * `kmip_plan_purge` without waiting: `unique_identifier`, `reason` and `call` are
+ * its own, and are read before this returns. `completion` is called with `user` on
+ * the thread of the pool: if it went well, its `response` is a
+ * `const kmip_purge_plan *`, lent for the call. Copy its `plan` to purge with it. From
+ * 2.0.0 on.
+ */
+kmip_status kmip_async_plan_purge(
+    const kmip_async_pool *pool_pointer,
+    const kmip_id *unique_identifier,
+    const kmip_item *reason,
+    const kmip_call *call,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_purge` without waiting: `plan` and `call` are its own, and are read before
+ * this returns. Its requests go one after the other on one connection. `completion`
+ * is called with `user` on the thread of the pool: if it went well, its `response` is
+ * a `const kmip_purged *`, lent for the call.
+ *
+ * `kmip_async_pool_cancel` stops it: no other step is sent, and it ends with
+ * `KMIP_STATUS_CANCELLED`. If one had been sent the error has `interrupted`, and
+ * `done` has what was done, with the one under way not sure. From 2.0.0 on.
+ */
+kmip_status kmip_async_purge(
+    const kmip_async_pool *pool_pointer,
+    const kmip_purge_plan *plan,
+    const kmip_call *call,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
 
 /**
  * `kmip_profile_detect` without waiting: asks the server what it is

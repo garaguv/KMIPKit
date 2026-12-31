@@ -8,7 +8,8 @@ use crate::spec::{ObjectType, Operation};
 
 /// A call of several requests that stopped after one of them did something, or
 /// may have ([`Error::Interrupted`]), or, of wrapping a key for a cloud, at any but
-/// the first, to say at which: what was done, what is left in the server,
+/// the first, and of a [`purge`](super::Client::purge), at any of its steps, to say at
+/// which: what was done, what is left in the server,
 /// and whether to make the call again. From 2.0.0 on.
 #[derive(Debug)]
 #[non_exhaustive]

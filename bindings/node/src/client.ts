@@ -33,7 +33,7 @@ import * as ffi from './ffi.ts';
 import { BEGIN, inParts } from './in_parts.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
-import type { Arena, Callback, Pointer } from './native.ts';
+import type { Arena, Callback, Layout, Pointer, Struct } from './native.ts';
 import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, Operations, PollResponse } from './operations.ts';
 import type { Line, Made } from './parts.ts';
@@ -41,6 +41,8 @@ import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import type { DetectedProfile } from './profiles.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
+import type { Purged } from './purge.ts';
+import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
 import type { Given } from './structure.ts';
@@ -96,6 +98,9 @@ export interface Transport {
    * that nothing was sent), an `HttpError` and an `InvalidResponse` are those of the call too:
    * `throw new TimeoutFailure(why)`. An error with the code `ETIMEDOUT`, and that of
    * `AbortSignal.timeout`, is a `TimeoutFailure` too. From 1.6.0 on.
+   *
+   * If its connection is lost it fails, and does not open another by itself: the library cannot see
+   * that, and `Client.purge` would destroy an object through a connection on which nobody looked at it.
    *
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
@@ -847,6 +852,84 @@ export class Client extends inParts(Operations<'client'>) {
           off().kmip_retire(handle, identifier, given, known, answer.address, error),
         );
         return takeResponse(DestroyResponse, answer);
+      });
+    });
+  }
+
+  /** Says what `purge` would do to the object, and changes nothing: it reads who the server is, what it
+   * does and what the object is (Rust: `client.plan_purge(id, reason)`).
+   *
+   *     const plan = await client.planPurge(key);
+   *     console.log(String(plan));
+   *     if (yes) console.log((await client.purge(plan)).confirmed);
+   *
+   * The steps depend on the *State*: *Deactivate* if it is *Active*, or *Revoke* if `reason`
+   * (`revocationReason(code)`) is a compromise; *Destroy*, unless it is destroyed already; and
+   * *Obliterate*. The reason is sent only with the first. `call` says what each request is sent with:
+   * settings, a time limit and fields of the header.
+   *
+   * KMIP 3.0 only: before it there is no *Obliterate*, and it is an `InvalidRequest` with nothing sent;
+   * so is a server that does not list one of the steps in its *Query*. A type, a state, a date or a name
+   * that the server does not say, or that cannot be read, is an `InvalidResponse`. From 2.0.0 on. */
+  async planPurge(
+    uniqueIdentifier: string | Id,
+    reason?: Item | Given<RevocationReason> | null,
+    call?: Call | null,
+  ): Promise<PurgePlan> {
+    return await this.#purging(
+      ffi.kmip_purge_plan,
+      (keep) => {
+        const asked = askedToC(uniqueIdentifier, reason, call, keep, false);
+        return (handle, answer, error) => off().kmip_plan_purge(handle, ...asked, answer, error);
+      },
+      (answer) => new PurgePlan(answer),
+    );
+  }
+
+  /** Destroys the object of `plan` and has the server erase all trace of it, **for ever**: the steps of
+   * the plan, all of them and no other (Rust: `client.purge(&plan)`).
+   *
+   * Before the first it reads again who the server is and what the object is. If anything is not as in
+   * the plan (another server or version, another state, a name that it did not have, no such object), it
+   * is a `PlanChanged`, and nothing was touched. Every step is sent once. If one is refused or has no
+   * answer no other is sent, and the error has `values.interrupted`, with what was done and whether it is
+   * sure in `values.done`. After either, make another plan.
+   *
+   * **KMIP has no request that compares and destroys.** Between the last reading and *Destroy* there is
+   * a moment in which another program can begin to use the object, or give it a name, and it is destroyed
+   * all the same; or put another in its place with the same identifier, and then that one is. While a
+   * purge runs, nobody else should change the object.
+   *
+   * **What only the object opens is lost**: data, and every key that was wrapped with it, which KMIP
+   * does not list. The audit log and the backups of the server stay, and so do the links of other objects to it, the
+   * keys derived from it and the copies given out or wrapped. From 2.0.0 on. */
+  async purge(plan: PurgePlan, call?: Call | null): Promise<Purged> {
+    return await this.#purging(
+      ffi.kmip_purged,
+      (keep) => {
+        const [told, sent] = [planOf(plan).toC(keep), callToC(call, keep)];
+        return (handle, answer, error) => off().kmip_purge(handle, told, sent, answer, error);
+      },
+      purgedFromC,
+    );
+  }
+
+  /** What the function that `write` gives fills, read. */
+  async #purging<L extends Layout, T>(
+    layout: L,
+    write: (keep: Keep) => (handle: Pointer, answer: Pointer, error: Pointer) => Promise<number>,
+    read: (answer: Struct<L>) => T,
+  ): Promise<T> {
+    return await keeping(async (keep) => {
+      const send = write(keep);
+      return this.#call(async (handle) => {
+        const answer = keep.struct(layout);
+        await attemptOff(keep, (error) => send(handle, answer.address, error));
+        try {
+          return read(answer);
+        } finally {
+          lib().kmip_response_free(answer.address);
+        }
       });
     });
   }

@@ -337,6 +337,26 @@ runs the sequence asynchronously on one pooled connection. Because retire is
 multi-message, it has no `.Request` for a batch
 ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Destroying an object and all trace of it
+
+From 2.0.0 on, over KMIP 3.0. `client.PlanPurge(id)` only reads, and says what would be done; `client.Purge(plan)` does it if nothing changed.
+
+> [!WARNING]
+> **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and
+> every key that was wrapped with it. KMIP has no request that compares and destroys: an object that another program begins to use in the moment between the
+> last look and *Destroy* is destroyed all the same. While a purge runs, nobody else should change it. What stays,
+> and what else can go wrong, is in [the page of every
+> language](../shortcuts.md#destroying-an-object-and-all-trace-of-it).
+
+```csharp
+PurgePlan plan = client.PlanPurge(key);
+Console.WriteLine(plan);
+Purged purged = client.Purge(plan); // only once somebody has looked at the plan
+Console.WriteLine(purged.Confirmed);
+```
+
+`PurgePlan` has `KmipVersion`, `VendorIdentification`, `ServerName`, `ServerSerialNumber`, `UniqueIdentifier`, `ObjectType`, `InitialDate`, `State`, `Names`, `CryptographicAlgorithm`, `CryptographicLength`, `Links`, `ReasonCode`, `ReasonMessage`, `Steps` (the names of KMIP; the date in seconds since 1970), and its `ToString()` is for a person to read. Its links are `PurgeLink`: `LinkType` and `Object`. `Purged` has `UniqueIdentifier`, `Done` and `Confirmed`: whether the server says after it that there is no such object. If anything is not as in the plan it is `ErrorKind.PlanChanged`, and nothing was touched; if it stopped half way the error has `Values.Interrupted`, with what was done. Both take a `Call`, and the plan a reason too. `AsyncPool` has `PlanPurgeAsync` and `PurgeAsync`.
+
 ## Where they are tested
 
 `ShortcutsTest` in `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` checks

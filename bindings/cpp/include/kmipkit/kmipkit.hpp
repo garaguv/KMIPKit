@@ -20,6 +20,7 @@
 #include "kmipkit/pool.hpp"
 #include "kmipkit/probe.hpp"
 #include "kmipkit/profile.hpp"
+#include "kmipkit/purge.hpp"
 #include "kmipkit/request_hook.hpp"
 #include "kmipkit/secret.hpp"
 #include "kmipkit/server_requests.hpp"

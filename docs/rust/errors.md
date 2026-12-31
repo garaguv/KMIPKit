@@ -2,7 +2,7 @@
 
 Part of the [Rust guide](../rust.md). Every call returns
 `Result<_, kmipkit::Error>`. This page is how a Rust program reads that
-error. The fifteen kinds, what causes each and what to do about it are the
+error. The sixteen kinds, what causes each and what to do about it are the
 same in every language and live in
 [diagnostics.md](../diagnostics.md#error-kinds); hints, previews
 and traces in Rust are in [diagnostics](diagnostics.md).
@@ -65,7 +65,7 @@ if let Err(error) = client.get(&id).send() {
 }
 ```
 
-`ErrorKind` is the stable part: fifteen kinds, each with a number that never
+`ErrorKind` is the stable part: sixteen kinds, each with a number that never
 changes (`kind.code()`), the same in every language. Decide by the kind
 first; look inside the error only for what the kind does not say.
 
@@ -169,9 +169,10 @@ can be added without breaking programs.
 | `Transport(transport::Error::ListenerClosed)` | `ListenerClosed` | A listener was closed (`Listener::close`), perhaps while `accept` waited in another thread. Nothing was sent: stop accepting ([answering the server](server-requests.md#stopping)). |
 | `Refused(String)` | `Refused` | The request hook ([`ClientBuilder::request_hook`](request-hook.md)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent. |
 | `Integrity(String)` | `Integrity` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on. |
+| `PlanChanged(String)` | `PlanChanged` | What a plan says is not so any more: the object of a [purge](../shortcuts.md#destroying-an-object-and-all-trace-of-it), the server or the connection is another, and the message says how. From 2.0.0 on. Nothing was touched: make another plan. |
 | `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
 | `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` is false of it, whether the KMS was asked or not (from 1.6.0 on). From 1.3.0 on. |
-| `Interrupted(of)` | That of `of.error` | A call of several requests stopped after one of them did something, or may have: wrapping a key [for a cloud](byok.md), [waiting](batches.md#asynchronous-operations) for a deferred answer, or `key_or_create` of [crypto-agility](agility.md#keys-by-name-rotation-and-the-inventory). `of.during` is the request that failed, `of.done` what was done to your objects and `of.left` what the call made and is in the server, each with whether it is sure; `of.may_repeat`, whether to make the call again does nothing twice; `of.correlation_value`, what to wait for again. `cause()` gives `of.error`. From 2.0.0 on; before, `Byok`. |
+| `Interrupted(of)` | That of `of.error` | A call of several requests stopped after one of them did something, or may have: wrapping a key [for a cloud](byok.md), [waiting](batches.md#asynchronous-operations) for a deferred answer, a [purge](../shortcuts.md#destroying-an-object-and-all-trace-of-it), or `key_or_create` of [crypto-agility](agility.md#keys-by-name-rotation-and-the-inventory). `of.during` is the request that failed, `of.done` what was done to your objects and `of.left` what the call made and is in the server, each with whether it is sure; `of.may_repeat`, whether to make the call again does nothing twice; `of.correlation_value`, what to wait for again. `cause()` gives `of.error`. From 2.0.0 on; before, `Byok`. |
 | `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
 | `LaterRequest(error)` | That of `error` | A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`, and those of [crypto-agility](agility.md) on keys and certificates. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |

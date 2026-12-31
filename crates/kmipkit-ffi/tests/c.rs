@@ -1157,6 +1157,34 @@ fn the_rest_of_the_common_tests_pass_from_c() {
     assert_eq!(printed, "ok\n");
 }
 
+/// Those of destroying an object and all trace of it (`tests/c/common_purge.c`), with a
+/// server for each way of each line of the list.
+#[test]
+fn the_common_tests_of_a_purge_pass_from_c() {
+    let ground = Ground::new("c-common-purge");
+    let list = root().join("tests/common/cases.txt");
+    let text = fs::read_to_string(&list).unwrap();
+    let scripts: Vec<String> = (text.lines())
+        .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
+        .filter(|script| *script == "3.0" || script.starts_with("3.0,"))
+        .chain(["3.0,Destroy:Holds", "3.0"])
+        .flat_map(|script| [script; 2])
+        .map(|script| {
+            let line = fake::line::Line::script(script);
+            let port = servers::serve_line(&ground.certificates, &line);
+            format!("{script}={port}")
+        })
+        .collect();
+    let printed = ground.run_test_program_with(
+        "common_purge",
+        &[
+            ("KMIP_TEST_CASES", list.display().to_string()),
+            ("KMIP_TEST_SCRIPTS", scripts.join(" ")),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
+}
+
 /// Those of the calls of several requests (`tests/c/common_waiting.c`), with a server
 /// for each script of the list, as many times as it is there.
 #[test]
@@ -1236,6 +1264,8 @@ fn the_common_tests_of_parts_pass_from_c() {
         .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
         .filter(|script| script.starts_with("Streams"))
         .flat_map(|script| [script; 2])
+        // Not a common case: only here is the text of a part that had gone read.
+        .chain(["Streams,Hash:Holds"])
         .map(|script| {
             let line = fake::line::Line::script(script);
             let port = servers::serve_line(&ground.certificates, &line);
@@ -1266,7 +1296,7 @@ fn the_common_tests_of_parts_pass_from_c() {
             looked += 1;
         }
     }
-    assert_eq!(looked, 5);
+    assert_eq!(looked, 6);
 }
 
 /// Data in parts (`tests/c/parts.c`), and each order of freeing it and its client.

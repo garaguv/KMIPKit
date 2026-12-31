@@ -496,6 +496,55 @@ internal unsafe struct KmipWait
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipPurgeLink
+{
+    public nuint Size;
+    public uint LinkType;
+    public KmipId Object;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipPurgeLinkList
+{
+    public nint Items;
+    public nuint Count;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipPurgePlan
+{
+    public nuint Size;
+    public nint Owner;
+    public KmipBytes Plan;
+    public nint Text;
+    public nint KmipVersion;
+    public nint VendorIdentification;
+    public nint ServerName;
+    public nint ServerSerialNumber;
+    public KmipId UniqueIdentifier;
+    public uint ObjectType;
+    public long InitialDate;
+    public uint State;
+    public KmipTextList Names;
+    public uint CryptographicAlgorithm;
+    public int CryptographicLength;
+    public KmipPurgeLinkList Links;
+    public uint ReasonCode;
+    public nint ReasonMessage;
+    public KmipU32List Steps;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipPurged
+{
+    public nuint Size;
+    public nint Owner;
+    public KmipId UniqueIdentifier;
+    public KmipDoneList Done;
+    public byte Confirmed;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipAsyncTransport
 {
     public nuint Size;

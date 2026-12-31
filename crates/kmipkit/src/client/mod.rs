@@ -73,7 +73,11 @@ pub use batch::{Batch, BatchResults, Receipt};
 pub use batch::Requests;
 #[doc(hidden)]
 pub use calls::Machine;
-pub use calls::{Call, InParts, Parts, PoolWaitFor, Retire, Unverified, WaitFor};
+#[doc(hidden)]
+pub use calls::Purging;
+pub use calls::{
+    Call, InParts, Parts, PoolWaitFor, PurgePlan, Purged, Retire, Unverified, WaitFor,
+};
 // For the C library, whose batches are filled before there is a `Batch`.
 pub(crate) use core::connection_lost;
 #[doc(hidden)]
@@ -131,7 +135,7 @@ use crate::{Secret, Version};
 ///
 /// - what happened: its `Display` text;
 /// - what may fix it: [`Error::hint`], when the library can tell;
-/// - what a program should do: [`Error::kind`], one of fifteen
+/// - what a program should do: [`Error::kind`], one of sixteen
 ///   [`ErrorKind`]s whose numbers never change.
 ///
 /// An answer of the server that arrived whole and could not be read is not
@@ -305,12 +309,21 @@ pub enum Error {
     /// ([`Error::nothing_was_sent`] tells them apart). Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Key(String),
-    /// A call of several requests ([`crate::byok::wrap`], [`Client::wait_for`])
+    /// A call of several requests ([`crate::byok::wrap`], [`Client::wait_for`],
+    /// [`Client::purge`])
     /// stopped after one of them did something, or may have: what was done, what
     /// is left in the server and whether to call again are inside. Its kind, and
     /// all that this error answers, are those of
     /// [`error`](Interrupted::error). From 2.0.0 on.
     Interrupted(Box<Interrupted>),
+    /// The object of a [`PurgePlan`], the server or the connection is not as the
+    /// plan says: what is different. [`Client::purge`] touched nothing. From 2.0.0 on.
+    PlanChanged(String),
+    /// Why a call of several requests stopped, when no request failed: the program said
+    /// so, or an object is no longer as it was; and its kind. Inside an
+    /// [`Error::Interrupted`], which says what may have been done. From 2.0.0 on.
+    #[doc(hidden)]
+    Stopped(ErrorKind, String),
     /// Moving the objects of a server to another ([`crate::transfer`]) cannot
     /// begin: a name, a journal or a wrapping key that cannot be used, or a
     /// target that makes no objects. Its kind is
@@ -470,7 +483,8 @@ impl fmt::Display for Message<'_> {
             Error::Integrity(what)
             | Error::Envelope(what)
             | Error::Key(what)
-            | Error::Transfer(what) => f.write_str(what),
+            | Error::Transfer(what)
+            | Error::Stopped(_, what) => f.write_str(what),
             Error::PoolTimeout { waited } => {
                 write!(
                     f,
@@ -491,6 +505,9 @@ impl fmt::Display for Message<'_> {
                     write!(f, "{separator}{version}")?;
                 }
                 Ok(())
+            }
+            Error::PlanChanged(what) => {
+                write!(f, "nothing was touched: it is not as in the plan: {what}")
             }
             // Written above, with the origin of what failed.
             Error::Interrupted(_) | Error::LaterRequest(_) => Ok(()),
@@ -538,6 +555,18 @@ impl Error {
                      arrived. {}",
                     profile_sentence()
                 ));
+            }
+            Error::InvalidRequest(protocol::Error::NotInVersion { what, .. })
+                if what == spec::Enumeration::name(spec::Operation::Obliterate) =>
+            {
+                "to erase all trace of an object is of KMIP 3.0. `client.retire()` destroys it in \
+                 every version, and leaves its record."
+            }
+            Error::InvalidRequest(protocol::Error::Invalid { tag, .. })
+                if *tag == TagId::from(Tag::Operation) =>
+            {
+                "it was not sent, since the server would refuse it half way. `client.retire()` \
+                 destroys an object, and leaves its record."
             }
             Error::InvalidRequest(protocol::Error::NotInVersion { .. }) => {
                 "the connection speaks the KMIP version `Client::version` says, agreed with the \
@@ -615,13 +644,18 @@ impl Error {
             Error::Closed => {
                 "after an error or their end the parts take nothing more: begin again with the first."
             }
+            Error::PlanChanged(_) => {
+                "look at what is different, and make another plan (`client.plan_purge()`): a plan \
+                 is of one moment, and is not for a second time."
+            }
             Error::Encode(_)
             | Error::UnexpectedResponse(_)
             | Error::File(_)
             | Error::NotPerformed
             | Error::Envelope(_)
             | Error::Key(_)
-            | Error::Transfer(_) => return None,
+            | Error::Transfer(_)
+            | Error::Stopped(..) => return None,
         };
         Some(hint.to_string())
     }
@@ -713,7 +747,8 @@ impl Error {
             | Error::LaterRequest(_)
             | Error::Key(_)
             | Error::Envelope(_)
-            | Error::Transfer(_) => false,
+            | Error::Transfer(_)
+            | Error::Stopped(..) => false,
             Error::Transport(transport::Error::Io(error)) => {
                 transport::is_opening(error) || core::is_connection_lost(error)
             }
@@ -1564,9 +1599,11 @@ impl std::error::Error for Error {
             | Error::NotInProduct { .. }
             | Error::Refused(_)
             | Error::Integrity(_)
+            | Error::PlanChanged(_)
             | Error::Envelope(_)
             | Error::Key(_)
             | Error::Transfer(_)
+            | Error::Stopped(..)
             | Error::PoolTimeout { .. }
             | Error::PoolClosed
             | Error::Closed
@@ -3492,6 +3529,8 @@ mod tests {
             },
             Error::Refused("a reason".to_string()),
             Error::Integrity("changed".to_string()),
+            Error::PlanChanged("a name".to_string()),
+            Error::Stopped(ErrorKind::Refused, "half way".to_string()),
             Error::Envelope("a file".to_string()),
             Error::Key("too short".to_string()),
             Error::Transfer("a journal".to_string()),
@@ -3666,6 +3705,8 @@ mod tests {
                 | Error::NotInProduct { .. }
                 | Error::Refused(_)
                 | Error::Integrity(_)
+                | Error::PlanChanged(_)
+                | Error::Stopped(..)
                 | Error::Envelope(_)
                 | Error::Key(_)
                 | Error::Transfer(_)

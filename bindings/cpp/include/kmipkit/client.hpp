@@ -18,6 +18,7 @@
 #include "kmipkit/options.hpp"
 #include "kmipkit/parts.hpp"
 #include "kmipkit/profile.hpp"
+#include "kmipkit/purge.hpp"
 #include "kmipkit/server_requests.hpp"
 #include "kmipkit/shortcuts.hpp"
 #include "kmipkit/transport.hpp"
@@ -138,6 +139,54 @@ public:
         std::optional<spec::State> known_state = std::nullopt) {
         return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state);
     }
+
+    /// Says what `purge` would do to the object, and changes nothing: it reads who the server is, what
+    /// it does and what the object is.
+    ///
+    ///     const auto plan = client.plan_purge(key);
+    ///     std::cout << plan << std::endl;
+    ///     if (yes) {
+    ///         const auto purged = client.purge(plan);
+    ///     }
+    ///
+    /// The steps depend on the *State*: *Deactivate* if it is *Active*, or *Revoke* if
+    /// `revocation_reason` is a compromise; *Destroy*, unless it is destroyed already; and
+    /// *Obliterate*. The reason is sent only with the first. `call` is what each request is sent with:
+    /// settings, a time limit and fields of the header.
+    ///
+    /// KMIP 3.0 only: before it there is no *Obliterate*, and it is `ErrorKind::InvalidRequest` with
+    /// nothing sent; so is a server that does not list one of the steps in its *Query*. A type, a state,
+    /// a date or a name that the server does not say, or that cannot be read, is
+    /// `ErrorKind::InvalidResponse`. From 2.0.0 on.
+    [[nodiscard]] PurgePlan plan_purge(
+        const Id& unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {});
+    [[nodiscard]] PurgePlan plan_purge(
+        std::string_view unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {}) {
+        return plan_purge(Id::of(std::string(unique_identifier)), revocation_reason, call);
+    }
+
+    /// Destroys the object of `plan` and has the server erase all trace of it, **for ever**: the steps
+    /// of the plan, all of them and no other.
+    ///
+    /// Before the first it reads again who the server is and what the object is. If anything is not as
+    /// in the plan (another server or version, another state, a name that it did not have, no such
+    /// object), it is `ErrorKind::PlanChanged`, and nothing was touched. Every step is sent once. If one
+    /// is refused or has no answer no other is sent, and the error has `ErrorValues::interrupted`, with
+    /// what was done and whether it is sure in `done`. After either, make another plan.
+    ///
+    /// **KMIP has no request that compares and destroys.** Between the last reading and *Destroy* there
+    /// is a moment in which another program can begin to use the object, or give it a name, and it is
+    /// destroyed all the same; or put another in its place with the same identifier, and then that one
+    /// is. While a purge runs, nobody else should change the object.
+    ///
+    /// **What only the object opens is lost**: data, and every key that was wrapped with it, which KMIP
+    /// does not list. The audit log and the backups of the server stay, and so do the links of other objects to it, the
+    /// keys derived from it and the copies given out or wrapped. From 2.0.0 on.
+    Purged purge(const PurgePlan& plan, const CallOptions& call = {});
 
     /// Waits for the answer of a request that the server performs asynchronously: `value` is the
     /// `Error::correlation_value` of a `PendingError`. It sends *Poll* until the server has the

@@ -52,6 +52,7 @@ pub mod parameters;
 pub mod parts;
 #[cfg(feature = "probe")]
 pub mod probe;
+pub mod purge;
 pub mod relay;
 #[cfg(test)]
 #[rustfmt::skip]

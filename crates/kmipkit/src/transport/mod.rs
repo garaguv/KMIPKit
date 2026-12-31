@@ -54,6 +54,10 @@ pub const NOTHING_SENT: &str = "the transport sent nothing";
 pub trait Transport: Send {
     /// Sends `request` and returns the response to it.
     ///
+    /// If its connection is lost it fails, and does not open another by itself: the
+    /// library cannot see that, and a [`purge`](crate::Client::purge) would destroy
+    /// an object through a connection on which nobody looked at it.
+    ///
     /// After an error the connection is in an unknown state and must not be
     /// used again, except after three errors that leave it as it was:
     /// [`Error::Configuration`], [`Error::Encoding`] (nothing was sent) and

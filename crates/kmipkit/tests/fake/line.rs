@@ -181,13 +181,18 @@ impl Line {
     /// A line that fails as `script` says, to a server that wraps keys for real:
     /// what happens to each next request of an operation, separated by commas. For
     /// the common tests, whose list has the scripts: `Create:Defers:2`,
-    /// `Poll:LostAfter`, `Destroy:Refuses:PermissionDenied`.
+    /// `Poll:LostAfter`, `Destroy:Refuses:PermissionDenied`. One that begins with
+    /// `3.0` is of KMIP 3.0, and has *Obliterate*.
     pub fn script(script: &str) -> Line {
-        let mut server = FakeServer::new(&[Version::V2_1]);
+        let mut steps = script.split(',').peekable();
+        let newer = steps.next_if_eq(&"3.0").is_some();
+        let version = if newer { Version::V3_0 } else { Version::V2_1 };
+        let mut server = FakeServer::new(&[version]);
+        server.units = newer.then_some(0);
         server.wraps = Wraps::Well;
         server.authenticates = true;
         let line = Line::new(server);
-        for step in script.split(',') {
+        for step in steps {
             // Its cryptography is real, and it takes data in parts.
             if step == "Streams" {
                 let mut server = line.server.0.lock().unwrap();

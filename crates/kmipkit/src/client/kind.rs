@@ -92,11 +92,14 @@ pub enum ErrorKind {
     /// the context or the key is not the one it was sealed with, or it is
     /// not sealed data of a format this library reads. From 1.1.0 on.
     Integrity = 15,
+    /// What a plan says is not so any more ([`Error::PlanChanged`]). Nothing was
+    /// touched: make another plan. From 2.0.0 on.
+    PlanChanged = 16,
 }
 
 impl ErrorKind {
     /// Every kind, in the order of its number.
-    pub const ALL: [ErrorKind; 15] = [
+    pub const ALL: [ErrorKind; 16] = [
         ErrorKind::Configuration,
         ErrorKind::Connection,
         ErrorKind::Timeout,
@@ -112,6 +115,7 @@ impl ErrorKind {
         ErrorKind::ListenerClosed,
         ErrorKind::Refused,
         ErrorKind::Integrity,
+        ErrorKind::PlanChanged,
     ];
 
     /// The number of this kind: the same in every version of the library
@@ -144,6 +148,7 @@ impl ErrorKind {
             ErrorKind::ListenerClosed => "LISTENER_CLOSED",
             ErrorKind::Refused => "REFUSED",
             ErrorKind::Integrity => "INTEGRITY",
+            ErrorKind::PlanChanged => "PLAN_CHANGED",
         }
     }
 
@@ -174,7 +179,8 @@ impl ErrorKind {
             | ErrorKind::Http
             | ErrorKind::ListenerClosed
             | ErrorKind::Refused
-            | ErrorKind::Integrity => Origin::Library,
+            | ErrorKind::Integrity
+            | ErrorKind::PlanChanged => Origin::Library,
         }
     }
 
@@ -309,7 +315,9 @@ impl Error {
             Error::PoolTimeout { .. } => ErrorKind::PoolTimeout,
             Error::NoCommonVersion { .. } => ErrorKind::NoCommonVersion,
             Error::Refused(_) => ErrorKind::Refused,
+            Error::Stopped(kind, _) => *kind,
             Error::Integrity(_) => ErrorKind::Integrity,
+            Error::PlanChanged(_) => ErrorKind::PlanChanged,
             Error::PoolClosed
             | Error::Closed
             | Error::File(_)
@@ -370,13 +378,14 @@ mod tests {
                 (13, "LISTENER_CLOSED"),
                 (14, "REFUSED"),
                 (15, "INTEGRITY"),
+                (16, "PLAN_CHANGED"),
             ]
         );
         for kind in ErrorKind::ALL {
             assert_eq!(ErrorKind::from_code(kind.code()), Some(kind));
         }
         assert_eq!(ErrorKind::from_code(0), None);
-        assert_eq!(ErrorKind::from_code(16), None);
+        assert_eq!(ErrorKind::from_code(17), None);
     }
 
     /// The origin of every kind: what ADR 0032 decides. The C ABI and every

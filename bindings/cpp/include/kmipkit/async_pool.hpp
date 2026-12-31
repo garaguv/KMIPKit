@@ -144,6 +144,26 @@ public:
         return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state, std::move(stop));
     }
 
+    /// `Client::plan_purge` through a connection of the pool: it changes nothing. From 2.0.0 on.
+    [[nodiscard]] std::future<PurgePlan> plan_purge(
+        const Id& unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {},
+        std::stop_token stop = {}) const;
+    [[nodiscard]] std::future<PurgePlan> plan_purge(
+        std::string_view unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {},
+        std::stop_token stop = {}) const {
+        return plan_purge(Id::of(std::string(unique_identifier)), revocation_reason, call, std::move(stop));
+    }
+
+    /// `Client::purge` through a connection of the pool: destroys the object of `plan` and has the
+    /// server erase all trace of it, **for ever**. Read there what it cannot guarantee. With `stop` no
+    /// other step is sent, and the error has what was done in `ErrorValues::done`. From 2.0.0 on.
+    [[nodiscard]] std::future<Purged> purge(
+        const PurgePlan& plan, const CallOptions& call = {}, std::stop_token stop = {}) const;
+
     /// `Client::wait_for` without blocking: each *Poll* takes a connection of the pool, and gives it
     /// back before the pause. `stop` cancels it, a *Poll* under way too. From 2.0.0 on.
     [[nodiscard]] std::future<PollResponse> wait_for(

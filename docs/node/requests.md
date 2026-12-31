@@ -399,7 +399,7 @@ And the numbers of the library itself:
 
 | Table | Members | Used by |
 |---|---|---|
-| `Status` | `OK`, `CONFIGURATION`, `CONNECTION`, `TIMEOUT`, `TLS`, `INVALID_REQUEST`, `INVALID_RESPONSE`, `SERVER`, `PENDING`, `NOT_PERFORMED`, `POOL_TIMEOUT`, `NO_COMMON_VERSION`, `HTTP`, `LISTENER_CLOSED`, `REFUSED`, `INVALID_ARGUMENT`, `INTERNAL`, `INTEGRITY`, `CANCELLED` | `error.kind` ([errors](errors.md)) |
+| `Status` | `OK`, `CONFIGURATION`, `CONNECTION`, `TIMEOUT`, `TLS`, `INVALID_REQUEST`, `INVALID_RESPONSE`, `SERVER`, `PENDING`, `NOT_PERFORMED`, `POOL_TIMEOUT`, `NO_COMMON_VERSION`, `HTTP`, `LISTENER_CLOSED`, `REFUSED`, `PLAN_CHANGED`, `INVALID_ARGUMENT`, `INTERNAL`, `INTEGRITY`, `CANCELLED` | `error.kind` ([errors](errors.md)) |
 | `Version` | `V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`) | `options.versions`, `client.version` |
 | `Encoding` | `TTLV`, `JSON`, `XML` | `options.encoding`, `item.encode` |
 | `TlsVersion` | `TLS_1_2`, `TLS_1_3` | `options.minimumTlsVersion`, `options.maximumTlsVersion` |

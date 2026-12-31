@@ -588,6 +588,55 @@ class kmip_wait(Structure):
         ("stop_user", c_void_p),
     ]
 
+
+class kmip_purge_link(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("link_type", c_uint32),
+        ("object", kmip_id),
+    ]
+
+
+class kmip_purge_link_list(Structure):
+    _fields_ = [
+        ("items", POINTER(kmip_purge_link)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_purge_plan(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("plan", kmip_bytes),
+        ("text", c_char_p),
+        ("kmip_version", c_char_p),
+        ("vendor_identification", c_char_p),
+        ("server_name", c_char_p),
+        ("server_serial_number", c_char_p),
+        ("unique_identifier", kmip_id),
+        ("object_type", c_uint32),
+        ("initial_date", c_int64),
+        ("state", c_uint32),
+        ("names", kmip_text_list),
+        ("cryptographic_algorithm", c_uint32),
+        ("cryptographic_length", c_int32),
+        ("links", kmip_purge_link_list),
+        ("reason_code", c_uint32),
+        ("reason_message", c_char_p),
+        ("steps", kmip_u32_list),
+    ]
+
+
+class kmip_purged(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("unique_identifier", kmip_id),
+        ("done", kmip_done_list),
+        ("confirmed", c_bool),
+    ]
+
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
 
 kmip_batch_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
@@ -3422,6 +3471,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_parts_finish": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_parts_close": (None, (c_void_p,)),
     "kmip_parts_free": (None, (c_void_p,)),
+    "kmip_plan_purge": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, POINTER(kmip_call), POINTER(kmip_purge_plan), POINTER(c_void_p))),
+    "kmip_purge": (c_uint32, (c_void_p, POINTER(kmip_purge_plan), POINTER(kmip_call), POINTER(kmip_purged), POINTER(c_void_p))),
     "kmip_batch_new": (c_void_p, (c_void_p,)),
     "kmip_batch_free": (None, (c_void_p,)),
     "kmip_batch_set_error_continuation": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
@@ -3487,6 +3538,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_parts_finish": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_parts_close": (None, (c_void_p,)),
     "kmip_async_parts_free": (None, (c_void_p,)),
+    "kmip_async_plan_purge": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_purge": (c_uint32, (c_void_p, POINTER(kmip_purge_plan), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
     "kmip_async_batch_send": (c_uint32, (c_void_p, c_void_p, kmip_batch_completion, c_void_p, POINTER(c_void_p))),
@@ -3698,6 +3751,8 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_parts_finish": "async",
     "kmip_async_parts_close": "async",
     "kmip_async_parts_free": "async",
+    "kmip_async_plan_purge": "async",
+    "kmip_async_purge": "async",
     "kmip_async_detect_profile": "async",
     "kmip_async_batch_new": "async",
     "kmip_async_batch_send": "async",
@@ -3747,6 +3802,7 @@ KMIP_STATUS_HTTP = 0xc
 KMIP_STATUS_LISTENER_CLOSED = 0xd
 KMIP_STATUS_REFUSED = 0xe
 KMIP_STATUS_INTEGRITY = 0xf
+KMIP_STATUS_PLAN_CHANGED = 0x10
 KMIP_ID_TEXT = 0x0
 KMIP_ID_REFERENCE = 0x1
 KMIP_ID_NAME = 0x2

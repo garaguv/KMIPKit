@@ -62,6 +62,10 @@ pub trait AsyncTransport: Send {
     /// in TTLV and, if the connection uses JSON or XML, as it was written
     /// there.
     ///
+    /// If its connection is lost it fails, and does not open another by itself: the
+    /// library cannot see that, and a [`purge`](crate::aio::Client::purge) would destroy
+    /// an object through a connection on which nobody looked at it.
+    ///
     /// After an error the connection is in an unknown state and must not be
     /// used again, except after the three errors that
     /// [`Transport::exchange`](super::Transport::exchange) names, which

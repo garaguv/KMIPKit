@@ -1848,3 +1848,47 @@ server test
 do With a client and with one of an asynchronous pool, adds a piece to a *Hash* in parts, and then something that cannot be added: a file that is not there and, where the language lets it be given, what is not data (null, another type) and with a context that has ended. Each to parts of its own. In Rust a file ends its parts, and a request hook refuses the piece.
 then Each is an error. To add and to finish after it is one too, and no *Hash* was sent.
 data Streams 0
+
+# Destroying an object and all trace of it. Each way (a client, and an asynchronous
+# pool) has a server of its own, `script` with `3.0`: of KMIP 3.0, with *Obliterate*.
+# The key of each is of AES, named `purged`, and *Active*.
+
+case purge_does_what_the_plan_says
+row Destroying an object and all trace of it
+server test
+do Plans the purge of the key, looks at it, and purges with the plan.
+then The plan has the version 3.0, the state *Active*, the name, the identifier in its text, and as steps the numbers of the line; and the key is still *Active* after it. Then the purge is confirmed, with those steps done, each sure and of the key, and the server has the key no more.
+data 3.0 64,20,61
+
+case purge_refuses_a_changed_object
+row Destroying an object and all trace of it
+server test
+do Plans the purge of the key; deactivates it; and purges with the plan. Then plans it again, purges with the new plan, and once more with the same.
+then The first purge is refused since the plan changed, and the key is still *Deactivated*. The new plan has the steps of the line, and does them. The last is refused as the first.
+data 3.0 20,61
+
+case purge_of_a_key_with_a_new_name_refused
+row Destroying an object and all trace of it
+server test
+do Plans the purge of the key; gives it another name, `in-use-again`; and purges with the plan.
+then It is refused since the plan changed, with that name in its text, and the key is still *Active*.
+data 3.0
+
+case purge_says_what_was_done
+row Destroying an object and all trace of it
+row What a call of several requests that stopped had done, and what it left
+server test
+do Plans the purge of the key, and purges with the plan on the server of the line.
+then The error says that it was interrupted, the operation that failed (its number), that it may not be made again and that nothing is left; and what was done, each with its number and whether it is sure, as the line. The text of one that destroyed the key and could not erase its record (*Obliterate* refused) begins with `the object is destroyed; its record stays`.
+data 3.0,Deactivate:Refuses:PermissionDenied 64 -
+data 3.0,Destroy:Refuses:PermissionDenied 20 64:yes
+data 3.0,Destroy:LostAfter 20 64:yes,20:yes
+data 3.0,Destroy:LateAfter:9 20 64:yes,20:no
+data 3.0,Obliterate:Refuses:PermissionDenied 61 64:yes,20:yes
+data 3.0,Obliterate:LostAfter 61 64:yes,20:yes,61:no
+
+case purge_refused_by_an_older_version
+row Destroying an object and all trace of it
+server test
+do Plans the purge of a key over KMIP 2.1.
+then It is an invalid request that says *Obliterate*, nothing was sent, and its hint names what retires an object, as the language writes it.

@@ -566,6 +566,58 @@ final class Structs {
         ADDRESS.withName("stop_user"));
 
     /**
+     * What an object is linked to ({@code kmip_purge_plan.links}). From 2.0.0 on.
+     */
+    static final StructLayout KMIP_PURGE_LINK = Layouts.struct("kmip_purge_link",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("link_type"),
+        Structs.KMIP_ID.withName("object"));
+
+    /**
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
+     */
+    static final StructLayout KMIP_PURGE_LINK_LIST = Layouts.struct("kmip_purge_link_list",
+        ADDRESS.withName("items"),
+        JAVA_LONG.withName("count"));
+
+    /**
+     * What {@code kmip_purge} would do to an object, and all that it compares before:
+     * what {@code kmip_plan_purge} read. Of one moment: it is not for later, nor for a
+     * second time. Freed with {@code kmip_response_free}. From 2.0.0 on.
+     */
+    static final StructLayout KMIP_PURGE_PLAN = Layouts.struct("kmip_purge_plan",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("owner"),
+        Structs.KMIP_BYTES.withName("plan"),
+        ADDRESS.withName("text"),
+        ADDRESS.withName("kmip_version"),
+        ADDRESS.withName("vendor_identification"),
+        ADDRESS.withName("server_name"),
+        ADDRESS.withName("server_serial_number"),
+        Structs.KMIP_ID.withName("unique_identifier"),
+        JAVA_INT.withName("object_type"),
+        JAVA_LONG.withName("initial_date"),
+        JAVA_INT.withName("state"),
+        Structs.KMIP_TEXT_LIST.withName("names"),
+        JAVA_INT.withName("cryptographic_algorithm"),
+        JAVA_INT.withName("cryptographic_length"),
+        Structs.KMIP_PURGE_LINK_LIST.withName("links"),
+        JAVA_INT.withName("reason_code"),
+        ADDRESS.withName("reason_message"),
+        Structs.KMIP_U32_LIST.withName("steps"));
+
+    /**
+     * What {@code kmip_purge} did. Freed with {@code kmip_response_free}. From 2.0.0 on.
+     */
+    static final StructLayout KMIP_PURGED = Layouts.struct("kmip_purged",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("owner"),
+        Structs.KMIP_ID.withName("unique_identifier"),
+        Structs.KMIP_DONE_LIST.withName("done"),
+        JAVA_BOOLEAN.withName("confirmed"));
+
+    /**
      * A way of the caller's own to carry the messages of an asynchronous pool
      * without blocking a thread: what {@code kmip_transport} is for a client.
      */

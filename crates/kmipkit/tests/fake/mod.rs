@@ -2240,6 +2240,7 @@ impl FakeServer {
             (Operation::CreateSplitKey, self.keeps),
             (Operation::JoinSplitKey, self.keeps),
             (Operation::Validate, self.keeps),
+            (Operation::Obliterate, self.units.is_some()),
         ]
         .into_iter()
         .filter(|(operation, does)| {

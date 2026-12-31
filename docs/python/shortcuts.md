@@ -346,6 +346,27 @@ sends one after the other on one of its connections. `Batch` has no
 `retire`: it has no request to put in a batch
 ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Destroying an object and all trace of it
+
+From 2.0.0 on, over KMIP 3.0. `client.plan_purge(id)` only reads, and says what would be done; `client.purge(plan)` does it if nothing changed.
+
+> [!WARNING]
+> **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and
+> every key that was wrapped with it. KMIP has no request that compares and destroys: an object that another program begins to use in the moment between the
+> last look and *Destroy* is destroyed all the same. While a purge runs, nobody else should change it. What stays,
+> and what else can go wrong, is in [the page of every
+> language](../shortcuts.md#destroying-an-object-and-all-trace-of-it).
+
+```python
+plan = client.plan_purge(key)
+print(plan)
+if input("Its identifier, to destroy it: ") == str(plan.unique_identifier):
+    purged = client.purge(plan)
+    print(purged.confirmed)
+```
+
+`PurgePlan` has `kmip_version`, `vendor_identification`, `server_name`, `server_serial_number`, `unique_identifier`, `object_type`, `initial_date`, `state`, `names`, `cryptographic_algorithm`, `cryptographic_length`, `links`, `reason_code`, `reason_message`, `steps` (the names of KMIP; the date in seconds since 1970), and `str(plan)` is for a person to read. Its links are `PurgeLink`: `link_type` and `object`. `Purged` has `unique_identifier`, `done` and `confirmed`: whether the server says after it that there is no such object. If anything is not as in the plan it is `PlanChanged`, and nothing was touched; if it stopped half way the error has `values.interrupted`, with what was done. Both take `call`, and the plan a `RevocationReason` too. `AsyncPool` has both, awaited.
+
 ## Where they are tested
 
 `bindings/python/tests/test_shortcuts.py` checks that the starts are

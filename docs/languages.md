@@ -120,6 +120,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | Waiting for the answer of a request that the server performs asynchronously, with a client, a pool and an asynchronous pool: how long, how often, and stopping it (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer of *Poll* as the response of the operation polled | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, read in the version of the connection, which the program gives | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -408,8 +409,9 @@ These hold these rows; what the others say, each language tests in its own way.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
 - A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
 - Waiting for the answer of a request that the server performs asynchronously: `wait_gives_the_answer`, `wait_ends_with_the_value`, `wait_says_a_lost_answer`, `wait_of_zero`, `wait_stopped_keeps_the_value`.
-- What a call of several requests that stopped had done, and what it left: `interrupted_says_what_is_left`.
+- What a call of several requests that stopped had done, and what it left: `interrupted_says_what_is_left`, `purge_says_what_was_done`.
 - Data in several requests, one part after another: `parts_give_what_one_request_gives`, `parts_of_nothing`, `parts_closed_by_an_error`, `parts_decrypted_are_unverified`, `parts_say_a_missing_result`, `parts_refuse_the_client_meanwhile`, `parts_closed_by_a_cancellation`, `parts_closed_by_what_was_not_added`.
+- Destroying an object and all trace of it: `purge_does_what_the_plan_says`, `purge_refuses_a_changed_object`, `purge_of_a_key_with_a_new_name_refused`, `purge_says_what_was_done`, `purge_refused_by_an_older_version`.
 - A Message Extension of a request, and those of its answer: `message_extensions`.
 - An operation of a vendor: `header_fields_over_others`.
 - An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.

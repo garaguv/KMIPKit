@@ -1360,6 +1360,47 @@ static void call_kmip_parts_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_parts *))f)(a[0].p);
 }
+_Static_assert(sizeof(kmip_purge_link) == 32, "kmip_purge_link");
+_Static_assert(offsetof(kmip_purge_link, size) == 0, "kmip_purge_link.size");
+_Static_assert(offsetof(kmip_purge_link, link_type) == 8, "kmip_purge_link.link_type");
+_Static_assert(offsetof(kmip_purge_link, object) == 16, "kmip_purge_link.object");
+_Static_assert(sizeof(kmip_purge_link_list) == 16, "kmip_purge_link_list");
+_Static_assert(offsetof(kmip_purge_link_list, items) == 0, "kmip_purge_link_list.items");
+_Static_assert(offsetof(kmip_purge_link_list, count) == 8, "kmip_purge_link_list.count");
+_Static_assert(sizeof(kmip_purge_plan) == 184, "kmip_purge_plan");
+_Static_assert(offsetof(kmip_purge_plan, size) == 0, "kmip_purge_plan.size");
+_Static_assert(offsetof(kmip_purge_plan, owner) == 8, "kmip_purge_plan.owner");
+_Static_assert(offsetof(kmip_purge_plan, plan) == 16, "kmip_purge_plan.plan");
+_Static_assert(offsetof(kmip_purge_plan, text) == 32, "kmip_purge_plan.text");
+_Static_assert(offsetof(kmip_purge_plan, kmip_version) == 40, "kmip_purge_plan.kmip_version");
+_Static_assert(offsetof(kmip_purge_plan, vendor_identification) == 48, "kmip_purge_plan.vendor_identification");
+_Static_assert(offsetof(kmip_purge_plan, server_name) == 56, "kmip_purge_plan.server_name");
+_Static_assert(offsetof(kmip_purge_plan, server_serial_number) == 64, "kmip_purge_plan.server_serial_number");
+_Static_assert(offsetof(kmip_purge_plan, unique_identifier) == 72, "kmip_purge_plan.unique_identifier");
+_Static_assert(offsetof(kmip_purge_plan, object_type) == 88, "kmip_purge_plan.object_type");
+_Static_assert(offsetof(kmip_purge_plan, initial_date) == 96, "kmip_purge_plan.initial_date");
+_Static_assert(offsetof(kmip_purge_plan, state) == 104, "kmip_purge_plan.state");
+_Static_assert(offsetof(kmip_purge_plan, names) == 112, "kmip_purge_plan.names");
+_Static_assert(offsetof(kmip_purge_plan, cryptographic_algorithm) == 128, "kmip_purge_plan.cryptographic_algorithm");
+_Static_assert(offsetof(kmip_purge_plan, cryptographic_length) == 132, "kmip_purge_plan.cryptographic_length");
+_Static_assert(offsetof(kmip_purge_plan, links) == 136, "kmip_purge_plan.links");
+_Static_assert(offsetof(kmip_purge_plan, reason_code) == 152, "kmip_purge_plan.reason_code");
+_Static_assert(offsetof(kmip_purge_plan, reason_message) == 160, "kmip_purge_plan.reason_message");
+_Static_assert(offsetof(kmip_purge_plan, steps) == 168, "kmip_purge_plan.steps");
+_Static_assert(sizeof(kmip_purged) == 56, "kmip_purged");
+_Static_assert(offsetof(kmip_purged, size) == 0, "kmip_purged.size");
+_Static_assert(offsetof(kmip_purged, owner) == 8, "kmip_purged.owner");
+_Static_assert(offsetof(kmip_purged, unique_identifier) == 16, "kmip_purged.unique_identifier");
+_Static_assert(offsetof(kmip_purged, done) == 32, "kmip_purged.done");
+_Static_assert(offsetof(kmip_purged, confirmed) == 48, "kmip_purged.confirmed");
+static void call_kmip_plan_purge(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const kmip_item *, const kmip_call *, kmip_purge_plan *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_purge(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_purge_plan *, const kmip_call *, kmip_purged *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
+}
 static void call_kmip_batch_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_batch * (*)(kmip_client *))f)(a[0].p);
@@ -1631,6 +1672,14 @@ static void call_kmip_async_parts_close(void *f, const value *a, value *r) {
 static void call_kmip_async_parts_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_async_parts *))f)(a[0].p);
+}
+static void call_kmip_async_plan_purge(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_id *, const kmip_item *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (kmip_completion)a[4].p, a[5].p, a[6].p);
+}
+static void call_kmip_async_purge(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_purge_plan *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (kmip_completion)a[3].p, a[4].p, a[5].p);
 }
 static void call_kmip_async_detect_profile(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4822,6 +4871,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_parts_finish", call_kmip_parts_finish, "ppp", 'u'},
     {"kmip_parts_close", call_kmip_parts_close, "p", 'v'},
     {"kmip_parts_free", call_kmip_parts_free, "p", 'v'},
+    {"kmip_plan_purge", call_kmip_plan_purge, "pppppp", 'u'},
+    {"kmip_purge", call_kmip_purge, "ppppp", 'u'},
     {"kmip_batch_new", call_kmip_batch_new, "p", 'p'},
     {"kmip_batch_free", call_kmip_batch_free, "p", 'v'},
     {"kmip_batch_set_error_continuation", call_kmip_batch_set_error_continuation, "pup", 'u'},
@@ -4887,6 +4938,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_parts_finish", call_kmip_async_parts_finish, "pppp", 'u'},
     {"kmip_async_parts_close", call_kmip_async_parts_close, "p", 'v'},
     {"kmip_async_parts_free", call_kmip_async_parts_free, "p", 'v'},
+    {"kmip_async_plan_purge", call_kmip_async_plan_purge, "ppppppp", 'u'},
+    {"kmip_async_purge", call_kmip_async_purge, "pppppp", 'u'},
     {"kmip_async_detect_profile", call_kmip_async_detect_profile, "pppp", 'u'},
     {"kmip_async_batch_new", call_kmip_async_batch_new, "p", 'p'},
     {"kmip_async_batch_send", call_kmip_async_batch_send, "ppppp", 'u'},

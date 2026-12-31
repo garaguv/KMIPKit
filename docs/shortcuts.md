@@ -207,6 +207,84 @@ takes the same three forms:
 | Go | `NewDeleteAttributeRequest(id, kmipkit.TagState)`, `WithAttributeReference(kmipkit.TagState)` | `kmipkit.VendorAttributeName{...}` | `*Item` |
 | Node.js | `deleteAttribute(id, Tag.STATE)`, `attributeReferences: [Tag.STATE]` | `['example', 'tier']` | `Item` |
 
+## Destroying an object and all trace of it
+
+*Destroy* leaves a record of the object: its names, its dates, its links. In KMIP 3.0 *Obliterate* erases it too.
+From 2.0.0 on two calls do both, on purpose: a **plan**, which only reads and says what would be done, for a
+person or a program to look at; and a **purge**, which does what the plan says if everything is still so.
+
+> [!WARNING]
+> **A purge destroys the object for ever.** What only that key opens is lost: data, and every key that was
+> wrapped with it, which then opens nothing either. KMIP does not list them: a plan without links does not say
+> that nothing depends on the key. Lost too is every record in the server that the key existed: its names, its
+> dates, its links. No call brings any of it back.
+>
+> **KMIP has no request that compares and destroys.** Between the last look and *Destroy* there is a moment in
+> which another program can begin to use the object, or give it a name: it is destroyed all the same. Or it can
+> put another object in its place with the same identifier, and then that one is destroyed. While a purge runs
+> nobody else should change the object; and where keys are imported with their identifiers, stop that first. The
+> library cannot check either.
+>
+> **A server restored from a copy passes the check.** It says that it is the same server, and has the same
+> objects with the same dates. So does another server of the same product that has neither a name nor a serial
+> number, if it has the object: the plan says when that is so. Look at which address the program goes to.
+>
+> **With a connection for each request the moment is as long as it takes to connect**, by default up to 30 seconds
+> for each address of the server. So it is with `Connection::PerRequest`, with an HTTPS server that closes after each
+> answer, and with any connection that is lost twice during the purge. Use a connection that is kept, or a short
+> `connect_timeout`.
+>
+> **What changes the connection underneath is not seen**: a transport of your own, or a proxy, that goes to another
+> server without closing the connection. The step then goes where nobody looked. A transport of your own has to fail
+> when it loses its connection, and not open another by itself.
+>
+> **What stays**: the audit log and the backups of the server, the links of other objects to this one, the keys
+> derived from it, and the copies given out or wrapped. `confirmed` says that the server no longer shows the
+> object to this client, and nothing of its disks.
+
+| Language | The plan | The purge | Through an asynchronous pool |
+|---|---|---|---|
+| Rust | `client.plan_purge(id, reason)?` | `client.purge(&plan)?` | The same of an `aio::Client`, awaited |
+| Java | `client.planPurge(id)` | `client.purge(plan)` | `pool.planPurge(id)`, `pool.purge(plan)` |
+| C# | `client.PlanPurge(id)` | `client.Purge(plan)` | `pool.PlanPurgeAsync(id)`, `pool.PurgeAsync(plan)` |
+| C++ | `client.plan_purge(id)` | `client.purge(plan)` | `pool.plan_purge(id)`, `pool.purge(plan)` |
+| Python | `client.plan_purge(id)` | `client.purge(plan)` | `await pool.plan_purge(id)`, `await pool.purge(plan)` |
+| Go | `client.PlanPurge(ctx, id, nil, nil)` | `client.Purge(ctx, plan, nil)` | The same of an `AsyncPool` |
+| Node.js | `await client.planPurge(id)` | `await client.purge(plan)` | The same of an `AsyncPool` |
+| C | `kmip_plan_purge` | `kmip_purge` | `kmip_async_plan_purge`, `kmip_async_purge` |
+
+Each takes a reason too, as [retiring](#retiring-an-object) does, or none; and what each request is sent with: settings, a
+time limit and fields of the header.
+
+**The plan** says who the server is, and of the object its type, date, state, names, algorithm, length and links; and
+the steps. An *Active* object is deactivated first, or revoked if the reason is a compromise; one that is destroyed
+already is only erased. No link is followed: the other key of a pair needs a plan of its own.
+
+**The purge** asks again who the server is and what the object is. If anything is not as in the plan (another
+server or version, another state, a name that it did not have, no such object), the error is of the kind
+`PlanChanged` and nothing was touched. A name less is no change. Then it sends each step once, and if one is
+refused or has no answer it sends no other: the error says what was done, each with whether it is sure. After
+either, make another plan. **A plan is for now**: purge with it at once, and do not keep it for another day. That a
+key is in use does not show in KMIP, and one that was not when it was planned may be now.
+
+A step goes only on the connection on which the server and the object were looked at. If that one is lost before the
+step leaves, both are looked at again. Where each request has a connection of its own (`Connection::PerRequest`, or an
+HTTPS server that closes after each answer), and once it was lost twice, they are looked at before each step, which
+then opens its own, once.
+
+| What it says | What it means |
+|---|---|
+| `Obliterate does not exist in KMIP 2.1` | It is of KMIP 3.0 only. Nothing was sent. [Retiring](#retiring-an-object) destroys the object in every version, and leaves its record. |
+| `the server does not list Obliterate...` | The server does not do all the steps, and nothing was touched. |
+| `the server is another: its Server Serial Number...` | Another server answers at that address, or another node of a cluster whose nodes have a number each. Make the plan and purge on one node. |
+| `... is not found, which is not that it is destroyed` | The server says so too of an object that this client may not see. Nothing was touched. |
+| `Deactivate was refused` | The server takes no reason there (keytend 0.10.0-rc.1): make the plan without one. Nothing was touched. |
+| `the object is destroyed; its record stays` | The server refused *Obliterate* after *Destroy*. Utimaco ESKM 8.54.9 refuses it, and *Deactivate* too, so that there an *Active* object is not touched. |
+
+It was tried on 2026-12-31 on keytend 0.10.0-rc.1, over TTLV, JSON and XML, from the six states: it is a server for
+tests, in one node. There a reason that is not a compromise is refused, and the purge stops at *Deactivate* with the
+object untouched: give none. No product of a manufacturer has been tried.
+
 ## Where the shortcuts are tested
 
 Each binding but that of Node.js checks that the request every shortcut

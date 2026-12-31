@@ -485,6 +485,7 @@ static void a_cancelled_poll_may_be_lost(void)
     struct end end = waited(&later, 2, &wait);
     CHECK(end.status == KMIP_STATUS_CANCELLED);
     CHECK(kmip_error_correlation_value(end.error).len == later.len);
+    CHECK(strstr(kmip_error_message(end.error), "before it was sent") == NULL);
     const kmip_error_values *values = kmip_error_get_values(end.error);
     CHECK(values != NULL && values->done.count == 1 && !values->done.items[0].sure);
     kmip_error_free(end.error);

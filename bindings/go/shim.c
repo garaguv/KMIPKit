@@ -428,6 +428,21 @@ kmip_status kmipkit_go_async_retire(const kmip_async_pool *pool, const kmip_id *
                              (void *)handle, error);
 }
 
+kmip_status kmipkit_go_async_plan_purge(const kmip_async_pool *pool,
+                                        const kmip_id *unique_identifier, const kmip_item *reason,
+                                        const kmip_call *call, uintptr_t handle,
+                                        kmip_error **error)
+{
+    return kmip_async_plan_purge(pool, unique_identifier, reason, call, kmipkit_go_completion,
+                                 (void *)handle, error);
+}
+
+kmip_status kmipkit_go_async_purge(const kmip_async_pool *pool, const kmip_purge_plan *plan,
+                                   const kmip_call *call, uintptr_t handle, kmip_error **error)
+{
+    return kmip_async_purge(pool, plan, call, kmipkit_go_completion, (void *)handle, error);
+}
+
 kmip_status kmipkit_go_async_detect_profile(const kmip_async_pool *pool, uintptr_t handle,
                                             kmip_error **error)
 {

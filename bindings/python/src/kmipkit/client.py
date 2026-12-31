@@ -79,6 +79,7 @@ from .errors import (
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, PollResponse, QueryResponse
 from .parts import InParts
+from .purge import Purged, PurgePlan, _asked, _planned
 
 if TYPE_CHECKING:
     from ._convert import Structure
@@ -86,6 +87,7 @@ if TYPE_CHECKING:
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
+_P = TypeVar("_P", PurgePlan, Purged)
 _log = logging.getLogger("kmipkit")
 
 
@@ -1310,6 +1312,10 @@ class Transport(Protocol):
     `raise TimeoutFailure(why)` is enough, and a `TimeoutError` of Python is one
     too. From 1.6.0 on.
 
+    If its connection is lost it fails, and does not open another by itself:
+    the library cannot see that, and `Client.purge` would destroy an object
+    through a connection on which nobody looked at it.
+
     It may also have these, from 1.4.0 on:
 
     - `encoding`, an `Encoding`: what the messages are written in, TTLV
@@ -2047,6 +2053,99 @@ class Client(_Changeable, Operations, InParts):
             keep.wipe()
             _lib().kmip_response_free(byref(c_response))
         return response
+
+    def plan_purge(
+        self,
+        unique_identifier: str | Id,
+        reason: Item | Structure | None = None,
+        *,
+        call: Call | None = None,
+    ) -> PurgePlan:
+        """Says what `purge` would do to the object, and changes nothing: it
+        reads who the server is, what it does and what the object is (Rust:
+        `client.plan_purge(id, reason)`).
+
+            plan = client.plan_purge(key)
+            print(plan)
+            if input("Its identifier, to destroy it: ") == str(plan.unique_identifier):
+                purged = client.purge(plan)
+
+        The steps depend on the *State*: *Deactivate* if it is *Active*, or
+        *Revoke* if `reason` (`RevocationReason(code)`) is a compromise;
+        *Destroy*, unless it is destroyed already; and *Obliterate*. The reason
+        is sent only with the first.
+
+        KMIP 3.0 only: before it there is no *Obliterate*, and it raises
+        `InvalidRequest` with nothing sent; so does a server that does not list
+        one of the steps in its *Query*. A type, a state, a date or a name that
+        the server does not say, or that cannot be read, raises
+        `InvalidResponse`. From 2.0.0 on.
+
+        Args:
+            unique_identifier: The object.
+            reason: Why, if it is to be said.
+            call: What each request is sent with: settings, a time limit and
+                fields of the header.
+        """
+        keep = _convert.Keep()
+        try:
+            identifier, why, sent = _asked(unique_identifier, reason, call, keep)
+            return self._purging(
+                PurgePlan,
+                lambda c, plan, error: _lib().kmip_plan_purge(
+                    c, identifier, why, sent, plan, error
+                ),
+            )
+        finally:
+            keep.wipe()
+
+    def purge(self, plan: PurgePlan, *, call: Call | None = None) -> Purged:
+        """Destroys the object of `plan` and has the server erase all trace of
+        it, **for ever**: the steps of the plan, all of them and no other (Rust:
+        `client.purge(&plan)`).
+
+        Before the first it reads again who the server is and what the object
+        is. If anything is not as in the plan (another server or version,
+        another state, a name that it did not have, no such object), it raises
+        `PlanChanged`, and nothing was touched. Every step is sent once. If one
+        is refused or has no answer no other is sent, and the error has
+        `values.interrupted`, with what was done and whether it is sure in
+        `values.done`. After either, make another plan.
+
+        **KMIP has no request that compares and destroys.** Between the last
+        reading and *Destroy* there is a moment in which another program can
+        begin to use the object, or give it a name, and it is destroyed all the
+        same; or put another in its place with the same identifier, and then
+        that one is. While a purge runs, nobody else should change the object.
+
+        **What only the object opens is lost**: data, and every key that was
+        wrapped with it, which KMIP does not list. The audit log and the
+        backups of the server stay, and so do the links
+        of other objects to it, the keys derived from it and the copies given
+        out or wrapped. From 2.0.0 on.
+        """
+        keep = _convert.Keep()
+        try:
+            told, sent = _planned(plan, call, keep)
+            return self._purging(
+                Purged,
+                lambda c, purged, error: _lib().kmip_purge(c, byref(told), sent, purged, error),
+            )
+        finally:
+            keep.wipe()
+
+    def _purging(self, kind: type[_P], give: Callable[[int, Any, Any], int]) -> _P:
+        """What `give(client, answer, error)` fills, a structure of `kind`."""
+        answer = kind._C()
+        answer.size = sizeof(kind._C)
+        error = c_void_p()
+        try:
+            with self._life.call() as handle:
+                status = give(handle, byref(answer), byref(error))
+            check(status, error)
+            return kind._read(answer)
+        finally:
+            _lib().kmip_response_free(byref(answer))
 
     def wait_for(
         self,

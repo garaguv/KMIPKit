@@ -102,6 +102,11 @@ export const Status = {
    */
   INTEGRITY: 0xf,
   /**
+   * What a plan says is not so any more (`Error::PlanChanged`). Nothing was
+   * touched: make another plan. From 2.0.0 on.
+   */
+  PLAN_CHANGED: 0x10,
+  /**
    * The caller gave something the ABI cannot use: a null pointer where one
    * is required, text that is not UTF-8, a number that names nothing.
    */

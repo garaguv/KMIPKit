@@ -62,6 +62,8 @@ public:
 
     /// Sends one request message, in TTLV or in `encoding`, and returns the response message, in
     /// the same.
+    /// If its connection is lost it fails, and does not open another by itself: the library cannot see
+    /// that, and `Client::purge` would destroy an object through a connection on which nobody looked at it.
     /// Throwing any exception fails the call and closes the transport. Only one says that nothing
     /// was sent: an `Error` whose `kind()` is `ErrorKind::Configuration`
     /// (`LibraryError(ErrorKind::Configuration, why)`), for what the transport finds before it

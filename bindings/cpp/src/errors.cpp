@@ -1,5 +1,6 @@
 #include "kmipkit/errors.hpp"
 #include "detail/convert.hpp"
+#include "detail/purge.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -203,10 +204,7 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     values.interrupted = v->interrupted;
     values.during = known<spec::Operation>(v->during);
     values.may_repeat = v->may_repeat;
-    for (const kmip_done& done : std::span(v->done.items, v->done.count)) {
-        values.done.push_back({static_cast<spec::Operation>(done.operation),
-            done.has_object ? std::optional(get_id(done.object)) : std::nullopt, done.sure});
-    }
+    values.done = get_done(v->done);
     for (const kmip_left& left : std::span(v->left.items, v->left.count)) {
         values.left.push_back({left.has_object ? std::optional(get_id(left.object)) : std::nullopt,
             get_optional_text(left.name), static_cast<spec::ObjectType>(left.object_type), left.sure,
@@ -315,6 +313,7 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
     case ErrorKind::ListenerClosed: throw ListenerClosedError(std::move(fields));
     case ErrorKind::Refused: throw RefusedError(std::move(fields));
     case ErrorKind::Integrity: throw IntegrityError(std::move(fields));
+    case ErrorKind::PlanChanged: throw PlanChangedError(std::move(fields));
     case ErrorKind::InvalidArgument: throw InvalidArgumentError(std::move(fields));
     case ErrorKind::Cancelled: throw CancelledError(std::move(fields));
     case ErrorKind::Internal:

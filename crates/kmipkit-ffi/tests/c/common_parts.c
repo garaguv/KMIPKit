@@ -127,6 +127,8 @@ struct told {
     struct bytes data;
     struct bytes tag;
     uint32_t validity;
+    char text[512];
+    bool may_be_done; /* its one step, not sure */
 };
 
 static kmip_status wait_for_it(struct told *told)
@@ -150,8 +152,13 @@ static void got(void *user, kmip_status status, kmip_async_client *client, const
 
 static void piece(void *user, kmip_status status, const void *response, const kmip_error *error)
 {
-    (void)error;
     struct told *told = user;
+    if (error != NULL) {
+        snprintf(told->text, sizeof told->text, "%s", kmip_error_message(error));
+        const kmip_error_values *values = kmip_error_get_values(error);
+        told->may_be_done =
+            values != NULL && values->done.count == 1 && !values->done.items[0].sure;
+    }
     const kmip_bytes *given = response;
     if (given != NULL) {
         append(&told->data, given->data, given->len);
@@ -625,7 +632,32 @@ static void cancelled(const row *row)
     OK(kmip_async_parts_add(parts, (const uint8_t *)"LOST", 4, piece, &lost, NULL));
     kmip_async_pool_cancel(pool, &lost);
     CHECK(wait_for_it(&lost) == KMIP_STATUS_CANCELLED);
+    CHECK(strstr(lost.text, "before it was sent") == NULL);
     OK(wait_for_it(&asked));
+    are_closed(parts, &told);
+    kmip_async_client_free(taken.client);
+    kmip_async_pool_free(pool);
+}
+
+/* Cancelled with its request in the server: it does not say that nothing was sent. */
+static void cancelled_on_its_way(void)
+{
+    const kmip_options options = to("Streams,Hash:Holds", "cancelled");
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_new(&options, 1, &pool, NULL));
+    struct told taken = {0}, told = {0}, lost = {0};
+    OK(kmip_async_pool_get(pool, got, &taken, NULL));
+    OK(wait_for_it(&taken));
+    kmip_async_parts *parts = hashing_later(taken.client);
+    OK(kmip_async_parts_add(parts, (const uint8_t *)"one", 3, piece, &told, NULL));
+    OK(wait_for_it(&told));
+    /* This sends the one before, whose answer takes half a second. */
+    OK(kmip_async_parts_add(parts, (const uint8_t *)"two", 3, piece, &lost, NULL));
+    nanosleep(&(struct timespec){.tv_nsec = 200000000}, NULL);
+    kmip_async_pool_cancel(pool, &lost);
+    CHECK(wait_for_it(&lost) == KMIP_STATUS_CANCELLED);
+    CHECK(lost.may_be_done);
+    CHECK(strstr(lost.text, "before it was sent") == NULL);
     are_closed(parts, &told);
     kmip_async_client_free(taken.client);
     kmip_async_pool_free(pool);
@@ -719,6 +751,7 @@ int main(void)
     common_parts_say_a_missing_result();
     common_parts_refuse_the_client_meanwhile();
     common_parts_closed_by_a_cancellation();
+    cancelled_on_its_way();
     common_parts_closed_by_what_was_not_added();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);

@@ -4357,6 +4357,87 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_PLAN_PURGE =
+        Library.function("kmip_plan_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Says what {@code kmip_purge} would do to the object {@code unique_identifier}, and
+     * <strong>changes nothing</strong>: it reads who the server is, what it does and what the
+     * object is, and fills {@code plan}, from {@code KMIP_PURGE_PLAN_INIT} and freed with
+     * {@code kmip_response_free}. A convenience of this library, not an operation of KMIP.
+     *
+     * The steps depend on the <em>State</em>: <em>Deactivate</em> if it is <em>Active</em>, or <em>Revoke</em> if
+     * {@code reason} ({@code kmip_item_revocation_reason}, or null) is a compromise; <em>Destroy</em>,
+     * unless it is destroyed already; and <em>Obliterate</em>. The reason is sent only with
+     * the first. {@code call} says what each request is sent with, or null; an asynchronous
+     * indicator, extensions and {@code values_as_given} are of one request, and are refused.
+     *
+     * KMIP 3.0 only: before it there is no <em>Obliterate</em>, and it is
+     * {@code KMIP_STATUS_INVALID_REQUEST} with nothing sent; so is a server that does not
+     * list one of the steps in its <em>Query</em>. A type, a state, a date or a name that the
+     * server does not say, or that cannot be read, is {@code KMIP_STATUS_INVALID_RESPONSE}.
+     *
+     * <pre>{@code
+     * kmip_purge_plan plan = KMIP_PURGE_PLAN_INIT;
+     * if (kmip_plan_purge(client, &id, NULL, NULL, &plan, &error) == KMIP_STATUS_OK) {
+     *     puts(plan.text);
+     *     kmip_purged purged = KMIP_PURGED_INIT;
+     *     if (yes && kmip_purge(client, &plan, NULL, &purged, &error) == KMIP_STATUS_OK)
+     *         puts(purged.confirmed ? "gone" : "not confirmed");
+     *     kmip_response_free(&purged);
+     *     kmip_response_free(&plan);
+     * }
+     * }</pre>
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if {@code client} or
+     * {@code unique_identifier} is null, it has no text, {@code reason} is not a <em>Revocation</em>
+     * Reason*, or {@code plan} does not come from its {@code _INIT} macro. From 2.0.0 on.
+     */
+    static int kmip_plan_purge(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment reason, MemorySegment call, MemorySegment plan, MemorySegment error) {
+        try {
+            return (int) KMIP_PLAN_PURGE.invokeExact(client, uniqueIdentifier, reason, call, plan, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PURGE =
+        Library.function("kmip_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Destroys the object of {@code plan} and has the server erase all trace of it, <strong>for</strong>
+     * ever**: the steps of the plan, all of them and no other. It fills {@code purged}, from
+     * {@code KMIP_PURGED_INIT} and freed with {@code kmip_response_free}.
+     *
+     * Before the first it reads again who the server is and what the object is. If
+     * anything is not as in the plan (another server or version, another state, a name
+     * that it did not have, no such object), it is {@code KMIP_STATUS_PLAN_CHANGED}, and
+     * nothing was touched. Every step is sent once. If one is refused or has no answer
+     * no other is sent, and the error has {@code interrupted} in {@code kmip_error_get_values}, with
+     * what was done and whether it is sure. After either, make another plan.
+     *
+     * <strong>KMIP has no request that compares and destroys.</strong> Between the last reading and
+     * <em>Destroy</em> there is a moment in which another program can begin to use the object,
+     * or give it a name, and it is destroyed all the same; or put another in its place
+     * with the same identifier, and then that one is. While a purge runs, nobody else
+     * should change the object.
+     *
+     * <strong>What only the object opens is lost</strong>: data, and every key that was wrapped with it,
+     * which KMIP does not list. The audit log and the backups of the server stay, and so do the links of other
+     * objects to it, the keys derived from it and the copies given out or wrapped.
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if {@code client} or
+     * {@code plan} is null, {@code plan} is not one that {@code kmip_plan_purge} gave, or {@code purged} does not
+     * come from its {@code _INIT} macro. From 2.0.0 on.
+     */
+    static int kmip_purge(MemorySegment client, MemorySegment plan, MemorySegment call, MemorySegment purged, MemorySegment error) {
+        try {
+            return (int) KMIP_PURGE.invokeExact(client, plan, call, purged, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_NEW =
         Library.function("kmip_batch_new", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -5678,6 +5759,49 @@ final class Native {
     static void kmip_async_parts_free(MemorySegment parts) {
         try {
             KMIP_ASYNC_PARTS_FREE.invokeExact(parts);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PLAN_PURGE =
+        Library.function("kmip_async_plan_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_plan_purge} without waiting: {@code unique_identifier}, {@code reason} and {@code call} are
+     * its own, and are read before this returns. {@code completion} is called with {@code user} on
+     * the thread of the pool: if it went well, its {@code response} is a
+     * {@code const kmip_purge_plan *}, lent for the call. Copy its {@code plan} to purge with it. From
+     * 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_plan_purge(MemorySegment poolPointer, MemorySegment uniqueIdentifier, MemorySegment reason, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PLAN_PURGE.invokeExact(poolPointer, uniqueIdentifier, reason, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PURGE =
+        Library.function("kmip_async_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_purge} without waiting: {@code plan} and {@code call} are its own, and are read before
+     * this returns. Its requests go one after the other on one connection. {@code completion}
+     * is called with {@code user} on the thread of the pool: if it went well, its {@code response} is
+     * a {@code const kmip_purged *}, lent for the call.
+     *
+     * {@code kmip_async_pool_cancel} stops it: no other step is sent, and it ends with
+     * {@code KMIP_STATUS_CANCELLED}. If one had been sent the error has {@code interrupted}, and
+     * {@code done} has what was done, with the one under way not sure. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_purge(MemorySegment poolPointer, MemorySegment plan, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PURGE.invokeExact(poolPointer, plan, call, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -8754,7 +8878,10 @@ final class Native {
      * Sends one request message (in TTLV, or in {@code encoding}) and leaves the
      * response, written in the same, in {@code reply}
      * with {@code kmip_reply_set}, or the reason there is none with
-     * {@code kmip_reply_fail} or {@code kmip_reply_fail_with}.
+     * {@code kmip_reply_fail} or {@code kmip_reply_fail_with}. If its connection is lost it
+     * fails, and does not open another by itself: the library cannot see that,
+     * and {@code kmip_purge} would destroy an object through a connection on which
+     * nobody looked at it.
      */
     static final FunctionDescriptor KMIP_TRANSPORT_EXCHANGE =
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS);
@@ -9232,6 +9359,8 @@ final class Native {
         "kmip_parts_finish",
         "kmip_parts_close",
         "kmip_parts_free",
+        "kmip_plan_purge",
+        "kmip_purge",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -9297,6 +9426,8 @@ final class Native {
         "kmip_async_parts_finish",
         "kmip_async_parts_close",
         "kmip_async_parts_free",
+        "kmip_async_plan_purge",
+        "kmip_async_purge",
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",

@@ -489,6 +489,12 @@ export class Integrity extends KmipLibraryError {
   protected static override readonly KIND: Status = Status.INTEGRITY;
 }
 
+/** What a plan says is not so any more: the object of a `PurgePlan`, the server or the connection is
+ * another, and the message says how. Nothing was touched: make another plan. From 2.0.0 on. */
+export class PlanChanged extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.PLAN_CHANGED;
+}
+
 /** The program cancelled the request, with the `signal` of its call: `cause` is the `reason` of the
  * signal. The server may have done it, unless `nothingWasSent`. */
 export class CancelledError extends KmipLibraryError {
@@ -520,6 +526,7 @@ const CLASSES: ReadonlyMap<number, new (message: string, fields?: KmipErrorField
     [Status.LISTENER_CLOSED, ListenerClosed],
     [Status.REFUSED, Refused],
     [Status.INTEGRITY, Integrity],
+    [Status.PLAN_CHANGED, PlanChanged],
     [Status.CANCELLED, CancelledError],
     [Status.INVALID_ARGUMENT, InvalidArgument],
     [Status.INTERNAL, InternalError],
@@ -729,11 +736,7 @@ function readValues(handle: Pointer): ErrorValues | null {
     interrupted: c.get('interrupted'),
     during: c.get('during') || null,
     mayRepeat: c.get('may_repeat'),
-    done: readList(ffi.kmip_done, c.get('done')).map((each) => ({
-      operation: each.get('operation'),
-      object: each.get('has_object') ? readId(each.get('object')) : null,
-      sure: each.get('sure'),
-    })),
+    done: readDone(c.get('done')),
     left: readList(ffi.kmip_left, c.get('left')).map((each) => ({
       object: each.get('has_object') ? readId(each.get('object')) : null,
       name: readText(each.get('name')),
@@ -755,6 +758,15 @@ function readProblems(handle: Pointer): LoadProblem[] {
       message: readText(c.get('message')) ?? '',
     };
   });
+}
+
+/** A copy of a `kmip_done_list`. @internal */
+export function readDone(list: Struct<typeof ffi.kmip_done_list>): Done[] {
+  return readList(ffi.kmip_done, list).map((each) => ({
+    operation: each.get('operation'),
+    object: each.get('has_object') ? readId(each.get('object')) : null,
+    sure: each.get('sure'),
+  }));
 }
 
 let readId: (id: Struct<typeof ffi.kmip_id>) => string | Id | null = () => null;

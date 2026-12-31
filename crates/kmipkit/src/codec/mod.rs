@@ -41,6 +41,7 @@ mod describe;
 pub mod json;
 pub mod xml;
 
+pub(crate) use datetime::format as date_text;
 pub(crate) use debug::Hidden;
 pub(crate) use describe::{OneLine, on_one_line};
 pub use describe::{describe, describe_naming};

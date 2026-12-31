@@ -323,7 +323,7 @@ version negotiation, and fluent calls such as
 - Everything the client decides (timeouts, retries, sizes, versions) is a
   setting of the builder with a default ([configuration.md](configuration.md),
   [decision 0017](decisions/0017-client-decisions-are-settings.md)).
-- Every error has one of fifteen kinds with a fixed number (`client/kind.rs`),
+- Every error has one of sixteen kinds with a fixed number (`client/kind.rs`),
   an origin (the server or the library) that the kind decides and, when the
   library can tell, a hint; `client/trace.rs` tells a program
   about every exchange without its secrets ([diagnostics.md](diagnostics.md),

@@ -198,6 +198,10 @@ const (
 	// changed, or the context or the key is not the one it was sealed with,
 	// or it is not sealed data. One message for all. From 1.1.0 on.
 	StatusIntegrity Status = C.KMIP_STATUS_INTEGRITY
+	// StatusPlanChanged: what a plan says is not so any more: the object of a
+	// PurgePlan, the server or the connection is another, and the message says
+	// how. Nothing was touched: make another plan. From 2.0.0 on.
+	StatusPlanChanged Status = C.KMIP_STATUS_PLAN_CHANGED
 )
 
 // String is the name of the status ("TIMEOUT", "SERVER"...).
@@ -584,11 +588,7 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 		}
 		return ptrTo(getID(id))
 	}
-	for _, d := range unsafe.Slice(v.done.items, int(v.done.count)) {
-		values.Done = append(values.Done, Done{
-			Operation: Operation(d.operation), Object: object(d.has_object, d.object), Sure: bool(d.sure),
-		})
-	}
+	values.Done = getDone(v.done)
 	for _, l := range unsafe.Slice(v.left.items, int(v.left.count)) {
 		values.Left = append(values.Left, Left{
 			Object: object(l.has_object, l.object), Name: goText(l.name),

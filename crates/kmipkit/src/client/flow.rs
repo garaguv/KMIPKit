@@ -12,9 +12,9 @@ use crate::pages::{After, Pages};
 use crate::protocol::attributes::{Attribute, DeactivationReason, Name, RevocationReason};
 use crate::protocol::operations::{
     DeactivateRequest, DestroyRequest, GetAttributesRequest, GetAttributesResponse, LocateRequest,
-    RevokeRequest,
+    Payload, RevokeRequest,
 };
-use crate::protocol::{Enumerated, Identifier, operations};
+use crate::protocol::{self, Enumerated, Identifier, operations};
 use crate::spec::{
     DeactivationReasonCode, ObjectType, Operation, ResultReason, RevocationReasonCode, State, Tag,
 };
@@ -170,6 +170,15 @@ pub(crate) enum Ending {
 }
 
 impl Ending {
+    /// Whether it can be sent: without this, it would be known half way.
+    pub(crate) fn check(&self, version: Version) -> Result<(), protocol::Error> {
+        match self {
+            Ending::Revoke(request) => request.encode(version),
+            Ending::Deactivate(request) => request.encode(version),
+        }
+        .map(drop)
+    }
+
     /// Without a `reason`, *Cessation of Operation*, or in KMIP 3.0 none: it is
     /// optional there (§6.1.14), and there are servers that refuse one.
     pub(crate) fn of(
@@ -204,7 +213,7 @@ impl Ending {
 /// Whether a server refuses with `error` because it finds no such object, which is not
 /// that it is destroyed: another node may not have it yet, or this client may not be
 /// let see it.
-fn is_not_found(error: &Error) -> bool {
+pub(crate) fn is_not_found(error: &Error) -> bool {
     refused_with(
         error,
         &[ResultReason::ItemNotFound, ResultReason::ObjectNotFound],

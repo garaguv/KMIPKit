@@ -100,7 +100,10 @@ test('a text longer than any of the library stays as it is', () => {
 
 /** The members of the interfaces and classes of the package that are not in `k`: types. */
 const TYPES = new Map(
-  ['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item', 'errors', 'types']
+  [
+    ...['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item', 'errors'],
+    ...['types', 'purge'],
+  ]
     .map((name) => readFileSync(join(import.meta.dirname, `../src/${name}.ts`), 'utf8'))
     .flatMap((source) =>
       [...source.matchAll(/^export (?:interface|class) (\w+)[^]*?\n\}/gm)].map(([body, name]) => [

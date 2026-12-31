@@ -3,6 +3,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/purge.hpp"
 #include "detail/state.hpp"
 #include "detail/waiting.hpp"
 
@@ -386,6 +387,32 @@ DestroyResponse Client::retire(
         detail::throw_error(st, err);
     }
     return detail::from_c(c_res);
+}
+
+PurgePlan Client::plan_purge(
+    const Id& unique_identifier, const std::optional<Item>& revocation_reason, const CallOptions& call) {
+    const detail::Use use(state_);
+    detail::Arena arena;
+    kmip_purge_plan plan = {};
+    plan.size = sizeof(plan);
+    detail::ResponseGuard guard(&plan);
+    kmip_error* err = nullptr;
+    detail::check(kmip_plan_purge(use.handle(), arena.id_pointer(unique_identifier),
+                      arena.optional_item(revocation_reason), arena.call_options(call), &plan, &err),
+        &err);
+    return detail::Purging::plan(plan);
+}
+
+Purged Client::purge(const PurgePlan& plan, const CallOptions& call) {
+    const detail::Use use(state_);
+    detail::Arena arena;
+    const kmip_purge_plan told = detail::Purging::write(plan);
+    kmip_purged purged = {};
+    purged.size = sizeof(purged);
+    detail::ResponseGuard guard(&purged);
+    kmip_error* err = nullptr;
+    detail::check(kmip_purge(use.handle(), &told, arena.call_options(call), &purged, &err), &err);
+    return detail::Purging::purged(purged);
 }
 
 PollResponse Client::wait_for(const std::vector<std::uint8_t>& value,

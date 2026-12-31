@@ -444,6 +444,35 @@ func softwareProtectedKey(ctx context.Context, client *kmipkit.Client) (*kmipkit
 }
 ```
 
+## Destroying an object and all trace of it
+
+From 2.0.0 on, over KMIP 3.0. `Client.PlanPurge` only reads, and says what would be done; `Client.Purge` does it if nothing changed.
+
+> [!WARNING]
+> **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and
+> every key that was wrapped with it. KMIP has no request that compares and destroys: an object that another program begins to use in the moment between the
+> last look and *Destroy* is destroyed all the same. While a purge runs, nobody else should change it. What stays,
+> and what else can go wrong, is in [the page of every
+> language](../shortcuts.md#destroying-an-object-and-all-trace-of-it).
+
+```go
+func purge(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) error {
+	plan, err := client.PlanPurge(ctx, key, nil, nil)
+	if err != nil {
+		return err
+	}
+	fmt.Println(plan)
+	purged, err := client.Purge(ctx, plan, nil) // only once somebody has looked at the plan
+	if err != nil {
+		return err
+	}
+	fmt.Println(purged.Confirmed)
+	return nil
+}
+```
+
+`PurgePlan` has `KMIPVersion`, `VendorIdentification`, `ServerName`, `ServerSerialNumber`, `UniqueIdentifier`, `ObjectType`, `InitialDate`, `State`, `Names`, `CryptographicAlgorithm`, `CryptographicLength`, `Links`, `ReasonCode`, `ReasonMessage`, `Steps` (the names of KMIP; the date in seconds since 1970), and its `String()` is for a person to read. Its links are `PurgeLink`: `LinkType` and `Object`. `Purged` has `UniqueIdentifier`, `Done` and `Confirmed`: whether the server says after it that there is no such object. If anything is not as in the plan it is `StatusPlanChanged`, and nothing was touched; if it stopped half way the error has `Values.Interrupted`, with what was done. The last argument is a `*CallOptions`, and the third of the plan a reason: either may be nil. `Pool.PlanPurge`, `Pool.Purge`, `AsyncPool.PlanPurge` and `AsyncPool.Purge` are the same.
+
 ## Where they are tested
 
 `bindings/go/shortcuts_test.go`, against the test server of the

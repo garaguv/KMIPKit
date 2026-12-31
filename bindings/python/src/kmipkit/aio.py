@@ -57,6 +57,7 @@ from .errors import ClosedError, KmipError, check, error_from
 from .item import Item, _take_string
 from .operations import AsyncOperations, DestroyResponse
 from .parts import AsyncInParts
+from .purge import Purged, PurgePlan, _asked, _planned
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -229,6 +230,8 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
 
             return _read_detected(response or 0)
         c_response = response_class._C.from_address(response)
+        if response_class in (PurgePlan, Purged):
+            return response_class._read(c_response)
         # The structure lives only during this call: everything is copied.
         return _convert.payload_from_c(response_class, c_response)
 
@@ -1204,6 +1207,49 @@ class AsyncPool(_Changeable, AsyncOperations):
             keep.wipe()
         response: DestroyResponse = await _waited(future)
         return response
+
+    async def plan_purge(
+        self,
+        unique_identifier: str | Id,
+        reason: Item | Structure | None = None,
+        *,
+        call: Call | None = None,
+    ) -> PurgePlan:
+        """`Client.plan_purge` without blocking, through a connection of the
+        pool: it changes nothing. From 2.0.0 on."""
+        keep = _convert.Keep()
+        try:
+            identifier, why, sent = _asked(unique_identifier, reason, call, keep)
+            future = self._submit(
+                PurgePlan,
+                lambda pool, ticket, error: _lib().kmip_async_plan_purge(
+                    pool, identifier, why, sent, _COMPLETION, ticket, error
+                ),
+            )
+        finally:
+            keep.wipe()
+        plan: PurgePlan = await _waited(future)
+        return plan
+
+    async def purge(self, plan: PurgePlan, *, call: Call | None = None) -> Purged:
+        """`Client.purge` without blocking: destroys the object of `plan` and
+        has the server erase all trace of it, **for ever**, one request after
+        the other on one connection of the pool. Read there what it cannot
+        guarantee. To cancel the task sends no other step, and what was done
+        stays done: make another plan, which says it. From 2.0.0 on."""
+        keep = _convert.Keep()
+        try:
+            told, sent = _planned(plan, call, keep)
+            future = self._submit(
+                Purged,
+                lambda pool, ticket, error: _lib().kmip_async_purge(
+                    pool, byref(told), sent, _COMPLETION, ticket, error
+                ),
+            )
+        finally:
+            keep.wipe()
+        purged: Purged = await _waited(future)
+        return purged
 
     async def wait_for(
         self,

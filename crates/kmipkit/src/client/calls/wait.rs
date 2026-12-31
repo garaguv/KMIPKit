@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use super::of_several;
 use crate::client::interrupted::{Done, Interrupted};
-use crate::client::{CallOptions, Client, Error, HeaderFields, Pool, Settings, core};
+use crate::client::{CallOptions, Client, Error, ErrorKind, HeaderFields, Pool, Settings, core};
 use crate::protocol;
 use crate::protocol::operations::{PollRequest, PollResponse};
 use crate::spec::{Operation, ResultReason, Tag};
@@ -304,7 +304,7 @@ pub struct Doubt(Arc<AtomicBool>);
 impl Doubt {
     /// The end of a wait for `value` that was cancelled.
     pub fn cancelled(&self, value: Vec<u8>) -> Error {
-        let error = Error::Refused("the wait was cancelled".into());
+        let error = Error::Stopped(ErrorKind::Refused, "the wait was cancelled".into());
         stopped(value, self.0.load(Ordering::Relaxed), error)
     }
 }
@@ -772,7 +772,7 @@ impl Waiting {
 
     /// The end of a wait that the program stopped.
     fn stopped(&self) -> Error {
-        let error = Error::Refused("the program stopped the wait".into());
+        let error = Error::Stopped(ErrorKind::Refused, "the program stopped the wait".into());
         let value = self.request.asynchronous_correlation_value.clone();
         stopped(value, self.lost.is_some(), error)
     }

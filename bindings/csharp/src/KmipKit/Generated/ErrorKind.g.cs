@@ -114,6 +114,12 @@ public enum ErrorKind : uint
     Integrity = 15u,
 
     /// <summary>
+    /// What a plan says is not so any more (<c>Error::PlanChanged</c>). Nothing was
+    /// touched: make another plan. From 2.0.0 on.
+    /// </summary>
+    PlanChanged = 16u,
+
+    /// <summary>
     /// The caller gave something the ABI cannot use: a null pointer where one
     /// is required, text that is not UTF-8, a number that names nothing.
     /// </summary>
@@ -160,6 +166,7 @@ public static class ErrorKindExtensions
         13u => ErrorKind.ListenerClosed,
         14u => ErrorKind.Refused,
         15u => ErrorKind.Integrity,
+        16u => ErrorKind.PlanChanged,
         100u => ErrorKind.InvalidArgument,
         101u => ErrorKind.Internal,
         102u => ErrorKind.Cancelled,
