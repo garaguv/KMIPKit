@@ -367,6 +367,32 @@ class AsyncChangesTest {
         pool.close();
     }
 
+    @Test
+    void whatTheCloseOfATransportThrowsIsLogged() {
+        AsyncPool other = AsyncPool.over(new Carried(), KmipVersion.V2_1);
+        AsyncPool pool = AsyncPool.over(new Carried() {
+            @Override
+            public void close() {
+                super.close();
+                other.close();
+            }
+        }, KmipVersion.V2_1);
+        java.util.logging.Logger log = java.util.logging.Logger.getLogger(Logs.LOGGER);
+        List<java.util.logging.LogRecord> records = new CopyOnWriteArrayList<>();
+        java.util.logging.Handler capture = SafetyTest.keepingIn(records);
+        log.addHandler(capture);
+        try {
+            pool.close();
+        } finally {
+            log.removeHandler(capture);
+        }
+        assertEquals(List.of("the close of a transport failed"),
+            records.stream().map(java.util.logging.LogRecord::getMessage).toList());
+        assertInstanceOf(IllegalStateException.class, records.get(0).getThrown());
+        assertTrue(pool.isClosed() && !other.isClosed());
+        other.close();
+    }
+
     private static void lost(Carried transport, CryptographicParameters sha256) {
         AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
         AsyncClient client = pool.acquire().join();

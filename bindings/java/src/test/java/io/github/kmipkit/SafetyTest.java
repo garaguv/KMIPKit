@@ -163,7 +163,7 @@ class SafetyTest {
     }
 
     /** A handler of java.util.logging that keeps what it is told. */
-    private static java.util.logging.Handler keepingIn(List<java.util.logging.LogRecord> records) {
+    static java.util.logging.Handler keepingIn(List<java.util.logging.LogRecord> records) {
         return new java.util.logging.Handler() {
             @Override
             public void publish(java.util.logging.LogRecord record) {

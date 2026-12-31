@@ -366,7 +366,8 @@ static AsyncPool over(Function<byte[], CompletableFuture<byte[]>> tunnel) {
 - The array `exchange` is given is filled with zeros when the stage ends, or
   when the transport is closed.
 - `close()` is called once: when an exchange fails, runs out of time or is cancelled,
-  before the future of its request completes, or when the pool is closed.
+  before the future of its request completes, or when the pool is closed. It cannot close an
+  `AsyncPool`, this or another ([rules](safety.md#functions-the-library-calls)).
 - The pool cannot open the transport again: after a failure every request
   fails with the kind `CONNECTION` without sending anything. Make a new pool
   over a new transport.

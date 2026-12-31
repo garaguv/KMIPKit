@@ -478,6 +478,9 @@ final class Upcalls {
                 if (TARGETS.remove(user.address()) instanceof Carrier carrier) {
                     try {
                         carrier.transport.close();
+                    } catch (Throwable failure) {
+                        System.getLogger(Logs.LOGGER)
+                            .log(System.Logger.Level.ERROR, "the close of a transport failed", failure);
                     } finally {
                         // Nobody waits any more for one that ran out of time,
                         // and its stage may never end.

@@ -5208,7 +5208,8 @@ final class Native {
      * {@code kmip_async_transport} was called), and the thread ends when the last of them
      * is. Give them back before, for nothing of the pool to be left when this returns.
      * It waits for another thread that is giving one back, or asking what TLS agreed on
-     * ({@code kmip_async_pool_copy_tls_details} of the pool of a client).
+     * ({@code kmip_async_pool_copy_tls_details} of the pool of a client): call it with no lock held
+     * that the {@code close} or the {@code tls_details} of a {@code kmip_async_transport} waits for.
      * While they are all its connections, a request that waits for one fails with
      * {@code KMIP_STATUS_CONFIGURATION}, and is not sent.
      *
@@ -9501,7 +9502,8 @@ final class Native {
      * when it fails after taking the transport. An answer that cannot be
      * read keeps the transport, and so does {@code kmip_async_reply_fail_unsent}.
      * It is called on the thread of the pool or on the one that frees or
-     * makes it. Not called when this structure is
+     * makes it, and must not wait for a lock that the thread in
+     * {@code kmip_async_pool_free} holds: that one waits for it. Not called when this structure is
      * refused (a {@code size} not set, no {@code exchange}). A reply not given yet is
      * still to be given after it. May be null.
      */
@@ -9511,7 +9513,8 @@ final class Native {
     /**
      * As the {@code tls_details} of {@code kmip_transport}: called each time
      * {@code kmip_async_pool_copy_tls_details} asks while no request is under way, on
-     * its thread, and once when the pool is made. From 1.5.0 on, as the field
+     * its thread, and once when the pool is made. As {@code close}, it must not wait for a
+     * lock that the thread in {@code kmip_async_pool_free} holds. From 1.5.0 on, as the field
      * that follows: an earlier library does not look at them.
      */
     static final FunctionDescriptor KMIP_ASYNC_TRANSPORT_TLS_DETAILS =
