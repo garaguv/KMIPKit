@@ -734,6 +734,30 @@ pub fn c(operations: &[Operation], spec: &Spec) -> Result<String, String> {
     Ok(out)
 }
 
+/// What the test of C needs to go over the structures: the fields of each,
+/// with their types and places, and its functions.
+pub fn types_of_c(types: &[Type]) -> String {
+    let (mut out, mut all) = (String::new(), String::new());
+    for each in types {
+        let snake = &each.snake;
+        let _ = writeln!(out, "static const struct field {snake}_fields[] = {{");
+        for field in &each.payload.fields {
+            let c = ffi::type_crossing(&field.rust_type).c;
+            let (name, member) = (&field.name, field.c_name());
+            let _ = writeln!(out, "    FIELD({name:?}, kmip_{snake}, {member}, {c}),");
+        }
+        let screaming = ffi::screaming(snake);
+        let _ = writeln!(
+            out,
+            "    {{NULL, NULL, 0}},\n}};\nFUNCTIONS({snake}, {screaming})\n"
+        );
+        let name = &each.payload.name;
+        let _ = writeln!(all, "    TYPE({name}, {snake}),");
+    }
+    let _ = write!(out, "static const struct type types[] = {{\n{all}}};\n");
+    out
+}
+
 /// Each shortcut of Rust that `starts.rs` has, called with the values of a
 /// request that has every field, for `crates/kmipkit/tests/operations.rs`.
 pub fn starts_of_rust(operations: &[Operation], notice: &str) -> Result<String, String> {

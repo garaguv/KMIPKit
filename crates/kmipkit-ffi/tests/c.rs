@@ -1171,6 +1171,20 @@ fn every_operation_is_written_and_read_from_c() {
     assert_eq!(printed, "ok\n");
 }
 
+/// Every structure of KMIP with every field (`tests/c/types.c`), and a wrapped key that is
+/// registered and given back.
+#[test]
+fn every_structure_is_written_and_read_from_c() {
+    let ground = Ground::new("c-types");
+    ground.server.state.lock().unwrap().versions =
+        vec![Version::V2_0, Version::V2_1, Version::V3_0];
+    let lists = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let printed =
+        ground.run_test_program_with("types", &[("KMIP_TEST_LISTS", lists.display().to_string())]);
+    assert_eq!(printed, "ok\n");
+    assert_eq!(ground.stored(), 0);
+}
+
 /// Tokens signed from C (`tests/c/jws.c`) and by its example, which josekit
 /// verifies with the JWK Set alone.
 #[test]
