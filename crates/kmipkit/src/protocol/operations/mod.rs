@@ -135,7 +135,7 @@ pub use hash::{HashRequest, HashResponse};
 pub use import::{ImportRequest, ImportResponse};
 pub use interop::{InteropRequest, InteropResponse};
 pub use join_split_key::{JoinSplitKeyRequest, JoinSplitKeyResponse};
-pub use keys::KeyPurpose;
+pub use keys::{KeyPurpose, PBKDF2_ITERATIONS};
 pub use locate::{LocateRequest, LocateResponse};
 pub use log::{LogRequest, LogResponse};
 pub use login::{LoginRequest, LoginResponse};

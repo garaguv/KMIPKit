@@ -35,10 +35,11 @@ const MODULES: [&str; 15] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 14] = [
+const AFTER_OPERATIONS: [&str; 15] = [
     "serve",
     "shortcuts",
     "encoded",
+    "daily",
     "wait",
     "detect",
     "envelope",

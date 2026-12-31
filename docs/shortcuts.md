@@ -71,6 +71,106 @@ the rest there are parameters ready to use for each algorithm:
 [Go](go/cryptography.md#parameters-ready-to-use),
 [Node.js](node/cryptography.md#parameters-ready-to-use).
 
+## What programs use most
+
+From 2.0.0 on, these ask for a thing in ordinary words, and read the answer. Each is one
+request of KMIP. In Java and C# `send` sends it, as the others.
+
+| Rust, C++ and Python | Java and Node.js | C# | Go | C |
+|---|---|---|---|---|
+| `encrypt_aes_gcm(key, data)`, `encrypt_chacha20_poly1305` | `encryptAesGcm`, `encryptChaCha20Poly1305` | `EncryptAesGcm`, `EncryptChaCha20Poly1305` | `EncryptAESGCM`, `EncryptChaCha20Poly1305` | `kmip_encrypt_request_set_aead`, then `kmip_encrypted_check` |
+| `decrypt_aes_gcm(encrypted)`, `decrypt_chacha20_poly1305` | `decryptAesGcm`, `decryptChaCha20Poly1305` | `DecryptAesGcm`, `DecryptChaCha20Poly1305` | `DecryptAESGCM`, `DecryptChaCha20Poly1305` | `kmip_decrypt_request_set_aead`, then `kmip_decrypted_check` |
+| `find_by_name(name)` | `findByName` | `FindByName` | `FindByName` | `kmip_locate_request_set_name`, then `kmip_located_one` |
+| `derive_aes_key_hkdf(key, length, purpose, salt, info, hash)` | `deriveAesKeyHkdf` | `DeriveAesKeyHkdf` | `DeriveAESKeyHKDF` | `kmip_derive_key_request_set_aes_hkdf` |
+| `derive_aes_key_pbkdf2(password, length, purpose, salt, iterations, hash)` | `deriveAesKeyPbkdf2` | `DeriveAesKeyPbkdf2` | `DeriveAESKeyPBKDF2` | `kmip_derive_key_request_set_aes_pbkdf2` |
+| `get_wrapped_key(key, wrapping_key)` | `getWrappedKey` | `GetWrappedKey` | `GetWrappedKey` | `kmip_get_request_set_wrapped`, then `kmip_object_wrapped_key` |
+| `register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` | `registerWrappedKey` | `RegisterWrappedKey` | `RegisterWrappedKey` | `kmip_register_request_set_wrapped_key` |
+| `import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` | `importWrappedKey` | `ImportWrappedKey` | `ImportWrappedKey` | `kmip_import_request_set_wrapped_key` |
+| `certify_csr(csr)` | `certifyCsr` | `CertifyCsr` | `CertifyCSR` | `kmip_certify_request_set_csr` |
+| `post_quantum_readiness()` | `postQuantumReadiness` | `PostQuantumReadiness`, and `PostQuantumReadinessAsync` of a pool | `PostQuantumReadiness` | `kmip_post_quantum_readiness`, `kmip_async_post_quantum_readiness` |
+
+```rust
+use kmipkit::client::WithAttributes;
+use kmipkit::protocol::operations::KeyPurpose;
+
+// A key that never leaves the server, not even wrapped.
+let key = client
+    .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    .name("cards")
+    .extractable(false)
+    .active()
+    .send()?
+    .unique_identifier;
+
+let encrypted = client
+    .encrypt_aes_gcm(key, b"4111 1111 1111 1111")
+    .additional_data(b"customer 42")
+    .send()?;
+// The program stores key, iv, data and tag, and makes it again from them.
+let card = client
+    .decrypt_aes_gcm(&encrypted)?
+    .additional_data(b"customer 42")
+    .send()?;
+```
+
+### Data in one call, or an envelope
+
+| | `encrypt_aes_gcm`, `encrypt_chacha20_poly1305` | [`Envelope`](envelope.md) |
+|---|---|---|
+| Where it is encrypted | In the server: the data goes there | In the program: only a key goes to the server |
+| How much | What fits in a message | Any size, files too |
+| What it gives | Four fields, stored as the program likes: it has no format | One piece of bytes with a format of its own, which the other languages open too |
+| How many | Less than 2^32 with a key (NIST SP 800-38D) | A data key for each message |
+
+Use the first for a small value, such as a card number, where the program must not have a key
+in its memory; and the envelope for the rest.
+
+### What each sends, and what it does not
+
+- **Encrypt and decrypt.** The *Cryptographic Parameters* of the algorithm, whole: a nonce of 96
+  bits that the server makes (*Random IV*) and a tag of 16 bytes. An answer without one of them is
+  an invalid response, since the data could never be decrypted. The additional data is not kept in
+  the result: it is given again to decrypt. A nonce or a tag of another size is refused before
+  anything is sent. If the server refuses to decrypt, the hint of the error says that the key, the
+  data, the nonce, the tag and the additional data have to be the same; the server does not say
+  which was not.
+- **Find by name.** A *Locate* of every type of object, on-line or archived. A certificate, or a
+  key of a pair, may have the name of a key. The answer has *one* only if exactly one was found; if
+  it has not, *all* says whether there is none or there are several.
+- **Derive.** SHA-256, if another is not said; SHA-1 is refused. PBKDF2 has 600,000 iterations if
+  they are not said, what OWASP advises for HMAC-SHA-256, and that number will not change, since it
+  would give another key.
+
+  > [!WARNING]
+  > With fewer iterations a password is guessed sooner. Say another number only for a key that was
+  > derived with it. Less than 1,000 are refused (NIST SP 800-132), and so is a salt of less than 16
+  > bytes.
+
+  The password is an object of the server, a *Secret Data* for *Derive Key*: KMIP takes it so, and not
+  as a text.
+- **Wrapped keys.** The bytes of the key, wrapped alone (*No Encoding*). The *Cryptographic
+  Parameters* of the wrapping are not said: they are those of the wrapping key, which needs them, and
+  a server has to refuse any others (KMIP 2.1 §7.18). A key that comes in clear, or wrapped with
+  another, is an invalid response, and is not given. *Import* asks the server to unwrap the key before
+  it stores it.
+- **A certificate for a CSR.** A PKCS#10 request, sent in DER.
+- **Ready for post-quantum.** What *Query* says (*Quantum Safe Capability*, the profile *Quantum Safe
+  Server*, *Encapsulate* and *Decapsulate*) and the group that TLS agreed on. What the server does not
+  say is *not known*, and is never taken for a yes.
+
+### Whether a key may leave the server
+
+No shortcut that makes, derives or registers a key says whether it may be taken out: **the server
+decides**, and KMIP has it take *Sensitive* as false if the program does not say it. Two attributes
+forbid it:
+
+| | The attribute | In the request |
+|---|---|---|
+| The key leaves only wrapped with another | *Sensitive*, true | `.sensitive(true)` in Rust; an attribute more in the others |
+| It never leaves, not even wrapped | *Extractable*, false | `.extractable(false)` in Rust; an attribute more in the others |
+
+A server that does not know them may refuse the request, as PyKMIP 0.11.0 does with a *Create*.
+
 ## Shortcuts in each language
 
 The Rust client has a call for each operation, and from 1.6.0 on so do Java, C#,

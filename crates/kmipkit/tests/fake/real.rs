@@ -2,7 +2,7 @@
 //! what the tests of the PKCS#11 module need, because the programs they run
 //! (OpenSSL, SSH, Java) check every signature.
 //!
-//! RSA and the NIST curves to sign, AES in CBC and GCM to encrypt. As in a
+//! RSA and the NIST curves to sign, AES in CBC and GCM and ChaCha20-Poly1305 to encrypt. As in a
 //! real server, the private key is used here and what a client gets is the
 //! result. A signature with a curve is DER.
 
@@ -224,7 +224,7 @@ fn scheme<T>(
     Ok(())
 }
 
-/// The cipher, and whether it is GCM, if the key, the IV and the *Tag Length*
+/// The cipher, and whether it authenticates (GCM or Poly1305), if the key, the IV and the *Tag Length*
 /// are of the lengths it takes: OpenSSL's binding panics with some that are not.
 fn cipher(
     algorithm: Option<CryptographicAlgorithm>,
@@ -232,11 +232,20 @@ fn cipher(
     iv: &[u8],
     parameters: &CryptographicParameters,
 ) -> Result<(Cipher, bool), Failure> {
+    if algorithm == Some(CryptographicAlgorithm::ChaCha20Poly1305) {
+        let aead = parameters.block_cipher_mode == Some(BlockCipherMode::Aead.into());
+        return match (key.len(), iv.len(), parameters.tag_length) {
+            (32, 12, Some(16)) if aead => Ok((Cipher::chacha20_poly1305(), true)),
+            _ => Err(wrong(
+                "not a key, an IV or a Tag Length of ChaCha20-Poly1305",
+            )),
+        };
+    }
     // By its name: a key of 3DES is as long as one of AES-192.
     if algorithm != Some(CryptographicAlgorithm::Aes) {
         return Err((
             ResultReason::UnsupportedCryptographicParameters,
-            "this server encrypts with AES alone".into(),
+            "this server encrypts with AES and ChaCha20-Poly1305 alone".into(),
         ));
     }
     let gcm = match parameters.block_cipher_mode.and_then(|of| of.known()) {

@@ -1185,6 +1185,50 @@ fn the_common_tests_of_a_purge_pass_from_c() {
     assert_eq!(printed, "ok\n");
 }
 
+/// Those of the calls that programs use most (`tests/c/common_shortcuts.c`), with
+/// servers for each of their words.
+#[test]
+fn the_common_tests_of_the_shortcuts_pass_from_c() {
+    let ground = Ground::new("c-common-shortcuts");
+    let list = root().join("tests/common/cases.txt");
+    let words = [
+        "plain",
+        "no-iv",
+        "no-tag",
+        "half-tag",
+        "no-data",
+        "in-clear",
+        "another-key",
+        "one-alone",
+        "none-given",
+        "safe",
+        "not-safe",
+        "profile",
+        "3.0,safe",
+    ];
+    // As many of `plain` as cases and lines use, and two of the rest.
+    let count = |words: &str| if words == "plain" { 24 } else { 2 };
+    let started: Vec<(&str, servers::Server)> = (words.iter())
+        .flat_map(|words| (0..count(words)).map(move |_| *words))
+        .map(|words| {
+            let server = servers::serve(&ground.certificates, 0);
+            *server.state.lock().unwrap() = fake::daily::server(words);
+            (words, server)
+        })
+        .collect();
+    let ports: Vec<String> = (started.iter())
+        .map(|(words, server)| format!("{words}={}", server.port))
+        .collect();
+    let printed = ground.run_test_program_with(
+        "common_shortcuts",
+        &[
+            ("KMIP_TEST_CASES", list.display().to_string()),
+            ("KMIP_TEST_SHORTCUTS", ports.join(" ")),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
+}
+
 /// Those of the calls of several requests (`tests/c/common_waiting.c`), with a server
 /// for each script of the list, as many times as it is there.
 #[test]

@@ -41,10 +41,11 @@ from ctypes import (
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
-from . import _convert, _ffi, _library
+from . import _convert, _ffi, _library, daily
 from ._core import (
     CALL_SETTINGS,
     SETTING_TYPES,
+    Bytes,
     Call,
     HeaderFields,
     Id,
@@ -66,6 +67,7 @@ from .constants import (
     Version,
     VersionFrom,
 )
+from .daily import EncryptedData, Found, PostQuantumReadiness
 from .errors import (
     LIBRARY_PREFIX,
     ClosedError,
@@ -1996,6 +1998,113 @@ class Client(_Changeable, Operations, InParts):
             )
         with self._life.call():
             return _send(batch)
+
+    # ---- What programs use most -------------------------------------------
+
+    def encrypt_aes_gcm(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """Encrypts `data` with an AES key of the server, with AES-GCM. The server makes
+        the nonce, and the answer has all that `decrypt_aes_gcm` needs. `additional_data`
+        goes with it without being encrypted, such as the number of the customer it is
+        of: it is not kept in the answer, and is given again to decrypt.
+
+        The data goes to the server, so it is of what fits in a message; and a key is
+        for less than 2^32 of them (NIST SP 800-38D). For more, for files and for what
+        another program opens, use `Envelope`. An answer without the nonce or the tag
+        is an `InvalidResponse`: the data could not be decrypted.
+
+        Rust: `client.encrypt_aes_gcm(key, data)`. From 2.0.0 on."""
+        request = daily._encrypt(daily._AES_GCM, key, data, additional_data)
+        return daily._encrypted(key, data, self.send(request, call))
+
+    def decrypt_aes_gcm(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """Decrypts what `encrypt_aes_gcm` gave. If the key, the data, its nonce, its
+        tag or the additional data are not the same, the server refuses, and nothing is
+        given. A nonce that is not of 12 bytes, or a tag that is not of 16, is an
+        `InvalidRequest`, and nothing is sent.
+
+        Rust: `client.decrypt_aes_gcm(&encrypted)`. From 2.0.0 on."""
+        request = daily._decrypt(daily._AES_GCM, encrypted, additional_data)
+        return daily._decrypted(encrypted, self.send(request, call))
+
+    def encrypt_chacha20_poly1305(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """`encrypt_aes_gcm` with a ChaCha20-Poly1305 key (RFC 8439), for less than 2^32
+        messages too.
+
+        Rust: `client.encrypt_chacha20_poly1305(key, data)`. From 2.0.0 on."""
+        request = daily._encrypt(daily._CHACHA20_POLY1305, key, data, additional_data)
+        return daily._encrypted(key, data, self.send(request, call))
+
+    def decrypt_chacha20_poly1305(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """Decrypts what `encrypt_chacha20_poly1305` gave, as `decrypt_aes_gcm` does.
+
+        Rust: `client.decrypt_chacha20_poly1305(&encrypted)`. From 2.0.0 on."""
+        request = daily._decrypt(daily._CHACHA20_POLY1305, encrypted, additional_data)
+        return daily._decrypted(encrypted, self.send(request, call))
+
+    def find_by_name(self, name: str, *, call: Call | None = None) -> Found:
+        """Finds the object with a name: none, one or several, told apart. It looks at
+        every type of object, on-line and archived: a certificate or a key of a pair may
+        have the same name as a key.
+
+        Rust: `client.find_by_name(name)`. From 2.0.0 on."""
+        return daily._found(self.send(daily._by_name(name), call))
+
+    def get_wrapped_key(
+        self, key: str | Id, wrapping_key: str | Id, *, call: Call | None = None
+    ) -> bytes:
+        """Reads a key wrapped with another of the server, `wrapping_key`: its bytes,
+        wrapped alone. If the server gives the key in clear, or wrapped with another, it
+        is an `InvalidResponse`, and the key is not given.
+
+        How it is wrapped is what the wrapping key says in its *Cryptographic
+        Parameters*, which it needs (`parameters.aes_key_wrap`), with *Wrap Key* in its
+        usage.
+
+        Rust: `client.get_wrapped_key(key, wrapping_key)`. From 2.0.0 on."""
+        request = daily._wrapped(key, wrapping_key)
+        return daily._wrapped_key(wrapping_key, self.send(request, call))
+
+    def post_quantum_readiness(self) -> PostQuantumReadiness:
+        """Whether the server is ready for post-quantum cryptography: what it says in
+        *Query*, and what TLS agreed on for this connection. What the server does not say
+        is not known, and the answer says so. A refusal of *Query* is an error.
+
+        Rust: `client.post_quantum_readiness()`. From 2.0.0 on."""
+        readiness, error = c_void_p(), c_void_p()
+        with self._life.call() as handle:
+            status = _lib().kmip_post_quantum_readiness(handle, byref(readiness), byref(error))
+        check(status, error)
+        assert readiness.value is not None
+        try:
+            return daily._read_readiness(readiness.value)
+        finally:
+            _lib().kmip_readiness_free(readiness.value)
 
     # ---- Retiring an object ---------------------------------------------
 

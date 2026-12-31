@@ -45,6 +45,9 @@ public static class KeyShortcuts
     /// <summary>
     /// An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to encrypt and decrypt, or to
     /// wrap and unwrap other keys. Another purpose or length is refused. Rust: <c>client.create_aes_key_for</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateCall<CreateResponse> CreateAesKeyFor(this Client client, int length, KeyPurpose purpose) =>
         new(Starts.CreateAesKeyFor(length, purpose), client.SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
@@ -52,6 +55,9 @@ public static class KeyShortcuts
     /// <summary>
     /// An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to encrypt and decrypt, or to
     /// wrap and unwrap other keys. Another purpose or length is refused. Rust: <c>client.create_aes_key_for</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateCall<Task<CreateResponse>> CreateAesKeyFor(this AsyncPool pool, int length, KeyPurpose purpose) =>
         new(Starts.CreateAesKeyFor(length, purpose), pool.AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
@@ -59,6 +65,9 @@ public static class KeyShortcuts
     /// <summary>
     /// A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a hash. Another length, or a
     /// hash that KMIP has no HMAC for, is refused. Rust: <c>client.create_hmac_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateCall<CreateResponse> CreateHmacKey(this Client client, uint hashingAlgorithm, int length) =>
         new(Starts.CreateHmacKey(hashingAlgorithm, length), client.SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
@@ -66,6 +75,9 @@ public static class KeyShortcuts
     /// <summary>
     /// A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a hash. Another length, or a
     /// hash that KMIP has no HMAC for, is refused. Rust: <c>client.create_hmac_key</c>.
+    /// The server decides whether the key may be taken
+    /// out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateCall<Task<CreateResponse>> CreateHmacKey(this AsyncPool pool, uint hashingAlgorithm, int length) =>
         new(Starts.CreateHmacKey(hashingAlgorithm, length), pool.AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
@@ -74,6 +86,9 @@ public static class KeyShortcuts
     /// An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do its part of the purpose:
     /// to sign, to encrypt or to wrap. Another purpose or length is refused. Rust:
     /// <c>client.create_rsa_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateKeyPairCall<CreateKeyPairResponse> CreateRsaKeyPair(this Client client, int length, KeyPurpose purpose) =>
         new(Starts.CreateRsaKeyPair(length, purpose), client.SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
@@ -82,6 +97,9 @@ public static class KeyShortcuts
     /// An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do its part of the purpose:
     /// to sign, to encrypt or to wrap. Another purpose or length is refused. Rust:
     /// <c>client.create_rsa_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateRsaKeyPair(this AsyncPool pool, int length, KeyPurpose purpose) =>
         new(Starts.CreateRsaKeyPair(length, purpose), pool.AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());
@@ -91,6 +109,9 @@ public static class KeyShortcuts
     /// purpose, or a curve whose name does not say its length, is refused.
     /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with the curve. Rust:
     /// <c>client.create_ec_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateKeyPairCall<CreateKeyPairResponse> CreateEcKeyPair(this Client client, uint curve, KeyPurpose purpose) =>
         new(Starts.CreateEcKeyPair(curve, purpose), client.SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
@@ -100,6 +121,9 @@ public static class KeyShortcuts
     /// purpose, or a curve whose name does not say its length, is refused.
     /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with the curve. Rust:
     /// <c>client.create_ec_key_pair</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateEcKeyPair(this AsyncPool pool, uint curve, KeyPurpose purpose) =>
         new(Starts.CreateEcKeyPair(curve, purpose), pool.AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());
@@ -108,6 +132,9 @@ public static class KeyShortcuts
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to
     /// agree on a secret; ML-KEM and its hybrids, to encapsulate one. Any other is refused. Rust:
     /// <c>client.create_key_pair_of</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateKeyPairCall<CreateKeyPairResponse> CreateKeyPairOf(this Client client, uint algorithm) =>
         new(Starts.CreateKeyPairOf(algorithm), client.SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
@@ -116,6 +143,9 @@ public static class KeyShortcuts
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to
     /// agree on a secret; ML-KEM and its hybrids, to encapsulate one. Any other is refused. Rust:
     /// <c>client.create_key_pair_of</c>.
+    /// The server decides whether the private key may be taken
+    /// out of it: <c>.WithPrivateKeyAttribute(Item.Bool(Tag.Sensitive, true))</c> lets it out only wrapped, and
+    /// <c>Item.Bool(Tag.Extractable, false)</c> never.
     /// </summary>
     public static CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateKeyPairOf(this AsyncPool pool, uint algorithm) =>
         new(Starts.CreateKeyPairOf(algorithm), pool.AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());

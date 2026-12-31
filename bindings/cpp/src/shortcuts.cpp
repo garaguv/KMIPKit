@@ -3,6 +3,7 @@
 #include "kmipkit/async_pool.hpp"
 #include "kmipkit/client.hpp"
 #include "kmipkit/errors.hpp"
+#include "kmipkit/parameters.hpp"
 #include "kmipkit/structures.hpp"
 
 namespace kmipkit {
@@ -160,6 +161,198 @@ RegisterRequest start_register_certificate(
     });
 }
 
+// What programs use most: what is sent, and how the answer is read. The rules are of the library,
+// for every language.
+
+template <typename Check>
+void library_check(Check check) {
+    kmip_error* error = nullptr;
+    detail::check(check(&error), &error);
+}
+
+template <typename T>
+const T& or_none(const std::optional<T>& value) {
+    static const T none{};
+    return value ? *value : none;
+}
+
+EncryptRequest start_encrypt(
+    const CryptographicParameters& parameters, const Id& key, std::span<const std::uint8_t> data) {
+    EncryptRequest req{};
+    req.unique_identifier = key;
+    req.cryptographic_parameters = parameters.to_item();
+    req.data = OperationData::of(data);
+    return req;
+}
+
+auto encrypted_reader(Id key, std::size_t given) {
+    return [key = std::move(key), given](EncryptResponse answer) {
+        const auto& iv = or_none(answer.iv_counter_nonce);
+        const auto& tag = or_none(answer.authenticated_encryption_tag);
+        const std::span<const std::uint8_t> data =
+            answer.data ? answer.data->bytes() : std::span<const std::uint8_t>{};
+        library_check([&](kmip_error** error) {
+            return kmip_encrypted_check(iv.size(), tag.size(), data.size(), given, error);
+        });
+        return EncryptedData{
+            answer.unique_identifier.value_or(key), iv, {data.begin(), data.end()}, tag};
+    };
+}
+
+DecryptRequest start_decrypt(
+    const CryptographicParameters& parameters, const EncryptedData& encrypted) {
+    library_check([&](kmip_error** error) {
+        return kmip_decrypt_check(encrypted.iv.size(), encrypted.tag.size(), error);
+    });
+    DecryptRequest req{};
+    req.unique_identifier = encrypted.key;
+    req.cryptographic_parameters = parameters.to_item();
+    req.data = OperationData::of(std::span<const std::uint8_t>(encrypted.data));
+    req.iv_counter_nonce = encrypted.iv;
+    req.authenticated_encryption_tag = encrypted.tag;
+    return req;
+}
+
+auto decrypted_reader(std::size_t encrypted) {
+    return [encrypted](DecryptResponse answer) {
+        Secret data = answer.data ? std::move(*answer.data) : Secret{};
+        library_check([&](kmip_error** error) {
+            return kmip_decrypted_check(data.size(), encrypted, error);
+        });
+        return data;
+    };
+}
+
+LocateRequest start_by_name(std::string_view name) {
+    LocateRequest req{};
+    req.storage_status_mask =
+        spec::StorageStatusMask::OnLineStorage | spec::StorageStatusMask::ArchivalStorage;
+    req.attributes.name(std::string(name));
+    return req;
+}
+
+Found found(LocateResponse answer) {
+    bool one = false;
+    library_check([&](kmip_error** error) {
+        return kmip_located_one(
+            answer.unique_identifiers.size(),
+            answer.located_items ? &*answer.located_items : nullptr, &one, error);
+    });
+    Found out{};
+    out.all = std::move(answer.unique_identifiers);
+    if (one) {
+        out.one = out.all.front();
+    }
+    return out;
+}
+
+GetRequest start_wrapped(Id key, const Id& wrapping_key) {
+    detail::Arena arena;
+    const kmip_id with = arena.id(wrapping_key);
+    kmip_item* specification = nullptr;
+    library_check([&](kmip_error** error) {
+        return kmip_get_request_set_wrapped(nullptr, &specification, nullptr, &with, error);
+    });
+    GetRequest req{};
+    req.unique_identifier = std::move(key);
+    req.key_wrapping_specification =
+        detail::owned_item(specification, "the Key Wrapping Specification");
+    return req;
+}
+
+auto wrapped_reader(Id wrapping_key) {
+    return [wrapping_key = std::move(wrapping_key)](const GetResponse& answer) {
+        detail::Arena arena;
+        const kmip_id with = arena.id(wrapping_key);
+        const detail::ItemPtr object = detail::to_c_item(answer.object);
+        detail::Buffer buffer;
+        library_check([&](kmip_error** error) {
+            return kmip_object_wrapped_key(object.get(), &with, &buffer.value, error);
+        });
+        return std::vector<std::uint8_t>(buffer.value.data, buffer.value.data + buffer.value.len);
+    };
+}
+
+/// The *Derive Key* that a function of C makes.
+template <typename Fill>
+DeriveKeyRequest start_derive(Id from, spec::DerivationMethod method, Fill fill) {
+    kmip_item* parameters = nullptr;
+    auto attributes = std::move(filled<1>([&](auto& lists, kmip_error** error) {
+        return fill(lists[0].get(), &parameters, error);
+    })[0]);
+    DeriveKeyRequest req{};
+    req.object_type = spec::ObjectType::SymmetricKey;
+    req.unique_identifiers.push_back(std::move(from));
+    req.derivation_method = method;
+    req.derivation_parameters = detail::owned_item(parameters, "the Derivation Parameters");
+    req.attributes = std::move(attributes);
+    return req;
+}
+
+std::uint32_t raw_hash(std::optional<spec::HashingAlgorithm> hash) {
+    return hash ? spec::to_raw(*hash) : 0;
+}
+
+DeriveKeyRequest start_hkdf(
+    Id key, std::int32_t length, KeyPurpose purpose, std::span<const std::uint8_t> salt,
+    std::span<const std::uint8_t> info, std::optional<spec::HashingAlgorithm> hash) {
+    return start_derive(std::move(key), spec::DerivationMethod::HKDF, [&](auto* list, kmip_item** out, kmip_error** error) {
+        return kmip_derive_key_request_set_aes_hkdf(
+            nullptr, list, out, nullptr, length, static_cast<std::uint32_t>(purpose), detail::address(salt),
+            salt.size(), detail::address(info), info.size(), raw_hash(hash), error);
+    });
+}
+
+DeriveKeyRequest start_pbkdf2(
+    Id password, std::int32_t length, KeyPurpose purpose, std::span<const std::uint8_t> salt,
+    std::optional<std::int32_t> iterations, std::optional<spec::HashingAlgorithm> hash) {
+    // What is not given is 0 in C, and a 0 that is given is too few.
+    const std::int32_t rounds = !iterations ? 0 : *iterations == 0 ? -1 : *iterations;
+    return start_derive(std::move(password), spec::DerivationMethod::PBKDF2, [&](auto* list, kmip_item** out, kmip_error** error) {
+        return kmip_derive_key_request_set_aes_pbkdf2(
+            nullptr, list, out, nullptr, length, static_cast<std::uint32_t>(purpose), detail::address(salt),
+            salt.size(), rounds, raw_hash(hash), error);
+    });
+}
+
+RegisterRequest start_register_wrapped(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
+    const Id& wrapping_key, spec::CryptographicUsageMask usage) {
+    detail::Arena arena;
+    const kmip_id with = arena.id(wrapping_key);
+    return start_file([&](auto* list, kmip_item** object, kmip_error** error) {
+        return kmip_register_request_set_wrapped_key(
+            nullptr, list, object, spec::to_raw(algorithm), length, detail::address(wrapped), wrapped.size(), &with,
+            spec::to_raw(usage), error);
+    });
+}
+
+ImportRequest start_import_wrapped(
+    Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length,
+    std::span<const std::uint8_t> wrapped, const Id& wrapping_key,
+    spec::CryptographicUsageMask usage) {
+    RegisterRequest made = start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage);
+    ImportRequest req{};
+    req.unique_identifier = std::move(id);
+    req.object_type = made.object_type;
+    // The server unwraps it before it stores it, so that it can be used there.
+    req.key_wrap_type = spec::KeyWrapType::NotWrapped;
+    req.attributes = std::move(made.attributes);
+    req.object = std::move(made.object);
+    return req;
+}
+
+CertifyRequest start_csr(std::span<const std::uint8_t> csr) {
+    detail::Buffer der;
+    library_check([&](kmip_error** error) {
+        return kmip_certify_request_set_csr(nullptr, &der.value, detail::address(csr), csr.size(), error);
+    });
+    CertifyRequest req{};
+    req.certificate_request_type = spec::CertificateRequestType::PKCS10;
+    req.certificate_request_value.emplace(der.value.data, der.value.data + der.value.len);
+    return req;
+}
+
 template <typename CallType, typename Req>
 CallType make_sync_call(Client& owner, Req req) {
     const detail::Bound<Client> client(owner);
@@ -184,6 +377,51 @@ CallType make_async_call(AsyncPool& owner, Req req) {
         std::move(req),
         [pool](const Req& r, const CallOptions& c, std::stop_token stop) {
             return pool.lock()->send(r, c, std::move(stop));
+        },
+        [pool](const Req& r, const CallOptions& c) { pool.lock()->validate_request(r, c); },
+        [pool](const Req& r, const CallOptions& c) {
+            return pool.lock()->preview_request(r, c);
+        });
+}
+
+/// `make_sync_call` whose answer is read with `read`.
+template <typename CallType, typename T, typename Req, typename Read>
+CallType read_sync(Client& owner, Req req, Read read) {
+    const detail::Bound<Client> client(owner);
+    return CallType(
+        std::move(req),
+        [client, read](const Req& r, const CallOptions& c, const std::stop_token& stop) -> T {
+            if (stop.stop_requested()) {
+                std::rethrow_exception(detail::cancelled_error());
+            }
+            return read(client.lock()->send(r, c));
+        },
+        [client](const Req& r, const CallOptions& c) { client.lock()->validate_request(r, c); },
+        [client](const Req& r, const CallOptions& c) {
+            return client.lock()->preview_request(r, c);
+        });
+}
+
+/// `make_async_call` whose answer is read with `read`, on the thread of the pool.
+template <typename CallType, typename T, typename Req, typename Read>
+CallType read_async(AsyncPool& owner, Req req, Read read) {
+    const detail::Bound<AsyncPool> pool(owner);
+    return CallType(
+        std::move(req),
+        [pool, read](const Req& r, const CallOptions& c, std::stop_token stop) {
+            auto promise = std::make_shared<std::promise<T>>();
+            auto future = promise->get_future();
+            pool.lock()->send_then(
+                r, c, std::move(stop),
+                [promise, read](typename OperationTraits<Req>::response_type answer) {
+                    try {
+                        promise->set_value(read(std::move(answer)));
+                    } catch (...) {
+                        promise->set_exception(std::current_exception());
+                    }
+                },
+                [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
+            return future;
         },
         [pool](const Req& r, const CallOptions& c) { pool.lock()->validate_request(r, c); },
         [pool](const Req& r, const CallOptions& c) {
@@ -264,6 +502,64 @@ RegisterCall<RegisterResponse> Client::register_public_key(
 RegisterCall<RegisterResponse> Client::register_certificate(
     std::span<const std::uint8_t> certificate, spec::CryptographicUsageMask usage) {
     return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_certificate(certificate, usage));
+}
+
+EncryptCall<EncryptedData> Client::encrypt_aes_gcm(Id key, std::span<const std::uint8_t> data) {
+    return read_sync<EncryptCall<EncryptedData>, EncryptedData>(
+        *this, start_encrypt(parameters::aes_gcm(true), key, data), encrypted_reader(key, data.size()));
+}
+
+DecryptCall<Secret> Client::decrypt_aes_gcm(const EncryptedData& encrypted) {
+    return read_sync<DecryptCall<Secret>, Secret>(
+        *this, start_decrypt(parameters::aes_gcm(false), encrypted), decrypted_reader(encrypted.data.size()));
+}
+
+EncryptCall<EncryptedData> Client::encrypt_chacha20_poly1305(Id key, std::span<const std::uint8_t> data) {
+    return read_sync<EncryptCall<EncryptedData>, EncryptedData>(
+        *this, start_encrypt(parameters::chacha20_poly1305(true), key, data), encrypted_reader(key, data.size()));
+}
+
+DecryptCall<Secret> Client::decrypt_chacha20_poly1305(const EncryptedData& encrypted) {
+    return read_sync<DecryptCall<Secret>, Secret>(
+        *this, start_decrypt(parameters::chacha20_poly1305(false), encrypted), decrypted_reader(encrypted.data.size()));
+}
+
+LocateCall<Found> Client::find_by_name(std::string_view name) {
+    return read_sync<LocateCall<Found>, Found>(*this, start_by_name(name), found);
+}
+
+GetCall<std::vector<std::uint8_t>> Client::get_wrapped_key(Id key, Id wrapping_key) {
+    GetRequest request = start_wrapped(std::move(key), wrapping_key);
+    return read_sync<GetCall<std::vector<std::uint8_t>>, std::vector<std::uint8_t>>(
+        *this, std::move(request), wrapped_reader(std::move(wrapping_key)));
+}
+
+DeriveKeyCall<DeriveKeyResponse> Client::derive_aes_key_hkdf(
+    Id key, std::int32_t length, KeyPurpose purpose, std::span<const std::uint8_t> salt,
+    std::span<const std::uint8_t> info, std::optional<spec::HashingAlgorithm> hash) {
+    return make_sync_call<DeriveKeyCall<DeriveKeyResponse>>(*this, start_hkdf(std::move(key), length, purpose, salt, info, hash));
+}
+
+DeriveKeyCall<DeriveKeyResponse> Client::derive_aes_key_pbkdf2(
+    Id password, std::int32_t length, KeyPurpose purpose, std::span<const std::uint8_t> salt,
+    std::optional<std::int32_t> iterations, std::optional<spec::HashingAlgorithm> hash) {
+    return make_sync_call<DeriveKeyCall<DeriveKeyResponse>>(*this, start_pbkdf2(std::move(password), length, purpose, salt, iterations, hash));
+}
+
+RegisterCall<RegisterResponse> Client::register_wrapped_key(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
+    Id wrapping_key, spec::CryptographicUsageMask usage) {
+    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage));
+}
+
+ImportCall<ImportResponse> Client::import_wrapped_key(
+    Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
+    Id wrapping_key, spec::CryptographicUsageMask usage) {
+    return make_sync_call<ImportCall<ImportResponse>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage));
+}
+
+CertifyCall<CertifyResponse> Client::certify_csr(std::span<const std::uint8_t> csr) {
+    return make_sync_call<CertifyCall<CertifyResponse>>(*this, start_csr(csr));
 }
 
 LocateCall<LocateResponse> Client::locate() {
@@ -631,6 +927,64 @@ RegisterCall<std::future<RegisterResponse>> AsyncPool::register_public_key(
 RegisterCall<std::future<RegisterResponse>> AsyncPool::register_certificate(
     std::span<const std::uint8_t> certificate, spec::CryptographicUsageMask usage) {
     return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_certificate(certificate, usage));
+}
+
+EncryptCall<std::future<EncryptedData>> AsyncPool::encrypt_aes_gcm(Id key, std::span<const std::uint8_t> data) {
+    return read_async<EncryptCall<std::future<EncryptedData>>, EncryptedData>(
+        *this, start_encrypt(parameters::aes_gcm(true), key, data), encrypted_reader(key, data.size()));
+}
+
+DecryptCall<std::future<Secret>> AsyncPool::decrypt_aes_gcm(const EncryptedData& encrypted) {
+    return read_async<DecryptCall<std::future<Secret>>, Secret>(
+        *this, start_decrypt(parameters::aes_gcm(false), encrypted), decrypted_reader(encrypted.data.size()));
+}
+
+EncryptCall<std::future<EncryptedData>> AsyncPool::encrypt_chacha20_poly1305(Id key, std::span<const std::uint8_t> data) {
+    return read_async<EncryptCall<std::future<EncryptedData>>, EncryptedData>(
+        *this, start_encrypt(parameters::chacha20_poly1305(true), key, data), encrypted_reader(key, data.size()));
+}
+
+DecryptCall<std::future<Secret>> AsyncPool::decrypt_chacha20_poly1305(const EncryptedData& encrypted) {
+    return read_async<DecryptCall<std::future<Secret>>, Secret>(
+        *this, start_decrypt(parameters::chacha20_poly1305(false), encrypted), decrypted_reader(encrypted.data.size()));
+}
+
+LocateCall<std::future<Found>> AsyncPool::find_by_name(std::string_view name) {
+    return read_async<LocateCall<std::future<Found>>, Found>(*this, start_by_name(name), found);
+}
+
+GetCall<std::future<std::vector<std::uint8_t>>> AsyncPool::get_wrapped_key(Id key, Id wrapping_key) {
+    GetRequest request = start_wrapped(std::move(key), wrapping_key);
+    return read_async<GetCall<std::future<std::vector<std::uint8_t>>>, std::vector<std::uint8_t>>(
+        *this, std::move(request), wrapped_reader(std::move(wrapping_key)));
+}
+
+DeriveKeyCall<std::future<DeriveKeyResponse>> AsyncPool::derive_aes_key_hkdf(
+    Id key, std::int32_t length, KeyPurpose purpose, std::span<const std::uint8_t> salt,
+    std::span<const std::uint8_t> info, std::optional<spec::HashingAlgorithm> hash) {
+    return make_async_call<DeriveKeyCall<std::future<DeriveKeyResponse>>>(*this, start_hkdf(std::move(key), length, purpose, salt, info, hash));
+}
+
+DeriveKeyCall<std::future<DeriveKeyResponse>> AsyncPool::derive_aes_key_pbkdf2(
+    Id password, std::int32_t length, KeyPurpose purpose, std::span<const std::uint8_t> salt,
+    std::optional<std::int32_t> iterations, std::optional<spec::HashingAlgorithm> hash) {
+    return make_async_call<DeriveKeyCall<std::future<DeriveKeyResponse>>>(*this, start_pbkdf2(std::move(password), length, purpose, salt, iterations, hash));
+}
+
+RegisterCall<std::future<RegisterResponse>> AsyncPool::register_wrapped_key(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
+    Id wrapping_key, spec::CryptographicUsageMask usage) {
+    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage));
+}
+
+ImportCall<std::future<ImportResponse>> AsyncPool::import_wrapped_key(
+    Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
+    Id wrapping_key, spec::CryptographicUsageMask usage) {
+    return make_async_call<ImportCall<std::future<ImportResponse>>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage));
+}
+
+CertifyCall<std::future<CertifyResponse>> AsyncPool::certify_csr(std::span<const std::uint8_t> csr) {
+    return make_async_call<CertifyCall<std::future<CertifyResponse>>>(*this, start_csr(csr));
 }
 
 LocateCall<std::future<LocateResponse>> AsyncPool::locate() {

@@ -533,6 +533,26 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
+     * Whether the server is ready for post-quantum cryptography: what it says in
+     * <em>Query</em>, and what TLS agreed on for this connection. What the server does
+     * not say is not known, and the answer says so. Rust:
+     * {@code client.post_quantum_readiness()}. From 2.0.0 on.
+     *
+     * @return what is known
+     * @throws KmipException if the server refuses <em>Query</em>
+     */
+    public PostQuantumReadiness postQuantumReadiness() {
+        return with(() -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment readiness = marshal.pointer();
+                MemorySegment error = marshal.pointer();
+                KmipException.check(Native.kmip_post_quantum_readiness(pointer(), readiness, error), error);
+                return PostQuantumReadiness.take(readiness);
+            }
+        });
+    }
+
+    /**
      * Adds a credential sent with every request from now on: a
      * <em>Credential</em> structure. For one the program has from the start,
      * {@link ClientOptions#credential(Item)}; this is for one it gets later,

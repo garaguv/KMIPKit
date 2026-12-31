@@ -190,6 +190,33 @@ The *Object Type* of `NewImportRequest` is read from the object, that of
 `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of
 `NewPutRequest` is *New*.
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `client.EncryptAESGCM(ctx, key, data)` |
+| Decrypt it | `client.DecryptAESGCM(ctx, encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `client.EncryptChaCha20Poly1305(ctx, key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `client.DecryptChaCha20Poly1305(ctx, encrypted)` |
+| An object by its name | `client.FindByName(ctx, name)` |
+| An AES key by HKDF | `client.DeriveAESKeyHKDF(ctx, key, length, purpose, salt, info, hash)`, or `NewAESKeyHKDFRequest` |
+| An AES key by PBKDF2 | `client.DeriveAESKeyPBKDF2(ctx, password, length, purpose, salt, iterations, hash)`, or `NewAESKeyPBKDF2Request` |
+| A key wrapped with another, read | `client.GetWrappedKey(ctx, key, wrappingKey)` |
+| The same, registered | `client.RegisterWrappedKey(ctx, algorithm, length, wrapped, wrappingKey, usage)`, or `NewWrappedKeyRegisterRequest` |
+| The same, imported | `client.ImportWrappedKey(ctx, id, algorithm, length, wrapped, wrappingKey, usage)`, or `NewWrappedKeyImportRequest` |
+| A certificate for a CSR | `client.CertifyCSR(ctx, csr)`, or `NewCSRCertifyRequest` |
+| Is the server ready for post-quantum | `client.PostQuantumReadiness(ctx)` |
+
+`EncryptAESGCM` gives an `EncryptedData` (`Key`, `IV`, `Data`, `Tag`), which decrypting takes;
+`FindByName` a `Found` (`One`, `All`); and `PostQuantumReadiness` a `PostQuantumReadiness`
+(`Ready`, `Connection`, `Server`, `Encapsulation`, `Explanation`), where nil is *not known*. A
+`Client`, a `Pool` and an `AsyncPool` have them. The derived key takes `DeriveKeyOption` and the
+imported one `ImportOption`: `WithName`, `WithAttribute`, `WithActive`; the additional data is
+`WithAdditionalData`.
+
 ## Every refinement
 
 | Rust | Go | On |

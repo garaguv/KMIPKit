@@ -323,6 +323,33 @@ QueryResponse answer = client.Query(new QueryRequest()
 | `CreateCall<T>`, `CreateKeyPairCall<T>`, `RegisterCall<T>`, `LocateCall<T>`, `GetCall<T>`, `GetAttributesCall<T>`, `RevokeCall<T>`, `ModifyAttributeCall<T>`, `ReKeyCall<T>`, `CertifyCall<T>`, `EncryptCall<T>`, `DecryptCall<T>`, `SignCall<T>`, `SignatureVerifyCall<T>`, `MacCall<T>`, `MacVerifyCall<T>` | Operation-specific shortcut builders. |
 | `OperationCall<TRequest, TResult>` | Shortcut builder for operations with no extra refinements: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*. |
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `client.EncryptAesGcm(key, data)` |
+| Decrypt it | `client.DecryptAesGcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `client.EncryptChaCha20Poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `client.DecryptChaCha20Poly1305(encrypted)` |
+| An object by its name | `client.FindByName(name)` |
+| An AES key by HKDF | `client.DeriveAesKeyHkdf(key, length, purpose, salt, info)` |
+| An AES key by PBKDF2 | `client.DeriveAesKeyPbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `client.GetWrappedKey(key, wrappingKey)` |
+| The same, registered | `client.RegisterWrappedKey(algorithm, length, wrapped, wrappingKey, usage)` |
+| The same, imported | `client.ImportWrappedKey(id, algorithm, length, wrapped, wrappingKey, usage)` |
+| A certificate for a CSR | `client.CertifyCsr(csr)` |
+| Is the server ready for post-quantum | `client.PostQuantumReadiness()`, and `await pool.PostQuantumReadinessAsync()` |
+
+`EncryptAesGcm` gives an `EncryptedData` (`Key`, `Iv`, `Data`, `Tag`), which decrypting takes;
+`FindByName` a `Found` (`One`, `All`); and `PostQuantumReadiness` a `PostQuantumReadiness`
+(`Ready`, `Connection`, `Server`, `Encapsulation`, `Explanation`), where null is *not known*. But
+for the last one, `.Send()` sends them. The derived key is a `DeriveKeyCall` and the imported one an
+`ImportCall`, with `.WithName(text)`, `.WithAttribute(item)` and `.WithActive()`; the additional data
+is `.WithAdditionalData(bytes)`. An `AsyncPool` has them too.
+
 ## Retiring an object
 
 `client.Retire(id, reason)` is Rust's `client.retire`: not a single KMIP

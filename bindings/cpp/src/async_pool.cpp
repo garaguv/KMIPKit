@@ -194,6 +194,9 @@ std::string AsyncPool::preview_request_c(
 std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token) const {
     throw_no_async();
 }
+std::future<PostQuantumReadiness> AsyncPool::post_quantum_readiness(std::stop_token) const {
+    throw_no_async();
+}
 std::future<DestroyResponse> AsyncPool::retire(
     const Id&, const Item&, std::optional<spec::State>, std::stop_token) const {
     throw_no_async();
@@ -1060,6 +1063,18 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token stop) con
         },
         [](const kmip_async_pool* pool, void* user, kmip_error** err) {
             return kmip_async_detect_profile(pool, &completion_trampoline, user, err);
+        });
+}
+
+std::future<PostQuantumReadiness> AsyncPool::post_quantum_readiness(std::stop_token stop) const {
+    return launch_future<PostQuantumReadiness>(
+        state_,
+        stop,
+        [](const void* raw) {
+            return detail::readiness_from_c(static_cast<const kmip_readiness*>(raw));
+        },
+        [](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return kmip_async_post_quantum_readiness(pool, &completion_trampoline, user, err);
         });
 }
 

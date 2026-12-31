@@ -60,13 +60,14 @@ import {
   readBytes,
   readStruct,
 } from './native.ts';
-import { DestroyResponse, Operations, PollResponse } from './operations.ts';
+import { DestroyResponse, PollResponse } from './operations.ts';
 import type { Line, Made } from './parts.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
 import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
+import { Daily, PostQuantumReadiness } from './daily.ts';
 import type { Given } from './structure.ts';
 import type { RevocationReason } from './types.ts';
 import {
@@ -447,7 +448,7 @@ function heed(signal: AbortSignal | null | undefined): void {
  * `await pool.acquire()` takes one of its connections, for several requests that go over the same
  * one (`AsyncClient`).
  */
-export class AsyncPool extends Operations<'client'> {
+export class AsyncPool extends Daily {
   readonly #life: Life;
   readonly #version: Version;
   readonly #inFlight = new Set<Promise<unknown>>();
@@ -1172,6 +1173,18 @@ export class AsyncPool extends Operations<'client'> {
       () => (pool, completion, user, error) =>
         lib().kmip_async_detect_profile(pool, completion, user, error),
       (detected) => new DetectedProfile(detected),
+      signal,
+    );
+  }
+
+  /** Whether the server is ready for post-quantum cryptography, as `Client.postQuantumReadiness`, for
+   * the connection of the pool that is used. `signal` cancels it, as that of a `Call`. */
+  async postQuantumReadiness({ signal }: Pick<Call, 'signal'> = {}): Promise<PostQuantumReadiness> {
+    return await this.#submit(
+      'kmip_completion',
+      () => (pool, completion, user, error) =>
+        lib().kmip_async_post_quantum_readiness(pool, completion, user, error),
+      (readiness) => new PostQuantumReadiness(readiness),
       signal,
     );
   }

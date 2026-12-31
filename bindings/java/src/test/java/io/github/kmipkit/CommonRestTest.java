@@ -472,7 +472,7 @@ class CommonRestTest {
                 for (int i = 0; i < takes.length; i++) {
                     arguments[i] = argument(takes[i], method.getName());
                 }
-                arguments = ShortcutsTest.KINDS.getOrDefault(method.getName(), arguments);
+                arguments = ShortcutsTest.arguments(method, arguments);
                 sent(pool, method, arguments);
                 sent(client, Client.class.getMethod(method.getName(), takes), arguments);
                 shortcuts++;

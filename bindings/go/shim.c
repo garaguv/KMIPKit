@@ -449,6 +449,12 @@ kmip_status kmipkit_go_async_detect_profile(const kmip_async_pool *pool, uintptr
     return kmip_async_detect_profile(pool, kmipkit_go_completion, (void *)handle, error);
 }
 
+kmip_status kmipkit_go_async_post_quantum_readiness(const kmip_async_pool *pool, uintptr_t handle,
+                                                    kmip_error **error)
+{
+    return kmip_async_post_quantum_readiness(pool, kmipkit_go_completion, (void *)handle, error);
+}
+
 void kmipkit_go_completion(void *user, kmip_status status, const void *response,
                            const kmip_error *error)
 {

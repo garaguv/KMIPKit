@@ -330,6 +330,31 @@ the same fields; a program writes it to keep a request, build it in one
 place and send it in another, or add it to a batch with `batch.add`
 ([requests as objects](requests.md#requests-as-objects)).
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `encrypt_aes_gcm(key, data)` |
+| Decrypt it | `decrypt_aes_gcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `encrypt_chacha20_poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `decrypt_chacha20_poly1305(encrypted)` |
+| An object by its name | `find_by_name(name)` |
+| An AES key by HKDF | `derive_aes_key_hkdf(key, length, purpose, info=...)` |
+| An AES key by PBKDF2 | `derive_aes_key_pbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `get_wrapped_key(key, wrapping_key)` |
+| The same, registered | `register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` |
+| The same, imported | `import_wrapped_key(new_identifier, algorithm, length, wrapped, wrapping_key, usage)` |
+| A certificate for a CSR | `certify_csr(csr)` |
+| Is the server ready for post-quantum | `post_quantum_readiness()` |
+
+`encrypt_aes_gcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`find_by_name` a `Found` (`one`, `all`); and `post_quantum_readiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where None is *not known*. They
+are in `Client` and in `AsyncPool`, and send the request.
+
 ## Retiring an object
 
 `client.retire(unique_identifier, reason, state=None)` is Rust's

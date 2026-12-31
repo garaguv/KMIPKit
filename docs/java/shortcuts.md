@@ -354,6 +354,33 @@ A variable of a shortcut is written with its class, as above
 (`CreateCall<CreateResponse> call = client.createAesKey(256)`), or with
 `var`. The Javadoc of each method names its Rust equivalent.
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| Rust | Java |
+|---|---|
+| `encrypt_aes_gcm(key, data)` | `client.encryptAesGcm(key, data)` |
+| `decrypt_aes_gcm(encrypted)` | `client.decryptAesGcm(encrypted)` |
+| `encrypt_chacha20_poly1305(key, data)` | `client.encryptChaCha20Poly1305(key, data)` |
+| `decrypt_chacha20_poly1305(encrypted)` | `client.decryptChaCha20Poly1305(encrypted)` |
+| `find_by_name(name)` | `client.findByName(name)` |
+| `derive_aes_key_hkdf(key, length, purpose, salt, info)` | `client.deriveAesKeyHkdf(key, length, purpose, salt, info)` |
+| `derive_aes_key_pbkdf2(password, length, purpose, salt)` | `client.deriveAesKeyPbkdf2(password, length, purpose, salt)` |
+| `get_wrapped_key(key, wrapping_key)` | `client.getWrappedKey(key, wrappingKey)` |
+| `register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` | `client.registerWrappedKey(algorithm, length, wrapped, wrappingKey, usage)` |
+| `import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` | `client.importWrappedKey(id, algorithm, length, wrapped, wrappingKey, usage)` |
+| `certify_csr(csr)` | `client.certifyCsr(csr)` |
+| `post_quantum_readiness()` | `client.postQuantumReadiness()` |
+
+`encryptAesGcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`findByName` a `Found` (`one`, `all`); and `postQuantumReadiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where null is *not known*. But
+for the last one, `.send()` sends them. The derived key is a `DeriveKeyCall` and the imported one an
+`ImportCall`, with `.name(text)`, `.attribute(item)` and `.active()`; the additional data is
+`.additionalData(bytes)`. An `AsyncPool` has them too.
+
 ## Retiring an object
 
 `client.retire(id, reason)` is Rust's `client.retire`: not the shortcut of

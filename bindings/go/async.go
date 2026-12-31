@@ -355,14 +355,16 @@ type Pending struct {
 	// was sent: not Response, which the program can change meanwhile. Nil if
 	// only the success matters.
 	into Response
-	// read is what reads the answer of AsyncPool.PlanPurge or Purge, which is no
-	// Response.
+	// read is what reads the answer of AsyncPool.PlanPurge, Purge or
+	// PostQuantumReadiness, which is no Response.
 	read func(unsafe.Pointer)
 	// retire is a Pending of AsyncPool.Retire, which has no Request.
 	retire bool
 	// detected is where AsyncPool.DetectProfile, which has no Request,
 	// receives what the library lends its completion.
 	detected *DetectedProfile
+	// readiness is a Pending of AsyncPool.PostQuantumReadiness, which has no Request.
+	readiness bool
 	// message is a Pending of AsyncPool.GoExchange, which has no Request.
 	message bool
 	// from is the pool of a Pending of AsyncPool.Acquire, and client what it
@@ -401,6 +403,8 @@ func (p *Pending) String() string {
 		what = "Retire"
 	case p.detected != nil:
 		what = "DetectProfile"
+	case p.readiness:
+		what = "PostQuantumReadiness"
 	case p.message:
 		what = "Message"
 	case p.from != nil:

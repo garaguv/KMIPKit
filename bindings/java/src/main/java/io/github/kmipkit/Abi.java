@@ -477,6 +477,45 @@ public final class Abi {
     public static final int KEY_PURPOSE_KEY_AGREEMENT = 4;
 
     /**
+     * The server does not say it, so it is not known.
+     */
+    public static final int READINESS_NOT_KNOWN = 0;
+
+    /**
+     * It is.
+     */
+    public static final int READINESS_YES = 1;
+
+    /**
+     * It is not.
+     */
+    public static final int READINESS_NO = 2;
+
+    /**
+     * All of the three that follow: no if one is not, and not known if one is not known
+     * and none is no.
+     */
+    public static final int READINESS_OF_ALL = 0;
+
+    /**
+     * This connection agreed on its keys with a post-quantum group: what goes through it
+     * now is safe from who records it to open it later.
+     */
+    public static final int READINESS_OF_CONNECTION = 1;
+
+    /**
+     * The server says that it is quantum safe: its <em>Quantum Safe Capability</em>, or the
+     * profile <em>Quantum Safe Server</em>.
+     */
+    public static final int READINESS_OF_SERVER = 2;
+
+    /**
+     * It can agree on a secret with ML-KEM and the like: <em>Encapsulate</em> and <em>Decapsulate</em>,
+     * of KMIP 3.0.
+     */
+    public static final int READINESS_OF_ENCAPSULATION = 3;
+
+    /**
      * The size of the segments an envelope seals unless
      * {@code kmip_envelope_set_segment_size} says another: 64 KiB.
      */

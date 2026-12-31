@@ -1,12 +1,14 @@
 //! The requests that create a key, or a pair, of one kind: with its
 //! algorithm, its length and the least it needs to be used for what it is for.
 
-use super::{CreateKeyPairRequest, CreateRequest};
-use crate::protocol::Error;
-use crate::protocol::attributes::{Attribute, CryptographicDomainParameters};
+use super::{CreateKeyPairRequest, CreateRequest, DerivationParameters, DeriveKeyRequest};
+use crate::protocol::attributes::{
+    Attribute, CryptographicDomainParameters, CryptographicParameters,
+};
+use crate::protocol::{Error, Identifier};
 use crate::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, Enumeration as _, HashingAlgorithm, ObjectType,
-    RecommendedCurve, Tag,
+    CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration as _,
+    HashingAlgorithm, ObjectType, RecommendedCurve, Tag,
 };
 
 /// What a new key is for, which decides its *Cryptographic Usage Mask*: what
@@ -247,5 +249,130 @@ impl CreateKeyPairRequest {
         };
         let common = algorithm_and_length(algorithm, length_of(algorithm));
         Ok(pair(common, private, public))
+    }
+}
+
+/// How many rounds of PBKDF2 a password gets if the program does not say: what
+/// OWASP advises for HMAC-SHA-256 (Password Storage Cheat Sheet, since 2023), so
+/// that each guess of who steals the key costs that many. It does not change in
+/// a later version: the same password would give another key.
+pub const PBKDF2_ITERATIONS: i32 = 600_000;
+
+/// The least that NIST SP 800-132 (5.2) takes.
+const LEAST_ITERATIONS: i32 = 1_000;
+/// The least salt that NIST SP 800-132 (5.1) takes, 128 bits.
+const LEAST_SALT: usize = 16;
+
+/// The *Cryptographic Parameters* of a derivation with HMAC of `hash`, SHA-256 if
+/// it is not said.
+fn hmac_of(hash: Option<HashingAlgorithm>) -> Result<Option<CryptographicParameters>, Error> {
+    let hash = hash.unwrap_or(HashingAlgorithm::Sha256);
+    if hash == HashingAlgorithm::Sha1 {
+        return Err(invalid(
+            Tag::HashingAlgorithm,
+            "a new key is not derived with SHA-1, but with SHA-256: for a key that exists \
+             already, make the Derive Key field by field",
+        ));
+    }
+    CryptographicAlgorithm::hmac(hash)?;
+    Ok(Some(CryptographicParameters::new().hashing_algorithm(hash)))
+}
+
+/// An AES key derived from an object of the server.
+fn derived(
+    from: Identifier,
+    length: i32,
+    purpose: KeyPurpose,
+    method: DerivationMethod,
+    parameters: DerivationParameters,
+) -> Result<DeriveKeyRequest, Error> {
+    Ok(DeriveKeyRequest {
+        object_type: ObjectType::SymmetricKey.into(),
+        unique_identifiers: vec![from],
+        derivation_method: method.into(),
+        derivation_parameters: parameters,
+        attributes: CreateRequest::aes_key_for(length, purpose)?.attributes,
+    })
+}
+
+/// The keys derived from another, ready to ask for: what
+/// [`Client::derive_aes_key_hkdf`](crate::Client::derive_aes_key_hkdf) and
+/// [`Client::derive_aes_key_pbkdf2`](crate::Client::derive_aes_key_pbkdf2) send.
+impl DeriveKeyRequest {
+    /// An AES key of `length` bits for `purpose`, derived with HKDF (RFC 5869)
+    /// from the key or the secret `from` of the server. `salt` and `info` may be
+    /// empty; `info` says what this key is for, so that another gives another key.
+    /// The hash is SHA-256 if it is not said.
+    ///
+    /// Fails for a length or a purpose that
+    /// [`CreateRequest::aes_key_for`] refuses, for SHA-1, and for a hash that KMIP
+    /// has no HMAC with.
+    pub fn aes_hkdf(
+        from: impl Into<Identifier>,
+        length: i32,
+        purpose: KeyPurpose,
+        salt: impl Into<Vec<u8>>,
+        info: impl Into<Vec<u8>>,
+        hash: Option<HashingAlgorithm>,
+    ) -> Result<DeriveKeyRequest, Error> {
+        let (salt, info) = (salt.into(), info.into());
+        let parameters = DerivationParameters {
+            cryptographic_parameters: hmac_of(hash)?,
+            salt: (!salt.is_empty()).then_some(salt),
+            derivation_data: (!info.is_empty())
+                .then(|| info.into())
+                .into_iter()
+                .collect(),
+            ..DerivationParameters::default()
+        };
+        let method = DerivationMethod::Hkdf;
+        derived(from.into(), length, purpose, method, parameters)
+    }
+
+    /// An AES key of `length` bits for `purpose`, derived with PBKDF2 (RFC 8018)
+    /// from a password that the server has as the *Secret Data* `password`: KMIP
+    /// takes an object, and not the text. `salt` is of 16 bytes or more, at random,
+    /// and is kept to derive the same key again. `iterations` is
+    /// [`PBKDF2_ITERATIONS`] if it is not said, and the hash SHA-256.
+    ///
+    /// > **Warning**: with fewer iterations than today's advice, 600,000 with
+    /// > SHA-256, a password is guessed sooner. Say another number only for a key
+    /// > that was derived with it.
+    ///
+    /// Fails as [`aes_hkdf`](Self::aes_hkdf) does, for a shorter salt and for less
+    /// than 1,000 iterations (NIST SP 800-132).
+    pub fn aes_pbkdf2(
+        password: impl Into<Identifier>,
+        length: i32,
+        purpose: KeyPurpose,
+        salt: impl Into<Vec<u8>>,
+        iterations: Option<i32>,
+        hash: Option<HashingAlgorithm>,
+    ) -> Result<DeriveKeyRequest, Error> {
+        let salt = salt.into();
+        if salt.len() < LEAST_SALT {
+            return Err(invalid(
+                Tag::Salt,
+                format!(
+                    "the salt of a password has 16 bytes or more, at random, and not {}",
+                    salt.len()
+                ),
+            ));
+        }
+        let iterations = iterations.unwrap_or(PBKDF2_ITERATIONS);
+        if iterations < LEAST_ITERATIONS {
+            return Err(invalid(
+                Tag::IterationCount,
+                format!("PBKDF2 is made with 1000 iterations or more, and not {iterations}"),
+            ));
+        }
+        let parameters = DerivationParameters {
+            cryptographic_parameters: hmac_of(hash)?,
+            salt: Some(salt),
+            iteration_count: Some(iterations),
+            ..DerivationParameters::default()
+        };
+        let method = DerivationMethod::Pbkdf2;
+        derived(password.into(), length, purpose, method, parameters)
     }
 }

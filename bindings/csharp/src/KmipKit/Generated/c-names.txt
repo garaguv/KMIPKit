@@ -1769,6 +1769,7 @@ kmip_async_pool_set_unreadable_attributes	AsyncPool.SetUnreadableAttributes()
 kmip_async_pool_settings	AsyncPool.Settings()
 kmip_async_pool_size	AsyncPool.Size
 kmip_async_pool_version	AsyncPool.Version
+kmip_async_post_quantum_readiness	AsyncPool.PostQuantumReadinessAsync()
 kmip_async_process	AsyncPool.ProcessAsync
 kmip_async_purge	AsyncPool.PurgeAsync()
 kmip_async_put	AsyncPool.PutAsync
@@ -2497,6 +2498,7 @@ kmip_pool_send_with	Pool.Send()
 kmip_pool_size	Pool.Size
 kmip_pool_try_get	Pool.TryGet()
 kmip_pool_wait_for	Pool.WaitFor()
+kmip_post_quantum_readiness	Client.PostQuantumReadiness()
 kmip_private_key	PrivateKey
 kmip_probe_cleanup	Probe.Cleanup()
 kmip_probe_command	Probe.Command()

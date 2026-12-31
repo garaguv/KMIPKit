@@ -145,6 +145,31 @@ results.get(activated); // throws if it was refused
 console.log(uniqueIdentifier);
 ```
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `await client.encryptAesGcm(key, data)` |
+| Decrypt it | `await client.decryptAesGcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `await client.encryptChaCha20Poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `await client.decryptChaCha20Poly1305(encrypted)` |
+| An object by its name | `await client.findByName(name)` |
+| An AES key by HKDF | `await client.deriveAesKeyHkdf(key, length, purpose, { info })` |
+| An AES key by PBKDF2 | `await client.deriveAesKeyPbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `await client.getWrappedKey(key, wrappingKey)` |
+| The same, registered | `await client.registerWrappedKey(algorithm, length, wrapped, wrappingKey, usage)` |
+| The same, imported | `await client.importWrappedKey(newIdentifier, algorithm, length, wrapped, wrappingKey, usage)` |
+| A certificate for a CSR | `await client.certifyCsr(csr)` |
+| Is the server ready for post-quantum | `await client.postQuantumReadiness()` |
+
+`encryptAesGcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`findByName` a `Found` (`one`, `all`); and `postQuantumReadiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where null is *not known*. They
+are in `Client` and in `AsyncPool`; `AdditionalData` is what encrypting takes besides.
+
 ## Retiring an object
 
 `client.retire(uniqueIdentifier, reason, state?)` is not one request but

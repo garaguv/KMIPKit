@@ -354,6 +354,18 @@ DetectedProfile Client::detect_profile() {
     return detail::detected_from_c(detected);
 }
 
+PostQuantumReadiness Client::post_quantum_readiness() {
+    const detail::Use use(state_);
+    kmip_readiness* readiness = nullptr;
+    kmip_error* err = nullptr;
+    const kmip_status st = kmip_post_quantum_readiness(use.handle(), &readiness, &err);
+    const detail::Owned<kmip_readiness, kmip_readiness_free> owned(readiness);
+    if (st != KMIP_STATUS_OK) {
+        detail::throw_error(st, err);
+    }
+    return detail::readiness_from_c(readiness);
+}
+
 Batch Client::batch() {
     const auto state = state_;
     const detail::Use use(state);

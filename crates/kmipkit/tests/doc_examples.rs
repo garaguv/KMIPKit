@@ -6535,6 +6535,35 @@ mod docs_rust_operations_5 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let (aes, mask) = (CryptographicAlgorithm::Aes, CryptographicUsageMask::ENCRYPT);
+        let encrypted = client.encrypt_aes_gcm(&key, b"text").send()?;           // Encrypt
+        client.decrypt_aes_gcm(&encrypted)?;                                     // Decrypt
+        let encrypted = client.encrypt_chacha20_poly1305(&key, b"text").send()?; // Encrypt
+        client.decrypt_chacha20_poly1305(&encrypted)?;                           // Decrypt
+        client.find_by_name("cards");                                            // Locate
+        client.derive_aes_key_hkdf(&key, 256, KeyPurpose::Encrypt, b"", b"what for", None)?;    // Derive Key
+        client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, [7; 16], None, None)?;     // Derive Key
+        let wrapped = client.get_wrapped_key(&key, &id).send()?;                 // Get
+        client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask)?;      // Register
+        client.import_wrapped_key("new", aes, 256, wrapped, &id, mask)?;         // Import
+        client.certify_csr(&std::fs::read("request.pem")?)?;                     // Certify
+        client.post_quantum_readiness()?;                                        // Query
+        Ok(())
+    }
+}
+
+/// `docs/rust/operations.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_operations_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
         let correlation_value: Vec<u8> = todo!();
         let rights: kmipkit::protocol::operations::Rights = todo!();
         let ticket: kmipkit::protocol::credential::Ticket = todo!();
@@ -7990,6 +8019,42 @@ mod docs_secrets_1 {
         let plaintext = client.decrypt(&id, ciphertext).send()?.data.unwrap();
         plaintext.len();                               // reads like a Vec<u8>
         let copy = plaintext.to_vec();                 // a copy: yours to erase
+        Ok(())
+    }
+}
+
+/// `docs/shortcuts.md`, example 1.
+#[rustfmt::skip]
+mod docs_shortcuts_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let iv: Vec<u8> = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::client::WithAttributes;
+        use kmipkit::protocol::operations::KeyPurpose;
+
+        // A key that never leaves the server, not even wrapped.
+        let key = client
+            .create_aes_key_for(256, KeyPurpose::Encrypt)?
+            .name("cards")
+            .extractable(false)
+            .active()
+            .send()?
+            .unique_identifier;
+
+        let encrypted = client
+            .encrypt_aes_gcm(key, b"4111 1111 1111 1111")
+            .additional_data(b"customer 42")
+            .send()?;
+        // The program stores key, iv, data and tag, and makes it again from them.
+        let card = client
+            .decrypt_aes_gcm(&encrypted)?
+            .additional_data(b"customer 42")
+            .send()?;
         Ok(())
     }
 }

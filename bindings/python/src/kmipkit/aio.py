@@ -34,8 +34,8 @@ from collections.abc import Sequence
 from ctypes import byref, c_int64, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
-from . import _convert, _ffi, _library
-from ._core import Call, Id, Request, Response
+from . import _convert, _ffi, _library, daily
+from ._core import Bytes, Call, Id, Request, Response
 from ._life import Life, closed_meanwhile, received, taken
 from ._logs import in_a_line
 from ._values import buffer, number, spoken, wipe
@@ -53,6 +53,7 @@ from .client import (
     say_tls,
 )
 from .constants import Version
+from .daily import EncryptedData, Found, PostQuantumReadiness
 from .errors import ClosedError, KmipError, check, error_from
 from .item import Item, _take_string
 from .operations import AsyncOperations, DestroyResponse
@@ -208,6 +209,7 @@ _MESSAGE = object()
 _PIECE = object()
 # What a detection waits for: the `kmip_detected` lent to the completion.
 _DETECTED = object()
+_READINESS = object()
 
 
 def _on_completion(user: int | None, status: int, response: int | None, error: int | None) -> None:
@@ -229,6 +231,9 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
             from .client import _read_detected
 
             return _read_detected(response or 0)
+        if response_class is _READINESS:
+            # Lent for this call too.
+            return daily._read_readiness(response or 0)
         c_response = response_class._C.from_address(response)
         if response_class in (PurgePlan, Purged):
             return response_class._read(c_response)
@@ -1177,6 +1182,78 @@ class AsyncPool(_Changeable, AsyncOperations):
                 future.result().close()  # The task was cancelled as it came.
             raise
         return client
+
+    # ---- What programs use most -------------------------------------------
+
+    async def encrypt_aes_gcm(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """`Client.encrypt_aes_gcm` without blocking."""
+        request = daily._encrypt(daily._AES_GCM, key, data, additional_data)
+        return daily._encrypted(key, data, await self.send(request, call))
+
+    async def decrypt_aes_gcm(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """`Client.decrypt_aes_gcm` without blocking."""
+        request = daily._decrypt(daily._AES_GCM, encrypted, additional_data)
+        return daily._decrypted(encrypted, await self.send(request, call))
+
+    async def encrypt_chacha20_poly1305(
+        self,
+        key: str | Id,
+        data: Bytes,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> EncryptedData:
+        """`Client.encrypt_chacha20_poly1305` without blocking."""
+        request = daily._encrypt(daily._CHACHA20_POLY1305, key, data, additional_data)
+        return daily._encrypted(key, data, await self.send(request, call))
+
+    async def decrypt_chacha20_poly1305(
+        self,
+        encrypted: EncryptedData,
+        *,
+        additional_data: Bytes | None = None,
+        call: Call | None = None,
+    ) -> bytes:
+        """`Client.decrypt_chacha20_poly1305` without blocking."""
+        request = daily._decrypt(daily._CHACHA20_POLY1305, encrypted, additional_data)
+        return daily._decrypted(encrypted, await self.send(request, call))
+
+    async def find_by_name(self, name: str, *, call: Call | None = None) -> Found:
+        """`Client.find_by_name` without blocking."""
+        return daily._found(await self.send(daily._by_name(name), call))
+
+    async def get_wrapped_key(
+        self, key: str | Id, wrapping_key: str | Id, *, call: Call | None = None
+    ) -> bytes:
+        """`Client.get_wrapped_key` without blocking."""
+        request = daily._wrapped(key, wrapping_key)
+        return daily._wrapped_key(wrapping_key, await self.send(request, call))
+
+    async def post_quantum_readiness(self) -> PostQuantumReadiness:
+        """`Client.post_quantum_readiness` without blocking, for the connection of the pool
+        that is used."""
+        readiness: PostQuantumReadiness = await _waited(
+            self._submit(
+                _READINESS,
+                lambda pool, ticket, error: _lib().kmip_async_post_quantum_readiness(
+                    pool, _COMPLETION, ticket, error
+                ),
+            )
+        )
+        return readiness
 
     async def retire(
         self, unique_identifier: str | Id, reason: Item | Structure, state: int | None = None

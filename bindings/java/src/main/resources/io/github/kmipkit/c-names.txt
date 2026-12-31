@@ -1677,6 +1677,7 @@ kmip_async_pool_set_unreadable_attributes	AsyncPool.setUnreadableAttributes
 kmip_async_pool_settings	AsyncPool.settings()
 kmip_async_pool_size	AsyncPool.size()
 kmip_async_pool_version	AsyncPool.version()
+kmip_async_post_quantum_readiness	AsyncPool.postQuantumReadiness()
 kmip_async_process	AsyncPool.process
 kmip_async_purge	AsyncPool.purge
 kmip_async_put	AsyncPool.put
@@ -2367,6 +2368,7 @@ kmip_pool_send_with	Pool.send
 kmip_pool_size	Pool.size()
 kmip_pool_try_get	Pool.tryGet()
 kmip_pool_wait_for	Pool.waitFor
+kmip_post_quantum_readiness	Client.postQuantumReadiness()
 kmip_private_key	PrivateKey
 kmip_probe_finding	ProbeFinding
 kmip_probe_finding.details	ProbeFinding.details()

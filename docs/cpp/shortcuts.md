@@ -160,6 +160,33 @@ The *Object Type* of `import_object` is read from the object, that of
 first argument has its type written: what is only between braces,
 `client.check({...})`, is the request.
 
+## What programs use most
+
+From 2.0.0 on. What each sends, and what it does not say, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most).
+
+| What | Call |
+|---|---|
+| Encrypt, AES-GCM | `client.encrypt_aes_gcm(key, data)` |
+| Decrypt it | `client.decrypt_aes_gcm(encrypted)` |
+| Encrypt, ChaCha20-Poly1305 | `client.encrypt_chacha20_poly1305(key, data)` |
+| Decrypt it, ChaCha20-Poly1305 | `client.decrypt_chacha20_poly1305(encrypted)` |
+| An object by its name | `client.find_by_name(name)` |
+| An AES key by HKDF | `client.derive_aes_key_hkdf(key, length, purpose, salt, info)` |
+| An AES key by PBKDF2 | `client.derive_aes_key_pbkdf2(password, length, purpose, salt)` |
+| A key wrapped with another, read | `client.get_wrapped_key(key, wrapping_key)` |
+| The same, registered | `client.register_wrapped_key(algorithm, length, wrapped, wrapping_key, usage)` |
+| The same, imported | `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage)` |
+| A certificate for a CSR | `client.certify_csr(csr)` |
+| Is the server ready for post-quantum | `client.post_quantum_readiness()` |
+
+`encrypt_aes_gcm` gives an `EncryptedData` (`key`, `iv`, `data`, `tag`), which decrypting takes;
+`find_by_name` a `Found` (`one`, `all`); and `post_quantum_readiness` a `PostQuantumReadiness`
+(`ready`, `connection`, `server`, `encapsulation`, `explanation`), where `std::nullopt` is *not
+known*. But for the last one, `.send()` sends them. The derived key is a `DeriveKeyCall` and the
+imported one an `ImportCall`, with `.name(text)`, `.attribute(item)` and `.active()`. An `AsyncPool`
+has them too.
+
 ## Retiring an object
 
 `client.retire(id, reason)` (and `async_pool.retire(id, reason)`) is a compound

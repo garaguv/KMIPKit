@@ -233,10 +233,11 @@ class GuideTest {
         }
         for (Method method : Shortcuts.class.getDeclaredMethods()) {
             if (method.isDefault()) {
-                assertTrue(starts.contains(method.getName()), () -> method.getName() + " is not in ShortcutsTest");
+                assertTrue(starts.contains(method.getName()) || ShortcutsTest.DAILY.contains(method.getName()), () -> method.getName() + " is not in ShortcutsTest");
             }
         }
         assertNames(page, starts, "`client.", "(");
+        assertNames(page, ShortcutsTest.DAILY, "`client.", "(");
         Set<Class<?>> classes = new HashSet<>();
         Set<String> methods = new TreeSet<>();
         for (Method start : Shortcuts.class.getDeclaredMethods()) {

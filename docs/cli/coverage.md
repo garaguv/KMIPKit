@@ -112,6 +112,12 @@ that is not in these pages, is an error.
 | A message already encoded, sent through the library's own connection | `kmipkit send` with a *Request Message* that has its header |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | `kmipkit send` with `--asynchronous`; `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list` |
 | Waiting for the answer of a request that the server performs asynchronously, with a client, a pool and an asynchronous pool: how long, how often, and stopping it (from 2.0.0 on) | `kmipkit async poll` with `--wait`; Ctrl+C stops it |
+| Data encrypted and decrypted in one call, with AES-GCM or ChaCha20-Poly1305: the nonce is made by the server, and decrypting takes back what encrypting gave (from 2.0.0 on) | `kmipkit crypto encrypt` and `kmipkit crypto decrypt`, with `--mode gcm`, and the *IV* and the tag that they print |
+| An object by its name: none, one or several, told apart (from 2.0.0 on) | `kmipkit key list` with `--name`, which lists all that have it |
+| An AES key derived from another or from a password, with HKDF or PBKDF2 (from 2.0.0 on) | `kmipkit key derive` with `--method hkdf` or `pbkdf2`; the usage is given with `--attribute` |
+| A key wrapped with another, read, registered and imported (from 2.0.0 on) | `kmipkit key export` and `kmipkit key import` with `--wrapped-with`; *Import*, with `kmipkit send` |
+| A certificate from a certificate request (CSR) in PEM or DER (from 2.0.0 on) | `kmipkit certificate issue` with `--request` |
+| Whether a server is ready for post-quantum cryptography, as far as it says so (from 2.0.0 on) | To come. `kmipkit info` says what *Query* gives |
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | Its message says it |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | *To come*. `kmipkit send` sends each part, one request at a time; for a file, `kmipkit encrypt` |
 | Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) | Not yet. `kmipkit key destroy` and `kmipkit key obliterate` do each step, without comparing anything |

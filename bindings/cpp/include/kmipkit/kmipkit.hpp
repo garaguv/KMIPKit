@@ -6,6 +6,7 @@
 #include "kmipkit/attributes.hpp"
 #include "kmipkit/batch.hpp"
 #include "kmipkit/client.hpp"
+#include "kmipkit/daily.hpp"
 #include "kmipkit/envelope.hpp"
 #include "kmipkit/enums.hpp"
 #include "kmipkit/errors.hpp"

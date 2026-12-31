@@ -308,6 +308,7 @@ Settings get_settings(const kmip_settings& c);
 TraceEvent event_from_c(const kmip_event& ev);
 Profile profile_from_c(const kmip_profile* p);
 DetectedProfile detected_from_c(const kmip_detected* d);
+PostQuantumReadiness readiness_from_c(const kmip_readiness* readiness);
 
 /// Fails if one of the two functions of `what` is empty: the answer would have nowhere to go.
 inline void require_both(

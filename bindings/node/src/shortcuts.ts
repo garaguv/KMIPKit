@@ -8,8 +8,16 @@
 // then those of the `attributes` given.
 
 import { Attributes } from './attributes.ts';
-import { Tag } from './constants.ts';
-import { Item } from './item.ts';
+import {
+  CertificateRequestType,
+  DerivationMethod,
+  KeyWrapType,
+  ObjectType,
+  Tag,
+} from './constants.ts';
+import { identifier, idPointer, keepingNow } from './convert.ts';
+import type { Identifier } from './core.ts';
+import { Item, withBuffer } from './item.ts';
 import type { VendorAttributeName } from './item.ts';
 import { attempt, withArena } from './errors.ts';
 import { lib } from './native.ts';
@@ -287,4 +295,117 @@ export function references(
     }
     return made;
   });
+}
+
+/** What an AES key is derived from, and how. */
+type Derived = {
+  from: Identifier;
+  length: number;
+  purpose: number;
+  salt?: Uint8Array | null | undefined;
+  info?: Uint8Array | null | undefined;
+  /** Of a password only: null is the default. */
+  iterations?: number | null | undefined;
+  hash?: number | null | undefined;
+};
+
+/** The fields of a *Derive Key*, which the library makes: with PBKDF2 if it has `iterations`. */
+export function derived(how: Derived, given: Attributes | null | undefined, rest: Rest) {
+  identifier(how.from, 'the object to derive from');
+  const [length, purpose] = [whole(how.length), whole(how.purpose)];
+  const salt = bytes(how.salt ?? new Uint8Array(0), 'the salt');
+  const info = bytes(how.info ?? new Uint8Array(0), 'the information');
+  const hash = how.hash == null ? 0 : number(how.hash, 'uint32_t', 'the hash');
+  const password = 'iterations' in how;
+  // What is not given is 0 in C, and a 0 that is given is too few.
+  const iterations = how.iterations == null ? 0 : whole(how.iterations) || -1;
+  const made = new Attributes();
+  const parameters = withArena((arena) => {
+    const out = arena.cell('p');
+    const salted = [arena.bytes(salt), salt.length] as const;
+    const first = [null, made.handle, out.address, null, length, purpose, ...salted] as const;
+    attempt(arena, (error) =>
+      !password
+        ? lib().kmip_derive_key_request_set_aes_hkdf(
+            ...first,
+            arena.bytes(info),
+            info.length,
+            hash,
+            error,
+          )
+        : lib().kmip_derive_key_request_set_aes_pbkdf2(...first, iterations, hash, error),
+    );
+    return Item.own(out.get('value'));
+  });
+  return {
+    objectType: ObjectType.SYMMETRIC_KEY,
+    uniqueIdentifiers: [how.from],
+    derivationMethod: password ? DerivationMethod.PBKDF2 : DerivationMethod.HKDF,
+    derivationParameters: parameters,
+    attributes: attributes(given, rest, made),
+  };
+}
+
+/** A key that came wrapped. */
+type Wrapped = {
+  algorithm: number;
+  length: number;
+  wrapped: Uint8Array;
+  wrappingKey: Identifier;
+  usage: number;
+};
+
+/** The fields of a *Register* of a key that came wrapped, which the library makes. */
+export function wrapped(key: Wrapped, given: Attributes | null | undefined, rest: Rest) {
+  const data = bytes(key.wrapped, 'the wrapped key');
+  const usage = number(key.usage, 'uint32_t', 'the usage');
+  const [algorithm, length] = [whole(key.algorithm), whole(key.length)];
+  const made = new Attributes();
+  const object = keepingNow((keep) => {
+    const out = keep.cell('p');
+    const wrapping = idPointer(key.wrappingKey, keep, 'wrappingKey');
+    attempt(keep, (error) =>
+      lib().kmip_register_request_set_wrapped_key(
+        null,
+        made.handle,
+        out.address,
+        algorithm,
+        length,
+        keep.bytes(data),
+        data.length,
+        wrapping,
+        usage,
+        error,
+      ),
+    );
+    return Item.own(out.get('value'));
+  });
+  return { objectType: object.objectType()!, attributes: attributes(given, rest, made), object };
+}
+
+/** The fields of the *Import* of the same key, with its identifier. The server unwraps it before it
+ * stores it, so that it can be used there. */
+export function imported(
+  uniqueIdentifier: Identifier,
+  key: Wrapped,
+  given: Attributes | null | undefined,
+  rest: Rest,
+) {
+  identifier(uniqueIdentifier, 'uniqueIdentifier');
+  return { uniqueIdentifier, keyWrapType: KeyWrapType.NOT_WRAPPED, ...wrapped(key, given, rest) };
+}
+
+/** The fields of the *Certify* of a certificate request, which the library reads. */
+export function csr(file: Uint8Array, given: Attributes | null | undefined, rest: Rest) {
+  const data = bytes(file, 'a certificate request');
+  const der = withBuffer((out, arena) => {
+    attempt(arena, (error) =>
+      lib().kmip_certify_request_set_csr(null, out, arena.bytes(data), data.length, error),
+    );
+  });
+  return {
+    certificateRequestType: CertificateRequestType.PKCS_10,
+    certificateRequestValue: der,
+    attributes: attributes(given, rest),
+  };
 }

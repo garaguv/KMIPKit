@@ -476,6 +476,45 @@ public static class Abi
     public const uint KeyPurposeKeyAgreement = 4u;
 
     /// <summary>
+    /// The server does not say it, so it is not known.
+    /// </summary>
+    public const uint ReadinessNotKnown = 0u;
+
+    /// <summary>
+    /// It is.
+    /// </summary>
+    public const uint ReadinessYes = 1u;
+
+    /// <summary>
+    /// It is not.
+    /// </summary>
+    public const uint ReadinessNo = 2u;
+
+    /// <summary>
+    /// All of the three that follow: no if one is not, and not known if one is not known
+    /// and none is no.
+    /// </summary>
+    public const uint ReadinessOfAll = 0u;
+
+    /// <summary>
+    /// This connection agreed on its keys with a post-quantum group: what goes through it
+    /// now is safe from who records it to open it later.
+    /// </summary>
+    public const uint ReadinessOfConnection = 1u;
+
+    /// <summary>
+    /// The server says that it is quantum safe: its *Quantum Safe Capability*, or the
+    /// profile *Quantum Safe Server*.
+    /// </summary>
+    public const uint ReadinessOfServer = 2u;
+
+    /// <summary>
+    /// It can agree on a secret with ML-KEM and the like: *Encapsulate* and *Decapsulate*,
+    /// of KMIP 3.0.
+    /// </summary>
+    public const uint ReadinessOfEncapsulation = 3u;
+
+    /// <summary>
     /// The size of the segments an envelope seals unless
     /// <c>kmip_envelope_set_segment_size</c> says another: 64 KiB.
     /// </summary>

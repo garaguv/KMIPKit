@@ -1025,6 +1025,36 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         return future;
     }
 
+    /**
+     * Whether the server is ready for post-quantum cryptography, as
+     * {@link Client#postQuantumReadiness()}, without waiting, for the connection of the
+     * pool that is used. From 2.0.0 on.
+     *
+     * @return what is known, when the answer arrives; a future that failed with a
+     *     {@link KmipException} if the server refused <em>Query</em>
+     */
+    public CompletableFuture<PostQuantumReadiness> postQuantumReadiness() {
+        InFlight<PostQuantumReadiness> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, response, error) -> {
+            // It lives only during this call: read now, deliver later.
+            PostQuantumReadiness value = null;
+            Throwable failure = null;
+            try {
+                if (status == 0) {
+                    value = PostQuantumReadiness.lent(response);
+                } else {
+                    failure = KmipException.lent(status, error);
+                }
+            } catch (Throwable unread) {
+                failure = unread;
+            }
+            deliver(future, value, failure);
+        });
+        start(future, user, (pool, marshal, error) ->
+            Native.kmip_async_post_quantum_readiness(pool, Upcalls.Completions.FUNCTION, user, error));
+        return future;
+    }
+
     /** Makes a change of the pool: any thread, without waiting. */
     private void change(Change change) {
         shared(pool -> {

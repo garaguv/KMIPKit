@@ -76,7 +76,8 @@ pub use calls::Machine;
 #[doc(hidden)]
 pub use calls::Purging;
 pub use calls::{
-    Call, InParts, Parts, PoolWaitFor, PurgePlan, Purged, Retire, Unverified, WaitFor,
+    Call, CallFor, EncryptedData, Found, InParts, Parts, PoolWaitFor, PostQuantumReadiness,
+    PurgePlan, Purged, Retire, Unverified, WaitFor,
 };
 // For the C library, whose batches are filled before there is a `Batch`.
 pub(crate) use core::connection_lost;
@@ -1214,6 +1215,13 @@ fn server_hint(
         return None;
     };
     let hint = match reason {
+        // The server does not say which of them, and neither does this.
+        ResultReason::CryptographicFailure
+            if sent.is_some_and(|sent| sent.operation == Some(spec::Operation::Decrypt.into())) =>
+        {
+            "the data does not open: the key, the data, its IV and its tag, and the additional \
+             data if there was any, have to be the same as when it was encrypted."
+        }
         ResultReason::OperationNotSupported | ResultReason::FeatureNotSupported => {
             "the server does not offer what the request asks. \
              `client.query([QueryFunction::QueryOperations])` lists the operations it has; \

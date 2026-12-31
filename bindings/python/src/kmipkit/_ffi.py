@@ -73,6 +73,8 @@ from typing import Any
 
 # kmip_incoming: an opaque handle, a c_void_p.
 
+# kmip_readiness: an opaque handle, a c_void_p.
+
 # kmip_detected: an opaque handle, a c_void_p.
 
 # kmip_envelope: an opaque handle, a c_void_p.
@@ -3541,6 +3543,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_plan_purge": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_purge": (c_uint32, (c_void_p, POINTER(kmip_purge_plan), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_post_quantum_readiness": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
     "kmip_async_batch_send": (c_uint32, (c_void_p, c_void_p, kmip_batch_completion, c_void_p, POINTER(c_void_p))),
     "kmip_refusal_accept": (None, (c_void_p,)),
@@ -3588,6 +3591,24 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_register_request_set_certificate": (c_uint32, (POINTER(kmip_register_request), c_void_p, POINTER(c_void_p), c_void_p, c_size_t, c_uint32, POINTER(c_void_p))),
     "kmip_item_to_der": (c_uint32, (c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_item_to_pem": (c_uint32, (c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_encrypt_request_set_aead": (c_uint32, (POINTER(kmip_encrypt_request), POINTER(c_void_p), c_uint32, POINTER(kmip_id), c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p))),
+    "kmip_encrypted_check": (c_uint32, (c_size_t, c_size_t, c_size_t, c_size_t, POINTER(c_void_p))),
+    "kmip_decrypt_request_set_aead": (c_uint32, (POINTER(kmip_decrypt_request), POINTER(c_void_p), c_uint32, POINTER(kmip_encrypt_response), c_void_p, c_size_t, POINTER(c_void_p))),
+    "kmip_decrypt_check": (c_uint32, (c_size_t, c_size_t, POINTER(c_void_p))),
+    "kmip_decrypted_check": (c_uint32, (c_size_t, c_size_t, POINTER(c_void_p))),
+    "kmip_locate_request_set_name": (c_uint32, (POINTER(kmip_locate_request), c_void_p, c_char_p, POINTER(c_void_p))),
+    "kmip_located_one": (c_uint32, (c_size_t, c_void_p, c_void_p, POINTER(c_void_p))),
+    "kmip_derive_key_request_set_aes_hkdf": (c_uint32, (POINTER(kmip_derive_key_request), c_void_p, POINTER(c_void_p), POINTER(kmip_id), c_int32, c_uint32, c_void_p, c_size_t, c_void_p, c_size_t, c_uint32, POINTER(c_void_p))),
+    "kmip_derive_key_request_set_aes_pbkdf2": (c_uint32, (POINTER(kmip_derive_key_request), c_void_p, POINTER(c_void_p), POINTER(kmip_id), c_int32, c_uint32, c_void_p, c_size_t, c_int32, c_uint32, POINTER(c_void_p))),
+    "kmip_get_request_set_wrapped": (c_uint32, (POINTER(kmip_get_request), POINTER(c_void_p), POINTER(kmip_id), POINTER(kmip_id), POINTER(c_void_p))),
+    "kmip_object_wrapped_key": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_register_request_set_wrapped_key": (c_uint32, (POINTER(kmip_register_request), c_void_p, POINTER(c_void_p), c_uint32, c_int32, c_void_p, c_size_t, POINTER(kmip_id), c_uint32, POINTER(c_void_p))),
+    "kmip_import_request_set_wrapped_key": (c_uint32, (POINTER(kmip_import_request), c_void_p, POINTER(c_void_p), POINTER(kmip_id), c_uint32, c_int32, c_void_p, c_size_t, POINTER(kmip_id), c_uint32, POINTER(c_void_p))),
+    "kmip_certify_request_set_csr": (c_uint32, (POINTER(kmip_certify_request), POINTER(kmip_buffer), c_void_p, c_size_t, POINTER(c_void_p))),
+    "kmip_post_quantum_readiness": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_readiness_answer": (c_uint32, (c_void_p, c_uint32)),
+    "kmip_readiness_explanation": (c_char_p, (c_void_p,)),
+    "kmip_readiness_free": (None, (c_void_p,)),
     "kmip_wait_for": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_wait), POINTER(kmip_call), POINTER(kmip_poll_response), POINTER(c_void_p))),
     "kmip_pool_wait_for": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_wait), POINTER(kmip_call), POINTER(kmip_poll_response), POINTER(c_void_p))),
     "kmip_profile_detect": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
@@ -3754,6 +3775,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_plan_purge": "async",
     "kmip_async_purge": "async",
     "kmip_async_detect_profile": "async",
+    "kmip_async_post_quantum_readiness": "async",
     "kmip_async_batch_new": "async",
     "kmip_async_batch_send": "async",
     "kmip_probe_stop_new": "probe",
@@ -3967,6 +3989,13 @@ KMIP_KEY_PURPOSE_ENCRYPT = 0x1
 KMIP_KEY_PURPOSE_WRAP = 0x2
 KMIP_KEY_PURPOSE_SIGN = 0x3
 KMIP_KEY_PURPOSE_KEY_AGREEMENT = 0x4
+KMIP_READINESS_NOT_KNOWN = 0x0
+KMIP_READINESS_YES = 0x1
+KMIP_READINESS_NO = 0x2
+KMIP_READINESS_OF_ALL = 0x0
+KMIP_READINESS_OF_CONNECTION = 0x1
+KMIP_READINESS_OF_SERVER = 0x2
+KMIP_READINESS_OF_ENCAPSULATION = 0x3
 KMIP_ENVELOPE_SEGMENT_SIZE = 0x10000
 KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 0x10
 KMIP_ENVELOPE_MAX_SEGMENT_SIZE = 0x1000000

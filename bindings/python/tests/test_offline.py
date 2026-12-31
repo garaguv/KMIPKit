@@ -78,6 +78,10 @@ NOT_WRAPPED = {
     "kmip_create_request_set_aes_key": "Client.create_aes_key",
     "kmip_create_key_pair_request_set_algorithm": "Client.create_key_pair",
     "kmip_register_request_set_object": "Client.register",
+    "kmip_encrypt_request_set_aead": "Client.encrypt_aes_gcm",
+    "kmip_decrypt_request_set_aead": "Client.decrypt_aes_gcm",
+    "kmip_locate_request_set_name": "Client.find_by_name",
+    "kmip_import_request_set_wrapped_key": "Client.import_wrapped_key",
     # An Item read from another is a copy (Item.find, Item.child): a change is
     # made by building the new item, so nothing is lent to be changed in place.
     "kmip_item_at_mut": "items read from an Item are copies",

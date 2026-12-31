@@ -90,6 +90,36 @@ An identifier is `request.unique_identifier.text = id` (a `kmip_id`,
 `request.data.data` and `request.data.len` (a `kmip_data`,
 [data](messages.md#data-kmip_data)).
 
+## What programs use most
+
+From 2.0.0 on. What each is for, and what it sends, is in
+[the shortcuts of every language](../shortcuts.md#what-programs-use-most). In C each has two
+halves: a function that fills the request, as the ones above, and one that reads the answer, or
+checks it, by the same rules as the other languages.
+
+| Rust | The request | The answer |
+|---|---|---|
+| `client.encrypt_aes_gcm(key, data)`, `client.encrypt_chacha20_poly1305(key, data)` | `kmip_encrypt_request_set_aead`, with the algorithm | `kmip_encrypted_check`: the nonce and the tag are there, whole |
+| `client.decrypt_aes_gcm(encrypted)`, `client.decrypt_chacha20_poly1305(encrypted)` | `kmip_decrypt_request_set_aead`, from the response of the *Encrypt*; or `kmip_decrypt_check` and the fields, for a program that kept them | `kmip_decrypted_check` |
+| `client.find_by_name(name)` | `kmip_locate_request_set_name` | `kmip_located_one`: whether the first is the only one |
+| `client.derive_aes_key_hkdf(..)` | `kmip_derive_key_request_set_aes_hkdf` | |
+| `client.derive_aes_key_pbkdf2(..)` | `kmip_derive_key_request_set_aes_pbkdf2` | |
+| `client.get_wrapped_key(key, wrapping_key)` | `kmip_get_request_set_wrapped` | `kmip_object_wrapped_key` |
+| `client.register_wrapped_key(..)` | `kmip_register_request_set_wrapped_key` | |
+| `client.import_wrapped_key(id, ..)` | `kmip_import_request_set_wrapped_key` | |
+| `client.certify_csr(csr)` | `kmip_certify_request_set_csr` | |
+
+Whether a server is ready for post-quantum cryptography is one call,
+`kmip_post_quantum_readiness`, and `kmip_async_post_quantum_readiness` with a pool. It gives a
+`kmip_readiness`, to free with `kmip_readiness_free`:
+
+- `kmip_readiness_answer(readiness, of)` is `KMIP_READINESS_YES`, `KMIP_READINESS_NO` or
+  `KMIP_READINESS_NOT_KNOWN`, of all (`KMIP_READINESS_OF_ALL`), of this connection
+  (`KMIP_READINESS_OF_CONNECTION`), of what the server says of itself
+  (`KMIP_READINESS_OF_SERVER`) or of *Encapsulate* and *Decapsulate*
+  (`KMIP_READINESS_OF_ENCAPSULATION`);
+- `kmip_readiness_explanation(readiness)` is the same in a sentence, for people.
+
 ## Refinements
 
 | Rust | C |
