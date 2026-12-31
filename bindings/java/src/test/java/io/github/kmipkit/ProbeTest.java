@@ -227,7 +227,8 @@ class ProbeTest {
         KmipException nothing = assertThrows(KmipException.class, () -> Probe.cleanup(nobody()));
         assertTrue(nothing.getMessage().contains("neither a ledger"), nothing::getMessage);
         assertThrows(IllegalArgumentException.class, () -> new ProbeOptions().tlsPort(65536));
-        assertEquals(registered, Upcalls.registered(), "nothing stays registered");
+        // Fewer if what another test left is collected meanwhile.
+        assertTrue(Upcalls.registered() <= registered, "nothing stays registered");
     }
 
     /** The largest message and the deepest nesting of the connection count. */

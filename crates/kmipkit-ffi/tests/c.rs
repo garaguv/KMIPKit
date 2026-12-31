@@ -1157,6 +1157,34 @@ fn the_rest_of_the_common_tests_pass_from_c() {
     assert_eq!(printed, "ok\n");
 }
 
+/// Those of destroying an object and all trace of it (`tests/c/common_purge.c`), with a
+/// server for each way of each line of the list.
+#[test]
+fn the_common_tests_of_a_purge_pass_from_c() {
+    let ground = Ground::new("c-common-purge");
+    let list = root().join("tests/common/cases.txt");
+    let text = fs::read_to_string(&list).unwrap();
+    let scripts: Vec<String> = (text.lines())
+        .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
+        .filter(|script| *script == "3.0" || script.starts_with("3.0,"))
+        .chain(["3.0"])
+        .flat_map(|script| [script; 2])
+        .map(|script| {
+            let line = fake::line::Line::script(script);
+            let port = servers::serve_line(&ground.certificates, &line);
+            format!("{script}={port}")
+        })
+        .collect();
+    let printed = ground.run_test_program_with(
+        "common_purge",
+        &[
+            ("KMIP_TEST_CASES", list.display().to_string()),
+            ("KMIP_TEST_SCRIPTS", scripts.join(" ")),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
+}
+
 /// Those of the calls of several requests (`tests/c/common_waiting.c`), with a server
 /// for each script of the list, as many times as it is there.
 #[test]
@@ -1171,7 +1199,7 @@ fn the_common_tests_of_waiting_pass_from_c() {
     let lines: Vec<(&str, fake::line::Line, u16)> = (text.lines())
         .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
         .filter(|script| script.contains(':') && script.starts_with(char::is_uppercase))
-        .chain(["Create:Defers:0,Poll:Holds"])
+        .chain(["Create:Defers:0,Poll:Silent"])
         .flat_map(|script| [script; 3])
         .map(|script| {
             let line = fake::line::Line::script(script);
@@ -1195,8 +1223,9 @@ fn the_common_tests_of_waiting_pass_from_c() {
     );
     // The ports of those that waited in the first cases, whose Polls the list says.
     let polls = |name: &str, field: usize| -> Vec<usize> {
-        let of = text.split(&format!("case {name}\n")).nth(1).unwrap();
-        (of.lines().take_while(|line| !line.starts_with("case ")))
+        let mut lines = text.lines();
+        assert!(lines.any(|line| line.strip_prefix("case ") == Some(name)));
+        (lines.take_while(|line| !line.starts_with("case ")))
             .filter_map(|line| line.strip_prefix("data ")?.split(' ').nth(field))
             .flat_map(|polls| [polls.parse().unwrap(); 3])
             .collect()
@@ -1236,6 +1265,8 @@ fn the_common_tests_of_parts_pass_from_c() {
         .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
         .filter(|script| script.starts_with("Streams"))
         .flat_map(|script| [script; 2])
+        // Not a common case: only here is the text of a part that had gone read.
+        .chain(["Streams,Hash:Silent"])
         .map(|script| {
             let line = fake::line::Line::script(script);
             let port = servers::serve_line(&ground.certificates, &line);
@@ -1266,7 +1297,54 @@ fn the_common_tests_of_parts_pass_from_c() {
             looked += 1;
         }
     }
-    assert_eq!(looked, 5);
+    assert_eq!(looked, 6);
+}
+
+/// Those of an AES key from a KEM (`tests/c/common_kem.c`), with a server for each script.
+#[test]
+fn the_common_tests_of_a_kem_key_pass_from_c() {
+    use kmipkit::spec::Operation;
+
+    let ground = Ground::new("c-common-kem");
+    let list = root().join("tests/common/cases.txt");
+    let text = fs::read_to_string(&list).unwrap();
+    let of_a_kem = text
+        .lines()
+        .skip_while(|line| !line.starts_with("case kem_key_"));
+    // The program takes the first of a script, and the three first differ in their bits.
+    let mut lines: Vec<(&str, fake::line::Line, u16)> = Vec::new();
+    for script in of_a_kem.filter_map(|line| line.strip_prefix("data ")?.split(' ').next()) {
+        if !lines.iter().any(|(known, ..)| *known == script) {
+            let line = fake::line::Line::script(script);
+            let port = servers::serve_line(&ground.certificates, &line);
+            lines.push((script, line, port));
+        }
+    }
+    let scripts: Vec<String> = (lines.iter())
+        .map(|(script, _, port)| format!("{script}={port}"))
+        .collect();
+    let printed = ground.run_test_program_with(
+        "common_kem",
+        &[
+            ("KMIP_TEST_CASES", list.display().to_string()),
+            ("KMIP_TEST_SCRIPTS", scripts.join(" ")),
+        ],
+    );
+    assert_eq!(printed.lines().last(), Some("ok"));
+    // The three of "KEM", on both sides, with a client and without blocking: and nothing for
+    // what is refused, which uses it too. And the three of fixed bytes, that only receive.
+    let (_, line, _) = lines.iter().find(|(script, ..)| *script == "KEM").unwrap();
+    let sent = [
+        Operation::Encapsulate,
+        Operation::Decapsulate,
+        Operation::Destroy,
+    ];
+    assert_eq!(sent.map(|operation| line.sent(operation)), [6, 9, 15]);
+    let (_, line, _) = lines
+        .iter()
+        .find(|(script, ..)| *script == "Streams")
+        .unwrap();
+    assert_eq!(sent.map(|operation| line.sent(operation)), [0, 0, 0]);
 }
 
 /// Data in parts (`tests/c/parts.c`), and each order of freeing it and its client.

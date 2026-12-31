@@ -54,6 +54,10 @@ pub const NOTHING_SENT: &str = "the transport sent nothing";
 pub trait Transport: Send {
     /// Sends `request` and returns the response to it.
     ///
+    /// If its connection is lost it fails, and does not open another by itself: the
+    /// library cannot see that, and a [`purge`](crate::Client::purge) would destroy
+    /// an object through a connection on which nobody looked at it.
+    ///
     /// After an error the connection is in an unknown state and must not be
     /// used again, except after three errors that leave it as it was:
     /// [`Error::Configuration`], [`Error::Encoding`] (nothing was sent) and
@@ -109,6 +113,11 @@ pub trait Transport: Send {
     fn open_until(&mut self, until: Instant) {
         let _ = until;
     }
+
+    /// The next exchange opens no connection: it goes on the one there is or does
+    /// not leave. For a transport that opens another inside an exchange.
+    #[doc(hidden)]
+    fn keep_connection(&mut self) {}
 
     /// The encoding the messages travel in on the connection, if the
     /// transport knows it. The client tells it with a refusal of the server
@@ -218,6 +227,10 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
 
     fn open_until(&mut self, until: Instant) {
         (**self).open_until(until);
+    }
+
+    fn keep_connection(&mut self) {
+        (**self).keep_connection();
     }
 
     fn encoding(&self) -> Option<Encoding> {

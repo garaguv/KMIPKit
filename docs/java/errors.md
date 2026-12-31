@@ -204,11 +204,12 @@ KMIP server: Check refused (Operation Not Supported): "Check is not supported"
 | `LISTENER_CLOSED` | 13 | `listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting. | No. |
 | `REFUSED` | 14 | The request hook (`ClientOptions.requestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](agility.md)) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on). |
 | `INTEGRITY` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
+| `PLAN_CHANGED` | 16 | What a plan says is not so any more: the object of a [purge](../shortcuts.md#destroying-an-object-and-all-trace-of-it), the server or the connection is another, and the message says how. From 2.0.0 on. Make another plan. | Only requests that read. |
 | `INVALID_ARGUMENT` | 100 | The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`). | No. |
 | `INTERNAL` | 101 | A defect of the library: it panicked, and the panic was caught at the C boundary. Or the system gave the library no thread, for an `AsyncPool` or for the probe. | Not known after a panic; nothing if there was no thread (`nothingWasSent()`). |
 | `CANCELLED` | 102 | The request was cancelled. No exception has it: a future that was cancelled ends with a `CancellationException` ([cancelling](concurrency.md#without-blocking-the-asynchronous-pool)), and `TIMEOUT` is only for a time that ran out. From 1.4.0 on. | |
 
-The first fifteen are the library's, the same in every language; what to do
+The first sixteen are the library's, the same in every language; what to do
 about each is in
 [diagnostics.md](../diagnostics.md#error-kinds). The last three exist
 only across the C ABI. `INVALID_ARGUMENT` is a mistake of the program;

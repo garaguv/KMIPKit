@@ -76,6 +76,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 | `ListenerClosed` | `LISTENER_CLOSED` | `listener.accept()` on a listener that was closed: the end of accepting | No |
 | `Refused` | `REFUSED` | The [request hook](request-hook.md) refused the request; its reason is in the message | No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](agility.md)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on). |
 | `Integrity` | `INTEGRITY` | Sealed data of the [envelope](envelope.md) does not open: it was changed, or the context or the key is another. One message for all, which does not say which. | *Decrypt* of the data key, perhaps |
+| `PlanChanged` | `PLAN_CHANGED` | What a plan says is not so any more: the object of a [purge](../shortcuts.md#destroying-an-object-and-all-trace-of-it), the server or the connection is another, and the message says how. From 2.0.0 on. Make another plan. | Only requests that read |
 | `InvalidArgument` | `INVALID_ARGUMENT` | The program gave something only the library can check: a required field left out, a profile it does not have | No |
 | `InternalError` | `INTERNAL` | A defect of the library, to report | Maybe |
 | `CancelledError` | `CANCELLED` | The program cancelled the request with the `signal` of its call, whose `reason` is the `cause` ([cancelling](concurrency.md#cancelling-a-request)) | Maybe: `nothingWasSent` says |

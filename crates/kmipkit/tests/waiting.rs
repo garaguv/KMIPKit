@@ -828,7 +828,12 @@ fn common_wait_stopped_keeps_the_value() {
             });
             assert!(began.elapsed() < Duration::from_secs(5));
             let of = interrupted(Who::Client, ended);
-            assert!(matches!(*of.error, Error::Refused(_)), "{of:?}");
+            assert_eq!(of.error.kind(), ErrorKind::Refused, "{of:?}");
+            // A Poll may have gone: it does not say that nothing did.
+            assert!(
+                !of.error.to_string().contains("before it was sent"),
+                "{of:?}"
+            );
         };
         let client = std::cell::RefCell::new(client);
         stopped(&|stop| {

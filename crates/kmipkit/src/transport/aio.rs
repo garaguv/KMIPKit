@@ -62,6 +62,10 @@ pub trait AsyncTransport: Send {
     /// in TTLV and, if the connection uses JSON or XML, as it was written
     /// there.
     ///
+    /// If its connection is lost it fails, and does not open another by itself: the
+    /// library cannot see that, and a [`purge`](crate::aio::Client::purge) would destroy
+    /// an object through a connection on which nobody looked at it.
+    ///
     /// After an error the connection is in an unknown state and must not be
     /// used again, except after the three errors that
     /// [`Transport::exchange`](super::Transport::exchange) names, which
@@ -105,6 +109,11 @@ pub trait AsyncTransport: Send {
         let _ = limit;
     }
 
+    /// The next exchange opens no connection: it goes on the one there is or does
+    /// not leave. For a transport that opens another inside an exchange.
+    #[doc(hidden)]
+    fn keep_connection(&mut self) {}
+
     /// How long an exchange may take if its call does not say; `None` is no
     /// limit. A client over a transport of the program
     /// ([`aio::Client::over`](crate::aio::Client::over)) ends the exchange
@@ -141,6 +150,10 @@ impl<T: AsyncTransport + ?Sized> AsyncTransport for Box<T> {
 
     fn limit_next_exchange(&mut self, limit: Option<Duration>) {
         (**self).limit_next_exchange(limit);
+    }
+
+    fn keep_connection(&mut self) {
+        (**self).keep_connection();
     }
 
     fn exchange_timeout(&self) -> Option<Duration> {
@@ -552,6 +565,8 @@ pub struct AsyncHttpsTransport {
     details: TlsDetails,
     /// [`AsyncTransport::limit_next_exchange`].
     next_limit: Option<Option<Duration>>,
+    /// [`AsyncTransport::keep_connection`].
+    keeps: bool,
 }
 
 impl AsyncHttpsTransport {
@@ -567,6 +582,7 @@ impl AsyncHttpsTransport {
             details: TlsDetails::of(stream.ssl()),
             stream: Some(stream),
             next_limit: None,
+            keeps: false,
             host: host.to_string(),
             port,
             config: config.clone(),
@@ -609,6 +625,7 @@ impl AsyncHttpsTransport {
             .next_limit
             .take()
             .unwrap_or(self.config.time_for_exchange());
+        let keeps = std::mem::take(&mut self.keeps);
         let limits = self.config.response_limits();
         let timeout = self.config.time_allowed();
         let body: Zeroizing<Vec<u8>> = self.encoding.write(request, names)?;
@@ -620,6 +637,7 @@ impl AsyncHttpsTransport {
         };
         let mut stream = match kept {
             Some(stream) => stream,
+            None if keeps => return Err(crate::client::connection_lost()),
             None => {
                 let stream = open(&self.host, self.port, &self.config).await?;
                 self.details = TlsDetails::of(stream.ssl());
@@ -649,6 +667,10 @@ impl AsyncHttpsTransport {
 }
 
 impl AsyncTransport for AsyncHttpsTransport {
+    fn keep_connection(&mut self) {
+        self.keeps = true;
+    }
+
     fn encoding(&self) -> Option<Encoding> {
         Some(self.encoding)
     }

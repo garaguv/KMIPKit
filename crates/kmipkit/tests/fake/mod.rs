@@ -224,6 +224,10 @@ pub struct FakeServer {
     /// them, for real, what `post_quantum.rs` says. False by default; it
     /// needs [`post_quantum::available`].
     pub post_quantum: bool,
+    /// Whether its ML-KEM has no cryptography: the secret is the digest of the ciphertext,
+    /// which is random. For who tests what is done with the secret. It needs
+    /// `post_quantum`, and no program.
+    pub pretends_kem: bool,
     /// Whether it makes RSA, EC, Ed25519 and Ed448 key pairs and signs with
     /// them, for real, as `jose.rs` says. False by default.
     pub signs_tokens: bool,
@@ -567,6 +571,7 @@ impl FakeServer {
             hashes: false,
             streams: false,
             post_quantum: false,
+            pretends_kem: false,
             signs_tokens: false,
             spoils_public_keys: false,
             ecdsa_as_two_numbers: false,
@@ -670,6 +675,12 @@ impl FakeServer {
     /// those that are not.
     pub fn records(&self) -> Vec<String> {
         self.described(is_destroyed)
+    }
+
+    /// The bytes of an object, which no client is given.
+    pub fn bytes_of(&self, id: &str) -> Vec<u8> {
+        let object = &self.objects[id].object;
+        object.key_bytes().unwrap_or_default().to_vec()
     }
 
     /// Gives the object `id` the identifier `to`, as a client of some servers
@@ -2240,6 +2251,7 @@ impl FakeServer {
             (Operation::CreateSplitKey, self.keeps),
             (Operation::JoinSplitKey, self.keeps),
             (Operation::Validate, self.keeps),
+            (Operation::Obliterate, self.units.is_some()),
         ]
         .into_iter()
         .filter(|(operation, does)| {

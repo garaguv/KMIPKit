@@ -16,8 +16,10 @@
 #include "kmipkit/item.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/options.hpp"
+#include "kmipkit/kem.hpp"
 #include "kmipkit/parts.hpp"
 #include "kmipkit/profile.hpp"
+#include "kmipkit/purge.hpp"
 #include "kmipkit/server_requests.hpp"
 #include "kmipkit/shortcuts.hpp"
 #include "kmipkit/transport.hpp"
@@ -138,6 +140,85 @@ public:
         std::optional<spec::State> known_state = std::nullopt) {
         return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state);
     }
+
+    /// Says what `purge` would do to the object, and changes nothing: it reads who the server is, what
+    /// it does and what the object is.
+    ///
+    ///     const auto plan = client.plan_purge(key);
+    ///     std::cout << plan << std::endl;
+    ///     if (yes) {
+    ///         const auto purged = client.purge(plan);
+    ///     }
+    ///
+    /// The steps depend on the *State*: *Deactivate* if it is *Active*, or *Revoke* if
+    /// `revocation_reason` is a compromise; *Destroy*, unless it is destroyed already; and
+    /// *Obliterate*. The reason is sent only with the first. `call` is what each request is sent with:
+    /// settings, a time limit and fields of the header.
+    ///
+    /// KMIP 3.0 only: before it there is no *Obliterate*, and it is `ErrorKind::InvalidRequest` with
+    /// nothing sent; so is a server that does not list one of the steps in its *Query*. A type, a state,
+    /// a date or a name that the server does not say, or that cannot be read, is
+    /// `ErrorKind::InvalidResponse`. From 2.0.0 on.
+    [[nodiscard]] PurgePlan plan_purge(
+        const Id& unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {});
+    [[nodiscard]] PurgePlan plan_purge(
+        std::string_view unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {}) {
+        return plan_purge(Id::of(std::string(unique_identifier)), revocation_reason, call);
+    }
+
+    /// Destroys the object of `plan` and has the server erase all trace of it, **for ever**: the steps
+    /// of the plan, all of them and no other.
+    ///
+    /// Before the first it reads again who the server is and what the object is. If anything is not as
+    /// in the plan (another server or version, another state, a name that it did not have, no such
+    /// object), it is `ErrorKind::PlanChanged`, and nothing was touched. Every step is sent once. If one
+    /// is refused or has no answer no other is sent, and the error has `ErrorValues::interrupted`, with
+    /// what was done and whether it is sure in `done`. After either, make another plan.
+    ///
+    /// **KMIP has no request that compares and destroys.** Between the last reading and *Destroy* there
+    /// is a moment in which another program can begin to use the object, or give it a name, and it is
+    /// destroyed all the same; or put another in its place with the same identifier, and then that one
+    /// is. While a purge runs, nobody else should change the object.
+    ///
+    /// **What only the object opens is lost**: data, and every key that was wrapped with it, which KMIP
+    /// does not list. The audit log and the backups of the server stay, and so do the links of other objects to it, the
+    /// keys derived from it and the copies given out or wrapped. From 2.0.0 on.
+    Purged purge(const PurgePlan& plan, const CallOptions& call = {});
+
+    /// Makes a secret for the holder of the private key of `public_key`, an ML-KEM key of the server,
+    /// and derives from it an AES key of `bits` (128, 192 or 256) that stays in the server. The other
+    /// side makes the same key from `encapsulated` with `decapsulate_aes_key` and the same
+    /// `information`: bytes that say what the key is for, not empty, and no secret. KMIP 3.0. A
+    /// convenience of this library over *Encapsulate* and *Derive Key* with HKDF, not an operation of
+    /// KMIP.
+    ///
+    /// **Nothing says who the other side is.** Anyone with the public key can do this, and bytes that
+    /// were changed on the way give another key and no error (FIPS 203): it is seen when the first
+    /// message does not open. The pair needs the usage *Key Agreement*. **It was only tried on test
+    /// servers.**
+    ///
+    /// The secret and the key are made *Sensitive* and not *Extractable*, and if the server does not
+    /// say so of either it is an error, and both are destroyed. The secret is destroyed at the end. A
+    /// failure after the first request has `interrupted` in `Error::values`, and in `left` what could
+    /// not be destroyed. If the key is good and the secret could not be destroyed, it is no error: it
+    /// is in the `left` of the `SharedKey`. Rust: `client.encapsulate_aes_key(id, bits, information)`.
+    /// From 2.0.0 on.
+    SharedKey encapsulate_aes_key(const Id& public_key,
+        std::int32_t bits,
+        const std::vector<std::uint8_t>& information,
+        const SharedKeyOptions& how = {});
+    /// Makes, with an ML-KEM private key of the server, the AES key of who sent `encapsulated`:
+    /// `encapsulate_aes_key` says how, with *Decapsulate*. `bits` and `information` have to be the
+    /// same. Rust: `client.decapsulate_aes_key(id, encapsulated, bits, information)`. From 2.0.0 on.
+    SharedKey decapsulate_aes_key(const Id& private_key,
+        const std::vector<std::uint8_t>& encapsulated,
+        std::int32_t bits,
+        const std::vector<std::uint8_t>& information,
+        const SharedKeyOptions& how = {});
 
     /// Waits for the answer of a request that the server performs asynchronously: `value` is the
     /// `Error::correlation_value` of a `PendingError`. It sends *Poll* until the server has the

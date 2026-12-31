@@ -261,7 +261,8 @@ class TelemetryTest {
                 under(second, "Batch")), on.taken());
             chained.sort(null);
             assertEquals(sorted(first.getSpanContext().getSpanId(), second.getSpanContext().getSpanId()), chained);
-            assertEquals(before, Upcalls.registered(), "nothing is kept for them");
+            // Fewer if what another test left is collected meanwhile.
+            assertTrue(Upcalls.registered() <= before, "nothing is kept for them");
         }
     }
 

@@ -45,6 +45,7 @@ import {
 } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { BEGIN, inParts } from './in_parts.ts';
+import { type SharedKey, type SharedKeyOptions, sharedFromC, sharedToC } from './kem.ts';
 import { Item, takeText } from './item.ts';
 import { keptBy, Life, tell, TRACE } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
@@ -65,6 +66,8 @@ import type { Line, Made } from './parts.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
+import type { Purged } from './purge.ts';
+import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
 import type { Given } from './structure.ts';
 import type { RevocationReason } from './types.ts';
 import {
@@ -1046,6 +1049,108 @@ export class AsyncPool extends Operations<'client'> {
       },
       (answer) => responseFromC(DestroyResponse, readStruct(ffi.kmip_destroy_response, answer)),
       signal,
+    );
+  }
+
+  /** `Client.planPurge` through a connection of the pool: it changes nothing. `call.signal` cancels it.
+   * From 2.0.0 on. */
+  async planPurge(
+    uniqueIdentifier: string | Id,
+    reason?: Item | Given<RevocationReason> | null,
+    call?: Call | null,
+  ): Promise<PurgePlan> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const asked = askedToC(uniqueIdentifier, reason, call, keep, true);
+        return (pool, completion, user, error) =>
+          lib().kmip_async_plan_purge(pool, ...asked, completion, user, error);
+      },
+      (answer) => new PurgePlan(readStruct(ffi.kmip_purge_plan, answer)),
+      call?.signal,
+    );
+  }
+
+  /** `Client.purge` through a connection of the pool: destroys the object of `plan` and has the server
+   * erase all trace of it, **for ever**. Read there what it cannot guarantee. `call.signal` cancels it:
+   * no other step is sent, and the `CancelledError` has what was done in `values.done`. From 2.0.0 on. */
+  async purge(plan: PurgePlan, call?: Call | null): Promise<Purged> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const [told, sent] = [planOf(plan).toC(keep), callToC(call, keep, true)];
+        return (pool, completion, user, error) =>
+          lib().kmip_async_purge(pool, told, sent, completion, user, error);
+      },
+      (answer) => purgedFromC(readStruct(ffi.kmip_purged, answer)),
+      call?.signal,
+    );
+  }
+
+  /** `Client.encapsulateAesKey` over one connection of the pool. The `signal` of the call cancels it; what it had
+   * made then stays in the server, and its names begin with `kmipkit-kem-`. From 2.0.0 on. */
+  async encapsulateAesKey(
+    publicKey: string | Id,
+    bits: number,
+    information: Uint8Array,
+    options: SharedKeyOptions = {},
+  ): Promise<SharedKey> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const { key, rest } = sharedToC(
+          publicKey,
+          'publicKey',
+          undefined,
+          bits,
+          information,
+          options,
+          keep,
+          true,
+        );
+        return (pool, completion, user, error) =>
+          lib().kmip_async_encapsulate_aes_key(pool, key, ...rest, completion, user, error);
+      },
+      (answer) => sharedFromC(readStruct(ffi.kmip_shared_key, answer)),
+      options.call?.signal,
+    );
+  }
+
+  /** `Client.decapsulateAesKey` over one connection of the pool. The `signal` of the call cancels it; what it had
+   * made then stays in the server, and its names begin with `kmipkit-kem-`. From 2.0.0 on. */
+  async decapsulateAesKey(
+    privateKey: string | Id,
+    encapsulated: Uint8Array,
+    bits: number,
+    information: Uint8Array,
+    options: SharedKeyOptions = {},
+  ): Promise<SharedKey> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const { key, sent, rest } = sharedToC(
+          privateKey,
+          'privateKey',
+          bytes(encapsulated, 'encapsulated'),
+          bits,
+          information,
+          options,
+          keep,
+          true,
+        );
+        return (pool, completion, user, error) =>
+          lib().kmip_async_decapsulate_aes_key(
+            pool,
+            key,
+            ...sent,
+            ...rest,
+            completion,
+            user,
+            error,
+          );
+      },
+      (answer) => sharedFromC(readStruct(ffi.kmip_shared_key, answer)),
+      options.call?.signal,
     );
   }
 

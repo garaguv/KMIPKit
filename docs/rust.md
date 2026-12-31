@@ -243,7 +243,7 @@ let key = response.unique_identifier;   // a response type per operation
 - **A response** has the fields the specification gives that operation, with
   Rust types: `response.unique_identifier`, `response.object`,
   `response.data`.
-- **An error** is a `kmipkit::Error`. `error.kind()` says which of fifteen
+- **An error** is a `kmipkit::Error`. `error.kind()` says which of sixteen
   kinds it is, and `error.hint()` what may fix it
   ([errors](rust/errors.md)).
 - **Nothing of the protocol shows** unless you ask for it: no tags, no TTLV,

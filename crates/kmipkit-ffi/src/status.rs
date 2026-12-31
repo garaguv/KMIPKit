@@ -852,7 +852,7 @@ impl kmip_error {
 
 /// What the library's hints call by its Rust name, and what the header
 /// calls it. The longer names come first: one may contain another.
-const NAMES_IN_C: [(&str, &str); 51] = [
+const NAMES_IN_C: [(&str, &str); 52] = [
     ("`Envelope::accept`", "`kmip_envelope_accept`"),
     (
         "`.keep_unread_answer(bytes)`",
@@ -889,6 +889,7 @@ const NAMES_IN_C: [(&str, &str); 51] = [
     ("`client.export()`", "`kmip_export`"),
     ("`client.revoke()`", "`kmip_revoke`"),
     ("`client.retire()`", "`kmip_retire`"),
+    ("`client.plan_purge()`", "`kmip_plan_purge`"),
     (
         "`cosmian::CertificateAttributes`",
         "`kmip_item_cosmian_certificate_attributes`",

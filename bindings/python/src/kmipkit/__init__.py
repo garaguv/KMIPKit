@@ -132,6 +132,7 @@ from .errors import (
     NoCommonVersion,
     NotPerformed,
     Pending,
+    PlanChanged,
     PoolTimeout,
     Refused,
     Sent,
@@ -184,6 +185,7 @@ from .probe import (
     ProbeResult,
     ProbeStop,
 )
+from .purge import Purged, PurgeLink, PurgePlan
 from .serve import (
     Connection,
     Handler,
@@ -267,6 +269,7 @@ __all__ = [
     "Options",
     "Origin",
     "Pending",
+    "PlanChanged",
     "Pool",
     "PoolTimeout",
     "PrivateKey",
@@ -283,6 +286,9 @@ __all__ = [
     "ProfileIdentity",
     "ProfileNote",
     "PublicKey",
+    "PurgeLink",
+    "PurgePlan",
+    "Purged",
     "Receipt",
     "Refusal",
     "Refuse",

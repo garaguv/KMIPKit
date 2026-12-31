@@ -1010,6 +1010,7 @@ KMIP_STATUS_LISTENER_CLOSED	ErrorKind.LISTENER_CLOSED
 KMIP_STATUS_NOT_PERFORMED	ErrorKind.NOT_PERFORMED
 KMIP_STATUS_NO_COMMON_VERSION	ErrorKind.NO_COMMON_VERSION
 KMIP_STATUS_PENDING	ErrorKind.PENDING
+KMIP_STATUS_PLAN_CHANGED	ErrorKind.PLAN_CHANGED
 KMIP_STATUS_POOL_TIMEOUT	ErrorKind.POOL_TIMEOUT
 KMIP_STATUS_REFUSED	ErrorKind.REFUSED
 KMIP_STATUS_SERVER	ErrorKind.SERVER
@@ -1621,6 +1622,7 @@ kmip_async_create_split_key	AsyncPool.createSplitKey
 kmip_async_create_user	AsyncPool.createUser
 kmip_async_deactivate	AsyncPool.deactivate
 kmip_async_decapsulate	AsyncPool.decapsulate
+kmip_async_decapsulate_aes_key	AsyncPool.decapsulateAesKey
 kmip_async_decrypt	AsyncPool.decrypt
 kmip_async_delegated_login	AsyncPool.delegatedLogin
 kmip_async_delete_attribute	AsyncPool.deleteAttribute
@@ -1629,6 +1631,7 @@ kmip_async_destroy	AsyncPool.destroy
 kmip_async_detect_profile	AsyncPool.detectProfile()
 kmip_async_discover_versions	AsyncPool.discoverVersions
 kmip_async_encapsulate	AsyncPool.encapsulate
+kmip_async_encapsulate_aes_key	AsyncPool.encapsulateAesKey
 kmip_async_encrypt	AsyncPool.encrypt
 kmip_async_exchange	AsyncPool.exchange
 kmip_async_export	AsyncPool.export
@@ -1653,6 +1656,7 @@ kmip_async_obliterate	AsyncPool.obliterate
 kmip_async_obtain_lease	AsyncPool.obtainLease
 kmip_async_ping	AsyncPool.ping
 kmip_async_pkcs11	AsyncPool.pkcs11
+kmip_async_plan_purge	AsyncPool.planPurge
 kmip_async_poll	AsyncPool.poll
 kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
@@ -1676,6 +1680,7 @@ kmip_async_pool_settings	AsyncPool.settings()
 kmip_async_pool_size	AsyncPool.size()
 kmip_async_pool_version	AsyncPool.version()
 kmip_async_process	AsyncPool.process
+kmip_async_purge	AsyncPool.purge
 kmip_async_put	AsyncPool.put
 kmip_async_query	AsyncPool.query
 kmip_async_query_asynchronous_requests	AsyncPool.queryAsynchronousRequests
@@ -1980,6 +1985,7 @@ kmip_deactivate_request	DeactivateRequest
 kmip_deactivate_response	DeactivateResponse
 kmip_deactivation_reason	DeactivationReason
 kmip_decapsulate	Client.decapsulate
+kmip_decapsulate_aes_key	Client.decapsulateAesKey
 kmip_decapsulate_request	DecapsulateRequest
 kmip_decapsulate_response	DecapsulateResponse
 kmip_decrypt	Client.decrypt
@@ -2007,6 +2013,7 @@ kmip_discover_versions_response	DiscoverVersionsResponse
 kmip_done	Done
 kmip_done.sure	Done.sure()
 kmip_encapsulate	Client.encapsulate
+kmip_encapsulate_aes_key	Client.encapsulateAesKey
 kmip_encapsulate_request	EncapsulateRequest
 kmip_encapsulate_response	EncapsulateResponse
 kmip_encrypt	Client.encrypt
@@ -2350,6 +2357,7 @@ kmip_ping_response	PingResponse
 kmip_pkcs11	Client.pkcs11
 kmip_pkcs11_request	Pkcs11Request
 kmip_pkcs11_response	Pkcs11Response
+kmip_plan_purge	Client.planPurge
 kmip_poll	Client.poll
 kmip_poll_request	PollRequest
 kmip_poll_response	PollResponse
@@ -2414,6 +2422,28 @@ kmip_profile_version	Profile.version()
 kmip_profile_version_number	ProfileVersion
 kmip_protocol_version	ProtocolVersion
 kmip_public_key	PublicKey
+kmip_purge	Client.purge
+kmip_purge_link	PurgeLink
+kmip_purge_link.object	PurgeLink.object()
+kmip_purge_plan	PurgePlan
+kmip_purge_plan.cryptographic_algorithm	PurgePlan.cryptographicAlgorithm()
+kmip_purge_plan.cryptographic_length	PurgePlan.cryptographicLength()
+kmip_purge_plan.initial_date	PurgePlan.initialDate()
+kmip_purge_plan.kmip_version	PurgePlan.kmipVersion()
+kmip_purge_plan.links	PurgePlan.links()
+kmip_purge_plan.names	PurgePlan.names()
+kmip_purge_plan.object_type	PurgePlan.objectType()
+kmip_purge_plan.reason_code	PurgePlan.reasonCode()
+kmip_purge_plan.reason_message	PurgePlan.reasonMessage()
+kmip_purge_plan.server_name	PurgePlan.serverName()
+kmip_purge_plan.server_serial_number	PurgePlan.serverSerialNumber()
+kmip_purge_plan.state	PurgePlan.state()
+kmip_purge_plan.steps	PurgePlan.steps()
+kmip_purge_plan.text	PurgePlan.text()
+kmip_purge_plan.unique_identifier	PurgePlan.uniqueIdentifier()
+kmip_purge_plan.vendor_identification	PurgePlan.vendorIdentification()
+kmip_purged	Purged
+kmip_purged.confirmed	Purged.confirmed()
 kmip_put	Client.put
 kmip_put_request	PutRequest
 kmip_put_response	PutResponse
@@ -2503,6 +2533,8 @@ kmip_settings.text_reading	Settings.textReading
 kmip_settings.unreadable_attributes	Settings.unreadableAttributes
 kmip_settings.xml_namespace	Settings.xmlNamespace
 kmip_settings_naming	Settings.naming
+kmip_shared_key	SharedKey
+kmip_shared_key.left	SharedKey.left()
 kmip_sign	Client.sign
 kmip_sign_request	SignRequest
 kmip_sign_response	SignResponse

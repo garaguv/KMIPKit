@@ -125,6 +125,13 @@ kmip_status kmipkit_go_async_parts_add_file(const kmip_async_parts *parts, const
 kmip_status kmipkit_go_async_parts_finish(const kmip_async_parts *parts, uintptr_t handle,
                                           kmip_error **error);
 
+/* kmip_async_encapsulate_aes_key or, if it receives, kmip_async_decapsulate_aes_key,
+ * answered to handle. */
+kmip_status kmipkit_go_async_shared_key(const kmip_async_pool *pool, bool receives,
+                                        const kmip_id *kem_key, kmip_bytes encapsulated, int32_t bits,
+                                        kmip_bytes information, uint32_t usage, const kmip_call *call,
+                                        uintptr_t handle, kmip_error **error);
+
 /* kmip_async_wait_for, answered to handle. */
 kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
                                       const kmip_wait *wait, const kmip_call *call, uintptr_t handle,
@@ -176,6 +183,12 @@ kmip_status kmipkit_go_async_batch_send(const kmip_async_pool *pool, kmip_batch 
 kmip_status kmipkit_go_async_retire(const kmip_async_pool *pool, const kmip_id *unique_identifier,
                                     const kmip_item *reason, uint32_t state, uintptr_t handle,
                                     kmip_error **error);
+kmip_status kmipkit_go_async_plan_purge(const kmip_async_pool *pool,
+                                        const kmip_id *unique_identifier, const kmip_item *reason,
+                                        const kmip_call *call, uintptr_t handle,
+                                        kmip_error **error);
+kmip_status kmipkit_go_async_purge(const kmip_async_pool *pool, const kmip_purge_plan *plan,
+                                   const kmip_call *call, uintptr_t handle, kmip_error **error);
 kmip_status kmipkit_go_async_detect_profile(const kmip_async_pool *pool, uintptr_t handle,
                                             kmip_error **error);
 

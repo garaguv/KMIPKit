@@ -537,6 +537,12 @@ class Integrity(KmipLibraryError):
     on."""
 
 
+class PlanChanged(KmipLibraryError):
+    """What a plan says is not so any more: the object of a `PurgePlan`, the
+    server or the connection is another, and the message says how. Nothing was
+    touched: make another plan. From 2.0.0 on."""
+
+
 class InvalidArgument(KmipLibraryError):
     """The library was given something it cannot use."""
 
@@ -561,6 +567,7 @@ _CLASSES: dict[Status, type[KmipError]] = {
     Status.LISTENER_CLOSED: ListenerClosed,
     Status.REFUSED: Refused,
     Status.INTEGRITY: Integrity,
+    Status.PLAN_CHANGED: PlanChanged,
     Status.INVALID_ARGUMENT: InvalidArgument,
     Status.INTERNAL: InternalError,
 }
@@ -657,6 +664,20 @@ def _texts(values: Any) -> tuple[str, ...]:
     return tuple(_text(values.items[n]) or "" for n in range(values.count))
 
 
+def _done(done: Any) -> tuple[Done, ...]:
+    """A copy of a `kmip_done_list`."""
+    from ._convert import _read_id
+
+    return tuple(
+        Done(
+            operation=each.operation,
+            object=_read_id(each.object) if each.has_object else None,
+            sure=each.sure,
+        )
+        for each in done.items[: done.count]
+    )
+
+
 def _problem(number: int) -> TtlvProblem | int | None:
     """`number` as a `TtlvProblem`; the number itself if a newer library says
     one this package has no name for, and None for 0."""
@@ -666,16 +687,29 @@ def _problem(number: int) -> TtlvProblem | int | None:
         return number
 
 
+def _lefts(items: Any) -> tuple[Left, ...]:
+    """A copy of a `kmip_left_list`."""
+    from ._convert import _read_id
+
+    return tuple(
+        Left(
+            object=_read_id(each.object) if each.has_object else None,
+            name=_text(each.name),
+            object_type=each.object_type,
+            sure=each.sure,
+            why=_text(each.why) or "",
+        )
+        for each in (items.items[n] for n in range(items.count))
+    )
+
+
 def _values(c: Any, handle: int) -> ErrorValues | None:
     """A copy of what the error knows as values."""
     pointer = c.kmip_error_get_values(handle)
     if not pointer:
         return None
-    from ._convert import _read_id
 
     v = pointer.contents
-    done = [v.done.items[n] for n in range(v.done.count)]
-    left = [v.left.items[n] for n in range(v.left.count)]
     return ErrorValues(
         requested_identifier=_text(v.requested_identifier),
         answered_identifier=_text(v.answered_identifier),
@@ -713,24 +747,8 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
         interrupted=v.interrupted,
         during=v.during or None,
         may_repeat=v.may_repeat,
-        done=tuple(
-            Done(
-                operation=each.operation,
-                object=_read_id(each.object) if each.has_object else None,
-                sure=each.sure,
-            )
-            for each in done
-        ),
-        left=tuple(
-            Left(
-                object=_read_id(each.object) if each.has_object else None,
-                name=_text(each.name),
-                object_type=each.object_type,
-                sure=each.sure,
-                why=_text(each.why) or "",
-            )
-            for each in left
-        ),
+        done=_done(v.done),
+        left=_lefts(v.left),
     )
 
 
@@ -861,6 +879,7 @@ __all__ = [
     "NoCommonVersion",
     "NotPerformed",
     "Pending",
+    "PlanChanged",
     "PoolTimeout",
     "Refused",
     "Sent",

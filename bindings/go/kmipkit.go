@@ -198,6 +198,10 @@ const (
 	// changed, or the context or the key is not the one it was sealed with,
 	// or it is not sealed data. One message for all. From 1.1.0 on.
 	StatusIntegrity Status = C.KMIP_STATUS_INTEGRITY
+	// StatusPlanChanged: what a plan says is not so any more: the object of a
+	// PurgePlan, the server or the connection is another, and the message says
+	// how. Nothing was touched: make another plan. From 2.0.0 on.
+	StatusPlanChanged Status = C.KMIP_STATUS_PLAN_CHANGED
 )
 
 // String is the name of the status ("TIMEOUT", "SERVER"...).
@@ -578,23 +582,8 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
 		values.UnreadableAttributes = append(values.UnreadableAttributes, Tag(tag))
 	}
-	object := func(has C.bool, id C.kmip_id) *ID {
-		if !has {
-			return nil
-		}
-		return ptrTo(getID(id))
-	}
-	for _, d := range unsafe.Slice(v.done.items, int(v.done.count)) {
-		values.Done = append(values.Done, Done{
-			Operation: Operation(d.operation), Object: object(d.has_object, d.object), Sure: bool(d.sure),
-		})
-	}
-	for _, l := range unsafe.Slice(v.left.items, int(v.left.count)) {
-		values.Left = append(values.Left, Left{
-			Object: object(l.has_object, l.object), Name: goText(l.name),
-			ObjectType: ObjectType(l.object_type), Sure: bool(l.sure), Why: goText(l.why),
-		})
-	}
+	values.Done = getDone(v.done)
+	values.Left = readLeft(v.left)
 	return values
 }
 

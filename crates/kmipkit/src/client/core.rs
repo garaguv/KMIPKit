@@ -1013,7 +1013,7 @@ pub(crate) fn after_failure(error: &transport::Error) -> (bool, bool) {
         | transport::Error::Setting { .. }
         | transport::Error::Encoding(_)
         | transport::Error::Handshake(_) => false,
-        transport::Error::Io(error) => !transport::is_opening(error),
+        transport::Error::Io(error) => !transport::is_opening(error) && !is_connection_lost(error),
         _ => true,
     };
     (usable, sent)

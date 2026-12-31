@@ -209,9 +209,13 @@ impl FakeServer {
             }
         };
         let folder = Folder::new();
-        if !folder.openssl(&format!(
+        if self.pretends_kem && algorithm == Some(CryptographicAlgorithm::MlKem768) {
+            folder.write("private", &real::random_key(256));
+            folder.write("public", &real::random_key(256));
+        } else if !folder.openssl(&format!(
             "genpkey -algorithm {name} -outform DER -out private"
-        )) || !folder.openssl("pkey -inform DER -in private -pubout -outform DER -out public")
+        )) || !folder
+            .openssl("pkey -inform DER -in private -pubout -outform DER -out public")
         {
             return Err(refused("openssl made no key pair"));
         }
@@ -337,7 +341,12 @@ impl FakeServer {
             ],
         )?;
         folder.write("key", &key);
-        if !folder.openssl("pkeyutl -encap -pubin -keyform DER -inkey key -out data -secret secret")
+        if self.pretends_kem {
+            let data = real::random_key(1088 * 8);
+            folder.write("data", &data);
+            folder.write("secret", &openssl::sha::sha256(&data));
+        } else if !folder
+            .openssl("pkeyutl -encap -pubin -keyform DER -inkey key -out data -secret secret")
         {
             return Err(refused("openssl does not encapsulate with this key"));
         }
@@ -373,7 +382,10 @@ impl FakeServer {
         )?;
         folder.write("key", &key);
         folder.write("data", &request.data);
-        if !folder.openssl("pkeyutl -decap -keyform DER -inkey key -in data -secret secret") {
+        if self.pretends_kem {
+            folder.write("secret", &openssl::sha::sha256(&request.data));
+        } else if !folder.openssl("pkeyutl -decap -keyform DER -inkey key -in data -secret secret")
+        {
             return Err(refused("openssl does not decapsulate this"));
         }
         let secret = self.keep_secret(folder.read("secret"), request.attributes);
@@ -391,7 +403,7 @@ impl FakeServer {
     }
 
     /// The method *HMAC*: the HMAC-SHA-256 of the *Derivation Data* with the
-    /// secret as its key.
+    /// secret as its key. And *HKDF*, with SHA-256 and no *Salt*.
     pub(super) fn pq_derive_key(
         &mut self,
         fields: &[Ttlv],
@@ -403,16 +415,22 @@ impl FakeServer {
         };
         let id = self.target(Some(secret.clone()))?;
         let secret = self.usable(&id, CryptographicUsageMask::DERIVE_KEY)?;
-        if request.derivation_method != DerivationMethod::Hmac
-            || length_of(&request.attributes) != Some(256)
+        let bits = length_of(&request.attributes).unwrap_or_default();
+        let hkdf = request.derivation_method == DerivationMethod::Hkdf;
+        if !(hkdf && matches!(bits, 128 | 192 | 256)
+            || request.derivation_method == DerivationMethod::Hmac && bits == 256)
         {
-            let message = "only the Derivation Method HMAC, for 256 bits";
+            let message = "only the Derivation Methods HKDF, and HMAC for 256 bits";
             return Err((ResultReason::InvalidField, message.into()));
         }
         let data = &request.derivation_parameters.derivation_data;
         let data: Vec<u8> = data.iter().flat_map(|part| part.to_vec()).collect();
-        let key = hmac(&secret, &data);
-        let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, 256);
+        let mut key = match hkdf {
+            true => self::hkdf(&secret, &data),
+            false => hmac(&secret, &data),
+        };
+        key.truncate(bits as usize / 8);
+        let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, bits);
         let id = self.store(ManagedObject::SymmetricKey(key), request.attributes);
         DeriveKeyResponse {
             unique_identifier: id.into(),
@@ -444,7 +462,7 @@ impl FakeServer {
         let mut tag = vec![0; 16];
         let additional = request.authenticated_encryption_additional_data;
         let data = openssl::symm::encrypt_aead(
-            Cipher::aes_256_gcm(),
+            gcm(&key),
             &key,
             Some(&iv),
             &additional.unwrap_or_default(),
@@ -473,7 +491,7 @@ impl FakeServer {
         self.parameters(&id, request.cryptographic_parameters)?;
         let additional = request.authenticated_encryption_additional_data;
         let data = openssl::symm::decrypt_aead(
-            Cipher::aes_256_gcm(),
+            gcm(&key),
             &key,
             request.iv_counter_nonce.as_deref(),
             &additional.unwrap_or_default(),
@@ -497,6 +515,20 @@ fn context_of(parameters: Option<&CryptographicParameters>) -> String {
         let hexadecimal: String = context.iter().map(|byte| format!("{byte:02x}")).collect();
         format!(" -pkeyopt hexcontext-string:{hexadecimal}")
     })
+}
+
+/// AES-GCM for a key as long as this.
+fn gcm(key: &[u8]) -> Cipher {
+    match key.len() {
+        16 => Cipher::aes_128_gcm(),
+        24 => Cipher::aes_192_gcm(),
+        _ => Cipher::aes_256_gcm(),
+    }
+}
+
+/// HKDF-SHA-256 (RFC 5869) without a salt: its first 32 bytes.
+pub fn hkdf(secret: &[u8], information: &[u8]) -> Vec<u8> {
+    hmac(&hmac(&[0; 32], secret), &[information, &[1]].concat())
 }
 
 pub(super) fn hmac(key: &[u8], data: &[u8]) -> Vec<u8> {

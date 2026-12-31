@@ -162,3 +162,23 @@ await client.retire(key, revocationReason(RevocationReasonCode.CESSATION_OF_OPER
 
 `AsyncPool` has it too. `Batch` does not
 ([where retire is](../shortcuts.md#where-retire-is)).
+
+## Destroying an object and all trace of it
+
+From 2.0.0 on, over KMIP 3.0. `client.planPurge(id)` only reads, and says what would be done; `client.purge(plan)` does it if nothing changed.
+
+> [!WARNING]
+> **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and
+> every key that was wrapped with it. KMIP has no request that compares and destroys: an object that another program begins to use in the moment between the
+> last look and *Destroy* is destroyed all the same. While a purge runs, nobody else should change it. What stays,
+> and what else can go wrong, is in [the page of every
+> language](../shortcuts.md#destroying-an-object-and-all-trace-of-it).
+
+```ts
+const plan = await client.planPurge(key);
+console.log(String(plan));
+const purged = await client.purge(plan); // only once somebody has looked at the plan
+console.log(purged.confirmed);
+```
+
+`PurgePlan` has `kmipVersion`, `vendorIdentification`, `serverName`, `serverSerialNumber`, `uniqueIdentifier`, `objectType`, `initialDate`, `state`, `names`, `cryptographicAlgorithm`, `cryptographicLength`, `links`, `reasonCode`, `reasonMessage`, `steps` (the names of KMIP; the date in seconds since 1970), and `String(plan)` is for a person to read. Its links are `PurgeLink`: `linkType` and `object`. `Purged` has `uniqueIdentifier`, `done` and `confirmed`: whether the server says after it that there is no such object. If anything is not as in the plan it is a `PlanChanged`, and nothing was touched; if it stopped half way the error has `values.interrupted`, with what was done. Both take a `Call` at the end, and the plan a `revocationReason(...)` before it. `AsyncPool` has both.

@@ -39,6 +39,10 @@ public interface Transport {
      * {@code HttpTimeoutException}), which is {@link ErrorKind#TIMEOUT}. From 1.6.0
      * on.
      *
+     * <p>If its connection is lost it fails, and does not open another by itself: the
+     * library cannot see that, and a {@link Client#purge(PurgePlan) purge} would destroy an
+     * object through a connection on which nobody looked at it.
+     *
      * @param request the message, valid until this returns
      * @return the response; null is a failed exchange
      * @throws Exception if it could not be carried: the request fails with

@@ -30,6 +30,7 @@ A `catch` of a class goes before that of its family.
 | `ListenerClosedError` | `Listener::accept()` or `Listener::incoming()` returned because `close()` was called. |
 | `RefusedError` | The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: that request was not sent, and its reason is in the message ([checking requests](request-hook.md)). |
 | `IntegrityError` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on). |
+| `PlanChangedError` | What a plan says is not so any more: the object of a [purge](../shortcuts.md#destroying-an-object-and-all-trace-of-it), the server or the connection is another, and the message says how. From 2.0.0 on. Nothing was touched: make another plan (`ErrorKind::PlanChanged`). |
 | `InvalidArgumentError` | A mistake of the program: a value that cannot be, or an object misused. Nothing was sent. |
 | `ClosedError` | An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on. |
 | `InternalError` | Unexpected internal error. |

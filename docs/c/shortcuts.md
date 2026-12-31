@@ -160,6 +160,48 @@ kmip_destroy_response *` when *Destroy* is answered, or with the error of
 the first request that failed. Retire has no request of its own, so it
 cannot be added to a batch ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Destroying an object and all trace of it: `kmip_plan_purge`, `kmip_purge`
+
+From 2.0.0 on, over KMIP 3.0. `kmip_plan_purge` only reads, and says what would be done; `kmip_purge` does it if
+nothing changed.
+
+> [!WARNING]
+> **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and
+> every key that was wrapped with it. KMIP has no request that compares and destroys: an object that another program
+> begins to use in the moment between the last look and *Destroy* is destroyed all the same. While a purge runs,
+> nobody else should change it. What stays, and what else can go wrong, is in [the page of every
+> language](../shortcuts.md#destroying-an-object-and-all-trace-of-it).
+
+```c
+kmip_purge_plan plan = KMIP_PURGE_PLAN_INIT;
+kmip_status status = kmip_plan_purge(client, &(kmip_id){.text = key}, NULL, NULL, &plan, &error);
+if (status == KMIP_STATUS_OK) {
+    puts(plan.text);
+    kmip_purged purged = KMIP_PURGED_INIT; /* only once somebody has looked at the plan */
+    status = kmip_purge(client, &plan, NULL, &purged, &error);
+    printf("%s\n", purged.confirmed ? "gone" : "not confirmed");
+    kmip_response_free(&purged);
+}
+kmip_response_free(&plan);
+```
+
+| Field of `kmip_purge_plan` | What it is |
+|---|---|
+| `plan` | The plan as bytes: all that `kmip_purge` reads of it. |
+| `text` | All of it as text, for a person. |
+| `kmip_version`, `vendor_identification`, `server_name`, `server_serial_number` | The connection, and who the server says it is. |
+| `unique_identifier`, `object_type`, `initial_date`, `state`, `names`, `cryptographic_algorithm`, `cryptographic_length` | The object. The date is in seconds since 1970. |
+| `links` | What it is linked to, which stays: a `kmip_purge_link` each, with `link_type` and `object`. |
+| `reason_code`, `reason_message` | Why, if the program said it. |
+| `steps` | What would be asked for, in order. |
+
+`kmip_purged` has `unique_identifier`, `done` (as in an error) and `confirmed`: whether the server says after it that
+there is no such object. If anything is not as in the plan it is `KMIP_STATUS_PLAN_CHANGED`, and nothing was touched.
+
+Through an asynchronous pool, `kmip_async_plan_purge` and `kmip_async_purge`. What their completion receives is lent
+for the call: copy the bytes of `plan` to purge with them. A purge that is cancelled sends no other step, and its error
+has what was done.
+
 ## Batches
 
 Rust starts a batch from the client, `client.batch()`, and C does the

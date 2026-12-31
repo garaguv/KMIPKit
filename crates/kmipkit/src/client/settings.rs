@@ -616,6 +616,21 @@ pub struct CallOptions {
     /// When the call has to end, with the connection it opens and the pauses.
     #[doc(hidden)]
     pub until: Option<Instant>,
+    /// Which connections the request may open.
+    pub(crate) opens: Opens,
+}
+
+/// Which connections a request may open, if there is none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum Opens {
+    /// As [`Retry`](super::Retry) says.
+    #[default]
+    Any,
+    /// One, and it is not tried again.
+    Once,
+    /// None: it goes on the one there is, of which something was asked, or does not
+    /// leave ([`core::is_connection_lost`](super::core::is_connection_lost)).
+    Never,
 }
 
 // The vendor's fields are raw: of their bytes, only how many.

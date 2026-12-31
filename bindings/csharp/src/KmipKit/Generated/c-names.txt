@@ -1033,6 +1033,7 @@ KMIP_STATUS_LISTENER_CLOSED	ErrorKind.ListenerClosed
 KMIP_STATUS_NOT_PERFORMED	ErrorKind.NotPerformed
 KMIP_STATUS_NO_COMMON_VERSION	ErrorKind.NoCommonVersion
 KMIP_STATUS_PENDING	ErrorKind.Pending
+KMIP_STATUS_PLAN_CHANGED	ErrorKind.PlanChanged
 KMIP_STATUS_POOL_TIMEOUT	ErrorKind.PoolTimeout
 KMIP_STATUS_REFUSED	ErrorKind.Refused
 KMIP_STATUS_SERVER	ErrorKind.Server
@@ -1713,6 +1714,7 @@ kmip_async_create_split_key	AsyncPool.CreateSplitKeyAsync
 kmip_async_create_user	AsyncPool.CreateUserAsync
 kmip_async_deactivate	AsyncPool.DeactivateAsync
 kmip_async_decapsulate	AsyncPool.DecapsulateAsync
+kmip_async_decapsulate_aes_key	AsyncPool.DecapsulateAesKeyAsync()
 kmip_async_decrypt	AsyncPool.DecryptAsync
 kmip_async_delegated_login	AsyncPool.DelegatedLoginAsync
 kmip_async_delete_attribute	AsyncPool.DeleteAttributeAsync
@@ -1721,6 +1723,7 @@ kmip_async_destroy	AsyncPool.DestroyAsync
 kmip_async_detect_profile	AsyncPool.DetectProfileAsync()
 kmip_async_discover_versions	AsyncPool.DiscoverVersionsAsync
 kmip_async_encapsulate	AsyncPool.EncapsulateAsync
+kmip_async_encapsulate_aes_key	AsyncPool.EncapsulateAesKeyAsync()
 kmip_async_encrypt	AsyncPool.EncryptAsync
 kmip_async_exchange	AsyncPool.ExchangeAsync()
 kmip_async_export	AsyncPool.ExportAsync
@@ -1745,6 +1748,7 @@ kmip_async_obliterate	AsyncPool.ObliterateAsync
 kmip_async_obtain_lease	AsyncPool.ObtainLeaseAsync
 kmip_async_ping	AsyncPool.PingAsync
 kmip_async_pkcs11	AsyncPool.Pkcs11Async
+kmip_async_plan_purge	AsyncPool.PlanPurgeAsync()
 kmip_async_poll	AsyncPool.PollAsync
 kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
@@ -1768,6 +1772,7 @@ kmip_async_pool_settings	AsyncPool.Settings()
 kmip_async_pool_size	AsyncPool.Size
 kmip_async_pool_version	AsyncPool.Version
 kmip_async_process	AsyncPool.ProcessAsync
+kmip_async_purge	AsyncPool.PurgeAsync()
 kmip_async_put	AsyncPool.PutAsync
 kmip_async_query	AsyncPool.QueryAsync
 kmip_async_query_asynchronous_requests	AsyncPool.QueryAsynchronousRequestsAsync
@@ -2095,6 +2100,7 @@ kmip_deactivate_request	DeactivateRequest
 kmip_deactivate_response	DeactivateResponse
 kmip_deactivation_reason	DeactivationReason
 kmip_decapsulate	Client.Decapsulate
+kmip_decapsulate_aes_key	Client.DecapsulateAesKey()
 kmip_decapsulate_request	DecapsulateRequest
 kmip_decapsulate_response	DecapsulateResponse
 kmip_decrypt	Client.Decrypt
@@ -2124,6 +2130,7 @@ kmip_done.object	Done.Object
 kmip_done.operation	Done.Operation
 kmip_done.sure	Done.Sure
 kmip_encapsulate	Client.Encapsulate
+kmip_encapsulate_aes_key	Client.EncapsulateAesKey()
 kmip_encapsulate_request	EncapsulateRequest
 kmip_encapsulate_response	EncapsulateResponse
 kmip_encrypt	Client.Encrypt
@@ -2480,6 +2487,7 @@ kmip_ping_response	PingResponse
 kmip_pkcs11	Client.Pkcs11
 kmip_pkcs11_request	Pkcs11Request
 kmip_pkcs11_response	Pkcs11Response
+kmip_plan_purge	Client.PlanPurge()
 kmip_poll	Client.Poll
 kmip_poll_request	PollRequest
 kmip_poll_response	PollResponse
@@ -2567,6 +2575,30 @@ kmip_profile_version	Profile.Version
 kmip_profile_version_number	ProfileVersion
 kmip_protocol_version	ProtocolVersion
 kmip_public_key	PublicKey
+kmip_purge	Client.Purge()
+kmip_purge_link	PurgeLink
+kmip_purge_link.link_type	PurgeLink.LinkType
+kmip_purge_link.object	PurgeLink.Object
+kmip_purge_plan	PurgePlan
+kmip_purge_plan.cryptographic_algorithm	PurgePlan.CryptographicAlgorithm
+kmip_purge_plan.cryptographic_length	PurgePlan.CryptographicLength
+kmip_purge_plan.initial_date	PurgePlan.InitialDate
+kmip_purge_plan.kmip_version	PurgePlan.KmipVersion
+kmip_purge_plan.links	PurgePlan.Links
+kmip_purge_plan.names	PurgePlan.Names
+kmip_purge_plan.object_type	PurgePlan.ObjectType
+kmip_purge_plan.reason_code	PurgePlan.ReasonCode
+kmip_purge_plan.reason_message	PurgePlan.ReasonMessage
+kmip_purge_plan.server_name	PurgePlan.ServerName
+kmip_purge_plan.server_serial_number	PurgePlan.ServerSerialNumber
+kmip_purge_plan.state	PurgePlan.State
+kmip_purge_plan.steps	PurgePlan.Steps
+kmip_purge_plan.unique_identifier	PurgePlan.UniqueIdentifier
+kmip_purge_plan.vendor_identification	PurgePlan.VendorIdentification
+kmip_purged	Purged
+kmip_purged.confirmed	Purged.Confirmed
+kmip_purged.done	Purged.Done
+kmip_purged.unique_identifier	Purged.UniqueIdentifier
 kmip_put	Client.Put
 kmip_put_request	PutRequest
 kmip_put_response	PutResponse
@@ -2663,6 +2695,11 @@ kmip_settings.text_reading	Settings.TextReading
 kmip_settings.unreadable_attributes	Settings.UnreadableAttributes
 kmip_settings.xml_namespace	Settings.XmlNamespace
 kmip_settings_naming	Settings.ToNaming()
+kmip_shared_key	SharedKey
+kmip_shared_key.encapsulated	SharedKey.Encapsulated
+kmip_shared_key.kem_key	SharedKey.KemKey
+kmip_shared_key.key	SharedKey.Key
+kmip_shared_key.left	SharedKey.Left
 kmip_sign	Client.Sign
 kmip_sign_request	SignRequest
 kmip_sign_response	SignResponse

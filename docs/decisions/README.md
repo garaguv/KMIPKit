@@ -95,6 +95,7 @@ under the table says so.
 | [0090](0090-the-name-of-the-server.md) | The name of the server, in the same places with every OpenSSL | Accepted |
 | [0091](0091-the-documentation-in-several-languages.md) | The documentation in several languages: English counts, the others are catalogues | Accepted |
 | [0092](0092-calls-of-several-requests.md) | Calls of several requests: what they say when they stop, and what is sent once | Accepted |
+| [0093](0093-a-plan-before-destroying.md) | A plan before destroying an object and all trace of it | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -239,6 +240,7 @@ memory" of [0077](0077-revocation-of-the-servers-certificate.md).
 | What do the packages of crypto-agility do in the same way in every language: names of keys, cancelled tasks, stores, modes? | [0086](0086-one-behaviour-of-crypto-agility.md) |
 | How is the documentation translated, what stays in English, and what happens when a page changes? | [0091](0091-the-documentation-in-several-languages.md) |
 | What does a call of several requests say when it stops half way, and what is never sent twice? | [0092](0092-calls-of-several-requests.md) |
+| Why does it take two calls to destroy an object and all trace of it, and what can neither promise? | [0093](0093-a-plan-before-destroying.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |

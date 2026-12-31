@@ -25,6 +25,7 @@ export { Attributes } from './attributes.ts';
 export { Batch, BatchResults } from './batch.ts';
 export type { BatchOptions } from './batch.ts';
 export { BlindIndex } from './blind_index.ts';
+export type { SharedKey, SharedKeyOptions } from './kem.ts';
 export { DecryptParts, EncryptParts, Parts, type PartsOf, Unverified } from './parts.ts';
 export * as byok from './byok.ts';
 export { Client } from './client.ts';
@@ -65,6 +66,7 @@ export {
   NoCommonVersion,
   NotPerformed,
   Pending,
+  PlanChanged,
   PoolTimeout,
   Refused,
   ServerError,
@@ -125,6 +127,8 @@ export type {
 } from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
+export { PurgePlan } from './purge.ts';
+export type { Purged, PurgeLink } from './purge.ts';
 export * from './operations.ts';
 export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
 export type { Level, LogLine } from './logs.ts';

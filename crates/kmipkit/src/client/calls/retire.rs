@@ -2,14 +2,18 @@
 //! of KMIP, not an operation of its own.
 
 use crate::Version;
-use crate::client::{CallOptions, Client, Error, UnreadableAttributes};
-use crate::protocol::attributes::{Attribute, DeactivationReason, RevocationReason};
+#[cfg(doc)]
+use crate::client::UnreadableAttributes;
+use crate::client::flow::{
+    Ending, Sends, after_a_look, looks_again, names_one, now, reading, state_of,
+};
+use crate::client::{CallOptions, Client, Error};
+use crate::protocol::attributes::RevocationReason;
 use crate::protocol::operations::{
-    DeactivateRequest, DestroyRequest, DestroyResponse, GetAttributesRequest,
-    GetAttributesResponse, RevokeRequest,
+    DestroyRequest, DestroyResponse, GetAttributesRequest, GetAttributesResponse,
 };
 use crate::protocol::{self, Enumerated, Identifier};
-use crate::spec::{DeactivationReasonCode, RevocationReasonCode, State, Tag};
+use crate::spec::{State, Tag};
 
 impl Client {
     /// Revokes (in KMIP 3.0, deactivates) the object if it is Active, then
@@ -46,6 +50,9 @@ impl Client {
     /// ([`Identifier::Placeholder`], [`Identifier::Index`]) names nothing in a
     /// message of its own: it is [`Error::InvalidRequest`], and nothing is
     /// sent.
+    ///
+    /// If the connection is lost after 1, it is done again before the rest, so that
+    /// what was read is of the server that does it.
     ///
     /// An object whose state the server does not give is destroyed without
     /// revoking it. The first request that fails ends the call with its
@@ -116,14 +123,6 @@ impl<'c, C> Retire<'c, C> {
         self
     }
 
-    /// How the *Get Attributes* that reads the state is sent: only the
-    /// state matters, so an attribute of the answer that cannot be read
-    /// is set aside instead of failing the call (some servers send
-    /// attributes that are not as KMIP defines them in every answer).
-    fn state_options() -> CallOptions {
-        CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep)
-    }
-
     /// The *Get Attributes* that reads the state.
     fn state_request(&self) -> GetAttributesRequest {
         GetAttributesRequest {
@@ -141,8 +140,10 @@ impl<'c, C> Retire<'c, C> {
 
     /// Takes from the answer to it the state, unless the program told it,
     /// and the identifier the other requests name the object by.
-    fn learn(&mut self, response: GetAttributesResponse) -> Result<(), Error> {
-        self.state = self.state.or_else(|| state_of(&response));
+    fn learn(&mut self, response: GetAttributesResponse, told: bool) -> Result<(), Error> {
+        if !told {
+            self.state = state_of(&response).or(self.state);
+        }
         if !names_one(&self.unique_identifier) {
             if !names_one(&response.unique_identifier) {
                 return Err(Error::InvalidResponse(protocol::Error::Missing {
@@ -157,33 +158,7 @@ impl<'c, C> Retire<'c, C> {
 
     /// What takes an Active object out of use in this version.
     fn ending(&self, version: Version) -> Ending {
-        let compromise = matches!(
-            self.reason.code,
-            Enumerated::Known(
-                RevocationReasonCode::KeyCompromise
-                    | RevocationReasonCode::CaCompromise
-                    | RevocationReasonCode::AaCompromise
-            )
-        );
-        if version < Version::V3_0 || compromise {
-            return Ending::Revoke(RevokeRequest {
-                unique_identifier: Some(self.unique_identifier.clone()),
-                revocation_reason: Some(self.reason.clone()),
-                compromise_occurrence_date: None,
-            });
-        }
-        let message = self.reason.message.clone().or(match self.reason.code {
-            Enumerated::Known(RevocationReasonCode::Unspecified) => None,
-            code => Some(code.to_string()),
-        });
-        Ending::Deactivate(DeactivateRequest {
-            unique_identifier: self.unique_identifier.clone(),
-            deactivation_reason: Some(DeactivationReason {
-                code: DeactivationReasonCode::Unspecified.into(),
-                message,
-            }),
-            deactivation_date: None,
-        })
+        Ending::of(&self.unique_identifier, version, Some(&self.reason))
     }
 
     fn destroy_request(&self) -> DestroyRequest {
@@ -193,51 +168,13 @@ impl<'c, C> Retire<'c, C> {
     }
 }
 
-/// Whether `id` is of one object, always the same: a *Name* may pass to another.
-pub(super) fn names_one(id: &Identifier) -> bool {
-    matches!(id, Identifier::Id(_) | Identifier::Reference(_))
-}
-
-/// What takes an Active object out of use before it is destroyed.
-enum Ending {
-    Revoke(RevokeRequest),
-    Deactivate(DeactivateRequest),
-}
-
-/// The state among the attributes the server gave, if it gave it.
-fn state_of(response: &GetAttributesResponse) -> Option<Enumerated<State>> {
-    response
-        .attributes
-        .iter()
-        .find_map(|attribute| match attribute {
-            Attribute::State(state) => Some(*state),
-            _ => None,
-        })
-}
-
 impl Retire<'_, Client> {
     /// Sends the requests ([`Client::retire`] lists them) and returns the
     /// response to *Destroy*.
     pub fn send(mut self) -> Result<DestroyResponse, Error> {
         let before = self.client.core.sent;
-        let destroyed = self.destroyed();
-        destroyed.map_err(|error| error.having_sent(self.client.core.sent != before))
-    }
-
-    fn destroyed(&mut self) -> Result<DestroyResponse, Error> {
-        if self.asks()? {
-            let response = self
-                .client
-                .send_with(&self.state_request(), &Self::state_options())?;
-            self.learn(response)?;
-        }
-        if self.state == Some(Enumerated::Known(State::Active)) {
-            match self.ending(self.client.version()) {
-                Ending::Revoke(request) => self.client.send(&request).map(drop),
-                Ending::Deactivate(request) => self.client.send(&request).map(drop),
-            }?;
-        }
-        self.client.send(&self.destroy_request())
+        let ended = now(destroyed(&mut self));
+        ended.map_err(|error| error.having_sent(self.client.core.sent != before))
     }
 }
 
@@ -247,24 +184,45 @@ impl Retire<'_, crate::aio::Client> {
     /// response to *Destroy*.
     pub async fn send(mut self) -> Result<DestroyResponse, Error> {
         let before = self.client.core.sent;
-        let destroyed = self.destroyed().await;
-        destroyed.map_err(|error| error.having_sent(self.client.core.sent != before))
+        let ended = destroyed(&mut self).await;
+        ended.map_err(|error| error.having_sent(self.client.core.sent != before))
     }
+}
 
-    async fn destroyed(&mut self) -> Result<DestroyResponse, Error> {
-        if self.asks()? {
-            let response = self
-                .client
-                .send_with(&self.state_request(), &Self::state_options())
-                .await?;
-            self.learn(response)?;
-        }
-        if self.state == Some(Enumerated::Known(State::Active)) {
-            match self.ending(self.client.version()) {
-                Ending::Revoke(request) => self.client.send(&request).await.map(drop),
-                Ending::Deactivate(request) => self.client.send(&request).await.map(drop),
-            }?;
-        }
-        self.client.send(&self.destroy_request()).await
+/// Looks at the object, unless the program told all there is to know, and takes it
+/// away.
+async fn destroyed<C: Sends>(retire: &mut Retire<'_, C>) -> Result<DestroyResponse, Error> {
+    if !retire.asks()? {
+        return steps(retire, &CallOptions::new()).await;
     }
+    let (request, options) = (retire.state_request(), reading(&CallOptions::new()));
+    let told = retire.state.is_some();
+    let mut looked = 0;
+    loop {
+        let response = retire.client.ask(&request, &options).await?;
+        retire.learn(response, told)?;
+        // What was read is of the server at the other end of this connection.
+        let asked = CallOptions {
+            opens: after_a_look(retire.client, looked),
+            ..CallOptions::new()
+        };
+        match steps(retire, &asked).await {
+            Err(error) if looks_again(&error, looked) => looked += 1,
+            ended => return ended,
+        }
+    }
+}
+
+async fn steps<C: Sends>(
+    retire: &mut Retire<'_, C>,
+    options: &CallOptions,
+) -> Result<DestroyResponse, Error> {
+    if retire.state == Some(Enumerated::Known(State::Active)) {
+        match retire.ending(retire.client.version()) {
+            Ending::Revoke(request) => retire.client.ask(&request, options).await.map(drop),
+            Ending::Deactivate(request) => retire.client.ask(&request, options).await.map(drop),
+        }?;
+        retire.state = Some(State::Deactivated.into());
+    }
+    retire.client.ask(&retire.destroy_request(), options).await
 }

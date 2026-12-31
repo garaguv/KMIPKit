@@ -40,20 +40,28 @@
 //! - `server`: what the server supports, sessions and asynchronous requests;
 //! - `retire`: [`Client::retire`], a convenience over *Get Attributes*,
 //!   *Revoke* and *Destroy* rather than one operation;
+//! - `purge`: [`Client::plan_purge`] and [`Client::purge`], another, which
+//!   destroys an object and all trace of it;
 //! - `wait`: [`Client::wait_for`], another over *Poll*;
 //! - `parts`: [`Call::in_parts`], data that goes in several requests.
 
 mod attributes;
 mod cryptography;
+mod kem;
 mod objects;
 mod parts;
+mod purge;
 mod retire;
 mod server;
 mod wait;
 
+pub use kem::{AesKeyFromKem, SharedKey};
 #[doc(hidden)]
 pub use parts::Machine;
 pub use parts::{InParts, Parts, Unverified};
+#[doc(hidden)]
+pub use purge::Purging;
+pub use purge::{PurgePlan, Purged};
 pub use retire::Retire;
 pub use wait::{PoolWaitFor, WaitFor};
 

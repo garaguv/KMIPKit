@@ -296,6 +296,7 @@ Guides: [what the server supports](connecting.md#what-the-server-supports),
 | | How |
 |---|---|
 | Several requests in one message | `client.batch()` ([batches](batches.md)) |
+| An AES key that two sides have from ML-KEM | `client.encapsulate_aes_key(public_key, bits, information)` and `client.decapsulate_aes_key(private_key, encapsulated, bits, information)`: *Encapsulate* or *Decapsulate*, *Derive Key* and what cleans up, each in a message of its own ([an AES key in one call](post-quantum.md#an-aes-key-in-one-call)) |
 | Taking an object out of use whatever its state | `client.retire(id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([the life of a key](keys.md#the-life-of-a-key)) |
 | Answering *Put* and *Notify*, which a server sends | `kmipkit::s2c::Handler` ([answering the server](server-requests.md)). A program that acts as a server sends them with `client.put(id, object)` and `client.notify(id, attributes)`, from 1.4.0 on |
 | A request built by hand | `client.send(&request)`, with any type that implements `protocol::operations::Operation` ([requests](requests.md#sending-any-request-send)) |

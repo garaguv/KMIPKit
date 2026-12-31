@@ -18,6 +18,7 @@
 #include "kmipkit/generated/operations.hpp"
 #include "kmipkit/item.hpp"
 #include "kmipkit/options.hpp"
+#include "kmipkit/kem.hpp"
 #include "kmipkit/parts.hpp"
 #include "kmipkit/profile.hpp"
 #include "kmipkit/shortcuts.hpp"
@@ -143,6 +144,42 @@ public:
         std::stop_token stop = {}) const {
         return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state, std::move(stop));
     }
+
+    /// `Client::plan_purge` through a connection of the pool: it changes nothing. From 2.0.0 on.
+    [[nodiscard]] std::future<PurgePlan> plan_purge(
+        const Id& unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {},
+        std::stop_token stop = {}) const;
+    [[nodiscard]] std::future<PurgePlan> plan_purge(
+        std::string_view unique_identifier,
+        const std::optional<Item>& revocation_reason = std::nullopt,
+        const CallOptions& call = {},
+        std::stop_token stop = {}) const {
+        return plan_purge(Id::of(std::string(unique_identifier)), revocation_reason, call, std::move(stop));
+    }
+
+    /// `Client::purge` through a connection of the pool: destroys the object of `plan` and has the
+    /// server erase all trace of it, **for ever**. Read there what it cannot guarantee. With `stop` no
+    /// other step is sent, and the error has what was done in `ErrorValues::done`. From 2.0.0 on.
+    [[nodiscard]] std::future<Purged> purge(
+        const PurgePlan& plan, const CallOptions& call = {}, std::stop_token stop = {}) const;
+
+    /// `Client::encapsulate_aes_key` over one connection of the pool. If `stop` cancels it half way,
+    /// what it had made stays in the server: its names begin with `kmipkit-kem-`. From 2.0.0 on.
+    [[nodiscard]] std::future<SharedKey> encapsulate_aes_key(const Id& public_key,
+        std::int32_t bits,
+        const std::vector<std::uint8_t>& information,
+        const SharedKeyOptions& how = {},
+        std::stop_token stop = {}) const;
+    /// `Client::decapsulate_aes_key` over one connection of the pool, as `encapsulate_aes_key`. From
+    /// 2.0.0 on.
+    [[nodiscard]] std::future<SharedKey> decapsulate_aes_key(const Id& private_key,
+        const std::vector<std::uint8_t>& encapsulated,
+        std::int32_t bits,
+        const std::vector<std::uint8_t>& information,
+        const SharedKeyOptions& how = {},
+        std::stop_token stop = {}) const;
 
     /// `Client::wait_for` without blocking: each *Poll* takes a connection of the pool, and gives it
     /// back before the pause. `stop` cancels it, a *Poll* under way too. From 2.0.0 on.

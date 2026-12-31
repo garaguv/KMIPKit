@@ -3,6 +3,8 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/purge.hpp"
+#include "detail/kem.hpp"
 #include "detail/state.hpp"
 #include "detail/waiting.hpp"
 
@@ -386,6 +388,72 @@ DestroyResponse Client::retire(
         detail::throw_error(st, err);
     }
     return detail::from_c(c_res);
+}
+
+PurgePlan Client::plan_purge(
+    const Id& unique_identifier, const std::optional<Item>& revocation_reason, const CallOptions& call) {
+    const detail::Use use(state_);
+    detail::Arena arena;
+    kmip_purge_plan plan = {};
+    plan.size = sizeof(plan);
+    detail::ResponseGuard guard(&plan);
+    kmip_error* err = nullptr;
+    detail::check(kmip_plan_purge(use.handle(), arena.id_pointer(unique_identifier),
+                      arena.optional_item(revocation_reason), arena.call_options(call), &plan, &err),
+        &err);
+    return detail::Purging::plan(plan);
+}
+
+Purged Client::purge(const PurgePlan& plan, const CallOptions& call) {
+    const detail::Use use(state_);
+    detail::Arena arena;
+    const kmip_purge_plan told = detail::Purging::write(plan);
+    kmip_purged purged = {};
+    purged.size = sizeof(purged);
+    detail::ResponseGuard guard(&purged);
+    kmip_error* err = nullptr;
+    detail::check(kmip_purge(use.handle(), &told, arena.call_options(call), &purged, &err), &err);
+    return detail::Purging::purged(purged);
+}
+
+SharedKey Client::encapsulate_aes_key(const Id& public_key,
+    std::int32_t bits,
+    const std::vector<std::uint8_t>& information,
+    const SharedKeyOptions& how) {
+    const detail::Use use(state_);
+    auto* c = use.handle();
+    detail::Arena arena;
+    const kmip_bytes info = arena.bytes(information);
+    kmip_shared_key shared = KMIP_SHARED_KEY_INIT;
+    detail::ResponseGuard guard(&shared);
+    kmip_error* err = nullptr;
+    const kmip_status st = kmip_encapsulate_aes_key(c, arena.id_pointer(public_key), bits, info.data,
+        info.len, detail::usage_of(how), arena.call_options(how.call), &shared, &err);
+    if (st != KMIP_STATUS_OK) {
+        detail::throw_error(st, err);
+    }
+    return detail::get_shared(shared);
+}
+
+SharedKey Client::decapsulate_aes_key(const Id& private_key,
+    const std::vector<std::uint8_t>& encapsulated,
+    std::int32_t bits,
+    const std::vector<std::uint8_t>& information,
+    const SharedKeyOptions& how) {
+    const detail::Use use(state_);
+    auto* c = use.handle();
+    detail::Arena arena;
+    const kmip_bytes sent = arena.bytes(encapsulated);
+    const kmip_bytes info = arena.bytes(information);
+    kmip_shared_key shared = KMIP_SHARED_KEY_INIT;
+    detail::ResponseGuard guard(&shared);
+    kmip_error* err = nullptr;
+    const kmip_status st = kmip_decapsulate_aes_key(c, arena.id_pointer(private_key), sent.data, sent.len, bits, info.data,
+        info.len, detail::usage_of(how), arena.call_options(how.call), &shared, &err);
+    if (st != KMIP_STATUS_OK) {
+        detail::throw_error(st, err);
+    }
+    return detail::get_shared(shared);
 }
 
 PollResponse Client::wait_for(const std::vector<std::uint8_t>& value,

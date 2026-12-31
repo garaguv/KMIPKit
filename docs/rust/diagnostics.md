@@ -13,7 +13,7 @@ uses every tool on this page.
 
 ## Error kinds
 
-`Error::kind()` says which of fifteen kinds a failure is
+`Error::kind()` says which of sixteen kinds a failure is
 ([the table](../diagnostics.md#error-kinds)): what a program
 decides by before, or instead of, looking inside the error.
 

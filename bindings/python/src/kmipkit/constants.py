@@ -198,6 +198,9 @@ class Status(IntEnum):
     #: the context or the key is not the one it was sealed with, or it is
     #: not sealed data of a format this library reads. From 1.1.0 on.
     INTEGRITY = 0xf
+    #: What a plan says is not so any more (`Error::PlanChanged`). Nothing was
+    #: touched: make another plan. From 2.0.0 on.
+    PLAN_CHANGED = 0x10
     #: The caller gave something the ABI cannot use: a null pointer where one
     #: is required, text that is not UTF-8, a number that names nothing.
     INVALID_ARGUMENT = 0x64

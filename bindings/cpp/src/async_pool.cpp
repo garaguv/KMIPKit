@@ -3,7 +3,9 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/kem.hpp"
 #include "detail/parts.hpp"
+#include "detail/purge.hpp"
 #include "detail/state.hpp"
 
 #include <array>
@@ -197,6 +199,30 @@ std::future<DestroyResponse> AsyncPool::retire(
     const Id&, const Item&, std::optional<spec::State>, std::stop_token) const {
     throw_no_async();
 }
+std::future<PurgePlan> AsyncPool::plan_purge(
+    const Id&, const std::optional<Item>&, const CallOptions&, std::stop_token) const {
+    throw_no_async();
+}
+std::future<Purged> AsyncPool::purge(const PurgePlan&, const CallOptions&, std::stop_token) const {
+    throw_no_async();
+}
+std::future<SharedKey> AsyncPool::encapsulate_aes_key(const Id&,
+    std::int32_t,
+    const std::vector<std::uint8_t>&,
+    const SharedKeyOptions&,
+    std::stop_token) const {
+    throw_no_async();
+}
+
+std::future<SharedKey> AsyncPool::decapsulate_aes_key(const Id&,
+    const std::vector<std::uint8_t>&,
+    std::int32_t,
+    const std::vector<std::uint8_t>&,
+    const SharedKeyOptions&,
+    std::stop_token) const {
+    throw_no_async();
+}
+
 std::future<PollResponse> AsyncPool::wait_for(const std::vector<std::uint8_t>&,
     std::optional<std::chrono::milliseconds>,
     const WaitOptions&,
@@ -1078,6 +1104,81 @@ std::future<DestroyResponse> AsyncPool::retire(
                 user,
                 err);
         });
+}
+
+std::future<PurgePlan> AsyncPool::plan_purge(const Id& unique_identifier,
+    const std::optional<Item>& revocation_reason,
+    const CallOptions& call,
+    std::stop_token stop) const {
+    detail::Arena arena;
+    return launch_future<PurgePlan>(
+        state_,
+        stop,
+        [](const void* raw) { return detail::Purging::plan(*static_cast<const kmip_purge_plan*>(raw)); },
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return kmip_async_plan_purge(pool, arena.id_pointer(unique_identifier),
+                arena.optional_item(revocation_reason), arena.call_options(call), &completion_trampoline, user,
+                err);
+        });
+}
+
+std::future<Purged> AsyncPool::purge(
+    const PurgePlan& plan, const CallOptions& call, std::stop_token stop) const {
+    detail::Arena arena;
+    const kmip_purge_plan told = detail::Purging::write(plan);
+    return launch_future<Purged>(
+        state_,
+        stop,
+        [](const void* raw) { return detail::Purging::purged(*static_cast<const kmip_purged*>(raw)); },
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return kmip_async_purge(pool, &told, arena.call_options(call), &completion_trampoline, user, err);
+        });
+}
+
+namespace {
+
+/// The future of the shared key that `call(pool, arena, usage, user, &error)` starts.
+template <typename Call>
+std::future<SharedKey> shared_key(const std::shared_ptr<detail::AsyncPoolState>& state,
+    const std::stop_token& stop,
+    const SharedKeyOptions& how,
+    const Call& call) {
+    detail::Arena arena;
+    const std::uint32_t usage = detail::usage_of(how);
+    return launch_future<SharedKey>(
+        state, stop,
+        [](const void* raw) { return detail::get_shared(*static_cast<const kmip_shared_key*>(raw)); },
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return call(pool, arena, usage, user, err);
+        });
+}
+
+}  // namespace
+
+std::future<SharedKey> AsyncPool::encapsulate_aes_key(const Id& public_key,
+    std::int32_t bits,
+    const std::vector<std::uint8_t>& information,
+    const SharedKeyOptions& how,
+    std::stop_token stop) const {
+    return shared_key(state_, stop, how, [&](auto* pool, auto& arena, auto usage, auto* user, auto** err) {
+        const kmip_bytes info = arena.bytes(information);
+        return kmip_async_encapsulate_aes_key(pool, arena.id_pointer(public_key), bits, info.data, info.len,
+            usage, arena.call_options(how.call), &completion_trampoline, user, err);
+    });
+}
+
+std::future<SharedKey> AsyncPool::decapsulate_aes_key(const Id& private_key,
+    const std::vector<std::uint8_t>& encapsulated,
+    std::int32_t bits,
+    const std::vector<std::uint8_t>& information,
+    const SharedKeyOptions& how,
+    std::stop_token stop) const {
+    return shared_key(state_, stop, how, [&](auto* pool, auto& arena, auto usage, auto* user, auto** err) {
+        const kmip_bytes sent = arena.bytes(encapsulated);
+        const kmip_bytes info = arena.bytes(information);
+        return kmip_async_decapsulate_aes_key(pool, arena.id_pointer(private_key), sent.data, sent.len, bits,
+            info.data, info.len, usage, arena.call_options(how.call), &completion_trampoline, user, err);
+    });
 }
 
 std::future<PollResponse> AsyncPool::wait_for(const std::vector<std::uint8_t>& value,

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace KmipKit;
@@ -587,6 +588,70 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         new((of, why, state, _) => SendRetire(of, why, state), id, reason);
 
     /// <summary>
+    /// Makes a secret for the holder of the private key of <paramref name="publicKey"/>, an ML-KEM key of the server, and
+    /// derives from it an AES key that stays in the server. The other side makes the same key from
+    /// <see cref="SharedKey.Encapsulated"/> with <c>DecapsulateAesKey</c> and the same information. KMIP 3.0. From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Nothing says who the other side is.</b> Anyone with the public key can do this, and bytes that were changed on the
+    /// way give another key and no error (FIPS 203): it is seen when the first message does not open. The pair needs the
+    /// usage <em>Key Agreement</em>. <b>It was only tried on test servers.</b>
+    /// </para>
+    /// <para>
+    /// A convenience of this library over <em>Encapsulate</em> and <em>Derive Key</em> with HKDF, not an operation of KMIP.
+    /// The secret and the key are made <em>Sensitive</em> and not <em>Extractable</em>, and if the server does not say so of
+    /// either it is an error, and both are destroyed. The secret is destroyed at the end. A failure after the first request
+    /// has <see cref="ErrorValues.Interrupted"/>, and in <see cref="ErrorValues.Left"/> what could not be destroyed. If the
+    /// key is good and the secret could not be destroyed, it is no error: it is in <see cref="SharedKey.Left"/>. Rust:
+    /// <c>client.encapsulate_aes_key(id, bits, information)</c>.
+    /// </para>
+    /// </remarks>
+    /// <param name="publicKey">The ML-KEM public key of the other side, in this server.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    public SharedKey EncapsulateAesKey(
+        Id publicKey, int bits, byte[] information, uint? usage = null, Call? call = null) =>
+        Shared(new SharedKeyRequest(publicKey, null, bits, information, usage, call));
+
+    /// <inheritdoc cref="EncapsulateAesKey(Id, int, byte[], uint?, Call?)"/>
+    public SharedKey EncapsulateAesKey(
+        string publicKey, int bits, byte[] information, uint? usage = null, Call? call = null) =>
+        EncapsulateAesKey(Id.Of(publicKey), bits, information, usage, call);
+
+    /// <summary>
+    /// Makes, with an ML-KEM private key of the server, the AES key of who sent <paramref name="encapsulated"/>, as
+    /// <c>EncapsulateAesKey</c> says, with <em>Decapsulate</em>. KMIP 3.0. Rust:
+    /// <c>client.decapsulate_aes_key(id, encapsulated, bits, information)</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="privateKey">The ML-KEM private key.</param>
+    /// <param name="encapsulated">What the other side sent.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    public SharedKey DecapsulateAesKey(
+        Id privateKey, byte[] encapsulated, int bits, byte[] information, uint? usage = null, Call? call = null)
+    {
+        ArgumentNullException.ThrowIfNull(encapsulated);
+        return Shared(new SharedKeyRequest(privateKey, encapsulated, bits, information, usage, call));
+    }
+
+    private SharedKey Shared(SharedKeyRequest request) =>
+        Filled((nuint)Unsafe.SizeOf<KmipSharedKey>(), SharedKey.Read, request.Blocking);
+
+    /// <inheritdoc cref="DecapsulateAesKey(Id, byte[], int, byte[], uint?, Call?)"/>
+    public SharedKey DecapsulateAesKey(
+        string privateKey, byte[] encapsulated, int bits, byte[] information, uint? usage = null, Call? call = null) =>
+        DecapsulateAesKey(Id.Of(privateKey), encapsulated, bits, information, usage, call);
+
+    /// <summary>
     /// Waits for the answer of a request that the server performs asynchronously: <paramref name="value"/> is
     /// <see cref="KmipException.CorrelationValue"/> of an error of the kind <see cref="ErrorKind.Pending"/>. It sends
     /// <em>Poll</em> until the server has the answer, a convenience of this library and not an operation of KMIP.
@@ -626,6 +691,90 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             (bytes, len, how, with, polled, error) =>
                 Native.kmip_wait_for(h, bytes, len, how, with, polled, error)));
     }
+
+    /// <summary>
+    /// Says what <see cref="Purge"/> would do to the object, and changes nothing: it reads who the server is, what it
+    /// does and what the object is. From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// <code>
+    /// PurgePlan plan = client.PlanPurge(key);
+    /// Console.WriteLine(plan);
+    /// if (yes)
+    /// {
+    ///     Purged purged = client.Purge(plan);
+    /// }
+    /// </code>
+    /// The steps depend on the <em>State</em>: <em>Deactivate</em> if it is <em>Active</em>, or <em>Revoke</em> if
+    /// <paramref name="reason"/> is a compromise; <em>Destroy</em>, unless it is destroyed already; and
+    /// <em>Obliterate</em>. The reason is sent only with the first.
+    /// <para>
+    /// KMIP 3.0 only: before it there is no <em>Obliterate</em>, and it is <see cref="ErrorKind.InvalidRequest"/> with
+    /// nothing sent; so is a server that does not list one of the steps in its <em>Query</em>. A type, a state, a date
+    /// or a name that the server does not say, or that cannot be read, is <see cref="ErrorKind.InvalidResponse"/>.
+    /// </para>
+    /// </remarks>
+    /// <param name="id">The object.</param>
+    /// <param name="reason">A <em>Revocation Reason</em>, or null.</param>
+    /// <param name="call">What each request is sent with: settings, a time limit and fields of the header.</param>
+    public PurgePlan PlanPurge(Id id, Item? reason = null, Call? call = null)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        return Filled((nuint)Unsafe.SizeOf<KmipPurgePlan>(), PurgePlan.Read, (h, arena, plan, error) =>
+            Native.kmip_plan_purge(
+                h, arena.IdPointer(id, nameof(id)), arena.WriteItem(reason), arena.WriteCall(call), plan, error));
+    }
+
+    /// <summary>
+    /// Destroys the object of <paramref name="plan"/> and has the server erase all trace of it, <strong>for
+    /// ever</strong>: the steps of the plan, all of them and no other. From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// Before the first it reads again who the server is and what the object is. If anything is not as in the plan
+    /// (another server or version, another state, a name that it did not have, no such object), it is
+    /// <see cref="ErrorKind.PlanChanged"/>, and nothing was touched. Every step is sent once. If one is refused or has no
+    /// answer no other is sent, and the error has <see cref="ErrorValues.Interrupted"/>, with what was done and whether
+    /// it is sure. After either, make another plan.
+    /// <para>
+    /// <strong>KMIP has no request that compares and destroys.</strong> Between the last reading and <em>Destroy</em>
+    /// there is a moment in which another program can begin to use the object, or give it a name, and it is destroyed
+    /// all the same; or put another in its place with the same identifier, and then that one is. While a purge runs,
+    /// nobody else should change the object.
+    /// </para>
+    /// <para>
+    /// <strong>What only the object opens is lost</strong>: data, and every key that was wrapped with it, which KMIP
+    /// does not list. The audit log and the backups of the server stay, and so do the links of other objects to it, the
+    /// keys derived from it and the copies given out or wrapped.
+    /// </para>
+    /// </remarks>
+    /// <param name="plan">What <see cref="PlanPurge"/> gave.</param>
+    /// <param name="call">What each request is sent with: settings, a time limit and fields of the header.</param>
+    public Purged Purge(PurgePlan plan, Call? call = null)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return Filled((nuint)Unsafe.SizeOf<KmipPurged>(), Purged.Read, (h, arena, purged, error) =>
+            Native.kmip_purge(h, plan.Write(arena), arena.WriteCall(call), purged, error));
+    }
+
+    /// <summary>What <paramref name="send"/> fills, a structure of this size.</summary>
+    private unsafe T Filled<T>(nuint size, Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send) =>
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint answer = arena.Alloc(size);
+            *(nuint*)answer = size;
+            nint error = arena.AllocPointer();
+            uint status = send(h, arena, answer, error);
+            try
+            {
+                KmipException.Check(status, error);
+                return read(answer);
+            }
+            finally
+            {
+                Native.kmip_response_free(answer);
+            }
+        });
 
     private unsafe DestroyResponse SendRetire(Id id, Item reason, uint state)
     {

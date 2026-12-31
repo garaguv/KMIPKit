@@ -8,7 +8,8 @@ use crate::spec::{ObjectType, Operation};
 
 /// A call of several requests that stopped after one of them did something, or
 /// may have ([`Error::Interrupted`]), or, of wrapping a key for a cloud, at any but
-/// the first, to say at which: what was done, what is left in the server,
+/// the first, and of a [`purge`](super::Client::purge), at any of its steps, to say at
+/// which: what was done, what is left in the server,
 /// and whether to make the call again. From 2.0.0 on.
 #[derive(Debug)]
 #[non_exhaustive]
@@ -95,11 +96,15 @@ impl Interrupted {
     /// of a call that may be made again. For the crates of this library.
     #[doc(hidden)]
     pub fn new(during: Operation, message: impl Into<String>, error: Error) -> Interrupted {
+        let correlation_value = match error.cause() {
+            Error::Pending(value) => Some(value.clone()),
+            _ => None,
+        };
         Interrupted {
             during,
             done: Vec::new(),
             left: Vec::new(),
-            correlation_value: None,
+            correlation_value,
             may_repeat: true,
             message: message.into(),
             error: Box::new(error),

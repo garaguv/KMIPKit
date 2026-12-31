@@ -551,6 +551,80 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     public RetireCall<Task<DestroyResponse>> Retire(Id id, Item reason) =>
         new(SendRetireAsync, id, reason);
 
+    /// <summary>
+    /// Says what <see cref="PurgeAsync"/> would do to the object, and changes nothing: it reads who the server is, what it
+    /// does and what the object is, on a pooled connection. From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// <code>
+    /// PurgePlan plan = await pool.PlanPurgeAsync(key);
+    /// Console.WriteLine(plan);
+    /// if (yes)
+    /// {
+    ///     Purged purged = await pool.PurgeAsync(plan);
+    /// }
+    /// </code>
+    /// The steps depend on the <em>State</em>: <em>Deactivate</em> if it is <em>Active</em>, or <em>Revoke</em> if
+    /// <paramref name="reason"/> is a compromise; <em>Destroy</em>, unless it is destroyed already; and
+    /// <em>Obliterate</em>. The reason is sent only with the first.
+    /// <para>
+    /// KMIP 3.0 only: before it there is no <em>Obliterate</em>, and it is <see cref="ErrorKind.InvalidRequest"/> with
+    /// nothing sent; so is a server that does not list one of the steps in its <em>Query</em>. A type, a state, a date
+    /// or a name that the server does not say, or that cannot be read, is <see cref="ErrorKind.InvalidResponse"/>.
+    /// </para>
+    /// </remarks>
+    /// <param name="id">The object.</param>
+    /// <param name="reason">A <em>Revocation Reason</em>, or null.</param>
+    /// <param name="call">What each request is sent with: settings, a time limit and fields of the header.</param>
+    /// <param name="cancellationToken">Cancels it.</param>
+    public Task<PurgePlan> PlanPurgeAsync(
+        Id id, Item? reason = null, Call? call = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        return Start(PurgePlan.Read, (h, arena, user, errPtr) => Native.kmip_async_plan_purge(
+            h,
+            arena.IdPointer(id, nameof(id)),
+            arena.WriteItem(reason),
+            arena.WriteCall(call),
+            Upcalls.CompletionPtr,
+            user,
+            errPtr), cancellationToken);
+    }
+
+    /// <summary>
+    /// Destroys the object of <paramref name="plan"/> and has the server erase all trace of it, <strong>for
+    /// ever</strong>: the steps of the plan, all of them and no other, on a pooled connection. From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// Before the first it reads again who the server is and what the object is. If anything is not as in the plan
+    /// (another server or version, another state, a name that it did not have, no such object), it is
+    /// <see cref="ErrorKind.PlanChanged"/>, and nothing was touched. Every step is sent once. If one is refused or has no
+    /// answer no other is sent, and the error has <see cref="ErrorValues.Interrupted"/>, with what was done and whether
+    /// it is sure. After either, make another plan.
+    /// <para>
+    /// <strong>KMIP has no request that compares and destroys.</strong> Between the last reading and <em>Destroy</em>
+    /// there is a moment in which another program can begin to use the object, or give it a name, and it is destroyed
+    /// all the same; or put another in its place with the same identifier, and then that one is. While a purge runs,
+    /// nobody else should change the object.
+    /// </para>
+    /// <para>
+    /// <strong>What only the object opens is lost</strong>: data, and every key that was wrapped with it, which KMIP
+    /// does not list. The audit log and the backups of the server stay, and so do the links of other objects to it, the
+    /// keys derived from it and the copies given out or wrapped.
+    /// </para>
+    /// </remarks>
+    /// <param name="plan">What <see cref="PlanPurgeAsync"/> gave.</param>
+    /// <param name="call">What each request is sent with: settings, a time limit and fields of the header.</param>
+    /// <param name="cancellationToken">
+    /// Cancels it: no other step is sent, and what was done stays done. Make another plan, which says it.
+    /// </param>
+    public Task<Purged> PurgeAsync(PurgePlan plan, Call? call = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return Start(Purged.Read, (h, arena, user, errPtr) => Native.kmip_async_purge(
+            h, plan.Write(arena), arena.WriteCall(call), Upcalls.CompletionPtr, user, errPtr), cancellationToken);
+    }
+
     private Task<DestroyResponse> SendRetireAsync(Id id, Item reason, uint state, CancellationToken cancellationToken) =>
         Start(new DestroyRequest().ReadResponse, (h, arena, user, errPtr) => Native.kmip_async_retire(
             h,
@@ -560,6 +634,75 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             Upcalls.CompletionPtr,
             user,
             errPtr), cancellationToken);
+
+    /// <summary>
+    /// <see cref="Client.EncapsulateAesKey(Id, int, byte[], uint?, Call?)"/> over one connection of the pool. A task that is
+    /// cancelled half way leaves in the server what it had made, whose names begin with <c>kmipkit-kem-</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="publicKey">The ML-KEM public key of the other side, in this server.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    /// <param name="cancellationToken">Cancels it.</param>
+    public Task<SharedKey> EncapsulateAesKeyAsync(
+        Id publicKey,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default) =>
+        Start(SharedKey.Read, new SharedKeyRequest(publicKey, null, bits, information, usage, call).Later, cancellationToken);
+
+    /// <inheritdoc cref="EncapsulateAesKeyAsync(Id, int, byte[], uint?, Call?, CancellationToken)"/>
+    public Task<SharedKey> EncapsulateAesKeyAsync(
+        string publicKey,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default) =>
+        EncapsulateAesKeyAsync(Id.Of(publicKey), bits, information, usage, call, cancellationToken);
+
+    /// <summary>
+    /// <see cref="Client.DecapsulateAesKey(Id, byte[], int, byte[], uint?, Call?)"/> over one connection of the pool. A task that is
+    /// cancelled half way leaves in the server what it had made, whose names begin with <c>kmipkit-kem-</c>. From 2.0.0 on.
+    /// </summary>
+    /// <param name="privateKey">The ML-KEM private key.</param>
+    /// <param name="encapsulated">What the other side sent.</param>
+    /// <param name="bits">How long the key is: 128, 192 or 256; the same on both sides.</param>
+    /// <param name="information">What the key is for: not empty, no secret, and the same on both sides.</param>
+    /// <param name="usage">
+    /// What the key may be used for (<see cref="Spec.CryptographicUsageMask"/>); null: <em>Encrypt</em> and <em>Decrypt</em>.
+    /// </param>
+    /// <param name="call">What each request is sent with. What is of one request alone is refused.</param>
+    /// <param name="cancellationToken">Cancels it.</param>
+    public Task<SharedKey> DecapsulateAesKeyAsync(
+        Id privateKey,
+        byte[] encapsulated,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(encapsulated);
+        var request = new SharedKeyRequest(privateKey, encapsulated, bits, information, usage, call);
+        return Start(SharedKey.Read, request.Later, cancellationToken);
+    }
+
+    /// <inheritdoc cref="DecapsulateAesKeyAsync(Id, byte[], int, byte[], uint?, Call?, CancellationToken)"/>
+    public Task<SharedKey> DecapsulateAesKeyAsync(
+        string privateKey,
+        byte[] encapsulated,
+        int bits,
+        byte[] information,
+        uint? usage = null,
+        Call? call = null,
+        CancellationToken cancellationToken = default) =>
+        DecapsulateAesKeyAsync(Id.Of(privateKey), encapsulated, bits, information, usage, call, cancellationToken);
 
     /// <summary>
     /// Waits for the answer of a request that the server performs asynchronously: <paramref name="value"/> is

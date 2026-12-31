@@ -404,6 +404,13 @@ public:
     using LibraryError::LibraryError;
 };
 
+/// What a plan says is not so any more: the object of a `PurgePlan`, the server or the connection is
+/// another, and the message says how. Nothing was touched: make another plan. From 2.0.0 on.
+class PlanChangedError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
 /// A mistake of the program: a value that cannot be, or a handle misused. Nothing was sent.
 class InvalidArgumentError : public LibraryError {
 public:

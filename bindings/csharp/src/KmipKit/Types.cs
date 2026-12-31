@@ -891,6 +891,10 @@ public interface ITransport : IDisposable
     /// <see cref="ErrorKind.InvalidResponse"/>; and for a time-out of .NET (<see cref="TimeoutException"/>, or a
     /// <c>SocketException</c> of <c>TimedOut</c>), which is <see cref="ErrorKind.Timeout"/>. From 1.6.0 on.
     /// </para>
+    /// <para>
+    /// If its connection is lost it fails, and does not open another by itself: the library cannot see that, and
+    /// <see cref="Client.Purge"/> would destroy an object through a connection on which nobody looked at it.
+    /// </para>
     /// </remarks>
     byte[] Exchange(byte[] request);
 

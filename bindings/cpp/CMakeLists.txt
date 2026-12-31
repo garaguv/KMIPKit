@@ -93,6 +93,7 @@ add_library(kmipkit_cpp STATIC
     src/request_hook.cpp
     src/batch.cpp
     src/client.cpp
+    src/kem.cpp
     src/parts.cpp
     src/shortcuts.cpp
     src/pool.cpp

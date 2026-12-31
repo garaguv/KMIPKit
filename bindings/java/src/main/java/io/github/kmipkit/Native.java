@@ -4357,6 +4357,146 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_PLAN_PURGE =
+        Library.function("kmip_plan_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Says what {@code kmip_purge} would do to the object {@code unique_identifier}, and
+     * <strong>changes nothing</strong>: it reads who the server is, what it does and what the
+     * object is, and fills {@code plan}, from {@code KMIP_PURGE_PLAN_INIT} and freed with
+     * {@code kmip_response_free}. A convenience of this library, not an operation of KMIP.
+     *
+     * The steps depend on the <em>State</em>: <em>Deactivate</em> if it is <em>Active</em>, or <em>Revoke</em> if
+     * {@code reason} ({@code kmip_item_revocation_reason}, or null) is a compromise; <em>Destroy</em>,
+     * unless it is destroyed already; and <em>Obliterate</em>. The reason is sent only with
+     * the first. {@code call} says what each request is sent with, or null; an asynchronous
+     * indicator, extensions and {@code values_as_given} are of one request, and are refused.
+     *
+     * KMIP 3.0 only: before it there is no <em>Obliterate</em>, and it is
+     * {@code KMIP_STATUS_INVALID_REQUEST} with nothing sent; so is a server that does not
+     * list one of the steps in its <em>Query</em>. A type, a state, a date or a name that the
+     * server does not say, or that cannot be read, is {@code KMIP_STATUS_INVALID_RESPONSE}.
+     *
+     * <pre>{@code
+     * kmip_purge_plan plan = KMIP_PURGE_PLAN_INIT;
+     * if (kmip_plan_purge(client, &id, NULL, NULL, &plan, &error) == KMIP_STATUS_OK) {
+     *     puts(plan.text);
+     *     kmip_purged purged = KMIP_PURGED_INIT;
+     *     if (yes && kmip_purge(client, &plan, NULL, &purged, &error) == KMIP_STATUS_OK)
+     *         puts(purged.confirmed ? "gone" : "not confirmed");
+     *     kmip_response_free(&purged);
+     *     kmip_response_free(&plan);
+     * }
+     * }</pre>
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if {@code client} or
+     * {@code unique_identifier} is null, it has no text, {@code reason} is not a <em>Revocation</em>
+     * Reason*, or {@code plan} does not come from its {@code _INIT} macro. From 2.0.0 on.
+     */
+    static int kmip_plan_purge(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment reason, MemorySegment call, MemorySegment plan, MemorySegment error) {
+        try {
+            return (int) KMIP_PLAN_PURGE.invokeExact(client, uniqueIdentifier, reason, call, plan, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PURGE =
+        Library.function("kmip_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Destroys the object of {@code plan} and has the server erase all trace of it, <strong>for</strong>
+     * ever**: the steps of the plan, all of them and no other. It fills {@code purged}, from
+     * {@code KMIP_PURGED_INIT} and freed with {@code kmip_response_free}.
+     *
+     * Before the first it reads again who the server is and what the object is. If
+     * anything is not as in the plan (another server or version, another state, a name
+     * that it did not have, no such object), it is {@code KMIP_STATUS_PLAN_CHANGED}, and
+     * nothing was touched. Every step is sent once. If one is refused or has no answer
+     * no other is sent, and the error has {@code interrupted} in {@code kmip_error_get_values}, with
+     * what was done and whether it is sure. After either, make another plan.
+     *
+     * <strong>KMIP has no request that compares and destroys.</strong> Between the last reading and
+     * <em>Destroy</em> there is a moment in which another program can begin to use the object,
+     * or give it a name, and it is destroyed all the same; or put another in its place
+     * with the same identifier, and then that one is. While a purge runs, nobody else
+     * should change the object.
+     *
+     * <strong>What only the object opens is lost</strong>: data, and every key that was wrapped with it,
+     * which KMIP does not list. The audit log and the backups of the server stay, and so do the links of other
+     * objects to it, the keys derived from it and the copies given out or wrapped.
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if {@code client} or
+     * {@code plan} is null, {@code plan} is not one that {@code kmip_plan_purge} gave, or {@code purged} does not
+     * come from its {@code _INIT} macro. From 2.0.0 on.
+     */
+    static int kmip_purge(MemorySegment client, MemorySegment plan, MemorySegment call, MemorySegment purged, MemorySegment error) {
+        try {
+            return (int) KMIP_PURGE.invokeExact(client, plan, call, purged, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ENCAPSULATE_AES_KEY =
+        Library.function("kmip_encapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Makes a secret for the holder of the private key of {@code public_key}, an ML-KEM key of the
+     * server, and derives from it an AES key of {@code bits} (128, 192 or 256) that stays in the
+     * server: {@code shared}, from {@code KMIP_SHARED_KEY_INIT} and freed with {@code kmip_response_free}. The
+     * other side makes the same key from its {@code encapsulated} with {@code kmip_decapsulate_aes_key} and
+     * the same {@code information}: bytes that say what the key is for, not empty, and no secret.
+     * KMIP 3.0. A convenience of this library over <em>Encapsulate</em> and <em>Derive Key</em> with HKDF, not
+     * an operation of KMIP.
+     *
+     * <strong>Nothing says who the other side is.</strong> Anyone with the public key can do this, and bytes
+     * that were changed on the way give another key and no error (FIPS 203): it is seen when the
+     * first message does not open. The pair needs the usage <em>Key Agreement</em>. <strong>It was only tried</strong>
+     * on test servers.**
+     *
+     * <pre>{@code
+     * kmip_shared_key sent = KMIP_SHARED_KEY_INIT;
+     * kmip_encapsulate_aes_key(client, &their_public_key, 256, (const uint8_t *)"orders", 6, 0, NULL,
+     *                          &sent, &error);
+     * // Send them sent.encapsulated, and what sent.key encrypts.
+     * kmip_response_free(&sent);
+     * }</pre>
+     *
+     * {@code usage} is what the key may be used for ({@code KMIP_CRYPTOGRAPHIC_USAGE_MASK_*}); 0: <em>Encrypt</em>
+     * and <em>Decrypt</em>. {@code call} says what each request is sent with, or null; what is of one request
+     * alone is refused.
+     *
+     * The secret and the key are made <em>Sensitive</em> and not <em>Extractable</em>, and if the server does
+     * not say so of either it is an error, and both are destroyed. The secret is destroyed at the
+     * end. A failure after the first request has {@code interrupted} in {@code kmip_error_get_values}, and in
+     * {@code left} what could not be destroyed. If the key is good and the secret could not be destroyed,
+     * it is no error: it is in {@code shared-&gt;left}. From 2.0.0 on.
+     */
+    static int kmip_encapsulate_aes_key(MemorySegment client, MemorySegment publicKey, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment shared, MemorySegment error) {
+        try {
+            return (int) KMIP_ENCAPSULATE_AES_KEY.invokeExact(client, publicKey, bits, information, informationLen, usage, call, shared, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_DECAPSULATE_AES_KEY =
+        Library.function("kmip_decapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Makes, with an ML-KEM private key of the server, the AES key of who sent {@code encapsulated}:
+     * {@code kmip_encapsulate_aes_key} says how, with <em>Decapsulate</em>. {@code bits} and {@code information} have to
+     * be the same. KMIP 3.0. From 2.0.0 on.
+     */
+    static int kmip_decapsulate_aes_key(MemorySegment client, MemorySegment privateKey, MemorySegment encapsulated, long encapsulatedLen, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment shared, MemorySegment error) {
+        try {
+            return (int) KMIP_DECAPSULATE_AES_KEY.invokeExact(client, privateKey, encapsulated, encapsulatedLen, bits, information, informationLen, usage, call, shared, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_NEW =
         Library.function("kmip_batch_new", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -5550,6 +5690,42 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ASYNC_ENCAPSULATE_AES_KEY =
+        Library.function("kmip_async_encapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_encapsulate_aes_key} without blocking, over one connection of the pool. The
+     * {@code response} of {@code completion} is a {@code const kmip_shared_key *}, lent for the call. One that is
+     * cancelled half way leaves in the server what it had made, whose names begin with
+     * {@code kmipkit-kem-}. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_encapsulate_aes_key(MemorySegment poolPointer, MemorySegment publicKey, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_ENCAPSULATE_AES_KEY.invokeExact(poolPointer, publicKey, bits, information, informationLen, usage, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_DECAPSULATE_AES_KEY =
+        Library.function("kmip_async_decapsulate_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_decapsulate_aes_key} without blocking, as {@code kmip_async_encapsulate_aes_key}. From
+     * 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_decapsulate_aes_key(MemorySegment poolPointer, MemorySegment privateKey, MemorySegment encapsulated, long encapsulatedLen, int bits, MemorySegment information, long informationLen, int usage, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_DECAPSULATE_AES_KEY.invokeExact(poolPointer, privateKey, encapsulated, encapsulatedLen, bits, information, informationLen, usage, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ASYNC_PARTS_NEW =
         Library.function("kmip_async_parts_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -5678,6 +5854,49 @@ final class Native {
     static void kmip_async_parts_free(MemorySegment parts) {
         try {
             KMIP_ASYNC_PARTS_FREE.invokeExact(parts);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PLAN_PURGE =
+        Library.function("kmip_async_plan_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_plan_purge} without waiting: {@code unique_identifier}, {@code reason} and {@code call} are
+     * its own, and are read before this returns. {@code completion} is called with {@code user} on
+     * the thread of the pool: if it went well, its {@code response} is a
+     * {@code const kmip_purge_plan *}, lent for the call. Copy its {@code plan} to purge with it. From
+     * 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_plan_purge(MemorySegment poolPointer, MemorySegment uniqueIdentifier, MemorySegment reason, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PLAN_PURGE.invokeExact(poolPointer, uniqueIdentifier, reason, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_PURGE =
+        Library.function("kmip_async_purge", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_purge} without waiting: {@code plan} and {@code call} are its own, and are read before
+     * this returns. Its requests go one after the other on one connection. {@code completion}
+     * is called with {@code user} on the thread of the pool: if it went well, its {@code response} is
+     * a {@code const kmip_purged *}, lent for the call.
+     *
+     * {@code kmip_async_pool_cancel} stops it: no other step is sent, and it ends with
+     * {@code KMIP_STATUS_CANCELLED}. If one had been sent the error has {@code interrupted}, and
+     * {@code done} has what was done, with the one under way not sure. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_purge(MemorySegment poolPointer, MemorySegment plan, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_PURGE.invokeExact(poolPointer, plan, call, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -8754,7 +8973,10 @@ final class Native {
      * Sends one request message (in TTLV, or in {@code encoding}) and leaves the
      * response, written in the same, in {@code reply}
      * with {@code kmip_reply_set}, or the reason there is none with
-     * {@code kmip_reply_fail} or {@code kmip_reply_fail_with}.
+     * {@code kmip_reply_fail} or {@code kmip_reply_fail_with}. If its connection is lost it
+     * fails, and does not open another by itself: the library cannot see that,
+     * and {@code kmip_purge} would destroy an object through a connection on which
+     * nobody looked at it.
      */
     static final FunctionDescriptor KMIP_TRANSPORT_EXCHANGE =
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS);
@@ -9232,6 +9454,10 @@ final class Native {
         "kmip_parts_finish",
         "kmip_parts_close",
         "kmip_parts_free",
+        "kmip_plan_purge",
+        "kmip_purge",
+        "kmip_encapsulate_aes_key",
+        "kmip_decapsulate_aes_key",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -9290,6 +9516,8 @@ final class Native {
         "kmip_async_request_preview",
         "kmip_async_retire",
         "kmip_async_wait_for",
+        "kmip_async_encapsulate_aes_key",
+        "kmip_async_decapsulate_aes_key",
         "kmip_async_parts_new",
         "kmip_async_parts_add",
         "kmip_async_decrypt_parts_add",
@@ -9297,6 +9525,8 @@ final class Native {
         "kmip_async_parts_finish",
         "kmip_async_parts_close",
         "kmip_async_parts_free",
+        "kmip_async_plan_purge",
+        "kmip_async_purge",
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",

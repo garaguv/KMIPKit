@@ -101,6 +101,7 @@ number KMIP_STATUS_NOT_PERFORMED 9
 number KMIP_STATUS_NO_COMMON_VERSION 11
 number KMIP_STATUS_OK 0
 number KMIP_STATUS_PENDING 8
+number KMIP_STATUS_PLAN_CHANGED 16
 number KMIP_STATUS_POOL_TIMEOUT 10
 number KMIP_STATUS_REFUSED 14
 number KMIP_STATUS_SERVER 7
@@ -309,8 +310,10 @@ opaque kmip_async_client
 function-type kmip_async_client_completion(void *, kmip_status, kmip_async_client *, const kmip_error *) -> void
 function kmip_async_client_free(kmip_async_client *) -> void
 function kmip_async_client_pool(const kmip_async_client *) -> const kmip_async_pool *
+function kmip_async_decapsulate_aes_key(const kmip_async_pool *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_decrypt_parts_add(const kmip_async_parts *, const uint8_t *, size_t, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_detect_profile(const kmip_async_pool *, kmip_completion, void *, kmip_error **) -> kmip_status
+function kmip_async_encapsulate_aes_key(const kmip_async_pool *, const kmip_id *, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_exchange(const kmip_async_pool *, const uint8_t *, size_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 opaque kmip_async_opening
 function kmip_async_opening_cancel(const kmip_async_opening *) -> void
@@ -323,6 +326,7 @@ function kmip_async_parts_close(const kmip_async_parts *) -> void
 function kmip_async_parts_finish(const kmip_async_parts *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_parts_free(kmip_async_parts *) -> void
 function kmip_async_parts_new(const kmip_async_client *, uint32_t, const void *, const kmip_call *, kmip_async_parts **, kmip_error **) -> kmip_status
+function kmip_async_plan_purge(const kmip_async_pool *, const kmip_id *, const kmip_item *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 opaque kmip_async_pool
 function kmip_async_pool_add_credential(const kmip_async_pool *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_async_pool_add_vendor(const kmip_async_pool *, const kmip_vendor *, kmip_error **) -> kmip_status
@@ -346,6 +350,7 @@ function kmip_async_pool_set_unreadable_attributes(const kmip_async_pool *, uint
 function kmip_async_pool_settings(const kmip_async_pool *, kmip_settings *, kmip_error **) -> kmip_status
 function kmip_async_pool_size(const kmip_async_pool *) -> size_t
 function kmip_async_pool_version(const kmip_async_pool *) -> uint32_t
+function kmip_async_purge(const kmip_async_pool *, const kmip_purge_plan *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 opaque kmip_async_reply
 function kmip_async_reply_fail(kmip_async_reply *, const char *) -> void
 function kmip_async_reply_fail_unsent(kmip_async_reply *, const char *) -> void
@@ -826,6 +831,7 @@ struct-sized kmip_deactivation_reason
     kmip_owner * owner
     uint32_t code
     const char * message
+function kmip_decapsulate_aes_key(kmip_client *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **) -> kmip_status
 struct-sized kmip_decapsulate_request
     size_t size
     kmip_id unique_identifier
@@ -987,6 +993,7 @@ struct-sized kmip_done
 struct kmip_done_list
     const kmip_done * items
     size_t count
+function kmip_encapsulate_aes_key(kmip_client *, const kmip_id *, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **) -> kmip_status
 struct-sized kmip_encapsulate_request
     size_t size
     kmip_id unique_identifier
@@ -1896,6 +1903,7 @@ struct-sized kmip_pkcs11_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
+function kmip_plan_purge(kmip_client *, const kmip_id *, const kmip_item *, const kmip_call *, kmip_purge_plan *, kmip_error **) -> kmip_status
 struct-sized kmip_poll_request
     size_t size
     kmip_bytes asynchronous_correlation_value
@@ -2080,6 +2088,40 @@ struct-sized kmip_public_key
     size_t size
     kmip_owner * owner
     const kmip_key_block * key_block
+function kmip_purge(kmip_client *, const kmip_purge_plan *, const kmip_call *, kmip_purged *, kmip_error **) -> kmip_status
+struct-sized kmip_purge_link
+    size_t size
+    uint32_t link_type
+    kmip_id object
+struct kmip_purge_link_list
+    const kmip_purge_link * items
+    size_t count
+struct-sized kmip_purge_plan
+    size_t size
+    kmip_owner * owner
+    kmip_bytes plan
+    const char * text
+    const char * kmip_version
+    const char * vendor_identification
+    const char * server_name
+    const char * server_serial_number
+    kmip_id unique_identifier
+    uint32_t object_type
+    int64_t initial_date
+    uint32_t state
+    kmip_text_list names
+    uint32_t cryptographic_algorithm
+    int32_t cryptographic_length
+    kmip_purge_link_list links
+    uint32_t reason_code
+    const char * reason_message
+    kmip_u32_list steps
+struct-sized kmip_purged
+    size_t size
+    kmip_owner * owner
+    kmip_id unique_identifier
+    kmip_done_list done
+    bool confirmed
 struct-sized kmip_put_request
     size_t size
     kmip_id unique_identifier
@@ -2473,6 +2515,13 @@ struct-sized kmip_settings
     int64_t keep_unread_answer
     uint32_t identifier_check
 function kmip_settings_naming(const kmip_settings *, kmip_naming *, kmip_error **) -> kmip_status
+struct-sized kmip_shared_key
+    size_t size
+    kmip_owner * owner
+    kmip_id key
+    kmip_bytes encapsulated
+    kmip_id kem_key
+    kmip_left_list left
 struct-sized kmip_sign_request
     size_t size
     kmip_id unique_identifier

@@ -369,6 +369,26 @@ sends the requests one after the other on one of its connections
 are). It has no request to put in a batch
 ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Destroying an object and all trace of it
+
+From 2.0.0 on, over KMIP 3.0. `client.planPurge(id)` only reads, and says what would be done; `client.purge(plan)` does it if nothing changed.
+
+> [!WARNING]
+> **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and
+> every key that was wrapped with it. KMIP has no request that compares and destroys: an object that another program begins to use in the moment between the
+> last look and *Destroy* is destroyed all the same. While a purge runs, nobody else should change it. What stays,
+> and what else can go wrong, is in [the page of every
+> language](../shortcuts.md#destroying-an-object-and-all-trace-of-it).
+
+```java
+PurgePlan plan = client.planPurge(key);
+System.out.println(plan.text());
+Purged purged = client.purge(plan); // only once somebody has looked at the plan
+System.out.println(purged.confirmed());
+```
+
+`PurgePlan` has `kmipVersion`, `vendorIdentification`, `serverName`, `serverSerialNumber`, `uniqueIdentifier`, `objectType`, `initialDate`, `state`, `names`, `cryptographicAlgorithm`, `cryptographicLength`, `links`, `reasonCode`, `reasonMessage`, `steps` (the names of KMIP; the date in seconds since 1970), and `text`, for a person to read. Its links are `PurgeLink`: `linkType` and `object`. `Purged` has `uniqueIdentifier`, `done` and `confirmed`: whether the server says after it that there is no such object. If anything is not as in the plan it is `ErrorKind.PLAN_CHANGED`, and nothing was touched; if it stopped half way the error has `values()` with `interrupted()`, with what was done. `planPurge(id, reason, call)` and `purge(plan, call)` say why, and what each request is sent with. `AsyncPool` has both, which give a `CompletableFuture`.
+
 ## Where they are tested
 
 `ShortcutsTest` (bindings/java/src/test/java/io/github/kmipkit) sends

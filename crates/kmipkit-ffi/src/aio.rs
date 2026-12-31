@@ -35,6 +35,7 @@ use crate::convert::{Context, kmip_id};
 use crate::item::kmip_item;
 use crate::memory::{self, kmip_bytes, kmip_owner};
 use crate::operations::{self, Asked, Structure, Visitor, kmip_call, kmip_wait};
+use crate::purge::{kmip_purge_plan, kmip_purged};
 use crate::status::{
     Failure, KMIP_STATUS_OK, guard, guard_value, guard_void, kmip_error, kmip_status,
 };
@@ -1840,6 +1841,87 @@ pub unsafe extern "C" fn kmip_async_wait_for(
     })
 }
 
+/// `kmip_encapsulate_aes_key` without blocking, over one connection of the pool. The
+/// `response` of `completion` is a `const kmip_shared_key *`, lent for the call. One that is
+/// cancelled half way leaves in the server what it had made, whose names begin with
+/// `kmipkit-kem-`. From 2.0.0 on.
+///
+/// # Safety
+/// As `kmip_encapsulate_aes_key`; `pool` is null or a pool of the caller.
+#[allow(clippy::too_many_arguments)] // Each is said by the program.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_encapsulate_aes_key(
+    pool_pointer: *const kmip_async_pool,
+    public_key: *const kmip_id,
+    bits: i32,
+    information: *const u8,
+    information_len: usize,
+    usage: u32,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    // SAFETY: the caller's promises, passed on.
+    guard(error, || unsafe {
+        let (key, context) = ((public_key, "public_key"), pool(pool_pointer)?.context);
+        let info = (information, information_len);
+        let told = crate::kem::told(key, None, bits, info, usage, call, context)?;
+        spawn_shared_key(pool_pointer, told, completion, user)
+    })
+}
+
+/// `kmip_decapsulate_aes_key` without blocking, as `kmip_async_encapsulate_aes_key`. From
+/// 2.0.0 on.
+///
+/// # Safety
+/// As `kmip_decapsulate_aes_key`; `pool` is null or a pool of the caller.
+#[allow(clippy::too_many_arguments)] // Each is said by the program.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_decapsulate_aes_key(
+    pool_pointer: *const kmip_async_pool,
+    private_key: *const kmip_id,
+    encapsulated: *const u8,
+    encapsulated_len: usize,
+    bits: i32,
+    information: *const u8,
+    information_len: usize,
+    usage: u32,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    // SAFETY: the caller's promises, passed on.
+    guard(error, || unsafe {
+        let (info, sent) = (
+            (information, information_len),
+            (encapsulated, encapsulated_len),
+        );
+        let (key, context) = ((private_key, "private_key"), pool(pool_pointer)?.context);
+        let told = crate::kem::told(key, Some(sent), bits, info, usage, call, context)?;
+        spawn_shared_key(pool_pointer, told, completion, user)
+    })
+}
+
+fn spawn_shared_key(
+    pool_pointer: *const kmip_async_pool,
+    told: crate::kem::Told,
+    completion: kmip_completion,
+    user: *mut c_void,
+) -> Result<(), Failure> {
+    let pool = pool(pool_pointer)?;
+    let function =
+        completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+    let context = pool.context;
+    pool.spawn(
+        Completion::new(function, user),
+        async move |mut client| crate::kem::asked!(client, told).await,
+        move |completion, made| completion.complete::<crate::kem::kmip_shared_key>(made, context),
+    );
+    Ok(())
+}
+
 /// Data that goes to the server in several requests without blocking: made by
 /// `kmip_async_parts_new`, and freed with `kmip_async_parts_free`. From 2.0.0 on.
 pub struct kmip_async_parts {
@@ -1971,7 +2053,8 @@ fn cancelled(operation: kmipkit::spec::Operation, failure: Failure) -> Failure {
         }
         _ => "the data in parts was cancelled: begin again with the first part",
     };
-    let error = Error::Refused("the program cancelled the part".into());
+    let kind = kmipkit::client::ErrorKind::Refused;
+    let error = Error::Stopped(kind, "the program cancelled the part".into());
     let mut of = kmipkit::client::Interrupted::new(operation, message, error);
     if sent {
         let mut done = kmipkit::client::Done::new(operation);
@@ -2142,6 +2225,93 @@ pub unsafe extern "C" fn kmip_async_parts_free(parts: *mut kmip_async_parts) {
             // SAFETY: parts this library gave, freed once (kmipkit.h).
             drop(unsafe { Box::from_raw(parts) });
         }
+    })
+}
+
+/// `kmip_plan_purge` without waiting: `unique_identifier`, `reason` and `call` are
+/// its own, and are read before this returns. `completion` is called with `user` on
+/// the thread of the pool: if it went well, its `response` is a
+/// `const kmip_purge_plan *`, lent for the call. Copy its `plan` to purge with it. From
+/// 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_plan_purge(
+    pool_pointer: *const kmip_async_pool,
+    unique_identifier: *const kmip_id,
+    reason: *const kmip_item,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let pool = pool(pool_pointer)?;
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        let context = pool.context;
+        // SAFETY: the caller's promises (kmipkit.h), for each.
+        let (id, reason) = unsafe { crate::purge::asked(unique_identifier, reason, context) }?;
+        let options = unsafe { kmip_call::read(call, context) }?;
+        pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| client.plan_purge_with(id, reason, &options).await,
+            move |completion, result| {
+                completion.complete::<kmip_purge_plan>(result, context);
+            },
+        );
+        Ok(())
+    })
+}
+
+/// `kmip_purge` without waiting: `plan` and `call` are its own, and are read before
+/// this returns. Its requests go one after the other on one connection. `completion`
+/// is called with `user` on the thread of the pool: if it went well, its `response` is
+/// a `const kmip_purged *`, lent for the call.
+///
+/// `kmip_async_pool_cancel` stops it: no other step is sent, and it ends with
+/// `KMIP_STATUS_CANCELLED`. If one had been sent the error has `interrupted`, and
+/// `done` has what was done, with the one under way not sure. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_purge(
+    pool_pointer: *const kmip_async_pool,
+    plan: *const kmip_purge_plan,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let pool = pool(pool_pointer)?;
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        let context = pool.context;
+        // SAFETY: the caller's promises (kmipkit.h), for each.
+        let plan = unsafe { crate::purge::planned(plan, context) }?;
+        let options = unsafe { kmip_call::read(call, context) }?;
+        pool.spawn_request(
+            Completion::new(function, user),
+            async move |connections, mut cancelled| {
+                let mut client = match until(connections.get(), &mut cancelled).await {
+                    Some(client) => client?,
+                    None => return Err(Failure::Cancelled { sent: false }),
+                };
+                let sent = client.watch_sent();
+                let purging = kmipkit::client::Purging::default();
+                let purge = client.purge_told(&plan, &options, &purging);
+                match until(purge, &mut cancelled).await {
+                    Some(purged) => purged.map_err(Failure::from),
+                    None => Err(match purging.cancelled(&plan) {
+                        Some(error) => Failure::Stopped(error),
+                        None => Failure::Cancelled {
+                            sent: sent.load(Ordering::Relaxed),
+                        },
+                    }),
+                }
+            },
+            move |completion, result| {
+                completion.complete::<kmip_purged>(result, context);
+            },
+        );
+        Ok(())
     })
 }
 

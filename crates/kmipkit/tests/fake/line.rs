@@ -2,10 +2,12 @@
 //! these tests, and what travels is kept.
 
 use std::io::ErrorKind;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use kmipkit::Version;
+use kmipkit::client::Verdict;
 use kmipkit::protocol::message::{
     RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
@@ -24,10 +26,12 @@ pub struct Line {
     pub travelled: Arc<Mutex<Vec<u8>>>,
     /// Every request that was sent, answered or not.
     pub sent: Arc<Mutex<Vec<RequestMessage>>>,
-    cuts: Arc<Mutex<Vec<Cut>>>,
+    pub cuts: Arc<Mutex<Vec<Cut>>>,
     deferred: Arc<Mutex<Option<Deferred>>>,
     turns: Arc<Mutex<Vec<(usize, Turn)>>>,
     late: Arc<Mutex<Vec<Late>>>,
+    /// Whether the connection is to be closed, and is not yet ([`How::Closes`]).
+    pub closes: Arc<AtomicBool>,
 }
 
 /// A request that [`How::LateAfter`] keeps, done before the request number `at`.
@@ -56,7 +60,7 @@ struct Deferred {
 
 /// What happens to one request of an operation, once `spare` of them went well.
 #[derive(Clone, Copy)]
-struct Cut {
+pub struct Cut {
     at: Operation,
     spare: usize,
     how: How,
@@ -78,8 +82,13 @@ pub enum How {
     Limited,
     /// The server refuses it with this reason, naming this operation, or none.
     Refuses(ResultReason, Option<Operation>),
+    /// The server does it and answers, and closes the connection after it.
+    Closes,
     /// The server does it, and its answer takes half a second.
     Holds,
+    /// The server does it and never answers, for what is cancelled meanwhile: longer
+    /// than any client waits.
+    Silent,
     /// The server does it, and its answer is a success without a payload.
     Empty,
     /// What comes is not a message.
@@ -122,6 +131,7 @@ impl Line {
             deferred: Arc::default(),
             turns: Arc::default(),
             late: Arc::default(),
+            closes: Arc::default(),
         }
     }
 
@@ -146,6 +156,18 @@ impl Line {
         self.turns.lock().unwrap().clear();
     }
 
+    /// A request hook that lets each request go once the connection that
+    /// [`How::Closes`] is closed: the client sees it always, and not only at times.
+    pub fn once_closed(&self) -> impl Fn(&RequestMessage) -> Verdict + Send + Sync + use<> {
+        let closes = Arc::clone(&self.closes);
+        move |_| {
+            while closes.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            Verdict::Send
+        }
+    }
+
     /// The server does what [`How::LateAfter`] still keeps.
     pub fn settle(&self) {
         self.do_late(usize::MAX);
@@ -162,17 +184,29 @@ impl Line {
     /// A line that fails as `script` says, to a server that wraps keys for real:
     /// what happens to each next request of an operation, separated by commas. For
     /// the common tests, whose list has the scripts: `Create:Defers:2`,
-    /// `Poll:LostAfter`, `Destroy:Refuses:PermissionDenied`.
+    /// `Poll:LostAfter`, `Destroy:Refuses:PermissionDenied`. One that begins with
+    /// `3.0` is of KMIP 3.0, and has *Obliterate*.
     pub fn script(script: &str) -> Line {
-        let mut server = FakeServer::new(&[Version::V2_1]);
+        let mut steps = script.split(',').peekable();
+        let newer = steps.next_if_eq(&"3.0").is_some();
+        let version = if newer { Version::V3_0 } else { Version::V2_1 };
+        let mut server = FakeServer::new(&[version]);
+        server.units = newer.then_some(0);
         server.wraps = Wraps::Well;
         server.authenticates = true;
         let line = Line::new(server);
-        for step in script.split(',') {
+        for step in steps {
             // Its cryptography is real, and it takes data in parts.
             if step == "Streams" {
                 let mut server = line.server.0.lock().unwrap();
                 (server.computes, server.hashes, server.streams) = (true, true, true);
+                continue;
+            }
+            // KMIP 3.0, with a KEM that needs no program.
+            if step == "KEM" {
+                let mut server = line.server.0.lock().unwrap();
+                server.versions = vec![Version::V3_0];
+                (server.post_quantum, server.pretends_kem) = (true, true);
                 continue;
             }
             let mut words = step.split(':');
@@ -180,6 +214,7 @@ impl Line {
             let how = match (words.next(), words.next()) {
                 (Some("LostAfter"), None) => How::LostAfter,
                 (Some("Holds"), None) => How::Holds,
+                (Some("Silent"), None) => How::Silent,
                 (Some("Empty"), None) => How::Empty,
                 (Some("Defers"), Some(more)) => How::Defers(more.parse().unwrap()),
                 (Some("LateAfter"), Some(more)) => How::LateAfter(more.parse().unwrap()),
@@ -313,6 +348,7 @@ impl Transport for Line {
                 return answered(pending(operation, Some(VALUE.into())));
             }
             Some(How::Holds) => std::thread::sleep(Duration::from_millis(500)),
+            Some(How::Silent) => std::thread::sleep(Duration::from_secs(600)),
             Some(How::Empty) => return answered(ResponseBatchItem::success(operation, vec![])),
             Some(How::Changes(change)) => {
                 let mut answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
@@ -320,6 +356,7 @@ impl Transport for Line {
                 return Ok(ttlv::encode(&answer.encode().unwrap()).unwrap());
             }
             Some(How::Garbled) => return Ok(b"not a message of KMIP".to_vec()),
+            Some(How::Closes) => self.closes.store(true, Ordering::SeqCst),
             Some(_) => return Err(transport::Error::Io(ErrorKind::ConnectionReset.into())),
             None => {}
         }

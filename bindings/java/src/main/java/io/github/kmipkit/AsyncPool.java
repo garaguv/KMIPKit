@@ -729,6 +729,107 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
+     * Says what {@link #purge(PurgePlan)} would do to the object, and changes
+     * nothing: it reads who the server is, what it does and what the object is.
+     * Rust: {@code client.plan_purge(id, None)} on a client of
+     * {@code kmipkit::aio::Pool}.
+     *
+     * <pre>{@code
+     * PurgePlan plan = pool.planPurge(key).join();
+     * System.out.println(plan.text());
+     * if (yes) {
+     *     Purged purged = pool.purge(plan).join();
+     * }
+     * }</pre>
+     *
+     * @param id the object, as the server named it
+     * @return the plan
+     * @throws KmipException as {@link #planPurge(Id, Item, Call)} says
+     */
+    public CompletableFuture<PurgePlan> planPurge(String id) {
+        return planPurge(Id.of(id), null, null);
+    }
+
+    /**
+     * {@link #planPurge(String)}, with why and with what each request is sent.
+     *
+     * <p>The steps depend on the <em>State</em>: <em>Deactivate</em> if it is
+     * <em>Active</em>, or <em>Revoke</em> if {@code reason} is a compromise;
+     * <em>Destroy</em>, unless it is destroyed already; and <em>Obliterate</em>. The
+     * reason is sent only with the first.
+     *
+     * <p>KMIP 3.0 only: before it there is no <em>Obliterate</em>, and it is
+     * {@link ErrorKind#INVALID_REQUEST} with nothing sent; so is a server that does not
+     * list one of the steps in its <em>Query</em>. A type, a state, a date or a name
+     * that the server does not say, or that cannot be read, is
+     * {@link ErrorKind#INVALID_RESPONSE}. From 2.0.0 on.
+     *
+     * @param id the object
+     * @param reason a <em>Revocation Reason</em> ({@link Structures#revocationReason(int)}),
+     *     or null
+     * @param call settings, a time limit and fields of the header for each request,
+     *     or null
+     * @return the plan
+     * @throws KmipException if it could not be made; the
+     *     future fails with it
+     */
+    public CompletableFuture<PurgePlan> planPurge(Id id, Item reason, Call call) {
+        Objects.requireNonNull(id, "id");
+        return answered(Structs.KMIP_PURGE_PLAN, PurgePlan::read, user -> (pool, marshal, error) ->
+            Native.kmip_async_plan_purge(pool, marshal.cId(id, "id"), marshal.cItem(reason),
+                Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /**
+     * Destroys the object of {@code plan} and has the server erase all trace of it,
+     * <strong>for ever</strong>. Rust: {@code client.purge(&plan)}.
+     *
+     * @param plan what {@link #planPurge(String)} gave
+     * @return what was done
+     * @throws KmipException as {@link #purge(PurgePlan, Call)} says
+     */
+    public CompletableFuture<Purged> purge(PurgePlan plan) {
+        return purge(plan, null);
+    }
+
+    /**
+     * Destroys the object of {@code plan} and has the server erase all trace of it,
+     * <strong>for ever</strong>: the steps of the plan, all of them and no other.
+     *
+     * <p>Before the first it reads again who the server is and what the object is. If
+     * anything is not as in the plan (another server or version, another state, a name
+     * that it did not have, no such object), it is {@link ErrorKind#PLAN_CHANGED}, and
+     * nothing was touched. Every step is sent once. If one is refused or has no answer
+     * no other is sent, and the error has {@link ErrorValues#interrupted()}, with what
+     * was done and whether it is sure. After either, make another plan.
+     *
+     * <p><strong>KMIP has no request that compares and destroys.</strong> Between the
+     * last reading and <em>Destroy</em> there is a moment in which another program can
+     * begin to use the object, or give it a name, and it is destroyed all the same; or
+     * put another in its place with the same identifier, and then that one is. While a
+     * purge runs, nobody else should change the object.
+     *
+     * <p><strong>What only the object opens is lost</strong>: data, and every key that was
+     * wrapped with it, which KMIP does not list. The audit log and the backups of the
+     * server stay, and so do the links of other objects to it, the keys derived from it and the copies given out or wrapped.
+     * To cancel the future sends no other step, and what was done stays done.
+     * From 2.0.0 on.
+     *
+     * @param plan what {@link #planPurge(String)} gave
+     * @param call settings, a time limit and fields of the header for each request,
+     *     or null
+     * @return what was done
+     * @throws KmipException if nothing was touched, or if it stopped; the
+     *     future fails with it
+     */
+    public CompletableFuture<Purged> purge(PurgePlan plan, Call call) {
+        Objects.requireNonNull(plan, "plan");
+        return answered(Structs.KMIP_PURGED, Purged::read, user -> (pool, marshal, error) ->
+            Native.kmip_async_purge(pool, plan.write(marshal), Call.write(marshal, call),
+                Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /**
      * Waits for the answer of a request that the server performs asynchronously:
      * {@code value} is {@link KmipException#correlationValue()} of an error of the
      * kind {@link ErrorKind#PENDING}. {@link WaitCall} says how it waits and what
@@ -753,6 +854,82 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
                 Native.kmip_async_wait_for(pool, marshal.cBytes(wait.value), wait.value.length,
                     wait.write(marshal, null), wait.call(marshal), Upcalls.Completions.FUNCTION, user, error)),
             value, upTo);
+    }
+
+    /**
+     * An AES key that the holder of the private key of {@code publicKey} can make too:
+     * {@link SharedKeyCall} says what it does, and that it does not say who the other side
+     * is. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.encapsulate_aes_key(id, bits, information)}.
+     *
+     * @param publicKey the ML-KEM public key of the other side, in this server
+     * @param bits how long the key is: 128, 192 or 256
+     * @param information what the key is for: not empty, and the same on both sides
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> encapsulateAesKey(String publicKey, int bits, byte[] information) {
+        return encapsulateAesKey(Id.of(publicKey), bits, information);
+    }
+
+    /**
+     * An AES key that the holder of the private key of {@code publicKey} can make too:
+     * {@link SharedKeyCall} says what it does, and that it does not say who the other side
+     * is. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.encapsulate_aes_key(id, bits, information)}.
+     *
+     * @param publicKey the ML-KEM public key of the other side, in this server
+     * @param bits how long the key is: 128, 192 or 256
+     * @param information what the key is for: not empty, and the same on both sides
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> encapsulateAesKey(Id publicKey, int bits, byte[] information) {
+        return new SharedKeyCall<>(this::sendShared, publicKey, null, bits, information);
+    }
+
+    /**
+     * The AES key of who sent {@code encapsulated}, with an ML-KEM private key of the
+     * server: {@link SharedKeyCall} says what it does. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.decapsulate_aes_key(id, encapsulated, bits, information)}.
+     *
+     * @param privateKey the ML-KEM private key
+     * @param encapsulated what the other side sent
+     * @param bits how long the key is, as the other side said it
+     * @param information what the key is for, as the other side said it
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> decapsulateAesKey(String privateKey, byte[] encapsulated, int bits,
+                                                byte[] information) {
+        return decapsulateAesKey(Id.of(privateKey), encapsulated, bits, information);
+    }
+
+    /**
+     * The AES key of who sent {@code encapsulated}, with an ML-KEM private key of the
+     * server: {@link SharedKeyCall} says what it does. KMIP 3.0.
+     * Over one connection of the pool. A future that is cancelled half way leaves in the server
+     * what it had made, whose names begin with {@code kmipkit-kem-}. From 2.0.0 on. Rust:
+     * {@code client.decapsulate_aes_key(id, encapsulated, bits, information)}.
+     *
+     * @param privateKey the ML-KEM private key
+     * @param encapsulated what the other side sent
+     * @param bits how long the key is, as the other side said it
+     * @param information what the key is for, as the other side said it
+     * @return the call, sent by {@link SharedKeyCall#send()}
+     */
+    public SharedKeyCall<CompletableFuture<SharedKey>> decapsulateAesKey(Id privateKey, byte[] encapsulated, int bits,
+                                                byte[] information) {
+        return new SharedKeyCall<>(this::sendShared, privateKey,
+            Objects.requireNonNull(encapsulated, "encapsulated").clone(), bits, information);
+    }
+
+    private CompletableFuture<SharedKey> sendShared(SharedKeyCall<CompletableFuture<SharedKey>> call) {
+        return answered(Structs.KMIP_SHARED_KEY, SharedKey::read,
+            user -> (pool, marshal, error) -> call.later(pool, marshal, user, error));
     }
 
     /** The data in parts of {@code request}, of a client. */

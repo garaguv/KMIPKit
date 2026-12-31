@@ -357,6 +357,10 @@ func Connect(options *Options) (*Client, error) {
 //     pool may take if its call does not say, asked once, by AsyncPoolOver. 0:
 //     120 seconds, as without it; negative: no limit. A Client does not ask it.
 //   - Those of a Responder, for Client.Serve.
+//
+// If its connection is lost it fails, and does not open another by itself: the
+// library cannot see that, and Client.Purge would destroy an object through a
+// connection on which nobody looked at it.
 type Transport interface {
 	Exchange(request []byte) ([]byte, error)
 }

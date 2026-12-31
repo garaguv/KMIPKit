@@ -6,18 +6,20 @@ mod certificates;
 mod fake;
 mod servers;
 
-use fake::line::{How, Line};
+use fake::line::{Change, How, Line};
 use fake::wrapping::{CLOUD_KEY, Wraps, ciphertext, unwrap_as_cloud};
 use fake::{FakeServer, KeepsKeys, Shared};
 use kmipkit::byok::{self, Cloud};
 use kmipkit::client::Retry;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
+use kmipkit::protocol::message::{RequestBatchItem, ResponseBatchItem};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::spec::{
     CryptographicAlgorithm as Algorithm, CryptographicUsageMask, KeyFormatType, Operation,
     RecommendedCurve, ResultReason, State, Tag,
 };
+use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
 use openssl::ec::{EcGroup, EcKey};
 use openssl::nid::Nid;
@@ -43,6 +45,32 @@ fn wrapping_key() -> Vec<u8> {
 fn connected(version: Version) -> (Client, Shared) {
     let shared = Shared::new(&[version]);
     (Client::over(shared.clone(), version), shared)
+}
+
+/// A client of the server of `line` that opens another connection after one is lost.
+fn over_tls(
+    certificates: &certificates::Certificates,
+    line: &Line,
+    version: Version,
+    retry: Retry,
+) -> Client {
+    Client::builder("localhost")
+        .port(servers::serve_line(certificates, line))
+        .tls(certificates.config())
+        .version(version)
+        .request_hook(line.once_closed())
+        .retry(retry)
+        .connect()
+        .unwrap()
+}
+
+fn sent(line: &Line) -> Vec<Operation> {
+    let sent = line.sent.lock().unwrap();
+    let operation = |item: &RequestBatchItem| item.operation.known().unwrap();
+    (sent
+        .iter()
+        .map(|message| operation(&message.batch_items[0])))
+    .collect()
 }
 
 /// Registers a key and gives its identifier and its bytes.
@@ -384,14 +412,7 @@ fn what_is_left_is_what_the_server_has() {
         .also([Register, Create, Activate]);
     let run = |cut: Option<(Operation, usize, How)>| {
         let line = Line::new(FakeServer::new(&[Version::V2_1]));
-        let port = servers::serve_line(&certificates, &line);
-        let mut client = Client::builder("localhost")
-            .port(port)
-            .tls(certificates.config())
-            .version(Version::V2_1)
-            .retry(twice.clone())
-            .connect()
-            .unwrap();
+        let mut client = over_tls(&certificates, &line, Version::V2_1, twice.clone());
         let (id, _) = aes(&mut client);
         line.sent.lock().unwrap().clear();
         if let Some((at, spare, how)) = cut {
@@ -402,16 +423,10 @@ fn what_is_left_is_what_the_server_has() {
     };
     let (line, _, good) = run(None);
     good.unwrap();
-    let sent = |line: &Line| -> Vec<Operation> {
-        let sent = line.sent.lock().unwrap();
-        (sent
-            .iter()
-            .map(|message| message.batch_items[0].operation.known().unwrap()))
-        .collect()
-    };
     let each = sent(&line);
     let mut hows = vec![How::LostAfter, How::LostBefore, How::Garbled, How::Empty];
     hows.push(How::Refuses(ResultReason::PermissionDenied, None));
+    hows.push(How::LateAfter(1));
     for (at, operation) in each.iter().enumerate() {
         let spare = each[..at]
             .iter()
@@ -420,6 +435,7 @@ fn what_is_left_is_what_the_server_has() {
         for how in &hows {
             let said = format!("{operation:?} {spare} {how:?}");
             let (line, id, ended) = run(Some((*operation, spare, *how)));
+            line.settle();
             let after = sent(&line);
             for once in [Register, Create] {
                 assert!(
@@ -450,7 +466,12 @@ fn what_is_left_is_what_the_server_has() {
             for left in &of.left {
                 let name = left.name.as_deref().unwrap();
                 assert!(name.starts_with("kmipkit-byok-"), "{said}: {name}");
-                assert_eq!(left.sure, left.object.is_some(), "{said}");
+                // One that is not proved is told by its name alone.
+                let proved = left.object.is_some();
+                assert!(
+                    proved || !left.sure || *operation == GetAttributes,
+                    "{said}"
+                );
                 let known = left.object.as_ref().map(ToString::to_string).or_else(|| {
                     let wanted = Attribute::Name(Name::new(name));
                     let has = |other: &&String| server.look(other).unwrap().0.contains(&wanted);
@@ -465,6 +486,248 @@ fn what_is_left_is_what_the_server_has() {
             if matches!(operation, Revoke | Destroy | Get) {
                 assert_ne!(of.during, Register, "{said}");
             }
+        }
+    }
+}
+
+/// What a server says that it made and is another object is not touched, and an
+/// object of the call whose answer was lost is looked for, and taken away.
+#[test]
+fn only_what_is_proved_is_destroyed() {
+    let certificates = certificates::Certificates::new();
+    // The server says that what it made is the first key it has: the one to wrap, or
+    // another of the program.
+    let its_own = |item: &mut ResponseBatchItem| {
+        let mut fields = item.payload.iter_mut().flatten();
+        let id = fields.find(|field| field.tag == Tag::UniqueIdentifier);
+        match &mut id.unwrap().value {
+            Value::TextString(id) | Value::Identifier(id) => *id = "fake-1".into(),
+            _ => unreachable!(),
+        }
+    };
+    for version in [Version::V2_1, Version::V3_0] {
+        for (at, keys) in [
+            (Operation::Register, 1),
+            (Operation::Create, 1),
+            (Operation::Create, 2),
+        ] {
+            let line = Line::new(FakeServer::new(&[version]));
+            let mut client = Client::over(line.clone(), version);
+            let id = (0..keys).map(|_| aes(&mut client).0).last().unwrap();
+            line.cut(at, 0, How::Changes(Change(its_own)));
+            let error = byok::wrap(&mut client, &id, AZURE, &wrapping_key()).unwrap_err();
+            let Error::Interrupted(of) = &error else {
+                panic!("{error}");
+            };
+            assert_eq!(of.during, Operation::GetAttributes, "{error}");
+            let [left] = &of.left[..] else {
+                panic!("{of:?}");
+            };
+            assert!(left.sure && left.object.is_none(), "{left:?}");
+            assert!(left.why.contains("fake-1"), "{left:?}");
+            let given = "the object of the program";
+            assert_eq!(left.why.contains(given), keys == 1, "{left:?}");
+            assert!(!of.may_repeat && error.to_string().contains("was not touched"));
+            let end = "Look for it by its name";
+            assert!(of.message.ends_with(end), "{error}");
+            let state = line.server.0.lock().unwrap();
+            assert_eq!(state.look("fake-1").unwrap().1, State::PreActive);
+            // Those of the program, and the one that the server misnamed.
+            assert_eq!(state.stored(), keys + 1);
+
+            // Its answer lost: found by its name, unless another has it too.
+            for found in [1, 2] {
+                let line = Line::new(FakeServer::new(&[version]));
+                let mut client = over_tls(&certificates, &line, version, Retry::never());
+                let (id, _) = aes(&mut client);
+                line.cut(at, 0, How::LostAfter);
+                if found == 2 {
+                    let two = |item: &mut ResponseBatchItem| {
+                        let fields = item.payload.as_mut().unwrap();
+                        fields[0].value = Value::Integer(2);
+                        let mut another = fields[1].clone();
+                        match &mut another.value {
+                            Value::TextString(id) | Value::Identifier(id) => id.push('0'),
+                            _ => unreachable!(),
+                        }
+                        fields.insert(1, another);
+                    };
+                    line.cut(Operation::Locate, 0, How::Changes(Change(two)));
+                }
+                let error = byok::wrap(&mut client, &id, AZURE, &wrapping_key()).unwrap_err();
+                let Error::Interrupted(of) = error else {
+                    panic!("{error}");
+                };
+                assert_eq!(of.during, at);
+                let stored = line.server.0.lock().unwrap().stored();
+                match found {
+                    1 => assert!(of.left.is_empty() && of.may_repeat && stored == 1, "{of:?}"),
+                    _ => {
+                        assert!(
+                            of.left.len() == 1 && !of.left[0].sure && stored == 2,
+                            "{of:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A KMS that does not say the name, the type or the state of what it makes: the key is
+/// not given, and what is left is told and not touched.
+#[test]
+fn a_kms_that_does_not_say_what_it_made() {
+    for (hidden, during, left_of, known) in [
+        (Tag::Name, Operation::GetAttributes, 1, false),
+        (Tag::State, Operation::GetAttributes, 2, true),
+    ] {
+        let (mut client, shared) = connected(Version::V2_1);
+        let (id, _) = aes(&mut client);
+        shared.0.lock().unwrap().hides = vec![hidden];
+        let error = byok::wrap(&mut client, &id, AZURE, &wrapping_key()).unwrap_err();
+        let Error::Interrupted(of) = &error else {
+            panic!("{error}");
+        };
+        assert_eq!((of.during, of.left.len()), (during, left_of), "{error}");
+        assert!(!of.may_repeat, "{error}");
+        let told = |left: &kmipkit::client::Left| left.sure && left.object.is_some() == known;
+        assert!(of.left.iter().all(told), "{of:?}");
+        assert_eq!(shared.0.lock().unwrap().stored(), 1 + left_of);
+    }
+}
+
+/// Another program changes the state between the reading and the *Destroy*: it is
+/// read once more. And over KMIP 3.0 no reason is given to *Deactivate*.
+#[test]
+fn what_was_made_is_destroyed_in_the_state_it_is() {
+    for version in [Version::V2_1, Version::V3_0] {
+        let line = Line::new(FakeServer::new(&[version]));
+        let mut client = Client::over(line.clone(), version);
+        let (id, _) = aes(&mut client);
+        line.sent.lock().unwrap().clear();
+        let ends = match version {
+            Version::V3_0 => Operation::Deactivate,
+            _ => Operation::Revoke,
+        };
+        let refused = How::Refuses(ResultReason::WrongKeyLifecycleState, Some(ends));
+        line.cut(ends, 0, refused);
+        byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap();
+        assert_eq!(line.server.0.lock().unwrap().stored(), 1);
+        assert_eq!(line.sent(ends), 2);
+        let sent = line.sent.lock().unwrap();
+        let mut items = sent.iter().map(|message| &message.batch_items[0]);
+        let request = &items.find(|item| item.operation == ends).unwrap().payload;
+        let reason = |field: &Ttlv| field.tag == Tag::DeactivationReason;
+        assert!(!request.iter().any(reason));
+        assert_eq!(request.len(), if version == Version::V3_0 { 1 } else { 2 });
+    }
+}
+
+/// The answer of what takes it out of use is lost: it is destroyed all the same if it is
+/// seen *Deactivated*, and the key is given; if it is not, nothing is asked for again.
+#[test]
+fn a_lost_end_of_use_does_not_keep_the_key() {
+    let certificates = certificates::Certificates::new();
+    for (version, ends) in [
+        (Version::V2_1, Operation::Revoke),
+        (Version::V3_0, Operation::Deactivate),
+    ] {
+        for (how, given) in [(How::LostAfter, true), (How::LostBefore, false)] {
+            let line = Line::new(FakeServer::new(&[version]));
+            let mut client = over_tls(&certificates, &line, version, Retry::never());
+            let (id, _) = aes(&mut client);
+            line.cut(ends, 0, how);
+            let ended = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key());
+            assert_eq!(ended.is_ok(), given, "{version:?} {how:?} {ended:?}");
+            let stored = line.server.0.lock().unwrap().stored();
+            assert_eq!(stored, if given { 1 } else { 2 }, "{version:?} {how:?}");
+            let sent = (line.sent(ends), line.sent(Operation::Destroy));
+            assert_eq!(sent, (1, usize::from(given)), "{version:?} {how:?}");
+        }
+    }
+}
+
+/// Not found is not destroyed: another node may not have the object yet, or this
+/// client may no longer be let see it; after a *Destroy* that was lost too, which may
+/// not have arrived.
+#[test]
+fn what_is_not_found_is_told() {
+    let certificates = certificates::Certificates::new();
+    let refuses = |reason| How::Refuses(reason, None);
+    let (items, object) = (ResultReason::ItemNotFound, ResultReason::ObjectNotFound);
+    for version in [Version::V2_1, Version::V3_0] {
+        for (cuts, left) in [
+            (vec![(Operation::GetAttributes, 2, refuses(items))], true),
+            (vec![(Operation::GetAttributes, 2, refuses(object))], true),
+            (vec![(Operation::Destroy, 0, refuses(items))], true),
+            (
+                vec![
+                    (Operation::GetAttributes, 3, refuses(items)),
+                    (Operation::Destroy, 0, How::LostBefore),
+                ],
+                true,
+            ),
+            (
+                vec![(
+                    Operation::GetAttributes,
+                    2,
+                    refuses(ResultReason::ObjectDestroyed),
+                )],
+                false,
+            ),
+        ] {
+            let line = Line::new(FakeServer::new(&[version]));
+            let mut client = over_tls(&certificates, &line, version, Retry::never());
+            let (id, _) = aes(&mut client);
+            for (at, spare, how) in &cuts {
+                line.cut(*at, *spare, *how);
+            }
+            let ended = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key());
+            if !left {
+                assert!(ended.is_ok(), "{cuts:?}: {ended:?}");
+                continue;
+            }
+            let error = ended.unwrap_err();
+            assert!(
+                error.to_string().contains("may still be in the KMS"),
+                "{error}"
+            );
+            let Error::Interrupted(of) = error else {
+                panic!("{cuts:?}");
+            };
+            assert!(!of.may_repeat && of.left.len() == 1, "{cuts:?} {of:?}");
+            let left = &of.left[0];
+            assert!(!left.sure && left.object.is_some(), "{left:?}");
+            assert_eq!(line.server.0.lock().unwrap().stored(), 2);
+        }
+    }
+}
+
+/// The connection is closed between the look and what it was for: it is looked again.
+#[test]
+fn a_step_goes_on_the_connection_that_was_looked_at() {
+    use Operation::{Destroy, GetAttributes};
+    let certificates = certificates::Certificates::new();
+    for (version, ends) in [
+        (Version::V2_1, Operation::Revoke),
+        (Version::V3_0, Operation::Deactivate),
+    ] {
+        for (closed, again) in [
+            (
+                (GetAttributes, 2),
+                vec![GetAttributes, GetAttributes, ends, Destroy],
+            ),
+            ((ends, 0), vec![GetAttributes, ends, GetAttributes, Destroy]),
+        ] {
+            let line = Line::new(FakeServer::new(&[version]));
+            let retry = Retry::times(3).delay(std::time::Duration::ZERO);
+            let mut client = over_tls(&certificates, &line, version, retry);
+            let (id, _) = aes(&mut client);
+            line.cut(closed.0, closed.1, How::Closes);
+            byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap();
+            assert!(sent(&line).ends_with(&again), "{:?}", sent(&line));
+            assert_eq!(line.server.0.lock().unwrap().stored(), 1);
         }
     }
 }

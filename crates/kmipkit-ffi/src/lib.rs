@@ -41,6 +41,7 @@ pub mod generated;
 mod common;
 pub mod item;
 pub mod jws;
+pub mod kem;
 pub(crate) mod loaded;
 pub mod logs;
 pub mod memory;
@@ -52,6 +53,7 @@ pub mod parameters;
 pub mod parts;
 #[cfg(feature = "probe")]
 pub mod probe;
+pub mod purge;
 pub mod relay;
 #[cfg(test)]
 #[rustfmt::skip]
