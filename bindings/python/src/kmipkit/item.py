@@ -833,6 +833,30 @@ class Item:
         check(status, error)
         return _take_buffer(out)
 
+    def to_der(self) -> builtins.bytes:
+        """The DER of a managed object, the `object` of a `GetResponse` for
+        example: that of an X.509 certificate, of a PKCS#10 request, of a public
+        key (SubjectPublicKeyInfo) or of a private one (PKCS#8, not encrypted),
+        which is read in PKCS#8, PKCS#1, *ECPrivateKey* or *Transparent EC
+        Private Key*.
+
+        Another object, one that is wrapped, or a format that is not read here
+        is a `ConfigurationError`: a *Get* with `key_format_type` PKCS_8 or X_509 may
+        give it."""
+        return self._file(_lib().kmip_item_to_der)
+
+    def to_pem(self) -> str:
+        """The same as `to_der` in PEM: the text of a `.pem` file."""
+        return self._file(_lib().kmip_item_to_pem).decode("ascii")
+
+    def _file(self, call: Any) -> builtins.bytes:
+        out = _new_buffer()
+        error = c_void_p()
+        with self._lock:
+            status = call(self._handle, byref(out), byref(error))
+        check(status, error)
+        return _take_buffer(out)
+
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Item):
             return NotImplemented

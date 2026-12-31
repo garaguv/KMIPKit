@@ -170,8 +170,8 @@ and `signature` are bytes, and `object` is a `ManagedObject`.
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::operations::{DerivationParameters, KeyPurpose};
 use kmipkit::spec::{
-    CredentialType, CryptographicAlgorithm, DerivationMethod, HashingAlgorithm, ObjectType, RecommendedCurve,
-    SplitKeyMethod,
+    CredentialType, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, HashingAlgorithm,
+    ObjectType, RecommendedCurve, SplitKeyMethod,
 };
 
 client.create(ObjectType::SymmetricKey);                          // Create
@@ -183,6 +183,11 @@ client.create_hmac_key(HashingAlgorithm::Sha256, 256)?;             // Create, w
 client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
 client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage
 client.create_key_pair_of(CryptographicAlgorithm::MlDsa65)?;        // Create Key Pair, with its usage
+let (pem, mask) = (std::fs::read("key.pem")?, CryptographicUsageMask::SIGN);
+client.register_symmetric_key(CryptographicAlgorithm::Aes, [0; 32], mask)?; // Register, of the bytes of a key
+client.register_private_key(&pem, mask, None)?;  // Register, of what a file has
+client.register_public_key(&pem, mask)?;         // Register, of what a file has
+client.register_certificate(&pem, mask)?;        // Register, of what a file has
 client.register(object.clone());                                  // Register
 client.import(&id, object.clone());                               // Import
 client.get(&id);                                                  // Get

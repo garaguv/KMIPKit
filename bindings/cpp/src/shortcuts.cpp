@@ -1,3 +1,4 @@
+#include "detail/arena.hpp"
 #include "detail/convert.hpp"
 #include "kmipkit/async_pool.hpp"
 #include "kmipkit/client.hpp"
@@ -112,6 +113,53 @@ RegisterRequest start_register(Item object) {
     return req;
 }
 
+/// The *Register* of what a file has, which a function of C reads.
+template <typename Fill>
+RegisterRequest start_file(Fill fill) {
+    kmip_item* object = nullptr;
+    auto attributes = std::move(filled<1>([&](auto& lists, kmip_error** error) {
+        return fill(lists[0].get(), &object, error);
+    })[0]);
+    RegisterRequest req = start_register(detail::owned_item(object, "the object"));
+    req.attributes = std::move(attributes);
+    return req;
+}
+
+RegisterRequest start_register_symmetric_key(
+    spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> key,
+    spec::CryptographicUsageMask usage) {
+    return start_file([&](auto* list, kmip_item** object, kmip_error** error) {
+        return kmip_register_request_set_symmetric_key(
+            nullptr, list, object, spec::to_raw(algorithm), detail::address(key), key.size(), spec::to_raw(usage), error);
+    });
+}
+
+RegisterRequest start_register_private_key(
+    std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage,
+    const std::optional<Secret>& passphrase) {
+    detail::Arena arena;
+    return start_file([&](auto* list, kmip_item** object, kmip_error** error) {
+        return kmip_register_request_set_private_key(
+            nullptr, list, object, detail::address(key), key.size(), spec::to_raw(usage), arena.optional_secret_text(passphrase), error);
+    });
+}
+
+RegisterRequest start_register_public_key(
+    std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage) {
+    return start_file([&](auto* list, kmip_item** object, kmip_error** error) {
+        return kmip_register_request_set_public_key(
+            nullptr, list, object, detail::address(key), key.size(), spec::to_raw(usage), error);
+    });
+}
+
+RegisterRequest start_register_certificate(
+    std::span<const std::uint8_t> certificate, spec::CryptographicUsageMask usage) {
+    return start_file([&](auto* list, kmip_item** object, kmip_error** error) {
+        return kmip_register_request_set_certificate(
+            nullptr, list, object, detail::address(certificate), certificate.size(), spec::to_raw(usage), error);
+    });
+}
+
 template <typename CallType, typename Req>
 CallType make_sync_call(Client& owner, Req req) {
     const detail::Bound<Client> client(owner);
@@ -194,6 +242,28 @@ CreateKeyPairCall<CreateKeyPairResponse> Client::create_key_pair_of(
 
 RegisterCall<RegisterResponse> Client::register_object(Item object) {
     return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register(std::move(object)));
+}
+
+RegisterCall<RegisterResponse> Client::register_symmetric_key(
+    spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> key,
+    spec::CryptographicUsageMask usage) {
+    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_symmetric_key(algorithm, key, usage));
+}
+
+RegisterCall<RegisterResponse> Client::register_private_key(
+    std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage,
+    const std::optional<Secret>& passphrase) {
+    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_private_key(key, usage, passphrase));
+}
+
+RegisterCall<RegisterResponse> Client::register_public_key(
+    std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage) {
+    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_public_key(key, usage));
+}
+
+RegisterCall<RegisterResponse> Client::register_certificate(
+    std::span<const std::uint8_t> certificate, spec::CryptographicUsageMask usage) {
+    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_certificate(certificate, usage));
 }
 
 LocateCall<LocateResponse> Client::locate() {
@@ -539,6 +609,28 @@ CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_key_pair
 RegisterCall<std::future<RegisterResponse>> AsyncPool::register_object(Item object) {
     return make_async_call<RegisterCall<std::future<RegisterResponse>>>(
         *this, start_register(std::move(object)));
+}
+
+RegisterCall<std::future<RegisterResponse>> AsyncPool::register_symmetric_key(
+    spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> key,
+    spec::CryptographicUsageMask usage) {
+    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_symmetric_key(algorithm, key, usage));
+}
+
+RegisterCall<std::future<RegisterResponse>> AsyncPool::register_private_key(
+    std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage,
+    const std::optional<Secret>& passphrase) {
+    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_private_key(key, usage, passphrase));
+}
+
+RegisterCall<std::future<RegisterResponse>> AsyncPool::register_public_key(
+    std::span<const std::uint8_t> key, spec::CryptographicUsageMask usage) {
+    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_public_key(key, usage));
+}
+
+RegisterCall<std::future<RegisterResponse>> AsyncPool::register_certificate(
+    std::span<const std::uint8_t> certificate, spec::CryptographicUsageMask usage) {
+    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_certificate(certificate, usage));
 }
 
 LocateCall<std::future<LocateResponse>> AsyncPool::locate() {

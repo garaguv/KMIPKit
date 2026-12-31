@@ -356,6 +356,13 @@ const USAGE: Parameter = Parameter {
     default: "None",
 };
 
+/// `passphrase=` of an encrypted private key.
+const PASSPHRASE: Parameter = Parameter {
+    name: "passphrase",
+    annotation: "str | None",
+    default: "None",
+};
+
 /// `active=`: Rust's `.active()`.
 const ACTIVE: Parameter = Parameter {
     name: "active",
@@ -368,6 +375,15 @@ const fn first(name: &'static str) -> Parameter {
     Parameter {
         name,
         annotation: "int",
+        default: "",
+    }
+}
+
+/// What a file has, which a shortcut reads.
+const fn file(name: &'static str) -> Parameter {
+    Parameter {
+        name,
+        annotation: "Bytes",
         default: "",
     }
 }
@@ -411,7 +427,13 @@ pub(crate) struct Shortcut {
     /// The fields it does not take: their value is the expression `fills`
     /// gives.
     pub(crate) hidden: &'static [&'static str],
+    /// The fields of `REGISTERED` that one call makes together, and the call: a
+    /// key is read once for all of them.
+    pub(crate) together: Option<&'static str>,
 }
+
+/// The fields that `_shortcuts.registered` makes.
+pub(crate) const REGISTERED: [&str; 3] = ["object_type", "attributes", "object"];
 
 /// What a call may give in place of what a shortcut requires: a certificate
 /// request has the public key in it, a digest stands for the data, and a part
@@ -482,7 +504,27 @@ const fn plain(
         accepts: &[],
         fills: &[],
         hidden: &[],
+        together: None,
     }
+}
+
+/// The *Register* of what a file has: its method, what Rust's call takes, the
+/// same as parameters, those that only it has, and what its documentation says.
+macro_rules! registered {
+    ($method:literal, $takes:literal, [$($first:expr),*], [$($own:expr),*], $passphrase:literal, $rust:literal, [$($doc:literal),* $(,)?]) => {
+        Shortcut {
+            method: $method,
+            doc: &[
+                $($doc,)*
+                "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+            ],
+            leading: &[$($first),*],
+            trailing: &[$($own,)* NAME, ACTIVE],
+            hidden: &["object_type", "object"],
+            together: Some(concat!("_shortcuts.registered(\"", $method, "\", (", $takes, "), attributes, name=name, active=active", $passphrase, ")")),
+            ..plain("register", concat!("client.", $method, "(", $takes, $rust, ")"), &[])
+        }
+    };
 }
 
 /// A key made for one thing: its method, its kind (`_shortcuts._KINDS`), what
@@ -718,6 +760,54 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         ],
         ..plain("register", "client.register(object)", &["object"])
     },
+    registered!(
+        "register_symmetric_key",
+        "algorithm, key, usage",
+        [first("algorithm"), file("key"), first("usage")],
+        [],
+        "",
+        "",
+        [
+            "A symmetric key from its bytes, for `usage`; its length is that of the bytes. An",
+            "algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,",
+            "ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a",
+            "`ConfigurationError`.",
+        ]
+    ),
+    registered!(
+        "register_private_key",
+        "key, usage",
+        [file("key"), first("usage")],
+        [PASSPHRASE],
+        ", passphrase=passphrase",
+        ", passphrase",
+        [
+            "A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted",
+            "needs its `passphrase`: without it that is a `ConfigurationError`, and nothing",
+            "is asked for on the terminal.",
+        ]
+    ),
+    registered!(
+        "register_public_key",
+        "key, usage",
+        [file("key"), first("usage")],
+        [],
+        "",
+        "",
+        ["A public key as a file has it, in PEM or DER, for `usage`.",]
+    ),
+    registered!(
+        "register_certificate",
+        "certificate, usage",
+        [file("certificate"), first("usage")],
+        [],
+        "",
+        "",
+        [
+            "An X.509 certificate as a file has it, in PEM or DER, whose key is for `usage`,",
+            "with the attributes that KMIP requires of one. Of a chain, each on its own.",
+        ]
+    ),
     Shortcut {
         doc: NAME_DOC,
         trailing: &[NAME],
@@ -2068,8 +2158,10 @@ fn operation_method_code(
             docstring(out, "        ", &lines);
         }
     }
-    let arguments: Vec<String> = fields
+    let together = shortcut_or_none.together;
+    let arguments = fields
         .iter()
+        .filter(|field| together.is_none() || !REGISTERED.contains(&field.name.as_str()))
         .map(|field| {
             let name = field.name.as_str();
             let filled = shortcut_or_none.fills.iter().find(|(of, _)| *of == name);
@@ -2083,8 +2175,9 @@ fn operation_method_code(
                 _ => name.to_string(),
             };
             format!("{name}={value}")
-        })
-        .collect();
+        });
+    let together = together.map(|call| format!("**{call}"));
+    let arguments: Vec<String> = together.into_iter().chain(arguments).collect();
     let built = format!("{v}Request({})", arguments.join(", "));
     if request {
         let _ = writeln!(out, "    return {built}");

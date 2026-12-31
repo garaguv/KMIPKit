@@ -587,6 +587,77 @@ kmip_item_free(object);     /* the item erases the key material it holds */
 `kmip_import` is its counterpart for an object that keeps the identifier
 and attributes it had in another server.
 
+## Keys and certificates of a file
+
+One call registers a key or a certificate as a file has it, in PEM or in DER,
+with the attributes that KMIP requires of a *Register*, and one more writes in
+PEM or DER what a server gives.
+
+```c
+const uint8_t *file = NULL; /* the bytes of signer.pem, which the program read */
+size_t file_len = 0;
+kmip_attributes *list = kmip_attributes_new();
+kmip_item *stored = NULL;
+kmip_register_request request_of_file = KMIP_REGISTER_REQUEST_INIT;
+kmip_register_response answer = KMIP_REGISTER_RESPONSE_INIT;
+if (kmip_register_request_set_private_key(&request_of_file, list, &stored, file, file_len,
+                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN, NULL,
+                                          &error) == KMIP_STATUS_OK) {
+    kmip_attributes_add_name(list, "signer", 0);
+    kmip_attributes_add_active(list);
+    kmip_register(client, &request_of_file, &answer, &error);
+}
+kmip_response_free(&answer);
+kmip_item_free(stored);
+kmip_attributes_free(list);
+
+kmip_get_response got = KMIP_GET_RESPONSE_INIT; /* the answer of kmip_get */
+kmip_buffer pem = KMIP_BUFFER_INIT;
+if (kmip_item_to_pem(got.object, &pem, &error) == KMIP_STATUS_OK) {
+    fwrite(pem.data, 1, pem.len, stdout);
+}
+kmip_buffer_free(&pem);
+```
+
+| | |
+|---|---|
+| `kmip_register_request_set_symmetric_key(...)` | The bytes of a key of AES, Triple DES, Camellia, ARIA, SM4, ChaCha20, ChaCha20-Poly1305 or HMAC, whose length they are: 192 bits for the 24 bytes of a Triple DES key. One of 168 bits is registered as an object, whose *Key Block* says it |
+| `kmip_register_request_set_private_key(...)` | A private key: PKCS#8, encrypted or not, PKCS#1 or SEC 1 |
+| `kmip_register_request_set_public_key(...)` | A public key: a SubjectPublicKeyInfo, or an RSA one of PKCS#1 |
+| `kmip_register_request_set_certificate(...)` | An X.509 certificate, whose key is for the usage given |
+| `kmip_item_to_der`, `kmip_item_to_pem` | What a server gave: an X.509 certificate, a PKCS#10 request, a public key as a SubjectPublicKeyInfo or a private one in PKCS#8, not encrypted. A private key is read in PKCS#8, PKCS#1, *ECPrivateKey* or *Transparent EC Private Key* |
+
+What cannot be read is `KMIP_STATUS_CONFIGURATION`, a missing usage
+`KMIP_STATUS_INVALID_REQUEST`, and nothing is sent. No error says what the
+file has.
+
+`object` receives the key or the certificate, which the program frees with
+`kmip_item_free` after the request is sent. With a null `request` only the
+object and the list are filled.
+
+- **The usage** is always said, because KMIP requires it and a server may not
+  change it later: *Sign* for a key that signs, *Verify* for its public key
+  and its certificate.
+- **An encrypted key** needs its passphrase, which is null for one that is
+  not. Without it, or with an empty one, the call fails: nothing is asked for
+  on the terminal. The key is sent without that encryption, inside TLS.
+- **The algorithm** is read in the key: RSA, elliptic curves (*EC*), DSA, DH,
+  Ed25519, Ed448 and, in KMIP 3.0, X25519, X448 and ML-DSA. One that is not
+  known is refused, and never sent as another.
+- **One of each.** A PEM with two keys, or with a chain of certificates, is
+  refused: each is registered on its own. A certificate goes with its
+  *Certificate Type* and *Certificate Length*, and the algorithm and the
+  length of its key. A server that refuses one of them takes the certificate
+  as an object.
+- **Anything else** is an object: `kmip_register_request_set_object` takes a
+  *Secret Data*, an *Opaque Object*, a key wrapped by another or one of
+  another algorithm. The key and the certificate of a PKCS#12 file are taken
+  out of it first (`openssl pkcs12 -in FILE -nodes`), and a certificate
+  request goes to *Certify*.
+- **A private key that comes in another format**, RSA or DSA as numbers for
+  example, has no DER here: `key_format_type` `KMIP_KEY_FORMAT_TYPE_PKCS_8` of
+  the *Get* asks for one that has.
+
 ## A secret for the program's settings
 
 A password or a token that lives in the KMS, read when the program starts:

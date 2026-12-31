@@ -2163,6 +2163,8 @@ kmip_item_reference	Item.reference
 kmip_item_structure	Item.structure
 kmip_item_tag	Item.tag()
 kmip_item_text	Item.text
+kmip_item_to_der	Item.toDer()
+kmip_item_to_pem	Item.toPem()
 kmip_item_type	Item.type()
 kmip_item_unique_identifier	Item.uniqueIdentifier
 kmip_join_split_key	Client.joinSplitKey

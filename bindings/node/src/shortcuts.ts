@@ -13,7 +13,7 @@ import { Item } from './item.ts';
 import type { VendorAttributeName } from './item.ts';
 import { attempt, withArena } from './errors.ts';
 import { lib } from './native.ts';
-import { flag, kindOf, list, number } from './values.ts';
+import { bytes, flag, kindOf, list, number, text } from './values.ts';
 
 /** The attributes of a request: those of `start`, if there are, and those the shortcut adds, first,
  * then a copy of `given`. `given`
@@ -105,6 +105,86 @@ export function pair(
     );
   });
   return attributes(given, rest, lists[which]);
+}
+
+/** What a file has, for `registered`: one of the four, and what it is for. */
+type FromFile = {
+  usage: number;
+  algorithm?: number;
+  key?: Uint8Array;
+  privateKey?: Uint8Array;
+  passphrase?: string | null | undefined;
+  publicKey?: Uint8Array;
+  certificate?: Uint8Array;
+};
+
+/** The fields of a *Register* of what a file has, which the library reads. */
+export function registered(
+  file: FromFile,
+  given: Attributes | null | undefined,
+  rest: Rest,
+): { objectType: number; attributes: Attributes | null | undefined; object: Item } {
+  const what = file.certificate === undefined ? 'a key' : 'a certificate';
+  const data = bytes(file.key ?? file.privateKey ?? file.publicKey ?? file.certificate, what);
+  const usage = number(file.usage, 'uint32_t', 'the usage');
+  const algorithm = file.algorithm === undefined ? 0 : whole(file.algorithm);
+  const made = new Attributes();
+  const object = withArena((arena) => {
+    const list = made.handle;
+    const out = arena.cell('p');
+    const [at, length] = [arena.bytes(data), data.length];
+    const secret =
+      file.passphrase == null ? null : arena.text(text(file.passphrase, 'the passphrase'));
+    attempt(arena, (error) => {
+      const c = lib();
+      if (file.privateKey !== undefined) {
+        return c.kmip_register_request_set_private_key(
+          null,
+          list,
+          out.address,
+          at,
+          length,
+          usage,
+          secret,
+          error,
+        );
+      }
+      if (file.publicKey !== undefined) {
+        return c.kmip_register_request_set_public_key(
+          null,
+          list,
+          out.address,
+          at,
+          length,
+          usage,
+          error,
+        );
+      }
+      if (file.certificate !== undefined) {
+        return c.kmip_register_request_set_certificate(
+          null,
+          list,
+          out.address,
+          at,
+          length,
+          usage,
+          error,
+        );
+      }
+      return c.kmip_register_request_set_symmetric_key(
+        null,
+        list,
+        out.address,
+        algorithm,
+        at,
+        length,
+        usage,
+        error,
+      );
+    });
+    return Item.own(out.get('value'));
+  });
+  return { objectType: object.objectType()!, attributes: attributes(given, rest, made), object };
 }
 
 /** A length, or a value of an enumeration of KMIP: all fit in it. */

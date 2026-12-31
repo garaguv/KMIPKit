@@ -216,6 +216,18 @@ namespace Structures {
 /// Throws `InvalidArgumentError`, saying why, if the object has no key in bytes.
 [[nodiscard]] Secret key_bytes(const Item& object, Version version);
 
+/// The DER of a managed object, the `object` of a `GetResponse` for example: that of an X.509
+/// certificate, of a PKCS#10 request, of a public key (SubjectPublicKeyInfo) or of a private one
+/// (PKCS#8, not encrypted), which is read in PKCS#8, PKCS#1, *ECPrivateKey* or *Transparent EC
+/// Private Key*.
+///
+/// Another object, one that is wrapped, or a format that is not read here is a
+/// `ConfigurationError`: a *Get* with the *Key Format Type* PKCS#8 or X.509 may give it.
+[[nodiscard]] Secret to_der(const Item& object);
+
+/// The same as `to_der` in PEM: the text of a `.pem` file.
+[[nodiscard]] Secret to_pem(const Item& object);
+
 /// Returns the `ObjectType` implied by a managed object item, if recognized.
 [[nodiscard]] std::optional<spec::ObjectType> object_type_of(const Item& object);
 

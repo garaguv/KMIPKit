@@ -802,6 +802,13 @@ func DecodeWithin(encoding Encoding, data []byte, naming *Naming, limits DecodeL
 // their Certificate Value, Certificate Request Value or Opaque Data Value
 // (object.Child(TagCertificateValue)).
 func ObjectKeyBytes(object *Item, version Version) (Secret, error) {
+	return written(object, func(item *C.kmip_item, out *C.kmip_buffer, failure **C.kmip_error) C.kmip_status {
+		return C.kmip_object_key_bytes(item, C.uint32_t(version), out, failure)
+	})
+}
+
+// written is what a function of C writes of an object.
+func written(object *Item, write func(item *C.kmip_item, out *C.kmip_buffer, failure **C.kmip_error) C.kmip_status) (Secret, error) {
 	if object == nil {
 		return nil, argumentError("no object")
 	}
@@ -813,9 +820,30 @@ func ObjectKeyBytes(object *Item, version Version) (Secret, error) {
 	}
 	out := newBuffer()
 	var failure *C.kmip_error
-	status := C.kmip_object_key_bytes(c, C.uint32_t(version), &out, &failure)
+	status := write(c, &out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	return Secret(takeBuffer(&out)), nil
+}
+
+// ObjectDER is the DER of a managed object (Object of Get): that of an X.509
+// certificate, of a PKCS#10 request, of a public key (SubjectPublicKeyInfo) or
+// of a private one (PKCS#8, not encrypted), which is read in PKCS#8, PKCS#1,
+// ECPrivateKey or Transparent EC Private Key.
+//
+// Another object, one that is wrapped, or a format that is not read here is a
+// StatusConfiguration error: a Get with the KeyFormatType PKCS#8 or X.509 may
+// give it.
+func ObjectDER(object *Item) (Secret, error) {
+	return written(object, func(item *C.kmip_item, out *C.kmip_buffer, failure **C.kmip_error) C.kmip_status {
+		return C.kmip_item_to_der(item, out, failure)
+	})
+}
+
+// ObjectPEM is ObjectDER in PEM: the text of a .pem file.
+func ObjectPEM(object *Item) (Secret, error) {
+	return written(object, func(item *C.kmip_item, out *C.kmip_buffer, failure **C.kmip_error) C.kmip_status {
+		return C.kmip_item_to_pem(item, out, failure)
+	})
 }

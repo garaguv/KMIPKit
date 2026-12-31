@@ -43,6 +43,10 @@ in the rustdoc of `kmipkit::Client`.
 | `create_ec_key_pair(curve, purpose)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
 | `create_key_pair_of(algorithm)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
 | `register(object)` | *Register* of the object, its type read from it | all |
+| `register_symmetric_key(algorithm, key, usage)` | *Register*: see [keys and certificates of a file](keys.md#keys-and-certificates-of-a-file) | all |
+| `register_private_key(key, usage, passphrase)` | *Register*: see [keys and certificates of a file](keys.md#keys-and-certificates-of-a-file) | all |
+| `register_public_key(key, usage)` | *Register*: see [keys and certificates of a file](keys.md#keys-and-certificates-of-a-file) | all |
+| `register_certificate(certificate, usage)` | *Register*: see [keys and certificates of a file](keys.md#keys-and-certificates-of-a-file) | all |
 | `locate()` | *Locate*, with no condition yet | all |
 | `get(id)` | *Get* | all |
 | `get_attributes(id)` | *Get Attributes*: all of them, or those asked with `.attribute(tag)` (a tag, the name of a vendor attribute, or an *Attribute Reference*) | all |

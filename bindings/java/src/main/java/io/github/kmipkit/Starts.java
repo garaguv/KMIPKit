@@ -4,6 +4,7 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -133,6 +134,51 @@ final class Starts {
     /** Rust's {@code register(object)}: the object, and its type read from it. */
     static RegisterRequest register(Item object) {
         return new RegisterRequest().objectType(objectTypeOf(object)).object(object);
+    }
+
+    /** A function of C that reads what a file has: its attributes, and the object. */
+    private interface FileOf {
+        int read(MemorySegment list, MemorySegment object, MemorySegment data, Marshal marshal, MemorySegment error);
+    }
+
+    private static RegisterRequest file(byte[] data, String what, FileOf file) {
+        Objects.requireNonNull(data, what);
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment list = marshal.cAttributes(new Attributes());
+            MemorySegment object = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(file.read(list, object, marshal.cBytes(data), marshal, error), error);
+            Item made = Item.owned(object.get(ValueLayout.ADDRESS, 0), what);
+            return register(made).attributes(Attributes.copied(list));
+        }
+    }
+
+    /** Rust's {@code register_symmetric_key(algorithm, key, usage)}. */
+    static RegisterRequest registerSymmetricKey(int algorithm, byte[] key, int usage) {
+        return file(key, "key", (list, object, data, marshal, error) ->
+            Native.kmip_register_request_set_symmetric_key(
+                MemorySegment.NULL, list, object, algorithm, data, key.length, usage, error));
+    }
+
+    /** Rust's {@code register_private_key(key, usage, passphrase)}. */
+    static RegisterRequest registerPrivateKey(byte[] key, int usage, String passphrase) {
+        return file(key, "key", (list, object, data, marshal, error) ->
+            Native.kmip_register_request_set_private_key(MemorySegment.NULL, list, object, data,
+                key.length, usage, marshal.cText(passphrase, "passphrase"), error));
+    }
+
+    /** Rust's {@code register_public_key(key, usage)}. */
+    static RegisterRequest registerPublicKey(byte[] key, int usage) {
+        return file(key, "key", (list, object, data, marshal, error) ->
+            Native.kmip_register_request_set_public_key(
+                MemorySegment.NULL, list, object, data, key.length, usage, error));
+    }
+
+    /** Rust's {@code register_certificate(certificate, usage)}. */
+    static RegisterRequest registerCertificate(byte[] certificate, int usage) {
+        return file(certificate, "certificate", (list, object, data, marshal, error) ->
+            Native.kmip_register_request_set_certificate(
+                MemorySegment.NULL, list, object, data, certificate.length, usage, error));
     }
 
     /** The <em>Object Type</em> of a managed object, read from it. */

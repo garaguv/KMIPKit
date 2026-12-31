@@ -395,6 +395,60 @@ static void Copy(Client from, Client to, string key)
 }
 ```
 
+## Keys and certificates of a file
+
+One call registers a key or a certificate as a file has it, in PEM or in DER,
+with the attributes that KMIP requires of a *Register*, and one more writes in
+PEM or DER what a server gives.
+
+```csharp
+RegisterResponse storedKey = client.RegisterPrivateKey(File.ReadAllBytes("signer.pem"), CryptographicUsageMask.Sign)
+    .WithName("signer")
+    .WithActive()
+    .Send();
+RegisterResponse storedCertificate = client
+    .RegisterCertificate(File.ReadAllBytes("signer-certificate.pem"), CryptographicUsageMask.Verify)
+    .Send();
+
+Item given = client.Get(storedCertificate.UniqueIdentifier!).Send().Object!;
+File.WriteAllText("copy.pem", given.ToPem());
+```
+
+| | |
+|---|---|
+| `RegisterSymmetricKey(algorithm, key, usage)` | The bytes of a key of AES, Triple DES, Camellia, ARIA, SM4, ChaCha20, ChaCha20-Poly1305 or HMAC, whose length they are: 192 bits for the 24 bytes of a Triple DES key. One of 168 bits is registered as an object, whose *Key Block* says it |
+| `RegisterPrivateKey(key, usage, passphrase)` | A private key: PKCS#8, encrypted or not, PKCS#1 or SEC 1 |
+| `RegisterPublicKey(key, usage)` | A public key: a SubjectPublicKeyInfo, or an RSA one of PKCS#1 |
+| `RegisterCertificate(certificate, usage)` | An X.509 certificate, whose key is for the usage given |
+| `item.ToDer()`, `item.ToPem()` | What a server gave: an X.509 certificate, a PKCS#10 request, a public key as a SubjectPublicKeyInfo or a private one in PKCS#8, not encrypted. A private key is read in PKCS#8, PKCS#1, *ECPrivateKey* or *Transparent EC Private Key* |
+
+What cannot be read is a `KmipException` of the kind `Configuration`, a
+missing usage one of the kind `InvalidRequest`, and nothing is sent. No error
+says what the file has.
+
+- **The usage** is always said, because KMIP requires it and a server may not
+  change it later: *Sign* for a key that signs, *Verify* for its public key
+  and its certificate.
+- **An encrypted key** needs its passphrase, which is null for one that is
+  not. Without it, or with an empty one, the call fails: nothing is asked for
+  on the terminal. The key is sent without that encryption, inside TLS.
+- **The algorithm** is read in the key: RSA, elliptic curves (*EC*), DSA, DH,
+  Ed25519, Ed448 and, in KMIP 3.0, X25519, X448 and ML-DSA. One that is not
+  known is refused, and never sent as another.
+- **One of each.** A PEM with two keys, or with a chain of certificates, is
+  refused: each is registered on its own. A certificate goes with its
+  *Certificate Type* and *Certificate Length*, and the algorithm and the
+  length of its key. A server that refuses one of them takes the certificate
+  as an object.
+- **Anything else** is an object: `client.Register(item)` takes a *Secret
+  Data*, an *Opaque Object*, a key wrapped by another or one of another
+  algorithm. The key and the certificate of a PKCS#12 file are taken out of it
+  first (`openssl pkcs12 -in FILE -nodes`), and a certificate request goes to
+  *Certify*.
+- **A private key that comes in another format**, RSA or DSA as numbers for
+  example, has no DER here: `.WithKeyFormatType(KeyFormatType.Pkcs8)` of the
+  *Get* asks for one that has.
+
 ## A secret for the program's settings
 
 A password or a token that lives in the KMS, read when the program starts: the

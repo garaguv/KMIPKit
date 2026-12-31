@@ -6867,6 +6867,110 @@ kmip_status kmip_retire(
     kmip_destroy_response *response,
     kmip_error **error);
 
+/* ---- encoded ---- */
+
+/**
+ * Fills `request` as Rust's `client.register_symmetric_key(algorithm, key,
+ * usage)`: a *Register* of the `key_len` bytes of `key`, which are its length,
+ * as a key of `algorithm` (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`) for `usage`
+ * (`KMIP_CRYPTOGRAPHIC_USAGE_MASK_*` joined with `|`).
+ *
+ * `object` receives the key, which the program frees with `kmip_item_free`
+ * after the request is sent. What the shortcut says of it goes first in
+ * `attributes` (`kmip_attributes_new`), to which the program adds the rest,
+ * and which it frees too. `request` comes from `KMIP_REGISTER_REQUEST_INIT`,
+ * or is null: then only `object` and `attributes` are filled.
+ *
+ * An algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+ * ChaCha20-Poly1305 or an HMAC, or that has no key of that length, fails with
+ * `KMIP_STATUS_CONFIGURATION`, and no usage with
+ * `KMIP_STATUS_INVALID_REQUEST`. Nothing is filled then.
+ */
+kmip_status kmip_register_request_set_symmetric_key(
+    kmip_register_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    uint32_t algorithm,
+    const uint8_t *key,
+    size_t key_len,
+    uint32_t usage,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.register_private_key(key, usage,
+ * passphrase)`: a *Register* of the private key that the `key_len` bytes of
+ * `key` have in PEM or DER (PKCS#8, PKCS#1 or SEC 1), as a file has them. It is
+ * sent in PKCS#8, not encrypted, with its algorithm and its length. The rest is
+ * as in `kmip_register_request_set_symmetric_key`.
+ *
+ * `passphrase` opens a key that is encrypted, and is null for none; an empty one opens nothing. Without it an
+ * encrypted key is an error, and nothing is asked for on the terminal. Bytes
+ * with no private key, or with more than one, and a key whose algorithm is not
+ * known here fail with `KMIP_STATUS_CONFIGURATION`.
+ */
+kmip_status kmip_register_request_set_private_key(
+    kmip_register_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    const uint8_t *key,
+    size_t key_len,
+    uint32_t usage,
+    const char *passphrase,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.register_public_key(key, usage)`: a
+ * *Register* of the public key that the `key_len` bytes of `key` have in PEM
+ * or DER (a SubjectPublicKeyInfo, or an RSA one of PKCS#1). The rest is as in
+ * `kmip_register_request_set_private_key`.
+ */
+kmip_status kmip_register_request_set_public_key(
+    kmip_register_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    const uint8_t *key,
+    size_t key_len,
+    uint32_t usage,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.register_certificate(certificate,
+ * usage)`: a *Register* of the X.509 certificate that the `certificate_len`
+ * bytes of `certificate` have in PEM or DER, whose key is for `usage`, with the
+ * attributes that KMIP requires of one, its *Certificate Length* and the
+ * algorithm and the length of its key, and its *Certificate Type*. The rest is as in
+ * `kmip_register_request_set_private_key`: of a chain, each is registered on
+ * its own.
+ */
+kmip_status kmip_register_request_set_certificate(
+    kmip_register_request *request,
+    kmip_attributes *attributes,
+    kmip_item **object,
+    const uint8_t *certificate,
+    size_t certificate_len,
+    uint32_t usage,
+    kmip_error **error);
+
+/**
+ * The DER of a managed object, the `object` of a `kmip_get_response` for
+ * example, as Rust's `ManagedObject::to_der`: that of an X.509 certificate, of
+ * a PKCS#10 request, of a public key (SubjectPublicKeyInfo) or of a private one
+ * (PKCS#8, not encrypted), which is read in PKCS#8, PKCS#1, *ECPrivateKey* or
+ * *Transparent EC Private Key*. `out` is freed with `kmip_buffer_free`, which
+ * erases it.
+ *
+ * Another object, one that is wrapped, or a format that is not read here fails
+ * with `KMIP_STATUS_CONFIGURATION`: a *Get* with the *Key Format Type* PKCS#8 or
+ * X.509 may give it.
+ */
+kmip_status kmip_item_to_der(const kmip_item *object, kmip_buffer *out, kmip_error **error);
+
+/**
+ * `kmip_item_to_der` in PEM: the text of a `.pem` file, with no zero at its
+ * end.
+ */
+kmip_status kmip_item_to_pem(const kmip_item *object, kmip_buffer *out, kmip_error **error);
+
 /* ---- detect ---- */
 
 /**

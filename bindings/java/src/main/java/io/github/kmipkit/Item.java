@@ -752,6 +752,32 @@ public final class Item implements ItemSource {
     }
 
     /**
+     * The DER of a managed object, the object of a {@link GetResponse} for
+     * example: that of an X.509 certificate, of a PKCS#10 request, of a public
+     * key (SubjectPublicKeyInfo) or of a private one (PKCS#8, not encrypted), which
+     * is read in PKCS#8, PKCS#1, <em>ECPrivateKey</em> or <em>Transparent EC
+     * Private Key</em>.
+     *
+     * @return the DER
+     * @throws KmipException ({@link ErrorKind#CONFIGURATION}) if it is another object, is
+     *     wrapped, or came in a format that is not read here: a <em>Get</em> with
+     *     the Key Format Type PKCS#8 or X.509 may give it
+     */
+    public byte[] toDer() {
+        return Kmip.written(this, Native::kmip_item_to_der);
+    }
+
+    /**
+     * The same as {@link #toDer()} in PEM: the text of a {@code .pem} file.
+     *
+     * @return the PEM
+     * @throws KmipException as {@link #toDer()}
+     */
+    public String toPem() {
+        return new String(Kmip.written(this, Native::kmip_item_to_pem), java.nio.charset.StandardCharsets.US_ASCII);
+    }
+
+    /**
      * Reads an item from an encoding.
      *
      * @param encoding the encoding

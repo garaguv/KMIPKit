@@ -807,6 +807,58 @@ test('common_keys_made_for_one_thing', async () => {
   }
 });
 
+function registerTheLine(client: k.Client, row: readonly string[]): Promise<unknown> {
+  const usage = Number(row[2]);
+  const data = Buffer.from(row[4]!.replace('-', ''), 'hex');
+  const passphrase = row[3] === '-' ? null : Buffer.from(row[3]!, 'hex').toString();
+  switch (row[0]) {
+    case 'symmetric_key':
+      return client.registerSymmetricKey(Number(row[1]), data, usage);
+    case 'private_key':
+      return client.registerPrivateKey(data, usage, { passphrase });
+    case 'public_key':
+      return client.registerPublicKey(data, usage);
+    default:
+      return client.registerCertificate(data, usage);
+  }
+}
+
+test('common_keys_and_certificates_registered', async () => {
+  for (const row of rows('keys_and_certificates_registered')) {
+    const [line, expected] = [row.join(' '), row[5]!];
+    const { client, sent } = await inMemory();
+    const failed = await registerTheLine(client, row).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    assert.ok(!String(failed).includes('another'), line);
+    if (expected === 'unreadable' || expected === 'refused') {
+      const kind = expected === 'refused' ? k.InvalidRequest : k.ConfigurationError;
+      assert.ok(failed instanceof kind, `${line}: ${String(failed)}`);
+      assert.equal(sent.length, 0, line);
+    } else {
+      const payload = sent[0]!.child(Tag.BATCH_ITEM)!.child(Tag.REQUEST_PAYLOAD)!;
+      assert.equal(payload.encode().toString('hex'), expected, line);
+    }
+    await client.close();
+  }
+});
+
+test('common_objects_as_files', () => {
+  for (const [written, der, pem] of rows('objects_as_files')) {
+    const item = Item.decode(Buffer.from(written!, 'hex'));
+    if (der === 'unreadable') {
+      const said = (error: unknown) =>
+        error instanceof k.ConfigurationError && error.message.includes(pem!);
+      assert.throws(() => item.toDer(), said);
+      assert.throws(() => item.toPem(), said);
+    } else {
+      assert.equal(item.toDer().toString('hex'), der);
+      assert.equal(Buffer.from(item.toPem()).toString('hex'), pem);
+    }
+  }
+});
+
 test('common_usage_and_date_said_again', async () => {
   const { client, sent } = await inMemory();
   const mask = k.CryptographicUsageMask;

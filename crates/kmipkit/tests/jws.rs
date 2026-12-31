@@ -416,11 +416,16 @@ fn what_does_not_sign_tokens_is_refused() {
     let garbage = register(KeyFormatType::X509, vec![1, 2, 3]);
     let odd = register(KeyFormatType::Raw, vec![4; 65]);
     let why = match fips::refuses("the reason of a key of secp256k1, which cannot be read") {
-        true => "not a key that signs",
+        true => "no public key can be read in it",
         false => "JWS has no algorithm for this key",
     };
     refused(&mut client, &k256, None, why);
-    refused(&mut client, &garbage, None, "not a key that signs");
+    refused(
+        &mut client,
+        &garbage,
+        None,
+        "no public key can be read in it",
+    );
     refused(&mut client, &odd, None, "in the format Raw");
 }
 

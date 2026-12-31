@@ -2281,6 +2281,8 @@ kmip_item_reference	Item.Reference()
 kmip_item_structure	Item.Structure()
 kmip_item_tag	Item.Tag
 kmip_item_text	Item.Text()
+kmip_item_to_der	Item.ToDer()
+kmip_item_to_pem	Item.ToPem()
 kmip_item_type	Item.Type
 kmip_item_unique_identifier	Item.UniqueIdentifier()
 kmip_join_split_key	Client.JoinSplitKey

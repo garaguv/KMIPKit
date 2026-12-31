@@ -85,7 +85,17 @@ class ShortcutsTest {
         "createHmacKey", new Object[] {HashingAlgorithm.SHA_256, 256},
         "createRsaKeyPair", new Object[] {3072, KeyPurpose.SIGN},
         "createEcKeyPair", new Object[] {RecommendedCurve.P_256, KeyPurpose.SIGN},
-        "createKeyPairOf", new Object[] {CryptographicAlgorithm.ED25519});
+        "createKeyPairOf", new Object[] {CryptographicAlgorithm.ED25519},
+        "registerSymmetricKey", new Object[] {CryptographicAlgorithm.AES, new byte[16], 4},
+        "registerPrivateKey", new Object[] {file("private_key"), 1, null},
+        "registerPublicKey", new Object[] {file("public_key"), 2},
+        "registerCertificate", new Object[] {file("certificate"), 2});
+
+    /** The first file of a kind of the common cases. */
+    private static byte[] file(String kind) {
+        return Cases.rows("keys_and_certificates_registered").stream()
+            .filter(row -> row[0].equals(kind)).map(row -> Cases.unhex(row[4])).findFirst().orElseThrow();
+    }
 
     /** The starts marked "all" in docs/rust/shortcuts.md: Rust's name, then Java's arguments. */
     private static final Map<String, List<Class<?>>> STARTS = new LinkedHashMap<>();
@@ -101,6 +111,10 @@ class ShortcutsTest {
         STARTS.put("create_ec_key_pair", List.of(int.class, KeyPurpose.class));
         STARTS.put("create_key_pair_of", List.of(int.class));
         STARTS.put("register", List.of(Item.class));
+        STARTS.put("register_symmetric_key", List.of(int.class, byte[].class, int.class));
+        STARTS.put("register_private_key", List.of(byte[].class, int.class, String.class));
+        STARTS.put("register_public_key", List.of(byte[].class, int.class));
+        STARTS.put("register_certificate", List.of(byte[].class, int.class));
         STARTS.put("locate", List.of());
         STARTS.put("get", List.of(String.class));
         STARTS.put("get_attributes", List.of(String.class));
@@ -185,7 +199,7 @@ class ShortcutsTest {
 
     @Test
     void everyStartOfTheListIsHereUnderItsRustName() throws Exception {
-        assertEquals(29, STARTS.size());
+        assertEquals(33, STARTS.size());
         for (Map.Entry<String, List<Class<?>>> start : STARTS.entrySet()) {
             String name = camel(start.getKey());
             Class<?>[] arguments = start.getValue().toArray(Class<?>[]::new);

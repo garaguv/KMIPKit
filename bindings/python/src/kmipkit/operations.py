@@ -4377,6 +4377,86 @@ class Operations:
         """
         return self.send(RegisterRequest(object_type=_shortcuts.object_type(object_type, object), attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), object=object, protection_storage_masks=protection_storage_masks), call)
 
+    def register_symmetric_key(
+        self,
+        algorithm: int,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_symmetric_key(algorithm, key, usage)` and waits for the answer.
+
+        A symmetric key from its bytes, for `usage`; its length is that of the bytes. An
+        algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+        ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
+        `ConfigurationError`.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.send(RegisterRequest(**_shortcuts.registered("register_symmetric_key", (algorithm, key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    def register_private_key(
+        self,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        passphrase: str | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_private_key(key, usage, passphrase)` and waits for the answer.
+
+        A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
+        needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
+        is asked for on the terminal.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.send(RegisterRequest(**_shortcuts.registered("register_private_key", (key, usage), attributes, name=name, active=active, passphrase=passphrase), protection_storage_masks=protection_storage_masks), call)
+
+    def register_public_key(
+        self,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_public_key(key, usage)` and waits for the answer.
+
+        A public key as a file has it, in PEM or DER, for `usage`.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.send(RegisterRequest(**_shortcuts.registered("register_public_key", (key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    def register_certificate(
+        self,
+        certificate: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_certificate(certificate, usage)` and waits for the answer.
+
+        An X.509 certificate as a file has it, in PEM or DER, whose key is for `usage`,
+        with the attributes that KMIP requires of one. Of a chain, each on its own.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.send(RegisterRequest(**_shortcuts.registered("register_certificate", (certificate, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
     def revoke(
         self,
         unique_identifier: str | Id,
@@ -5388,6 +5468,86 @@ class AsyncOperations:
         """
         return await self.send(RegisterRequest(object_type=_shortcuts.object_type(object_type, object), attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), object=object, protection_storage_masks=protection_storage_masks), call)
 
+    async def register_symmetric_key(
+        self,
+        algorithm: int,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_symmetric_key(algorithm, key, usage)` without blocking.
+
+        A symmetric key from its bytes, for `usage`; its length is that of the bytes. An
+        algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+        ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
+        `ConfigurationError`.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return await self.send(RegisterRequest(**_shortcuts.registered("register_symmetric_key", (algorithm, key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    async def register_private_key(
+        self,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        passphrase: str | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_private_key(key, usage, passphrase)` without blocking.
+
+        A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
+        needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
+        is asked for on the terminal.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return await self.send(RegisterRequest(**_shortcuts.registered("register_private_key", (key, usage), attributes, name=name, active=active, passphrase=passphrase), protection_storage_masks=protection_storage_masks), call)
+
+    async def register_public_key(
+        self,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_public_key(key, usage)` without blocking.
+
+        A public key as a file has it, in PEM or DER, for `usage`.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return await self.send(RegisterRequest(**_shortcuts.registered("register_public_key", (key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    async def register_certificate(
+        self,
+        certificate: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_certificate(certificate, usage)` without blocking.
+
+        An X.509 certificate as a file has it, in PEM or DER, whose key is for `usage`,
+        with the attributes that KMIP requires of one. Of a chain, each on its own.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return await self.send(RegisterRequest(**_shortcuts.registered("register_certificate", (certificate, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
     async def revoke(
         self,
         unique_identifier: str | Id,
@@ -6332,6 +6492,82 @@ class BatchOperations:
         """
         return self.add(RegisterRequest(object_type=_shortcuts.object_type(object_type, object), attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), object=object, protection_storage_masks=protection_storage_masks))
 
+    def register_symmetric_key(
+        self,
+        algorithm: int,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+    ) -> Receipt[RegisterResponse]:
+        """Adds to the batch the *Register* of Rust's `client.register_symmetric_key(algorithm, key, usage)`.
+
+        A symmetric key from its bytes, for `usage`; its length is that of the bytes. An
+        algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+        ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
+        `ConfigurationError`.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.add(RegisterRequest(**_shortcuts.registered("register_symmetric_key", (algorithm, key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
+
+    def register_private_key(
+        self,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        passphrase: str | None = None,
+        name: str | None = None,
+        active: bool = False,
+    ) -> Receipt[RegisterResponse]:
+        """Adds to the batch the *Register* of Rust's `client.register_private_key(key, usage, passphrase)`.
+
+        A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
+        needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
+        is asked for on the terminal.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.add(RegisterRequest(**_shortcuts.registered("register_private_key", (key, usage), attributes, name=name, active=active, passphrase=passphrase), protection_storage_masks=protection_storage_masks))
+
+    def register_public_key(
+        self,
+        key: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+    ) -> Receipt[RegisterResponse]:
+        """Adds to the batch the *Register* of Rust's `client.register_public_key(key, usage)`.
+
+        A public key as a file has it, in PEM or DER, for `usage`.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.add(RegisterRequest(**_shortcuts.registered("register_public_key", (key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
+
+    def register_certificate(
+        self,
+        certificate: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+    ) -> Receipt[RegisterResponse]:
+        """Adds to the batch the *Register* of Rust's `client.register_certificate(certificate, usage)`.
+
+        An X.509 certificate as a file has it, in PEM or DER, whose key is for `usage`,
+        with the attributes that KMIP requires of one. Of a chain, each on its own.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.add(RegisterRequest(**_shortcuts.registered("register_certificate", (certificate, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
+
     def revoke(
         self,
         unique_identifier: str | Id,
@@ -6991,6 +7227,102 @@ def register_request(
     return RegisterRequest(object_type=_shortcuts.object_type(object_type, object), attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), object=object, protection_storage_masks=protection_storage_masks)
 
 
+def register_symmetric_key_request(
+    algorithm: int,
+    key: Bytes,
+    usage: int,
+    *,
+    attributes: Attributes | None = None,
+    protection_storage_masks: Sequence[int] | None = None,
+    name: str | None = None,
+    active: bool = False,
+) -> RegisterRequest:
+    """The *Register* request of `client.register_symmetric_key`, without sending it.
+
+    Rust: `client.register_symmetric_key(algorithm, key, usage).into_request()`. The arguments are those of
+    `client.register_symmetric_key`; send the request with `client.send`, check it
+    with `client.validate_request`, see it with `client.preview_request`,
+    or add it to a batch with `batch.add`.
+
+    A symmetric key from its bytes, for `usage`; its length is that of the bytes. An
+    algorithm that is not AES, Triple DES, Camellia, ARIA, SM4, ChaCha20,
+    ChaCha20-Poly1305 or an HMAC, or that has no key of that length, is a
+    `ConfigurationError`.
+    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+    """
+    return RegisterRequest(**_shortcuts.registered("register_symmetric_key", (algorithm, key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
+
+
+def register_private_key_request(
+    key: Bytes,
+    usage: int,
+    *,
+    attributes: Attributes | None = None,
+    protection_storage_masks: Sequence[int] | None = None,
+    passphrase: str | None = None,
+    name: str | None = None,
+    active: bool = False,
+) -> RegisterRequest:
+    """The *Register* request of `client.register_private_key`, without sending it.
+
+    Rust: `client.register_private_key(key, usage, passphrase).into_request()`. The arguments are those of
+    `client.register_private_key`; send the request with `client.send`, check it
+    with `client.validate_request`, see it with `client.preview_request`,
+    or add it to a batch with `batch.add`.
+
+    A private key as a file has it, in PEM or DER, for `usage`. One that is encrypted
+    needs its `passphrase`: without it that is a `ConfigurationError`, and nothing
+    is asked for on the terminal.
+    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+    """
+    return RegisterRequest(**_shortcuts.registered("register_private_key", (key, usage), attributes, name=name, active=active, passphrase=passphrase), protection_storage_masks=protection_storage_masks)
+
+
+def register_public_key_request(
+    key: Bytes,
+    usage: int,
+    *,
+    attributes: Attributes | None = None,
+    protection_storage_masks: Sequence[int] | None = None,
+    name: str | None = None,
+    active: bool = False,
+) -> RegisterRequest:
+    """The *Register* request of `client.register_public_key`, without sending it.
+
+    Rust: `client.register_public_key(key, usage).into_request()`. The arguments are those of
+    `client.register_public_key`; send the request with `client.send`, check it
+    with `client.validate_request`, see it with `client.preview_request`,
+    or add it to a batch with `batch.add`.
+
+    A public key as a file has it, in PEM or DER, for `usage`.
+    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+    """
+    return RegisterRequest(**_shortcuts.registered("register_public_key", (key, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
+
+
+def register_certificate_request(
+    certificate: Bytes,
+    usage: int,
+    *,
+    attributes: Attributes | None = None,
+    protection_storage_masks: Sequence[int] | None = None,
+    name: str | None = None,
+    active: bool = False,
+) -> RegisterRequest:
+    """The *Register* request of `client.register_certificate`, without sending it.
+
+    Rust: `client.register_certificate(certificate, usage).into_request()`. The arguments are those of
+    `client.register_certificate`; send the request with `client.send`, check it
+    with `client.validate_request`, see it with `client.preview_request`,
+    or add it to a batch with `batch.add`.
+
+    An X.509 certificate as a file has it, in PEM or DER, whose key is for `usage`,
+    with the attributes that KMIP requires of one. Of a chain, each on its own.
+    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+    """
+    return RegisterRequest(**_shortcuts.registered("register_certificate", (certificate, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
+
+
 def revoke_request(
     unique_identifier: str | Id,
     revocation_reason: Item | Structure | None,
@@ -7222,7 +7554,11 @@ __all__ = [
     "modify_attribute_request",
     "re_key_key_pair_request",
     "re_key_request",
+    "register_certificate_request",
+    "register_private_key_request",
+    "register_public_key_request",
     "register_request",
+    "register_symmetric_key_request",
     "revoke_request",
     "set_attribute_request",
     "sign_request",

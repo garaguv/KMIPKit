@@ -33,9 +33,10 @@ const MODULES: [&str; 13] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 12] = [
+const AFTER_OPERATIONS: [&str; 13] = [
     "serve",
     "shortcuts",
+    "encoded",
     "detect",
     "envelope",
     "blind_index",

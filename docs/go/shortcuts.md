@@ -102,6 +102,10 @@ Those of the other operations have no options ([below](#the-other-operations)).
 | `create_ec_key_pair(curve, purpose)` | `kmipkit.NewECKeyPairRequest(curve, purpose, ...)`, or `client.CreateECKeyPair(ctx, ...)` | `CreateKeyPairOption` |
 | `create_key_pair_of(algorithm)` | `kmipkit.NewKeyPairOfRequest(algorithm, ...)`, or `client.CreateKeyPairOf(ctx, ...)` | `CreateKeyPairOption` |
 | `register(object)` | `kmipkit.NewRegisterRequest(object, ...)` | `RegisterOption` |
+| `register_symmetric_key(algorithm, key, usage)` | `kmipkit.NewSymmetricKeyRegisterRequest(algorithm, key, usage, ...)`, or `client.RegisterSymmetricKey(ctx, ...)` | `RegisterOption` |
+| `register_private_key(key, usage, passphrase)` | `kmipkit.NewPrivateKeyRegisterRequest(key, usage, passphrase, ...)`, or `client.RegisterPrivateKey(ctx, ...)` | `RegisterOption` |
+| `register_public_key(key, usage)` | `kmipkit.NewPublicKeyRegisterRequest(key, usage, ...)`, or `client.RegisterPublicKey(ctx, ...)` | `RegisterOption` |
+| `register_certificate(certificate, usage)` | `kmipkit.NewCertificateRegisterRequest(certificate, usage, ...)`, or `client.RegisterCertificate(ctx, ...)` | `RegisterOption` |
 | `locate()` | `kmipkit.NewLocateRequest(...)` | `LocateOption` |
 | `get(id)` | `kmipkit.NewGetRequest(id, ...)` | `GetOption` |
 | `get_attributes(id)` | `kmipkit.NewGetAttributesRequest(id, ...)` | `GetAttributesOption` |

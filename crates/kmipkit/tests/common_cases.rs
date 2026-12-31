@@ -3,6 +3,7 @@
 
 mod certificates;
 mod fake;
+mod fips;
 mod servers;
 
 use std::fs;
@@ -35,7 +36,7 @@ use kmipkit::protocol::operations::{
     DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
     DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetRequest, GetResponse, KeyPurpose,
     KeyWrappingSpecification, NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse,
-    RegisterRequest, SetEndpointRoleRequest, SetEndpointRoleResponse,
+    RegisterRequest, RegisterResponse, SetEndpointRoleRequest, SetEndpointRoleResponse,
 };
 use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
@@ -43,7 +44,7 @@ use kmipkit::spec::{
     AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType,
     BatchErrorContinuationOption, CertificateType, CredentialType, CryptographicAlgorithm,
     CryptographicUsageMask, DerivationMethod, EndpointRole, Enumeration, HashingAlgorithm,
-    InteropFunction, KeyFormatType, LinkType, ObjectType, Operation, ProtectionStorageMask,
+    InteropFunction, KeyFormatType, LinkType, Mask, ObjectType, Operation, ProtectionStorageMask,
     QueryFunction, ResultReason, ResultStatus, RevocationReasonCode, SecretDataType,
     SplitKeyMethod, State, Tag, WrappingMethod, value_from_name, value_in_version, value_name,
     value_wire_name, values_of,
@@ -1340,6 +1341,67 @@ fn common_keys_made_for_one_thing() {
             let payload = item.child(Tag::RequestPayload).unwrap();
             let written = ttlv::encode(payload).unwrap();
             assert_eq!(without_its_date(&written), expected, "{row:?}");
+        }
+    }
+}
+
+/// Asks for the *Register* of a line of `keys_and_certificates_registered`.
+fn register_the_line(client: &mut Client, row: &[&str]) -> Result<RegisterResponse, Error> {
+    let usage = CryptographicUsageMask::from_bits(row[2].parse().unwrap());
+    let passphrase = String::from_utf8(hex(row[3])).unwrap();
+    let passphrase = (!passphrase.is_empty()).then_some(passphrase.as_str());
+    let data = hex(row[4]);
+    match row[0] {
+        "symmetric_key" => {
+            let algorithm = CryptographicAlgorithm::from_value(row[1].parse().unwrap()).unwrap();
+            client.register_symmetric_key(algorithm, data, usage)?
+        }
+        "private_key" => client.register_private_key(&data, usage, passphrase)?,
+        "public_key" => client.register_public_key(&data, usage)?,
+        _ => client.register_certificate(&data, usage)?,
+    }
+    .send()
+}
+
+#[test]
+fn common_keys_and_certificates_registered() {
+    for row in rows("keys_and_certificates_registered") {
+        let (mut client, shared) = in_memory();
+        let sent = register_the_line(&mut client, &row);
+        let received = received(&shared);
+        let without =
+            row.last() == Some(&"not_in_fips") && fips::refuses("a line of the common cases");
+        let said = match if without { "unreadable" } else { row[5] } {
+            "unreadable" => matches!(sent, Err(Error::Key(_))),
+            "refused" => matches!(sent, Err(Error::InvalidRequest(_))),
+            expected => {
+                assert_eq!(received.len(), 1, "{row:?}: {sent:?}");
+                let message = received[0].encode().unwrap();
+                let item = message.child(Tag::BatchItem).unwrap();
+                let payload = item.child(Tag::RequestPayload).unwrap();
+                assert_eq!(ttlv::encode(payload).unwrap(), hex(expected), "{row:?}");
+                continue;
+            }
+        };
+        assert!(said && received.is_empty(), "{row:?}: {sent:?}");
+        assert!(!format!("{sent:?}").contains("another"), "{sent:?}");
+    }
+}
+
+#[test]
+fn common_objects_as_files() {
+    for row in rows("objects_as_files") {
+        let item = ttlv::decode(&hex(row[0])).unwrap();
+        let object = ManagedObject::decode(&item, Version::V2_1).unwrap();
+        let (der, pem) = (object.to_der(), object.to_pem());
+        if row[1] == "unreadable" {
+            for error in [der.err(), pem.err()] {
+                let said = matches!(&error, Some(Error::Key(why)) if why.contains(row[2]));
+                assert!(said, "{row:?}: {error:?}");
+            }
+        } else {
+            assert_eq!(der.unwrap().to_vec(), hex(row[1]));
+            assert_eq!(pem.unwrap().as_bytes(), hex(row[2]));
         }
     }
 }

@@ -88,6 +88,10 @@ take it anyway. A variable that may be null has its type, and chooses:
 | `create_ec_key_pair(curve, purpose)` | `client.createEcKeyPair(curve, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_key_pair_of(algorithm)` | `client.createKeyPairOf(algorithm)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `register(object)` | `client.register(object)`, the object an `Item` (`Structures.symmetricKey(...)`...) | `RegisterCall<RegisterResponse>` |
+| `register_symmetric_key(algorithm, key, usage)` | `client.registerSymmetricKey(algorithm, key, usage)` | `RegisterCall<RegisterResponse>` |
+| `register_private_key(key, usage, passphrase)` | `client.registerPrivateKey(key, usage, passphrase)` | `RegisterCall<RegisterResponse>` |
+| `register_public_key(key, usage)` | `client.registerPublicKey(key, usage)` | `RegisterCall<RegisterResponse>` |
+| `register_certificate(certificate, usage)` | `client.registerCertificate(certificate, usage)` | `RegisterCall<RegisterResponse>` |
 | `locate()` | `client.locate()` | `LocateCall<LocateResponse>` |
 | `get(id)` | `client.get(id)` | `GetCall<GetResponse>` |
 | `get_attributes(id)` | `client.getAttributes(id)` | `GetAttributesCall<GetAttributesResponse>` |

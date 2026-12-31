@@ -32,6 +32,7 @@ pub mod byok;
 pub mod client;
 pub mod convert;
 pub mod detect;
+pub mod encoded;
 pub mod envelope;
 #[rustfmt::skip]
 pub mod generated;

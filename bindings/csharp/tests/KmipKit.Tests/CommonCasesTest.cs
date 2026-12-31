@@ -1024,6 +1024,78 @@ public sealed class CommonCasesTest
         }
     }
 
+    private static async Task RegisterTheLine(AsyncPool pool, string[] row)
+    {
+        uint usage = uint.Parse(row[2], CultureInfo.InvariantCulture);
+        byte[] data = Unhex(row[4]);
+        string? passphrase = row[3] == "-" ? null : System.Text.Encoding.UTF8.GetString(Unhex(row[3]));
+        await (row[0] switch
+        {
+            "symmetric_key" => pool.RegisterSymmetricKey(uint.Parse(row[1], CultureInfo.InvariantCulture), data, usage).Send(),
+            "private_key" => pool.RegisterPrivateKey(data, usage, passphrase).Send(),
+            "public_key" => pool.RegisterPublicKey(data, usage).Send(),
+            _ => pool.RegisterCertificate(data, usage).Send(),
+        });
+    }
+
+    private static void RegisterTheLine(Client client, string[] row)
+    {
+        uint usage = uint.Parse(row[2], CultureInfo.InvariantCulture);
+        byte[] data = Unhex(row[4]);
+        string? passphrase = row[3] == "-" ? null : System.Text.Encoding.UTF8.GetString(Unhex(row[3]));
+        _ = row[0] switch
+        {
+            "symmetric_key" => client.RegisterSymmetricKey(uint.Parse(row[1], CultureInfo.InvariantCulture), data, usage).Send(),
+            "private_key" => client.RegisterPrivateKey(data, usage, passphrase).Send(),
+            "public_key" => client.RegisterPublicKey(data, usage).Send(),
+            _ => client.RegisterCertificate(data, usage).Send(),
+        };
+    }
+
+    private static void CheckTheFile(string[] row, KmipException failed, List<Item> sent)
+    {
+        Assert.DoesNotContain("another", failed.ToString(), StringComparison.Ordinal);
+        if (row[5] is "unreadable" or "refused")
+        {
+            Assert.Equal(row[5] == "refused" ? ErrorKind.InvalidRequest : ErrorKind.Configuration, failed.Kind);
+            Assert.Empty(sent);
+            return;
+        }
+        Item payload = Assert.Single(sent).Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!;
+        Assert.Equal(row[5], Convert.ToHexString(payload.Encode(Encoding.Ttlv)), ignoreCase: true);
+    }
+
+    [Fact]
+    public async Task CommonKeysAndCertificatesRegistered()
+    {
+        foreach (string[] row in Rows("keys_and_certificates_registered"))
+        {
+            (Client client, List<Item> sent) = Connected();
+            using Client open = client;
+            CheckTheFile(row, Assert.ThrowsAny<KmipException>(() => RegisterTheLine(client, row)), sent);
+            var transport = new InMemory();
+            await using var pool = AsyncPool.Over(transport, KmipVersion.V2_1);
+            CheckTheFile(row, await Assert.ThrowsAnyAsync<KmipException>(() => RegisterTheLine(pool, row)), transport.Sent);
+        }
+    }
+
+    [Fact]
+    public void CommonObjectsAsFiles()
+    {
+        foreach (string[] row in Rows("objects_as_files"))
+        {
+            Item item = Item.Decode(Encoding.Ttlv, Unhex(row[0]));
+            if (row[1] == "unreadable")
+            {
+                Assert.Contains(row[2], Fails(ErrorKind.Configuration, () => item.ToDer()).Message, StringComparison.Ordinal);
+                Assert.Contains(row[2], Fails(ErrorKind.Configuration, () => item.ToPem()).Message, StringComparison.Ordinal);
+                continue;
+            }
+            Assert.Equal(Unhex(row[1]), item.ToDer());
+            Assert.Equal(System.Text.Encoding.ASCII.GetString(Unhex(row[2])), item.ToPem());
+        }
+    }
+
     [Fact]
     public void CommonUsageAndDateSaidAgain()
     {

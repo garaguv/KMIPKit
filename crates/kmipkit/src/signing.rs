@@ -24,6 +24,7 @@
 //!
 //! [`docs/platform-keys.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/platform-keys.md
 
+use openssl::asn1::Asn1Object;
 use openssl::bn::{BigNum, BigNumContext};
 use openssl::ec::{EcGroup, EcKey, EcPoint};
 use openssl::ecdsa::EcdsaSig;
@@ -31,17 +32,18 @@ use openssl::error::ErrorStack;
 use openssl::hash::MessageDigest;
 use openssl::md::Md;
 use openssl::nid::Nid;
-use openssl::pkey::{Id, PKey, Public};
+use openssl::pkey::{Id, PKey, Private, Public};
 use openssl::pkey_ctx::PkeyCtx;
 use openssl::rsa::{Padding, Rsa};
 use openssl::sign::{RsaPssSaltlen, Verifier};
 
 use crate::protocol::Identifier;
 use crate::protocol::attributes::CryptographicParameters;
-use crate::protocol::objects::{KeyMaterial, ManagedObject};
+use crate::protocol::objects::{KeyBlock, KeyMaterial, ManagedObject};
 use crate::protocol::operations::{Data, DecryptRequest, SignRequest};
 use crate::spec::{
-    CryptographicAlgorithm, HashingAlgorithm, KeyFormatType, PaddingMethod, RecommendedCurve,
+    CryptographicAlgorithm, Enumeration as _, HashingAlgorithm, KeyFormatType, PaddingMethod,
+    RecommendedCurve,
 };
 use crate::{Client, Error, Secret};
 
@@ -386,6 +388,11 @@ impl PublicKey {
                 got.object_type
             )));
         };
+        Self::of_block(block)
+    }
+
+    /// The public key of a *Key Block*, in any of the formats of one.
+    pub(crate) fn of_block(block: &KeyBlock) -> Result<PublicKey, Error> {
         let format = block.key_format_type;
         let kmip = block.cryptographic_algorithm.and_then(|kind| kind.known());
         let of_plain = |bytes: &[u8]| {
@@ -699,6 +706,15 @@ const PLAIN: [Plain; 5] = [
     },
 ];
 
+/// The algorithm of a SubjectPublicKeyInfo of those whose key is only bytes.
+pub(crate) fn plain_algorithm(der: &[u8]) -> Option<CryptographicAlgorithm> {
+    let mut all = PLAIN.iter();
+    let found = all.find(|plain| {
+        der.starts_with(plain.prefix) && der.len() == plain.prefix.len() + plain.size
+    });
+    found.map(|plain| plain.kmip)
+}
+
 /// R and S of an ECDSA signature in DER, each written with `size` bytes.
 fn fixed(der: &[u8], size: i32) -> Option<Vec<u8>> {
     let signature = EcdsaSig::from_der(der).ok()?;
@@ -707,18 +723,60 @@ fn fixed(der: &[u8], size: i32) -> Option<Vec<u8>> {
     Some(both)
 }
 
+/// The group of a curve of KMIP, which OpenSSL knows by another name.
+fn group_of(curve: Option<RecommendedCurve>) -> Result<EcGroup, ErrorStack> {
+    let name = curve.map_or("", |curve| curve.name());
+    let name = match name {
+        "P-192" => "prime192v1".to_string(),
+        "P-224" => "secp224r1".to_string(),
+        "P-256" => "prime256v1".to_string(),
+        "P-384" => "secp384r1".to_string(),
+        "P-521" => "secp521r1".to_string(),
+        "B-163" => "sect163r2".to_string(),
+        name => {
+            let starts = [
+                ("K-", "sect", "k1"),
+                ("B-", "sect", "r1"),
+                ("BRAINPOOLP", "brainpoolP", ""),
+                ("ANSIX9P", "prime", ""),
+                ("ANSIX9C2", "c2", ""),
+                ("", "", ""),
+            ];
+            let mut all = starts.iter().filter_map(|(kmip, start, end)| {
+                let rest = name.strip_prefix(kmip)?.to_lowercase();
+                Some(format!("{start}{rest}{end}"))
+            });
+            all.next().unwrap_or_default()
+        }
+    };
+    EcGroup::from_curve_name(Asn1Object::from_str(&name)?.nid())
+}
+
 fn transparent_ec(
     curve: Option<RecommendedCurve>,
     point: &[u8],
 ) -> Result<PKey<Public>, ErrorStack> {
-    let group = EcGroup::from_curve_name(match curve {
-        Some(RecommendedCurve::P256) => Nid::X9_62_PRIME256V1,
-        Some(RecommendedCurve::P384) => Nid::SECP384R1,
-        Some(RecommendedCurve::P521) => Nid::SECP521R1,
-        _ => Nid::UNDEF,
-    })?;
+    let group = group_of(curve)?;
     let point = EcPoint::from_bytes(&group, point, &mut *BigNumContext::new()?)?;
     PKey::from_ec_key(EcKey::from_public_key(&group, &point)?)
+}
+
+/// The private key whose number is `d`, with its public point, which KMIP does
+/// not give.
+pub(crate) fn transparent_ec_private(
+    curve: Option<RecommendedCurve>,
+    d: &[u8],
+) -> Result<PKey<Private>, ErrorStack> {
+    let group = group_of(curve)?;
+    // Erased when it is dropped.
+    let mut number = BigNum::new_secure()?;
+    number.copy_from_slice(d)?;
+    number.set_const_time();
+    let mut point = EcPoint::new(&group)?;
+    point.mul_generator2(&group, &number, &mut *BigNumContext::new_secure()?)?;
+    let key = EcKey::from_private_components(&group, &number, &point)?;
+    key.check_key()?;
+    PKey::from_ec_key(key)
 }
 
 fn transparent_rsa(modulus: &[u8], exponent: &[u8]) -> Result<PKey<Public>, ErrorStack> {
@@ -728,13 +786,47 @@ fn transparent_rsa(modulus: &[u8], exponent: &[u8]) -> Result<PKey<Public>, Erro
 
 fn unreadable(format: &str) -> Error {
     Error::Key(format!(
-        "the public key came in the format {format}, and what it holds is not a key that signs"
+        "the public key came in the format {format}, and no public key can be read in it"
     ))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every curve of KMIP has its name in OpenSSL, but for those that it does not
+    /// have as a group.
+    #[test]
+    fn every_curve_has_its_name_in_openssl() {
+        let named = |curve: &RecommendedCurve| match group_of(Some(*curve)) {
+            Ok(_) => true,
+            // Its name is known: a build of OpenSSL may lack the curve.
+            Err(error) => !error.to_string().contains("unknown object name"),
+        };
+        let without: Vec<_> = (1..=0x4d)
+            .filter_map(RecommendedCurve::from_value)
+            .filter(|curve| !named(curve))
+            .map(|curve| curve.name())
+            .collect();
+        let expected = [
+            "CURVE25519",
+            "CURVE448",
+            "ANSIX9C2PNB176W1",
+            "ANSIX9C2TNB191V4",
+            "ANSIX9C2TNB191V5",
+            "ANSIX9C2TNB239V4",
+            "ANSIX9C2TNB239V5",
+            "CURVE25519PH",
+            "CURVE448PH",
+        ];
+        assert_eq!(without, expected);
+        let size = |curve| group_of(Some(curve)).unwrap().degree();
+        assert_eq!(size(RecommendedCurve::P224), 224);
+        assert_eq!(size(RecommendedCurve::P521), 521);
+        assert_eq!(size(RecommendedCurve::Secp256k1), 256);
+        assert_eq!(size(RecommendedCurve::Brainpoolp384r1), 384);
+        assert!(group_of(None).is_err());
+    }
 
     /// A signature in DER is R and S of the size of the curve, whatever the
     /// size of its two numbers: a short one, and one with a zero before it.
