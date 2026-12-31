@@ -40,8 +40,8 @@ pub const KMIP_TRANSFER_MATERIAL_PUBLIC: u32 = 3;
 /// In clear through the memory of this process.
 pub const KMIP_TRANSFER_MATERIAL_CLEAR: u32 = 4;
 
-/// How a transfer is done (`kmip_transfer`). What is zero or null is the
-/// default.
+/// How a transfer is done (`kmip_transfer`). Give `everything` or `only`; what
+/// else is zero or null is the default.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct kmip_transfer_options {
@@ -63,9 +63,12 @@ pub struct kmip_transfer_options {
     pub wrapping_key_in_source: *const c_char,
     /// The same key, by its *Unique Identifier* in the target.
     pub wrapping_key_in_target: *const c_char,
-    /// Only these objects, by their *Unique Identifier* in the source. Null
-    /// `items`: every one the client can see; a list of none moves none.
+    /// Only these objects, by their *Unique Identifier* in the source; a list
+    /// of none, with its `items`, moves none. Null `items`: say `everything`.
     pub only: kmip_list<*const c_char>,
+    /// Every object that the client of the source can see. Either this or
+    /// `only` has to be given, and not both. From 2.0.0 on.
+    pub everything: bool,
 }
 
 /// What became of an object of the source. The library makes it and it lives
@@ -192,9 +195,10 @@ fn of_object(object: &TransferredObject, owner: &mut kmip_owner) -> kmip_transfe
 /// `options` is null or points to a `kmip_transfer_options` that keeps the
 /// rules of the header.
 unsafe fn read(options: *const kmip_transfer_options) -> Result<TransferOptions, Failure> {
-    let mut read = TransferOptions::new();
+    let nothing_said =
+        || Failure::argument("say what to move: everything, or only the objects of a list");
     if options.is_null() {
-        return Ok(read);
+        return Err(nothing_said());
     }
     // SAFETY: the caller's promise, here and below.
     let options: kmip_transfer_options =
@@ -203,7 +207,22 @@ unsafe fn read(options: *const kmip_transfer_options) -> Result<TransferOptions,
         .map_err(|failure| failure.at("wrapping_key_in_source"))?;
     let in_target = unsafe { text(options.wrapping_key_in_target) }
         .map_err(|failure| failure.at("wrapping_key_in_target"))?;
-    read = match (in_source, in_target) {
+    if options.only.is_none() && options.only.count != 0 {
+        return Err(Failure::argument("only: the items are required"));
+    }
+    let read = match (options.everything, options.only.is_none()) {
+        (true, true) => TransferOptions::everything(),
+        (false, false) => {
+            let only = unsafe { options.only.values() }?
+                .iter()
+                .map(|id| unsafe { required_text(*id) })
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|failure| failure.at("only"))?;
+            TransferOptions::only(only)
+        }
+        _ => return Err(nothing_said()),
+    };
+    let read = match (in_source, in_target) {
         (Some(in_source), Some(in_target)) => read.wrapping_key(in_source, in_target),
         (None, None) => read,
         _ => {
@@ -212,17 +231,6 @@ unsafe fn read(options: *const kmip_transfer_options) -> Result<TransferOptions,
             ));
         }
     };
-    if options.only.is_none() && options.only.count != 0 {
-        return Err(Failure::argument("only: the items are required"));
-    }
-    if !options.only.is_none() {
-        let only = unsafe { options.only.values() }?
-            .iter()
-            .map(|id| unsafe { required_text(*id) })
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|failure| failure.at("only"))?;
-        read = read.only(only);
-    }
     Ok(read
         .dry_run(options.dry_run)
         .allow_clear_material(options.allow_clear_material)
@@ -232,7 +240,7 @@ unsafe fn read(options: *const kmip_transfer_options) -> Result<TransferOptions,
 
 /// Moves the objects of the server of `source` to that of `target`, which are
 /// two clients, each with its own version of KMIP and profile. The source is
-/// only read. `options` may be null: the defaults.
+/// only read. `options` says what to move, and how.
 ///
 /// `source_name` is a name for the source, that you choose and keep: 1 to 64
 /// letters, digits, `-`, `_` or `.`. Every object that is made has it, in an
@@ -250,7 +258,7 @@ unsafe fn read(options: *const kmip_transfer_options) -> Result<TransferOptions,
 ///
 /// # Safety
 /// `source` and `target` are two clients of this library; `source_name` and
-/// `journal` C text; `options` null or from `KMIP_TRANSFER_OPTIONS_INIT`;
+/// `journal` C text; `options` from `KMIP_TRANSFER_OPTIONS_INIT`;
 /// `report` a place for a pointer.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_transfer(

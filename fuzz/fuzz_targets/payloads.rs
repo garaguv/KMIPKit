@@ -12,7 +12,7 @@ use kmipkit::{Version, ttlv};
 use libfuzzer_sys::fuzz_target;
 
 fn read<P: Payload>(fields: &[ttlv::Ttlv]) {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         if let Ok(payload) = P::decode(fields, version) {
             let _ = payload.encode(version);
         }

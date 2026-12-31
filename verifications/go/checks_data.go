@@ -247,7 +247,7 @@ func (s *session) newIndexKey(envelope *kmipkit.Envelope) ([]byte, bool) {
 	if s.connection() == nil {
 		return nil, false
 	}
-	sealed, err := kmipkit.NewBlindIndexKey(envelope, s.client)
+	sealed, err := kmipkit.NewBlindIndexKeyForAnyColumn(envelope, s.client)
 	return sealed, s.settle("Make the key of the index", err)
 }
 

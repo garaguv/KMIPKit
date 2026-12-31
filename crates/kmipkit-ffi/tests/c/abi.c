@@ -113,6 +113,14 @@ static kmip_options options(void)
     return options;
 }
 
+/* Says what is done with attributes that cannot be read, and nothing else. */
+static kmip_status unreadable(kmip_client *client, uint32_t what, kmip_error **error)
+{
+    kmip_settings settings = KMIP_SETTINGS_INIT;
+    settings.unreadable_attributes = what;
+    return kmip_client_set_settings(client, &settings, error);
+}
+
 /* An AES key of 256 bits called `name`; the caller frees the identifier. */
 static char *create_key(kmip_client *client, const char *name)
 {
@@ -771,8 +779,7 @@ static void test_key_lifecycle(void)
     keep.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
     for (int told = 0; told < 3; told++) {
         if (told == 2) {
-            OK(kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP,
-                                                     &error));
+            OK(unreadable(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
         }
         OK(kmip_send_raw(client, KMIP_OPERATION_GET_ATTRIBUTES, &attributes_of,
                          told == 1 ? &keep : NULL, &payload, &error));
@@ -788,7 +795,7 @@ static void test_key_lifecycle(void)
     CHECK(read.unread_attributes.count == 1 &&
           kmip_item_tag(read.unread_attributes.items[0]) == KMIP_TAG_SHORT_UNIQUE_IDENTIFIER);
     kmip_response_free(&read);
-    OK(kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_FAIL, &error));
+    OK(unreadable(client, KMIP_UNREADABLE_ATTRIBUTES_FAIL, &error));
 
     /* An operation the server does not have. */
     kmip_check_request check = KMIP_CHECK_REQUEST_INIT;
@@ -926,14 +933,14 @@ static void test_sizes(void)
         kmip_settings settings;
         unsigned char bytes[sizeof(kmip_settings) + PAST];
     } settings;
-    OK(kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
+    OK(unreadable(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
     memset(settings.bytes, 0xAB, sizeof settings.bytes);
     settings.settings.size = offsetof(kmip_settings, enumeration_names);
     OK(kmip_client_settings(client, &settings.settings, &error));
     CHECK(settings.settings.tag_names == 0);
     CHECK(untouched(settings.bytes, offsetof(kmip_settings, enumeration_names),
                     sizeof settings.bytes, 0xAB));
-    OK(kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_FAIL, &error));
+    OK(unreadable(client, KMIP_UNREADABLE_ATTRIBUTES_FAIL, &error));
 
     /* A buffer needs room for its pointer and its length. */
     kmip_item *item = kmip_item_text(KMIP_TAG_NAME_VALUE, "x");
@@ -1260,6 +1267,46 @@ static void *pool_worker(void *argument)
         kmip_client_free(client);
     }
     return NULL;
+}
+
+static void count_told(void *user)
+{
+    ++*(_Atomic int *)user;
+}
+
+/* The turns of a program with a loop of its own. */
+static void test_pool_turn(void)
+{
+    kmip_options opts = options();
+    opts.pool_wait_ms = 200;
+    kmip_pool *pool = NULL;
+    OK(kmip_pool_new(&opts, 1, &pool, &error));
+    _Atomic int told = 0;
+    kmip_pool_turn *turns[3];
+    for (int i = 0; i < 3; i++) {
+        OK(kmip_pool_turn_new(pool, count_told, &told, &turns[i], &error));
+    }
+    CHECK(kmip_pool_turn_left_ms(turns[0]) == 0);
+    const int64_t left = kmip_pool_turn_left_ms(turns[1]);
+    CHECK(left > 0 && left <= 200);
+    kmip_client *client = NULL;
+    OK(kmip_pool_turn_take(turns[0], &client, &error));
+    /* One leaves the queue, and the connection is for the next. */
+    kmip_pool_turn_free(turns[1]);
+    kmip_client_free(client);
+    CHECK(told == 1 && kmip_pool_turn_left_ms(turns[2]) == 0);
+    OK(kmip_pool_turn_take(turns[2], &client, &error));
+    kmip_client *late = NULL;
+    kmip_error *error = NULL;
+    OK(kmip_pool_turn_new(pool, NULL, NULL, &turns[0], &error));
+    CHECK(kmip_pool_turn_take(turns[0], &late, &error) == KMIP_STATUS_POOL_TIMEOUT);
+    CHECK(late == NULL && told == 1);
+    kmip_error_free(error);
+    CHECK(kmip_pool_turn_take(NULL, &late, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_pool_turn_left_ms(NULL) == 0);
+    kmip_pool_turn_free(NULL);
+    kmip_client_free(client);
+    kmip_pool_free(pool);
 }
 
 static void test_pool(void)
@@ -4793,8 +4840,10 @@ static void test_async_pool_changes(void)
     kmip_vendor vendor = KMIP_VENDOR_INIT;
     vendor.product = "Cosmian KMS";
     OK(kmip_async_pool_add_vendor(pool, &vendor, &error));
-    OK(kmip_async_pool_set_unreadable_attributes(pool, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
     kmip_settings settings = KMIP_SETTINGS_INIT;
+    settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
+    OK(kmip_async_pool_set_settings(pool, &settings, &error));
+    settings.unreadable_attributes = 0;
     OK(kmip_async_pool_settings(pool, &settings, &error));
     CHECK(settings.unreadable_attributes == KMIP_UNREADABLE_ATTRIBUTES_KEEP);
 
@@ -4803,7 +4852,8 @@ static void test_async_pool_changes(void)
     REFUSED(kmip_async_pool_add_credential(NULL, eva, &error));
     REFUSED(kmip_async_pool_remove_credential(NULL, eva, NULL, &error));
     REFUSED(kmip_async_pool_add_vendor(pool, NULL, &error));
-    REFUSED(kmip_async_pool_set_unreadable_attributes(pool, 7, &error));
+    settings.unreadable_attributes = 7;
+    REFUSED(kmip_async_pool_set_settings(pool, &settings, &error));
     REFUSED(kmip_async_pool_set_settings(pool, NULL, &error));
     REFUSED(kmip_async_pool_settings(NULL, &settings, &error));
     REFUSED(kmip_async_pool_set_trace(NULL, on_told, &told, &error));
@@ -5551,6 +5601,28 @@ static void common_async_transport_with_a_time_of_its_own(void)
     CHECK(outcome(&outcomes, 1) == KMIP_STATUS_TIMEOUT);
     CHECK(difftime(time(NULL), started) < 20);
     answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&outcomes);
+}
+
+static void common_async_transport_with_a_wait_of_its_own(void)
+{
+    struct outcomes outcomes;
+    struct tunnel tunnel;
+    outcomes_start(&outcomes);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_transport transport = tunnel_transport(&tunnel);
+    transport.pool_wait_ms = 50;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
+    const time_t started = time(NULL);
+    ask_versions(pool, NULL, &outcomes);
+    ask_versions(pool, NULL, &outcomes);
+    CHECK(outcome(&outcomes, 1) == KMIP_STATUS_POOL_TIMEOUT);
+    CHECK(difftime(time(NULL), started) < 20);
+    answer_kept(&tunnel);
+    CHECK(outcome(&outcomes, 2) == KMIP_STATUS_OK);
     kmip_async_pool_free(pool);
     tunnel_end(&tunnel);
     outcomes_end(&outcomes);
@@ -6522,7 +6594,7 @@ static void test_unread_answer(void)
     kmip_bytes kept = kmip_error_unread_answer(got);
     CHECK(kept.len == 12 && memcmp(kept.data, json, 12) == 0);
     CHECK(kmip_error_unread_answer_length(got) == strlen(json));
-    CHECK(kmip_error_unread_answer_encoding(got) == KMIP_ENCODING_JSON);
+    CHECK(kmip_error_unread_encoding(got) == KMIP_ENCODING_JSON);
     CHECK(strstr(kmip_error_unread_answer_text(got), "[truncated: 12 of") != NULL);
     /* A copy keeps it too. */
     kmip_error *copy = kmip_error_clone(got);
@@ -6544,7 +6616,7 @@ static void test_unread_answer(void)
     got = unread(KMIP_ENCODING_TTLV, 64, 0);
     kept = kmip_error_unread_answer(got);
     CHECK(kept.len == 16 && kept.data[0] == 0x42 && kept.data[11] == 0xFF);
-    CHECK(kmip_error_unread_answer_encoding(got) == KMIP_ENCODING_TTLV);
+    CHECK(kmip_error_unread_encoding(got) == KMIP_ENCODING_TTLV);
     CHECK(strncmp(kmip_error_unread_answer_text(got), "42007B01", 8) == 0);
     kmip_error_free(got);
 
@@ -7619,7 +7691,7 @@ static void test_shortcuts_round_trip(void)
         return;
     }
     /* The test server answers Get Attributes with one attribute written against KMIP. */
-    OK(kmip_client_set_unreadable_attributes(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
+    OK(unreadable(client, KMIP_UNREADABLE_ATTRIBUTES_KEEP, &error));
 
     kmip_attributes *named = kmip_attributes_new();
     CHECK(kmip_attributes_add_name(named, "abi-round-trip", 0));
@@ -7764,6 +7836,7 @@ int main(void)
     test_receipts();
     test_closed_pool();
     test_pool();
+    test_pool_turn();
     test_pool_request();
     test_connection_errors();
     test_transport_and_handler();
@@ -7798,6 +7871,7 @@ int main(void)
     common_async_pool_closed_at_once();
     common_async_pool_opening_that_is_ended();
     common_async_transport_with_a_time_of_its_own();
+    common_async_transport_with_a_wait_of_its_own();
     common_trace_of_a_cancelled_call();
     test_header_fields();
     test_vendor_operation();

@@ -109,7 +109,8 @@ fn asked_versions() -> Result<Option<Vec<Version>>, String> {
     let mut versions = Vec::new();
     for name in names {
         let version = Version::ALL
-            .into_iter()
+            .iter()
+            .copied()
             .find(|version| version.to_string() == name)
             .ok_or_else(|| format!("--versions {name}: KMIPKit speaks 2.0, 2.1 and 3.0"))?;
         if !versions.contains(&version) {
@@ -227,7 +228,8 @@ fn run() -> Result<bool, String> {
         None => {
             let offered: Vec<&str> = server.versions.split(", ").collect();
             let versions: Vec<Version> = Version::ALL
-                .into_iter()
+                .iter()
+                .copied()
                 .filter(|version| offered.contains(&version.to_string().as_str()))
                 .collect();
             if versions.is_empty() {

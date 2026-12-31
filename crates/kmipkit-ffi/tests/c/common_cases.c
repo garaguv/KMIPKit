@@ -920,6 +920,37 @@ static bool has_bytes(const kmip_item *item, const char *digits)
     return found;
 }
 
+static void adjustment(const row *row)
+{
+    struct in_memory on = {0};
+    open_in_memory(&on);
+    uint8_t bytes[FIELD];
+    const size_t len = unhex(row->field[1], bytes);
+    kmip_item *amount = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, bytes, len, &amount, &error));
+    kmip_item *date = kmip_item_attribute_reference(KMIP_TAG_ACTIVATION_DATE);
+    kmip_adjust_attribute_request request = KMIP_ADJUST_ATTRIBUTE_REQUEST_INIT;
+    request.unique_identifier.text = "a-key";
+    request.attribute_reference = date;
+    request.adjustment_type = KMIP_ADJUSTMENT_TYPE_INCREMENT;
+    request.adjustment_value = amount;
+    kmip_adjust_attribute_response response = KMIP_ADJUST_ATTRIBUTE_RESPONSE_INIT;
+    kmip_error *error = NULL;
+    /* The server of the test does no operation. */
+    CHECK(kmip_adjust_attribute(on.client, &request, &response, &error) != KMIP_STATUS_OK);
+    kmip_error_free(error);
+    kmip_response_free(&response);
+    CHECK(on.sent == 1 && has_bytes(on.first, row->field[1]));
+    kmip_item_free(date);
+    kmip_item_free(amount);
+    close_in_memory(&on);
+}
+
+static void common_adjustment_of_each_type(void)
+{
+    rows("adjustment_of_each_type", adjustment);
+}
+
 static kmip_status send_vendor_attribute(kmip_client *client, int step, kmip_error **error)
 {
     kmip_status status;
@@ -2110,6 +2141,7 @@ static void common_unread_answer_says_its_encoding(void)
     kmip_error *error = NULL;
     CHECK(kmip_connect(&options, &client, &error) == KMIP_STATUS_CONNECTION);
     CHECK(!kmip_error_has_unread_answer(error));
+    CHECK(kmip_error_unread_encoding(error) == KMIP_ENCODING_UNKNOWN);
     kmip_error_free(error);
 }
 
@@ -3141,6 +3173,7 @@ int main(void)
     common_names_in_json_and_xml();
     common_message_with_its_header();
     common_structure_missing_or_unexpected();
+    common_adjustment_of_each_type();
     common_vendor_attribute_by_its_name();
     common_message_extensions();
     common_vendor_of_the_program();

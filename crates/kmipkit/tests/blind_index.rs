@@ -86,6 +86,36 @@ fn common_blind_index_vectors() {
 }
 
 #[test]
+fn common_made_by_an_older_version() {
+    let certificates = certificates::Certificates::new();
+    let server = servers::serve_envelope_vectors(&certificates);
+    let builder = Client::builder("localhost").port(server.port);
+    let builder = builder.tls(certificates.config()).version(Version::V2_1);
+    let mut client = builder.connect().unwrap();
+    let envelope = Envelope::new("vector-kms-key");
+    for row in rows("made_by_an_older_version") {
+        if row[0] == "value" {
+            let opened = envelope.open(&mut client, &hex(row[3]), &hex(row[1]));
+            assert_eq!(opened.unwrap()[..], hex(row[2]), "{row:?}");
+            continue;
+        }
+        let (column, value, key) = (hex(row[1]), hex(row[2]), hex(row[3]));
+        let index = BlindIndex::open(&envelope, &mut client, &key, &column).unwrap();
+        assert_eq!(index.fingerprint(&value).unwrap(), row[4], "{row:?}");
+        match BlindIndex::open_bound(&envelope, &mut client, &key, &column) {
+            Ok(index) => {
+                assert_eq!(row[0], "column");
+                assert_eq!(index.fingerprint(&value).unwrap(), row[4], "{row:?}");
+            }
+            Err(error) => {
+                assert_eq!(row[0], "any");
+                assert_eq!(error.kind(), ErrorKind::Integrity, "{error}");
+            }
+        }
+    }
+}
+
+#[test]
 fn common_blind_index_key_of_a_column() {
     const IBAN: &[u8] = b"customers.iban";
     const EMAIL: &[u8] = b"customers.email";
@@ -106,14 +136,14 @@ fn common_blind_index_key_of_a_column() {
     let of = |index: Result<BlindIndex, Error>| index.unwrap().fingerprint(b"a").unwrap();
 
     let mut maker = Client::over(shared.clone(), Version::V2_1);
-    let iban = BlindIndex::new_key_for(&envelope, &mut maker, IBAN).unwrap();
+    let iban = BlindIndex::new_key(&envelope, &mut maker, IBAN).unwrap();
     let (any, bound) = opens(&iban, IBAN);
     assert_eq!(of(any), of(bound));
     let (any, bound) = opens(&iban, EMAIL);
     refused(any);
     refused(bound);
 
-    let shared_key = BlindIndex::new_key(&envelope, &mut maker).unwrap();
+    let shared_key = BlindIndex::new_key_for_any_column(&envelope, &mut maker).unwrap();
     let (any, bound) = opens(&shared_key, IBAN);
     any.unwrap();
     refused(bound);
@@ -136,7 +166,7 @@ fn common_blind_index_key_of_a_column() {
 
     // Without a name it would be of no column again.
     for error in [
-        BlindIndex::new_key_for(&envelope, &mut maker, b"").unwrap_err(),
+        BlindIndex::new_key(&envelope, &mut maker, b"").unwrap_err(),
         BlindIndex::bind_key(&envelope, &mut maker, &shared_key, b"").unwrap_err(),
         BlindIndex::open_bound(&envelope, &mut maker, &iban, b"").unwrap_err(),
     ] {
@@ -163,8 +193,8 @@ fn common_blind_index_key_of_a_column() {
 fn a_new_key_is_random_and_a_rewrapped_one_is_the_same() {
     let (mut client, shared, old) = connected();
     let envelope = Envelope::new(&old);
-    let sealed_key = BlindIndex::new_key(&envelope, &mut client).unwrap();
-    let another = BlindIndex::new_key(&envelope, &mut client).unwrap();
+    let sealed_key = BlindIndex::new_key_for_any_column(&envelope, &mut client).unwrap();
+    let another = BlindIndex::new_key_for_any_column(&envelope, &mut client).unwrap();
     let index = BlindIndex::open(&envelope, &mut client, &sealed_key, b"t.c").unwrap();
     let other = BlindIndex::open(&envelope, &mut client, &another, b"t.c").unwrap();
     let before = shared.0.lock().unwrap().received.len();
@@ -203,7 +233,7 @@ fn what_is_not_a_key_of_an_index_does_not_open() {
 fn a_key_that_cannot_be_sealed_again_does_not_say_that_nothing_was_sent() {
     let (mut client, _, key) = connected();
     let envelope = Envelope::new(&key);
-    let sealed = BlindIndex::new_key(&envelope, &mut client).unwrap();
+    let sealed = BlindIndex::new_key_for_any_column(&envelope, &mut client).unwrap();
     let no_segment = Envelope::new(&key).segment_size(1);
     let error = BlindIndex::bind_key(&no_segment, &mut client, &sealed, b"iban").unwrap_err();
     assert!(!error.nothing_was_sent(), "{error}");

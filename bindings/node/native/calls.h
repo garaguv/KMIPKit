@@ -171,10 +171,6 @@ static void call_kmip_error_unread_answer_length(void *f, const value *a, value 
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_error *))f)(a[0].p);
 }
-static void call_kmip_error_unread_answer_encoding(void *f, const value *a, value *r) {
-    (void)a, (void)r;
-    r->u = ((uint32_t (*)(const kmip_error *))f)(a[0].p);
-}
 static void call_kmip_error_unread_encoding(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint32_t (*)(const kmip_error *))f)(a[0].p);
@@ -1076,10 +1072,6 @@ static void call_kmip_client_add_vendor(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_vendor *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
 }
-static void call_kmip_client_set_unreadable_attributes(void *f, const value *a, value *r) {
-    (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_client *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
-}
 static void call_kmip_client_set_settings(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_settings *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -1107,6 +1099,22 @@ static void call_kmip_pool_get(void *f, const value *a, value *r) {
 static void call_kmip_pool_try_get(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_pool *, kmip_client **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_pool_turn_new(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_pool *, kmip_turn_told, void *, kmip_pool_turn **, kmip_error **))f)(a[0].p, (kmip_turn_told)a[1].p, a[2].p, a[3].p, a[4].p);
+}
+static void call_kmip_pool_turn_left_ms(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->i = ((int64_t (*)(const kmip_pool_turn *))f)(a[0].p);
+}
+static void call_kmip_pool_turn_take(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_pool_turn *, kmip_client **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_pool_turn_free(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(kmip_pool_turn *))f)(a[0].p);
 }
 static void call_kmip_pool_size(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -1556,10 +1564,6 @@ static void call_kmip_async_pool_add_vendor(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_vendor *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
 }
-static void call_kmip_async_pool_set_unreadable_attributes(void *f, const value *a, value *r) {
-    (void)a, (void)r;
-    r->u = ((kmip_status (*)(const kmip_async_pool *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
-}
 static void call_kmip_async_pool_set_settings(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_settings *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -1608,7 +1612,7 @@ static void call_kmip_async_reply_fail_unsent(void *f, const value *a, value *r)
     (void)a, (void)r;
     ((void (*)(kmip_async_reply *, const char *))f)(a[0].p, a[1].p);
 }
-_Static_assert(sizeof(kmip_async_transport) == 88, "kmip_async_transport");
+_Static_assert(sizeof(kmip_async_transport) == 96, "kmip_async_transport");
 _Static_assert(offsetof(kmip_async_transport, size) == 0, "kmip_async_transport.size");
 _Static_assert(offsetof(kmip_async_transport, user) == 8, "kmip_async_transport.user");
 _Static_assert(offsetof(kmip_async_transport, exchange) == 16, "kmip_async_transport.exchange");
@@ -1620,6 +1624,7 @@ _Static_assert(offsetof(kmip_async_transport, tls_group) == 56, "kmip_async_tran
 _Static_assert(offsetof(kmip_async_transport, tls_details) == 64, "kmip_async_transport.tls_details");
 _Static_assert(offsetof(kmip_async_transport, limit_next_exchange) == 72, "kmip_async_transport.limit_next_exchange");
 _Static_assert(offsetof(kmip_async_transport, exchange_timeout_ms) == 80, "kmip_async_transport.exchange_timeout_ms");
+_Static_assert(offsetof(kmip_async_transport, pool_wait_ms) == 88, "kmip_async_transport.pool_wait_ms");
 static void call_kmip_async_pool_over(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_transport *, uint32_t, kmip_async_pool **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p);
@@ -3657,11 +3662,11 @@ static void call_kmip_sealed_info_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_sealed_info *))f)(a[0].p);
 }
-static void call_kmip_blind_index_new_key(void *f, const value *a, value *r) {
+static void call_kmip_blind_index_new_key_for_any_column(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
-static void call_kmip_blind_index_new_key_for(void *f, const value *a, value *r) {
+static void call_kmip_blind_index_new_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, a[5].p);
 }
@@ -3753,7 +3758,7 @@ static void call_kmip_tape_attributes_to_locate(void *f, const value *a, value *
     (void)a, (void)r;
     r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, kmip_attributes *, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p);
 }
-_Static_assert(sizeof(kmip_transfer_options) == 48, "kmip_transfer_options");
+_Static_assert(sizeof(kmip_transfer_options) == 56, "kmip_transfer_options");
 _Static_assert(offsetof(kmip_transfer_options, size) == 0, "kmip_transfer_options.size");
 _Static_assert(offsetof(kmip_transfer_options, dry_run) == 8, "kmip_transfer_options.dry_run");
 _Static_assert(offsetof(kmip_transfer_options, allow_clear_material) == 9, "kmip_transfer_options.allow_clear_material");
@@ -3762,6 +3767,7 @@ _Static_assert(offsetof(kmip_transfer_options, check_use) == 11, "kmip_transfer_
 _Static_assert(offsetof(kmip_transfer_options, wrapping_key_in_source) == 16, "kmip_transfer_options.wrapping_key_in_source");
 _Static_assert(offsetof(kmip_transfer_options, wrapping_key_in_target) == 24, "kmip_transfer_options.wrapping_key_in_target");
 _Static_assert(offsetof(kmip_transfer_options, only) == 32, "kmip_transfer_options.only");
+_Static_assert(offsetof(kmip_transfer_options, everything) == 48, "kmip_transfer_options.everything");
 _Static_assert(sizeof(kmip_transferred_object) == 112, "kmip_transferred_object");
 _Static_assert(offsetof(kmip_transferred_object, size) == 0, "kmip_transferred_object.size");
 _Static_assert(offsetof(kmip_transferred_object, source_id) == 8, "kmip_transferred_object.source_id");
@@ -4664,7 +4670,6 @@ static const struct function FUNCTIONS[] = {
     {"kmip_error_is_not_in_version", call_kmip_error_is_not_in_version, "p", 'b'},
     {"kmip_error_unread_answer", call_kmip_error_unread_answer, "p", 's'},
     {"kmip_error_unread_answer_length", call_kmip_error_unread_answer_length, "p", 'z'},
-    {"kmip_error_unread_answer_encoding", call_kmip_error_unread_answer_encoding, "p", 'u'},
     {"kmip_error_unread_encoding", call_kmip_error_unread_encoding, "p", 'u'},
     {"kmip_error_has_unread_answer", call_kmip_error_has_unread_answer, "p", 'b'},
     {"kmip_error_unread_answer_text", call_kmip_error_unread_answer_text, "p", 'p'},
@@ -4837,7 +4842,6 @@ static const struct function FUNCTIONS[] = {
     {"kmip_client_add_credential", call_kmip_client_add_credential, "ppp", 'u'},
     {"kmip_client_remove_credential", call_kmip_client_remove_credential, "pppp", 'u'},
     {"kmip_client_add_vendor", call_kmip_client_add_vendor, "ppp", 'u'},
-    {"kmip_client_set_unreadable_attributes", call_kmip_client_set_unreadable_attributes, "pup", 'u'},
     {"kmip_client_set_settings", call_kmip_client_set_settings, "ppp", 'u'},
     {"kmip_client_settings", call_kmip_client_settings, "ppp", 'u'},
     {"kmip_client_set_trace", call_kmip_client_set_trace, "pppp", 'u'},
@@ -4845,6 +4849,10 @@ static const struct function FUNCTIONS[] = {
     {"kmip_pool_new", call_kmip_pool_new, "pzpp", 'u'},
     {"kmip_pool_get", call_kmip_pool_get, "ppp", 'u'},
     {"kmip_pool_try_get", call_kmip_pool_try_get, "ppp", 'u'},
+    {"kmip_pool_turn_new", call_kmip_pool_turn_new, "ppppp", 'u'},
+    {"kmip_pool_turn_left_ms", call_kmip_pool_turn_left_ms, "p", 'l'},
+    {"kmip_pool_turn_take", call_kmip_pool_turn_take, "ppp", 'u'},
+    {"kmip_pool_turn_free", call_kmip_pool_turn_free, "p", 'v'},
     {"kmip_pool_size", call_kmip_pool_size, "p", 'z'},
     {"kmip_pool_idle", call_kmip_pool_idle, "p", 'z'},
     {"kmip_pool_in_use", call_kmip_pool_in_use, "p", 'z'},
@@ -4933,7 +4941,6 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_pool_add_credential", call_kmip_async_pool_add_credential, "ppp", 'u'},
     {"kmip_async_pool_remove_credential", call_kmip_async_pool_remove_credential, "pppp", 'u'},
     {"kmip_async_pool_add_vendor", call_kmip_async_pool_add_vendor, "ppp", 'u'},
-    {"kmip_async_pool_set_unreadable_attributes", call_kmip_async_pool_set_unreadable_attributes, "pup", 'u'},
     {"kmip_async_pool_set_settings", call_kmip_async_pool_set_settings, "ppp", 'u'},
     {"kmip_async_pool_settings", call_kmip_async_pool_settings, "ppp", 'u'},
     {"kmip_async_pool_set_trace", call_kmip_async_pool_set_trace, "pppp", 'u'},
@@ -5059,8 +5066,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_envelope_info", call_kmip_envelope_info, "pzpp", 'u'},
     {"kmip_envelope_info_file", call_kmip_envelope_info_file, "ppp", 'u'},
     {"kmip_sealed_info_free", call_kmip_sealed_info_free, "p", 'v'},
-    {"kmip_blind_index_new_key", call_kmip_blind_index_new_key, "pppp", 'u'},
-    {"kmip_blind_index_new_key_for", call_kmip_blind_index_new_key_for, "pppzpp", 'u'},
+    {"kmip_blind_index_new_key_for_any_column", call_kmip_blind_index_new_key_for_any_column, "pppp", 'u'},
+    {"kmip_blind_index_new_key", call_kmip_blind_index_new_key, "pppzpp", 'u'},
     {"kmip_blind_index_bind_key", call_kmip_blind_index_bind_key, "pppzpzpp", 'u'},
     {"kmip_blind_index_open", call_kmip_blind_index_open, "pppzpzpp", 'u'},
     {"kmip_blind_index_open_bound", call_kmip_blind_index_open_bound, "pppzpzpp", 'u'},
@@ -5257,138 +5264,141 @@ static void back_kmip_request_hook(void *user, const uint8_t *a0, size_t a1, kmi
     if (ask(user, 2, "pzp", 3, given, -1) == -1)
         refuse(a2, "the program that judges the requests has ended", NULL);
 }
+static void back_kmip_turn_told(void *user) {
+    notice(user, 3, "", 0, NULL, NULL);
+}
 static void back_kmip_transport_exchange(void *user, const uint8_t *a0, size_t a1, kmip_reply *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
-    ask(user, 3, "pzp", 3, given, 0);
+    ask(user, 4, "pzp", 3, given, 0);
 }
 static void back_kmip_transport_close(void *user) {
-    notice(user, 4, "", 0, NULL, NULL);
+    notice(user, 5, "", 0, NULL, NULL);
 }
 static bool back_kmip_transport_limit_next_exchange(void *user, int64_t a0) {
     const value given[] = {{.u = a0}};
-    return (bool)ask(user, 5, "l", 1, given, 0);
+    return (bool)ask(user, 6, "l", 1, given, 0);
 }
 static void back_kmip_transport_receive(void *user, kmip_reply *a0) {
     const value given[] = {{.c = a0}};
-    ask(user, 6, "p", 1, given, 0);
+    ask(user, 7, "p", 1, given, 0);
 }
 static void back_kmip_transport_reply(void *user, const uint8_t *a0, size_t a1, kmip_reply *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
-    ask(user, 7, "pzp", 3, given, 0);
+    ask(user, 8, "pzp", 3, given, 0);
 }
 static void back_kmip_transport_tls_details(void *user, kmip_tls_details *a0) {
     const value given[] = {{.c = a0}};
-    ask(user, 8, "p", 1, given, 0);
+    ask(user, 9, "p", 1, given, 0);
 }
 static bool back_kmip_wait_stop(void *user) {
-    return (bool)ask(user, 9, "", 0, NULL, 1);
+    return (bool)ask(user, 10, "", 0, NULL, 1);
 }
 static void back_kmip_completion(void *user, kmip_status a0, const void *a1, const kmip_error *a2) {
     const value given[] = {{.u = a0}, {.c = a1}, {.c = a2}};
-    ask(user, 10, "upp", 3, given, 0);
+    ask(user, 11, "upp", 3, given, 0);
 }
 static void back_kmip_batch_completion(void *user, kmip_status a0, const kmip_batch_results *a1, const kmip_error *a2) {
     const value given[] = {{.u = a0}, {.c = a1}, {.c = a2}};
-    ask(user, 11, "upp", 3, given, 0);
+    ask(user, 12, "upp", 3, given, 0);
 }
 static void back_kmip_async_client_completion(void *user, kmip_status a0, kmip_async_client *a1, const kmip_error *a2) {
     const value given[] = {{.u = a0}, {.c = a1}, {.c = a2}};
-    ask(user, 12, "upp", 3, given, 0);
+    ask(user, 13, "upp", 3, given, 0);
 }
 static void back_kmip_async_transport_exchange(void *user, const uint8_t *a0, size_t a1, kmip_async_reply *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
     if (!owe(user, a2)) return;
-    notice(user, 13, "dzp", 3, given, NULL);
+    notice(user, 14, "dzp", 3, given, NULL);
 }
 static void back_kmip_async_transport_close(void *user) {
-    notice(user, 14, "", 0, NULL, NULL);
+    notice(user, 15, "", 0, NULL, NULL);
 }
 static void back_kmip_async_transport_tls_details(void *user, kmip_tls_details *a0) {
     const value given[] = {{.c = a0}};
-    ask(user, 15, "p", 1, given, 0);
+    ask(user, 16, "p", 1, given, 0);
 }
 static void back_kmip_async_transport_limit_next_exchange(void *user, int64_t a0) {
     const value given[] = {{.u = a0}};
-    notice(user, 16, "l", 1, given, NULL);
+    notice(user, 17, "l", 1, given, NULL);
 }
 static uint32_t back_kmip_handler_on_put(void *user, const kmip_put_request *a0, kmip_refusal *a1) {
     const value given[] = {{.c = a0}, {.c = a1}};
-    return (uint32_t)ask(user, 17, "pp", 2, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
+    return (uint32_t)ask(user, 18, "pp", 2, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
 }
 static uint32_t back_kmip_handler_on_notify(void *user, const kmip_notify_request *a0, kmip_refusal *a1) {
     const value given[] = {{.c = a0}, {.c = a1}};
-    return (uint32_t)ask(user, 18, "pp", 2, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
+    return (uint32_t)ask(user, 19, "pp", 2, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
 }
 static uint32_t back_kmip_handler_on_query(void *user, const kmip_query_request *a0, uint32_t a1, kmip_query_response *a2, kmip_refusal *a3) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}, {.c = a3}};
-    return (uint32_t)ask(user, 19, "pupp", 4, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
+    return (uint32_t)ask(user, 20, "pupp", 4, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
 }
 static void back_kmip_handler_on_message(void *user, uint32_t a0) {
     const value given[] = {{.u = a0}};
-    notice(user, 20, "u", 1, given, NULL);
+    notice(user, 21, "u", 1, given, NULL);
 }
 static uint32_t back_kmip_handler_on_message_extensions(void *user, uint32_t a0, const kmip_item *a1, uint32_t a2, kmip_item *a3, kmip_refusal *a4) {
     const value given[] = {{.u = a0}, {.c = a1}, {.u = a2}, {.c = a3}, {.c = a4}};
-    return (uint32_t)ask(user, 21, "upupp", 5, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
+    return (uint32_t)ask(user, 22, "upupp", 5, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
 }
 static uint32_t back_kmip_handler_on_discover_versions(void *user, const kmip_discover_versions_request *a0, uint32_t a1, kmip_discover_versions_response *a2, kmip_refusal *a3) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}, {.c = a3}};
-    return (uint32_t)ask(user, 22, "pupp", 4, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
+    return (uint32_t)ask(user, 23, "pupp", 4, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
 }
 static uint32_t back_kmip_handler_on_set_endpoint_role(void *user, const kmip_set_endpoint_role_request *a0, uint32_t a1, kmip_set_endpoint_role_response *a2, kmip_refusal *a3) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}, {.c = a3}};
-    return (uint32_t)ask(user, 23, "pupp", 4, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
+    return (uint32_t)ask(user, 24, "pupp", 4, given, KMIP_RESULT_REASON_GENERAL_FAILURE);
 }
 static int32_t back_kmip_read_function(void *user, uint8_t *a0, size_t a1, size_t *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
-    return (int32_t)ask(user, 24, "pzp", 3, given, 1);
+    return (int32_t)ask(user, 25, "pzp", 3, given, 1);
 }
 static int32_t back_kmip_write_function(void *user, const uint8_t *a0, size_t a1) {
     const value given[] = {{.c = a0}, {.u = a1}};
-    return (int32_t)ask(user, 25, "pz", 2, given, 1);
+    return (int32_t)ask(user, 26, "pz", 2, given, 1);
 }
 static void back_kmip_probe_progress(void *user, uint64_t a0, const char *a1) {
     const value given[] = {{.u = a0}, {.c = a1}};
-    ask(user, 26, "Up", 2, given, 0);
+    ask(user, 27, "Up", 2, given, 0);
 }
 static void back_kmip_relay_give(void *user, uint32_t a0, const uint8_t *a1, size_t a2) {
     const value given[] = {{.u = a0}, {.c = a1}, {.u = a2}};
-    notice(user, 27, "udz", 3, given, NULL);
+    notice(user, 28, "udz", 3, given, NULL);
 }
 static void back_kmip_relay_exchange(void *user, const uint8_t *a0, size_t a1, kmip_relay_give a2, void *a3) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}, {.c = a3}};
-    notice(user, 28, "dzpp", 4, given, NULL);
+    notice(user, 29, "dzpp", 4, given, NULL);
 }
 static void back_kmip_relay_receive(void *user, kmip_relay_give a0, void *a1) {
     const value given[] = {{.c = a0}, {.c = a1}};
-    notice(user, 29, "pp", 2, given, NULL);
+    notice(user, 30, "pp", 2, given, NULL);
 }
 static void back_kmip_relay_reply(void *user, const uint8_t *a0, size_t a1, kmip_relay_give a2, void *a3) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}, {.c = a3}};
-    notice(user, 30, "dzpp", 4, given, NULL);
+    notice(user, 31, "dzpp", 4, given, NULL);
 }
 static void back_kmip_relay_close(void *user) {
-    notice(user, 31, "", 0, NULL, NULL);
+    notice(user, 32, "", 0, NULL, NULL);
 }
 static void back_kmip_loaded_function(void *user, const char *a0) {
     const value given[] = {{.c = a0}};
-    notice(user, 32, "t", 1, given, NULL);
+    notice(user, 33, "t", 1, given, NULL);
 }
 static void back_kmip_agility_finding_listener(void *user, const kmip_agility_finding *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 16, 32, 0};
     static const struct flat flat = {sizeof(kmip_agility_finding), texts};
-    notice(user, 33, "f", 1, given, &flat);
+    notice(user, 34, "f", 1, given, &flat);
 }
 static void back_kmip_agility_connect_function(void *user, kmip_agility_connecting *a0) {
     const value given[] = {{.c = a0}};
-    ask(user, 34, "p", 1, given, 0);
+    ask(user, 35, "p", 1, given, 0);
 }
 static void back_kmip_agility_change_listener(void *user, const kmip_agility_change *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 24, 0};
     static const struct flat flat = {sizeof(kmip_agility_change), texts};
-    notice(user, 35, "f", 1, given, &flat);
+    notice(user, 36, "f", 1, given, &flat);
 }
 
 static const struct {
@@ -5398,6 +5408,7 @@ static const struct {
     {"kmip_log_function", (void *)back_kmip_log_function},
     {"kmip_trace_function", (void *)back_kmip_trace_function},
     {"kmip_request_hook", (void *)back_kmip_request_hook},
+    {"kmip_turn_told", (void *)back_kmip_turn_told},
     {"kmip_transport.exchange", (void *)back_kmip_transport_exchange},
     {"kmip_transport.close", (void *)back_kmip_transport_close},
     {"kmip_transport.limit_next_exchange", (void *)back_kmip_transport_limit_next_exchange},

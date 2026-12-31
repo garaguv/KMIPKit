@@ -79,14 +79,6 @@ func (p *AsyncPool) AddVendor(vendor Vendor) error {
 	})
 }
 
-// SetUnreadableAttributes changes what the pool does with attributes it
-// cannot read.
-func (p *AsyncPool) SetUnreadableAttributes(what UnreadableAttributes) error {
-	return p.change(func(pool *C.kmip_async_pool, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmip_async_pool_set_unreadable_attributes(pool, C.uint32_t(what), failure)
-	})
-}
-
 // SetSettings is Client.SetSettings for the pool, for every goroutine that
 // shares it: what s says over what the pool had; a field of s that is 0
 // leaves that setting as it was. A call (CallOptions) or a batch still comes

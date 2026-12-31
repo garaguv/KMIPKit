@@ -63,6 +63,7 @@ int main(int argc, char** argv) {
                     return Transfer::run(source, target, "old", journal.string(), options);
                 };
                 TransferOptions options;
+                options.everything = true;
                 options.wrapping_key_in_source = "kek-source";
                 options.wrapping_key_in_target = "kek-target";
                 options.dry_run = true;
@@ -89,6 +90,7 @@ int main(int argc, char** argv) {
                 KMIP_CHECK(has(report.json, "\"outcome\": \"moved\""));
 
                 const std::string held = holds(to);
+                options.everything = false;
                 options.only = {"aes"};
                 const auto again = run(options);
                 KMIP_CHECK(again.complete);
@@ -103,9 +105,10 @@ int main(int argc, char** argv) {
             auto source = connected(from);
             auto target = connected(to);
             const std::string journal = (server.dir / "errors.journal").string();
-            refused(ErrorKind::Configuration, [&] { (void)Transfer::run(source, target, "a b", journal); });
-            refused(ErrorKind::InvalidArgument, [&] { (void)Transfer::run(source, source, "old", journal); });
+            refused(ErrorKind::Configuration, [&] { (void)Transfer::run(source, target, "a b", journal, {.everything = true}); });
+            refused(ErrorKind::InvalidArgument, [&] { (void)Transfer::run(source, source, "old", journal, {.everything = true}); });
             TransferOptions options;
+            options.everything = true;
             options.wrapping_key_in_source = "aes";
             refused(ErrorKind::InvalidArgument,
                 [&] { (void)Transfer::run(source, target, "old", journal, options); });
@@ -122,7 +125,7 @@ int main(int argc, char** argv) {
                 for (int time = 0; time < 5000; time++) {
                     // A name that is refused, before anything is asked.
                     refused(ErrorKind::Configuration,
-                        [&] { (void)Transfer::run(source, target, "a b", journal); });
+                        [&] { (void)Transfer::run(source, target, "a b", journal, {.everything = true}); });
                 }
             };
             std::future<void> both[] = {
@@ -162,9 +165,9 @@ int main(int argc, char** argv) {
                 };
                 calls[in] = [&] {
                     refused(ErrorKind::InvalidArgument,
-                        [&] { (void)Transfer::run(a, b, "old", journal); });
+                        [&] { (void)Transfer::run(a, b, "old", journal, {.everything = true}); });
                     refused(ErrorKind::InvalidArgument,
-                        [&] { (void)Transfer::run(b, a, "old", journal); });
+                        [&] { (void)Transfer::run(b, a, "old", journal, {.everything = true}); });
                     done.set_value();
                 };
                 auto other = std::async(std::launch::async,

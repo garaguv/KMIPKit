@@ -16,7 +16,7 @@ bool another_abi_is_refused() {
     } catch (const kmipkit::LibraryError& refused) {
         const std::string said = refused.what();
         return said.find("loaded 1") != std::string::npos &&
-            said.find("install a release of kmipkit_c with ABI 2") != std::string::npos;
+            said.find("install a release of kmipkit_c with ABI 3") != std::string::npos;
     }
     return false;
 }

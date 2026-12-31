@@ -11,7 +11,7 @@ import type { Arena, Pointer, Struct } from './native.ts';
 import { lib, readSized, readStruct, readText } from './native.ts';
 import { QueryResponse } from './operations.ts';
 import type { Vendor } from './options.ts';
-import { camel, kindOf, text } from './values.ts';
+import { camel, kindOf, knownEncoding, text } from './values.ts';
 
 /** Why a profile sets a setting: the fields of the `INTEROP` note the library keeps with it
  * (docs/interop.md in the repository). */
@@ -100,7 +100,7 @@ export class Profile {
       const profile = c.get('profile');
       return {
         operation: c.get('operation') || null,
-        encoding: c.get('encoding'),
+        encoding: knownEncoding(c.get('encoding')),
         settings: settingsFromC(readSized(ffi.kmip_settings, c.get('settings')!)),
         profile: profile === null ? null : Profile.#of(profile),
       };

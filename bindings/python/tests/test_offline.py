@@ -44,6 +44,10 @@ NOT_WRAPPED = {
     "kmip_loaded_also": "kmipkit-agility calls it, with its own function",
     # kmip_send_with with no call is the same, and the binding always passes one.
     "kmip_send": "kmip_send_with with a null call",
+    "kmip_pool_turn_new": "kmip_pool_get: a thread of the program may wait",
+    "kmip_pool_turn_left_ms": "as kmip_pool_turn_new",
+    "kmip_pool_turn_take": "as kmip_pool_turn_new",
+    "kmip_pool_turn_free": "as kmip_pool_turn_new",
     "kmip_pool_send_with": "Pool.send takes a client and sends with it",
     "kmip_async_send": "kmip_async_send_with with a null call",
     # Pool.close waits by closing the clients it lent, and both pools know
@@ -181,8 +185,7 @@ def test_the_version_of_the_package_is_that_of_pyproject() -> None:
 
 def test_a_library_of_another_abi_is_refused() -> None:
     """In a new interpreter whose package says it was generated for another
-    ABI: the library is refused, with its file and both numbers, unless the
-    check is turned off."""
+    ABI: the library is refused, with its file and both numbers."""
     import subprocess
     import sys
 
@@ -192,25 +195,21 @@ def test_a_library_of_another_abi_is_refused() -> None:
         "    kmipkit.load_library()\n"
         "except OSError as error:\n"
         "    print('refused:', error)\n"
-        "kmipkit.load_library(check_abi=False)\n"
-        "print('loaded:', kmipkit.abi_version())\n"
     )
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     )
-    refused, loaded = result.stdout.strip().splitlines()
+    refused = result.stdout.strip()
     abi = _ffi.KMIP_ABI_VERSION
     assert refused.startswith("refused: ")
     assert "libkmipkit_c" in refused or "kmipkit_c.dll" in refused, refused
     assert refused.endswith(
         f": it has ABI {abi} of the KMIPKit library, and this package needs ABI 99: "
-        "use a release of kmipkit_c with ABI 99 (docs/releases.md), or "
-        "kmipkit.load_library(check_abi=False) to load it anyway"
+        "use a release of kmipkit_c with ABI 99 (docs/releases.md)"
     )
-    assert loaded == f"loaded: {abi}"
     assert _library.abi_problem(abi, abi) is None
     with pytest.raises(TypeError, match="check_abi"):
-        kmipkit.load_library(check_abi=1)  # type: ignore[arg-type]
+        kmipkit.load_library(check_abi=False)  # type: ignore[call-arg]
 
 
 def test_a_library_in_the_working_directory_is_not_loaded() -> None:
@@ -266,10 +265,10 @@ def test_on_macos_only_whole_paths_are_opened(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(_library, "_privileged", lambda: False)
     monkeypatch.setattr(ctypes, "CDLL", lambda path: path)
-    files = ["libkmipkit_c.2.dylib", "libkmipkit_c.dylib"]
+    files = ["libkmipkit_c.3.dylib", "libkmipkit_c.dylib"]
     opened = [_library.open_library(file) for file in _library.installed("kmipkit_c", files)]
     assert cast(list[str], opened) == [
-        "/usr/local/lib/libkmipkit_c.2.dylib",
+        "/usr/local/lib/libkmipkit_c.3.dylib",
         "/usr/local/lib/libkmipkit_c.dylib",
     ]
     assert cast(str, _library.open_library("libkmipkit_c.dylib")) == (
@@ -294,11 +293,11 @@ def test_on_macos_a_program_with_more_rights_loads_only_from_a_directory_of_root
 
     # In that module only: pytest needs the true one to say what fails.
     monkeypatch.setattr(_library, "os", SimpleNamespace(stat=status))
-    files = ["libkmipkit_c.2.dylib"]
-    expected = ["/usr/local/lib/libkmipkit_c.2.dylib"] if trusted else []
+    files = ["libkmipkit_c.3.dylib"]
+    expected = ["/usr/local/lib/libkmipkit_c.3.dylib"] if trusted else []
     assert _library.installed("kmipkit_c", files) == expected
     monkeypatch.setattr(_library, "_privileged", lambda: False)
-    assert _library.installed("kmipkit_c", files) == ["/usr/local/lib/libkmipkit_c.2.dylib"]
+    assert _library.installed("kmipkit_c", files) == ["/usr/local/lib/libkmipkit_c.3.dylib"]
 
 
 def test_the_system_is_not_looked_at_when_the_copy_of_the_package_loads(

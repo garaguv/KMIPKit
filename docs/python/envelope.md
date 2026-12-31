@@ -61,7 +61,7 @@ with ibans:  # at the end, its key is erased; or ibans.close()
 It is of one column, serves many threads at once, and asks the KMS only when it is
 opened. `fingerprint` takes a `str` or bytes, and gives `None` for `None`.
 
-From 1.6.0 on the sealed key opens for its column alone. `new_key` without the column makes
+From 1.6.0 on the sealed key opens for its column alone. `new_key_for_any_column` makes
 one that opens for any, as those of 1.5, which `BlindIndex(...)` still reads.
 `BlindIndex.bind_key(envelope, client, sealed_key, b"customers.iban")` seals one of those
 again for its column, with the same fingerprints, and `BlindIndex.open_bound` takes no other:

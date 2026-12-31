@@ -329,7 +329,7 @@ connection (`kmip_options.keep_unread_answer`) or the call
 (`kmip_call.keep_unread_answer`) how many bytes to keep, and read them from
 the error: `kmip_error_unread_answer` (the bytes as they arrived),
 `kmip_error_unread_answer_length` (the whole answer),
-`kmip_error_unread_answer_encoding`, and `kmip_error_unread_answer_text`
+`kmip_error_unread_encoding`, and `kmip_error_unread_answer_text`
 (text, TTLV in hexadecimal, with a last line
 `[truncated: 12 of 93 bytes kept]` when only the start was kept). The
 example and the values are in [errors](errors.md#an-answer-that-cannot-be-read)

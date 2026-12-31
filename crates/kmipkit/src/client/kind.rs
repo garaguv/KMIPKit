@@ -99,7 +99,7 @@ pub enum ErrorKind {
 
 impl ErrorKind {
     /// Every kind, in the order of its number.
-    pub const ALL: [ErrorKind; 16] = [
+    pub const ALL: &[ErrorKind] = &[
         ErrorKind::Configuration,
         ErrorKind::Connection,
         ErrorKind::Timeout,
@@ -126,7 +126,10 @@ impl ErrorKind {
 
     /// The kind with this number, if there is one.
     pub fn from_code(code: u32) -> Option<ErrorKind> {
-        ErrorKind::ALL.into_iter().find(|kind| kind.code() == code)
+        ErrorKind::ALL
+            .iter()
+            .copied()
+            .find(|kind| kind.code() == code)
     }
 
     /// The name of this kind, as other languages spell it in their
@@ -381,7 +384,7 @@ mod tests {
                 (16, "PLAN_CHANGED"),
             ]
         );
-        for kind in ErrorKind::ALL {
+        for &kind in ErrorKind::ALL {
             assert_eq!(ErrorKind::from_code(kind.code()), Some(kind));
         }
         assert_eq!(ErrorKind::from_code(0), None);
@@ -397,7 +400,7 @@ mod tests {
             ErrorKind::Pending,
             ErrorKind::NotPerformed,
         ];
-        for kind in ErrorKind::ALL {
+        for &kind in ErrorKind::ALL {
             let expected = if server.contains(&kind) {
                 Origin::Server
             } else {

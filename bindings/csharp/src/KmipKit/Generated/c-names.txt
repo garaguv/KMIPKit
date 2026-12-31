@@ -1767,7 +1767,6 @@ kmip_async_pool_remove_credential	AsyncPool.RemoveCredential()
 kmip_async_pool_set_request_hook	AsyncPool.SetRequestHook()
 kmip_async_pool_set_settings	AsyncPool.SetSettings()
 kmip_async_pool_set_trace	AsyncPool.SetTrace()
-kmip_async_pool_set_unreadable_attributes	AsyncPool.SetUnreadableAttributes()
 kmip_async_pool_settings	AsyncPool.Settings()
 kmip_async_pool_size	AsyncPool.Size
 kmip_async_pool_version	AsyncPool.Version
@@ -2002,7 +2001,6 @@ kmip_client_serve	Client.Serve()
 kmip_client_set_request_hook	Client.SetRequestHook()
 kmip_client_set_settings	Client.SetSettings()
 kmip_client_set_trace	Client.SetTrace()
-kmip_client_set_unreadable_attributes	Client.SetUnreadableAttributes()
 kmip_client_settings	Client.Settings()
 kmip_client_version	Client.Version
 kmip_connect	Client.Connect()
@@ -2718,6 +2716,7 @@ kmip_transfer_options	TransferOptions
 kmip_transfer_options.allow_clear_material	TransferOptions.AllowClearMaterial
 kmip_transfer_options.check_use	TransferOptions.CheckUse
 kmip_transfer_options.dry_run	TransferOptions.DryRun
+kmip_transfer_options.everything	TransferOptions.Everything
 kmip_transfer_options.only	TransferOptions.Only
 kmip_transfer_options.register_only	TransferOptions.RegisterOnly
 kmip_transfer_options.wrapping_key_in_source	TransferOptions.WrappingKeyInSource

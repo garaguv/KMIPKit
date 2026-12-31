@@ -339,11 +339,20 @@ test('common_structure_where_an_item_is_asked', async () => {
       encryptionKeyInformation: { uniqueIdentifier: 'kek' },
     },
   });
-  // What a program reads is the item, as before, and what it wrote of the options compiles.
-  assert.equal(get.keyWrappingSpecification?.tag, k.Tag.KEY_WRAPPING_SPECIFICATION);
-  const options: k.GetOptions = { keyWrappingSpecification: get.keyWrappingSpecification };
-  const fields: k.GetFields = { uniqueIdentifier: 'a-key', ...options };
-  assert.equal(options.keyWrappingSpecification?.tag, fields.keyWrappingSpecification?.tag);
+  // What a program reads is the item, and the two types take an item or its fields.
+  const read: k.Item | null | undefined = get.keyWrappingSpecification;
+  assert.equal(read?.tag, k.Tag.KEY_WRAPPING_SPECIFICATION);
+  const options: k.GetOptions = { keyWrappingSpecification: read };
+  const fields: k.GetFields = {
+    ...options,
+    keyWrappingSpecification: { wrappingMethod: k.WrappingMethod.ENCRYPT },
+  };
+  assert.equal(new k.GetRequest(fields).keyWrappingSpecification?.tag, read?.tag);
+  const plain: k.GetOptions = { keyWrappingSpecification: fields.keyWrappingSpecification };
+  assert.ok(plain.keyWrappingSpecification);
+  // The types of before are gone, of every operation.
+  const source = readFileSync(new URL('../src/operations.ts', import.meta.url), 'utf8');
+  assert.deepEqual(source.match(/export (type|interface) \w+Given\b/g), null);
   await assert.rejects(client.send(get), k.KmipError);
   const reason = { code: k.RevocationReasonCode.SUPERSEDED, message: 'old' };
   await assert.rejects(client.revoke('a-key', reason), k.KmipError);
@@ -373,6 +382,30 @@ test('common_structure_where_an_item_is_asked', async () => {
   assert.equal(sent.length, expected.length);
   assert.ok(sent.pop()!.includes(expected.pop()!));
   for (const [at, message] of sent.entries()) assert.ok(message.endsWith(expected[at]!), message);
+});
+
+test('common_adjustment_of_each_type', async () => {
+  const sent: string[] = [];
+  const transport: k.Transport = {
+    exchange(request) {
+      sent.push(Buffer.from(request).toString('hex'));
+      return Promise.resolve(Buffer.alloc(0));
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  const expected = rows('adjustment_of_each_type').map(([, amount]) => amount!);
+  for (const amount of expected) {
+    const adjust = {
+      uniqueIdentifier: 'a-key',
+      attributeReference: Item.attributeReference(Tag.ACTIVATION_DATE),
+      adjustmentType: k.AdjustmentType.INCREMENT,
+      adjustmentValue: Item.decode(unhex(amount)),
+    };
+    await assert.rejects(client.adjustAttribute(adjust), k.KmipError);
+  }
+  assert.equal(sent.length, expected.length);
+  for (const [at, message] of sent.entries()) assert.ok(message.endsWith(expected[at]!), message);
+  await client.close();
 });
 
 test('common_message_extensions', async () => {
@@ -1233,12 +1266,13 @@ test('common_async_pool_says_its_version', async () => {
 });
 
 /** A transport of the program that answers when it is told to. */
-function told(exchangeTimeoutMs = 0) {
+function told(exchangeTimeoutMs = 0, poolWaitMs?: number) {
   const asked = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
   const answers = Promise.withResolvers<void>();
   let count = 0;
   const transport: k.Transport = {
     exchangeTimeoutMs,
+    ...(poolWaitMs === undefined ? {} : { poolWaitMs }),
     async exchange(request) {
       asked[count++]?.resolve();
       await answers.promise;
@@ -1304,6 +1338,19 @@ test('common_async_transport_with_a_time_of_its_own', async () => {
   await assert.rejects(pool.discoverVersions(), k.TimeoutFailure);
   assert.ok(Date.now() - started < 20_000);
   answers.resolve();
+  await pool.close();
+});
+
+test('common_async_transport_with_a_wait_of_its_own', async () => {
+  const { transport, asked, answers } = told(0, 50);
+  const pool = await k.AsyncPool.over(transport, Version.V2_1);
+  const first = pool.discoverVersions();
+  await asked[0];
+  const started = Date.now();
+  await assert.rejects(pool.discoverVersions(), k.PoolTimeout);
+  assert.ok(Date.now() - started < 20_000);
+  answers.resolve();
+  await first;
   await pool.close();
 });
 

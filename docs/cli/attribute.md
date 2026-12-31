@@ -108,8 +108,9 @@ $ kmipkit attribute delete 3f6c... example:tier --yes
 
 Adds to a number in the server, without reading it first, so that two who do it at once both count (*Adjust
 Attribute*). `--by N` says how much, 1 without it; a negative number takes away. `--negate` changes the sign
-of a number, or true for false. A date is moved by one second and no more: give it its new value with
-`attribute set`.
+of a number, or true for false. A date is moved by seconds. `--as TYPE` says what `--by` is when the name of the
+attribute does not, as in one of a vendor, which otherwise takes an Integer, or a Long Integer if it does not fit:
+`integer`, `long-integer`, `big-integer`, `interval`, `date-time` or `date-time-extended`, which counts microseconds.
 
 ```text
 $ kmipkit attribute adjust 3f6c... "rotate interval" --by 86400
@@ -129,4 +130,4 @@ names.
 | `attribute get` | `{"id", "attributes": [{"name", "value"}, ...], "unreadable": [{"name", "value"}, ...]}`; the second, those that are not as KMIP defines them |
 | `attribute add`, `attribute set`, `attribute modify` | `{"id", "name", "value"}`, of the attribute that was given |
 | `attribute delete` | `{"id", "name", "value"}`; `value` null if all of them were deleted |
-| `attribute adjust` | `{"id", "name", "by", "negated"}`; `by` null with `--negate` |
+| `attribute adjust` | `{"id", "name", "by", "negated"}`; `by` null with `--negate`, and a text if it needs more than 64 bits |

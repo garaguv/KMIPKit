@@ -200,8 +200,8 @@ fn create_key(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let sealed = kept(args, || {
         let envelope = Envelope::new(id);
         let sealed = match column {
-            Some(column) => BlindIndex::new_key_for(&envelope, &mut client, column.as_bytes()),
-            None => BlindIndex::new_key(&envelope, &mut client),
+            Some(column) => BlindIndex::new_key(&envelope, &mut client, column.as_bytes()),
+            None => BlindIndex::new_key_for_any_column(&envelope, &mut client),
         };
         Ok(Secret::new(sealed?))
     })?;

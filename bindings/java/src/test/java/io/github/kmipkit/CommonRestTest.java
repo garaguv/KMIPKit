@@ -319,7 +319,7 @@ class CommonRestTest {
     void commonTransferThatCannotBegin(@TempDir Path folder) {
         TestServer server = TestServer.get();
         String[] ports = server.ask("transfer import").split(" ");
-        TransferOptions options = new TransferOptions().wrappingKey("nothing", "kek-target");
+        TransferOptions options = new TransferOptions().everything(true).wrappingKey("nothing", "kek-target");
         try (Client from = Client.connect(to(Integer.parseInt(ports[1])));
              Client target = Client.connect(to(Integer.parseInt(ports[2])))) {
             KmipException error = assertThrows(KmipException.class,
@@ -329,6 +329,46 @@ class CommonRestTest {
             assertFalse(error.nothingWasSent());
         }
         assertEquals("holds 1", server.ask("holds " + ports[2]));
+    }
+
+    @Test
+    void commonTransferThatSaysNothing(@TempDir Path folder) {
+        TestServer server = TestServer.get();
+        String[] ports = server.ask("transfer import").split(" ");
+        Path journal = folder.resolve("old.journal");
+        try (Client from = Client.connect(to(Integer.parseInt(ports[1])));
+             Client target = Client.connect(to(Integer.parseInt(ports[2])))) {
+            for (TransferOptions wrong : List.of(new TransferOptions(),
+                new TransferOptions().everything(true).only(List.of("aes")))) {
+                KmipException error = assertThrows(KmipException.class,
+                    () -> Transfer.run(from, target, "old", journal, wrong));
+                assertEquals(ErrorKind.INVALID_ARGUMENT, error.kind());
+                assertTrue(error.nothingWasSent());
+            }
+            TransferReport none = Transfer.run(from, target, "old", journal, new TransferOptions().only(List.of()));
+            assertTrue(none.complete() && none.objects().isEmpty());
+        }
+        assertEquals("holds 1", server.ask("holds " + ports[2]));
+    }
+
+    @Test
+    void commonTransferJournalOfAnOlderVersion(@TempDir Path folder) throws Exception {
+        String[] ports = TestServer.get().ask("transfer import").split(" ");
+        Path journal = folder.resolve("old.journal");
+        byte[] older = java.util.HexFormat.of().parseHex(Cases.rows("transfer_journal_of_an_older_version").get(0)[0]);
+        TransferOptions both = new TransferOptions().only(List.of("aes", "aes-old")).allowClearMaterial(true);
+        try (Client from = Client.connect(to(Integer.parseInt(ports[1])));
+             Client target = Client.connect(to(Integer.parseInt(ports[2])))) {
+            for (TransferOutcome outcome : List.of(TransferOutcome.MOVED, TransferOutcome.ALREADY_THERE)) {
+                TransferReport report = Transfer.run(from, target, "old", journal, both);
+                assertEquals(List.of(outcome, outcome),
+                    report.objects().stream().map(each -> each.outcome()).toList());
+                if (outcome == TransferOutcome.MOVED) {
+                    Files.write(journal, older);
+                }
+            }
+        }
+        assertArrayEquals(older, Files.readAllBytes(journal));
     }
 
     @Test
@@ -366,12 +406,12 @@ class CommonRestTest {
 
         static Open of(Client client) {
             return new Open(client::addCredential, client::removeCredential, client::addVendor,
-                client::setUnreadableAttributes, client::setSettings, client::settings, client::send);
+                what -> client.setSettings(new Settings().unreadableAttributes(what)), client::setSettings, client::settings, client::send);
         }
 
         static Open of(AsyncPool pool) {
             return new Open(pool::addCredential, pool::removeCredential, pool::addVendor,
-                pool::setUnreadableAttributes, pool::setSettings, pool::settings,
+                what -> pool.setSettings(new Settings().unreadableAttributes(what)), pool::setSettings, pool::settings,
                 (request, call) -> pool.send(request, call).join());
         }
     }

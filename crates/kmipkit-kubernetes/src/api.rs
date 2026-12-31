@@ -25,7 +25,10 @@ fn names<T: Enumeration>(_: &mut SchemaGenerator) -> Schema {
 
 /// The versions of KMIP the library speaks.
 fn versions(_: &mut SchemaGenerator) -> Schema {
-    let versions = Version::ALL.map(|version| version.to_string());
+    let versions = Version::ALL
+        .iter()
+        .map(Version::to_string)
+        .collect::<Vec<_>>();
     json_schema!({"type": "string", "enum": versions})
 }
 

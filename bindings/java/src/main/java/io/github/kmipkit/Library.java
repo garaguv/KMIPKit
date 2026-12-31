@@ -25,7 +25,7 @@ import java.util.List;
  * <ol>
  *   <li>the file the system property {@value #PROPERTY} names;
  *   <li>the file the environment variable {@value #VARIABLE} names;
- *   <li>the one the jar carries, from 1.1.0 on ({@link NativeLibraries});
+ *   <li>the one the jar carries, from 1.1.0 on ({@link InternalNativeLibraries});
  *   <li>last, one installed on the system ({@code libkmipkit_c.so},
  *       {@code libkmipkit_c.dylib}, {@code kmipkit_c.dll}): on Linux where its
  *       loader looks for libraries ({@code LD_LIBRARY_PATH}, the system's
@@ -35,8 +35,7 @@ import java.util.List;
  * <p>The working directory is not one of them.
  *
  * <p>The library found must have the binary interface this jar was generated
- * for ({@link Abi#ABI_VERSION}, compared with {@code kmip_abi_version()}),
- * unless the system property {@value #CHECK_ABI} is {@code false}. Its
+ * for ({@link Abi#ABI_VERSION}, compared with {@code kmip_abi_version()}). Its
  * version ({@link Kmip#libraryVersion()}) is only information: the jar and
  * the library are released apart (docs/releases.md).
  *
@@ -52,12 +51,6 @@ final class Library {
 
     /** The environment variable that names the file of the library. */
     static final String VARIABLE = "KMIPKIT_LIBRARY";
-
-    /**
-     * The system property that, {@code false}, lets a library of another ABI
-     * than the jar's be used.
-     */
-    static final String CHECK_ABI = "kmipkit.library.checkAbi";
 
     /** The name of the library, without what each system adds to it. */
     static final String NAME = "kmipkit_c";
@@ -97,8 +90,7 @@ final class Library {
         String[] file = new String[2];
         try {
             lookup = lookup(file);
-            String problem = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"))
-                ? abiProblem(lookup, file[0]) : null;
+            String problem = abiProblem(lookup, file[0]);
             if (problem != null) {
                 lookup = null;
                 failure = new UnsatisfiedLinkError(problem);
@@ -139,11 +131,11 @@ final class Library {
             throw new UnsatisfiedLinkError("KMIPKit for Java needs a 64-bit system");
         }
         // A wrong KMIPKIT_OPENSSL is an error wherever the library comes from.
-        NativeLibraries.forced();
+        InternalNativeLibraries.forced();
         String named = System.getProperty(PROPERTY);
         String from = "the system property " + PROPERTY;
         if (named == null || named.isBlank()) {
-            named = NativeLibraries.variable(VARIABLE);
+            named = InternalNativeLibraries.variable(VARIABLE);
             from = "the environment variable " + VARIABLE;
         }
         if (named != null && !named.isBlank()) {
@@ -156,12 +148,11 @@ final class Library {
             return open(path, from);
         }
         try {
-            return NativeLibraries.load(Library.class, NAME, file);
+            return InternalNativeLibraries.load(Library.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
-            boolean checking = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"));
             List<String> problems = new ArrayList<>();
-            SymbolLookup installed = NativeLibraries.installed(NAME, Abi.ABI_VERSION, file,
-                found -> checking ? abiProblem(found, file[0]) : null, problems);
+            SymbolLookup installed = InternalNativeLibraries.installed(NAME, Abi.ABI_VERSION, file,
+                found -> abiProblem(found, file[0]), problems);
             if (installed != null) {
                 return installed;
             }
@@ -231,8 +222,7 @@ final class Library {
         }
         return "the KMIPKit library " + file + " has ABI " + found + ", and this jar needs ABI "
             + expected + ": use a release of kmipkit_c with ABI " + expected
-            + " (docs/releases.md), or -D" + CHECK_ABI + "=false to use it anyway "
-            + "(docs/java/troubleshooting.md#the-library-has-another-abi)";
+            + " (docs/releases.md; docs/java/troubleshooting.md#the-library-has-another-abi)";
     }
 
     /** Whether the library can be used; the first call loads it. */
@@ -333,7 +323,7 @@ final class Library {
     // logs on as soon as it is loaded, as KMIPKIT_LOG does.
     static {
         if (LOOKUP != null) {
-            NativeLibraries.inUse();
+            InternalNativeLibraries.inUse();
             Logs.fromProperty();
         }
     }

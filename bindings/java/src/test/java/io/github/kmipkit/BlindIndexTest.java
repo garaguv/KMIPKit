@@ -66,6 +66,35 @@ class BlindIndexTest {
     }
 
     @Test
+    void commonMadeByAnOlderVersion() throws IOException {
+        TestServer test = TestServer.get();
+        int port = Integer.parseInt(test.ask("envelope").split(" ")[1]);
+        try (Client client = Client.connect(test.options().port(port));
+             Envelope envelope = new Envelope("vector-kms-key")) {
+            for (String[] row : Cases.rows("made_by_an_older_version")) {
+                byte[] column = hex(row[1]);
+                byte[] value = hex(row[2]);
+                byte[] made = hex(row[3]);
+                if (row[0].equals("value")) {
+                    assertArrayEquals(value, envelope.open(client, made, column));
+                    continue;
+                }
+                try (BlindIndex index = new BlindIndex(envelope, client, made, column)) {
+                    assertEquals(row[4], index.fingerprint(value));
+                }
+                if (row[0].equals("any")) {
+                    assertEquals(ErrorKind.INTEGRITY, assertThrows(KmipException.class,
+                        () -> BlindIndex.openBound(envelope, client, made, column)).kind());
+                    continue;
+                }
+                try (BlindIndex index = BlindIndex.openBound(envelope, client, made, column)) {
+                    assertEquals(row[4], index.fingerprint(value));
+                }
+            }
+        }
+    }
+
+    @Test
     void commonBlindIndexKeyOfAColumn() throws IOException {
         byte[] iban = utf8("customers.iban");
         byte[] email = utf8("customers.email");
@@ -80,7 +109,7 @@ class BlindIndexTest {
             assertNull(any.apply(ofIban, email));
             assertNull(bound.apply(ofIban, email));
 
-            byte[] ofAny = BlindIndex.newKey(envelope, client);
+            byte[] ofAny = BlindIndex.newKeyForAnyColumn(envelope, client);
             assertNotNull(any.apply(ofAny, iban));
             assertNull(bound.apply(ofAny, iban));
             String before = any.apply(ofAny, email);
@@ -115,7 +144,7 @@ class BlindIndexTest {
             String old = EnvelopeTest.kmsKey(client);
             String rotated = EnvelopeTest.kmsKey(client);
             try (Envelope first = new Envelope(old); Envelope second = new Envelope(rotated)) {
-                byte[] key = BlindIndex.newKey(first, client);
+                byte[] key = BlindIndex.newKeyForAnyColumn(first, client);
                 BlindIndex index = new BlindIndex(first, client, key, utf8("t.c"));
                 String fingerprint = index.fingerprint("a value");
                 assertNull(index.fingerprint((String) null));

@@ -529,6 +529,29 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonAdjustmentOfEachType() {
+        List<String> sent = new ArrayList<>();
+        Transport transport = request -> {
+            sent.add(HexFormat.of().formatHex(request));
+            return new byte[0];
+        };
+        List<String[]> expected = rows("adjustment_of_each_type");
+        try (Client client = Client.over(transport, KmipVersion.V2_1)) {
+            for (String[] row : expected) {
+                AdjustAttributeRequest adjust = new AdjustAttributeRequest().uniqueIdentifier("a-key")
+                    .attributeReference(Structures.attributeReference(Tag.ACTIVATION_DATE))
+                    .adjustmentType(AdjustmentType.INCREMENT)
+                    .adjustmentValue(Item.decode(Encoding.TTLV, unhex(row[1])));
+                assertThrows(KmipException.class, () -> client.adjustAttribute(adjust));
+            }
+        }
+        assertEquals(expected.size(), sent.size());
+        for (int at = 0; at < sent.size(); at++) {
+            assertTrue(sent.get(at).endsWith(expected.get(at)[1]), sent.get(at));
+        }
+    }
+
+    @Test
     void commonStructureThatIsRegistered() {
         List<String> sent = new ArrayList<>();
         Transport transport = request -> {
@@ -1297,7 +1320,7 @@ class CommonCasesTest {
             Sent sent = fails(ErrorKind.SERVER, () -> client.send(
                 new GetRequest().uniqueIdentifier("nothing"), new Call().maskNames(MaskNames.NUMBER)))
                 .sent().orElseThrow();
-            assertEquals(new Sent(Operation.GET, Encoding.JSON, new Settings().maskNames(MaskNames.NUMBER),
+            assertEquals(new Sent(Operation.GET, Optional.of(Encoding.JSON), new Settings().maskNames(MaskNames.NUMBER),
                 Optional.empty()), sent);
         }
         assertTrue(fails(ErrorKind.CONNECTION,
@@ -1488,6 +1511,12 @@ class CommonCasesTest {
         final Semaphore asked = new Semaphore(0);
         final CompletableFuture<Void> answers = new CompletableFuture<>();
         Duration limit;
+        Duration wait;
+
+        @Override
+        public Duration poolWait() {
+            return wait;
+        }
 
         @Override
         public CompletionStage<byte[]> exchange(byte[] request) {
@@ -1569,6 +1598,12 @@ class CommonCasesTest {
     }
 
     @Test
+    void anEncodingThatIsNotKnown() {
+        assertEquals(Optional.empty(), Encoding.known(0xFFFFFFFF));
+        assertEquals(Optional.of(Encoding.TTLV), Encoding.known(0));
+    }
+
+    @Test
     void commonAsyncTransportWithATimeOfItsOwn() {
         Told told = new Told();
         told.limit = Duration.ofMillis(50);
@@ -1578,6 +1613,23 @@ class CommonCasesTest {
                 () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
             assertEquals(ErrorKind.TIMEOUT, ((KmipException) failed.getCause()).kind());
             assertTrue(Duration.between(started, Instant.now()).toSeconds() < 20);
+        }
+    }
+
+    @Test
+    void commonAsyncTransportWithAWaitOfItsOwn() throws Exception {
+        Told told = new Told();
+        told.wait = Duration.ofMillis(50);
+        try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
+            CompletableFuture<?> first = pool.discoverVersions(new DiscoverVersionsRequest());
+            told.asked.acquire();
+            Instant started = Instant.now();
+            CompletionException failed = assertThrows(CompletionException.class,
+                () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+            assertEquals(ErrorKind.POOL_TIMEOUT, ((KmipException) failed.getCause()).kind());
+            assertTrue(Duration.between(started, Instant.now()).toSeconds() < 20);
+            told.answers.complete(null);
+            first.join();
         }
     }
 

@@ -412,6 +412,7 @@ void transfer_that_cannot_begin() {
     auto source = Client::connect(to(static_cast<std::uint16_t>(std::stoi(ports))));
     auto target = Client::connect(to(static_cast<std::uint16_t>(std::stoi(target_port))));
     TransferOptions options;
+    options.everything = true;
     options.wrapping_key_in_source = "nothing";
     options.wrapping_key_in_target = "kek-target";
     try {
@@ -425,9 +426,51 @@ void transfer_that_cannot_begin() {
     KMIP_CHECK_EQ(say("holds " + target_port), std::string("1"));
 }
 
+void transfer_that_says_nothing() {
+    const std::string ports = say("transfer import");
+    const std::string target_port = ports.substr(ports.find(' ') + 1);
+    auto source = Client::connect(to(static_cast<std::uint16_t>(std::stoi(ports))));
+    auto target = Client::connect(to(static_cast<std::uint16_t>(std::stoi(target_port))));
+    const std::string journal = (server().dir / "nothing.journal").string();
+    TransferOptions both;
+    both.everything = true;
+    both.only = {"aes"};
+    for (const TransferOptions& options : {TransferOptions{}, both}) {
+        try {
+            (void)Transfer::run(source, target, "old", journal, options);
+            throw AssertionFailed("it began");
+        } catch (const Error& error) {
+            KMIP_CHECK(error.kind() == ErrorKind::InvalidArgument && error.nothing_was_sent());
+        }
+    }
+    TransferOptions none;
+    none.only = std::vector<std::string>{};
+    const auto report = Transfer::run(source, target, "old", journal, none);
+    KMIP_CHECK(report.complete && report.objects.empty());
+    KMIP_CHECK_EQ(say("holds " + target_port), std::string("1"));
+}
+
 std::string read(const std::filesystem::path& path) {
     std::ifstream in(path, std::ios::binary);
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+void transfer_journal_of_an_older_version() {
+    const std::string ports = say("transfer import");
+    auto source = Client::connect(to(static_cast<std::uint16_t>(std::stoi(ports))));
+    auto target = Client::connect(to(static_cast<std::uint16_t>(std::stoi(ports.substr(ports.find(' ') + 1)))));
+    const std::string journal = (server().dir / "older.journal").string();
+    const std::string older = unhex(rows("transfer_journal_of_an_older_version").at(0).at(0));
+    TransferOptions both;
+    both.only = {"aes", "aes-old"};
+    both.allow_clear_material = true;
+    for (const auto outcome : {TransferOutcome::Moved, TransferOutcome::AlreadyThere}) {
+        const auto report = Transfer::run(source, target, "old", journal, both);
+        KMIP_CHECK(report.objects.size() == 2 && report.objects[0].outcome == outcome
+            && report.objects[1].outcome == outcome);
+        if (outcome == TransferOutcome::Moved) std::ofstream(journal, std::ios::binary) << older;
+    }
+    KMIP_CHECK_EQ(read(journal), older);
 }
 
 void envelope_rewrapped_alone() {
@@ -490,9 +533,9 @@ void changed_while_open(Open& open, Open& reader) {
         return came([&] { (void)now(reader.get_attributes("fake-1").send()); });
     };
     KMIP_CHECK_EQ(reads(), std::string("refused"));
-    reader.set_unreadable_attributes(UnreadableAttributes::Keep);
+    reader.set_settings({.unreadable_attributes = UnreadableAttributes::Keep});
     KMIP_CHECK_EQ(reads(), std::string("taken"));
-    reader.set_unreadable_attributes(UnreadableAttributes::Fail);
+    reader.set_settings({.unreadable_attributes = UnreadableAttributes::Fail});
     KMIP_CHECK_EQ(reads(), std::string("refused"));
     Settings numbers{};
     numbers.mask_names = MaskNames::Number;
@@ -909,6 +952,8 @@ int main() {
         {"common_batch_that_names_by_index", batch_that_names_by_index},
         {"common_retry_as_it_was_said", retry_as_it_was_said},
         {"common_transfer_that_cannot_begin", transfer_that_cannot_begin},
+        {"common_transfer_that_says_nothing", transfer_that_says_nothing},
+        {"common_transfer_journal_of_an_older_version", transfer_journal_of_an_older_version},
         {"common_envelope_rewrapped_alone", envelope_rewrapped_alone},
         {"common_client_changed_while_open", client_changed_while_open},
         {"shortcuts_of_the_client_and_of_the_pool", shortcuts_of_the_client_and_of_the_pool},

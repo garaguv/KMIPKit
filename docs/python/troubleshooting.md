@@ -87,11 +87,10 @@ OpenSSL DLL beside it is `[WinError 126] The specified module could not be
 found` ([install](install.md#building-the-library)).
 
 **A library of another binary interface** is refused. The package is
-generated for one ABI of the library (`2` today), and a library of another
-gives `OSError: <file>: it has ABI 1 of the KMIPKit library, and this
-package needs ABI 2: use a release of kmipkit_c with ABI 2
-(docs/releases.md), or kmipkit.load_library(check_abi=False) to load it
-anyway`. A file that is not the KMIPKit library, or one too old to have an
+generated for one ABI of the library (`3` today), and a library of another
+gives `OSError: <file>: it has ABI 2 of the KMIPKit library, and this
+package needs ABI 3: use a release of kmipkit_c with ABI 3
+(docs/releases.md)`. A file that is not the KMIPKit library, or one too old to have an
 ABI, gives `OSError: <file>: it has no function kmip_abi_version: it is not
 the KMIPKit library, or one older than this package can use (it needs ABI
 2)`.
@@ -465,7 +464,7 @@ hint: every connection was in use: make the pool larger, wait longer (`Options.p
 
 Give clients back sooner (the end of their `with` block), make the pool
 larger, or wait longer ([concurrency](concurrency.md#several-threads-a-pool)).
-By default a pool waits forever, which looks like a call that hangs.
+By default a call waits until 30 seconds pass without a connection coming back.
 
 ## A call that hangs
 
@@ -474,7 +473,7 @@ each read and write; a server that answers a few bytes at a time can make
 one exchange last longer, up to `exchange_timeout_ms` (120 seconds by
 default, no bound if negative; [waiting](settings.md#timeouts)). Ctrl+C is not seen until it returns
 ([concurrency](concurrency.md#a-call-cannot-be-interrupted)). A `Pool.get`
-waits forever unless `pool_wait_ms` says otherwise, and a listener's
+fails once 30 seconds pass without any coming back unless `pool_wait_ms` says otherwise, and a listener's
 `accept` 5 minutes unless `accept_timeout_ms` says otherwise (another
 thread can end it within a few milliseconds with `listener.close()`:
 [stopping](server-requests.md#more-than-one-server-and-stopping)). A trace

@@ -391,7 +391,7 @@ The NuGet package ships `KmipKit.xml` alongside `KmipKit.dll`
 (`<GenerateDocumentationFile>true</GenerateDocumentationFile>`), so Visual
 Studio, Rider and VS Code show the full API documentation inline: every
 operation is a method of `Client` (`IOperations`) and `AsyncPool`
-(`IAsyncOperations`), every shortcut is on `IShortcuts` and `IAsyncShortcuts`,
+(`IAsyncOperations`), every shortcut is a method of both,
 every request and response is a class in `KmipKit`, every tag, enumeration and
 mask of the specification is a `uint` constant in `KmipKit.Spec`, and vendor
 extensions live in `KmipKit.Vendors`.

@@ -651,6 +651,12 @@ int main() {
                 KMIP_CHECK(recipe.value().rotate_every == std::chrono::seconds(std::stoll(row[1])));
             }
         }},
+        {"common_agility_policy_signed_by_an_older_version", [] {
+            for (const auto& row : rows("agility_policy_signed_by_an_older_version")) {
+                const auto trusted = TrustedKey::from_pem(unhex(row[0]));
+                KMIP_CHECK_EQ(Policy::from_signed_yaml(unhex(row[1]), {trusted}).name(), "payments");
+            }
+        }},
         {"common_agility_serials_of_each_key", [] {
             const Folder folder;
             KMIP_CHECK(taken(folder, "both", "two", "2") && taken(folder, "both", "one", "9"));

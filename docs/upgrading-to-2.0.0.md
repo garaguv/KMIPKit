@@ -1,0 +1,46 @@
+# Upgrading from 1.6 to 2.0.0
+
+2.0.0 takes away what there was twice, and changes the defaults that somebody careful had to change by hand. **It is not
+released yet**: until then this page grows, and the interface of `main` changes with it.
+
+What 1.x stored is still read, for ever: envelopes, sealed files and columns, the sealed keys of blind indexes, signed
+policies, and the journals. Update every package of KMIPKit that a program uses together, crypto-agility too: the C library
+has another [binary interface](releases.md#the-abi-of-the-c-library), number 3.
+
+## What no compiler says
+
+The program compiles, and does another thing. Look at these first.
+
+| What | In 2.0.0 | What to do |
+|---|---|---|
+| A call that waits for a connection of a pool that has them all in use | Fails with `PoolTimeout`, with nothing sent, once 30 seconds pass without any coming back. It waited for ever | Nothing, for most: the calls of a long queue that moves do not fail. If each call may hold a connection for longer, say a longer `pool_wait`, or none (`None` in Rust, a negative time in the others): [configuration](configuration.md#timeouts) |
+| A transfer that does not say what it moves (not Rust) | Is an error of the kind `InvalidArgument`, and neither server is asked. It moved all, and in Go nothing | Say `everything`, or `only` a list. In the command line, `--everything`: look at what is scheduled |
+| C: `kmip_error_unread_encoding` and `kmip_sent.encoding` when there is no encoding to say | `KMIP_ENCODING_UNKNOWN`, `0xFFFFFFFF`; it was 0, which is TTLV | Compare with it before using it as the index of an array, or ask `kmip_error_has_unread_answer` first |
+| C#: an extension method of the program with the name and the parameters of a shortcut | The shortcut is called, as it is a method now | Call it by its class, or give it another name |
+
+## What has another name
+
+| In 1.6 | In 2.0.0 |
+|---|---|
+| `BlindIndex::new_key_for(.., context)`, `kmip_blind_index_new_key_for`, `NewBlindIndexKeyFor` | `BlindIndex::new_key(.., context)`, `kmip_blind_index_new_key`, `NewBlindIndexKey` |
+| `new_key` of a blind index without a context, in every language | `new_key_for_any_column` (`newKeyForAnyColumn`, `NewKeyForAnyColumn`, `NewBlindIndexKeyForAnyColumn`, `kmip_blind_index_new_key_for_any_column`). A key for one column is made with its name: `new_key` |
+| `client.set_unreadable_attributes(what)`, and that of the asynchronous pool, in every language | `client.set_settings(...)` with that setting alone: what it does not say stays as it was |
+| Rust: `TransferOptions::new()`, `TransferOptions::new().only(ids)` | `TransferOptions::everything()`, `TransferOptions::only(ids)` |
+| C: `kmip_error_unread_answer_encoding` | `kmip_error_unread_encoding` |
+| C#: `IShortcuts`, `IAsyncShortcuts` | `Client`, `AsyncPool`, or an interface of the program with what it uses |
+| C#: `OperationShortcuts.Check(client, id)`, `KeyShortcuts.CreateHmacKey(client, ...)` | `client.Check(id)`, `client.CreateHmacKey(...)` |
+| Java: `Abi.ABI_VERSION`; `NativeLibraries`, which was for the jars of KMIPKit | `Kmip.abiVersion()`; nothing |
+| `kmipkit.library.checkAbi` in Java, `load_library(check_abi=)` in Python, `loadLibrary(path, { checkAbi })` in Node.js | Nothing: a library of another binary interface is always refused. Use the one of the same release |
+
+In Python and Node.js the error of an old name says the new one.
+
+## What has another type
+
+| What | In 2.0.0 | What to write |
+|---|---|---|
+| The encoding of a refused request: `Sent.encoding`, and `SentRequest.encoding` in Node.js | May be none, when it is not known: `Option`, `Optional`, `Encoding?`, `std::optional`, `None`, a pointer in Go, `null` | Look at whether there is one |
+| Rust: `AdjustmentValue` | It is not `Copy`, as it can be a Big Integer | `.clone()`, to use it twice |
+| Rust: `Version::ALL`, `ErrorKind::ALL`, `profiles::ALL` and the other lists of every value | Slices | `for &version in Version::ALL` |
+| TypeScript: a structure in `EncryptFields`, `GetOptions` and the like | An `Item` or its own fields | A function that reads one looks at which it is |
+| C#: `client.Check(new() { ... })`, and the other operations whose shortcut was an extension method | Does not compile: it may be an `Id` | `client.Check(new CheckRequest { ... })` |
+| Java, C#, C++ and Node.js: the options of a transfer | Have to be given | |

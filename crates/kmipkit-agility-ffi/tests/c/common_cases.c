@@ -1028,6 +1028,27 @@ static void after_the_first(const row *row)
     CHECK(takes(both, signer, row->field[2]) == (strcmp(row->field[3], "taken") == 0));
 }
 
+static void signed_by_an_older_version(const row *row)
+{
+    uint8_t pem[FIELD], text[FIELD];
+    const size_t len = unhex(row->field[0], pem);
+    unhex(row->field[1], text);
+    kmip_agility_trusted_key *trusted = NULL;
+    kmip_agility_policy *policy = NULL;
+    CHECK(kmip_agility_trusted_key_from_pem(pem, len, &trusted, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_policy_from_signed_yaml(
+              (const char *)text, (const kmip_agility_trusted_key *const *)&trusted, 1, &policy,
+              NULL) == KMIP_STATUS_OK);
+    CHECK(policy != NULL && strcmp(kmip_agility_policy_name(policy), "payments") == 0);
+    kmip_agility_policy_free(policy);
+    kmip_agility_trusted_key_free(trusted);
+}
+
+static void common_agility_policy_signed_by_an_older_version(void)
+{
+    rows("agility_policy_signed_by_an_older_version", signed_by_an_older_version);
+}
+
 static void common_agility_serials_of_each_key(void)
 {
     static const char *const names[2][2] = {
@@ -1671,6 +1692,7 @@ int main(void)
     common_agility_two_policies_do_not_sign_together();
     common_agility_reference_stays_one();
     common_agility_empty_list_of_signers();
+    common_agility_policy_signed_by_an_older_version();
     common_agility_serials_of_each_key();
     common_agility_link_by_name();
     common_agility_defaults_by_name();

@@ -111,6 +111,7 @@ def run(
     journal: str | os.PathLike[str],
     *,
     dry_run: bool = False,
+    everything: bool = False,
     only: Sequence[str] | None = None,
     wrapping_key: tuple[str, str] | None = None,
     allow_clear_material: bool = False,
@@ -137,8 +138,10 @@ def run(
         dry_run: A rehearsal: asks both servers and says what would happen to
             each object. Nothing is written in either, nor is the journal
             written.
+        everything: All that `source` can see. Either this or `only` has to be
+            given, and not both. From 2.0.0 on.
         only: Only these objects, by their *Unique Identifier* in the source;
-            an empty list moves none. None: all that `source` can see.
+            an empty list moves none.
         wrapping_key: The key that wraps the others on the way, an AES key
             Active in both servers: its identifier in the source and that in
             the target.
@@ -150,12 +153,13 @@ def run(
             key of the source decrypts or verifies.
 
     Raises:
-        InvalidArgument: Both clients are the same one.
+        InvalidArgument: Both clients are the same one, or neither `everything`
+            nor `only` is given, or both are.
         ConfigurationError: The name, the journal or the wrapping key cannot
             be used, or the target makes no objects. Nothing was made.
         KmipError: Any other, of listing the source.
 
-        report = transfer.run(old, new, "old-kms", "old-kms.journal", dry_run=True)
+        report = transfer.run(old, new, "old-kms", "old-kms.journal", everything=True, dry_run=True)
         print(report.text)
     """
     lib = _library.lib()
@@ -166,6 +170,7 @@ def run(
     options = _ffi.kmip_transfer_options()
     options.size = sizeof(options)
     options.dry_run = flag(dry_run, "dry_run")
+    options.everything = flag(everything, "everything")
     options.allow_clear_material = flag(allow_clear_material, "allow_clear_material")
     options.register_only = flag(register_only, "register_only")
     options.check_use = flag(check_use, "check_use")

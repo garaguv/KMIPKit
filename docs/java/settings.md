@@ -61,7 +61,7 @@ How to use each: [Connecting](connecting.md).
 | `timeout(Duration)` | 30 seconds | How long to wait for each read and each write on the connection, and for the whole TLS handshake; also for the connection to open, unless `connectTimeout` is set. |
 | `connectTimeout(Duration)` | the timeout | How long to wait for the connection to open (TCP), each address of the host in turn. |
 | `exchangeTimeout(Duration)` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Opening the connection is not part of it. When it passes, the call fails with `TIMEOUT` and the connection is closed. One request can have its own: `Call.exchangeTimeout` ([a call](#a-call)). |
-| `poolWait(Duration)` | for as long as it takes | How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`. |
+| `poolWait(Duration)` | 30 seconds without any coming back | How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`. |
 
 Which applies to what, and which wins:
 
@@ -323,7 +323,6 @@ connection itself (TLS, the transport, the encoding, the version and
 | `addCredential(Item)` | One more credential sent with every request from now on. |
 | `removeCredential(Item)` | Stops sending a credential: every one equal to the item given is removed, added this way or given in the options. Returns whether there was one. |
 | `addVendor(Vendor)` | One more product the server is, as the option `vendor` says from the start: a request that uses what its version does not have fails without being sent, and from now on its names in JSON and XML (tags, enumerations...) are written and read as that product does. |
-| `setUnreadableAttributes(UnreadableAttributes)` | As the option; the same as `setSettings(new Settings().unreadableAttributes(..))`. |
 | `setTrace(Consumer<Event>)` | Another trace function, or null for none. |
 | `setRequestHook(RequestHook)` | Another request hook, or null for none ([checking requests](request-hook.md)). |
 

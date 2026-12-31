@@ -85,7 +85,7 @@
       </resource>
       <!-- From 1.1.0 on, the release puts the C library in the jar, for each
            platform: -Dkmipkit.native=<directory> with <platform>/kmipkit_agility_c-<flavour>
-           files and LICENSE-OpenSSL.txt (io.github.kmipkit.NativeLibraries
+           files and LICENSE-OpenSSL.txt (io.github.kmipkit.InternalNativeLibraries
            loads them). Without it, as in a build of a developer, the jar
            has none, and the library is looked for on the system. -->
       <resource>

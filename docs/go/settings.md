@@ -70,7 +70,7 @@ How to use each: [Connecting](connecting.md).
 | `Timeout` | 30 seconds | How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](#which-timeout-applies-where)). |
 | `ConnectTimeout` | the timeout | How long to wait for the TCP connection to open, to each address of the host. |
 | `ExchangeTimeout` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says. |
-| `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. `kmipkit.NoWait`: it does not wait. |
+| `PoolWait` | 30 seconds without any coming back | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. Negative: for as long as it takes. `kmipkit.NoWait`: it does not wait. |
 | `Retry` | once, at once, the requests that only read | When a request is sent again after the connection failed: a `*Retry`, below. |
 | `ConnectRetry` | `nil`: one attempt | How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `HeaderFields` | `nil`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -359,7 +359,6 @@ What can change after `Connect`:
 |---|---|
 | `SetSettings(settings)` | The twelve fields of [`Settings`](#settings-as-one-value) (the [table above](#server-compatibility) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](#an-answer-that-cannot-be-read)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](#a-call)). |
 | `Settings()` | The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard. |
-| `SetUnreadableAttributes(choice)` | As the option. |
 | `AddCredential(item)` | One more credential sent with every request from now on. |
 | `RemoveCredential(item)` | Stops sending a credential; whether it was there. |
 | `AddVendor(vendor)` | One more product the server is: from now on, requests are checked against its version and its names in JSON and XML are written and read as it does, as `Options.Vendors` does from the start. |

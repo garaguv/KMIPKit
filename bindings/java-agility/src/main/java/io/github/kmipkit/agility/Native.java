@@ -9,7 +9,7 @@ import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Left;
-import io.github.kmipkit.NativeLibraries;
+import io.github.kmipkit.InternalNativeLibraries;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -35,7 +35,7 @@ import java.util.Objects;
  * <p>Where it is looked for, in order: the file the system property
  * {@value #PROPERTY} names; the file the environment variable
  * {@value #VARIABLE} names; the one the jar carries, from 1.1.0 on,
- * with the OpenSSL the core's took ({@code io.github.kmipkit.NativeLibraries});
+ * with the OpenSSL the core's took ({@code io.github.kmipkit.InternalNativeLibraries});
  * last, one installed on the system ({@code libkmipkit_agility_c.so},
  * {@code libkmipkit_agility_c.dylib}, {@code kmipkit_agility_c.dll}), where the
  * core's is looked for. One that cannot be loaded, or of another
@@ -117,7 +117,7 @@ final class Native {
         String named = System.getProperty(PROPERTY);
         String from = "the system property " + PROPERTY;
         if (named == null || named.isBlank()) {
-            named = NativeLibraries.variable(VARIABLE);
+            named = InternalNativeLibraries.variable(VARIABLE);
             from = "the environment variable " + VARIABLE;
         }
         if (named != null && !named.isBlank()) {
@@ -129,10 +129,10 @@ final class Native {
         }
         String[] file = new String[1];
         try {
-            return NativeLibraries.load(Native.class, NAME, file);
+            return InternalNativeLibraries.load(Native.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
             List<String> problems = new ArrayList<>();
-            SymbolLookup installed = NativeLibraries.installed(NAME, ABI, file, Native::abiProblem, problems);
+            SymbolLookup installed = InternalNativeLibraries.installed(NAME, ABI, file, Native::abiProblem, problems);
             if (installed != null) {
                 return installed;
             }
@@ -758,7 +758,7 @@ final class Native {
     static {
         if (LOOKUP != null) {
             MethodHandle set = function("kmip_agility_log_set", of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
-            NativeLibraries.logsToo((function, level) -> {
+            InternalNativeLibraries.logsToo((function, level) -> {
                 try {
                     int status = (int) set.invokeExact(level, function, MemorySegment.NULL);
                 } catch (Throwable failure) {
@@ -766,7 +766,7 @@ final class Native {
                 }
             });
             // The profiles and the vendors that the program loads into the core are in this library too.
-            NativeLibraries.loadedToo(LOOKUP.find("kmip_agility_loaded").orElseThrow());
+            InternalNativeLibraries.loadedToo(LOOKUP.find("kmip_agility_loaded").orElseThrow());
         }
     }
 }

@@ -749,7 +749,7 @@ static void common_blind_index_vectors(kmip_client *client, const char *key)
     CHECK(read == 15);
     kmip_buffer_free(&sealed);
 
-    OK(kmip_blind_index_new_key(envelope, client, &sealed, &error));
+    OK(kmip_blind_index_new_key_for_any_column(envelope, client, &sealed, &error));
     OK(kmip_blind_index_open(envelope, client, sealed.data, sealed.len, NULL, 0, &index, &error));
     OK(kmip_blind_index_fingerprint(index, NULL, 0, &fingerprint, &error));
     CHECK(fingerprint != NULL && strlen(fingerprint) == 64);
@@ -767,7 +767,7 @@ static void common_blind_index_vectors(kmip_client *client, const char *key)
     /* Nowhere to write it: the server, which has no such key, is not asked. */
     kmip_envelope *nobody = NULL;
     OK(kmip_envelope_new(&(kmip_id){.text = "none"}, &nobody, &error));
-    CHECK(STATUS(kmip_blind_index_new_key(nobody, client, NULL, &error)) ==
+    CHECK(STATUS(kmip_blind_index_new_key_for_any_column(nobody, client, NULL, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     kmip_envelope_free(nobody);
 
@@ -823,6 +823,53 @@ static void sealed_by_hand(const row *row)
     kmip_buffer_free(&sealed);
 }
 
+static void made_by_an_older_version(const row *row)
+{
+    uint8_t context[FIELD], value[FIELD], made[FIELD];
+    const char *kind = row->field[0], *fingerprint = row->field[4];
+    const size_t context_len = unhex(row->field[1], context), len = unhex(row->field[2], value);
+    kmip_bytes stored = {made, unhex(row->field[3], made)};
+    kmip_error *error = NULL;
+    if (strcmp(kind, "value") == 0) {
+        kmip_buffer opened = KMIP_BUFFER_INIT;
+        OK(kmip_envelope_open(of_the_rows, asking, stored.data, stored.len, context, context_len,
+                              &opened, &error));
+        CHECK(opened.len == len && (len == 0 || memcmp(opened.data, value, len) == 0));
+        kmip_buffer_free(&opened);
+        return;
+    }
+    for (int bound = 0; bound < 2; bound++) {
+        kmip_blind_index *index = NULL;
+        char *found = NULL;
+        const kmip_status status = STATUS((bound ? kmip_blind_index_open_bound : kmip_blind_index_open)(
+            of_the_rows, asking, stored.data, stored.len, context, context_len, &index, &error));
+        if (bound && strcmp(kind, "any") == 0) {
+            CHECK(status == KMIP_STATUS_INTEGRITY && index == NULL);
+            continue;
+        }
+        CHECK(status == KMIP_STATUS_OK);
+        OK(kmip_blind_index_fingerprint(index, value, len, &found, &error));
+        CHECK(found != NULL && strcmp(found, fingerprint) == 0);
+        kmip_string_free(found);
+        kmip_blind_index_free(index);
+    }
+}
+
+static void common_made_by_an_older_version(void)
+{
+    kmip_options opts = options();
+    opts.port = (uint16_t)atoi(env("KMIP_TEST_ENVELOPE_PORT"));
+    kmip_client *client = NULL;
+    kmip_envelope *envelope = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    OK(kmip_envelope_new(&(kmip_id){.text = "vector-kms-key"}, &envelope, &error));
+    of_the_rows = envelope;
+    asking = client;
+    rows("made_by_an_older_version", made_by_an_older_version);
+    kmip_envelope_free(envelope);
+    kmip_client_free(client);
+}
+
 static void common_blind_index_key_of_a_column(kmip_client *client, const char *key)
 {
     static const char IBAN[] = "customers.iban", EMAIL[] = "customers.email";
@@ -834,7 +881,7 @@ static void common_blind_index_key_of_a_column(kmip_client *client, const char *
     char any[65], bound[65], before[65];
     OK(kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error));
 
-    OK(kmip_blind_index_new_key_for(envelope, client, iban, iban_len, &of_iban, &error));
+    OK(kmip_blind_index_new_key(envelope, client, iban, iban_len, &of_iban, &error));
     index_of(envelope, client, &of_iban, IBAN, false, any);
     index_of(envelope, client, &of_iban, IBAN, true, bound);
     CHECK(strlen(any) == 64 && strcmp(any, bound) == 0);
@@ -842,7 +889,7 @@ static void common_blind_index_key_of_a_column(kmip_client *client, const char *
     index_of(envelope, client, &of_iban, EMAIL, true, bound);
     CHECK(any[0] == '\0' && bound[0] == '\0');
 
-    OK(kmip_blind_index_new_key(envelope, client, &of_any, &error));
+    OK(kmip_blind_index_new_key_for_any_column(envelope, client, &of_any, &error));
     index_of(envelope, client, &of_any, IBAN, false, any);
     index_of(envelope, client, &of_any, IBAN, true, bound);
     CHECK(any[0] != '\0' && bound[0] == '\0');
@@ -860,7 +907,7 @@ static void common_blind_index_key_of_a_column(kmip_client *client, const char *
 
     kmip_buffer none = KMIP_BUFFER_INIT;
     kmip_blind_index *index = NULL;
-    CHECK(STATUS(kmip_blind_index_new_key_for(envelope, client, NULL, 0, &none, &error)) ==
+    CHECK(STATUS(kmip_blind_index_new_key(envelope, client, NULL, 0, &none, &error)) ==
           KMIP_STATUS_CONFIGURATION);
     CHECK(STATUS(kmip_blind_index_bind_key(envelope, client, of_any.data, of_any.len, NULL, 0,
                                            &none, &error)) == KMIP_STATUS_CONFIGURATION);
@@ -868,7 +915,7 @@ static void common_blind_index_key_of_a_column(kmip_client *client, const char *
                                              &index, &error)) == KMIP_STATUS_CONFIGURATION);
     CHECK(none.data == NULL && index == NULL);
     /* Nowhere to write it. */
-    CHECK(STATUS(kmip_blind_index_new_key_for(envelope, client, iban, iban_len, NULL, &error)) ==
+    CHECK(STATUS(kmip_blind_index_new_key(envelope, client, iban, iban_len, NULL, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(STATUS(kmip_blind_index_bind_key(envelope, client, of_any.data, of_any.len, iban,
                                            iban_len, NULL, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
@@ -905,6 +952,7 @@ int main(void)
     test_pool(key);
     common_blind_index_vectors(client, other);
     common_blind_index_key_of_a_column(client, other);
+    common_made_by_an_older_version();
     common_envelope_cleared_while_calls_run(client, key);
     test_data_keys_kept(client, key);
     free(key);

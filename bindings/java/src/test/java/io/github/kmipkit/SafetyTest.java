@@ -273,6 +273,8 @@ class SafetyTest {
         assertEquals(0, ClientOptions.millis(null));
         assertEquals(-1, ClientOptions.millis(Duration.ofSeconds(-1)));
         assertEquals(1, ClientOptions.millis(Duration.ofNanos(1)));
+        assertEquals(2, ClientOptions.millis(Duration.ofNanos(1_900_000)));
+        assertEquals(2, ClientOptions.millis(Duration.ofMillis(2)));
         assertEquals(1, ClientOptions.millis(Duration.ZERO), "a pool wait of zero does not wait");
         assertEquals(Long.MAX_VALUE, ClientOptions.millis(Duration.ofSeconds(Long.MAX_VALUE)));
 
@@ -402,8 +404,8 @@ class SafetyTest {
             assertThrows(KmipException.class, () -> client.addCredential(Item.text(Tag.USERNAME, "not a credential")));
             client.addVendor(Vendor.of(Cosmian.PRODUCT));
             assertThrows(KmipException.class, () -> client.addVendor(Vendor.of("nobody we know")));
-            client.setUnreadableAttributes(UnreadableAttributes.KEEP);
-            client.setUnreadableAttributes(UnreadableAttributes.FAIL);
+            client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
+            client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.FAIL));
             client.query(QUERY);
         }
     }

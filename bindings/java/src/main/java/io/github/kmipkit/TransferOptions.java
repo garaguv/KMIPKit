@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * How a {@link Transfer} is done. By default it moves all that the client of
- * the source can see, and no secret material: say how it may travel with
+ * How a {@link Transfer} is done. It has to say what is moved, {@link
+ * #everything} or {@link #only}; and secret material is not, by default: say how it may travel with
  * {@link #wrappingKey} or {@link #allowClearMaterial}. Since 1.3.0.
  */
 public final class TransferOptions {
@@ -20,9 +20,11 @@ public final class TransferOptions {
     private static final long CHECK_USE = Layouts.offset(LAYOUT, "check_use");
     private static final long WRAPPING_KEY_IN_SOURCE = Layouts.offset(LAYOUT, "wrapping_key_in_source");
     private static final long WRAPPING_KEY_IN_TARGET = Layouts.offset(LAYOUT, "wrapping_key_in_target");
+    private static final long EVERYTHING = Layouts.offset(LAYOUT, "everything");
     private static final long ONLY = Layouts.offset(LAYOUT, "only");
 
     private boolean dryRun;
+    private boolean everything;
     private boolean allowClearMaterial;
     private boolean registerOnly;
     private boolean checkUse;
@@ -30,7 +32,7 @@ public final class TransferOptions {
     private String wrappingKeyInTarget;
     private List<String> only;
 
-    /** The defaults. */
+    /** Nothing said yet: a transfer needs {@link #everything} or {@link #only}. */
     public TransferOptions() {}
 
     /**
@@ -46,10 +48,22 @@ public final class TransferOptions {
     }
 
     /**
-     * Only these objects, by their <em>Unique Identifier</em> in the source; an
-     * empty list moves none. Default: all that the client of the source can see.
+     * All that the client of the source can see. Either this or {@link #only} has
+     * to be given, and not both. Default: false. From 2.0.0 on.
      *
-     * @param ids the identifiers, or null for the default
+     * @param everything whether it moves all
+     * @return this
+     */
+    public TransferOptions everything(boolean everything) {
+        this.everything = everything;
+        return this;
+    }
+
+    /**
+     * Only these objects, by their <em>Unique Identifier</em> in the source; an
+     * empty list moves none. Default: null, and then {@link #everything} is needed.
+     *
+     * @param ids the identifiers, or null for none said
      * @return this
      */
     public TransferOptions only(List<String> ids) {
@@ -110,6 +124,7 @@ public final class TransferOptions {
     MemorySegment write(Marshal marshal) {
         MemorySegment o = marshal.sized(LAYOUT);
         o.set(JAVA_BOOLEAN, DRY_RUN, dryRun);
+        o.set(JAVA_BOOLEAN, EVERYTHING, everything);
         o.set(JAVA_BOOLEAN, ALLOW_CLEAR_MATERIAL, allowClearMaterial);
         o.set(JAVA_BOOLEAN, REGISTER_ONLY, registerOnly);
         o.set(JAVA_BOOLEAN, CHECK_USE, checkUse);

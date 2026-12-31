@@ -45,6 +45,11 @@ const ONLY: Flag = flag(
     "LIST",
     "Only these objects: their identifiers in the old server, separated by commas.",
 );
+const EVERYTHING: Flag = flag(
+    "everything",
+    "",
+    "Every object that the user of the old server can see. This, or --only, is required.",
+);
 const CHECK_USE: Flag = flag(
     "check-use",
     "",
@@ -67,13 +72,14 @@ pub const COMMANDS: &[Command] = &[command(
         WRAPPING_KEY_TO,
         ALLOW_CLEAR_MATERIAL,
         REGISTER_ONLY,
+        EVERYTHING,
         ONLY,
         CHECK_USE,
         TABLE,
         DRY_RUN,
     ],
     "Moves the keys and other objects of the server to that of --to-server, and says what each became and what it lost. NAME is a name you give the old server, always the same. Only reads the old one. Run it again after a stop. Begin with --dry-run (docs/transfer.md).",
-    "kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal --wrapping-key-from 1f0c2a --wrapping-key-to 7d41be --dry-run",
+    "kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal --wrapping-key-from 1f0c2a --wrapping-key-to 7d41be --everything --dry-run",
     Run::Settings(move_objects),
 )];
 
@@ -96,7 +102,22 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let journal = args
         .value("journal")
         .ok_or_else(|| Failure::Usage("transfer needs --journal FILE".into()))?;
-    let mut options = TransferOptions::new()
+    let what = match (args.on("everything"), args.value("only")) {
+        (true, None) => TransferOptions::everything(),
+        (false, Some(list)) => {
+            let ids: Vec<&str> = list.split(',').map(str::trim).collect();
+            if ids.contains(&"") {
+                return Err(Failure::Usage(format!("--only {list}: ID,ID...")));
+            }
+            TransferOptions::only(ids)
+        }
+        _ => {
+            return Err(Failure::Usage(
+                "say what to move: --everything, or --only ID,ID...".into(),
+            ));
+        }
+    };
+    let mut options = what
         .dry_run(args.on("dry-run"))
         .allow_clear_material(args.on("allow-clear-material"))
         .register_only(args.on("register-only"))
@@ -112,13 +133,6 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
                 "--wrapping-key-from and --wrapping-key-to go together".into(),
             ));
         }
-    }
-    if let Some(list) = args.value("only") {
-        let ids: Vec<&str> = list.split(',').map(str::trim).collect();
-        if ids.contains(&"") {
-            return Err(Failure::Usage(format!("--only {list}: ID,ID...")));
-        }
-        options = options.only(ids);
     }
     let target = Settings::target(args)?;
     if settings.is_same_server(&target) {

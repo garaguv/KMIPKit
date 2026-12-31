@@ -236,13 +236,59 @@ test('common_transfer_that_cannot_begin', async () => {
   const old = closing(await Client.connect(to(from)));
   const fresh = closing(await Client.connect(to(target)));
   const wrappingKey = { source: 'nothing', target: 'kek-target' };
-  const run = k.transfer.run(old, fresh, 'old', join(folder, 'old.journal'), { wrappingKey });
+  const run = k.transfer.run(old, fresh, 'old', join(folder, 'old.journal'), {
+    everything: true,
+    wrappingKey,
+  });
   await assert.rejects(run, (error) => {
     assert.ok(error instanceof k.ConfigurationError);
     assert.match(error.message, /`nothing`/);
     return !error.nothingWasSent;
   });
   assert.equal(await server.holds(target), 1);
+});
+
+test('common_transfer_that_says_nothing', async () => {
+  const [from, target] = await server.transfer('import');
+  const old = closing(await Client.connect(to(from)));
+  const fresh = closing(await Client.connect(to(target)));
+  const journal = join(folder, 'nothing.journal');
+  for (const options of [{}, { everything: true, only: ['aes'] }])
+    await assert.rejects(
+      k.transfer.run(old, fresh, 'old', journal, options),
+      (error) => error instanceof k.InvalidArgument && error.nothingWasSent,
+    );
+  // What an object inherits is not something it says.
+  const inherited = { everything: { value: true, configurable: true } };
+  Object.defineProperties(Object.prototype, inherited);
+  try {
+    for (const options of [{}, Object.create({ only: ['aes'] }) as object])
+      await assert.rejects(k.transfer.run(old, fresh, 'old', journal, options), k.InvalidArgument);
+  } finally {
+    delete (Object.prototype as { everything?: boolean }).everything;
+  }
+  const none = await k.transfer.run(old, fresh, 'old', journal, { only: [] });
+  assert.ok(none.complete);
+  assert.deepEqual(none.objects, []);
+  assert.equal(await server.holds(target), 1);
+});
+
+test('common_transfer_journal_of_an_older_version', async () => {
+  const [from, target] = await server.transfer('import');
+  const old = closing(await Client.connect(to(from)));
+  const fresh = closing(await Client.connect(to(target)));
+  const journal = join(folder, 'older.journal');
+  const run = async () => {
+    const options = { only: ['aes', 'aes-old'], allowClearMaterial: true };
+    const { objects } = await k.transfer.run(old, fresh, 'old', journal, options);
+    return objects.map(({ outcome }) => outcome);
+  };
+  const { MOVED, ALREADY_THERE } = k.TransferOutcome;
+  assert.deepEqual(await run(), [MOVED, MOVED]);
+  const older = unhex(rows('transfer_journal_of_an_older_version')[0]![0]!);
+  writeFileSync(journal, older);
+  assert.deepEqual(await run(), [ALREADY_THERE, ALREADY_THERE]);
+  assert.deepEqual(readFileSync(journal), older);
 });
 
 /** Two keys of the KMS of `client` that encrypt and decrypt. */
@@ -305,10 +351,15 @@ test('common_client_changed_while_open', async () => {
     const sent = () =>
       came(() => open.send(new k.GetAttributesRequest({ uniqueIdentifier: 'fake-1' })));
     assert.equal(await sent(), 'refused');
-    await open.setUnreadableAttributes(k.UnreadableAttributes.KEEP);
+    await open.setSettings({ unreadableAttributes: k.UnreadableAttributes.KEEP });
     assert.equal(await sent(), 'taken');
-    await open.setUnreadableAttributes(k.UnreadableAttributes.FAIL);
+    await open.setSettings({ unreadableAttributes: k.UnreadableAttributes.FAIL });
     assert.equal(await sent(), 'refused');
+    // What a program of 1.x wrote is told what to write now.
+    assert.throws(
+      () => (open as never)['setUnreadableAttributes'],
+      /2\.0\.0 on: write setSettings/,
+    );
     await open.setSettings({ maskNames: k.MaskNames.NUMBER });
     const settings = await open.settings();
     assert.equal(settings.maskNames, k.MaskNames.NUMBER);

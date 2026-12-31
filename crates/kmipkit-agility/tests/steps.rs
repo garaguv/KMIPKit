@@ -664,7 +664,7 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
 #[test]
 fn a_migration_its_data_and_two_signatures_are_run_a_request_at_a_time() {
     let data = b"what is kept";
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = keys::connected(version);
         let old = keys::active(&mut client, &guard, "dek", "k");
         keys::active(&mut client, &guard, "signing", "one");
@@ -901,7 +901,7 @@ fn an_answer_that_is_not_a_payload_is_an_error_not_a_panic() {
 /// reads.
 #[test]
 fn a_certificate_is_renewed_step_by_step() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut server = shared.0.lock().unwrap();
         server.issues = true;

@@ -436,8 +436,7 @@ fn generate_tags(
         out,
         "\n/// Tag values that are not used by KMIP (the *(Unused)* rows of the *Tag\n\
          /// Enumeration* table). A tag in one of these ranges is invalid.\n\
-         pub const UNUSED_TAGS: [RangeInclusive<u32>; {}] = [",
-        unused.len()
+         pub const UNUSED_TAGS: &[RangeInclusive<u32>] = &["
     );
     for (first, last) in unused {
         let _ = writeln!(out, "    {}..={},", hex(*first), hex(*last));

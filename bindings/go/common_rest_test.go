@@ -26,7 +26,6 @@ type opened interface {
 	AddCredential(*kmipkit.Item) error
 	RemoveCredential(*kmipkit.Item) (bool, error)
 	AddVendor(kmipkit.Vendor) error
-	SetUnreadableAttributes(kmipkit.UnreadableAttributes) error
 	SetSettings(kmipkit.Settings) error
 	Settings() (kmipkit.Settings, error)
 }
@@ -311,6 +310,42 @@ func TestCommonTransferThatCannotBegin(t *testing.T) {
 	expect(t, s.ask(t, "holds "+ports[2]) == "holds 1", "the target has something new")
 }
 
+func TestCommonTransferThatSaysNothing(t *testing.T) {
+	s := needServer(t)
+	ports := strings.Fields(s.ask(t, "transfer import"))
+	source := commonConnect(t, commonTo(t, uint16(commonNumber(ports[1]))))
+	target := commonConnect(t, commonTo(t, uint16(commonNumber(ports[2]))))
+	journal := filepath.Join(t.TempDir(), "old.journal")
+	for _, options := range []*kmipkit.TransferOptions{nil, {}, {Everything: true, Only: []string{"aes"}}} {
+		_, err := kmipkit.Transfer(source, target, "old", journal, options)
+		var failure *kmipkit.Error
+		expect(t, errors.As(err, &failure) && failure.Kind == kmipkit.StatusInvalidArgument && failure.NothingWasSent,
+			fmt.Sprintf("%+v", err))
+	}
+	none := must(kmipkit.Transfer(source, target, "old", journal, &kmipkit.TransferOptions{Only: []string{}}))
+	expect(t, none.Complete && len(none.Objects) == 0, fmt.Sprintf("%+v", none))
+	expect(t, s.ask(t, "holds "+ports[2]) == "holds 1", "the target has something new")
+}
+
+func TestCommonTransferJournalOfAnOlderVersion(t *testing.T) {
+	s := needServer(t)
+	ports := strings.Fields(s.ask(t, "transfer import"))
+	source := commonConnect(t, commonTo(t, uint16(commonNumber(ports[1]))))
+	target := commonConnect(t, commonTo(t, uint16(commonNumber(ports[2]))))
+	journal := filepath.Join(t.TempDir(), "old.journal")
+	older := commonHex(commonRows(t, "transfer_journal_of_an_older_version")[0][0])
+	for _, outcome := range []kmipkit.TransferOutcome{kmipkit.TransferMoved, kmipkit.TransferAlreadyThere} {
+		report := must(kmipkit.Transfer(source, target, "old", journal,
+			&kmipkit.TransferOptions{Only: []string{"aes", "aes-old"}, AllowClearMaterial: true}))
+		expect(t, len(report.Objects) == 2 && report.Objects[0].Outcome == outcome &&
+			report.Objects[1].Outcome == outcome, fmt.Sprintf("%+v", report))
+		if outcome == kmipkit.TransferMoved {
+			commonCheck(t, os.WriteFile(journal, older, 0o600))
+		}
+	}
+	expect(t, bytes.Equal(must(os.ReadFile(journal)), older), "the journal")
+}
+
 func TestCommonEnvelopeRewrappedAlone(t *testing.T) {
 	folder, envelopes := t.TempDir(), []*kmipkit.Envelope{}
 	at := func(name string) string { return filepath.Join(folder, name) }
@@ -369,9 +404,9 @@ func TestCommonClientChangedWhileOpen(t *testing.T) {
 			expect(t, commonCame(t, err) == wanted, fmt.Sprint(kind, ": ", err))
 		}
 		reads("refused")
-		commonCheck(t, reader.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep))
+		commonCheck(t, reader.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}))
 		reads("taken")
-		commonCheck(t, reader.SetUnreadableAttributes(kmipkit.UnreadableAttributesFail))
+		commonCheck(t, reader.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesFail}))
 		reads("refused")
 		commonCheck(t, reader.SetSettings(kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber}))
 		expect(t, must(reader.Settings()).MaskNames == kmipkit.MaskNamesNumber, kind+": the settings")

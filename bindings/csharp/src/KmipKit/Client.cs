@@ -9,9 +9,9 @@ namespace KmipKit;
 
 /// <summary>
 /// A synchronous connection to a KMIP server (<c>kmip_client</c> in C), or a connection lent by a <see cref="Pool"/>.
-/// Implements every KMIP operation (<see cref="IOperations"/>) and every fluent shortcut (<see cref="IShortcuts"/>).
+/// Implements every KMIP operation (<see cref="IOperations"/>) and every fluent shortcut.
 /// </summary>
-public sealed partial class Client : IOperations, IShortcuts, IDisposable
+public sealed partial class Client : IOperations, IDisposable
 {
     private readonly HandleLock _lock;
     private readonly Pool? _pool;
@@ -481,17 +481,6 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             *v = arena.WriteVendor(vendor, "vendor");
             nint errPtr = arena.AllocPointer();
             KmipException.Check(Native.kmip_client_add_vendor(h, (nint)v, errPtr), errPtr);
-        });
-    }
-
-    /// <summary>Changes how unreadable response attributes are handled on this connection.</summary>
-    public void SetUnreadableAttributes(UnreadableAttributes what)
-    {
-        _lock.Use(h =>
-        {
-            using var arena = new MarshalArena();
-            nint errPtr = arena.AllocPointer();
-            KmipException.Check(Native.kmip_client_set_unreadable_attributes(h, (uint)what, errPtr), errPtr);
         });
     }
 

@@ -51,6 +51,7 @@ from kmipkit.constants import (
     Tag,
     TagNames,
     TextReading,
+    TransferOutcome,
     UnreadableAttributes,
     Version,
     XmlNamespace,
@@ -242,10 +243,14 @@ def test_common_client_changed_while_open(servers: Servers) -> None:
 
     def reading(open_: Any, sent: Callable[..., str]) -> None:
         assert sent(about) == "refused"
-        open_.set_unreadable_attributes(UnreadableAttributes.KEEP)
+        open_.set_settings(Settings(unreadable_attributes=UnreadableAttributes.KEEP))
         assert sent(about) == "taken"
-        open_.set_unreadable_attributes(UnreadableAttributes.FAIL)
+        open_.set_settings(Settings(unreadable_attributes=UnreadableAttributes.FAIL))
         assert sent(about) == "refused"
+        # What a program of 1.x wrote is told what to write now.
+        assert not hasattr(open_, "set_unreadable_attributes")
+        with pytest.raises(AttributeError, match=r"2\.0\.0 on: write set_settings"):
+            open_.set_unreadable_attributes(UnreadableAttributes.KEEP)
         open_.set_settings(Settings(mask_names=MaskNames.NUMBER))
         assert open_.settings().mask_names == MaskNames.NUMBER
 
@@ -365,9 +370,41 @@ def test_common_transfer_that_cannot_begin(servers: Servers, tmp_path: Path) -> 
         Client(to(servers, target)) as new,
         pytest.raises(kmipkit.ConfigurationError, match="`nothing`") as refused,
     ):
-        transfer.run(old, new, "old", tmp_path / "old.journal", wrapping_key=keys)
+        journal = tmp_path / "old.journal"
+        transfer.run(old, new, "old", journal, everything=True, wrapping_key=keys)
     assert not refused.value.nothing_was_sent
     assert servers.holds(target) == 1
+
+
+def test_common_transfer_that_says_nothing(servers: Servers, tmp_path: Path) -> None:
+    source, target = servers.transfer("import")
+    journal = tmp_path / "old.journal"
+    with Client(to(servers, source)) as old, Client(to(servers, target)) as new:
+        for both in (False, True):
+            with pytest.raises(kmipkit.InvalidArgument) as refused:
+                only = ["aes"] if both else None
+                transfer.run(old, new, "old", journal, everything=both, only=only)
+            assert refused.value.nothing_was_sent
+        none = transfer.run(old, new, "old", journal, only=[])
+        assert (none.complete, none.objects) == (True, ())
+    assert servers.holds(target) == 1
+
+
+def test_common_transfer_journal_of_an_older_version(servers: Servers, tmp_path: Path) -> None:
+    source, target = servers.transfer("import")
+    journal = tmp_path / "old.journal"
+    older = unhex(rows("transfer_journal_of_an_older_version")[0][0])
+    with Client(to(servers, source)) as old, Client(to(servers, target)) as new:
+
+        def run() -> list[TransferOutcome | int]:
+            both = ["aes", "aes-old"]
+            report = transfer.run(old, new, "old", journal, only=both, allow_clear_material=True)
+            return [object.outcome for object in report.objects]
+
+        assert run() == [TransferOutcome.MOVED] * 2
+        journal.write_bytes(older)
+        assert run() == [TransferOutcome.ALREADY_THERE] * 2
+        assert journal.read_bytes() == older
 
 
 def test_common_envelope_rewrapped_alone(servers: Servers, tmp_path: Path) -> None:

@@ -31,7 +31,7 @@ The message says each file that was tried and why it failed.
 - **A library for another processor** may give `No such file or directory`
   on Linux, although it is there. Compare `file` of the library with
   `node -p process.arch`.
-- **`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or
+- **`it has ABI 2 of kmipkit_c, and this package needs ABI 3`**, or
   `it is not kmipkit_c`: use the library of the same release as the
   package ([releases](../releases.md#the-abi-of-the-c-library)).
 
@@ -267,8 +267,8 @@ reason, the pool is too small ([pools](concurrency.md)).
 
 ## A call that hangs
 
-Each wait has a limit: 30 seconds for a read, 120 for an exchange. What has
-none is the wait for a connection of a pool (`poolWaitMs`), and a client used
+Each wait has a limit: 30 seconds for a read, and without any connection
+of a pool coming back (`poolWaitMs`), 120 for an exchange. What has none is a client used
 from two places: a call waits for the one before it. A client used from a
 function its own call is waiting for would hang for ever, and is a
 `StateError` instead.

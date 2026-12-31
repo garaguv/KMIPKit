@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -28,7 +29,7 @@ func openIndex(t *testing.T, envelope *kmipkit.Envelope, client *kmipkit.Client,
 
 func newIndexKey(t *testing.T, envelope *kmipkit.Envelope, client *kmipkit.Client) []byte {
 	t.Helper()
-	key, err := kmipkit.NewBlindIndexKey(envelope, client)
+	key, err := kmipkit.NewBlindIndexKeyForAnyColumn(envelope, client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,6 +74,31 @@ func TestCommonBlindIndexVectors(t *testing.T) {
 	}
 }
 
+func TestCommonMadeByAnOlderVersion(t *testing.T) {
+	s := needServer(t)
+	options := s.options()
+	options.Port = uint16(must(strconv.Atoi(strings.TrimPrefix(s.ask(t, "envelope"), "envelope "))))
+	client := s.connect(t, options)
+	envelope := newEnvelope(t, "vector-kms-key")
+	for _, row := range commonRows(t, "made_by_an_older_version") {
+		column, value, made := commonHex(row[1]), commonHex(row[2]), commonHex(row[3])
+		if row[0] == "value" {
+			opened, err := envelope.Open(client, made, column)
+			expect(t, err == nil && bytes.Equal(opened, value), fmt.Sprint(row[1], ": ", err))
+			continue
+		}
+		index := openIndex(t, envelope, client, made, string(column))
+		expect(t, must(index.Fingerprint(value)) == row[4], row[0])
+		bound, err := kmipkit.OpenBoundBlindIndex(envelope, client, made, column)
+		if row[0] == "any" {
+			expect(t, kindOf(err) == kmipkit.StatusIntegrity, fmt.Sprint(err))
+			continue
+		}
+		expect(t, must(must(bound, err).Fingerprint(value)) == row[4], row[0])
+		_ = bound.Close()
+	}
+}
+
 func TestCommonBlindIndexKeyOfAColumn(t *testing.T) {
 	const iban, email = "customers.iban", "customers.email"
 	s := needServer(t)
@@ -93,12 +119,12 @@ func TestCommonBlindIndexKeyOfAColumn(t *testing.T) {
 		return of(kmipkit.OpenBlindIndex(envelope, client, key, []byte(column))),
 			of(kmipkit.OpenBoundBlindIndex(envelope, client, key, []byte(column)))
 	}
-	ofIBAN := must(kmipkit.NewBlindIndexKeyFor(envelope, client, []byte(iban)))
+	ofIBAN := must(kmipkit.NewBlindIndexKey(envelope, client, []byte(iban)))
 	any, bound := made(ofIBAN, iban)
 	expect(t, any != "" && any == bound, "the key of the column")
 	any, bound = made(ofIBAN, email)
 	expect(t, any == "" && bound == "", "that of another column")
-	ofAny := must(kmipkit.NewBlindIndexKey(envelope, client))
+	ofAny := must(kmipkit.NewBlindIndexKeyForAnyColumn(envelope, client))
 	any, bound = made(ofAny, iban)
 	expect(t, any != "" && bound == "", "that of no column")
 	before, _ := made(ofAny, email)
@@ -108,7 +134,7 @@ func TestCommonBlindIndexKeyOfAColumn(t *testing.T) {
 	any, bound = made(ofEmail, iban)
 	expect(t, any == "" && bound == "", "bound to another")
 
-	_, noKey := kmipkit.NewBlindIndexKeyFor(envelope, client, nil)
+	_, noKey := kmipkit.NewBlindIndexKey(envelope, client, nil)
 	_, notBound := kmipkit.BindBlindIndexKey(envelope, client, ofAny, nil)
 	_, notOpen := kmipkit.OpenBoundBlindIndex(envelope, client, ofIBAN, nil)
 	for _, err := range []error{noKey, notBound, notOpen} {
@@ -139,7 +165,7 @@ func TestBlindIndexWhatIsNotAKeyDoesNotOpenAndAClosedOneSaysSo(t *testing.T) {
 	if _, err := kmipkit.OpenBlindIndex(envelope, client, value, []byte("customers.iban")); kindOf(err) != kmipkit.StatusIntegrity {
 		t.Fatal(err)
 	}
-	if _, err := kmipkit.NewBlindIndexKey(nil, client); kindOf(err) != kmipkit.StatusInvalidArgument {
+	if _, err := kmipkit.NewBlindIndexKeyForAnyColumn(nil, client); kindOf(err) != kmipkit.StatusInvalidArgument {
 		t.Errorf("no envelope: %v", err)
 	}
 	if _, err := kmipkit.OpenBlindIndex(nil, client, value, nil); kindOf(err) != kmipkit.StatusInvalidArgument {

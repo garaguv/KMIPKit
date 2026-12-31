@@ -216,11 +216,7 @@ export function abiProblem(found: number | null, expected: number, name: string)
 }
 
 /** Loads the library `wanted`, from `path` if it is given. */
-export function openLibrary<F>(
-  wanted: Wanted,
-  path: string | undefined,
-  checkAbi: boolean,
-): Library<F> {
+export function openLibrary<F>(wanted: Wanted, path: string | undefined): Library<F> {
   const bridge = addon();
   const forced = flavours();
   const named = path ?? (variable(wanted.variable) || undefined);
@@ -249,16 +245,14 @@ export function openLibrary<F>(
     }
     // Before the functions are looked for: a library of another ABI may
     // lack some, and the number says more than a missing name.
-    if (checkAbi) {
-      const index = bridge.functions().indexOf(wanted.abiFunction);
-      const address = bridge.symbol(handle, wanted.abiFunction);
-      const found = address === null ? null : (bridge.call(index, address, []) as number);
-      const problem = abiProblem(found, wanted.abi, wanted.name);
-      if (problem !== null) {
-        if (candidate.strict) throw new LibraryError(`${candidate.file}: ${problem}`);
-        problems.push(`${candidate.file}: ${problem}`);
-        continue;
-      }
+    const index = bridge.functions().indexOf(wanted.abiFunction);
+    const address = bridge.symbol(handle, wanted.abiFunction);
+    const found = address === null ? null : (bridge.call(index, address, []) as number);
+    const problem = abiProblem(found, wanted.abi, wanted.name);
+    if (problem !== null) {
+      if (candidate.strict) throw new LibraryError(`${candidate.file}: ${problem}`);
+      problems.push(`${candidate.file}: ${problem}`);
+      continue;
     }
     if (candidate.flavour !== undefined) flavour = candidate.flavour;
     return bind(wanted, handle, candidate.file);
@@ -363,22 +357,22 @@ let core: Library<ffi.Functions> | undefined;
  * cannot be found. Once it is loaded, naming another file is an error.
  *
  * A library of another binary interface (`abiVersion()`) is refused, with a
- * `LibraryError` that names the file and both numbers, unless `checkAbi` is
- * false.
+ * `LibraryError` that names the file and both numbers.
  */
-export function loadLibrary(path?: string, options: { checkAbi?: boolean } = {}): void {
+export function loadLibrary(path?: string, ...more: never[]): void {
+  if (more.length > 0) {
+    throw new TypeError(
+      'loadLibrary takes the path alone: the binary interface is always checked, from 2.0.0 on',
+    );
+  }
   if (path !== undefined && typeof path !== 'string') {
     throw new TypeError(`the path of the library is a string, not ${typeof path}`);
-  }
-  const { checkAbi = true } = options;
-  if (typeof checkAbi !== 'boolean') {
-    throw new TypeError(`checkAbi is true or false, not ${typeof checkAbi}`);
   }
   if (core !== undefined) {
     if (path === undefined) return;
     throw new LibraryError('the KMIPKit library is already loaded');
   }
-  core = openLibrary(CORE, path, checkAbi);
+  core = openLibrary(CORE, path);
   for (const function_ of others) core.now.kmip_loaded_also(function_);
 }
 

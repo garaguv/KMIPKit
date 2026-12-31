@@ -87,13 +87,17 @@ int main(void)
     /* What is wrong in the call: nothing is done, nor given. */
     kmip_transfer_options options = KMIP_TRANSFER_OPTIONS_INIT;
     kmip_transfer_options half = KMIP_TRANSFER_OPTIONS_INIT;
+    half.everything = true;
     half.wrapping_key_in_source = "kek-source";
     kmip_transfer_options none = KMIP_TRANSFER_OPTIONS_INIT;
     none.only.count = 1;
     kmip_transfer_options unset = {0};
     kmip_transfer_options other = KMIP_TRANSFER_OPTIONS_INIT;
+    other.everything = true;
     other.wrapping_key_in_source = "aes";
     other.wrapping_key_in_target = "kek-target";
+    kmip_transfer_options all = KMIP_TRANSFER_OPTIONS_INIT;
+    all.everything = true;
     kmip_transfer_report *report = NULL;
     const struct {
         kmip_client *source, *target;
@@ -103,16 +107,17 @@ int main(void)
         kmip_status status;
         const char *says;
     } wrong[] = {
-        {source, source, "old", journal, NULL, &report, KMIP_STATUS_INVALID_ARGUMENT, "same"},
-        {NULL, target, "old", journal, NULL, &report, KMIP_STATUS_INVALID_ARGUMENT, "source"},
-        {source, NULL, "old", journal, NULL, &report, KMIP_STATUS_INVALID_ARGUMENT, "target"},
-        {source, target, NULL, journal, NULL, &report, KMIP_STATUS_INVALID_ARGUMENT, "source_name"},
-        {source, target, "old", NULL, NULL, &report, KMIP_STATUS_INVALID_ARGUMENT, "journal"},
-        {source, target, "old", journal, NULL, NULL, KMIP_STATUS_INVALID_ARGUMENT, ""},
+        {source, source, "old", journal, &all, &report, KMIP_STATUS_INVALID_ARGUMENT, "same"},
+        {NULL, target, "old", journal, &all, &report, KMIP_STATUS_INVALID_ARGUMENT, "source"},
+        {source, NULL, "old", journal, &all, &report, KMIP_STATUS_INVALID_ARGUMENT, "target"},
+        {source, target, NULL, journal, &all, &report, KMIP_STATUS_INVALID_ARGUMENT, "source_name"},
+        {source, target, "old", NULL, &all, &report, KMIP_STATUS_INVALID_ARGUMENT, "journal"},
+        {source, target, "old", journal, &all, NULL, KMIP_STATUS_INVALID_ARGUMENT, ""},
         {source, target, "old", journal, &half, &report, KMIP_STATUS_INVALID_ARGUMENT, "together"},
         {source, target, "old", journal, &none, &report, KMIP_STATUS_INVALID_ARGUMENT, "only"},
         {source, target, "old", journal, &unset, &report, KMIP_STATUS_INVALID_ARGUMENT, "options"},
-        {source, target, "a b", journal, NULL, &report, KMIP_STATUS_CONFIGURATION, "name"},
+        {source, target, "old", journal, NULL, &report, KMIP_STATUS_INVALID_ARGUMENT, "everything"},
+        {source, target, "a b", journal, &all, &report, KMIP_STATUS_CONFIGURATION, "name"},
         {source, target, "old", journal, &other, &report, KMIP_STATUS_CONFIGURATION, "aes"},
     };
     for (size_t index = 0; index < sizeof wrong / sizeof wrong[0]; index++) {

@@ -842,7 +842,7 @@ fn measure(
         object = make_object(options, &mut measure, state, ledger);
     }
     let mut findings = Vec::new();
-    for knob in Knob::WRITTEN {
+    for &knob in Knob::WRITTEN {
         let (mut outcome, mut evidence, mut details) = method::combine(knob, &state.cells);
         if matches!(outcome, Outcome::NotProbed(_))
             && let Some(opened) = method::opened(knob, &reached)

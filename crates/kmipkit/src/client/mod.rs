@@ -93,6 +93,8 @@ pub(crate) use settings::Opens;
 pub use interrupted::may_have_been_done;
 pub use kind::{ErrorKind, Origin};
 pub use pool::{Pool, PooledClient};
+#[doc(hidden)]
+pub use pool::{ToldTurn, Turn};
 pub use settings::{
     CallOptions, EnumerationNames, ExtensionNames, IdentifierCheck, JsonDateTimes, JsonNumbers,
     MaskNames, Negotiation, Settings, StructureTypes, TagNames, TextReading, UnreadableAttributes,
@@ -890,10 +892,10 @@ impl Error {
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 pub struct Sent {
-    /// The encoding of the connection. If the server refused in a version of KMIP that
-    /// this library does not speak, over a transport of the program that does not say
-    /// its encoding, it is not known, and this is TTLV.
-    pub encoding: Encoding,
+    /// The encoding of the connection. `None` if it is not known: a transport of
+    /// the program that does not say it
+    /// ([`Transport::encoding`]).
+    pub encoding: Option<Encoding>,
     /// The settings that wrote the request: the call's, then the
     /// connection's, then its profile's. What none of them says is the
     /// standard's ([`Settings`]).
@@ -906,23 +908,24 @@ pub struct Sent {
     /// The version of KMIP of the refusal, if it is not one this library speaks:
     /// the message of the error and [`Error::hint`] say it.
     pub(crate) answered_in: Option<ProtocolVersion>,
-    /// Whether `encoding` is that of the connection.
-    pub(crate) encoding_known: bool,
     /// Whether it was the first of the requests of data in parts.
     pub(crate) first_of_several: bool,
 }
 
 impl Sent {
-    /// A request written in `encoding` with `settings`, to a server with
-    /// `profile`, if there is one.
-    pub fn new(encoding: Encoding, settings: Settings, profile: Option<Profile>) -> Sent {
+    /// A request written in `encoding`, or `None` if it is not known, with
+    /// `settings`, to a server with `profile`, if there is one.
+    pub fn new(
+        encoding: impl Into<Option<Encoding>>,
+        settings: Settings,
+        profile: Option<Profile>,
+    ) -> Sent {
         Sent {
-            encoding,
+            encoding: encoding.into(),
             settings,
             profile,
             operation: None,
             answered_in: None,
-            encoding_known: true,
             first_of_several: false,
         }
     }
@@ -1043,7 +1046,7 @@ const DETECT_SENTENCE: &str = "`client.detect_profile()` asks the server which p
 /// known: servers differ in the forms they read where KMIP allows two.
 fn generic_form_hint(sent: &Sent) -> String {
     let encoding = match sent.encoding {
-        Encoding::Xml => "XML",
+        Some(Encoding::Xml) => "XML",
         _ => "JSON",
     };
     format!(
@@ -1181,7 +1184,7 @@ fn server_hint(
 ) -> Option<String> {
     // A server that cannot read a form of JSON or XML says so in words of
     // its own: those of the servers this library has a profile for.
-    let written = sent.filter(|sent| sent.encoding_known);
+    let written = sent.filter(|sent| sent.encoding.is_some());
     if let Some(hint) = message.and_then(|message| form_hint(message, written)) {
         return Some(hint);
     }
@@ -1206,7 +1209,9 @@ fn server_hint(
     }
     if malformed
         && let Some(sent) = sent
-        && sent.encoding != Encoding::Ttlv
+        && sent
+            .encoding
+            .is_some_and(|encoding| encoding != Encoding::Ttlv)
         && sent.profile.is_none()
     {
         return Some(generic_form_hint(sent));
@@ -1307,7 +1312,7 @@ fn form_hint(message: &str, sent: Option<&Sent>) -> Option<String> {
     // What the request was written as rules some out: TTLV has no names,
     // and a setting already chose numbers.
     if let Some(sent) = sent {
-        let text = sent.encoding != Encoding::Ttlv;
+        let text = sent.encoding != Some(Encoding::Ttlv);
         about_masks &= text && sent.settings.mask_names != Some(MaskNames::Number);
         about_names &=
             text && sent.settings.enumeration_names != Some(EnumerationNames::Hexadecimal);
@@ -1828,7 +1833,7 @@ impl Client {
     pub fn negotiate(transport: impl Transport + 'static) -> Result<Client, Error> {
         Client::negotiate_among(
             transport,
-            &Version::ALL,
+            Version::ALL,
             Negotiation::default(),
             (Settings::new(), None),
             Limits::default(),
@@ -1902,12 +1907,6 @@ impl Client {
     /// [`ClientBuilder::vendor`] does for the connection from the start).
     pub fn add_vendor(&mut self, product: impl Into<Product>) {
         self.core.add_product(product.into());
-    }
-
-    /// What to do with an attribute of a response that cannot be read: see
-    /// [`ClientBuilder::unreadable_attributes`].
-    pub fn set_unreadable_attributes(&mut self, unreadable: UnreadableAttributes) {
-        self.core.settings.unreadable_attributes = Some(unreadable);
     }
 
     /// The settings of the connection from now on, over those it had: see
@@ -2473,7 +2472,13 @@ impl Client {
             };
             let may_repeat =
                 self.connector.is_some() && options.opens == Opens::Any && (repeatable || !sent);
-            let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
+            let again = (self.core).repeat_after(
+                &error,
+                may_repeat,
+                &mut failures,
+                options.until,
+                Instant::now(),
+            );
             match again {
                 Some(pause) => {
                     if sent {
@@ -2492,7 +2497,8 @@ impl Client {
         &self,
         until: Option<Instant>,
     ) -> Result<Option<Duration>, (transport::Error, bool)> {
-        core::in_time(until, self.connector.as_deref()).map_err(|error| (error, false))
+        core::in_time(until, Instant::now(), self.connector.as_deref())
+            .map_err(|error| (error, false))
     }
 
     /// The limit of an exchange, if it is another than that of the connection:
@@ -2715,6 +2721,11 @@ impl fmt::Debug for Client {
     }
 }
 
+/// How long a pool goes on waiting, unless [`ClientBuilder::pool_wait`] says
+/// otherwise, when all its connections are in use and none comes back: 30
+/// seconds. From 2.0.0 on.
+pub const DEFAULT_POOL_WAIT: Duration = Duration::from_secs(30);
+
 /// The settings of a connection; made by [`Client::builder`].
 ///
 /// Every setting has a default, so only what differs is said. A builder
@@ -2733,7 +2744,7 @@ impl fmt::Debug for Client {
 /// | Where and who | [`port`](ClientBuilder::port), [`tls`](ClientBuilder::tls), [`credential`](ClientBuilder::credential) | 5696; the system's authorities and no client certificate; no credential |
 /// | How messages travel | [`https`](ClientBuilder::https), [`https_path`](ClientBuilder::https_path), [`encoding`](ClientBuilder::encoding) | TTLV straight over TLS |
 /// | The KMIP version | [`versions`](ClientBuilder::versions), [`version`](ClientBuilder::version) | The one the server prefers |
-/// | Waiting | [`timeout`](ClientBuilder::timeout), [`connect_timeout`](ClientBuilder::connect_timeout), [`exchange_timeout`](ClientBuilder::exchange_timeout), [`pool_wait`](ClientBuilder::pool_wait) | 30 seconds; the same; 120 seconds for a whole exchange; for as long as it takes |
+/// | Waiting | [`timeout`](ClientBuilder::timeout), [`connect_timeout`](ClientBuilder::connect_timeout), [`exchange_timeout`](ClientBuilder::exchange_timeout), [`pool_wait`](ClientBuilder::pool_wait) | 30 seconds; the same; 120 seconds for a whole exchange; until 30 seconds pass without a connection coming back |
 /// | A lost connection | [`retry`](ClientBuilder::retry), [`connection`](ClientBuilder::connection) | One repetition of requests that only read; the connection stays open |
 /// | Connecting | [`connect_retry`](ClientBuilder::connect_retry) | One attempt: a failure is the error of `connect` |
 /// | What is accepted | [`limits`](ClientBuilder::limits) | Responses up to 16 MiB and 64 levels |
@@ -2775,7 +2786,8 @@ pub struct ClientBuilder {
     exchange_timeout: Option<Option<Duration>>,
     limits: Option<Limits>,
     /// How long a pool waits for a connection; `None` for ever.
-    pool_wait: Option<Duration>,
+    /// `None` if the program did not say: [`DEFAULT_POOL_WAIT`].
+    pool_wait: Option<Option<Duration>>,
     /// When connecting has to end, for a client of a pool that is opened within
     /// the time of a call. The client does not keep it.
     until: Option<Instant>,
@@ -2885,11 +2897,13 @@ impl ClientBuilder {
 
     /// How long a [`Pool`] of this builder waits for a connection when all
     /// are in use, before [`Pool::get`] fails with
-    /// [`Error::PoolTimeout`]. `None`, the default, waits for as long as it
-    /// takes: every request in flight ends, at the latest, when its own
-    /// timeout does.
+    /// [`Error::PoolTimeout`]. By default, once 30 seconds pass without any
+    /// connection coming back ([`DEFAULT_POOL_WAIT`]): the calls of a long
+    /// queue that moves do not fail. What is given here is the whole wait
+    /// instead. `None` waits for as long as it takes, also for a connection
+    /// that nobody gives back; zero does not wait.
     pub fn pool_wait(mut self, wait: Option<Duration>) -> ClientBuilder {
-        self.pool_wait = wait;
+        self.pool_wait = Some(wait);
         self
     }
 
@@ -3044,7 +3058,7 @@ impl ClientBuilder {
             return None;
         }
         let pause = self.connect_retry.pause(*failures + 1);
-        if !core::fits(pause, self.until) {
+        if !core::fits(pause, self.until, Instant::now()) {
             return None;
         }
         *failures += 1;

@@ -44,6 +44,34 @@ public sealed class BlindIndexTest
     }
 
     [Fact]
+    public void CommonMadeByAnOlderVersion()
+    {
+        var server = TestServer.Get();
+        ushort port = ushort.Parse(server.Ask("envelope").Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture);
+        using var client = Client.Connect(server.Options().WithPort(port));
+        using var envelope = new Envelope("vector-kms-key");
+        foreach (string[] row in Cases.Rows("made_by_an_older_version"))
+        {
+            byte[] column = Hex(row[1]), value = Hex(row[2]), made = Hex(row[3]);
+            if (row[0] == "value")
+            {
+                Assert.Equal(value, envelope.Open(client, made, column));
+                continue;
+            }
+            using var index = new BlindIndex(envelope, client, made, column);
+            Assert.Equal(row[4], index.Fingerprint(value));
+            if (row[0] == "any")
+            {
+                Assert.Equal(ErrorKind.Integrity, Assert.ThrowsAny<KmipException>(
+                    () => BlindIndex.OpenBound(envelope, client, made, column)).Kind);
+                continue;
+            }
+            using BlindIndex bound = BlindIndex.OpenBound(envelope, client, made, column);
+            Assert.Equal(row[4], bound.Fingerprint(value));
+        }
+    }
+
+    [Fact]
     public void CommonBlindIndexKeyOfAColumn()
     {
         using var client = Client.Connect(EnvelopeTest.Options());
@@ -73,7 +101,7 @@ public sealed class BlindIndexTest
         Assert.Null(Made(ofIban, Email, bound: false));
         Assert.Null(Made(ofIban, Email, bound: true));
 
-        byte[] ofAny = BlindIndex.NewKey(envelope, client);
+        byte[] ofAny = BlindIndex.NewKeyForAnyColumn(envelope, client);
         Assert.NotNull(Made(ofAny, Iban, bound: false));
         Assert.Null(Made(ofAny, Iban, bound: true));
         string? before = Made(ofAny, Email, bound: false);
@@ -117,7 +145,7 @@ public sealed class BlindIndexTest
         string old = EnvelopeTest.KmsKey(client), rotated = EnvelopeTest.KmsKey(client);
         using var first = new Envelope(old);
         using var second = new Envelope(rotated);
-        byte[] key = BlindIndex.NewKey(first, client);
+        byte[] key = BlindIndex.NewKeyForAnyColumn(first, client);
         var index = new BlindIndex(first, client, key, "t.c"u8);
         string fingerprint = index.Fingerprint("a value");
         Assert.Null(index.Fingerprint((string?)null));

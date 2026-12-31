@@ -56,7 +56,7 @@ It is of one column, serves many threads at once, and asks the KMS only when it 
 opened. `Fingerprint` takes a text or a `byte[]`, and gives null for null; a text with
 half of a surrogate pair fails with `ErrorKind.InvalidArgument`.
 
-From 1.6.0 on the sealed key opens for its column alone. `NewKey` without the column makes
+From 1.6.0 on the sealed key opens for its column alone. `NewKeyForAnyColumn` makes
 one that opens for any, as those of 1.5, which the constructor still reads.
 `BlindIndex.BindKey(envelope, client, sealedKey, "customers.iban"u8)` seals one of those
 again for its column, with the same fingerprints, and `BlindIndex.OpenBound` takes no other:

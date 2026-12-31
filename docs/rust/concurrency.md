@@ -41,7 +41,7 @@ client.encrypt(&key, data).send()?;
 ```
 
 - `get` waits for a connection; `try_get` returns `None` instead.
-  `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with
+  `ClientBuilder::pool_wait` bounds the wait, by default 30 seconds without any coming back: past it, `get` fails with
   `Error::PoolTimeout`.
 - `pool.send(&request)` and `pool.send_with(&request, &options)` send one request
   without taking a client: the pool takes one for it and has it back at the end.
@@ -125,7 +125,7 @@ fn renew(pool: &kmipkit::aio::Pool, old_ticket: &Credential, new_ticket: Credent
 }
 ```
 
-`add_vendor`, `set_unreadable_attributes`, `clear_trace` (from 1.3.0 on),
+`add_vendor`, `clear_trace` (from 1.3.0 on),
 `set_request_hook` and `clear_request_hook`
 ([checking requests](request-hook.md)) are there too, and
 `settings` says what the pool has now. `version` (from 1.4.0 on) is the KMIP

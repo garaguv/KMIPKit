@@ -21,12 +21,13 @@ configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` n
 | `--wrapping-key-from ID`, `--wrapping-key-to ID` | The AES key that wraps the others on the way, as each server names it |
 | `--allow-clear-material` | Lets secret keys pass in clear through the memory of this program |
 | `--register-only` | *Register* also if the new server has *Import* |
+| `--everything` | Every object that the user of the old server can see. This, or `--only`, is required (from 2.0.0 on: before, it was what was moved if nothing said what) |
 | `--only LIST` | Only these objects, by their old identifiers, separated by commas |
 | `--check-use` | Uses each key once in both servers |
 | `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is replaced, once the new one is whole; another file is not, nor that of `--journal`. `--dry-run` does not write it |
 
 ```text
-$ kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal \
+$ kmipkit transfer old-kms --everything --server old --to-server new --journal old-kms.journal \
     --wrapping-key-from 3f6c... --wrapping-key-to 88ab... --table identifiers.csv
 transfer from old-kms: 2 objects, 1 moved, 1 not moved
 

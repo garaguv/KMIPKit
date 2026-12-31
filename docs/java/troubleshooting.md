@@ -172,11 +172,11 @@ why.
 ## The library has another ABI
 
 ```text
-Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 1, and this jar needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
+Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 2, and this jar needs ABI 3: use a release of kmipkit_c with ABI 3 (docs/releases.md; docs/java/troubleshooting.md#the-library-has-another-abi)
 ```
 
 The jar is generated for one binary interface of the C library, its ABI
-(`Abi.ABI_VERSION`). When it loads the library, it asks it its ABI
+(`Kmip.abiVersion()`). When it loads the library, it asks it its ABI
 (`kmip_abi_version()`) and refuses one of another: a jar and a library of
 two ABIs do not agree on the layout of some structure or function, which
 would show as wrong values, not as an error. The message names the file
@@ -185,13 +185,12 @@ loaded and both numbers.
 Use a library of the jar's ABI: a release of `kmipkit_c` with that ABI,
 the one the jar was generated against or newer
 ([releases](../releases.md#the-abi-of-the-c-library)), or a library built
-from the same commit as the jar. `-Dkmipkit.library.checkAbi=false` uses
-the library anyway, for who knows that the two agree.
+from the same commit as the jar.
 
 A library with no ABI at all is refused with another message:
 
 ```text
-the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 2)
+the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 3)
 ```
 
 The version of the library (`Kmip.libraryVersion()`) is not checked: it
@@ -619,8 +618,8 @@ error: KMIPKit: no connection of the pool was free after 200ms
 hint: every connection was in use: make the pool larger, wait longer (`ClientOptions.poolWait`), or give clients back sooner.
 ```
 
-This happens only when `poolWait` was set: by default `pool.get()` waits
-for as long as it takes. A client goes back to the pool when it is closed,
+By default `pool.get()` fails once 30 seconds pass without any
+coming back; `poolWait` says how long it waits in all. A client goes back to the pool when it is closed,
 so the usual cause is a client held across work that does not use it, or
 taken without a try-with-resources. From virtual threads it can also happen
 with connections free: [virtual threads](concurrency.md#virtual-threads).

@@ -70,7 +70,9 @@ def _open_index(s: Session, envelope: Envelope, sealed: bytes) -> BlindIndex:
 
 def _index_twice(s: Session) -> None:
     with Envelope(kms_key(s)) as envelope:
-        sealed = step(s, "Make the key of the index", lambda c: BlindIndex.new_key(envelope, c))
+        sealed = step(
+            s, "Make the key of the index", lambda c: BlindIndex.new_key_for_any_column(envelope, c)
+        )
         with (
             _open_index(s, envelope, sealed) as one,
             _open_index(s, envelope, sealed) as again,
@@ -84,7 +86,9 @@ def _index_twice(s: Session) -> None:
 def _index_moved(s: Session) -> None:
     old_key, new_key = kms_key(s), kms_key(s)
     with Envelope(old_key) as old, Envelope(new_key) as new:
-        sealed = step(s, "Make the key of the index", lambda c: BlindIndex.new_key(old, c))
+        sealed = step(
+            s, "Make the key of the index", lambda c: BlindIndex.new_key_for_any_column(old, c)
+        )
         moved = step(s, "Rewrap", lambda c: old.rewrap(c, sealed, new_key))
         with _open_index(s, old, sealed) as before, _open_index(s, new, moved) as after:
             ensure(

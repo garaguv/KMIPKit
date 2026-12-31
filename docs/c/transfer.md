@@ -12,6 +12,7 @@ journal and the options, and gives a report:
 static kmip_status move_keys(kmip_client *old_kms, kmip_client *new_kms, kmip_error **error)
 {
     kmip_transfer_options options = KMIP_TRANSFER_OPTIONS_INIT;
+    options.everything = true;
     options.wrapping_key_in_source = "kek-in-old";
     options.wrapping_key_in_target = "kek-in-new";
     options.dry_run = true; /* A rehearsal: it changes nothing. */
@@ -41,7 +42,8 @@ static kmip_status move_keys(kmip_client *old_kms, kmip_client *new_kms, kmip_er
 | Option | Default | |
 |---|---|---|
 | `dry_run` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only` | `NULL` items: all the client can see | Only these objects, by their identifier in the source. A list of none moves none, and a note of the report says so |
+| `everything` | `false` | Every object the client can see. This or `only` has to be given, and not both. From 2.0.0 on: before, it was what was moved if nothing said what |
+| `only` | `NULL` items: none said | Only these objects, by their identifier in the source. A list of none moves none, and a note of the report says so |
 | `wrapping_key_in_source`, `wrapping_key_in_target` | `NULL` | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material` | `false` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `false` | *Register* also where the target has *Import* |

@@ -76,9 +76,6 @@ internal static unsafe partial class Native
     internal static partial nuint kmip_error_unread_answer_length(nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_error_unread_answer_encoding(nint error);
-
-    [LibraryImport(LibraryName)]
     internal static partial uint kmip_error_unread_encoding(nint error);
 
     [LibraryImport(LibraryName)]
@@ -628,9 +625,6 @@ internal static unsafe partial class Native
     internal static partial uint kmip_client_add_vendor(nint client, nint vendor, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_client_set_unreadable_attributes(nint client, uint unreadableAttributes, nint error);
-
-    [LibraryImport(LibraryName)]
     internal static partial uint kmip_client_set_settings(nint client, nint settings, nint error);
 
     [LibraryImport(LibraryName)]
@@ -650,6 +644,18 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_pool_try_get(nint poolPointer, nint client, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_turn_new(nint poolPointer, nint told, nint user, nint turn, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial long kmip_pool_turn_left_ms(nint turn);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_turn_take(nint turn, nint client, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_pool_turn_free(nint turn);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_pool_size(nint poolPointer);
@@ -917,9 +923,6 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_pool_add_vendor(nint poolPointer, nint vendor, nint error);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_async_pool_set_unreadable_attributes(nint poolPointer, uint unreadableAttributes, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_pool_set_settings(nint poolPointer, nint settings, nint error);
@@ -1299,10 +1302,10 @@ internal static unsafe partial class Native
     internal static partial void kmip_sealed_info_free(nint info);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_blind_index_new_key(nint envelopePointer, nint client, nint sealedKey, nint error);
+    internal static partial uint kmip_blind_index_new_key_for_any_column(nint envelopePointer, nint client, nint sealedKey, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_blind_index_new_key_for(nint envelopePointer, nint client, nint context, nuint contextLen, nint sealedKey, nint error);
+    internal static partial uint kmip_blind_index_new_key(nint envelopePointer, nint client, nint context, nuint contextLen, nint sealedKey, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_blind_index_bind_key(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint boundKey, nint error);
@@ -1523,7 +1526,6 @@ internal static unsafe partial class Native
         "kmip_error_is_not_in_version",
         "kmip_error_unread_answer",
         "kmip_error_unread_answer_length",
-        "kmip_error_unread_answer_encoding",
         "kmip_error_unread_encoding",
         "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
@@ -1696,7 +1698,6 @@ internal static unsafe partial class Native
         "kmip_client_add_credential",
         "kmip_client_remove_credential",
         "kmip_client_add_vendor",
-        "kmip_client_set_unreadable_attributes",
         "kmip_client_set_settings",
         "kmip_client_settings",
         "kmip_client_set_trace",
@@ -1704,6 +1705,10 @@ internal static unsafe partial class Native
         "kmip_pool_new",
         "kmip_pool_get",
         "kmip_pool_try_get",
+        "kmip_pool_turn_new",
+        "kmip_pool_turn_left_ms",
+        "kmip_pool_turn_take",
+        "kmip_pool_turn_free",
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",
@@ -1792,7 +1797,6 @@ internal static unsafe partial class Native
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
         "kmip_async_pool_add_vendor",
-        "kmip_async_pool_set_unreadable_attributes",
         "kmip_async_pool_set_settings",
         "kmip_async_pool_settings",
         "kmip_async_pool_set_trace",
@@ -1918,8 +1922,8 @@ internal static unsafe partial class Native
         "kmip_envelope_info",
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
+        "kmip_blind_index_new_key_for_any_column",
         "kmip_blind_index_new_key",
-        "kmip_blind_index_new_key_for",
         "kmip_blind_index_bind_key",
         "kmip_blind_index_open",
         "kmip_blind_index_open_bound",
@@ -2006,7 +2010,6 @@ internal static unsafe partial class Native
         ("kmip_async_pool_add_credential", "async"),
         ("kmip_async_pool_remove_credential", "async"),
         ("kmip_async_pool_add_vendor", "async"),
-        ("kmip_async_pool_set_unreadable_attributes", "async"),
         ("kmip_async_pool_set_settings", "async"),
         ("kmip_async_pool_settings", "async"),
         ("kmip_async_pool_set_trace", "async"),

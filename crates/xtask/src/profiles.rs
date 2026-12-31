@@ -301,8 +301,7 @@ pub fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
     let _ = writeln!(
         out,
         "/// Every profile this library was built with. A new one goes at the end.\n\
-         pub static ALL: [&Table; {}] = [{}];\n",
-        all.len(),
+         pub const ALL: &[&Table] = &[{}];\n",
         all.iter()
             .map(|name| format!("&{}", name.to_uppercase()))
             .collect::<Vec<_>>()

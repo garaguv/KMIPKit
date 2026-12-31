@@ -70,6 +70,9 @@ const VERSION_METHODS: &str = r#"
         return None
 "#;
 
+/// What only a program in C reads: in the others, what has no encoding is absent.
+pub(crate) const NOT_AN_ENCODING: &str = "KMIP_ENCODING_UNKNOWN";
+
 /// The numbers `kmipkit.h` defines, grouped as the Python enumerations they
 /// become: prefix of the C name, Python class, what a member that would start
 /// with a digit starts with instead, and the docstring.
@@ -1296,7 +1299,7 @@ fn constants(spec: &Spec, declarations: &[Declaration]) -> Result<String, String
             continue;
         }
         // The numbers of the structures, each in its class (`structures.py`).
-        if name.starts_with("KMIP_TYPE_") {
+        if name.starts_with("KMIP_TYPE_") || name == NOT_AN_ENCODING {
             continue;
         }
         let (prefix, ..) = LIBRARY_ENUMS
@@ -2748,6 +2751,7 @@ pub(crate) fn names_module(
         for declaration in declarations {
             if let Declaration::Number { name, .. } = declaration
                 && let Some(member) = name.strip_prefix(prefix)
+                && name != NOT_AN_ENCODING
             {
                 names.insert(name.clone(), format!("{class}.{member}"));
             }

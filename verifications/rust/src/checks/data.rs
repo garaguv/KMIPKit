@@ -145,7 +145,7 @@ fn blind_index(s: &mut Session) {
         |s| {
             let envelope = Envelope::new(kms_key(s)?);
             let sealed = step(s, "Make the key of the index", |c| {
-                BlindIndex::new_key(&envelope, c)
+                BlindIndex::new_key_for_any_column(&envelope, c)
             })?;
             let one = open_index(s, &envelope, &sealed)?;
             let again = open_index(s, &envelope, &sealed)?;
@@ -187,7 +187,7 @@ fn blind_index(s: &mut Session) {
         NEEDS,
         |s| {
             let (old, new) = (Envelope::new(kms_key(s)?), kms_key(s)?);
-            let sealed = step(s, "Make the key of the index", |c| BlindIndex::new_key(&old, c))?;
+            let sealed = step(s, "Make the key of the index", |c| BlindIndex::new_key_for_any_column(&old, c))?;
             let before = open_index(s, &old, &sealed)?;
             let moved = step(s, "Rewrap", |c| old.rewrap(c, &sealed, &new))?;
             let after = open_index(s, &Envelope::new(new), &moved)?;

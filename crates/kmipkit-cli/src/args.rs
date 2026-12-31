@@ -73,6 +73,8 @@ pub struct Flag {
     pub help: &'static str,
     /// Whether it may be given several times ([`Args::every`]).
     pub many: bool,
+    /// Whether its value, `true` or `false`, may be left out: then it is true.
+    pub optional: bool,
 }
 
 /// An option of a command, in the file of its group.
@@ -82,6 +84,7 @@ pub const fn flag(name: &'static str, value: &'static str, help: &'static str) -
         value,
         help,
         many: false,
+        optional: false,
     }
 }
 
@@ -92,6 +95,18 @@ pub const fn many(name: &'static str, value: &'static str, help: &'static str) -
         value,
         help,
         many: true,
+        optional: false,
+    }
+}
+
+/// A switch that takes `true` or `false` too.
+const fn optional(name: &'static str, help: &'static str) -> Flag {
+    Flag {
+        name,
+        value: "true|false",
+        help,
+        many: false,
+        optional: true,
     }
 }
 
@@ -183,15 +198,13 @@ pub const GLOBAL: &[Flag] = &[
         "FILE",
         "The revocation lists (PEM) the server's certificate and its chain are looked for in. Variable KMIP_CRL_FILE.",
     ),
-    flag(
+    optional(
         "require-subject-alt-name",
-        "true|false",
-        "true looks for the name of the server only in the Subject Alternative Name of its certificate. Default: false, in the Common Name too if it has no host name there. Variable KMIP_REQUIRE_SUBJECT_ALT_NAME.",
+        "Look for the name of the server only in the Subject Alternative Name of its certificate. Default: false, in the Common Name too if it has no host name there. Variable KMIP_REQUIRE_SUBJECT_ALT_NAME.",
     ),
-    flag(
+    optional(
         "disable-tls-session-reuse",
-        "true|false",
-        "true makes a whole TLS handshake for every connection. Default: false, a later connection offers the session of an earlier one. Variable KMIP_DISABLE_TLS_SESSION_REUSE.",
+        "Make a whole TLS handshake for every connection. Default: false, a later connection offers the session of an earlier one. Variable KMIP_DISABLE_TLS_SESSION_REUSE.",
     ),
     flag(
         "kmip-version",
@@ -450,10 +463,10 @@ fn flag_lines(flags: &[Flag]) -> String {
         let Flag {
             name, value, help, ..
         } = flag;
-        let left = if value.is_empty() {
-            format!("--{name}")
-        } else {
-            format!("--{name} {value}")
+        let left = match (value.is_empty(), flag.optional) {
+            (true, _) => format!("--{name}"),
+            (_, true) => format!("--{name} [{value}]"),
+            _ => format!("--{name} {value}"),
         };
         text.push_str(&format!("  {left:<24} {help}\n"));
     }
@@ -505,7 +518,7 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
     let mut words = Vec::new();
     let mut values: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut switches = BTreeSet::new();
-    let mut arguments = arguments.into_iter();
+    let mut arguments = arguments.into_iter().peekable();
     let mut only_operands = false;
     while let Some(argument) = arguments.next() {
         if only_operands || !argument.starts_with('-') || argument == "-" {
@@ -544,6 +557,10 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         }
         let value = match inline {
             Some(value) => value,
+            // Another word is what comes next: a command, or its operand.
+            None if flag.optional => arguments
+                .next_if(|next| next == "true" || next == "false")
+                .unwrap_or_else(|| "true".into()),
             None => arguments
                 .next()
                 .filter(|value| !value.starts_with("--"))
@@ -648,6 +665,31 @@ pub fn confirm(args: &Args, what: &str) -> Result<(), Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_switch_takes_true_or_false_and_no_other_word() {
+        let name = "disable-tls-session-reuse";
+        for (written, value) in [
+            (&["--disable-tls-session-reuse"][..], "true"),
+            (&["--disable-tls-session-reuse", "true"], "true"),
+            (&["--disable-tls-session-reuse", "false"], "false"),
+            (&["--disable-tls-session-reuse=true"], "true"),
+            (&["--disable-tls-session-reuse=false"], "false"),
+        ] {
+            // Before the command, whose name is not its value, and after it.
+            for words in [
+                [written, &["key", "show", "an-id"]].concat(),
+                [&["key", "show", "an-id"], written].concat(),
+            ] {
+                let words = words.iter().map(ToString::to_string).collect();
+                let Ok(Some(args)) = parse(words) else {
+                    panic!("{written:?} is not read");
+                };
+                assert_eq!(args.value(name), Some(value), "{written:?}");
+                assert_eq!(args.operand().ok(), Some("an-id"), "{written:?}");
+            }
+        }
+    }
 
     /// The pages of the command line name every command, in a section of its
     /// own, and every option, and no command that there is not.

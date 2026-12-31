@@ -238,6 +238,12 @@ def test_common_agility_listener_that_throws(server: Server) -> None:
     assert len(told) == 1
 
 
+def test_common_agility_policy_signed_by_an_older_version() -> None:
+    for public, signed in rows("agility_policy_signed_by_an_older_version"):
+        trusted = TrustedKey(unhex(public))
+        assert Policy.from_signed_yaml(unhex(signed).decode(), [trusted]).name == "payments"
+
+
 def test_common_agility_serials_of_each_key(tmp_path: Path) -> None:
     pairs = {name: keys(tmp_path, name) for name in ("one", "two")}
     policies, serials = tmp_path / "policies", tmp_path / "serials.json"

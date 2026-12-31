@@ -236,7 +236,7 @@ std::optional<Sent> sent_of(const kmip_error* err) {
     }
     Sent sent{};
     sent.operation = known<spec::Operation>(s->operation);
-    sent.encoding = static_cast<Encoding>(s->encoding);
+    if (s->encoding != KMIP_ENCODING_UNKNOWN) sent.encoding = static_cast<Encoding>(s->encoding);
     sent.settings = get_settings(*s->settings);
     if (s->profile != nullptr) {
         sent.profile = profile_from_c(s->profile);
@@ -291,7 +291,7 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
             fields.unread_answer.emplace(
                 std::span(unread.data, unread.data != nullptr ? unread.len : 0),
                 orig_len,
-                static_cast<Encoding>(kmip_error_unread_answer_encoding(err)),
+                static_cast<Encoding>(kmip_error_unread_encoding(err)),
                 std::string_view(unread_txt));
         }
     }

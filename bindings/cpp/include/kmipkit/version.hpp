@@ -15,7 +15,7 @@ namespace kmipkit {
 inline constexpr std::string_view kBindingVersion = "1.6.1";
 
 /// Expected C ABI version of `kmipkit_c` that this binding was built against.
-inline constexpr std::uint32_t kExpectedAbiVersion = 2u;
+inline constexpr std::uint32_t kExpectedAbiVersion = 3u;
 
 /// Returns the version of the loaded `kmipkit_c` library (`"1.6.1"`), for information: whether
 /// this binding can use it is `check_abi()`.

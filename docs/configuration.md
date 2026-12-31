@@ -55,9 +55,9 @@ How to use each is in each language's connecting page:
 | `.timeout(Some(d))` / `None` | 30 seconds | How long to wait for each read and write on the connection: writing a request, each part of reading its response; for the whole TLS handshake; and for the connection to open, unless `connect_timeout` is set. Each wait, not a whole call. `None` waits forever. | An operation takes the server longer (creating a large RSA key), or the program must give up sooner. |
 | `.connect_timeout(Some(d))` / `None` | the timeout | How long to wait for the TCP connection to open, each address of the host (and, in the asynchronous client, for finding the addresses); then `timeout` applies. | To find out soon that a server is not there: usually a few seconds. |
 | `.exchange_timeout(Some(d))` / `None` | 120 seconds (`DEFAULT_EXCHANGE_TIMEOUT`, four times `timeout`'s default) | How long one exchange may take in all: writing the request and reading the whole response. When it passes, the call fails with kind `Timeout`, the connection is closed, and `retry` decides as after any timeout. Opening the connection is not part of it. By default a server that answers a few bytes at a time, each within `timeout`, cannot hold a call for longer. | An operation known to take longer on that server (a larger bound, or `None`: no bound beyond `timeout`), or a call that must end sooner. |
-| `.pool_wait(Some(d))` / `None` | `None`: for as long as it takes | How long `pool.get()` waits when every connection is in use, before failing with `Error::PoolTimeout`. | A request should fail instead of queueing behind the others. |
+| `.pool_wait(Some(d))` / `None` | Until 30 seconds pass without any coming back (`DEFAULT_POOL_WAIT`); before 2.0.0, for as long as it took | How long `pool.get()`, or a request of the pool, waits when every connection is in use, before failing with `Error::PoolTimeout`: nothing was sent, and it can be repeated. The default only ends the wait for connections that nobody gives back: the calls of a long queue that moves do not fail. What is given is the whole wait. `None` waits forever. | A request should fail sooner instead of queueing behind the others; or the pool is small, and one call may hold its connection for more than 30 seconds. |
 | `.every(d)` of `wait_for` | 200 ms, doubling up to 5 seconds | The pause between two *Poll*s while a deferred answer is waited for. The last is shorter, so that one more *Poll* fits before the end of the time. | The answer is known to come in milliseconds, or in hours. |
-| `.silence(Some(d))` / `None` of `wait_for` | 60 seconds | How long without any answer of the server before the wait gives up, counted from the last one; also while a pool has no connection free. | The server is away for longer than that, and it is worth waiting. |
+| `.silence(Some(d))` / `None` of `wait_for` | 60 seconds | How long without any answer of the server before the wait gives up, counted from the last one; also while a pool has no connection free. A pause that is longer (`every`) does not end the wait: the next *Poll* is sent. | The server is away for longer than that, and it is worth waiting. |
 
 One call can have its own `exchange_timeout`, instead of the connection's:
 `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of
@@ -87,7 +87,7 @@ is one not given, and another value says "no wait":
 | | Not given | Zero | No limit |
 |---|---|---|---|
 | `timeout`, `connect_timeout`, `exchange_timeout` | The default | Refused before anything is sent. In C and Go, not given | `None` in Rust; negative in the rest |
-| `pool_wait` | For as long as it takes | Does not wait. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | The same as not given; in the bindings, negative too |
+| `pool_wait` | Until 30 seconds pass without any coming back | Does not wait. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | `None` in Rust; negative in the rest |
 | `up_to` of `wait_for` | It has to be said | One *Poll*. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | A time that has ended: `Pending`, and nothing is sent. No limit is `None`, `null` or `std::nullopt`, `Timeout.InfiniteTimeSpan` in C#, `KMIP_NO_LIMIT` and `kmipkit.NoLimit` |
 | `max_delay` of a retry | 30 seconds | No wait. In C and Go, not given: to repeat without waiting, give no `delay` | |
 | `backoff` of a retry | 2 | Refused when connecting. In C and Go, not given | |
@@ -95,6 +95,11 @@ is one not given, and another value says "no wait":
 | `port` | 5696 | Refused when connecting. In C and Go, not given | |
 | The size of a pool | | Refused, in every language | |
 | `keep_unread_answer` | That of the connection; of the connection, nothing is kept | Keeps nothing. In C and Go, not given: there a negative number keeps nothing | |
+
+An asynchronous pool over a transport of the program (`AsyncPool.over`) has no options: how long a request waits
+while another has the transport is said, from 2.0.0 on, by the transport itself. It is `pool_wait_ms` of
+`kmip_async_transport` in C and of the transport in Python, `poolWait()` in Java, `PoolWait` in C#, `pool_wait()` in C++,
+`PoolWait()` in Go and `poolWaitMs` in Node.js. In Rust, `aio::Pool::set_pool_wait`, of any asynchronous pool.
 
 A negative number is refused where the table gives it no meaning. To not wait
 for a connection of the blocking pool, every language has `try_get` (`tryGet`,
@@ -317,14 +322,8 @@ needed. The version of the library is not compared: the binding and the
 library are released apart, and any release of the library of the same
 ABI, as new as the binding's or newer, will do.
 
-| Setting | Default | What it decides | Change it when |
-|---|---|---|---|
-| Java: system property `kmipkit.library.checkAbi=false` | `true` | Whether a library of another ABI is refused when it is loaded ([Java troubleshooting](java/troubleshooting.md#the-library-has-another-abi)). | Testing a library built apart on purpose, knowing that its structures may not be the jar's. |
-| Python: `load_library(path, check_abi=False)` | `True` | The same, for Python ([Python install](python/install.md)). | The same. |
-| Node.js: `loadLibrary(path, { checkAbi: false })` | `true` | The same, for Node.js ([Node.js install](node/install.md#the-package-and-the-library)). | The same. |
-
-C# and C++ have no such setting: a library of another ABI is always refused
-([what each does](releases.md#the-abi-of-the-c-library)). Neither has Go: it is compiled against the header, and a program
+No setting turns it off, from 2.0.0 on: a library of another ABI is always refused
+([what each does](releases.md#the-abi-of-the-c-library)). Go is compiled against the header, and a program
 started with a library of another ABI stops at once
 ([Go troubleshooting](go/troubleshooting.md#the-library-has-another-abi));
 the remedy is to build it against the library's headers.

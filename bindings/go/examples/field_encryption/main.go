@@ -36,7 +36,7 @@ func openIndex(ctx context.Context, envelope *kmipkit.Envelope, pool *kmipkit.Po
 		return nil, err
 	}
 	defer client.Close()
-	sealedKey, err := kmipkit.NewBlindIndexKeyFor(envelope, client, []byte(column))
+	sealedKey, err := kmipkit.NewBlindIndexKey(envelope, client, []byte(column))
 	if err != nil {
 		return nil, err
 	}

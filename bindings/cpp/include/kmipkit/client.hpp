@@ -88,9 +88,6 @@ public:
     /// Updates server-compatibility settings on this live connection.
     void set_settings(const Settings& s);
 
-    /// Sets how unreadable attributes are handled on this connection.
-    void set_unreadable_attributes(UnreadableAttributes mode);
-
     /// Installs or clears the trace callback for this connection.
     void set_trace(TraceCallback callback);
 

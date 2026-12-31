@@ -437,7 +437,7 @@ pub enum BlockCipherMode {
 
 impl BlockCipherMode {
     /// Every value, sorted by number.
-    pub const ALL: [BlockCipherMode; 2] = [Self::GcmSiv, Self::LegacyNistKeyWrap];
+    pub const ALL: &[BlockCipherMode] = &[Self::GcmSiv, Self::LegacyNistKeyWrap];
 
     /// The row of the vendor's table for this value.
     pub fn entry(self) -> &'static ValueEntry {
@@ -451,7 +451,10 @@ impl BlockCipherMode {
 
     /// The value with this number, if it is one of these.
     pub fn from_value(value: u32) -> Option<BlockCipherMode> {
-        Self::ALL.into_iter().find(|known| known.value() == value)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|known| known.value() == value)
     }
 
     /// Reads a value received as *Block Cipher Mode*: one of these, or `None` if
@@ -483,7 +486,7 @@ pub enum CertificateType {
 
 impl CertificateType {
     /// Every value, sorted by number.
-    pub const ALL: [CertificateType; 1] = [Self::Pkcs7];
+    pub const ALL: &[CertificateType] = &[Self::Pkcs7];
 
     /// The row of the vendor's table for this value.
     pub fn entry(self) -> &'static ValueEntry {
@@ -497,7 +500,10 @@ impl CertificateType {
 
     /// The value with this number, if it is one of these.
     pub fn from_value(value: u32) -> Option<CertificateType> {
-        Self::ALL.into_iter().find(|known| known.value() == value)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|known| known.value() == value)
     }
 
     /// Reads a value received as *Certificate Type*: one of these, or `None` if
@@ -559,7 +565,7 @@ pub enum CryptographicAlgorithm {
 
 impl CryptographicAlgorithm {
     /// Every value, sorted by number.
-    pub const ALL: [CryptographicAlgorithm; 6] = [
+    pub const ALL: &[CryptographicAlgorithm] = &[
         Self::FpeFf1,
         Self::ConfigurableKem,
         Self::Covercrypt,
@@ -580,7 +586,10 @@ impl CryptographicAlgorithm {
 
     /// The value with this number, if it is one of these.
     pub fn from_value(value: u32) -> Option<CryptographicAlgorithm> {
-        Self::ALL.into_iter().find(|known| known.value() == value)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|known| known.value() == value)
     }
 
     /// Reads a value received as *Cryptographic Algorithm*: one of these, or `None` if
@@ -668,7 +677,7 @@ pub enum KeyFormatType {
 
 impl KeyFormatType {
     /// Every value, sorted by number.
-    pub const ALL: [KeyFormatType; 10] = [
+    pub const ALL: &[KeyFormatType] = &[
         Self::Pkcs12Legacy,
         Self::Pkcs7,
         Self::ConfigurableKemSecretKey,
@@ -693,7 +702,10 @@ impl KeyFormatType {
 
     /// The value with this number, if it is one of these.
     pub fn from_value(value: u32) -> Option<KeyFormatType> {
-        Self::ALL.into_iter().find(|known| known.value() == value)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|known| known.value() == value)
     }
 
     /// Reads a value received as *Key Format Type*: one of these, or `None` if
@@ -731,7 +743,7 @@ pub enum OpaqueDataType {
 
 impl OpaqueDataType {
     /// Every value, sorted by number.
-    pub const ALL: [OpaqueDataType; 2] = [Self::Unknown, Self::Vendor];
+    pub const ALL: &[OpaqueDataType] = &[Self::Unknown, Self::Vendor];
 
     /// The row of the vendor's table for this value.
     pub fn entry(self) -> &'static ValueEntry {
@@ -745,7 +757,10 @@ impl OpaqueDataType {
 
     /// The value with this number, if it is one of these.
     pub fn from_value(value: u32) -> Option<OpaqueDataType> {
-        Self::ALL.into_iter().find(|known| known.value() == value)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|known| known.value() == value)
     }
 }
 
@@ -774,7 +789,7 @@ pub enum RecommendedCurve {
 
 impl RecommendedCurve {
     /// Every value, sorted by number.
-    pub const ALL: [RecommendedCurve; 2] = [Self::CurveEd25519, Self::CurveEd448];
+    pub const ALL: &[RecommendedCurve] = &[Self::CurveEd25519, Self::CurveEd448];
 
     /// The row of the vendor's table for this value.
     pub fn entry(self) -> &'static ValueEntry {
@@ -788,7 +803,10 @@ impl RecommendedCurve {
 
     /// The value with this number, if it is one of these.
     pub fn from_value(value: u32) -> Option<RecommendedCurve> {
-        Self::ALL.into_iter().find(|known| known.value() == value)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|known| known.value() == value)
     }
 
     /// Reads a value received as *Recommended Curve*: one of these, or `None` if
@@ -832,7 +850,7 @@ pub enum RevocationReasonCode {
 
 impl RevocationReasonCode {
     /// Every value, sorted by number.
-    pub const ALL: [RevocationReasonCode; 3] = [
+    pub const ALL: &[RevocationReasonCode] = &[
         Self::CertificateHold,
         Self::RemoveFromCrl,
         Self::AaCompromise,
@@ -850,7 +868,10 @@ impl RevocationReasonCode {
 
     /// The value with this number, if it is one of these.
     pub fn from_value(value: u32) -> Option<RevocationReasonCode> {
-        Self::ALL.into_iter().find(|known| known.value() == value)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|known| known.value() == value)
     }
 
     /// Reads a value received as *Revocation Reason Code*: one of these, or `None` if
@@ -937,7 +958,7 @@ impl Attribute {
     pub const VENDOR_IDENTIFICATION: &'static str = "cosmian";
 
     /// Every one of them.
-    pub const ALL: [Attribute; 13] = [
+    pub const ALL: &[Attribute] = &[
         Self::Tag,
         Self::X509Extension,
         Self::RequestedValidityDays,

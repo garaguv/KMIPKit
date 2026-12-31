@@ -568,10 +568,14 @@ fn the_objects_of_a_server_moved_to_another() {
         lab.path("old.journal"),
         lab.path("ids.csv"),
     );
+    // All of them, unless the command says which.
     let run = |more: &[&str]| {
         let mut all = vec!["transfer", "old", "--config", &config, "--server", "old"];
         all.extend_from_slice(&["--journal", &journal, "--table", &table]);
         all.extend_from_slice(more);
+        if !more.contains(&"--only") {
+            all.push("--everything");
+        }
         lab.bare(&all, &[])
     };
     let held = || new.state.lock().unwrap().stored();
@@ -592,10 +596,17 @@ fn the_objects_of_a_server_moved_to_another() {
         &["--to-server", "old"],
         &["--to-server", "new", "--wrapping-key-to", "kek-target"],
         &["--to-server", "new", "--only", "a,,b"],
+        &["--to-server", "new", "--only", "aes", "--everything"],
     ] {
         let ran = run(wrong);
         assert_eq!(ran.code, 2, "{wrong:?}: {}", ran.err);
     }
+    // Nor is all of it moved because nobody said what.
+    let args = ["transfer", "old", "--config", &config, "--server", "old"];
+    let more = ["--to-server", "new", "--journal", &journal, "--dry-run"];
+    let ran = lab.bare(&[&args[..], &more].concat(), &[]);
+    assert_eq!(ran.code, 2, "{}", ran.err);
+    assert!(ran.err.contains("--everything, or --only"), "{}", ran.err);
     assert_eq!(run(&["--to-server", "none"]).code, 1);
     // Nor one that only begins as a table does.
     for text in ["something else", "s", "source_id,target_id,"] {
@@ -608,7 +619,7 @@ fn the_objects_of_a_server_moved_to_another() {
     let args = [
         &["transfer", "old", "--config", &config, "--server", "old"],
         &wrapped[..],
-        &["--journal", &journal, "--table", &same],
+        &["--everything", "--journal", &journal, "--table", &same],
     ];
     let ran = lab.bare(&args.concat(), &[]);
     assert_eq!(ran.code, 2, "{}", ran.err);
@@ -620,7 +631,7 @@ fn the_objects_of_a_server_moved_to_another() {
     let args = [
         &["transfer", "old", "--config", &config, "--server", "old"],
         &wrapped[..],
-        &["--journal", &no, "--table", &nor],
+        &["--everything", "--journal", &no, "--table", &nor],
     ];
     let ran = lab.bare(&args.concat(), &[]);
     assert_eq!(ran.code, 1, "{}", ran.err);
@@ -633,7 +644,8 @@ fn the_objects_of_a_server_moved_to_another() {
     let path = lab.path("same.yaml");
     std::fs::write(&path, same).unwrap();
     for (from, to, same) in [("a", "b", true), ("a", "c", true), ("c", "d", false)] {
-        let args = ["transfer", "old", "--config", &path, "--journal", &journal];
+        let args = ["transfer", "old", "--everything", "--config", &path];
+        let args = [&args[..], &["--journal", &journal]].concat();
         let ran = lab.bare(
             &[&args[..], &["--server", from, "--to-server", to]].concat(),
             &[],
@@ -1754,7 +1766,8 @@ fn the_settings_of_tls_reach_the_connection() {
         ("disable-tls-session-reuse", "yes"),
     ] {
         let flag = format!("--{setting}");
-        let wrong = lab.bare(&["info", "--host", "elsewhere.invalid", &flag, value], &[]);
+        let given = format!("{flag}={value}");
+        let wrong = lab.bare(&["info", "--host", "elsewhere.invalid", &given], &[]);
         assert_ne!(wrong.code, 0);
         assert!(
             wrong.err.contains(&format!("{flag} {value}")),

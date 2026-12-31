@@ -61,7 +61,7 @@ func TestAnAsyncPoolIsChangedWhileItIsUsed(t *testing.T) {
 	contains(t, sent(t, pool, nil), maskNames)
 	expect(t, pool.SetSettings(kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber}) == nil, "settings")
 	contains(t, sent(t, pool, nil), maskNumber)
-	expect(t, pool.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep) == nil, "unreadable")
+	expect(t, pool.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}) == nil, "unreadable")
 	settings, err := pool.Settings()
 	expect(t, err == nil && settings == kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber,
 		UnreadableAttributes: kmipkit.UnreadableAttributesKeep}, fmt.Sprint("settings: ", settings, err))
@@ -97,7 +97,7 @@ func TestAnAsyncPoolKeepsUnreadableAttributesOnceTold(t *testing.T) {
 	request := &kmipkit.GetAttributesRequest{UniqueIdentifier: key.UniqueIdentifier}
 	_, err = pool.GetAttributes(ctx, request)
 	expect(t, err != nil, "unreadable")
-	expect(t, pool.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep) == nil, "keep")
+	expect(t, pool.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}) == nil, "keep")
 	read, err := pool.GetAttributes(ctx, request)
 	expect(t, err == nil && len(read.UnreadAttributes) == 1, fmt.Sprint("kept: ", err))
 }
@@ -256,7 +256,9 @@ func TestTheTraceOfAnAsyncPoolMayChangeIt(t *testing.T) {
 	closing.Store(true)
 	closed := make(chan struct{})
 	go func() { pool.Close(); close(closed) }()
-	waitFor(t, "closing", func() bool { return pool.SetUnreadableAttributes(kmipkit.UnreadableAttributesKeep) != nil })
+	waitFor(t, "closing", func() bool {
+		return pool.SetSettings(kmipkit.Settings{UnreadableAttributes: kmipkit.UnreadableAttributesKeep}) != nil
+	})
 	close(transport.answer)
 	<-closed
 	expect(t, (<-pending.Done).Err == nil, "answered")
@@ -266,6 +268,71 @@ func TestTheTraceOfAnAsyncPoolMayChangeIt(t *testing.T) {
 }
 
 // At once or later, the version asked or told.
+// Data in parts and a client outlive their pool; what the transport needs does not have to.
+func TestATransportIsClosedWithItsPoolWhateverIsKept(t *testing.T) {
+	sha256 := kmipkit.Structure(kmipkit.TagCryptographicParameters,
+		kmipkit.Enumeration(kmipkit.TagHashingAlgorithm, uint32(kmipkit.HashingAlgorithmSHA256)))
+	for _, givenBack := range []string{"parts, client", "client, parts", "collector"} {
+		transport := &loopBack{handler: &kmipkit.Handler{}}
+		pool := overAsync(t, transport, kmipkit.Version21)
+		client := must(pool.Acquire(t.Context()))
+		parts := must(client.HashParts(t.Context(), &kmipkit.HashRequest{CryptographicParameters: sha256}, nil))
+		if err := parts.Add(t.Context(), []byte("one")); err != nil {
+			t.Fatal(err)
+		}
+		_ = pool.Close()
+		if transport.closed != 1 {
+			t.Fatal(givenBack, "closed", transport.closed)
+		}
+		if _, err := parts.Finish(t.Context()); err == nil {
+			t.Fatal("the pool is closed")
+		}
+		switch givenBack {
+		case "parts, client":
+			_ = parts.Close()
+			_ = client.Close()
+		case "client, parts":
+			_ = client.Close()
+			_ = parts.Close()
+		}
+		parts, client = nil, nil
+		runtime.GC()
+		time.Sleep(20 * time.Millisecond)
+		if transport.closed != 1 {
+			t.Fatal(givenBack, "closed", transport.closed)
+		}
+	}
+	// All of it left to the collector, which chooses the order.
+	closed := make(chan struct{}, 2)
+	func() {
+		pool := must(kmipkit.AsyncPoolOver(tellsClosed{closed}, kmipkit.Version21))
+		client := must(pool.Acquire(t.Context()))
+		parts := must(client.HashParts(t.Context(), &kmipkit.HashRequest{CryptographicParameters: sha256}, nil))
+		if err := parts.Add(t.Context(), []byte("one")); err != nil {
+			t.Fatal(err)
+		}
+	}()
+	for range 500 {
+		runtime.GC()
+		select {
+		case <-closed:
+			return
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	t.Fatal("the transport was never closed")
+}
+
+// tellsClosed is a transport that is only closed.
+type tellsClosed struct{ closed chan struct{} }
+
+func (tellsClosed) Exchange([]byte) ([]byte, error) { return nil, errors.New("nothing is sent") }
+
+func (c tellsClosed) Close() error {
+	c.closed <- struct{}{}
+	return nil
+}
+
 func TestAsyncPoolOver(t *testing.T) {
 	for _, delay := range []time.Duration{0, 5 * time.Millisecond} {
 		for _, version := range []kmipkit.Version{0, kmipkit.Version21} {

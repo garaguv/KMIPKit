@@ -132,7 +132,8 @@ fn discovery(s: &mut Session) {
             let answer = s.go("Discover Versions", |c| {
                 c.discover_versions().with(|request| {
                     request.protocol_versions = kmipkit::Version::ALL
-                        .into_iter()
+                        .iter()
+                        .copied()
                         .rev()
                         .map(ProtocolVersion::from)
                         .collect();

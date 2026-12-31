@@ -33,6 +33,12 @@ std::int64_t kept(std::int64_t bytes) {
 
 } // namespace
 
+std::int64_t pool_wait(const std::optional<std::chrono::milliseconds>& given) {
+    if (!given) return 0;
+    if (given->count() == 0) return KMIP_NO_WAIT;
+    return given->count() < 0 ? -1 : given->count();
+}
+
 const kmip_header_fields* Arena::header_fields(const std::optional<HeaderFields>& fields) {
     if (!fields.has_value()) {
         return nullptr;
@@ -244,9 +250,7 @@ kmip_options Arena::build_options(
     c.timeout_ms = timeout(opts.timeout, "timeout");
     c.connect_timeout_ms = timeout(opts.connect_timeout, "connect_timeout");
     c.exchange_timeout_ms = timeout(opts.exchange_timeout, "exchange_timeout");
-    if (opts.pool_wait) {
-        c.pool_wait_ms = opts.pool_wait->count() == 0 ? KMIP_NO_WAIT : opts.pool_wait->count();
-    }
+    c.pool_wait_ms = pool_wait(opts.pool_wait);
     c.max_message_size = opts.max_message_size;
     c.max_depth = opts.max_depth;
     c.max_message_items = opts.max_message_items;

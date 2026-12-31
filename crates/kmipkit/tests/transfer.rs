@@ -100,7 +100,15 @@ impl Drop for Pair {
 }
 
 fn wrapped() -> TransferOptions {
-    TransferOptions::new().wrapping_key("kek-source", "kek-target")
+    TransferOptions::everything().wrapping_key("kek-source", "kek-target")
+}
+
+fn wrapped_only<const N: usize>(ids: [&str; N]) -> TransferOptions {
+    TransferOptions::only(ids).wrapping_key("kek-source", "kek-target")
+}
+
+fn clear_only<const N: usize>(ids: [&str; N]) -> TransferOptions {
+    TransferOptions::only(ids).allow_clear_material(true)
 }
 
 fn of<'a>(report: &'a TransferReport, id: &str) -> &'a TransferredObject {
@@ -147,12 +155,12 @@ fn mark(id: &str) -> Attribute {
     })
 }
 
-const EACH: [Version; 3] = Version::ALL;
+const EACH: &[Version] = Version::ALL;
 
 #[test]
 fn export_and_import_keep_the_identifier_the_state_and_the_dates() {
-    for from in EACH {
-        for to in EACH {
+    for &from in EACH {
+        for &to in EACH {
             let pair = Pair::new((from, to), Moves::ExportAndImport, Moves::ExportAndImport);
             let before = pair.source(|source| source.live());
             let report = pair.run(&wrapped());
@@ -219,13 +227,13 @@ fn export_and_import_keep_the_identifier_the_state_and_the_dates() {
 
 #[test]
 fn get_and_register_rebuild_the_state_and_say_what_is_lost() {
-    for from in EACH {
-        for to in EACH {
+    for &from in EACH {
+        for &to in EACH {
             for refuses_past_dates in [false, true] {
                 let pair = Pair::new((from, to), Moves::GetAndRegister, Moves::GetAndRegister);
                 pair.target(|target| target.refuses_past_dates = refuses_past_dates);
                 // Register keeps a wrapped key wrapped, so these go in clear.
-                let options = TransferOptions::new().allow_clear_material(true);
+                let options = TransferOptions::everything().allow_clear_material(true);
                 let report = pair.run(&options);
                 for id in [
                     "aes",
@@ -316,7 +324,7 @@ fn a_rehearsal_changes_nothing_and_says_what_would_happen() {
         assert_eq!(lost(aes, "Initial Date"), registers, "{aes:#?}");
         assert_eq!(lost(aes, "Unique Identifier"), registers, "{aes:#?}");
         // Nothing in clear, nor asked for in clear.
-        let options = TransferOptions::new()
+        let options = TransferOptions::everything()
             .allow_clear_material(true)
             .dry_run(true);
         pair.from.travelled.lock().unwrap().clear();
@@ -355,9 +363,9 @@ fn a_run_that_is_cut_goes_on_and_makes_nothing_twice() {
             let case = format!("{at:?}, {how:?}");
             let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
             pair.target(|target| target.refuses_past_dates = true);
-            let options = TransferOptions::new().allow_clear_material(true);
+            let options = TransferOptions::everything().allow_clear_material(true);
             // Something is moved already: the target is known to find by mark.
-            pair.run(&options.clone().only(["opaque"]));
+            pair.run(&clear_only(["opaque"]));
             pair.cut(at, 0, how);
             let stopped = pair.run(&options);
             let why = stopped.stopped.as_deref().unwrap_or_default();
@@ -422,10 +430,9 @@ fn what_the_target_may_have_made_is_not_said_to_have_failed() {
         let case = format!("{at:?} {spare} {how:?}");
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
         pair.target(|target| target.refuses_past_dates = spare > 0);
-        let options = TransferOptions::new().allow_clear_material(true);
-        pair.run(&options.clone().only(["opaque"]));
+        pair.run(&clear_only(["opaque"]));
         pair.cut(at, spare, how);
-        let options = options.only(["aes"]);
+        let options = clear_only(["aes"]);
         let cut = pair.run(&options);
         assert_eq!(cut.stopped.is_some(), how == How::LostAfter, "{cut:#?}");
         assert_eq!(of(&cut, "aes").outcome, TransferOutcome::NotMoved, "{case}");
@@ -450,7 +457,7 @@ fn a_run_with_no_object_chosen_says_so() {
         Moves::ExportAndImport,
     );
     let before = pair.target(|target| target.stored());
-    let report = pair.run(&wrapped().only([""; 0]));
+    let report = pair.run(&wrapped_only([""; 0]));
     assert!(report.objects.is_empty(), "{report:#?}");
     assert_eq!(pair.target(|target| target.stored()), before);
     let said = "no object was chosen, so nothing is moved";
@@ -468,7 +475,7 @@ fn an_object_that_could_not_be_looked_for_is_not_made() {
             let case = format!("{at:?} {spare} {how:?}");
             let moves = Moves::ExportAndImport;
             let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
-            let options = TransferOptions::new().allow_clear_material(true).only(ids);
+            let options = TransferOptions::only(ids).allow_clear_material(true);
             pair.run(&options);
             std::fs::remove_file(&pair.journal).unwrap();
             // Get Attributes alone tells that it is there.
@@ -494,9 +501,7 @@ fn a_line_cut_in_half_is_as_if_it_was_not_written() {
         Moves::GetAndRegister,
         Moves::GetAndRegister,
     );
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes", "aes-old"]);
+    let options = TransferOptions::only(["aes", "aes-old"]).allow_clear_material(true);
     pair.run(&options);
     let journal = pair.journal();
     let last = journal.trim_end().rfind('\n').unwrap() + 1;
@@ -516,7 +521,7 @@ fn a_line_cut_in_half_is_as_if_it_was_not_written() {
 fn without_its_journal_an_object_is_known_by_its_mark() {
     for moves in [Moves::ExportAndImport, Moves::GetAndRegister] {
         let pair = Pair::new((Version::V3_0, Version::V2_1), moves, moves);
-        let options = TransferOptions::new().allow_clear_material(true);
+        let options = TransferOptions::everything().allow_clear_material(true);
         pair.run(&options);
         let before = pair.target(|target| target.live());
         std::fs::remove_file(&pair.journal).unwrap();
@@ -540,7 +545,7 @@ fn without_its_journal_an_object_is_known_by_its_mark() {
         std::fs::remove_file(&pair.journal).unwrap();
         let mut from = Client::over(pair.from.clone(), Version::V3_0);
         let mut to = Client::over(pair.to.clone(), Version::V2_1);
-        let options = options.only(["aes"]);
+        let options = clear_only(["aes"]);
         let other = transfer(&mut from, &mut to, "older", &pair.journal, &options).unwrap();
         let aes = of(&other, "aes");
         assert_eq!(aes.outcome, TransferOutcome::Moved, "{aes:#?}");
@@ -553,14 +558,12 @@ fn without_its_journal_an_object_is_known_by_its_mark() {
 #[test]
 fn a_target_that_does_not_look_at_the_mark_is_not_given_an_object_twice() {
     let versions = (Version::V2_1, Version::V2_1);
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes", "opaque"]);
+    let options = TransferOptions::only(["aes", "opaque"]).allow_clear_material(true);
     let new = || {
         // Register gives new identifiers: only the mark tells.
         let pair = Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
         pair.target(|target| target.ignores_alternative_names = true);
-        pair.run(&options.clone().only(["opaque"]));
+        pair.run(&clear_only(["opaque"]));
         pair.target(|target| {
             for index in 0..12 {
                 let key = KeyBlock::raw(vec![index; 32], CryptographicAlgorithm::Aes, 256);
@@ -608,9 +611,7 @@ fn a_target_that_does_not_look_at_the_mark_is_not_given_an_object_twice() {
 #[test]
 fn an_object_of_the_target_that_cannot_be_read_stops_no_other() {
     let versions = (Version::V2_1, Version::V2_1);
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes", "opaque"]);
+    let options = TransferOptions::only(["aes", "opaque"]).allow_clear_material(true);
     // Register gives new identifiers: only the mark tells.
     let new = || {
         let pair = Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
@@ -682,7 +683,7 @@ fn an_object_of_the_target_that_cannot_be_read_stops_no_other() {
     // One with the identifier that Import would keep may be the object itself.
     let moves = Moves::ExportAndImport;
     let pair = Pair::new(versions, moves, moves);
-    let options = wrapped().only(["aes", "password"]);
+    let options = wrapped_only(["aes", "password"]);
     pair.run(&options);
     std::fs::remove_file(&pair.journal).unwrap();
     let before = count(&pair);
@@ -717,7 +718,7 @@ fn a_source_that_does_not_list_all_leaves_the_run_incomplete() {
             }
             source(server);
         });
-        pair.run(&TransferOptions::new().dry_run(true))
+        pair.run(&TransferOptions::everything().dry_run(true))
     };
     // It says how many there are.
     let report = list(|source| source.furthest = 100);
@@ -746,9 +747,7 @@ fn a_source_that_does_not_list_all_leaves_the_run_incomplete() {
 #[test]
 fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
     let versions = (Version::V2_1, Version::V2_1);
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes"]);
+    let options = TransferOptions::only(["aes"]).allow_clear_material(true);
     // Import keeps the identifier: the object is known by it, and by its Digest.
     let pair = Pair::new(versions, Moves::ExportAndImport, Moves::ExportAndImport);
     pair.target(|target| target.keeps_alternative_names = false);
@@ -812,9 +811,7 @@ fn a_refusal_is_not_a_cut() {
         Moves::GetAndRegister,
         Moves::GetAndRegister,
     );
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes", "opaque"]);
+    let options = TransferOptions::only(["aes", "opaque"]).allow_clear_material(true);
     pair.target(|target| target.refuses = vec![Operation::Register]);
     let report = pair.run(&options);
     assert_eq!(report.stopped, None);
@@ -832,7 +829,10 @@ fn no_secret_is_in_the_journal_the_report_or_an_error() {
     for moves in [Moves::ExportAndImport, Moves::GetAndRegister] {
         for (options, in_clear) in [
             (wrapped(), false),
-            (TransferOptions::new().allow_clear_material(true), true),
+            (
+                TransferOptions::everything().allow_clear_material(true),
+                true,
+            ),
         ] {
             let pair = Pair::new((Version::V3_0, Version::V3_0), moves, moves);
             let report = pair.run(&options);
@@ -860,7 +860,7 @@ fn no_secret_is_in_the_journal_the_report_or_an_error() {
 fn secret_material_is_in_clear_only_if_it_is_allowed() {
     let both = (Version::V2_1, Version::V2_1);
     let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
-    let report = pair.run(&TransferOptions::new());
+    let report = pair.run(&TransferOptions::everything());
     let aes = of(&report, "aes");
     assert!(
         reason(aes).contains("give a wrapping key, or allow"),
@@ -875,12 +875,10 @@ fn secret_material_is_in_clear_only_if_it_is_allowed() {
         let key = KeyBlock::raw(bytes.unwrap(), CryptographicAlgorithm::Aes, 256);
         source.place("aes", ManagedObject::SymmetricKey(key), state, its);
     });
-    let clear = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes"]);
+    let clear = TransferOptions::only(["aes"]).allow_clear_material(true);
     let aes = of(&pair.run(&clear), "aes").clone();
     assert!(reason(&aes).contains("Sensitive is true"), "{aes:#?}");
-    assert!(pair.run(&wrapped().only(["aes"])).is_complete());
+    assert!(pair.run(&wrapped_only(["aes"])).is_complete());
     assert!(!contains(&pair.from.travelled.lock().unwrap(), &AES));
 
     // A source that gives it in clear when it is asked for wrapped: no other
@@ -888,8 +886,9 @@ fn secret_material_is_in_clear_only_if_it_is_allowed() {
     for dry_run in [true, false] {
         let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
         pair.source(|source| source.wraps = Wraps::InClear);
-        let options = wrapped().allow_clear_material(true).dry_run(dry_run);
-        let report = pair.run(&options.only(["aes", "password"]));
+        let options = wrapped_only(["aes", "password"]);
+        let options = options.allow_clear_material(true).dry_run(dry_run);
+        let report = pair.run(&options);
         assert!(report.stopped.is_some(), "{report:#?}");
         let aes = of(&report, "aes");
         assert_eq!(aes.outcome, TransferOutcome::NotMoved);
@@ -921,7 +920,7 @@ fn a_source_that_unwraps_what_it_stores_is_asked_once() {
         pair
     };
     let pair = new();
-    let report = pair.run(&wrapped().only(["one", "two"]));
+    let report = pair.run(&wrapped_only(["one", "two"]));
     for id in ["one", "two"] {
         let object = of(&report, id);
         assert_eq!(object.material, Some(TransferMaterial::Wrapped));
@@ -930,13 +929,12 @@ fn a_source_that_unwraps_what_it_stores_is_asked_once() {
     assert!(!contains(&pair.from.travelled.lock().unwrap(), &[22; 32]));
     // Without a wrapping key there is nothing else to ask for.
     let pair = new();
-    let report = pair.run(&TransferOptions::new().only(["one", "two"]));
+    let report = pair.run(&TransferOptions::only(["one", "two"]));
     assert!(report.stopped.is_some(), "{report:#?}");
     assert!(!contains(&pair.from.travelled.lock().unwrap(), &[22; 32]));
     // And if they may go in clear, a rehearsal does not ask for the others.
     let pair = new();
-    let clear = TransferOptions::new().allow_clear_material(true);
-    let report = pair.run(&clear.clone().only(["one", "two"]).dry_run(true));
+    let report = pair.run(&clear_only(["one", "two"]).dry_run(true));
     for id in ["one", "two"] {
         let object = of(&report, id);
         assert_eq!(object.material, Some(TransferMaterial::Clear));
@@ -958,7 +956,7 @@ fn a_source_that_unwraps_what_it_stores_is_asked_once() {
                 say(source, id, Attribute::Sensitive(true));
             }
         });
-        let report = pair.run(&clear.clone().only(["one", "two"]).dry_run(dry_run));
+        let report = pair.run(&clear_only(["one", "two"]).dry_run(dry_run));
         for id in ["one", "two"] {
             let object = of(&report, id);
             assert_eq!(object.outcome, TransferOutcome::NotMoved, "{object:#?}");
@@ -984,7 +982,7 @@ fn a_source_that_unwraps_what_it_stores_is_asked_once() {
             vec![Attribute::ObjectType(ObjectType::SymmetricKey.into())],
         );
     });
-    let report = pair.run(&wrapped().only(["odd"]));
+    let report = pair.run(&wrapped_only(["odd"]));
     let odd = of(&report, "odd");
     assert!(reason(odd).contains("was erased"), "{odd:#?}");
     assert!(!contains(&pair.to.travelled.lock().unwrap(), &AES));
@@ -994,7 +992,7 @@ fn a_source_that_unwraps_what_it_stores_is_asked_once() {
 fn the_keys_are_used_only_when_it_is_asked() {
     for moves in [Moves::ExportAndImport, Moves::GetAndRegister] {
         let pair = Pair::new((Version::V2_1, Version::V3_0), moves, moves);
-        let options = TransferOptions::new().allow_clear_material(true);
+        let options = TransferOptions::everything().allow_clear_material(true);
         let uses = |line: &Line| {
             let state = line.server.0.lock().unwrap();
             let is_use = |message: &&RequestMessage| {
@@ -1030,8 +1028,7 @@ fn a_key_whose_algorithm_is_not_said_is_used() {
     let moves = Moves::ExportAndImport;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
     pair.source(|source| source.hides = vec![Tag::CryptographicAlgorithm]);
-    let options = TransferOptions::new().allow_clear_material(true);
-    let options = options.only(["rsa-private", "rsa-public"]).check_use(true);
+    let options = clear_only(["rsa-private", "rsa-public"]).check_use(true);
     let report = pair.run(&options);
     for id in ["rsa-private", "rsa-public"] {
         let object = of(&report, id);
@@ -1057,8 +1054,7 @@ fn a_key_is_used_with_its_own_parameters() {
         let key = KeyBlock::new(KeyFormatType::Pkcs8, bytes.unwrap());
         source.place("rsa-private", ManagedObject::PrivateKey(key), state, its);
     });
-    let options = TransferOptions::new().allow_clear_material(true);
-    let report = pair.run(&options.only(["rsa-private"]).check_use(true));
+    let report = pair.run(&clear_only(["rsa-private"]).check_use(true));
     let object = of(&report, "rsa-private");
     assert!(object.compared.contains(&"Use".to_string()), "{object:#?}");
     let asked = pair.target(|target| {
@@ -1081,7 +1077,7 @@ fn what_is_not_wrapped_as_it_was_asked_is_not_sent() {
     for moves in [Moves::ExportAndImport, Moves::GetAndRegister] {
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
         pair.source(|source| source.wraps = Wraps::WithAnotherKey);
-        let report = pair.run(&wrapped().only(["aes"]));
+        let report = pair.run(&wrapped_only(["aes"]));
         let aes = of(&report, "aes");
         assert_eq!(aes.outcome, TransferOutcome::NotMoved, "{aes:#?}");
         assert!(reason(aes).contains("did not wrap it as"), "{aes:#?}");
@@ -1107,7 +1103,7 @@ fn a_wrapping_key_with_one_use_in_each_server_is_not_a_difference() {
         key_format_type: Some(KeyFormatType::Raw.into()),
     };
     pair.source(|source| say(source, "kek-source", Attribute::Digest(other)));
-    let report = pair.run(&wrapped().only(["kek-source", "aes"]));
+    let report = pair.run(&wrapped_only(["kek-source", "aes"]));
     assert!(report.is_complete(), "{report:#?}");
     let kek = of(&report, "kek-source");
     assert_eq!(kek.outcome, TransferOutcome::AlreadyThere);
@@ -1128,7 +1124,7 @@ fn an_import_that_gives_another_identifier_is_not_made_twice() {
             target.keeps_identifiers = keeps;
             target.locates_alternative_names = false;
         });
-        let options = wrapped().only(["aes", "password"]);
+        let options = wrapped_only(["aes", "password"]);
         let how = match keeps {
             true => How::LostBefore,
             false => How::LostAfter,
@@ -1221,7 +1217,7 @@ fn the_reason_of_a_revocation_is_kept() {
         pair.source(|source| say(source, id, reason(code, message)));
         // So that the revocation is the client's to ask for.
         pair.target(|target| target.refuses_past_dates = true);
-        let report = pair.run(&TransferOptions::new().allow_clear_material(true).only([id]));
+        let report = pair.run(&TransferOptions::only([id]).allow_clear_material(true));
         let object = of(&report, id);
         assert_eq!(object.outcome, TransferOutcome::Moved, "{object:#?}");
         let new = object.target_id.as_deref().unwrap();
@@ -1264,8 +1260,7 @@ fn the_reason_of_a_revocation_is_kept() {
         let pair = Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
         pair.source(|source| say(source, "aes-old", own));
         pair.target(|target| target.refuses_past_dates = true);
-        let options = TransferOptions::new().allow_clear_material(true);
-        let report = pair.run(&options.only(["aes-old"]));
+        let report = pair.run(&clear_only(["aes-old"]));
         let new = of(&report, "aes-old").target_id.clone().unwrap();
         let its = pair.target(|target| target.look(&new).unwrap().0);
         assert!(its.contains(&wanted), "{its:#?}");
@@ -1279,7 +1274,7 @@ fn an_object_that_is_not_the_same_differs() {
         Moves::ExportAndImport,
         Moves::ExportAndImport,
     );
-    let options = wrapped().only(["aes"]).check_use(true);
+    let options = wrapped_only(["aes"]).check_use(true);
     for digests in [true, false] {
         pair.target(|target| {
             target.digests = digests;
@@ -1304,7 +1299,7 @@ fn an_object_that_is_not_the_same_differs() {
         Moves::ExportAndImport,
         Moves::ExportAndImport,
     );
-    let options = wrapped().only(["password"]);
+    let options = wrapped_only(["password"]);
     pair.run(&options);
     let mut to = Client::over(pair.to.clone(), Version::V2_1);
     to.activate("password").send().unwrap();
@@ -1334,8 +1329,7 @@ fn a_mark_that_the_source_has_is_not_copied() {
     for moves in [Moves::ExportAndImport, Moves::GetAndRegister] {
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
         pair.source(|source| say(source, "aes-old", mark("aes")));
-        let options = TransferOptions::new().allow_clear_material(true);
-        let options = options.only(["aes-old", "aes"]);
+        let options = clear_only(["aes-old", "aes"]);
         let told = |object: &TransferredObject| {
             (object.lost.iter()).any(|lost| lost.contains("mark") || lost.contains("not copied"))
         };
@@ -1356,7 +1350,7 @@ fn a_mark_that_the_source_has_is_not_copied() {
 fn an_object_with_only_the_name_is_not_said_to_be_the_key() {
     let moves = Moves::ExportAndImport;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
-    let options = wrapped().only(["aes"]);
+    let options = wrapped_only(["aes"]);
     pair.target(|target| target.digests = false);
     pair.run(&options);
     std::fs::remove_file(&pair.journal).unwrap();
@@ -1385,9 +1379,7 @@ fn what_was_destroyed_in_the_target_is_not_made_again() {
         let moves = Moves::GetAndRegister;
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
         pair.target(|target| target.ignores_alternative_names = ignores);
-        let options = TransferOptions::new()
-            .allow_clear_material(true)
-            .only(["password"]);
+        let options = TransferOptions::only(["password"]).allow_clear_material(true);
         let first = pair.run(&options);
         let id = of(&first, "password").target_id.clone().unwrap();
         let mut to = Client::over(pair.to.clone(), Version::V2_1);
@@ -1439,9 +1431,7 @@ fn what_was_destroyed_is_looked_for_in_every_page() {
                 target.place(&format!("gone-{index}"), key, State::Destroyed, Vec::new());
             }
         });
-        let options = TransferOptions::new()
-            .allow_clear_material(true)
-            .only(["password"]);
+        let options = TransferOptions::only(["password"]).allow_clear_material(true);
         let first = pair.run(&options);
         let id = of(&first, "password").target_id.clone().unwrap();
         let mut to = Client::over(pair.to.clone(), Version::V2_1);
@@ -1495,7 +1485,7 @@ fn a_digest_of_something_else_is_not_another_key() {
             source.place(id, object, state, its);
         }
     });
-    let options = wrapped().only(["aes", "rsa-private", "rsa-public"]);
+    let options = wrapped_only(["aes", "rsa-private", "rsa-public"]);
     // Nothing else says that it is the same key.
     for object in pair.run(&options).objects {
         assert_eq!(object.outcome, TransferOutcome::Differs, "{object:#?}");
@@ -1527,7 +1517,7 @@ fn the_attributes_inside_a_key_stay_in_the_source() {
         }
         source.place("rsa-public", ManagedObject::PublicKey(key), state, its);
     });
-    let report = pair.run(&wrapped().only(["rsa-public"]));
+    let report = pair.run(&wrapped_only(["rsa-public"]));
     assert_eq!(
         of(&report, "rsa-public").outcome,
         TransferOutcome::Moved,
@@ -1563,7 +1553,7 @@ fn a_private_key_that_is_kept_as_a_structure_goes_wrapped() {
     ];
     let key = ManagedObject::PrivateKey(key);
     pair.source(|source| source.place("ec", key, State::Active, its));
-    let report = pair.run(&wrapped().only(["ec"]));
+    let report = pair.run(&wrapped_only(["ec"]));
     let ec = of(&report, "ec");
     assert_eq!(ec.outcome, TransferOutcome::Moved, "{ec:#?}");
     assert_eq!(ec.material, Some(TransferMaterial::Wrapped));
@@ -1591,7 +1581,7 @@ fn a_private_key_that_is_kept_with_its_seed_goes_wrapped() {
     )];
     let key = ManagedObject::PrivateKey(key);
     pair.source(|source| source.place("seed", key, State::Active, its));
-    let report = pair.run(&wrapped().only(["seed"]));
+    let report = pair.run(&wrapped_only(["seed"]));
     let seed = of(&report, "seed");
     assert_eq!(seed.outcome, TransferOutcome::Moved, "{seed:#?}");
     assert_eq!(seed.material, Some(TransferMaterial::Wrapped));
@@ -1614,7 +1604,7 @@ fn a_target_that_stores_other_bytes_is_never_said_to_have_the_same_key() {
                 target.imports_wrapped_bytes = true;
                 target.digests = digests;
             });
-            let report = pair.run(&wrapped().only(["aes"]).check_use(check_use));
+            let report = pair.run(&wrapped_only(["aes"]).check_use(check_use));
             let (its, _, bytes) = pair.target(|target| target.look("aes").unwrap());
             assert_ne!(bytes.as_deref(), Some(&AES[..]));
             let aes = of(&report, "aes");
@@ -1656,7 +1646,7 @@ fn servers_that_do_less_than_kmip_says_are_no_obstacle() {
 
     // With it, Register is asked for.
     let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
-    let report = pair.run(&wrapped().register_only(true).only(["aes"]));
+    let report = pair.run(&wrapped_only(["aes"]).register_only(true));
     let aes = of(&report, "aes");
     assert_eq!(aes.way, Some(TransferWay::Register));
     assert!(
@@ -1681,9 +1671,7 @@ fn servers_that_do_less_than_kmip_says_are_no_obstacle() {
     // A target that makes everything Active cannot have a Pre-Active object.
     let pair = Pair::new(both, Moves::GetAndRegister, Moves::GetAndRegister);
     pair.target(|target| target.active_keys = true);
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["password"]);
+    let options = TransferOptions::only(["password"]).allow_clear_material(true);
     let report = pair.run(&options);
     let password = of(&report, "password");
     assert_eq!(password.outcome, TransferOutcome::Differs);
@@ -1735,14 +1723,13 @@ fn a_key_stored_wrapped_goes_after_the_one_it_is_wrapped_with() {
             its,
         );
     });
-    let options = TransferOptions::new().allow_clear_material(true);
-    let report = pair.run(&options.clone().only(["stored-wrapped"]));
+    let report = pair.run(&clear_only(["stored-wrapped"]));
     let object = of(&report, "stored-wrapped");
     assert_eq!(
         reason(object),
         "it is stored wrapped with `zz-other-kek`, which was not moved"
     );
-    let both = options.only(["stored-wrapped", "zz-other-kek"]);
+    let both = clear_only(["stored-wrapped", "zz-other-kek"]);
     assert_eq!(
         of(&pair.run(&both.clone().dry_run(true)), "stored-wrapped").outcome,
         TransferOutcome::WouldMove
@@ -1773,14 +1760,13 @@ fn a_link_to_an_object_that_was_not_moved_is_told_and_rebuilt_later() {
         Moves::ExportAndImport,
         Moves::GetAndRegister,
     );
-    let options = TransferOptions::new().allow_clear_material(true);
-    let report = pair.run(&options.clone().only(["rsa-private"]));
+    let report = pair.run(&clear_only(["rsa-private"]));
     let private = of(&report, "rsa-private");
     assert!(
         lost(private, "Public Key Link to `rsa-public`"),
         "{private:#?}"
     );
-    let report = pair.run(&options.only(["rsa-public", "rsa-private"]));
+    let report = pair.run(&clear_only(["rsa-public", "rsa-private"]));
     for object in &report.objects {
         assert!(!lost(object, "Public Key Link"), "{object:#?}");
         assert!(!lost(object, "Private Key Link"), "{object:#?}");
@@ -1797,7 +1783,7 @@ fn an_identifier_that_is_a_uuid_is_kept_by_register_in_kmip_3_0() {
             Moves::GetAndRegister,
         );
         pair.source(|source| source.renumber("aes", ID));
-        let options = TransferOptions::new().allow_clear_material(true).only([ID]);
+        let options = TransferOptions::only([ID]).allow_clear_material(true);
         let report = pair.run(&options);
         let object = of(&report, ID);
         assert_eq!(object.target_id.as_deref() == Some(ID), kept, "{object:#?}");
@@ -1821,7 +1807,7 @@ fn what_no_object_can_go_without_is_an_error() {
     let mut from = Client::over(pair.from.clone(), both.0);
     let mut to = Client::over(pair.to.clone(), both.1);
     for name in ["", "a:b", "a b", &"x".repeat(65)] {
-        let options = TransferOptions::new();
+        let options = TransferOptions::everything();
         let error = transfer(&mut from, &mut to, name, &pair.journal, &options).unwrap_err();
         assert!(
             error.to_string().contains("the name of the source"),
@@ -1830,7 +1816,7 @@ fn what_no_object_can_go_without_is_an_error() {
         assert!(!pair.journal.exists());
     }
     // The wrapping key.
-    let options = |a: &str, b: &str| TransferOptions::new().wrapping_key(a, b);
+    let options = |a: &str, b: &str| TransferOptions::everything().wrapping_key(a, b);
     refused(
         &pair,
         options("nothing", "kek-target"),
@@ -1862,25 +1848,33 @@ fn what_no_object_can_go_without_is_an_error() {
     refused(&pair, wrapped().register_only(true), "are not the same key");
     // The journal.
     std::fs::write(&pair.journal, "my shopping list\n").unwrap();
-    refused(&pair, TransferOptions::new(), "is not a journal");
+    refused(&pair, TransferOptions::everything(), "is not a journal");
     std::fs::write(&pair.journal, "\n").unwrap();
-    refused(&pair, TransferOptions::new(), "is not a journal");
+    refused(&pair, TransferOptions::everything(), "is not a journal");
     std::fs::write(&pair.journal, "milk").unwrap();
-    refused(&pair, TransferOptions::new(), "is not a journal");
+    refused(&pair, TransferOptions::everything(), "is not a journal");
     refused(
         &pair,
-        TransferOptions::new().dry_run(true),
+        TransferOptions::everything().dry_run(true),
         "is not a journal",
     );
     assert_eq!(pair.journal(), "milk");
     std::fs::write(&pair.journal, "{\"kmipkit_transfer\":\"other\"}\n").unwrap();
-    refused(&pair, TransferOptions::new(), "of the source `other`");
+    refused(
+        &pair,
+        TransferOptions::everything(),
+        "of the source `other`",
+    );
     std::fs::write(&pair.journal, "{\"kmipkit_transfer\":\"old\"}\nnonsense\n").unwrap();
-    refused(&pair, TransferOptions::new(), "line 2 cannot be read");
+    refused(
+        &pair,
+        TransferOptions::everything(),
+        "line 2 cannot be read",
+    );
     std::fs::write(&pair.journal, "{\"kmipkit_transfer\":\"old\"}\n").unwrap();
     let held = std::fs::File::open(&pair.journal).unwrap();
     held.lock().unwrap();
-    refused(&pair, TransferOptions::new(), "another run is using");
+    refused(&pair, TransferOptions::everything(), "another run is using");
 }
 
 /// With *Import* the target unwraps, and with another key it cannot: a *Digest*
@@ -1904,7 +1898,7 @@ fn a_wrapping_key_with_another_digest() {
             target.place("kek-target", key, State::Active, its);
         });
         let before = pair.target(|target| target.stored());
-        let report = pair.run(&wrapped().only(["aes"]));
+        let report = pair.run(&wrapped_only(["aes"]));
         let told = |note: &String| note.starts_with("the Digest of the wrapping key is not");
         assert!(report.notes.iter().any(told), "{report:#?}");
         let made = pair.target(|target| target.stored()) - before;
@@ -1924,15 +1918,14 @@ fn a_state_that_cannot_be_read_is_not_taken_for_nothing() {
             true => pair.source(garble),
             false => pair.target(garble),
         }
-        let error = pair.try_run(&wrapped().only(["aes"])).unwrap_err();
+        let error = pair.try_run(&wrapped_only(["aes"])).unwrap_err();
         let error = error.to_string();
         let says = format!("of the {place} has a State that cannot be read");
         assert!(error.contains(&says), "{error}");
     }
 
     for dry_run in [true, false] {
-        let clear = TransferOptions::new().allow_clear_material(true);
-        let clear = clear.only(["aes", "aes-leaked"]).dry_run(dry_run);
+        let clear = clear_only(["aes", "aes-leaked"]).dry_run(dry_run);
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
         pair.source(|source| {
             source.garbles = vec![Tag::State];
@@ -1955,8 +1948,7 @@ fn a_state_that_cannot_be_read_is_not_taken_for_nothing() {
 
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
     pair.target(|target| target.garbles = vec![Tag::State]);
-    let clear = TransferOptions::new().allow_clear_material(true);
-    let report = pair.run(&clear.only(["aes-leaked"]));
+    let report = pair.run(&clear_only(["aes-leaked"]));
     let told = &of(&report, "aes-leaked").not_compared;
     assert!(
         told.contains(&"State: it cannot be read in the target".to_string()),
@@ -1992,8 +1984,7 @@ fn a_key_that_is_not_fresh_does_not_become_so() {
             pair.target(|target| target.refuses_attributes = vec![Tag::Fresh]);
         }
         pair.target(|target| target.refuses_past_dates = refuses_dates);
-        let options = TransferOptions::new().allow_clear_material(true);
-        let report = pair.run(&options.only(["aes", "aes-old"]));
+        let report = pair.run(&clear_only(["aes", "aes-old"]));
         let its = |id: &str| {
             let new = of(&report, id).target_id.clone().unwrap();
             pair.target(|target| target.look(&new).unwrap().0)
@@ -2018,8 +2009,7 @@ fn a_registration_that_is_pending_is_not_asked_for_again() {
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
     pair.source(|source| say(source, "aes", Attribute::Fresh(false)));
     pair.cut(Operation::Register, 0, How::PendingUnnamed);
-    let options = TransferOptions::new().allow_clear_material(true);
-    let report = pair.run(&options.only(["aes"]));
+    let report = pair.run(&clear_only(["aes"]));
     assert_eq!(pair.moved("aes").len(), 1, "{report:#?}");
     assert!(!pair.journal().contains("failed"), "{}", pair.journal());
 }
@@ -2028,9 +2018,7 @@ fn a_registration_that_is_pending_is_not_asked_for_again() {
 fn a_journal_of_another_target_is_not_believed() {
     let versions = (Version::V2_1, Version::V2_1);
     let new = || Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes", "aes-old"]);
+    let options = TransferOptions::only(["aes", "aes-old"]).allow_clear_material(true);
     let (one, other) = (new(), new());
     let report = one.run(&options);
     other.target(|target| {
@@ -2070,9 +2058,9 @@ fn a_key_that_is_less_protected_in_the_target_differs() {
         ),
     ] {
         pair.source(|source| say(source, "aes", kept));
-        pair.run(&wrapped().only(["aes"]));
+        pair.run(&wrapped_only(["aes"]));
         pair.target(|target| say(target, "aes", weaker));
-        let report = pair.run(&wrapped().only(["aes"]));
+        let report = pair.run(&wrapped_only(["aes"]));
         let aes = of(&report, "aes");
         assert_eq!(aes.outcome, TransferOutcome::Differs, "{aes:#?}");
         assert!(reason(aes).contains(why), "{aes:#?}");
@@ -2086,7 +2074,7 @@ fn an_object_that_is_not_compared_has_its_links() {
     let moves = Moves::ExportAndImport;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
     pair.target(|target| target.refuses = vec![Operation::Encrypt]);
-    let report = pair.run(&wrapped().only(["aes", "aes-old"]).check_use(true));
+    let report = pair.run(&wrapped_only(["aes", "aes-old"]).check_use(true));
     let aes = of(&report, "aes");
     assert_eq!(aes.outcome, TransferOutcome::Differs);
     assert!(
@@ -2112,7 +2100,7 @@ fn the_first_object_of_a_run_that_was_cut_is_made_by_the_next() {
         let key = ManagedObject::SymmetricKey(key);
         target.place("aes", key, State::Active, Vec::new());
     });
-    let options = wrapped().only(["aes", "password"]);
+    let options = wrapped_only(["aes", "password"]);
     pair.cut(Operation::Import, 0, How::LostBefore);
     assert!(pair.run(&options).stopped.is_some());
     let report = pair.run(&options);
@@ -2131,9 +2119,7 @@ fn the_first_object_registered_by_a_run_that_was_cut_is_made_by_the_next() {
     for how in [How::LostBefore, How::LostAfter] {
         let moves = Moves::GetAndRegister;
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
-        let options = TransferOptions::new()
-            .allow_clear_material(true)
-            .only(["aes", "password"]);
+        let options = TransferOptions::only(["aes", "password"]).allow_clear_material(true);
         pair.cut(Operation::Register, 0, how);
         assert!(pair.run(&options).stopped.is_some());
         let report = pair.run(&options);
@@ -2152,9 +2138,7 @@ fn the_first_object_registered_by_a_run_that_was_cut_is_made_by_the_next() {
 fn the_table_of_a_run_that_stopped_has_what_was_moved_before() {
     let moves = Moves::GetAndRegister;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
-    let options = TransferOptions::new()
-        .allow_clear_material(true)
-        .only(["aes", "aes-old", "password"]);
+    let options = TransferOptions::only(["aes", "aes-old", "password"]).allow_clear_material(true);
     let identifiers = |report: &TransferReport| -> Vec<_> {
         (report.objects.iter())
             .map(|object| object.target_id.clone().unwrap())
@@ -2181,7 +2165,7 @@ fn a_name_does_not_forge_a_line_of_the_report() {
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
     let forged = Attribute::Name(Name::new("x)\n\nabc -> def: moved"));
     pair.source(|source| say(source, "aes", forged));
-    let text = pair.run(&wrapped().only(["aes"])).to_text();
+    let text = pair.run(&wrapped_only(["aes"])).to_text();
     assert!(!text.lines().any(|line| line.starts_with("abc")), "{text}");
     assert!(text.contains("x)\\n\\nabc -> def: moved"), "{text}");
 }
@@ -2191,7 +2175,7 @@ fn a_short_wrapping_key_is_told() {
     let moves = Moves::ExportAndImport;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
     let told = |report: &TransferReport| report.notes.iter().any(|note| note.contains("128 bits"));
-    let options = wrapped().only(["aes"]).dry_run(true);
+    let options = wrapped_only(["aes"]).dry_run(true);
     assert!(!told(&pair.run(&options)));
     pair.source(|source| say(source, "kek-source", Attribute::CryptographicLength(128)));
     assert!(told(&pair.run(&options)));
@@ -2204,7 +2188,7 @@ fn only_its_owner_reads_the_journal() {
     use std::os::unix::fs::PermissionsExt;
     let moves = Moves::ExportAndImport;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
-    pair.run(&wrapped().only(["aes"]));
+    pair.run(&wrapped_only(["aes"]));
     let mode = std::fs::metadata(&pair.journal)
         .unwrap()
         .permissions()
@@ -2219,7 +2203,7 @@ fn a_journal_that_others_may_have_written_is_not_read() {
     use std::os::unix::fs::{PermissionsExt, symlink};
     let moves = Moves::ExportAndImport;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
-    let options = wrapped().only(["aes"]);
+    let options = wrapped_only(["aes"]);
     pair.run(&options);
     let refused = |why: &str| {
         for options in [options.clone(), options.clone().dry_run(true)] {
@@ -2260,7 +2244,7 @@ fn what_only_the_journal_says_is_told() {
     let moves = Moves::ExportAndImport;
     let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
     pair.target(|target| target.keeps_alternative_names = false);
-    let options = wrapped().only(["aes"]);
+    let options = wrapped_only(["aes"]);
     let only = |report: &TransferReport| {
         (of(report, "aes").not_compared.iter()).any(|not| not.contains("only the journal"))
     };
@@ -2285,7 +2269,7 @@ fn many_attributes_do_not_hold_the_run() {
         source.place("kek-source", ManagedObject::SymmetricKey(key), state, its);
     });
     let started = std::time::Instant::now();
-    let report = pair.run(&wrapped().only(["kek-source"]));
+    let report = pair.run(&wrapped_only(["kek-source"]));
     let took = started.elapsed();
     assert!(of(&report, "kek-source").lost.len() >= 60_000);
     assert!(took < std::time::Duration::from_secs(30), "{took:?}");

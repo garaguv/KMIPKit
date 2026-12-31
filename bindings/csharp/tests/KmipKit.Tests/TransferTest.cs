@@ -36,7 +36,7 @@ public class TransferTest
         using Client target = Connect(ports[1]);
         try
         {
-            TransferOptions options = new TransferOptions().WithWrappingKey("kek-source", "kek-target");
+            TransferOptions options = new TransferOptions().WithEverything().WithWrappingKey("kek-source", "kek-target");
             TransferReport rehearsal = Transfer.Run(source, target, "old", journal, options.WithDryRun());
             Assert.True(rehearsal.DryRun);
             Assert.Equal(TransferOutcome.WouldMove, Of(rehearsal, "aes").Outcome);
@@ -61,6 +61,7 @@ public class TransferTest
             Assert.Contains("\"outcome\": \"moved\"", report.Json, StringComparison.Ordinal);
 
             int held = Holds(ports[1]);
+            options.Everything = false;
             TransferReport again = Transfer.Run(source, target, "old", journal, options.WithOnly(["aes"]));
             Assert.True(again.Complete);
             Assert.Equal(TransferOutcome.AlreadyThere, Of(again, "aes").Outcome);
@@ -84,7 +85,7 @@ public class TransferTest
             for (int time = 0; time < 5000; time++)
             {
                 // A name that is refused, before anything is asked.
-                Assert.ThrowsAny<KmipException>(() => Transfer.Run(source, target, "a b", "old.journal"));
+                Assert.ThrowsAny<KmipException>(() => Transfer.Run(source, target, "a b", "old.journal", new TransferOptions { Everything = true }));
             }
         }
         Task both = Task.WhenAll(
@@ -129,8 +130,8 @@ public class TransferTest
             Exception?[] refused = [null, null];
             transports[inside].Call = () =>
             {
-                refused[0] = Record.Exception(() => Transfer.Run(a, b, "old", "old.journal"));
-                refused[1] = Record.Exception(() => Transfer.Run(b, a, "old", "old.journal"));
+                refused[0] = Record.Exception(() => Transfer.Run(a, b, "old", "old.journal", new TransferOptions { Everything = true }));
+                refused[1] = Record.Exception(() => Transfer.Run(b, a, "old", "old.journal", new TransferOptions { Everything = true }));
                 done.Set();
             };
             Task other = Task.Run(() => clients[1 - inside].Query(new QueryRequest()));
@@ -149,16 +150,16 @@ public class TransferTest
         string journal = Path.Combine(Path.GetTempPath(), $"kmipkit-{Guid.NewGuid()}.journal");
         using Client source = Connect(ports[0]);
         using Client target = Connect(ports[1]);
-        ErrorKind Kind(Client to, string name, TransferOptions? options) => Assert.ThrowsAny<KmipException>(
+        ErrorKind Kind(Client to, string name, TransferOptions options) => Assert.ThrowsAny<KmipException>(
             () => Transfer.Run(source, to, name, journal, options)).Kind;
         try
         {
-            Assert.Equal(ErrorKind.Configuration, Kind(target, "a b", null));
-            Assert.Equal(ErrorKind.InvalidArgument, Kind(source, "old", null));
+            Assert.Equal(ErrorKind.Configuration, Kind(target, "a b", new TransferOptions { Everything = true }));
+            Assert.Equal(ErrorKind.InvalidArgument, Kind(source, "old", new TransferOptions { Everything = true }));
             Assert.Equal(ErrorKind.InvalidArgument,
-                Kind(target, "old", new TransferOptions { WrappingKeyInSource = "kek-source" }));
+                Kind(target, "old", new TransferOptions { Everything = true, WrappingKeyInSource = "kek-source" }));
             Assert.Equal(ErrorKind.Configuration,
-                Kind(target, "old", new TransferOptions().WithWrappingKey("aes", "kek-target")));
+                Kind(target, "old", new TransferOptions().WithEverything().WithWrappingKey("aes", "kek-target")));
             Assert.Throws<ArgumentNullException>(() => Transfer.Run(
                 source, target, "old", journal, new TransferOptions { Only = ["aes", null!] }));
         }

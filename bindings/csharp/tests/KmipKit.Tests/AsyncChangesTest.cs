@@ -75,7 +75,7 @@ public sealed class AsyncChangesTest
             Assert.Contains("\"value\":\"Encrypt\"", await Written(pool));
             pool.SetSettings(new Settings().WithMaskNames(MaskNames.Number));
             Assert.DoesNotContain("\"value\":\"Encrypt\"", await Written(pool));
-            pool.SetUnreadableAttributes(UnreadableAttributes.Keep);
+            pool.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Keep));
             // What is not said stays as it was.
             Assert.Equal(MaskNames.Number, pool.Settings().MaskNames);
             Assert.Equal(UnreadableAttributes.Keep, pool.Settings().UnreadableAttributes);
@@ -102,7 +102,7 @@ public sealed class AsyncChangesTest
         {
             GetAttributesRequest request = new GetAttributesRequest().WithUniqueIdentifier(id);
             await Fails<KmipLibraryException>(() => pool.GetAttributesAsync(request));
-            pool.SetUnreadableAttributes(UnreadableAttributes.Keep);
+            pool.SetSettings(new Settings().WithUnreadableAttributes(UnreadableAttributes.Keep));
             Assert.Single((await pool.GetAttributesAsync(request)).UnreadAttributes);
         }
         finally
@@ -333,6 +333,51 @@ public sealed class AsyncChangesTest
         }
 
         public void Dispose() => Interlocked.Increment(ref _closed);
+    }
+
+    /// <summary>Data in parts and a client outlive their pool; what the transport needs does not have to.</summary>
+    [Fact]
+    public async Task ATransportIsClosedWithItsPoolWhateverIsKept()
+    {
+        static HashRequest Hashing() => new()
+        {
+            CryptographicParameters = new CryptographicParameters { HashingAlgorithm = HashingAlgorithm.Sha256 },
+        };
+        foreach (string givenBack in new[] { "parts, client", "client, parts" })
+        {
+            var transport = new Carried();
+            AsyncPool pool = AsyncPool.Over(transport, KmipVersion.V2_1);
+            AsyncClient client = await pool.GetAsync();
+            AsyncParts<HashResponse> parts = client.HashParts(Hashing());
+            await parts.AddAsync([1]);
+            await pool.DisposeAsync();
+            Assert.Equal(1, transport.Closed);
+            await Assert.ThrowsAnyAsync<Exception>(() => parts.FinishAsync());
+            foreach (IDisposable each in givenBack == "parts, client" ? new IDisposable[] { parts, client } : [client, parts])
+            {
+                each.Dispose();
+            }
+            Assert.Equal(1, transport.Closed);
+        }
+
+        // Left to the collector, which chooses the order.
+        var left = new Carried();
+        await Lose(left);
+        for (int i = 0; i < 500 && left.Closed == 0; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await Task.Delay(10);
+        }
+        Assert.Equal(1, left.Closed);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static async Task Lose(Carried transport)
+        {
+            AsyncPool pool = AsyncPool.Over(transport, KmipVersion.V2_1);
+            AsyncClient client = await pool.GetAsync();
+            await client.HashParts(Hashing()).AddAsync([1]);
+        }
     }
 
     /// <summary>Answers when told, from the thread that tells it.</summary>

@@ -12,7 +12,7 @@ namespace KmipKit;
 /// All requests in flight advance on a single native worker thread; task continuations run asynchronously on the .NET thread pool.
 /// <see cref="GetAsync(CancellationToken)"/> takes one of its connections for several requests.
 /// </summary>
-public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable, IAsyncDisposable
+public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
 {
     private readonly HandleLock _lock;
     /// <summary>Guards which functions the pool has: to replace one, and to hold on to them for a request.</summary>
@@ -235,6 +235,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             cTransport->LimitNextExchange = Upcalls.AsyncTransportLimitPtr;
             cTransport->ExchangeTimeoutMs = ClientOptions.ToMillis(
                 ClientOptions.NotZero(transport.ExchangeTimeout, nameof(transport.ExchangeTimeout)));
+            cTransport->PoolWaitMs = ClientOptions.PoolWaitToMillis(transport.PoolWait);
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(
@@ -801,10 +802,6 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             return Native.kmip_async_pool_add_vendor(h, (nint)v, errPtr);
         });
     }
-
-    /// <summary>Changes what the pool does with attributes it cannot read.</summary>
-    public void SetUnreadableAttributes(UnreadableAttributes what) =>
-        Change((h, _, errPtr) => Native.kmip_async_pool_set_unreadable_attributes(h, (uint)what, errPtr));
 
     /// <summary>
     /// Changes the settings of the pool from now on: what <paramref name="settings"/> says over what the pool had; what

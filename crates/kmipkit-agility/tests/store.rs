@@ -1068,3 +1068,30 @@ fn a_folder_has_so_many_policies_and_so_many_bytes() {
         std::fs::remove_dir_all(folder).unwrap();
     }
 }
+
+/// The file of serials that a 1.x left (`fixtures/older/made.py` says how; 1.5.1 did
+/// not write who signed) still keeps an older version out, and says the last. So for
+/// ever: the files are not to be changed.
+#[test]
+fn the_serials_of_an_older_version_are_remembered() {
+    for version in ["1.5.1", "1.6.1"] {
+        let older = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let older = older.join("tests/fixtures/older").join(version);
+        let folder = folder(&format!("older-serials-{version}"));
+        let serials = folder.with_extension("json");
+        std::fs::copy(older.join("serials.json"), &serials).unwrap();
+        let key = std::fs::read(older.join("public.pem")).unwrap();
+        let taken = |file: &str| {
+            let text = std::fs::read_to_string(older.join(file)).unwrap();
+            write(&folder, "orders", &text);
+            let store = Store::builder(Source::folder(&folder))
+                .remember_serials(&serials)
+                .signed_by(kmipkit_agility::TrustedKey::from_pem(&key).unwrap())
+                .build();
+            store.guard(Mode::Enforce).map(drop)
+        };
+        let refused = taken("before.yaml").unwrap_err().to_string();
+        assert!(refused.contains("older than the version"), "{refused}");
+        taken("after.yaml").unwrap();
+    }
+}

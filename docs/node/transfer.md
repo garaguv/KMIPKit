@@ -15,6 +15,7 @@ import { transfer } from 'kmipkit';
 
 async function rehearse(oldKms: Client, newKms: Client): Promise<void> {
   const report = await transfer.run(oldKms, newKms, 'old-kms', 'old-kms.journal', {
+    everything: true,
     wrappingKey: { source: 'kek-in-old', target: 'kek-in-new' },
     dryRun: true,
   });
@@ -31,6 +32,7 @@ import { transfer } from 'kmipkit';
 
 async function moveKeys(oldKms: Client, newKms: Client): Promise<void> {
   const report = await transfer.run(oldKms, newKms, 'old-kms', 'old-kms.journal', {
+    everything: true,
     wrappingKey: { source: 'kek-in-old', target: 'kek-in-new' },
   });
   for (const { sourceId, reason } of report.objects) {
@@ -43,7 +45,8 @@ async function moveKeys(oldKms: Client, newKms: Client): Promise<void> {
 | Option (`TransferOptions`) | Default | |
 |---|---|---|
 | `dryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only` | All the client can see | Only these objects, by their identifier in the source. An empty array moves none, and a note of the report says so |
+| `everything` | `false` | Every object the client can see. This or `only` has to be given, and not both. From 2.0.0 on: before, it was what was moved if nothing said what |
+| `only` | None said | Only these objects, by their identifier in the source. An empty array moves none, and a note of the report says so |
 | `wrappingKey` | None | The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target` |
 | `allowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `registerOnly` | `false` | *Register* also where the target has *Import* |
@@ -63,7 +66,7 @@ async function moveKeys(oldKms: Client, newKms: Client): Promise<void> {
 
 | Error | What happened |
 |---|---|
-| `InvalidArgument` | Both clients are the same one. Nothing was sent |
+| `InvalidArgument` | Neither `everything` nor `only` is given, or both are; or both clients are the same one. Nothing was sent |
 | `ConfigurationError` | The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made |
 | Another `KmipError` | The source could not be listed, or a connection was lost before the first object |
 

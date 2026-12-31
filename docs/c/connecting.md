@@ -616,7 +616,7 @@ kmip_response_free(&response);
 | `timeout_ms` | 30 seconds | The wait for each read and each write. Negative: forever. |
 | `connect_timeout_ms` | As `timeout_ms` | The wait for the connection to open. |
 | `exchange_timeout_ms` | 0: 120 seconds (negative: no bound beyond `timeout_ms`) | The wait for a whole exchange: writing a request and reading all of its response. Opening the connection is not part of it. |
-| `pool_wait_ms` | 0: for as long as it takes | How long `kmip_pool_get` waits for a free connection ([pools](pools.md)). |
+| `pool_wait_ms` | 0: until 30 seconds pass without any coming back (negative: for as long as it takes) | How long `kmip_pool_get` waits for a free connection ([pools](pools.md)). |
 | `retry` | Once, for the operations that only read | When a request is sent again after the connection failed: a `kmip_retry`. |
 | `connect_retry` | Null: one attempt | How `kmip_connect` tries again to open the first connection: a `kmip_retry`. For a server that is starting or restarting, which may accept the TCP connection before its TLS is ready. |
 | `connection` | `KMIP_CONNECTION_PERSISTENT` | Or `KMIP_CONNECTION_PER_REQUEST`: a connection opened and closed for each request. |
@@ -671,7 +671,6 @@ A client is for one thread at a time. For several threads, see
 | `kmip_client_add_credential` | Adds a credential sent with every request from now on. |
 | `kmip_client_remove_credential` | Stops sending a credential: every one equal to the item given is removed, and `removed` says whether there was one. |
 | `kmip_client_add_vendor` | Tells the client one more product the server is, and from then on uses its names in JSON and XML ([vendors](vendors.md)). |
-| `kmip_client_set_unreadable_attributes` | What is done with attributes the library cannot read: `KMIP_UNREADABLE_ATTRIBUTES_FAIL` or `KMIP_UNREADABLE_ATTRIBUTES_KEEP`. |
 | `kmip_client_set_settings` | Every setting of how messages are written and read, as one `kmip_settings` ([options](options.md#later-on-a-connected-client-kmip_settings)): a field that is 0 stays as it was. `kmip_client_settings` reads them back. |
 | `kmip_client_set_trace` | Sets, or with a null function removes, the function told what the client does ([diagnostics](diagnostics.md#tracing-every-exchange)). |
 | `kmip_client_set_request_hook` | Sets, or with a null function removes, the function asked about every request before it leaves ([checking requests](request-hook.md)). |

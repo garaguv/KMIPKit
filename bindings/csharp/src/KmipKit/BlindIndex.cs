@@ -95,16 +95,16 @@ public sealed unsafe class BlindIndex : IDisposable
             nint cp = (nint)c;
             int cl = context.Length;
             return Sealed(envelope, client, (sealer, handle, buffer, error) =>
-                Native.kmip_blind_index_new_key_for(sealer, handle, cp, (nuint)cl, buffer, error));
+                Native.kmip_blind_index_new_key(sealer, handle, cp, (nuint)cl, buffer, error));
         }
     }
 
     /// <summary>
     /// A new random key that opens for any column, as those of 1.5: for one that several columns share, or that a
-    /// program older than 1.6.0 reads. For any other, <see cref="NewKey(Envelope, Client, ReadOnlySpan{byte})"/>.
+    /// program older than 1.6.0 reads. For any other, <see cref="NewKey"/>. From 2.0.0 on.
     /// </summary>
-    public static byte[] NewKey(Envelope envelope, Client client) =>
-        Sealed(envelope, client, Native.kmip_blind_index_new_key);
+    public static byte[] NewKeyForAnyColumn(Envelope envelope, Client client) =>
+        Sealed(envelope, client, Native.kmip_blind_index_new_key_for_any_column);
 
     /// <summary>
     /// The key <paramref name="sealedKey"/>, of no column or already of the one <paramref name="context"/> names, sealed

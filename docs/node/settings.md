@@ -74,7 +74,7 @@ In milliseconds; a fraction of one is rounded up. A negative number is no limit.
 | `timeoutMs` | 30 seconds | How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. 0 is refused, as in the two below. |
 | `connectTimeoutMs` | `timeoutMs` | How long to wait for the connection to open, for each address the host has |
 | `exchangeTimeoutMs` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer |
-| `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout`. 0: it does not wait. |
+| `poolWaitMs` | 30 seconds without any coming back | How long a pool makes a caller wait for a free connection before `PoolTimeout`. 0: it does not wait. Negative: no limit. |
 | `retry` | once more, at once, what only reads | When to send again after the connection failed ([`Retry`](#retry)) |
 | `connectRetry` | one attempt | How to try again to open the first connection; its `also` means nothing |
 | `headerFields` | none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -148,7 +148,6 @@ console.log((await client.settings()).maskNames === MaskNames.NUMBER);
 | Method | What it changes, for the calls after it |
 |---|---|
 | `setSettings(settings)`, `settings()` | The settings above that a [`call`](#call) has too; and what they are now |
-| `setUnreadableAttributes(value)` | That one |
 | `addCredential(item)`, `removeCredential(item)` | The credentials sent with each request |
 | `addVendor(vendor)` | The products the server is |
 | `setTrace(trace)`, `setRequestHook(hook)` | The trace and the hook; `null` for none |

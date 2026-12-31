@@ -16,7 +16,7 @@ use kmipkit::transfer::{TransferOptions, transfer};
 
 let mut old = Client::builder("old-kms.example.com").connect()?;
 let mut new = Client::builder("new-kms.example.com").connect()?;
-let options = TransferOptions::new().wrapping_key("kek-in-old", "kek-in-new");
+let options = TransferOptions::everything().wrapping_key("kek-in-old", "kek-in-new");
 let journal = Path::new("old-kms.journal");
 
 // Changes nothing.
@@ -31,7 +31,7 @@ std::fs::write("identifiers.csv", report.to_csv())?;
 | Option | Default | |
 |---|---|---|
 | `dry_run(bool)` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only(ids)` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
+| `everything()`, or `only(ids)` | None: the options begin with one of them | Every object the client can see, or only these, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `wrapping_key(in_source, in_target)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material(bool)` | `false` | Secret material may pass through the memory of this program in clear |
 | `register_only(bool)` | `false` | *Register* also where the target has *Import* |

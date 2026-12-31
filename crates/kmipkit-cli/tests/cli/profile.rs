@@ -174,7 +174,7 @@ fn the_probe_measures_with_the_connection_of_kmipkit() {
     assert!(!state.received.is_empty() && state.stored() == 0);
     drop(state);
 
-    let ran = lab.run(&["probe", "--disable-tls-session-reuse", "maybe"]);
+    let ran = lab.run(&["probe", "--disable-tls-session-reuse=maybe"]);
     assert!(
         ran.code == 2 && ran.err.contains("true or false"),
         "{}",

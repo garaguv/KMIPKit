@@ -96,10 +96,9 @@ interface, and it changes far less often than the library.
   the release workflow runs it against the `abi.txt` of the last C
   release; and every binding refuses, when it loads the library, one whose
   `kmip_abi_version()` is not the number it was generated for, saying
-  which file it loaded, its ABI and the one needed. Java and Python keep a
-  switch to load it anyway (`-Dkmipkit.library.checkAbi=false`,
-  `load_library(check_abi=False)`), for whoever tests a library built
-  apart. Go compiles against the header and loads the shared library when
+  which file it loaded, its ABI and the one needed. Java, Python and
+  Node.js had a switch to load it anyway, for whoever tests a library built
+  apart: 2.0.0 took it away. Go compiles against the header and loads the shared library when
   the program starts: a library of another ABI stops the program in the
   package's `init`, with the same message; there is no switch, because a
   Go program that wants another library is compiled again against its

@@ -61,7 +61,7 @@ fn insert(tree: &mut Ttlv, path: &[Tag], index: usize, item: Ttlv) {
 
 #[test]
 fn request_layout_in_each_version() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let request = RequestMessage::new(version, vec![item(Operation::Get)]);
         let tree = request.encode().unwrap();
         let header = tree.child(Tag::RequestHeader).unwrap();
@@ -315,7 +315,7 @@ fn response(version: Version) -> ResponseMessage {
 
 #[test]
 fn response_layout_in_each_version() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let mut message = response(version);
         message.header.nonce = Some(Nonce {
             id: vec![1],
@@ -514,7 +514,7 @@ fn credentials() -> Vec<Credential> {
 
 #[test]
 fn credentials_round_trip() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         for credential in credentials() {
             let tree = credential.encode(version).unwrap();
             assert_eq!(
@@ -544,7 +544,7 @@ fn a_credential_with_a_zero_byte_is_read_as_any_other() {
     let text = |tag, text: &str| Ttlv::new(tag, Value::TextString(text.into()));
     let (user, password) = (text(Tag::Username, "a"), text(Tag::Password, "p\0w"));
     let whole = vec![user, password.clone()];
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let tree = of(CredentialType::UsernameAndPassword, whole.clone());
         let read = Credential::decode(&tree, version).unwrap();
         assert!(matches!(read, Credential::Other { .. }));
@@ -756,7 +756,7 @@ mod attributes {
 
     #[test]
     fn simple_attributes_use_their_own_tag_and_type() {
-        for version in Version::ALL {
+        for &version in Version::ALL {
             for (attribute, tag, value) in [
                 (
                     Attribute::ActivationDate(5),
@@ -893,7 +893,7 @@ mod attributes {
     #[test]
     fn identifiers_cover_every_form() {
         let placeholder = Identifier::Placeholder(spec::UniqueIdentifier::IdPlaceholder.into());
-        for version in Version::ALL {
+        for &version in Version::ALL {
             for identifier in [
                 Identifier::Id("a".into()),
                 placeholder.clone(),
@@ -1126,7 +1126,7 @@ mod objects {
 
     #[test]
     fn symmetric_key_layout() {
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let key = ManagedObject::SymmetricKey(aes());
             assert_eq!(key.object_type(), ObjectType::SymmetricKey);
             assert_eq!(
@@ -1204,7 +1204,7 @@ mod objects {
             }),
             ManagedObject::SymmetricKey(with_attributes),
         ];
-        for version in Version::ALL {
+        for &version in Version::ALL {
             for object in &objects {
                 round_trip(object, version);
                 assert_eq!(
@@ -1273,7 +1273,7 @@ mod objects {
                 q_string: vec![4, 1, 2],
             },
         ];
-        for version in Version::ALL {
+        for &version in Version::ALL {
             for material in &materials {
                 let format = material.format().unwrap();
                 let key = ManagedObject::PrivateKey(block(format, material.clone()));
@@ -1623,6 +1623,42 @@ mod operations {
             .collect()
     }
 
+    /// Every type of amount, at its ends, in each version that has the operation.
+    #[test]
+    fn an_adjustment_of_each_type_is_read_as_it_was_written() {
+        use crate::protocol::operations::{AdjustAttributeRequest, AdjustmentValue as V};
+        use crate::spec::AdjustmentType;
+
+        for version in [Version::V2_0, Version::V2_1, Version::V3_0] {
+            for amount in [
+                V::Integer(i32::MIN),
+                V::Integer(i32::MAX),
+                V::LongInteger(i64::MIN),
+                V::LongInteger(i64::MAX),
+                V::Interval(u32::MAX),
+                V::DateTime(i64::MIN),
+                V::DateTime(-1),
+                V::DateTimeExtended(i64::MIN),
+                V::DateTimeExtended(i64::MAX),
+                V::BigInteger([[0xFF; 8], [1; 8]].concat()),
+            ] {
+                let request = AdjustAttributeRequest {
+                    unique_identifier: Some("a-key".into()),
+                    attribute_reference: Tag::ActivationDate.into(),
+                    adjustment_type: AdjustmentType::Increment.into(),
+                    adjustment_value: Some(amount),
+                };
+                round_trip(&request, version);
+            }
+        }
+        // A negative one that is short takes its sign to the length of TTLV.
+        let short = Ttlv::new(Tag::AdjustmentValue, Value::BigInteger(vec![0x80]));
+        let long = [
+            0x42, 0x01, 0x62, 0x04, 0, 0, 0, 8, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x80,
+        ];
+        assert_eq!(crate::ttlv::encode(&short).unwrap()[..], long);
+    }
+
     /// "SHALL be present if the Put Function is Replace" (§6.2.3).
     #[test]
     fn a_put_that_replaces_says_what() {
@@ -1637,7 +1673,7 @@ mod operations {
             object: ManagedObject::SymmetricKey(KeyBlock::new(KeyFormatType::Raw, vec![1; 16])),
             attributes: None,
         };
-        for version in Version::ALL {
+        for &version in Version::ALL {
             put.replaced_unique_identifier = None;
             put.put_function = Enumerated::Unknown(PutFunction::Replace.value());
             let error = put.encode(version).unwrap_err();
@@ -1683,7 +1719,7 @@ mod operations {
             }],
             ..QueryResponse::default()
         };
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let fields = round_trip(&response, version);
             assert_eq!(
                 tags(&fields),
@@ -1800,7 +1836,7 @@ mod operations {
             unread_attributes: Vec::new(),
             message_extensions: Vec::new(),
         };
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let fields = round_trip(&request, version);
             assert_eq!(
                 tags(&fields),
@@ -1954,7 +1990,7 @@ mod operations {
                 encoding_option: Some(EncodingOption::TtlvEncoding.into()),
             }),
         };
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let fields = round_trip(&request, version);
             assert_eq!(
                 tags(&fields),
@@ -2032,7 +2068,7 @@ mod operations {
         use crate::protocol::operations::AttributeReference;
         use crate::spec::{Enumeration as _, LinkType};
         let link = Link::new(LinkType::ReplacementObjectLink, "new");
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let attribute = link.to_attribute(version).unwrap();
             let expected = if Tag::Link.is_defined_in(version) {
                 Tag::Link
@@ -2067,7 +2103,7 @@ mod operations {
     fn check_reads_an_answer_that_denies_the_use() {
         use crate::protocol::operations::CheckResponse;
         use crate::spec::CryptographicUsageMask;
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let response = CheckResponse {
                 unique_identifier: None,
                 usage_limits_count: None,
@@ -2094,7 +2130,7 @@ mod operations {
         ];
         assert_eq!(versions[0].supported(), Some(Version::V3_0));
         assert_eq!(versions[2].supported(), None);
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let request = DiscoverVersionsRequest {
                 protocol_versions: versions.clone(),
             };

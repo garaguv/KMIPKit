@@ -593,7 +593,7 @@ export const kmip_shared_key = {
 } as const;
 
 export const kmip_async_transport = {
-  size: 88,
+  size: 96,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -606,6 +606,7 @@ export const kmip_async_transport = {
     tls_details: [64, 'p'],
     limit_next_exchange: [72, 'p'],
     exchange_timeout_ms: [80, 'l'],
+    pool_wait_ms: [88, 'l'],
   },
 } as const;
 
@@ -3260,7 +3261,7 @@ export const kmip_sealed_info = {
 } as const;
 
 export const kmip_transfer_options = {
-  size: 48,
+  size: 56,
   fields: {
     size: [0, 'z'],
     dry_run: [8, 'b'],
@@ -3270,6 +3271,7 @@ export const kmip_transfer_options = {
     wrapping_key_in_source: [16, 'p'],
     wrapping_key_in_target: [24, 'p'],
     only: [32, kmip_text_list],
+    everything: [48, 'b'],
   },
 } as const;
 
@@ -3401,7 +3403,6 @@ export interface Functions {
   kmip_error_is_not_in_version(error: Memory): boolean;
   kmip_error_unread_answer(error: Memory): ByValue;
   kmip_error_unread_answer_length(error: Memory): number;
-  kmip_error_unread_answer_encoding(error: Memory): number;
   kmip_error_unread_encoding(error: Memory): number;
   kmip_error_has_unread_answer(error: Memory): boolean;
   kmip_error_unread_answer_text(error: Memory): Pointer | null;
@@ -3574,7 +3575,6 @@ export interface Functions {
   kmip_client_add_credential(client: Memory, credential: Memory, error: Memory): number;
   kmip_client_remove_credential(client: Memory, credential: Memory, removed: Memory, error: Memory): number;
   kmip_client_add_vendor(client: Memory, vendor: Memory, error: Memory): number;
-  kmip_client_set_unreadable_attributes(client: Memory, unreadableAttributes: number, error: Memory): number;
   kmip_client_set_settings(client: Memory, settings: Memory, error: Memory): number;
   kmip_client_settings(client: Memory, settings: Memory, error: Memory): number;
   kmip_client_set_trace(client: Memory, trace: Memory, user: Memory, error: Memory): number;
@@ -3582,6 +3582,10 @@ export interface Functions {
   kmip_pool_new(options: Memory, size: number | bigint, pool: Memory, error: Memory): number;
   kmip_pool_get(poolPointer: Memory, client: Memory, error: Memory): number;
   kmip_pool_try_get(poolPointer: Memory, client: Memory, error: Memory): number;
+  kmip_pool_turn_new(poolPointer: Memory, told: Memory, user: Memory, turn: Memory, error: Memory): number;
+  kmip_pool_turn_left_ms(turn: Memory): bigint;
+  kmip_pool_turn_take(turn: Memory, client: Memory, error: Memory): number;
+  kmip_pool_turn_free(turn: Memory): undefined;
   kmip_pool_size(poolPointer: Memory): number;
   kmip_pool_idle(poolPointer: Memory): number;
   kmip_pool_in_use(poolPointer: Memory): number;
@@ -3670,7 +3674,6 @@ export interface Functions {
   kmip_async_pool_add_credential(poolPointer: Memory, credential: Memory, error: Memory): number;
   kmip_async_pool_remove_credential(poolPointer: Memory, credential: Memory, removed: Memory, error: Memory): number;
   kmip_async_pool_add_vendor(poolPointer: Memory, vendor: Memory, error: Memory): number;
-  kmip_async_pool_set_unreadable_attributes(poolPointer: Memory, unreadableAttributes: number, error: Memory): number;
   kmip_async_pool_set_settings(poolPointer: Memory, settings: Memory, error: Memory): number;
   kmip_async_pool_settings(poolPointer: Memory, settings: Memory, error: Memory): number;
   kmip_async_pool_set_trace(poolPointer: Memory, trace: Memory, user: Memory, error: Memory): number;
@@ -3796,8 +3799,8 @@ export interface Functions {
   kmip_envelope_info(sealed: Memory, sealedLen: number | bigint, info: Memory, error: Memory): number;
   kmip_envelope_info_file(path: Memory, info: Memory, error: Memory): number;
   kmip_sealed_info_free(info: Memory): undefined;
-  kmip_blind_index_new_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, error: Memory): number;
-  kmip_blind_index_new_key_for(envelopePointer: Memory, client: Memory, context: Memory, contextLen: number | bigint, sealedKey: Memory, error: Memory): number;
+  kmip_blind_index_new_key_for_any_column(envelopePointer: Memory, client: Memory, sealedKey: Memory, error: Memory): number;
+  kmip_blind_index_new_key(envelopePointer: Memory, client: Memory, context: Memory, contextLen: number | bigint, sealedKey: Memory, error: Memory): number;
   kmip_blind_index_bind_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, boundKey: Memory, error: Memory): number;
   kmip_blind_index_open(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, index: Memory, error: Memory): number;
   kmip_blind_index_open_bound(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, index: Memory, error: Memory): number;
@@ -3885,7 +3888,6 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_add_credential: 'async',
   kmip_async_pool_remove_credential: 'async',
   kmip_async_pool_add_vendor: 'async',
-  kmip_async_pool_set_unreadable_attributes: 'async',
   kmip_async_pool_set_settings: 'async',
   kmip_async_pool_settings: 'async',
   kmip_async_pool_set_trace: 'async',
@@ -3952,7 +3954,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_probe_result_free: 'probe',
 };
 
-export const KMIP_ABI_VERSION = 2;
+export const KMIP_ABI_VERSION = 3;
 export const KMIP_UNREAD_ANSWER_MAX = 1048576;
 export const KMIP_ENVELOPE_SEGMENT_SIZE = 65536;
 export const KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 16;

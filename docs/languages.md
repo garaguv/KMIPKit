@@ -374,7 +374,6 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 | The type of a whole message | Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](java/requests.md#the-payload-as-an-item), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag. | To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, with the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and it is the program that says whether it was needed. The common test `message_with_its_header` of each language does both with every field |
 | A request hook that waits for something else | Node.js: the hook may be `async`, and the request waits for it without holding the event loop. The rest: the hook answers before it returns, on the thread of the request or, in an asynchronous pool, on the one of the pool. | Get what has to be waited for before the request: a hook that waits in an asynchronous pool stops the others |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
-| What a transfer moves, if nothing says it | Go: nothing, and a note of the report says that no object was chosen. The rest: all that the client of the source can see. An empty list moves nothing in any language, with the same note | In Go say `Everything: true`, or `Only`: [the options in Go](go/transfer.md) |
 | A mistake in what begins a task [a request at a time](agility.md#a-task-a-request-at-a-time), such as a guard that is closed | Go and Rust: the function that begins the task gives no error. In Go the first `Next` gives no request, and `Result` has the error; in Rust `next` gives it. The rest: the function that begins the task fails. | In Go look at `Result` as soon as `Next` gives no request |
 | The vendor tables (`vendor`) of a cleanup of the [probe](probe.md#if-a-run-is-cut) | Rust, and the command, read the answers with them. The rest do not look at the field: a C program may have freed what it points at. | Nothing: a cleanup only asks for objects of the probe's own, which have none of a vendor's items but the attributes that a server adds. If a server that speaks only JSON or XML adds one and its answer is not read, use `kmipkit-probe --cleanup --vendor` |
 | The whole command `kmipkit-probe`, inside a program | Rust (`kmipkit_probe::command::run`) and C (`kmip_probe_command`), for a program that has a command of its own. The rest have the functions that measure and clean up, with their options. | Run the command `kmipkit-probe`, which every system can have |
@@ -390,6 +389,7 @@ These hold these rows; what the others say, each language tests in its own way.
 
 - *RNG Retrieve*: `operations_in_every_form`.
 - *RNG Seed*: `operations_in_every_form`.
+- *Adjust Attribute*: `adjustment_of_each_type`.
 - *Re-Provision*: `request_of_re_provision`.
 - *Ping*: `operations_in_every_form`.
 - One call for each operation, with the client and with the asynchronous pool: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`.
@@ -459,7 +459,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Whether a cancelled call was sent, in the trace: `trace_of_a_cancelled_call`.
 - A transport of the program's own: `transport_that_throws`.
 - The kind of error of a transport of the program: `transport_that_says_its_error`.
-- The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`.
+- The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`, `async_transport_with_a_wait_of_its_own`.
 - The settings of [server compatibility](configuration.md#server-compatibility): `settings_in_each_place`.
 - How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`.
 - The profiles of the servers known, one from a file or a text: `profile_that_is_refused`, `profile_without_settings`.
@@ -486,16 +486,16 @@ These hold these rows; what the others say, each language tests in its own way.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
 - A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`, `agility_later_request_refused`.
 - A log, and an event for each call and each wait: `trace_that_throws`.
-- Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`.
+- Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`, `made_by_an_older_version`.
 - Its limits as constants: `envelope_limits`.
-- Blind index: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`.
+- Blind index: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`, `made_by_an_older_version`.
 - The sealed key of a blind index is of one column: `blind_index_key_of_a_column`.
 - Signing JWT and JWS: `jwt_vectors`.
 - Wrapping a key for AWS, Azure or Google (BYOK): `interrupted_says_what_is_left`.
 - Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
 - The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`.
-- Moving keys from a server to another: `transfer_of_a_key`.
-- Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`.
+- Moving keys from a server to another: `transfer_of_a_key`, `transfer_journal_of_an_older_version`, `transfer_that_says_nothing`.
+- Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`, `agility_policy_signed_by_an_older_version`.
 - A store that remembers the serials of its policies: `agility_serials_of_each_key`.
 - Reading them from a KMS over any connection: `agility_settings_of_a_connection`.
 - A store with a client of the program: `agility_store_with_a_client_of_the_program`.

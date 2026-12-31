@@ -16,7 +16,7 @@
 //!
 //! // The same AES key, by its identifier in each server: what the keys are
 //! // wrapped with on the way.
-//! let options = TransferOptions::new().wrapping_key("kek-in-old", "kek-in-new");
+//! let options = TransferOptions::everything().wrapping_key("kek-in-old", "kek-in-new");
 //! let journal = Path::new("old-hsm.journal");
 //!
 //! let rehearsal = transfer(old, new, "old-hsm", journal, &options.clone().dry_run(true))?;
@@ -87,11 +87,13 @@ const MOST: usize = 1 << 20;
 /// reason: 64 for each of [`MOST`].
 const MOST_BYTES: usize = 64 * MOST;
 
-/// How [`transfer`] moves the objects. By default it moves all the client of
-/// the source can see, and no secret material: say how it may travel with
+/// How [`transfer`] moves the objects, which begins by saying which:
+/// [`everything`](TransferOptions::everything) or
+/// [`only`](TransferOptions::only) some. By default no secret material is
+/// moved: say how it may travel with
 /// [`wrapping_key`](TransferOptions::wrapping_key) or
 /// [`allow_clear_material`](TransferOptions::allow_clear_material).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransferOptions {
     dry_run: bool,
     only: Option<Vec<String>>,
@@ -102,9 +104,25 @@ pub struct TransferOptions {
 }
 
 impl TransferOptions {
-    /// The defaults.
-    pub fn new() -> TransferOptions {
-        TransferOptions::default()
+    /// All that the client of the source can see. From 2.0.0 on.
+    pub fn everything() -> TransferOptions {
+        TransferOptions {
+            dry_run: false,
+            only: None,
+            wrapping_key: None,
+            allow_clear_material: false,
+            register_only: false,
+            check_use: false,
+        }
+    }
+
+    /// Only these objects, by their *Unique Identifier* in the source; an
+    /// empty list moves none, and the report says so in its notes.
+    pub fn only(ids: impl IntoIterator<Item = impl Into<String>>) -> TransferOptions {
+        TransferOptions {
+            only: Some(ids.into_iter().map(Into::into).collect()),
+            ..TransferOptions::everything()
+        }
     }
 
     /// A rehearsal: asks both servers, says what would happen to each object
@@ -112,13 +130,6 @@ impl TransferOptions {
     /// journal. Off by default.
     pub fn dry_run(mut self, dry_run: bool) -> TransferOptions {
         self.dry_run = dry_run;
-        self
-    }
-
-    /// Only these objects, by their *Unique Identifier* in the source; an
-    /// empty list moves none, and the report says so in its notes. By default, all the client of the source can see.
-    pub fn only(mut self, ids: impl IntoIterator<Item = impl Into<String>>) -> TransferOptions {
-        self.only = Some(ids.into_iter().map(Into::into).collect());
         self
     }
 
@@ -786,6 +797,16 @@ impl Journal {
         (file.write_all(format!("{line}\n").as_bytes()))
             .and_then(|()| file.sync_data())
             .map_err(|error| Why::Stop(format!("the journal cannot be written: {error}")))
+    }
+}
+
+impl Drop for Journal {
+    fn drop(&mut self) {
+        // Closing it is not enough: a program that this one starts has it open too,
+        // for an instant, and would keep the lock.
+        if let Some(file) = &self.file {
+            let _ = file.unlock();
+        }
     }
 }
 
@@ -2754,6 +2775,21 @@ mod tests {
         };
         let why = every_page(endless).unwrap_err().to_string();
         assert!(why.contains("does not end"), "{why}");
+    }
+
+    #[test]
+    fn a_journal_that_ended_is_not_locked() {
+        let name = format!("kmipkit-journal-{}", uuid().ok().unwrap());
+        let path = std::env::temp_dir().join(name);
+        let journal = Journal::open(&path, "old", false).unwrap();
+        // What a program started now has, until its exec.
+        let inherited = journal.file.as_ref().unwrap().try_clone().unwrap();
+        let again = File::open(&path).unwrap();
+        assert!(again.try_lock().is_err());
+        drop(journal);
+        again.try_lock().unwrap();
+        drop(inherited);
+        std::fs::remove_file(path).unwrap();
     }
 
     #[test]

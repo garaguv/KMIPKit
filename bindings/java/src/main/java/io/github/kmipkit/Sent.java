@@ -13,12 +13,12 @@ import java.util.Optional;
  *
  * @param operation the operation refused ({@link io.github.kmipkit.spec.Operation}, or the
  *     number of a vendor's); 0 if it is not known
- * @param encoding the encoding of the connection
+ * @param encoding the encoding of the connection; empty if it is not known
  * @param settings the settings that wrote the request: the call's, then the
  *     connection's, then its profile's. What none says is the standard's
  * @param profile the profile of the connection, if it has one
  */
-public record Sent(int operation, Encoding encoding, Settings settings, Optional<Profile> profile) {
+public record Sent(int operation, Optional<Encoding> encoding, Settings settings, Optional<Profile> profile) {
     private static final long OPERATION = Layouts.offset(Structs.KMIP_SENT, "operation");
     private static final long ENCODING = Layouts.offset(Structs.KMIP_SENT, "encoding");
     private static final long SETTINGS = Layouts.offset(Structs.KMIP_SENT, "settings");
@@ -33,7 +33,7 @@ public record Sent(int operation, Encoding encoding, Settings settings, Optional
         }
         MemorySegment sent = pointer.reinterpret(Structs.KMIP_SENT.byteSize());
         MemorySegment profile = sent.get(ADDRESS, PROFILE);
-        return new Sent(sent.get(JAVA_INT, OPERATION), Encoding.of(sent.get(JAVA_INT, ENCODING)),
+        return new Sent(sent.get(JAVA_INT, OPERATION), Encoding.known(sent.get(JAVA_INT, ENCODING)),
             Settings.read(sent.get(ADDRESS, SETTINGS).reinterpret(Structs.KMIP_SETTINGS.byteSize())),
             profile.equals(MemorySegment.NULL) ? Optional.empty() : Optional.of(new Profile(profile)));
     }

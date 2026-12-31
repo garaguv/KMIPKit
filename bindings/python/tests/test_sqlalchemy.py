@@ -342,7 +342,7 @@ def test_a_row_is_found_by_the_value_of_an_encrypted_column(servers: Servers) ->
     with Pool(options(servers), 1) as pool:
         with pool.get() as client:
             envelope = Envelope(kms_key(client))
-            key, next_key = (BlindIndex.new_key(envelope, client) for _ in range(2))
+            key, next_key = (BlindIndex.new_key_for_any_column(envelope, client) for _ in range(2))
             ibans = BlindIndex(envelope, client, key, b"customers.iban")
             payers = BlindIndex(envelope, client, key, b"customers.payer")
             next_ibans = BlindIndex(envelope, client, next_key, b"customers.iban")

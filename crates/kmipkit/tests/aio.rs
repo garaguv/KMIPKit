@@ -919,7 +919,7 @@ impl kmipkit::aio::AsyncTransport for Canned {
 
 #[tokio::test]
 async fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
-    use kmipkit::client::{CallOptions, UnreadableAttributes};
+    use kmipkit::client::{CallOptions, Settings, UnreadableAttributes};
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
     use kmipkit::protocol::operations::GetAttributesRequest;
@@ -956,7 +956,7 @@ async fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
         .clone()
         .unreadable_attributes(UnreadableAttributes::Keep);
     assert_eq!(client.send_raw(&request, &keep).await.unwrap(), whole);
-    client.set_unreadable_attributes(UnreadableAttributes::Keep);
+    client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
     assert_eq!(client.send_raw(&request, &none).await.unwrap(), whole);
     // A typed send with the same client does set them apart.
     let read = client.send(&request).await.unwrap();

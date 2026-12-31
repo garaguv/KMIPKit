@@ -21,7 +21,7 @@ use super::core::{self, Core};
 use super::hook::Hook;
 use super::trace::Tracer;
 use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
-use super::{CallOptions, Negotiation, Opens, Settings, UnreadableAttributes};
+use super::{CallOptions, Negotiation, Opens, Settings};
 use super::{failure_of, not_connected};
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
@@ -141,7 +141,7 @@ impl Client {
     pub async fn negotiate(transport: impl AsyncTransport + 'static) -> Result<Client, Error> {
         Client::negotiate_among(
             transport,
-            &Version::ALL,
+            Version::ALL,
             Negotiation::default(),
             (Settings::new(), None),
             Limits::default(),
@@ -207,12 +207,6 @@ impl Client {
     /// [`Client::add_vendor`](crate::Client::add_vendor).
     pub fn add_vendor(&mut self, product: impl Into<Product>) {
         self.core.add_product(product.into());
-    }
-
-    /// What to do with an attribute of a response that cannot be read: see
-    /// [`ClientBuilder::unreadable_attributes`].
-    pub fn set_unreadable_attributes(&mut self, unreadable: UnreadableAttributes) {
-        self.core.settings.unreadable_attributes = Some(unreadable);
     }
 
     /// The settings of the connection from now on, over those it had: see
@@ -303,7 +297,7 @@ impl Client {
     /// [`Client::send_raw`](crate::Client::send_raw) of the synchronous
     /// client does, with the same guarantee. The payload is a *Response
     /// Payload* structure with every field the server put in it: nothing is
-    /// taken out or rewritten, and [`UnreadableAttributes::Keep`] does not
+    /// taken out or rewritten, and [`UnreadableAttributes::Keep`](super::UnreadableAttributes::Keep) does not
     /// set attributes apart here, whoever says it (the call, the connection
     /// or its profile). Only the encoding is read: the settings of JSON and
     /// XML still say how the message is written and read. The request is
@@ -554,7 +548,8 @@ impl Client {
             };
             let may_repeat =
                 self.connector.is_some() && options.opens == Opens::Any && (repeatable || !sent);
-            let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
+            let again =
+                (self.core).repeat_after(&error, may_repeat, &mut failures, options.until, now());
             match again {
                 Some(pause) => {
                     if sent {
@@ -569,7 +564,7 @@ impl Client {
 
     /// An error of a request that did not leave, if it is late.
     fn in_time(&self, until: Option<Instant>) -> Result<(), (transport::Error, bool)> {
-        let left = core::in_time(until, self.connector.as_deref());
+        let left = core::in_time(until, now(), self.connector.as_deref());
         left.map(drop).map_err(|error| (error, false))
     }
 
@@ -637,7 +632,7 @@ impl Client {
             Some(naming) => transport.exchange_naming(request, naming),
             None => transport.exchange_keeping_text(request),
         };
-        let ends = limit.and_then(|limit| Instant::now().checked_add(limit));
+        let ends = limit.and_then(|limit| now().checked_add(limit));
         let ends = ends.into_iter().chain(options.until).min();
         let exchanged = match ends {
             Some(ends) => tokio::time::timeout_at(ends.into(), exchange)
@@ -663,6 +658,11 @@ impl Client {
     }
 }
 
+/// The clock of what does not block: that of its timers.
+pub(super) fn now() -> Instant {
+    tokio::time::Instant::now().into_std()
+}
+
 /// What a client knows of the pool that lent it.
 #[derive(Default)]
 struct Lender {
@@ -674,6 +674,26 @@ struct Lender {
     running: AtomicUsize,
     /// Told when there is none.
     none: tokio::sync::Notify,
+    /// The clients the program has: those it took, and not those of a request.
+    kept: AtomicUsize,
+}
+
+/// A client that the program has, counted until it is dropped.
+struct Kept(Arc<Lender>);
+
+impl Kept {
+    fn one_more(lender: &Arc<Lender>) -> Kept {
+        lender.kept.fetch_add(1, Ordering::SeqCst);
+        // Whoever closes the pool looks at this too.
+        lender.none.notify_waiters();
+        Kept(Arc::clone(lender))
+    }
+}
+
+impl Drop for Kept {
+    fn drop(&mut self) {
+        self.0.kept.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 /// A request of a pool, counted while it is not finished.

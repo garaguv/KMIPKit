@@ -81,7 +81,10 @@ fn builder() -> ClientBuilder {
         Some(other) => panic!("KMIPKIT_INTEROP_ENCODING is ttlv, json or xml, not {other}"),
     };
     if let Some(version) = variable("VERSION") {
-        let version = Version::ALL.into_iter().find(|v| v.to_string() == version);
+        let version = Version::ALL
+            .iter()
+            .copied()
+            .find(|v| v.to_string() == version);
         builder = builder.version(version.expect("KMIPKIT_INTEROP_VERSION is 2.0, 2.1 or 3.0"));
     }
     if let Some(username) = variable("USERNAME") {

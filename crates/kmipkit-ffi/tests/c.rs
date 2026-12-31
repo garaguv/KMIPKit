@@ -1347,6 +1347,14 @@ fn the_common_tests_of_a_kem_key_pass_from_c() {
     assert_eq!(sent.map(|operation| line.sent(operation)), [0, 0, 0]);
 }
 
+/// A transport of the program whose pool is freed while a client, data in parts or a call
+/// of it is still there (`tests/c/held_transport.c`).
+#[test]
+fn a_transport_is_closed_with_its_pool() {
+    let ground = Ground::new("c-held-transport");
+    assert_eq!(ground.run_test_program("held_transport").trim(), "ok");
+}
+
 /// Data in parts (`tests/c/parts.c`), and each order of freeing it and its client.
 #[test]
 fn data_goes_in_parts_from_c() {

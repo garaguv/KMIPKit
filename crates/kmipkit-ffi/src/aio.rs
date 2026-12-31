@@ -95,8 +95,8 @@ impl Default for InFlight {
 struct Requests {
     last: u64,
     each: HashMap<u64, (usize, Option<oneshot::Sender<()>>)>,
-    /// How many clients the program has, not freed.
-    kept: usize,
+    /// The clients the program has, by a number of their own.
+    kept: HashMap<u64, Pool>,
 }
 
 impl InFlight {
@@ -134,7 +134,7 @@ impl InFlight {
     fn wait_for_none(&self, pool: &Pool) {
         let mut requests = self.requests();
         while !requests.each.is_empty() {
-            if requests.kept >= pool.size() {
+            if requests.kept.len() >= pool.size() {
                 pool.lend_no_more();
             }
             requests = self
@@ -145,19 +145,25 @@ impl InFlight {
     }
 }
 
-/// A client the program has: counted until it is freed.
-struct Kept(Arc<InFlight>);
+/// A client the program has: known until it, and all that goes through it (data in parts),
+/// are freed.
+struct Kept(Arc<InFlight>, u64);
 
 impl Kept {
-    fn one_more(all: &Arc<InFlight>) -> Kept {
-        all.requests().kept += 1;
-        Kept(Arc::clone(all))
+    fn one_more(all: &Arc<InFlight>, client: &Pool) -> Arc<Kept> {
+        let mut requests = all.requests();
+        requests.last += 1;
+        let number = requests.last;
+        requests.kept.insert(number, client.clone());
+        Arc::new(Kept(Arc::clone(all), number))
     }
 }
 
 impl Drop for Kept {
     fn drop(&mut self) {
-        self.0.requests().kept -= 1;
+        // Without the lock: it may be the last that has the client.
+        let client = self.0.requests().kept.remove(&self.1);
+        drop(client);
     }
 }
 
@@ -812,23 +818,6 @@ pub unsafe extern "C" fn kmip_async_pool_add_vendor(
     })
 }
 
-/// Changes what the pool does with attributes it cannot read
-/// (`KMIP_UNREADABLE_ATTRIBUTES_*`), for the requests that take a connection
-/// from now on.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_set_unreadable_attributes(
-    pool_pointer: *const kmip_async_pool,
-    unreadable_attributes: u32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        let pool = pool(pool_pointer)?;
-        pool.pool
-            .set_unreadable_attributes(client::unreadable(unreadable_attributes)?);
-        Ok(())
-    })
-}
-
 /// Changes the settings of the pool, for the requests that take a connection
 /// from now on: what `settings` says over what the pool had; a field that is
 /// 0 leaves that setting as it was (`kmip_client_set_settings`). A call
@@ -936,10 +925,12 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 ///
 /// The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
 /// then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
-/// sent. It does not wait for them to be freed: the connection of each, and the
-/// thread, end when the last of them is. Give them back before, for nothing of
-/// the pool to be left when this returns. While they are all its connections, a
-/// request that waits for one fails with `KMIP_STATUS_CONFIGURATION`, and is not sent.
+/// sent; so does data in parts. It does not wait for them to be freed: their
+/// connections are closed before this returns (so the `close` of a
+/// `kmip_async_transport` was called), and the thread ends when the last of them
+/// is. Give them back before, for nothing of the pool to be left when this returns.
+/// While they are all its connections, a request that waits for one fails with
+/// `KMIP_STATUS_CONFIGURATION`, and is not sent.
 ///
 /// A request a `kmip_async_transport` never answers fails when its time is
 /// over (`kmip_async_transport.exchange_timeout_ms`, or that of its
@@ -958,11 +949,16 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
         }
         // Shared until then: the functions it waits for may use the pool.
         shared.in_flight.wait_for_none(&shared.pool);
+        shared.pool.close();
+        // One that began meanwhile, in a client that is kept: no other is sent.
+        shared.in_flight.wait_for_none(&shared.pool);
+        // What the program still has keeps no connection: its transport may be the
+        // program's, which frees it once this returns.
+        let kept: Vec<Pool> = shared.in_flight.requests().kept.values().cloned().collect();
+        kept.iter().for_each(Pool::close_kept);
         // Stops the thread and waits for it.
         // SAFETY: as above, and nobody uses it any more.
-        let pool = unsafe { Box::from_raw(pool) };
-        pool.pool.close();
-        drop(pool);
+        drop(unsafe { Box::from_raw(pool) });
     })
 }
 
@@ -973,10 +969,7 @@ type ClientCallback =
 
 /// One connection of an asynchronous pool, kept by the program for several
 /// calls: what `kmip_pool_get` gives of a pool that blocks. From 1.5.0 on.
-pub struct kmip_async_client(
-    kmip_async_pool,
-    #[expect(dead_code, reason = "counts")] Kept,
-);
+pub struct kmip_async_client(kmip_async_pool, Arc<Kept>);
 
 /// Takes a connection of the pool, for several calls that go over the same one:
 /// the session of a server that keeps one for each connection, or several
@@ -1019,7 +1012,7 @@ pub unsafe extern "C" fn kmip_async_pool_get(
             move |completion, taken| match taken {
                 Ok(client) => {
                     let pool = Pool::kept(client);
-                    let kept = Kept::one_more(&in_flight);
+                    let kept = Kept::one_more(&in_flight, &pool);
                     let pool = kmip_async_pool {
                         pool,
                         of_client: true,
@@ -1080,7 +1073,7 @@ pub unsafe extern "C" fn kmip_async_client_pool(
 /// Gives a client back to its pool. It does not wait, and may be called from any
 /// thread, a completion function included: the calls of the client that are in
 /// flight end as they would, and the connection is the pool's again when the last
-/// one has. If the pool was freed, the connection is closed then. Null is
+/// one has. If the pool was freed, the connection was closed with it. Null is
 /// accepted. From 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_client_free(client: *mut kmip_async_client) {
@@ -1260,6 +1253,11 @@ pub struct kmip_async_transport {
     /// seconds. Negative: no limit. From 1.6.0 on: an earlier library does not
     /// look at it, and gives the default.
     pub exchange_timeout_ms: i64,
+    /// How long a request waits for the transport while another has it, as
+    /// `kmip_options.pool_wait_ms`: 0, until 30 seconds pass without the end of
+    /// any; negative, for as long as it takes; `KMIP_NO_WAIT`, not at all. From
+    /// 2.0.0 on.
+    pub pool_wait_ms: i64,
 }
 
 struct Foreign {
@@ -1383,6 +1381,7 @@ pub unsafe extern "C" fn kmip_async_pool_over(
                 transport.tls_group,
             )
         }?;
+        let patience = client::pool_wait(transport.pool_wait_ms);
         let transport = Foreign { transport, carried };
         let version = match version_number {
             0 => None,
@@ -1393,6 +1392,9 @@ pub unsafe extern "C" fn kmip_async_pool_over(
                 Some(version) => Pool::over(transport, version),
                 None => Pool::negotiate(transport).await?,
             };
+            if let Some(patience) = patience {
+                connection.set_pool_wait(patience);
+            }
             let version = connection.get().await?.version();
             Ok((connection, version))
         })?;
@@ -1931,8 +1933,8 @@ pub struct kmip_async_parts {
     operation: kmipkit::spec::Operation,
     /// The client, shared: it goes back to its pool when both are freed.
     pool: kmip_async_pool,
-    #[expect(dead_code, reason = "counts")]
-    kept: Kept,
+    #[expect(dead_code, reason = "the client is known while it lives")]
+    kept: Arc<Kept>,
 }
 
 /// `kmip_parts_new` without blocking, over a client of the pool (`kmip_async_pool_get`),
@@ -1957,9 +1959,8 @@ pub unsafe extern "C" fn kmip_async_parts_new(
     guard(error, || {
         // SAFETY: null or a client this library gave (kmipkit.h).
         let client = unsafe { client.as_ref() };
-        let of = &client
-            .ok_or_else(|| Failure::argument("client is required"))?
-            .0;
+        let kmip_async_client(of, kept) =
+            client.ok_or_else(|| Failure::argument("client is required"))?;
         if parts.is_null() {
             return Err(Failure::argument("parts is required"));
         }
@@ -1977,7 +1978,7 @@ pub unsafe extern "C" fn kmip_async_parts_new(
                 runtime: of.runtime.clone(),
                 in_flight: Arc::clone(&of.in_flight),
             },
-            kept: Kept::one_more(&of.in_flight),
+            kept: Arc::clone(kept),
         };
         // SAFETY: a place of the caller.
         unsafe { parts.write(Box::into_raw(Box::new(made))) };
@@ -2471,6 +2472,43 @@ mod tests {
         // SAFETY: made above, freed once.
         unsafe { kmip_async_pool_free(pool) };
         assert_eq!(function.join().unwrap(), 1);
+    }
+
+    /// A client and its data in parts have one connection: counted as two, a pool of two
+    /// that is being freed would turn away who waits for the other one.
+    #[test]
+    fn a_client_and_its_parts_are_one() {
+        use crate::item::{kmip_item_add, kmip_item_enumeration, kmip_item_free};
+        use kmipkit::spec::{Enumeration as _, HashingAlgorithm, Operation, Tag};
+
+        let pool = idle(Version::V2_1);
+        let in_flight = Arc::clone(&pool.in_flight);
+        let count = || in_flight.requests().kept.len();
+        let kept = Kept::one_more(&in_flight, &pool.pool);
+        let client = Box::into_raw(Box::new(kmip_async_client(pool, kept)));
+        let mut parts = std::ptr::null_mut();
+        let none = std::ptr::null_mut();
+        // SAFETY: all that is given is made here, and freed once.
+        unsafe {
+            let sha256 = crate::item::kmip_item_structure(Tag::CryptographicParameters.value());
+            let (tag, value) = (Tag::HashingAlgorithm, HashingAlgorithm::Sha256);
+            assert!(kmip_item_add(
+                sha256,
+                kmip_item_enumeration(tag.value(), value.value())
+            ));
+            let mut request = crate::generated::hash::kmip_hash_request::empty();
+            request.size = size_of_val(&request);
+            request.cryptographic_parameters = sha256;
+            let (hash, request) = (Operation::Hash.value(), (&raw const request).cast());
+            let made =
+                kmip_async_parts_new(client, hash, request, std::ptr::null(), &mut parts, none);
+            assert_eq!((made, count()), (KMIP_STATUS_OK, 1));
+            kmip_item_free(sha256);
+            kmip_async_client_free(client);
+            assert_eq!(count(), 1);
+            kmip_async_parts_free(parts);
+        }
+        assert_eq!(count(), 0);
     }
 
     /// A defect is said as one, and not as a mistake of the caller after

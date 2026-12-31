@@ -80,7 +80,7 @@ bounded by time, not by a context:
   stretch it. It is a `StatusTimeout` error too.
 - **`Options.ConnectTimeout`** bounds opening a connection.
 - **`Options.PoolWait`** bounds waiting for a free connection of a pool:
-  `StatusPoolTimeout` when it passes (no limit by default; `kmipkit.NoWait`
+  `StatusPoolTimeout` when it passes (30 seconds without any coming back by default; `kmipkit.NoWait`
   does not wait).
 
 A program that serves requests with deadlines sets `Timeout` below them,
@@ -230,8 +230,8 @@ A `Pool` has the methods of the [shortcuts](shortcuts.md) that send
 `pool.Retire(ctx, id, reason)`), and
 takes the requests the others build, as a `Client` does.
 
-- **`Acquire`** waits as long as `Options.PoolWait` says (no limit by
-  default), then fails with `StatusPoolTimeout`
+- **`Acquire`** waits as long as `Options.PoolWait` says (30 seconds
+  without any coming back by default), then fails with `StatusPoolTimeout`
   ([troubleshooting](troubleshooting.md#the-pool-has-no-free-connection)).
   **`TryAcquire`** does not wait: it returns `nil` and no error when every
   connection is in use.
@@ -413,7 +413,7 @@ func overOneConnection(ctx context.Context, pool *kmipkit.AsyncPool, key kmipkit
 
 What the `Options` said can be changed while the pool is used, with the
 methods of a connected client: `AddCredential`, `RemoveCredential`,
-`AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`,
+`AddVendor`, `SetSettings`, `Settings`,
 `SetTrace` and `SetRequestHook`
 ([what each does](settings.md#changing-a-connected-client)). To renew a
 ticket, for one:

@@ -155,10 +155,9 @@ The package is generated for one binary interface of the library, its ABI
 (`2` today). When it loads the library, it checks:
 
 - that the library's ABI (`kmip_abi_version()`) is the package's, and
-  refuses one of another (`<file>: it has ABI 1 of the KMIPKit library, and
-  this package needs ABI 2: use a release of kmipkit_c with ABI 2
-  (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it
-  anyway`);
+  refuses one of another (`<file>: it has ABI 2 of the KMIPKit library, and
+  this package needs ABI 3: use a release of kmipkit_c with ABI 3
+  (docs/releases.md)`);
 - that every function the package needs is there, and refuses a library that
   lacks one: `... has no function kmip_...: it is not
   the KMIPKit library this package was generated for`.
@@ -186,7 +185,7 @@ one, the first of 3 and 4 that loads is used:
 3. A copy inside the package, `kmipkit/_lib/` (what a [wheel](#wheels) for
    one platform carries).
 4. One installed on the system, by its file name, the one of the package's ABI
-   first (`libkmipkit_c.so.2` and `libkmipkit_c.so`, `libkmipkit_c.2.dylib` and
+   first (`libkmipkit_c.so.3` and `libkmipkit_c.so`, `libkmipkit_c.3.dylib` and
    `libkmipkit_c.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the
    name `make install` gives the library). On Linux the loader looks for it
    where it always does (`LD_LIBRARY_PATH`, the directories of the system), and

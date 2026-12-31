@@ -8,6 +8,8 @@
 
 import { addAbortListener } from 'node:events';
 
+import type { Encoding } from './constants.ts';
+
 const RANGES = {
   int32_t: [-(2n ** 31n), 2n ** 31n - 1n],
   int64_t: [-(2n ** 63n), 2n ** 63n - 1n],
@@ -84,6 +86,14 @@ export function milliseconds(value: unknown, type: 'int64_t' | 'uint64_t', what:
   return inRange(given ? Math.sign(value) * Math.ceil(Math.abs(value)) : value, type, what);
 }
 
+/** How long a call waits for a connection, for C: there 0 is not given, not to wait is a number of its
+ * own (`KMIP_NO_WAIT`), and any other negative is no limit. */
+export function poolWait(value: unknown, what: string): bigint {
+  const wait = milliseconds(value, 'int64_t', what);
+  if (wait === 0n) return -(2n ** 63n);
+  return wait < 0n ? -1n : wait;
+}
+
 /** A time for C, where 0 is one not given: undefined here. A 0 here would fail at once. */
 export function limit(value: unknown, what: string): bigint {
   const given = milliseconds(value, 'int64_t', what);
@@ -149,6 +159,10 @@ export function list(value: unknown, what: string): readonly unknown[] {
 export function present<T>(value: T | null | undefined): value is T {
   return value !== undefined && value !== null;
 }
+
+/** The encoding with this number of C; null for `KMIP_ENCODING_UNKNOWN`. */
+export const knownEncoding = (number: number): Encoding | null =>
+  number === 0xffffffff ? null : number;
 
 /** `value` as a function. */
 export function callable<T>(value: T, what: string): T {

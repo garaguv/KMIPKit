@@ -3,6 +3,7 @@ package kmipkit
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // The hints of the C ABI (crates/kmipkit-ffi/src/status.rs) as C writes
@@ -111,6 +112,26 @@ func TestArgumentInGo(t *testing.T) {
 	for _, c := range cases {
 		if got := argumentInGo(c.c); got != c.goText {
 			t.Errorf("argumentInGo(%q)\n got %q\nwant %q", c.c, got, c.goText)
+		}
+	}
+}
+
+func TestAnEncodingThatIsNotKnown(t *testing.T) {
+	if known := knownEncoding(0xFFFFFFFF); known != nil {
+		t.Error(*known)
+	}
+	if known := knownEncoding(0); known == nil || *known != EncodingTTLV {
+		t.Error(known)
+	}
+}
+
+func TestAPartOfAMillisecondIsAWholeOne(t *testing.T) {
+	for _, each := range []struct {
+		given time.Duration
+		want  int64
+	}{{1, 1}, {1900 * time.Microsecond, 2}, {2 * time.Millisecond, 2}, {0, 0}, {-1, -1}} {
+		if got := int64(milliseconds(each.given)); got != each.want {
+			t.Errorf("%v: %d", each.given, got)
 		}
 	}
 }

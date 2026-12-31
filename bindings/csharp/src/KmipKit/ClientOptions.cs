@@ -205,7 +205,8 @@ public sealed class ClientOptions
     /// </summary>
     public nuint MaxMessageItems { get; set; }
 
-    /// <summary>How long a pool waits for an idle connection. Null or negative waits forever; zero does not wait.</summary>
+    /// <summary>How long a pool waits for an idle connection. Null: until 30 seconds pass without any coming back; negative,
+    /// as <see cref="System.Threading.Timeout.InfiniteTimeSpan"/>, waits forever; zero does not wait.</summary>
     public TimeSpan? PoolWait { get; set; }
 
     /// <summary>Username for the KMIP Username and Password credential sent with every request.</summary>
@@ -576,6 +577,9 @@ public sealed class ClientOptions
         return duration;
     }
 
+    // Zero is not to wait: KMIP_NO_WAIT.
+    internal static long PoolWaitToMillis(TimeSpan? wait) => wait == TimeSpan.Zero ? long.MinValue : ToMillis(wait);
+
     internal static long ToMillis(TimeSpan? duration)
     {
         if (!duration.HasValue)
@@ -586,13 +590,9 @@ public sealed class ClientOptions
         {
             return -1;
         }
-        double total = duration.Value.TotalMilliseconds;
-        if (total >= long.MaxValue)
-        {
-            return long.MaxValue;
-        }
-        long ms = (long)total;
-        return ms < 1 ? 1 : ms;
+        // A part of a millisecond is a whole one.
+        (long whole, long rest) = Math.DivRem(duration.Value.Ticks, TimeSpan.TicksPerMillisecond);
+        return Math.Max(rest > 0 ? whole + 1 : whole, 1);
     }
 
     internal unsafe nint Write(MarshalArena arena, nint traceUser, nint hookUser)
@@ -677,8 +677,7 @@ public sealed class ClientOptions
         o->MaxMessageSize = MaxMessageSize;
         o->MaxDepth = MaxDepth;
         o->MaxMessageItems = MaxMessageItems;
-        // KMIP_NO_WAIT
-        o->PoolWaitMs = PoolWait == TimeSpan.Zero ? long.MinValue : ToMillis(PoolWait);
+        o->PoolWaitMs = PoolWaitToMillis(PoolWait);
         o->Username = arena.WriteText(Username, "ClientOptions.Username");
         o->Password = arena.WriteText(Password, "ClientOptions.Password");
         o->Credentials = arena.WriteItems(_credentials.Count == 0 ? null : _credentials);

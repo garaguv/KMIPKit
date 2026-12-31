@@ -98,7 +98,7 @@ fn the_hook_sees_each_request_without_credentials_and_lets_it_go() {
 
 #[test]
 fn a_refused_request_fails_with_its_reason_and_is_not_sent() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         client.set_request_hook(no_destroy);

@@ -50,7 +50,8 @@ pub struct Claims {
 
 fn version(text: &str) -> Option<Version> {
     Version::ALL
-        .into_iter()
+        .iter()
+        .copied()
         .find(|version| version.to_string() == text)
 }
 
@@ -215,7 +216,7 @@ mod tests {
     fn one_claim_counts_for_every_version() {
         let claims = Claims::parse("versions: 2.0 2.1 3.0\n[operations]\nGet = yes | always\n")
             .expect("well formed");
-        for version in Version::ALL {
+        for &version in Version::ALL {
             assert_eq!(claims.claim(Area::Operation, "Get", version), Claim::Yes);
         }
         assert_eq!(claims.remark(Area::Operation, "Get"), "always");

@@ -213,12 +213,11 @@ def abi_problem(found: int, expected: int) -> str | None:
         return None
     return (
         f"it has ABI {found} of the KMIPKit library, and this package needs ABI {expected}: "
-        f"use a release of kmipkit_c with ABI {expected} (docs/releases.md), or "
-        "kmipkit.load_library(check_abi=False) to load it anyway"
+        f"use a release of kmipkit_c with ABI {expected} (docs/releases.md)"
     )
 
 
-def load_library(path: str | os.PathLike[str] | None = None, *, check_abi: bool = True) -> None:
+def load_library(path: str | os.PathLike[str] | None = None) -> None:
     """Loads the C library from `path`, or from where it is looked for.
 
     Not needed: the library is loaded the first time it is used. A program
@@ -228,12 +227,10 @@ def load_library(path: str | os.PathLike[str] | None = None, *, check_abi: bool 
 
     The library must have the binary interface the package was generated
     for (`abi_version()`): one of another ABI raises `OSError`, which names
-    the file and both numbers, unless `check_abi` is False. When it was not
+    the file and both numbers. When it was not
     named, the next place is tried first, and the error says each. Its
     version (`library_version()`) is only information.
     """
-    if not isinstance(check_abi, bool):
-        raise TypeError(f"check_abi is True or False, not {type(check_abi).__name__}")
     global _library, _missing  # noqa: PLW0603 - loaded once, for the process
     with _lock:
         if _library is not None:
@@ -249,7 +246,7 @@ def load_library(path: str | os.PathLike[str] | None = None, *, check_abi: bool 
                 continue
             # Before the functions are declared: a library of another ABI
             # may lack some, and the number says more than a missing name.
-            problem = _abi_problem(library) if check_abi else None
+            problem = _abi_problem(library)
             if problem is not None:
                 if named:
                     raise OSError(f"{library._name}: {problem}")

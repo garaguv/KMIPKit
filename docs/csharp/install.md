@@ -168,7 +168,7 @@ searches in this order:
 | 3 | `<AppContext.BaseDirectory>/<file>` | A native library placed right next to the executable or `KmipKit.dll`. |
 | 4 | `<AppContext.BaseDirectory>/runtimes/<rid>/native/<file>` | Standard .NET RID layout (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`). |
 | 5 | From 1.1.0 on, the package's own (`kmipkit_c-system`, `kmipkit_c-bundled`), where the build put it | Everything else: [the library inside the package](#the-library-inside-the-package). |
-| 6 | One installed on the system. Linux: `libkmipkit_c.so.2`, then `libkmipkit_c.so`, where the system's loader looks (`LD_LIBRARY_PATH`, the directories of `ldconfig`); the number is the ABI. macOS: `libkmipkit_c.2.dylib`, then `libkmipkit_c.dylib`, in `/usr/local/lib`. Windows: `kmipkit_c.dll` next to the program or in `System32` | A package built without the libraries, or a platform it has none for. |
+| 6 | One installed on the system. Linux: `libkmipkit_c.so.3`, then `libkmipkit_c.so`, where the system's loader looks (`LD_LIBRARY_PATH`, the directories of `ldconfig`); the number is the ABI. macOS: `libkmipkit_c.3.dylib`, then `libkmipkit_c.dylib`, in `/usr/local/lib`. Windows: `kmipkit_c.dll` next to the program or in `System32` | A package built without the libraries, or a platform it has none for. |
 
 Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)`
 or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded,
@@ -235,7 +235,7 @@ release, as 1.0.0 needed: [from a release's files](#from-a-releases-files).
 ### The library and the package
 
 The assembly is generated for one binary interface of the C library, its ABI
-(`Abi.AbiVersion`, `2` today). When the library is loaded, `KmipKit` calls
+(`Abi.AbiVersion`, `3` today). When the library is loaded, `KmipKit` calls
 `kmip_abi_version()` and refuses a library of another ABI, or without that
 function. One that the program or `KMIPKIT_LIBRARY` names, and the
 package's own, are refused with `InvalidOperationException` naming the file

@@ -67,13 +67,13 @@ See [Connecting](connecting.md) for usage examples.
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | How long each read and each write on the socket may take, and the whole TLS handshake; TCP connect too, unless `ConnectTimeout` is set. |
 | `ConnectTimeout` / `WithConnectTimeout(TimeSpan?)` | `Timeout` | TCP connect timeout per resolved address. |
 | `ExchangeTimeout` / `WithExchangeTimeout(TimeSpan?)` | 120 seconds | Total deadline for one full request+response exchange (writing request and reading entire response). Can also be overridden per call via `Call.WithExchangeTimeout` or `Batch.WithExchangeTimeout`. |
-| `PoolWait` / `WithPoolWait(TimeSpan?)` | infinite | Maximum wait in `Pool.Get()` before throwing `ErrorKind.PoolTimeout`. |
+| `PoolWait` / `WithPoolWait(TimeSpan?)` | 30 seconds without any coming back | Maximum wait in `Pool.Get()` before throwing `ErrorKind.PoolTimeout`. |
 
 How `TimeSpan?` values are interpreted:
 
 | Value | `Timeout`, `ConnectTimeout`, `ExchangeTimeout` | `PoolWait` |
 |---|---|---|
-| `null` | Library default. | Library default (wait forever). |
+| `null` | Library default. | Library default (30 seconds without any coming back). |
 | Negative (`TimeSpan.FromSeconds(-1)`) | Wait forever (no timeout bound). | Wait forever. |
 | `TimeSpan.Zero` | Refused with `ArgumentOutOfRangeException`. | Does not wait. |
 | Positive < 1 ms | Rounded up to 1 ms. | Rounded up to 1 ms. |
@@ -237,7 +237,6 @@ calls (on a `Pool`-lent `Client`, changes revert when the client is disposed):
 | `AddCredential(Item)` | Appends a KMIP Credential sent on subsequent requests. |
 | `RemoveCredential(Item)` | Removes all matching credentials; returns `true` if any were removed. |
 | `AddVendor(Vendor)` | Enables a vendor extension product on this connection. |
-| `SetUnreadableAttributes(UnreadableAttributes)` | Shorthand for updating `UnreadableAttributes`. |
 | `SetTrace(Action<Event>?)` | Installs, replaces, or clears (`null`) the trace callback. |
 | `SetRequestHook(Func<Item, Verdict>?)` | Installs, replaces, or clears (`null`) the request hook ([checking requests](request-hook.md)). |
 

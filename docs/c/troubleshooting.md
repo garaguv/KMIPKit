@@ -30,7 +30,7 @@ library did before it failed, run the program again with `KMIPKIT_LOG=debug`
 | `cannot find -lkmipkit_c`, `undefined reference to 'kmip_send'` | [The linker does not find the library](#the-linker-does-not-find-the-library) |
 | `undefined reference to 'kmip_async_...'` or `'kmip_probe_...'` | [A library without the asynchronous pool or the probe](#a-library-without-the-asynchronous-pool-or-the-probe) |
 | `undefined reference to 'BIO_meth_new'`, `SSL_...`, `pthread_...` | [Linking the static library](#linking-the-static-library) |
-| `error while loading shared libraries: libkmipkit_c.so.2`, `Library not loaded`, `kmipkit_c.dll was not found` | [The program does not find the library when it starts](#the-program-does-not-find-the-library-when-it-starts) |
+| `error while loading shared libraries: libkmipkit_c.so.3`, `Library not loaded`, `kmipkit_c.dll was not found` | [The program does not find the library when it starts](#the-program-does-not-find-the-library-when-it-starts) |
 | `KMIP_STATUS_TLS`: `the certificate of the other end was not accepted` | [The server's certificate is not trusted](#the-servers-certificate-is-not-trusted), [The name in the certificate is not the host](#the-name-in-the-certificate-is-not-the-host) |
 | `KMIP_STATUS_CONNECTION`: `the other end closed the connection`, or `KMIP_STATUS_TLS` with an alert, right after connecting | [The server does not accept the client](#the-server-does-not-accept-the-client) |
 | `KMIP_STATUS_CONFIGURATION`: `cannot read the file ...`, `the private key cannot be read as PEM` | [The certificate or key files cannot be read](#the-certificate-or-key-files-cannot-be-read) |
@@ -125,7 +125,7 @@ lists them for the system it was installed on
 ### The program does not find the library when it starts
 
 ```text
-./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
+./program: error while loading shared libraries: libkmipkit_c.so.3: cannot open shared object file: No such file or directory
 ```
 
 The `2` is the ABI the program was built for. The program was linked, and
@@ -430,8 +430,8 @@ hint: every connection was in use: make the pool larger, wait longer (`kmip_opti
 nothing was sent: true
 ```
 
-`pool_wait_ms` is 0 by default, which waits for as long as it takes. A
-pool that is always full is too small for the threads that use it, or its
+`pool_wait_ms` is 0 by default, which waits until 30 seconds pass without any
+coming back. A pool that is always full is too small for the threads that use it, or its
 clients are held for longer than one unit of work ([pools](pools.md)).
 
 ### A thread waits forever
@@ -440,7 +440,7 @@ clients are held for longer than one unit of work ([pools](pools.md)).
 |---|---|---|
 | A call takes far longer than `timeout_ms` | `timeout_ms` bounds each read and each write, not a whole call; a server that answers a few bytes at a time keeps each within it, and a retry starts the waits again ([blocking and timeouts](safety.md#blocking-and-timeouts)). | `exchange_timeout_ms` bounds a whole exchange; a `kmip_retry` of zero attempts. |
 | A request cannot be stopped | A request of a client, or of a client lent by a `kmip_pool`, cannot be cancelled. | Send it through a `kmip_async_pool`, whose `kmip_async_pool_cancel` does ([pools](pools.md#cancelling-a-request)), or bound it with `exchange_timeout_ms`, which bounds a whole exchange (`timeout_ms` bounds each read and write); another thread cannot interrupt it. |
-| `kmip_pool_get` does not return | Every connection is lent, and `pool_wait_ms` is 0: for as long as it takes. | Set `pool_wait_ms`, free clients sooner, or use `kmip_pool_try_get` ([above](#the-pool-has-no-free-connection)). |
+| `kmip_pool_get` does not return | Every connection is lent, and `pool_wait_ms` is negative: for as long as it takes. | Set `pool_wait_ms`, or leave it at 0 (30 seconds), free clients sooner, or use `kmip_pool_try_get` ([above](#the-pool-has-no-free-connection)). |
 | `kmip_async_pool_free` does not return | It waits until every request given has been answered and its completion has returned. | Bound the requests with `exchange_timeout_ms`, or cancel them; never free the pool from a completion ([callbacks](safety.md#callbacks-and-how-long-they-must-live)). |
 | `kmip_listener_accept` does not return | It waits `accept_timeout_ms`, 5 minutes by default, or forever if negative. | `kmip_listener_close` from another thread ends it within a few milliseconds ([what the listener accepts](server-requests.md#what-the-listener-accepts)). |
 | `kmip_client_serve` returns `KMIP_STATUS_TIMEOUT` | The server sent nothing for as long as `timeout_ms`. | Connect that client with a negative `timeout_ms` ([answering on the client's connection](server-requests.md#answering-on-the-clients-connection)). |

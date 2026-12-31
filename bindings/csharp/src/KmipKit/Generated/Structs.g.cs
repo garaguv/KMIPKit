@@ -569,6 +569,7 @@ internal unsafe struct KmipAsyncTransport
     public nint TlsDetails;
     public nint LimitNextExchange;
     public long ExchangeTimeoutMs;
+    public long PoolWaitMs;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -646,6 +647,7 @@ internal unsafe struct KmipTransferOptions
     public nint WrappingKeyInSource;
     public nint WrappingKeyInTarget;
     public KmipTextList Only;
+    public byte Everything;
 }
 
 [StructLayout(LayoutKind.Sequential)]

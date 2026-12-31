@@ -203,8 +203,8 @@ struct LoadProblem {
 struct Sent {
     /// The operation refused; empty if it is not known.
     std::optional<spec::Operation> operation{};
-    /// The encoding of the connection.
-    Encoding encoding{Encoding::Ttlv};
+    /// The encoding of the connection; empty if it is not known.
+    std::optional<Encoding> encoding{};
     /// The settings that wrote the request: the call's, then the connection's, then its profile's.
     /// What none says is the standard's.
     Settings settings{};

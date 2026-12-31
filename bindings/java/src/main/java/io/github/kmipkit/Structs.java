@@ -645,7 +645,8 @@ final class Structs {
         ADDRESS.withName("tls_group"),
         ADDRESS.withName("tls_details"),
         ADDRESS.withName("limit_next_exchange"),
-        JAVA_LONG.withName("exchange_timeout_ms"));
+        JAVA_LONG.withName("exchange_timeout_ms"),
+        JAVA_LONG.withName("pool_wait_ms"));
 
     /**
      * What to do with what a server sends. Each function returns 0 to accept
@@ -715,8 +716,8 @@ final class Structs {
         JAVA_LONG.withName("plaintext_size"));
 
     /**
-     * How a transfer is done ({@code kmip_transfer}). What is zero or null is the
-     * default.
+     * How a transfer is done ({@code kmip_transfer}). Give {@code everything} or {@code only}; what
+     * else is zero or null is the default.
      */
     static final StructLayout KMIP_TRANSFER_OPTIONS = Layouts.struct("kmip_transfer_options",
         JAVA_LONG.withName("size"),
@@ -726,7 +727,8 @@ final class Structs {
         JAVA_BOOLEAN.withName("check_use"),
         ADDRESS.withName("wrapping_key_in_source"),
         ADDRESS.withName("wrapping_key_in_target"),
-        Structs.KMIP_TEXT_LIST.withName("only"));
+        Structs.KMIP_TEXT_LIST.withName("only"),
+        JAVA_BOOLEAN.withName("everything"));
 
     /**
      * What became of an object of the source. The library makes it and it lives

@@ -1,6 +1,6 @@
 // Connections to a server: `Client`.
 
-import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
+import type { ServeEnd, State } from './constants.ts';
 import { Encoding, Status, Version } from './constants.ts';
 import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.ts';
 import { SETTINGS } from './core.ts';
@@ -46,6 +46,7 @@ import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
+import { removed } from './removed.ts';
 import type { Given } from './structure.ts';
 import { structured } from './structure.ts';
 import type { RevocationReason } from './types.ts';
@@ -132,6 +133,11 @@ export interface Transport {
    * transport is closed. Not given, or 0: 120 seconds; negative: no limit. Read once, by
    * `AsyncPool.over`; a `Client` does not look at it. From 1.6.0 on. */
   readonly exchangeTimeoutMs?: number;
+  /** How long a request of an `AsyncPool` waits for the transport while another has it, in
+   * milliseconds, as `Options.poolWaitMs`. Not given: until 30 seconds pass without the end of any;
+   * negative: no limit; 0: it does not wait. Read once, by `AsyncPool.over`; a `Client` does not look
+   * at it. From 2.0.0 on. */
+  readonly poolWaitMs?: number;
   /** The largest message `receive` may give, in bytes: a larger one ends `serve`. Read once, by
    * `over`. Not given, or 0: 16 MiB. From 1.5.0 on. */
   readonly maxMessageSize?: number;
@@ -577,14 +583,6 @@ export class Client extends inParts(Operations<'client'>) {
     return this.#call((handle, keep) => {
       const c = settingsStruct(settings, keep);
       attempt(keep, (error) => lib().kmip_client_set_settings(handle, c, error));
-    });
-  }
-
-  /** Changes what is done with attributes that cannot be read. */
-  setUnreadableAttributes(unreadableAttributes: UnreadableAttributes): Promise<void> {
-    return this.#call((handle, keep) => {
-      const given = number(unreadableAttributes, 'uint32_t', 'unreadableAttributes');
-      attempt(keep, (error) => lib().kmip_client_set_unreadable_attributes(handle, given, error));
     });
   }
 
@@ -1076,6 +1074,9 @@ export class Client extends inParts(Operations<'client'>) {
     );
   }
 }
+removed(Client.prototype, {
+  setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
+});
 
 /** The parts of a client, one call at a time with the rest of what it does. */
 class ClientLine implements Line {

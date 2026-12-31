@@ -494,7 +494,7 @@ unsafe fn credentials_of(
         return Err(wrong("it is not an Authentication structure".to_string()));
     }
     let versions = if versions.is_empty() {
-        &Version::ALL[..]
+        Version::ALL
     } else {
         versions
     };

@@ -255,7 +255,7 @@ public class KmipException : Exception
             return null;
         }
         byte[] bytes = NativeRead.Bytes(Native.kmip_error_unread_answer(error)) ?? Array.Empty<byte>();
-        var encoding = (Encoding)Native.kmip_error_unread_answer_encoding(error);
+        var encoding = (Encoding)Native.kmip_error_unread_encoding(error);
         ulong total = Native.kmip_error_unread_answer_length(error);
         return new UnreadAnswer(encoding, bytes, total, text);
     }

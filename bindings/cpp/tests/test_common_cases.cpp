@@ -120,6 +120,7 @@ struct Told {
 struct Tunnel : AsyncTransport {
     std::shared_ptr<Told> told;
     std::chrono::milliseconds limit{0};
+    std::optional<std::chrono::milliseconds> wait;
 
     explicit Tunnel(std::shared_ptr<Told> by) : told(std::move(by)) {}
 
@@ -128,6 +129,7 @@ struct Tunnel : AsyncTransport {
     }
 
     [[nodiscard]] std::chrono::milliseconds exchange_timeout() const override { return limit; }
+    [[nodiscard]] std::optional<std::chrono::milliseconds> pool_wait() const override { return wait; }
 };
 
 /// A transport of a pool that keeps what it is given, and answers at once.
@@ -652,6 +654,23 @@ int main() {
                 KMIP_CHECK(sent[at].ends_with(expected[at].at(1)));
             }
             KMIP_CHECK(sent.back().find(expected.back().at(1)) != std::string::npos);
+        }},
+        {"common_adjustment_of_each_type", [] {
+            for (const auto& row : rows("adjustment_of_each_type")) {
+                std::string sent;
+                Connected on([&](std::span<const std::uint8_t> request) {
+                    sent = hex(request);
+                    return Bytes{};
+                });
+                AdjustAttributeRequest adjust{};
+                adjust.with_unique_identifier(Id("a-key"))
+                    .with_attribute_reference(Structures::attribute_reference(Tag::ActivationDate))
+                    .with_adjustment_type(spec::AdjustmentType::Increment)
+                    .with_adjustment_value(Item::decode(Encoding::Ttlv, unhex_bytes(row.at(1))));
+                (void)error_of<InvalidResponseError>(
+                    [&] { (void)on.client.adjust_attribute(adjust); }, ErrorKind::InvalidResponse);
+                KMIP_CHECK(sent.ends_with(row.at(1)));
+            }
         }},
         {"common_structure_that_is_registered", [] {
             std::string sent;
@@ -1595,6 +1614,20 @@ int main() {
             (void)error_of<TimeoutError>(
                 [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, ErrorKind::Timeout);
             KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
+        }},
+        {"common_async_transport_with_a_wait_of_its_own", [] {
+            const auto told = std::make_shared<Told>();
+            auto transport = std::make_unique<Tunnel>(told);
+            transport->wait = std::chrono::milliseconds(50);
+            auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
+            auto first = pool.send(DiscoverVersionsRequest{});
+            told->wait_asked(1);
+            const auto started = std::chrono::steady_clock::now();
+            (void)error_of<PoolTimeoutError>(
+                [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, ErrorKind::PoolTimeout);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
+            told->answer();
+            (void)first.get();
         }},
         // The same as common_refusal_in_another_version, with the pool and a client taken from it.
         {"refusal_in_another_version_through_the_async_pool", [] {

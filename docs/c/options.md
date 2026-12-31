@@ -83,7 +83,7 @@ Guide: [connecting](connecting.md).
 | `timeout_ms` | 30 seconds | `.timeout` |
 | `connect_timeout_ms` | As `timeout_ms` | `.connect_timeout` |
 | `exchange_timeout_ms` | 0: 120 seconds; negative: no bound beyond `timeout_ms` | `.exchange_timeout` |
-| `pool_wait_ms` | For as long as it takes (0 and negative are the same); `KMIP_NO_WAIT` does not wait | `.pool_wait` |
+| `pool_wait_ms` | 0: until 30 seconds pass without any coming back; negative: for as long as it takes; `KMIP_NO_WAIT` does not wait | `.pool_wait` |
 
 `timeout_ms` bounds each read and each write (writing a request, each part of
 reading its response), the TLS handshake as a whole and, unless
@@ -181,7 +181,7 @@ cosmian.mask_names = KMIP_MASK_NAMES_BY_NAME;  /* before the profile */
 | `structure_types` | `KMIP_STRUCTURE_TYPES_OMITTED` | `.structure_types`. The other is `KMIP_STRUCTURE_TYPES_WRITTEN`. |
 | `xml_namespace` | `KMIP_XML_NAMESPACE_OMITTED` | `.xml_namespace`. The other is `KMIP_XML_NAMESPACE_WRITTEN`. |
 | `text_reading` | `KMIP_TEXT_READING_LENIENT` | `.text_reading`. The other is `KMIP_TEXT_READING_STRICT`. |
-| `unreadable_attributes` | `KMIP_UNREADABLE_ATTRIBUTES_FAIL` | `.unreadable_attributes`. With `KMIP_UNREADABLE_ATTRIBUTES_KEEP` they are in `unread_attributes` of the response. Also `kmip_client_set_unreadable_attributes`. |
+| `unreadable_attributes` | `KMIP_UNREADABLE_ATTRIBUTES_FAIL` | `.unreadable_attributes`. With `KMIP_UNREADABLE_ATTRIBUTES_KEEP` they are in `unread_attributes` of the response. Also in `kmip_client_set_settings`. |
 | `negotiation` | `KMIP_NEGOTIATION_UNREADABLE_IS_REFUSAL` | `.negotiation`. The other is `KMIP_NEGOTIATION_ONLY_REFUSALS`. The connection's only. |
 | `vendors` | None, or the profile's product | `.vendor`: a list of `kmip_vendor` ([vendors](vendors.md#declaring-the-servers-product)). Also `kmip_client_add_vendor`. |
 | `extension_names` | `KMIP_EXTENSION_NAMES_HEXADECIMAL` | `.extension_names`. The other is `KMIP_EXTENSION_NAMES_BY_NAME`. |

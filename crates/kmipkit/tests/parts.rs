@@ -70,7 +70,7 @@ impl Transport for Wire {
 
 impl Wire {
     fn new() -> Wire {
-        let mut server = FakeServer::new(&Version::ALL);
+        let mut server = FakeServer::new(Version::ALL);
         (server.computes, server.hashes, server.streams) = (true, true, true);
         Wire {
             server: Shared(Arc::new(Mutex::new(server))),
@@ -249,7 +249,7 @@ fn looks(wire: &Wire, parts: usize, expected: Vec<Vec<Tag>>) {
 fn the_parts_give_what_one_request_gives() {
     let id = Tag::UniqueIdentifier;
     let parameters = Tag::CryptographicParameters;
-    for version in Version::ALL {
+    for &version in Version::ALL {
         for parts in [0, 1, 2, 5] {
             let wire = Wire::new();
             let mut client = wire.client(version);

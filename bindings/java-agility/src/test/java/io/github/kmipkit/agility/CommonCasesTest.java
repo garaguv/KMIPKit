@@ -229,6 +229,17 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonAgilityPolicySignedByAnOlderVersion() throws IOException {
+        for (String[] row : rows("agility_policy_signed_by_an_older_version")) {
+            String signed = new String(HexFormat.of().parseHex(row[1]), StandardCharsets.UTF_8);
+            try (TrustedKey trusted = TrustedKey.fromPem(HexFormat.of().parseHex(row[0]));
+                 Policy policy = Policy.fromSignedYaml(signed, List.of(trusted))) {
+                assertEquals("payments", policy.name());
+            }
+        }
+    }
+
+    @Test
     void commonAgilitySerialsOfEachKey(@TempDir Path folder) throws Exception {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
         generator.initialize(256);

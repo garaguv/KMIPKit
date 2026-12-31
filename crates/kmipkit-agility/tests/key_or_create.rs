@@ -465,7 +465,7 @@ fn common_agility_key_or_create_several() {
 #[test]
 fn common_agility_key_or_create_during_a_migration() {
     for way in WAYS {
-        for version in Version::ALL {
+        for &version in Version::ALL {
             let (line, guard) = (line(version), guard());
             let old = made(&line, &guard, "dek", NAME, true).to_string();
             guard.set_policy(after());
@@ -549,7 +549,7 @@ fn a_migration_that_ends_meanwhile_gives_its_key() {
 #[test]
 fn what_is_not_a_key_in_use_is_told_and_not_touched() {
     for way in WAYS {
-        for version in Version::ALL {
+        for &version in Version::ALL {
             // Another recipe, or an older one.
             let (line, guard) = (line(version), guard());
             made(&line, &guard, "other", NAME, true);

@@ -65,7 +65,9 @@ function openIndex(s: Session, envelope: Envelope, sealed: Buffer): Promise<Blin
 
 const indexTwice = checked(async (s, envelopeWith) => {
   const envelope = envelopeWith(await kmsKey(s));
-  const sealed = await step(s, 'Make the key of the index', (c) => BlindIndex.newKey(envelope, c));
+  const sealed = await step(s, 'Make the key of the index', (c) =>
+    BlindIndex.newKeyForAnyColumn(envelope, c),
+  );
   using one = await openIndex(s, envelope, sealed);
   using again = await openIndex(s, envelope, sealed);
   const bytes = Buffer.from([0x61, 0, 0xff]);
@@ -78,7 +80,9 @@ const indexTwice = checked(async (s, envelopeWith) => {
 const indexMoved = checked(async (s, envelopeWith) => {
   const [oldKey, newKey] = [await kmsKey(s), await kmsKey(s)];
   const [old, fresh] = [envelopeWith(oldKey), envelopeWith(newKey)];
-  const sealed = await step(s, 'Make the key of the index', (c) => BlindIndex.newKey(old, c));
+  const sealed = await step(s, 'Make the key of the index', (c) =>
+    BlindIndex.newKeyForAnyColumn(old, c),
+  );
   const moved = await step(s, 'Rewrap', (c) => old.rewrap(c, sealed, newKey));
   using before = await openIndex(s, old, sealed);
   using after = await openIndex(s, fresh, moved);

@@ -200,6 +200,15 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityPolicySignedByAnOlderVersion() => Assert.All(Rows("agility_policy_signed_by_an_older_version"), row =>
+    {
+        using TrustedKey trusted = TrustedKey.FromPem(Convert.FromHexString(row[0]));
+        string signed = System.Text.Encoding.UTF8.GetString(Convert.FromHexString(row[1]));
+        using Policy policy = Policy.FromSignedYaml(signed, [trusted]);
+        Assert.Equal("payments", policy.Name);
+    });
+
+    [Fact]
     public void CommonAgilitySerialsOfEachKey()
     {
         using var folder = new Folder();

@@ -610,7 +610,6 @@ impl Core {
             }
         );
         if let (Some(version), Some(item)) = (another, response.batch_items.first()) {
-            let encoding = self.encoding.unwrap_or(Encoding::Ttlv);
             let only = match asked[..] {
                 [operation] => Some(operation),
                 _ => None,
@@ -622,8 +621,7 @@ impl Core {
                 sent: Some(Box::new(Sent {
                     operation: item.operation.or(only),
                     answered_in: Some(version),
-                    encoding_known: self.encoding.is_some(),
-                    ..Sent::new(encoding, settings.or(self.settings), self.profile)
+                    ..Sent::new(self.encoding, settings.or(self.settings), self.profile)
                 })),
             });
         }
@@ -780,13 +778,14 @@ impl Core {
         may_repeat: bool,
         failures: &mut u32,
         until: Option<Instant>,
+        now: Instant,
     ) -> Option<Duration> {
         let lost = matches!(error, transport::Error::Io(_));
         if !(lost && may_repeat && *failures < self.retry.attempts) {
             return None;
         }
         let pause = self.retry.pause(*failures + 1);
-        if !fits(pause, until) {
+        if !fits(pause, until, now) {
             return None;
         }
         *failures += 1;
@@ -816,21 +815,22 @@ impl Core {
     }
 }
 
-/// Whether a pause ends before `until`.
-pub(crate) fn fits(pause: Duration, until: Option<Instant>) -> bool {
+/// Whether a pause that begins `now` ends before `until`.
+pub(crate) fn fits(pause: Duration, until: Option<Instant>, now: Instant) -> bool {
     until.is_none_or(|until| {
-        let after = Instant::now().checked_add(pause);
+        let after = now.checked_add(pause);
         after.is_some_and(|after| after <= until)
     })
 }
 
-/// What is left until `until`, if there is one. If nothing is, the error of a
+/// What is left `now` until `until`, if there is one. If nothing is, the error of a
 /// connection that was not opened: nothing was sent.
 pub(crate) fn in_time(
     until: Option<Instant>,
+    now: Instant,
     connector: Option<&ClientBuilder>,
 ) -> Result<Option<Duration>, transport::Error> {
-    let left = until.map(|until| until.saturating_duration_since(Instant::now()));
+    let left = until.map(|until| until.saturating_duration_since(now));
     if left.is_some_and(|left| left.is_zero()) {
         let (host, port) = connector.map_or(("this connection", 0), |connector| {
             (connector.host.as_str(), connector.port)
@@ -1067,7 +1067,8 @@ fn only_item(response: &ResponseMessage) -> Result<&ResponseBatchItem, Error> {
 /// them: those of `allowed` the library has, the newest first.
 pub(crate) fn newest_first(allowed: &[Version]) -> impl Iterator<Item = Version> + '_ {
     Version::ALL
-        .into_iter()
+        .iter()
+        .copied()
         .rev()
         .filter(|version| allowed.contains(version))
 }
@@ -1275,7 +1276,7 @@ mod tests {
         else {
             panic!("the client says how it wrote the request");
         };
-        assert_eq!(sent.encoding, Encoding::Json);
+        assert_eq!(sent.encoding, Some(Encoding::Json));
         assert!(sent.profile.is_some());
         // The call's settings, then the connection's.
         assert_eq!(
@@ -1301,9 +1302,9 @@ mod tests {
             })
         };
         let allowed = Version::ALL;
-        let refusal = agreed(unreadable(), &allowed, Negotiation::UnreadableIsRefusal);
+        let refusal = agreed(unreadable(), allowed, Negotiation::UnreadableIsRefusal);
         assert!(matches!(refusal, Ok(Err(_))), "the next version is tried");
-        let failure = agreed(unreadable(), &allowed, Negotiation::OnlyRefusals);
+        let failure = agreed(unreadable(), allowed, Negotiation::OnlyRefusals);
         assert!(failure.is_err(), "the agreement ends");
         // A refusal is one either way.
         let refused = || {
@@ -1316,7 +1317,7 @@ mod tests {
         };
         for negotiation in [Negotiation::UnreadableIsRefusal, Negotiation::OnlyRefusals] {
             assert!(matches!(
-                agreed(refused(), &allowed, negotiation),
+                agreed(refused(), allowed, negotiation),
                 Ok(Err(_))
             ));
         }

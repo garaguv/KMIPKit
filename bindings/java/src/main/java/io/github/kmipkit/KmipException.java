@@ -155,7 +155,7 @@ public class KmipException extends RuntimeException {
             bytes = Read.bytes(Native.kmip_error_unread_answer(arena, error), 0);
         }
         return new UnreadAnswer(
-            Encoding.of(Native.kmip_error_unread_answer_encoding(error)),
+            Encoding.of(Native.kmip_error_unread_encoding(error)),
             bytes == null ? new byte[0] : bytes,
             Native.kmip_error_unread_answer_length(error),
             text);

@@ -418,6 +418,26 @@ int main() {
             }
             KMIP_CHECK_EQ(checked, 15);
         }},
+        {"common_made_by_an_older_version", [&] {
+            const int port = std::stoi(server.ask_server("envelope").substr(std::string("envelope ").size()));
+            auto client = Client::connect(server.tls_options(static_cast<std::uint16_t>(port)));
+            const Envelope envelope("vector-kms-key");
+            for (const auto& row : rows("made_by_an_older_version")) {
+                const auto made = as_bytes(from_hex(row[3]));
+                const std::string column = from_hex(row[1]), value = from_hex(row[2]);
+                if (row[0] == "value") {
+                    KMIP_CHECK(same(envelope.open(client, made, column), as_bytes(value)));
+                    continue;
+                }
+                KMIP_CHECK_EQ(BlindIndex(envelope, client, made, column).fingerprint(value), row[4]);
+                const auto bound = [&] { return BlindIndex::open_bound(envelope, client, made, column); };
+                if (row[0] == "any") {
+                    (void)error_of<IntegrityError>([&] { (void)bound(); }, ErrorKind::Integrity);
+                } else {
+                    KMIP_CHECK_EQ(bound().fingerprint(value), row[4]);
+                }
+            }
+        }},
         {"common_blind_index_key_of_a_column", [&] {
             auto client = Client::connect(options);
             const Envelope envelope(kms_key(client));
@@ -441,7 +461,7 @@ int main() {
             const auto opened = of(of_iban, iban);
             KMIP_CHECK(!opened.first.empty() && opened.first == opened.second);
             KMIP_CHECK(of(of_iban, email) == none);
-            const auto of_any = BlindIndex::new_key(envelope, client);
+            const auto of_any = BlindIndex::new_key_for_any_column(envelope, client);
             KMIP_CHECK(!of(of_any, iban).first.empty() && of(of_any, iban).second.empty());
             const std::string before = of(of_any, email).first;
             KMIP_CHECK(!before.empty());
@@ -467,7 +487,7 @@ int main() {
             const std::string rotated = kms_key(client);
             const Envelope first(kms_key(client));
             const Envelope second(rotated);
-            const auto key = BlindIndex::new_key(first, client);
+            const auto key = BlindIndex::new_key_for_any_column(first, client);
             BlindIndex index(first, client, key, "t.c");
             const BlindIndex moved(second, client, first.rewrap(client, key, rotated), "t.c");
             KMIP_CHECK_EQ(moved.fingerprint("a value"), index.fingerprint("a value"));

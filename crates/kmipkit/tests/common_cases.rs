@@ -32,7 +32,7 @@ use kmipkit::protocol::objects::{
     Certificate, KeyBlock, KeyInformation, ManagedObject, SecretData,
 };
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, CredentialInformation, DefaultsInformation,
+    AdjustmentValue, AttributeReference, CreateRequest, CredentialInformation, DefaultsInformation,
     DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
     DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetRequest, GetResponse, KeyPurpose,
     KeyWrappingSpecification, NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse,
@@ -449,6 +449,26 @@ fn common_structure_where_an_item_is_asked() {
 }
 
 #[test]
+fn common_adjustment_of_each_type() {
+    for row in rows("adjustment_of_each_type") {
+        let amount = match row[0] {
+            "integer" => AdjustmentValue::Integer(8),
+            "long-integer" => AdjustmentValue::LongInteger(8),
+            "big-integer" => AdjustmentValue::BigInteger(vec![1, 0, 0, 0, 0, 0, 0, 0, 0]),
+            "interval" => AdjustmentValue::Interval(86_400),
+            "date-time" => AdjustmentValue::DateTime(86_400),
+            _ => AdjustmentValue::DateTimeExtended(1_000),
+        };
+        let sent = sends(|client| {
+            let call =
+                client.adjust_attribute("a-key", Tag::ActivationDate, AdjustmentType::Increment);
+            call.by(amount).send().unwrap_err();
+        });
+        assert!(sent.ends_with(&hex(row[1])), "{sent:02x?}");
+    }
+}
+
+#[test]
 fn common_structure_that_is_registered() {
     let key: Vec<u8> = (0..16).collect();
     let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, 128);
@@ -542,7 +562,7 @@ fn common_names_of_the_standard() {
         let tag = Tag::from_value(u32::from_str_radix(row[0], 16).unwrap()).unwrap();
         assert_eq!(value_from_name(tag, &name), expected, "{name}");
         if let Some(value) = expected {
-            for version in Version::ALL {
+            for &version in Version::ALL {
                 let has = row[3].split(',').any(|each| each == version.to_string());
                 assert_eq!(value_in_version(tag, value, version), has, "{name}");
             }
@@ -1657,7 +1677,7 @@ fn common_refusal_says_how_it_was_sent() {
     };
     let sent = sent.unwrap();
     assert_eq!(sent.operation, Some(Operation::Get.into()));
-    assert_eq!(sent.encoding, Encoding::Json);
+    assert_eq!(sent.encoding, Some(Encoding::Json));
     assert_eq!(sent.settings, Settings::new().mask_names(MaskNames::Number));
     assert_eq!(sent.profile, None);
     let nobody = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
@@ -1992,6 +2012,25 @@ mod asynchronous {
             .unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Timeout);
         assert!(started.elapsed() < Duration::from_secs(20));
+    }
+
+    #[tokio::test]
+    async fn common_async_transport_with_a_wait_of_its_own() {
+        let told = Told::new();
+        let (asked, answers) = (Arc::clone(&told.asked), Arc::clone(&told.answers));
+        let pool = Pool::over(told, Version::V2_1);
+        pool.set_pool_wait(Some(Duration::from_millis(50)));
+        let first = tokio::spawn({
+            let pool = pool.clone();
+            async move { pool.send(&destroy("a-key")).await }
+        });
+        asked.notified().await;
+        let started = Instant::now();
+        let error = pool.send(&destroy("a-key")).await.unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::PoolTimeout);
+        assert!(started.elapsed() < Duration::from_secs(20));
+        answers.notify_one();
+        assert_eq!(first.await.unwrap().unwrap_err().kind(), ErrorKind::Server);
     }
 
     /// Gives the same answer to every request.

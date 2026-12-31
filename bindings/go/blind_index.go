@@ -31,26 +31,26 @@ type BlindIndex struct {
 	cleanup runtime.Cleanup
 }
 
-// NewBlindIndexKeyFor is a new random key for the fingerprints of the column
+// NewBlindIndexKey is a new random key for the fingerprints of the column
 // that context names, as "customers.iban", sealed by envelope with one Encrypt
 // of client: it opens for that column alone. The program keeps it, and every
 // program that uses the column needs the same: if it is lost, every
 // fingerprint must be computed again. Envelope.Rewrap moves it to another KMS
 // key, and the fingerprints do not change. An empty context is an error of
 // kind StatusConfiguration. From 1.6.0 on.
-func NewBlindIndexKeyFor(envelope *Envelope, client *Client, context []byte) ([]byte, error) {
+func NewBlindIndexKey(envelope *Envelope, client *Client, context []byte) ([]byte, error) {
 	return sealedIndexKey(envelope, client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, out *C.kmip_buffer, failure **C.kmip_error) C.kmip_status {
 		x, xl := a.cBytes(context)
-		return C.kmip_blind_index_new_key_for(handle, c, x, xl, out, failure)
+		return C.kmip_blind_index_new_key(handle, c, x, xl, out, failure)
 	})
 }
 
-// NewBlindIndexKey is a new random key that opens for any column, as those of
-// 1.5: for one that several columns share, or that a program older than 1.6.0
-// reads. For any other, NewBlindIndexKeyFor.
-func NewBlindIndexKey(envelope *Envelope, client *Client) ([]byte, error) {
+// NewBlindIndexKeyForAnyColumn is a new random key that opens for any column,
+// as those of 1.5: for one that several columns share, or that a program older
+// than 1.6.0 reads. For any other, NewBlindIndexKey. From 2.0.0 on.
+func NewBlindIndexKeyForAnyColumn(envelope *Envelope, client *Client) ([]byte, error) {
 	return sealedIndexKey(envelope, client, func(handle *C.kmip_envelope, c *C.kmip_client, _ *arena, out *C.kmip_buffer, failure **C.kmip_error) C.kmip_status {
-		return C.kmip_blind_index_new_key(handle, c, out, failure)
+		return C.kmip_blind_index_new_key_for_any_column(handle, c, out, failure)
 	})
 }
 
@@ -85,7 +85,7 @@ func sealedIndexKey(envelope *Envelope, client *Client,
 }
 
 // OpenBlindIndex is the index of one column, with one Decrypt of client:
-// sealedKey is what NewBlindIndexKeyFor or NewBlindIndexKey gave, and context
+// sealedKey is what NewBlindIndexKey or NewBlindIndexKeyForAnyColumn gave, and context
 // names the column, as "customers.iban": equal values of columns with different
 // contexts have different fingerprints, and the key of another column does not
 // open. The envelope and the client are not needed after this. What is not such

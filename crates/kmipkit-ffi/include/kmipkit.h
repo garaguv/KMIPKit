@@ -287,6 +287,13 @@ typedef struct kmip_profile kmip_profile;
 typedef struct kmip_pool kmip_pool;
 
 /**
+ * The turn of a call that waits for a connection of a pool. It must not outlive the
+ * pool. The calls on one turn are made one at a time, `kmip_pool_turn_take` and
+ * `kmip_pool_turn_free` too, and neither of these two is called inside its own `told`.
+ */
+typedef struct kmip_pool_turn kmip_pool_turn;
+
+/**
  * Where a transport of the caller leaves the answer to a request. The
  * answer can carry a key: a copy given and then replaced, or left over
  * after a failure, is erased.
@@ -1134,15 +1141,8 @@ size_t kmip_error_unread_answer_length(const kmip_error *error);
 
 /**
  * The encoding the answer that could not be read arrived in
- * (`KMIP_ENCODING_*`); 0, `KMIP_ENCODING_TTLV`, also if nothing was kept:
- * `kmip_error_unread_encoding` says it then too.
- */
-uint32_t kmip_error_unread_answer_encoding(const kmip_error *error);
-
-/**
- * The encoding the answer that could not be read arrived in
- * (`KMIP_ENCODING_*`), kept or not. 0, `KMIP_ENCODING_TTLV`, also for an error
- * of anything else: `kmip_error_has_unread_answer` tells it. From 1.6.0 on.
+ * (`KMIP_ENCODING_*`), kept or not. `KMIP_ENCODING_UNKNOWN` for an error of
+ * anything else. From 1.6.0 on.
  */
 uint32_t kmip_error_unread_encoding(const kmip_error *error);
 
@@ -1561,6 +1561,12 @@ char *kmip_item_describe(const kmip_item *item);
 #define KMIP_ENCODING_XML 2u
 
 /**
+ * The encoding is not known, or there was no message: only read, never given
+ * to a function. From 2.0.0 on.
+ */
+#define KMIP_ENCODING_UNKNOWN 0xFFFFFFFFu
+
+/**
  * Writes an item in one of the three encodings: the bytes of TTLV, or the
  * UTF-8 text of JSON or XML (with no zero byte at the end). `out`, from
  * `KMIP_BUFFER_INIT`, is for the caller to free with `kmip_buffer_free`.
@@ -1839,7 +1845,7 @@ bool kmip_value_in_version(uint32_t tag, uint32_t value, uint32_t version);
  * the bindings refuse a library of another ABI. The rule is
  * docs/decisions/0021-versions-and-releases.md.
  */
-#define KMIP_ABI_VERSION 2u
+#define KMIP_ABI_VERSION 3u
 
 /**
  * The version of the binary interface of the library that is running:
@@ -3211,8 +3217,9 @@ typedef struct kmip_options {
     size_t max_depth;
     /**
      * How long a pool makes a caller wait for a connection, in
-     * milliseconds. 0, the default, or negative: for as long as it takes.
-     * `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and fails at once.
+     * milliseconds. 0: until 30 seconds pass without any coming back;
+     * negative: for as long as it takes. `KMIP_NO_WAIT`, from 1.5.0 on: it
+     * does not wait, and fails at once.
      */
     int64_t pool_wait_ms;
     /**
@@ -4173,7 +4180,7 @@ kmip_status kmip_connect(const kmip_options *options, kmip_client **client, kmip
  *
  * What was changed on a client of a pool (`kmip_client_set_trace`,
  * `kmip_client_add_credential`, `kmip_client_add_vendor`,
- * `kmip_client_set_unreadable_attributes`, `kmip_client_set_settings`)
+ * `kmip_client_set_settings`)
  * ends here: the pool lends the
  * connection again as it makes them, and a trace function set on it is not
  * called after this returns.
@@ -4271,15 +4278,6 @@ kmip_status kmip_client_add_vendor(
     kmip_error **error);
 
 /**
- * Changes what the client does with attributes it cannot read
- * (`KMIP_UNREADABLE_ATTRIBUTES_*`).
- */
-kmip_status kmip_client_set_unreadable_attributes(
-    kmip_client *client,
-    uint32_t unreadable_attributes,
-    kmip_error **error);
-
-/**
  * Changes the settings of the connection from now on: what `settings` says
  * over what the client had (its `kmip_options`, their profile, and what it
  * was told since); a field that is 0 leaves that setting as it was. A call
@@ -4355,6 +4353,47 @@ kmip_status kmip_pool_try_get(
     const kmip_pool *pool_pointer,
     kmip_client **client,
     kmip_error **error);
+
+/**
+ * Called when what a `kmip_pool_turn` waits for has come, with the `user` given
+ * with it.
+ */
+typedef void (*kmip_turn_told)(void *);
+
+/**
+ * `kmip_pool_get` in two parts, for a program with a loop of its own, which must not
+ * wait in a thread: this takes a turn, in the same queue as every other call, and does
+ * not wait. When `kmip_pool_turn_left_ms` gives 0, `kmip_pool_turn_take` has a connection
+ * for it, or its error. Ask it at once, and when `told` is called or that time passes.
+ *
+ * `told` may be null. It is called from any thread, and not once
+ * `kmip_pool_turn_take` or `kmip_pool_turn_free` have returned; it must not block nor
+ * use the pool. From 2.0.0 on.
+ */
+kmip_status kmip_pool_turn_new(
+    const kmip_pool *pool_pointer,
+    kmip_turn_told told,
+    void *user,
+    kmip_pool_turn **turn,
+    kmip_error **error);
+
+/**
+ * How many milliseconds the call may still wait: 0 once it has a connection or an
+ * error, negative if it has no limit. 0 if `turn` is null.
+ */
+int64_t kmip_pool_turn_left_ms(const kmip_pool_turn *turn);
+
+/**
+ * The connection of the turn, as `kmip_pool_get` gives it, which may have to open it;
+ * or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
+ * returns.
+ */
+kmip_status kmip_pool_turn_take(kmip_pool_turn *turn, kmip_client **client, kmip_error **error);
+
+/**
+ * Leaves the queue: a turn that is not to be taken. Null is accepted.
+ */
+void kmip_pool_turn_free(kmip_pool_turn *turn);
 
 /**
  * How many connections the pool may have.
@@ -4905,7 +4944,8 @@ typedef struct kmip_wait {
     /**
      * How long without any answer of the server before it gives up, counted from
      * the last one. 0: 60 seconds; `KMIP_NO_LIMIT`: it never does. A negative is
-     * refused.
+     * refused. A pause that is longer (`every_ms`) does not end the wait: the
+     * next *Poll* is sent.
      */
     int64_t silence_ms;
     /**
@@ -6072,16 +6112,6 @@ kmip_status kmip_async_pool_add_vendor(
     kmip_error **error);
 
 /**
- * Changes what the pool does with attributes it cannot read
- * (`KMIP_UNREADABLE_ATTRIBUTES_*`), for the requests that take a connection
- * from now on.
- */
-kmip_status kmip_async_pool_set_unreadable_attributes(
-    const kmip_async_pool *pool_pointer,
-    uint32_t unreadable_attributes,
-    kmip_error **error);
-
-/**
  * Changes the settings of the pool, for the requests that take a connection
  * from now on: what `settings` says over what the pool had; a field that is
  * 0 leaves that setting as it was (`kmip_client_set_settings`). A call
@@ -6157,10 +6187,12 @@ kmip_status kmip_async_pool_set_request_hook(
  *
  * The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
  * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
- * sent. It does not wait for them to be freed: the connection of each, and the
- * thread, end when the last of them is. Give them back before, for nothing of
- * the pool to be left when this returns. While they are all its connections, a
- * request that waits for one fails with `KMIP_STATUS_CONFIGURATION`, and is not sent.
+ * sent; so does data in parts. It does not wait for them to be freed: their
+ * connections are closed before this returns (so the `close` of a
+ * `kmip_async_transport` was called), and the thread ends when the last of them
+ * is. Give them back before, for nothing of the pool to be left when this returns.
+ * While they are all its connections, a request that waits for one fails with
+ * `KMIP_STATUS_CONFIGURATION`, and is not sent.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (`kmip_async_transport.exchange_timeout_ms`, or that of its
@@ -6220,7 +6252,7 @@ const kmip_async_pool *kmip_async_client_pool(const kmip_async_client *client);
  * Gives a client back to its pool. It does not wait, and may be called from any
  * thread, a completion function included: the calls of the client that are in
  * flight end as they would, and the connection is the pool's again when the last
- * one has. If the pool was freed, the connection is closed then. Null is
+ * one has. If the pool was freed, the connection was closed with it. Null is
  * accepted. From 1.5.0 on.
  */
 void kmip_async_client_free(kmip_async_client *client);
@@ -6348,6 +6380,13 @@ typedef struct kmip_async_transport {
      * look at it, and gives the default.
      */
     int64_t exchange_timeout_ms;
+    /**
+     * How long a request waits for the transport while another has it, as
+     * `kmip_options.pool_wait_ms`: 0, until 30 seconds pass without the end of
+     * any; negative, for as long as it takes; `KMIP_NO_WAIT`, not at all. From
+     * 2.0.0 on.
+     */
+    int64_t pool_wait_ms;
 } kmip_async_transport;
 
 /** A `kmip_async_transport` with nothing set. */
@@ -8316,10 +8355,10 @@ void kmip_sealed_info_free(kmip_sealed_info *info);
  * of 1.5, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
  * key is reused): `sealed_key`
  * receives it. For one that several columns share, or that a program older
- * than 1.6.0 reads; for any other, `kmip_blind_index_new_key_for`. The program
- * keeps it: if it is lost, every fingerprint must be computed again.
+ * than 1.6.0 reads; for any other, `kmip_blind_index_new_key`. The program
+ * keeps it: if it is lost, every fingerprint must be computed again. From 2.0.0 on.
  */
-kmip_status kmip_blind_index_new_key(
+kmip_status kmip_blind_index_new_key_for_any_column(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     kmip_buffer *sealed_key,
@@ -8334,7 +8373,7 @@ kmip_status kmip_blind_index_new_key(
  * `kmip_envelope_rewrap` moves it to another KMS key, and the fingerprints do
  * not change. From 1.6.0 on.
  */
-kmip_status kmip_blind_index_new_key_for(
+kmip_status kmip_blind_index_new_key(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     const uint8_t *context,
@@ -8343,7 +8382,7 @@ kmip_status kmip_blind_index_new_key_for(
     kmip_error **error);
 
 /**
- * The key `sealed_key`, of no column (`kmip_blind_index_new_key`, and every
+ * The key `sealed_key`, of no column (`kmip_blind_index_new_key_for_any_column`, and every
  * one before 1.6.0) or already of the column that `context` names, sealed
  * again for that column alone, with one *Decrypt* and one *Encrypt* of
  * `client` (none if the data key is in the cache, or one is reused): `bound_key`
@@ -8361,8 +8400,8 @@ kmip_status kmip_blind_index_bind_key(
     kmip_error **error);
 
 /**
- * The index of one column, with the key that `kmip_blind_index_new_key_for`
- * or `kmip_blind_index_new_key` gave, with one *Decrypt* of `client` (none if
+ * The index of one column, with the key that `kmip_blind_index_new_key`
+ * or `kmip_blind_index_new_key_for_any_column` gave, with one *Decrypt* of `client` (none if
  * the data key is in the cache). `context`
  * names the column, as `customers.iban`: equal values of columns with different
  * contexts have different fingerprints, and the key of another column does not
@@ -8782,8 +8821,8 @@ kmip_status kmip_tape_attributes_to_locate(
 #define KMIP_TRANSFER_MATERIAL_CLEAR 4u
 
 /**
- * How a transfer is done (`kmip_transfer`). What is zero or null is the
- * default.
+ * How a transfer is done (`kmip_transfer`). Give `everything` or `only`; what
+ * else is zero or null is the default.
  */
 typedef struct kmip_transfer_options {
     /**
@@ -8819,10 +8858,15 @@ typedef struct kmip_transfer_options {
      */
     const char *wrapping_key_in_target;
     /**
-     * Only these objects, by their *Unique Identifier* in the source. Null
-     * `items`: every one the client can see; a list of none moves none.
+     * Only these objects, by their *Unique Identifier* in the source; a list
+     * of none, with its `items`, moves none. Null `items`: say `everything`.
      */
     kmip_text_list only;
+    /**
+     * Every object that the client of the source can see. Either this or
+     * `only` has to be given, and not both. From 2.0.0 on.
+     */
+    bool everything;
 } kmip_transfer_options;
 
 /** A `kmip_transfer_options` with nothing set. */
@@ -8895,7 +8939,7 @@ typedef struct kmip_transferred_object {
 /**
  * Moves the objects of the server of `source` to that of `target`, which are
  * two clients, each with its own version of KMIP and profile. The source is
- * only read. `options` may be null: the defaults.
+ * only read. `options` says what to move, and how.
  *
  * `source_name` is a name for the source, that you choose and keep: 1 to 64
  * letters, digits, `-`, `_` or `.`. Every object that is made has it, in an

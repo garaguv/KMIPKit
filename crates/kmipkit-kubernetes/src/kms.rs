@@ -394,7 +394,8 @@ fn connect(
     }
     if let Some(text) = &spec.kmip_version {
         let version = Version::ALL
-            .into_iter()
+            .iter()
+            .copied()
             .find(|version| version.to_string() == *text)
             .ok_or_else(|| invalid(format!("kmipVersion {text:?}: 2.0, 2.1 or 3.0")))?;
         builder = builder.version(version);

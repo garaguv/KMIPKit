@@ -325,29 +325,13 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ERROR_UNREAD_ANSWER_ENCODING =
-        Library.function("kmip_error_unread_answer_encoding", FunctionDescriptor.of(JAVA_INT, ADDRESS));
-
-    /**
-     * The encoding the answer that could not be read arrived in
-     * ({@code KMIP_ENCODING_*}); 0, {@code KMIP_ENCODING_TTLV}, also if nothing was kept:
-     * {@code kmip_error_unread_encoding} says it then too.
-     */
-    static int kmip_error_unread_answer_encoding(MemorySegment error) {
-        try {
-            return (int) KMIP_ERROR_UNREAD_ANSWER_ENCODING.invokeExact(error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_ERROR_UNREAD_ENCODING =
         Library.function("kmip_error_unread_encoding", FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
     /**
      * The encoding the answer that could not be read arrived in
-     * ({@code KMIP_ENCODING_*}), kept or not. 0, {@code KMIP_ENCODING_TTLV}, also for an error
-     * of anything else: {@code kmip_error_has_unread_answer} tells it. From 1.6.0 on.
+     * ({@code KMIP_ENCODING_*}), kept or not. {@code KMIP_ENCODING_UNKNOWN} for an error of
+     * anything else. From 1.6.0 on.
      */
     static int kmip_error_unread_encoding(MemorySegment error) {
         try {
@@ -3174,7 +3158,7 @@ final class Native {
      *
      * What was changed on a client of a pool ({@code kmip_client_set_trace},
      * {@code kmip_client_add_credential}, {@code kmip_client_add_vendor},
-     * {@code kmip_client_set_unreadable_attributes}, {@code kmip_client_set_settings})
+     * {@code kmip_client_set_settings})
      * ends here: the pool lends the
      * connection again as it makes them, and a trace function set on it is not
      * called after this returns.
@@ -3298,21 +3282,6 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_CLIENT_SET_UNREADABLE_ATTRIBUTES =
-        Library.function("kmip_client_set_unreadable_attributes", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
-
-    /**
-     * Changes what the client does with attributes it cannot read
-     * ({@code KMIP_UNREADABLE_ATTRIBUTES_*}).
-     */
-    static int kmip_client_set_unreadable_attributes(MemorySegment client, int unreadableAttributes, MemorySegment error) {
-        try {
-            return (int) KMIP_CLIENT_SET_UNREADABLE_ATTRIBUTES.invokeExact(client, unreadableAttributes, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_CLIENT_SET_SETTINGS =
         Library.function("kmip_client_set_settings", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -3424,6 +3393,72 @@ final class Native {
     static int kmip_pool_try_get(MemorySegment poolPointer, MemorySegment client, MemorySegment error) {
         try {
             return (int) KMIP_POOL_TRY_GET.invokeExact(poolPointer, client, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_TURN_NEW =
+        Library.function("kmip_pool_turn_new", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_pool_get} in two parts, for a program with a loop of its own, which must not
+     * wait in a thread: this takes a turn, in the same queue as every other call, and does
+     * not wait. When {@code kmip_pool_turn_left_ms} gives 0, {@code kmip_pool_turn_take} has a connection
+     * for it, or its error. Ask it at once, and when {@code told} is called or that time passes.
+     *
+     * {@code told} may be null. It is called from any thread, and not once
+     * {@code kmip_pool_turn_take} or {@code kmip_pool_turn_free} have returned; it must not block nor
+     * use the pool. From 2.0.0 on.
+     */
+    static int kmip_pool_turn_new(MemorySegment poolPointer, MemorySegment told, MemorySegment user, MemorySegment turn, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_TURN_NEW.invokeExact(poolPointer, told, user, turn, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_TURN_LEFT_MS =
+        Library.function("kmip_pool_turn_left_ms", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many milliseconds the call may still wait: 0 once it has a connection or an
+     * error, negative if it has no limit. 0 if {@code turn} is null.
+     */
+    static long kmip_pool_turn_left_ms(MemorySegment turn) {
+        try {
+            return (long) KMIP_POOL_TURN_LEFT_MS.invokeExact(turn);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_TURN_TAKE =
+        Library.function("kmip_pool_turn_take", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The connection of the turn, as {@code kmip_pool_get} gives it, which may have to open it;
+     * or its error. If it is not its turn yet, it waits. It frees the turn, whatever it
+     * returns.
+     */
+    static int kmip_pool_turn_take(MemorySegment turn, MemorySegment client, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_TURN_TAKE.invokeExact(turn, client, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_TURN_FREE =
+        Library.function("kmip_pool_turn_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Leaves the queue: a turn that is not to be taken. Null is accepted.
+     */
+    static void kmip_pool_turn_free(MemorySegment turn) {
+        try {
+            KMIP_POOL_TURN_FREE.invokeExact(turn);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5151,24 +5186,6 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ASYNC_POOL_SET_UNREADABLE_ATTRIBUTES =
-        Library.function("kmip_async_pool_set_unreadable_attributes", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
-
-    /**
-     * Changes what the pool does with attributes it cannot read
-     * ({@code KMIP_UNREADABLE_ATTRIBUTES_*}), for the requests that take a connection
-     * from now on.
-     *
-     * Only in a library built with its feature {@code async} (the default).
-     */
-    static int kmip_async_pool_set_unreadable_attributes(MemorySegment poolPointer, int unreadableAttributes, MemorySegment error) {
-        try {
-            return (int) KMIP_ASYNC_POOL_SET_UNREADABLE_ATTRIBUTES.invokeExact(poolPointer, unreadableAttributes, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_ASYNC_POOL_SET_SETTINGS =
         Library.function("kmip_async_pool_set_settings", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -5278,10 +5295,12 @@ final class Native {
      *
      * The clients taken from the pool ({@code kmip_async_pool_get}) are closed too: from
      * then on their calls fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
-     * sent. It does not wait for them to be freed: the connection of each, and the
-     * thread, end when the last of them is. Give them back before, for nothing of
-     * the pool to be left when this returns. While they are all its connections, a
-     * request that waits for one fails with {@code KMIP_STATUS_CONFIGURATION}, and is not sent.
+     * sent; so does data in parts. It does not wait for them to be freed: their
+     * connections are closed before this returns (so the {@code close} of a
+     * {@code kmip_async_transport} was called), and the thread ends when the last of them
+     * is. Give them back before, for nothing of the pool to be left when this returns.
+     * While they are all its connections, a request that waits for one fails with
+     * {@code KMIP_STATUS_CONFIGURATION}, and is not sent.
      *
      * A request a {@code kmip_async_transport} never answers fails when its time is
      * over ({@code kmip_async_transport.exchange_timeout_ms}, or that of its
@@ -5370,7 +5389,7 @@ final class Native {
      * Gives a client back to its pool. It does not wait, and may be called from any
      * thread, a completion function included: the calls of the client that are in
      * flight end as they would, and the connection is the pool's again when the last
-     * one has. If the pool was freed, the connection is closed then. Null is
+     * one has. If the pool was freed, the connection was closed with it. Null is
      * accepted. From 1.5.0 on.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -7633,27 +7652,27 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY =
-        Library.function("kmip_blind_index_new_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY_FOR_ANY_COLUMN =
+        Library.function("kmip_blind_index_new_key_for_any_column", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * A new random key for the fingerprints that opens for any column, as those
      * of 1.5, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client} (none if a data
      * key is reused): {@code sealed_key}
      * receives it. For one that several columns share, or that a program older
-     * than 1.6.0 reads; for any other, {@code kmip_blind_index_new_key_for}. The program
-     * keeps it: if it is lost, every fingerprint must be computed again.
+     * than 1.6.0 reads; for any other, {@code kmip_blind_index_new_key}. The program
+     * keeps it: if it is lost, every fingerprint must be computed again. From 2.0.0 on.
      */
-    static int kmip_blind_index_new_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, MemorySegment error) {
+    static int kmip_blind_index_new_key_for_any_column(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, MemorySegment error) {
         try {
-            return (int) KMIP_BLIND_INDEX_NEW_KEY.invokeExact(envelopePointer, client, sealedKey, error);
+            return (int) KMIP_BLIND_INDEX_NEW_KEY_FOR_ANY_COLUMN.invokeExact(envelopePointer, client, sealedKey, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
     }
 
-    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY_FOR =
-        Library.function("kmip_blind_index_new_key_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY =
+        Library.function("kmip_blind_index_new_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
 
     /**
      * A new random key for the fingerprints of the column that {@code context} names,
@@ -7664,9 +7683,9 @@ final class Native {
      * {@code kmip_envelope_rewrap} moves it to another KMS key, and the fingerprints do
      * not change. From 1.6.0 on.
      */
-    static int kmip_blind_index_new_key_for(MemorySegment envelopePointer, MemorySegment client, MemorySegment context, long contextLen, MemorySegment sealedKey, MemorySegment error) {
+    static int kmip_blind_index_new_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment context, long contextLen, MemorySegment sealedKey, MemorySegment error) {
         try {
-            return (int) KMIP_BLIND_INDEX_NEW_KEY_FOR.invokeExact(envelopePointer, client, context, contextLen, sealedKey, error);
+            return (int) KMIP_BLIND_INDEX_NEW_KEY.invokeExact(envelopePointer, client, context, contextLen, sealedKey, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -7676,7 +7695,7 @@ final class Native {
         Library.function("kmip_blind_index_bind_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
 
     /**
-     * The key {@code sealed_key}, of no column ({@code kmip_blind_index_new_key}, and every
+     * The key {@code sealed_key}, of no column ({@code kmip_blind_index_new_key_for_any_column}, and every
      * one before 1.6.0) or already of the column that {@code context} names, sealed
      * again for that column alone, with one <em>Decrypt</em> and one <em>Encrypt</em> of
      * {@code client} (none if the data key is in the cache, or one is reused): {@code bound_key}
@@ -7695,8 +7714,8 @@ final class Native {
         Library.function("kmip_blind_index_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
 
     /**
-     * The index of one column, with the key that {@code kmip_blind_index_new_key_for}
-     * or {@code kmip_blind_index_new_key} gave, with one <em>Decrypt</em> of {@code client} (none if
+     * The index of one column, with the key that {@code kmip_blind_index_new_key}
+     * or {@code kmip_blind_index_new_key_for_any_column} gave, with one <em>Decrypt</em> of {@code client} (none if
      * the data key is in the cache). {@code context}
      * names the column, as {@code customers.iban}: equal values of columns with different
      * contexts have different fingerprints, and the key of another column does not
@@ -8111,7 +8130,7 @@ final class Native {
     /**
      * Moves the objects of the server of {@code source} to that of {@code target}, which are
      * two clients, each with its own version of KMIP and profile. The source is
-     * only read. {@code options} may be null: the defaults.
+     * only read. {@code options} says what to move, and how.
      *
      * {@code source_name} is a name for the source, that you choose and keep: 1 to 64
      * letters, digits, {@code -}, {@code _} or {@code .}. Every object that is made has it, in an
@@ -8893,6 +8912,13 @@ final class Native {
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS);
 
     /**
+     * Called when what a {@code kmip_pool_turn} waits for has come, with the {@code user} given
+     * with it.
+     */
+    static final FunctionDescriptor KMIP_TURN_TOLD =
+        FunctionDescriptor.ofVoid(ADDRESS);
+
+    /**
      * Called when a request is answered, on the thread of the pool, with the
      * {@code user} given with the request: {@code status} says how it went; if it went
      * well {@code response} points to the response structure of the operation (a
@@ -9224,7 +9250,6 @@ final class Native {
         "kmip_error_is_not_in_version",
         "kmip_error_unread_answer",
         "kmip_error_unread_answer_length",
-        "kmip_error_unread_answer_encoding",
         "kmip_error_unread_encoding",
         "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
@@ -9397,7 +9422,6 @@ final class Native {
         "kmip_client_add_credential",
         "kmip_client_remove_credential",
         "kmip_client_add_vendor",
-        "kmip_client_set_unreadable_attributes",
         "kmip_client_set_settings",
         "kmip_client_settings",
         "kmip_client_set_trace",
@@ -9405,6 +9429,10 @@ final class Native {
         "kmip_pool_new",
         "kmip_pool_get",
         "kmip_pool_try_get",
+        "kmip_pool_turn_new",
+        "kmip_pool_turn_left_ms",
+        "kmip_pool_turn_take",
+        "kmip_pool_turn_free",
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",
@@ -9493,7 +9521,6 @@ final class Native {
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
         "kmip_async_pool_add_vendor",
-        "kmip_async_pool_set_unreadable_attributes",
         "kmip_async_pool_set_settings",
         "kmip_async_pool_settings",
         "kmip_async_pool_set_trace",
@@ -9619,8 +9646,8 @@ final class Native {
         "kmip_envelope_info",
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
+        "kmip_blind_index_new_key_for_any_column",
         "kmip_blind_index_new_key",
-        "kmip_blind_index_new_key_for",
         "kmip_blind_index_bind_key",
         "kmip_blind_index_open",
         "kmip_blind_index_open_bound",

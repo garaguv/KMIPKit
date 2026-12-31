@@ -1,5 +1,6 @@
 //! Several connections to one server, shared between threads.
 
+use std::collections::VecDeque;
 use std::fmt;
 use std::ops::{Deref, DerefMut};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -7,7 +8,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use super::core::{self as client_core, Core};
-use super::{CallOptions, Client, ClientBuilder, Error, Event};
+use super::{CallOptions, Client, ClientBuilder, DEFAULT_POOL_WAIT, Error, Event};
 use crate::Version;
 use crate::logging::{self, Ids, log_line_of};
 use crate::protocol::operations::Operation;
@@ -55,7 +56,8 @@ struct Shared {
     builder: ClientBuilder,
     size: usize,
     state: Mutex<State>,
-    returned: Condvar,
+    #[cfg(test)]
+    ahead: Mutex<Duration>,
     /// Set by `Pool::close`, with the state locked; each client lent has it.
     /// What each client lent knows of the pool.
     lender: Arc<Lender>,
@@ -75,6 +77,16 @@ impl Lender {
     fn running(&self) -> MutexGuard<'_, usize> {
         self.running.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+/// How long a call waits in all for a connection of a pool, blocking or
+/// asynchronous, `None` for ever: what the program `said`, or until
+/// [`DEFAULT_POOL_WAIT`] passes without a connection coming back. The last came
+/// back when the call had waited `moved`; zero, none since it waits. One that comes
+/// back after that time gives more to an asynchronous call whose timer the machine
+/// has not run yet: what is promised is that it does not wait when none comes.
+pub(super) fn patience(said: Option<Option<Duration>>, moved: Duration) -> Option<Duration> {
+    said.unwrap_or(Some(moved + DEFAULT_POOL_WAIT))
 }
 
 /// A request of a client a pool lent, counted while it is under way.
@@ -114,6 +126,167 @@ struct State {
     open: usize,
     /// The version the first connection agreed on.
     version: Option<Version>,
+    /// When the last connection came back.
+    came_back: Option<Instant>,
+    /// The calls that wait for a connection, in their order. While there is one, the
+    /// pool has no place that is free ([`Shared::serve`]).
+    queue: VecDeque<Arc<Ticket>>,
+}
+
+/// A connection for a call: one nobody uses, or the place of one to open, counted
+/// already. Boxed: it lives until it is taken.
+enum Place {
+    Idle(Box<Client>),
+    Open,
+}
+
+/// A call that waits.
+struct Ticket {
+    began: Instant,
+    until: Option<Instant>,
+    given: Mutex<Given>,
+    /// Told, with the state of the pool, when something is given.
+    come: Condvar,
+    /// The same, for a call that does not wait in a thread; `None` once its turn is
+    /// over.
+    told: Mutex<Option<ToldTurn>>,
+}
+
+/// What a call that does not wait in a thread is told with.
+#[doc(hidden)]
+pub type ToldTurn = Box<dyn Fn() + Send>;
+
+enum Given {
+    Nothing,
+    Place(Place),
+    /// Its time was over when its turn came: that time.
+    Late(Duration),
+}
+
+impl Ticket {
+    fn given(&self) -> MutexGuard<'_, Given> {
+        self.given.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// The turn of a call in the queue of a pool: dropping it leaves the queue. For the C
+/// library, whose callers may wait without a thread: it is not part of the API.
+#[doc(hidden)]
+pub struct Turn {
+    pool: Pool,
+    ticket: Arc<Ticket>,
+    /// Whether there was no connection when it came.
+    queued: bool,
+}
+
+/// How often to ask, while a call waits, whether it gives up, and what to ask.
+type Asked<'a> = Option<(Duration, &'a mut dyn FnMut() -> bool)>;
+
+impl Turn {
+    /// How long it may still wait: zero once it has a connection or an error,
+    /// `None` for ever.
+    pub fn left(&self) -> Option<Duration> {
+        let shared = &self.pool.shared;
+        let state = self.pool.lock();
+        if self.pool.is_closed() || !matches!(*self.ticket.given(), Given::Nothing) {
+            return Some(Duration::ZERO);
+        }
+        let elapsed = shared.now().duration_since(self.ticket.began);
+        let limit = shared.limit(&state, &self.ticket);
+        limit.map(|limit| limit.saturating_sub(elapsed))
+    }
+
+    /// The connection, opened if it has to be; or the error of a pool that is closed
+    /// or of a wait that is over. It waits if it is not its turn yet.
+    pub fn take(self) -> Result<PooledClient, Error> {
+        self.taken(None)
+    }
+
+    fn taken(self, mut asked: Asked<'_>) -> Result<PooledClient, Error> {
+        let shared = &self.pool.shared;
+        let elapsed = || shared.now().duration_since(self.ticket.began);
+        let place = loop {
+            let state = self.pool.lock();
+            if self.pool.is_closed() {
+                return Err(Error::PoolClosed);
+            }
+            let late = match std::mem::replace(&mut *self.ticket.given(), Given::Nothing) {
+                Given::Place(place) => break place,
+                Given::Late(limit) => Some(limit),
+                Given::Nothing => None,
+            };
+            let (limit, waited) = (shared.limit(&state, &self.ticket), elapsed());
+            if let Some(limit) = late.or(limit.filter(|limit| *limit <= waited)) {
+                drop(state);
+                return Err(self.pool.late(limit, elapsed()));
+            }
+            let left = limit.map(|limit| limit - waited);
+            let step = asked.as_ref().map(|(step, _)| *step);
+            let come = &self.ticket.come;
+            drop(match left.into_iter().chain(step).min() {
+                None => come.wait(state).unwrap_or_else(PoisonError::into_inner),
+                Some(left) => {
+                    let woken = come.wait_timeout(state, left);
+                    woken.unwrap_or_else(PoisonError::into_inner).0
+                }
+            });
+            // A function of the program: without the lock, and before it takes one.
+            if asked.as_mut().is_some_and(|(_, gives_up)| gives_up()) {
+                let waited = elapsed();
+                self.pool.waited(Some(waited));
+                return Err(Error::PoolTimeout { waited });
+            }
+        };
+        let waited = self.queued.then(elapsed);
+        match place {
+            Place::Idle(client) => {
+                let lent = self.pool.lend(*client);
+                self.pool.waited(waited);
+                Ok(lent)
+            }
+            Place::Open => self.pool.open(self.ticket.until, waited),
+        }
+    }
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let told = self.ticket.told.lock();
+        *told.unwrap_or_else(PoisonError::into_inner) = None;
+        let shared = &self.pool.shared;
+        let mut state = self.pool.lock();
+        state
+            .queue
+            .retain(|other| !Arc::ptr_eq(other, &self.ticket));
+        let given = std::mem::replace(&mut *self.ticket.given(), Given::Nothing);
+        let client = match given {
+            Given::Place(Place::Idle(client)) if !self.pool.is_closed() => {
+                state.idle.push(*client);
+                None
+            }
+            Given::Place(place) => {
+                state.open -= 1;
+                Some(place)
+            }
+            _ => None,
+        };
+        let told = shared.serve(&mut state);
+        drop(state);
+        tell(told);
+        drop(client);
+    }
+}
+
+/// Tells those that have something now. Without the lock: it may be a function of the
+/// program.
+fn tell(told: Vec<Arc<Ticket>>) {
+    for ticket in told {
+        // Held meanwhile: whoever ends the turn waits for this.
+        let told = ticket.told.lock();
+        if let Some(told) = &*told.unwrap_or_else(PoisonError::into_inner) {
+            told();
+        }
+    }
 }
 
 impl Pool {
@@ -142,8 +315,11 @@ impl Pool {
                     idle: Vec::new(),
                     open: 0,
                     version: None,
+                    came_back: None,
+                    queue: VecDeque::new(),
                 }),
-                returned: Condvar::new(),
+                #[cfg(test)]
+                ahead: Mutex::default(),
                 lender: Arc::default(),
             }),
         })
@@ -155,9 +331,8 @@ impl Pool {
     /// one to come back. Fails only if a new connection cannot be opened, or
     /// if the pool was closed ([`close`](Pool::close)).
     ///
-    /// It waits for as long as it takes unless the builder said otherwise
-    /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
-    /// [`Error::PoolTimeout`].
+    /// Once 30 seconds pass without any coming back, or what the builder said
+    /// ([`ClientBuilder::pool_wait`]), it fails with [`Error::PoolTimeout`].
     pub fn get(&self) -> Result<PooledClient, Error> {
         self.get_until(None, None)
     }
@@ -168,76 +343,52 @@ impl Pool {
     pub(crate) fn get_until(
         &self,
         until: Option<Instant>,
-        mut asked: Option<(Duration, &mut dyn FnMut() -> bool)>,
+        asked: Asked<'_>,
     ) -> Result<PooledClient, Error> {
-        let started = Instant::now();
-        let mut waited = false;
+        self.turn(until, None).taken(asked)
+    }
+
+    /// A turn for a call: at once if there is a connection for it, and in the queue if
+    /// not. `told` is called when what it waits for has come, from any thread, and
+    /// not once the turn is over.
+    #[doc(hidden)]
+    pub fn turn(&self, until: Option<Instant>, told: Option<ToldTurn>) -> Turn {
         let mut state = self.lock();
-        let builder = loop {
-            match self.next(&mut state) {
-                Next::Idle(client) => {
-                    drop(state);
-                    let waited = waited.then(|| started.elapsed());
-                    let lent = self.lend(*client);
-                    self.waited(waited);
-                    return Ok(lent);
-                }
-                Next::Open(builder) => break builder.connecting_by(until),
-                Next::Closed => return Err(Error::PoolClosed),
-                Next::Full => {
-                    waited = true;
-                    if let Some((_, gives_up)) = &mut asked {
-                        // A function of the program: without the lock.
-                        drop(state);
-                        if gives_up() {
-                            let waited = started.elapsed();
-                            self.waited(Some(waited));
-                            return Err(Error::PoolTimeout { waited });
-                        }
-                        state = self.lock();
-                        // One may have come back meanwhile, and nobody was told.
-                        if state.open < self.shared.size || !state.idle.is_empty() {
-                            continue;
-                        }
-                    }
-                    let left = until.map(|until| until.saturating_duration_since(started));
-                    let limit = self.shared.builder.pool_wait.into_iter().chain(left).min();
-                    let elapsed = started.elapsed();
-                    if let Some(limit) = limit.filter(|limit| *limit <= elapsed) {
-                        drop(state);
-                        log_line_of!(
-                            warn,
-                            logging::POOL,
-                            Ids::NONE,
-                            "pool={} had no free connection after {}",
-                            self.shared.id,
-                            logging::Time(limit)
-                        );
-                        self.waited(Some(elapsed));
-                        return Err(Error::PoolTimeout { waited: limit });
-                    }
-                    let step = asked.as_ref().map(|(step, _)| *step);
-                    let returned = &self.shared.returned;
-                    let now = limit
-                        .map(|limit| limit - elapsed)
-                        .into_iter()
-                        .chain(step)
-                        .min();
-                    state = match now {
-                        None => returned.wait(state),
-                        Some(now) => returned
-                            .wait_timeout(state, now)
-                            .map(|(state, _)| state)
-                            .map_err(|poisoned| {
-                                std::sync::PoisonError::new(poisoned.into_inner().0)
-                            }),
-                    }
-                    .unwrap_or_else(|poisoned| poisoned.into_inner());
-                }
-            }
+        let place = match self.is_closed() {
+            true => None,
+            false => self.shared.place(&mut state),
         };
+        let queued = place.is_none();
+        let ticket = Arc::new(Ticket {
+            began: self.shared.now(),
+            until,
+            given: Mutex::new(place.map_or(Given::Nothing, Given::Place)),
+            come: Condvar::new(),
+            told: Mutex::new(told),
+        });
+        if queued && !self.is_closed() {
+            state.queue.push_back(Arc::clone(&ticket));
+        }
         drop(state);
-        self.open(builder, waited.then(|| started.elapsed()))
+        Turn {
+            pool: self.clone(),
+            ticket,
+            queued,
+        }
+    }
+
+    /// The error of a call that waited until its `limit`.
+    fn late(&self, limit: Duration, elapsed: Duration) -> Error {
+        log_line_of!(
+            warn,
+            logging::POOL,
+            Ids::NONE,
+            "pool={} had no free connection after {}",
+            self.shared.id,
+            logging::Time(limit)
+        );
+        self.waited(Some(elapsed));
+        Error::PoolTimeout { waited: limit }
     }
 
     /// Tells the trace how long a call waited for a connection, if it did.
@@ -252,14 +403,18 @@ impl Pool {
     /// Like [`get`](Pool::get), without waiting: `None` if every connection
     /// is in use and the pool is at its size.
     pub fn try_get(&self) -> Option<Result<PooledClient, Error>> {
-        // The lock is let go of at once: lending and opening log.
-        let next = self.next(&mut self.lock());
-        match next {
-            Next::Idle(client) => Some(Ok(self.lend(*client))),
-            Next::Open(builder) => Some(self.open(*builder, None)),
-            Next::Closed => Some(Err(Error::PoolClosed)),
-            Next::Full => None,
-        }
+        let place = {
+            // With the lock: the pool is not closed between the two.
+            let mut state = self.lock();
+            if self.is_closed() {
+                return Some(Err(Error::PoolClosed));
+            }
+            self.shared.place(&mut state)?
+        };
+        Some(match place {
+            Place::Idle(client) => Ok(self.lend(*client)),
+            Place::Open => self.open(None, None),
+        })
     }
 
     /// Sends one request through a client of the pool, taken for it with
@@ -312,8 +467,12 @@ impl Pool {
         }
         let idle = std::mem::take(&mut state.idle);
         state.open -= idle.len();
+        let waiting: Vec<_> = state.queue.drain(..).collect();
         drop(state);
-        self.shared.returned.notify_all();
+        for ticket in &waiting {
+            ticket.come.notify_one();
+        }
+        tell(waiting);
         self.shared.log_closed(idle.len());
     }
 
@@ -435,31 +594,11 @@ impl Pool {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    /// What a thread that wants a client does next. `Open` has already
-    /// counted the connection it is about to open.
-    fn next(&self, state: &mut State) -> Next {
-        if self.is_closed() {
-            return Next::Closed;
-        }
-        if let Some(client) = state.idle.pop() {
-            return Next::Idle(Box::new(client));
-        }
-        if state.open >= self.shared.size {
-            return Next::Full;
-        }
-        state.open += 1;
-        let builder = self.shared.builder.clone();
-        Next::Open(Box::new(match state.version {
-            Some(version) => builder.version(version),
-            None => builder,
-        }))
-    }
-
     /// Opens a connection already counted. Called without the lock, so
     /// that the other threads do not wait for the handshake.
     fn open(
         &self,
-        builder: ClientBuilder,
+        until: Option<Instant>,
         waited: Option<Duration>,
     ) -> Result<PooledClient, Error> {
         // Until the client exists, the count is given back when this
@@ -467,6 +606,12 @@ impl Pool {
         // trace function that panics while the connection is opened).
         let slot = Slot(Some(&self.shared));
         self.waited(waited);
+        let builder = self.shared.builder.clone().connecting_by(until);
+        let version = self.lock().version;
+        let builder = match version {
+            Some(version) => builder.version(version),
+            None => builder,
+        };
         let mut client = builder.connect()?;
         client.lender = Some(Arc::clone(&self.shared.lender));
         if self.is_closed() {
@@ -498,7 +643,7 @@ impl Pool {
     }
 }
 
-/// A connection [`Pool::next`] counted and [`Pool::open`] has not opened
+/// A connection [`Shared::place`] counted and [`Pool::open`] has not opened
 /// yet, or that did not come back: dropping it takes it off the count,
 /// unless [`Slot::filled`] has said that the connection is open.
 struct Slot<'a>(Option<&'a Shared>);
@@ -520,14 +665,13 @@ impl Drop for Slot<'_> {
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         state.open -= 1;
-        drop(state);
         // Whoever waits may open the connection this one could not.
-        shared.returned.notify_one();
+        let told = shared.serve(&mut state);
+        drop(state);
+        tell(told);
     }
 }
 
-/// What [`Pool::next`] decides. The client is boxed, as the builder is:
-/// the enum lives only until it is matched.
 /// Closing a pool closes its idle connections; the logs say so.
 impl Drop for Shared {
     fn drop(&mut self) {
@@ -543,6 +687,58 @@ impl Drop for Shared {
 }
 
 impl Shared {
+    /// The clock of the waits. A test moves it.
+    fn now(&self) -> Instant {
+        let now = Instant::now();
+        #[cfg(test)]
+        let now = now + *self.ahead.lock().unwrap();
+        now
+    }
+
+    /// A connection for a call, if there is one, or the place to open it.
+    fn place(&self, state: &mut State) -> Option<Place> {
+        if let Some(client) = state.idle.pop() {
+            return Some(Place::Idle(Box::new(client)));
+        }
+        if state.open >= self.size {
+            return None;
+        }
+        state.open += 1;
+        Some(Place::Open)
+    }
+
+    /// How long a call waits in all, `None` for ever.
+    fn limit(&self, state: &State, ticket: &Ticket) -> Option<Duration> {
+        let since = |time: Instant| time.saturating_duration_since(ticket.began);
+        let moved = state.came_back.map_or(Duration::ZERO, since);
+        let patience = patience(self.builder.pool_wait, moved);
+        patience.into_iter().chain(ticket.until.map(since)).min()
+    }
+
+    /// Gives the calls that wait, in their order, the connections there are; those
+    /// whose time is over have none. Whom to [`tell`], without the lock.
+    fn serve(&self, state: &mut State) -> Vec<Arc<Ticket>> {
+        let mut told = Vec::new();
+        while let Some(ticket) = state.queue.pop_front() {
+            let waited = self.now().duration_since(ticket.began);
+            let over = self.limit(state, &ticket).filter(|limit| *limit <= waited);
+            let given = match over {
+                Some(limit) => Given::Late(limit),
+                None => match self.place(state) {
+                    Some(place) => Given::Place(place),
+                    None => {
+                        state.queue.push_front(ticket);
+                        break;
+                    }
+                },
+            };
+            *ticket.given() = given;
+            ticket.come.notify_one();
+            told.push(ticket);
+        }
+        told
+    }
+
     fn log_closed(&self, idle: usize) {
         log_line_of!(
             info,
@@ -552,13 +748,6 @@ impl Shared {
             self.id
         );
     }
-}
-
-enum Next {
-    Idle(Box<Client>),
-    Open(Box<ClientBuilder>),
-    Full,
-    Closed,
 }
 
 impl fmt::Debug for Pool {
@@ -576,8 +765,7 @@ impl fmt::Debug for Pool {
 /// the pool when dropped.
 ///
 /// What is changed on it (`set_trace`, `set_request_hook`,
-/// `add_credential`, `add_vendor`, `set_unreadable_attributes`,
-/// `set_settings`) lasts until then: the next
+/// `add_credential`, `add_vendor`, `set_settings`) lasts until then: the next
 /// to take the connection gets it as the pool's builder says. The pool
 /// itself has no settings to change: they are its builder's, which every
 /// thread shares, and a call that needs others says so itself.
@@ -626,9 +814,13 @@ impl Drop for PooledClient {
                 // `client`, and its connection, end here.
                 return;
             }
+            // Those whose time was over before it came back stay so.
+            let mut told = self.shared.serve(&mut state);
+            state.came_back = Some(self.shared.now());
             state.idle.push(client);
+            told.extend(self.shared.serve(&mut state));
             drop(state);
-            self.shared.returned.notify_one();
+            tell(told);
         }
     }
 }
@@ -636,5 +828,225 @@ impl Drop for PooledClient {
 impl fmt::Debug for PooledClient {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.deref().fmt(f)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const S: fn(u64) -> Duration = Duration::from_secs;
+
+    /// A transport that carries nothing: these tests only lend it.
+    struct Nothing;
+
+    impl crate::transport::Transport for Nothing {
+        fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, crate::transport::Error> {
+            unreachable!("nothing is sent")
+        }
+    }
+
+    /// A pool of one connection that is open.
+    fn of_one(wait: Option<Option<Duration>>) -> Pool {
+        let mut builder = Client::builder("localhost").port(1);
+        if let Some(wait) = wait {
+            builder = builder.pool_wait(wait);
+        }
+        let pool = builder.pool(1).unwrap();
+        let mut state = pool.lock();
+        state.idle.push(Client::over(Nothing, Version::V2_1));
+        state.open = 1;
+        drop(state);
+        pool
+    }
+
+    /// Moves the clock of the pool.
+    fn passes(pool: &Pool, time: Duration) {
+        *pool.shared.ahead.lock().unwrap() += time;
+    }
+
+    const MS: Duration = Duration::from_millis(1);
+    /// More than these tests take, and less than what they ask about.
+    const ABOUT: Duration = Duration::from_secs(1);
+
+    /// Of two that wait for the only connection, one has it at 25 seconds. The other
+    /// waits still a moment before `end`, and then no more.
+    fn second_of_two(wait: Option<Option<Duration>>, end: u64) {
+        let pool = of_one(wait);
+        let lent = pool.get().unwrap();
+        let (first, second) = (pool.turn(None, None), pool.turn(None, None));
+        passes(&pool, S(25));
+        assert!(!first.left().unwrap().is_zero());
+        drop(lent);
+        assert_eq!(first.left(), Some(Duration::ZERO));
+        let _lent = first.take().unwrap();
+        passes(&pool, S(end - 25) - ABOUT);
+        let left = second.left().unwrap();
+        assert!(!left.is_zero() && left <= ABOUT, "{left:?}");
+        passes(&pool, ABOUT);
+        assert_eq!(second.left(), Some(Duration::ZERO));
+        let Err(Error::PoolTimeout { waited }) = second.take() else {
+            panic!("it has a connection")
+        };
+        let waited = waited.checked_sub(S(end)).expect("its whole time");
+        assert!(waited < ABOUT);
+    }
+
+    #[test]
+    fn a_wait_begins_again_when_a_connection_comes_back() {
+        second_of_two(None, 55);
+        // What the program said is the whole wait.
+        second_of_two(Some(Some(S(40))), 40);
+    }
+
+    /// One that comes back when the time of a call is over is not for that call, and
+    /// gives it no more time.
+    #[test]
+    fn a_connection_that_comes_back_late_is_for_another() {
+        for wait in [None, Some(Some(S(30)))] {
+            let pool = of_one(wait);
+            let lent = pool.get().unwrap();
+            let late = pool.turn(None, None);
+            passes(&pool, S(20));
+            let other = pool.turn(None, None);
+            passes(&pool, S(11));
+            drop(lent);
+            assert!(matches!(late.take(), Err(Error::PoolTimeout { waited }) if waited == S(30)));
+            other.take().unwrap();
+        }
+    }
+
+    /// The place of each connection is kept before it is opened, so that a call does
+    /// not wait for another to open its own; and one that is left is for the next.
+    #[test]
+    fn a_turn_keeps_its_place_and_leaves_it() {
+        let told = Arc::new(Mutex::new(0));
+        let pool = Client::builder("localhost").port(1).pool(2).unwrap();
+        let turn = || {
+            let told = Arc::clone(&told);
+            pool.turn(None, Some(Box::new(move || *told.lock().unwrap() += 1)))
+        };
+        let [first, second, third, fourth] = [turn(), turn(), turn(), turn()];
+        let now = |turn: &Turn| turn.left() == Some(Duration::ZERO);
+        assert!(now(&first) && now(&second) && !now(&third) && !now(&fourth));
+        assert_eq!((pool.in_use(), *told.lock().unwrap()), (2, 0));
+        assert!(pool.try_get().is_none());
+        // It is left, for the one that waits first.
+        drop(first);
+        assert!(now(&third) && !now(&fourth));
+        // Nobody listens there. It is not one that comes back.
+        assert!(matches!(second.take(), Err(Error::Transport(_))));
+        assert!(now(&fourth) && pool.lock().came_back.is_none());
+        assert_eq!(*told.lock().unwrap(), 2);
+        // One that leaves the queue is given nothing.
+        let (fifth, sixth) = (turn(), turn());
+        drop(fifth);
+        drop(third);
+        assert!(now(&sixth));
+        pool.close();
+        assert!(now(&fourth));
+        assert!(matches!(fourth.take(), Err(Error::PoolClosed)));
+        assert!(matches!(turn().take(), Err(Error::PoolClosed)));
+        drop(sixth);
+        assert_eq!(pool.in_use(), 0);
+    }
+
+    /// A call that comes just as a connection is given back does not take it from the
+    /// one that waits: two that take it again and again have it one time each.
+    #[test]
+    fn calls_that_come_again_and_again_take_turns() {
+        let pool = of_one(None);
+        let mut lent = pool.get().unwrap();
+        let mut waits = pool.turn(None, None);
+        for _ in 0..4 {
+            drop(lent);
+            let again = pool.turn(None, None);
+            assert_eq!(waits.left(), Some(Duration::ZERO));
+            assert_ne!(again.left(), Some(Duration::ZERO));
+            lent = waits.take().unwrap();
+            waits = again;
+        }
+    }
+
+    /// Another client in the place of what was lent does not come back.
+    #[test]
+    fn only_a_connection_that_is_there_again_comes_back() {
+        let pool = of_one(None);
+        let mut lent = pool.get().unwrap();
+        *lent = Client::over(Nothing, Version::V2_1);
+        drop(lent);
+        assert!(pool.lock().came_back.is_none());
+        // Its place is for one that is opened now: nobody listens there.
+        assert!(matches!(pool.get(), Err(Error::Transport(_))));
+        assert!(pool.lock().came_back.is_none() && pool.lock().open == 0);
+    }
+
+    /// A call that waits in a thread already, and what it ends with.
+    fn waits(
+        pool: &Pool,
+        asked: impl FnMut() -> bool + Send + 'static,
+    ) -> std::sync::mpsc::Receiver<Result<PooledClient, Error>> {
+        let (ended, end) = std::sync::mpsc::channel();
+        let (other, mut asked) = (pool.clone(), asked);
+        std::thread::spawn(move || {
+            let end = other.get_until(None, Some((MS, &mut asked)));
+            ended.send(end).is_ok()
+        });
+        while pool.lock().queue.is_empty() {
+            std::thread::sleep(MS);
+        }
+        end
+    }
+
+    /// Those that wait in a thread see the clock, the connection, and who tells them
+    /// to stop, before they take one.
+    #[test]
+    fn a_thread_that_waits_ends_with_what_comes() {
+        const LONG: Duration = Duration::from_secs(30);
+        let pool = of_one(None);
+        let lent = pool.get().unwrap();
+        let call = waits(&pool, || false);
+        passes(&pool, S(29));
+        assert!(call.recv_timeout(MS * 50).is_err());
+        passes(&pool, S(1));
+        let late = call.recv_timeout(LONG).unwrap();
+        assert!(matches!(late, Err(Error::PoolTimeout { .. })));
+        let call = waits(&pool, || false);
+        drop(lent);
+        let lent = call.recv_timeout(LONG).unwrap().unwrap();
+        // It is told to stop, and the connection is there already.
+        let (stops, asked) = (Arc::new(AtomicBool::new(false)), Arc::new(Mutex::new(())));
+        let held = asked.lock().unwrap();
+        let call = waits(&pool, {
+            let (stops, asked) = (Arc::clone(&stops), Arc::clone(&asked));
+            move || {
+                drop(asked.lock().unwrap());
+                stops.load(Ordering::SeqCst)
+            }
+        });
+        stops.store(true, Ordering::SeqCst);
+        drop(lent);
+        drop(held);
+        let stopped = call.recv_timeout(LONG).unwrap();
+        assert!(matches!(stopped, Err(Error::PoolTimeout { .. })));
+        assert_eq!(pool.idle(), 1);
+    }
+
+    #[test]
+    fn a_wait_without_limit_and_one_of_none() {
+        for wait in [None, Some(Duration::MAX)] {
+            let pool = of_one(Some(wait));
+            let lent = pool.get().unwrap();
+            let turn = pool.turn(None, None);
+            passes(&pool, S(1_000_000));
+            assert!(turn.left().is_none_or(|left| !left.is_zero()));
+            drop(lent);
+            turn.take().unwrap();
+        }
+        let pool = of_one(Some(Some(Duration::ZERO)));
+        let lent = pool.get().unwrap();
+        assert!(matches!(pool.get(), Err(Error::PoolTimeout { .. })));
+        drop(lent);
+        pool.get().unwrap();
     }
 }

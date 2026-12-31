@@ -13,7 +13,7 @@ import java.util.Objects;
  * identifier of each.
  *
  * <pre>{@code
- * TransferOptions options = new TransferOptions().wrappingKey("kek-in-old", "kek-in-new");
+ * TransferOptions options = new TransferOptions().everything(true).wrappingKey("kek-in-old", "kek-in-new");
  * TransferReport rehearsal = Transfer.run(old, target, "old-kms", journal, options.dryRun(true));
  * TransferReport report = Transfer.run(old, target, "old-kms", journal, options.dryRun(false));
  * Files.writeString(Path.of("identifiers.csv"), report.csv());
@@ -42,12 +42,14 @@ public final class Transfer {
      *     made has it in an <em>Alternative Name</em>, by which a later run knows it
      * @param journal a file with what was done, by identifiers and with no key:
      *     the same one to run it again after a stop; it is made if it does not exist
-     * @param options how it is done, or null for the defaults
+     * @param options what is moved, and how
      * @return what became of each object
      * @throws KmipException if none can be moved: {@link ErrorKind#CONFIGURATION}
      *     for a name, a journal or a wrapping key that cannot be used, and for a
      *     target that makes no objects; {@link ErrorKind#INVALID_ARGUMENT} if both
-     *     clients are the same one; or the error of listing the source
+     *     clients are the same one, or if the options say neither {@link
+     *     TransferOptions#everything} nor {@link TransferOptions#only}, or both; or
+     *     the error of listing the source
      */
     public static TransferReport run(Client source, Client target, String sourceName, Path journal,
                                      TransferOptions options) {
@@ -55,6 +57,7 @@ public final class Transfer {
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(sourceName, "sourceName");
         Objects.requireNonNull(journal, "journal");
+        TransferOptions said = options == null ? new TransferOptions() : options;
         if (source == target) {
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "source and target are the same client");
         }
@@ -72,7 +75,7 @@ public final class Transfer {
                 MemorySegment error = marshal.pointer();
                 KmipException.check(Native.kmip_transfer(source.pointer(), target.pointer(),
                     marshal.cText(sourceName, "sourceName"), marshal.cText(journal.toString(), "journal"),
-                    options == null ? MemorySegment.NULL : options.write(marshal), out, error), error);
+                    said.write(marshal), out, error), error);
                 MemorySegment report = out.get(ADDRESS, 0);
                 try {
                     return TransferReport.read(report);

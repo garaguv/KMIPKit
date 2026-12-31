@@ -541,7 +541,8 @@ pub fn builder(
     }
     if let Some(text) = get("kmip-version") {
         let version = Version::ALL
-            .into_iter()
+            .iter()
+            .copied()
             .find(|version| version.to_string() == text)
             .ok_or_else(|| Problem::usage(format!("{flag}kmip-version {text}: 2.0, 2.1 or 3.0")))?;
         builder = builder.version(version);

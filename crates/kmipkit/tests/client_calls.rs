@@ -185,7 +185,7 @@ macro_rules! call_everything {
 
 #[test]
 fn every_client_to_server_operation_has_a_call() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         call_everything!(client);
@@ -232,7 +232,7 @@ impl kmipkit::aio::AsyncTransport for Shared {
 #[cfg(feature = "tokio")]
 #[tokio::test]
 async fn every_call_of_the_asynchronous_client_sends_what_the_blocking_one_does() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (blocking, asynchronous) = (Shared::new(&[version]), Shared::new(&[version]));
         let mut client = Client::over(blocking.clone(), version);
         call_everything!(client);
@@ -298,7 +298,7 @@ fn a_transport_that_says_its_encoding_gets_hints_that_fit_it() {
     else {
         panic!("the refusal says how the request was written: {error:?}");
     };
-    assert_eq!(sent.encoding, Encoding::Ttlv);
+    assert_eq!(sent.encoding, Some(Encoding::Ttlv));
     let hint = error.hint().unwrap();
     assert!(hint.contains("check the values given"), "{hint}");
     assert!(!hint.contains("mask_names"), "{hint}");
@@ -417,7 +417,7 @@ fn unreadable_attributes_fail_unless_kept() {
     );
 
     // Told to, the client reads what it can and keeps the rest as it came.
-    client.set_unreadable_attributes(UnreadableAttributes::Keep);
+    client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
     let read = client.get_attributes("id-1").send().unwrap();
     assert_eq!(read.attributes, std::slice::from_ref(&good));
     assert_eq!(read.unread_attributes, [short_id.clone(), later.clone()]);
@@ -465,7 +465,7 @@ fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
         .clone()
         .unreadable_attributes(UnreadableAttributes::Keep);
     assert_eq!(client.send_raw(&request, &keep).unwrap(), whole);
-    client.set_unreadable_attributes(UnreadableAttributes::Keep);
+    client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
     assert_eq!(client.send_raw(&request, &none).unwrap(), whole);
     // A typed send with the same client does set them apart.
     let read = client.send(&request).unwrap();
@@ -889,7 +889,7 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         // Its answer to Get Attributes has one attribute against KMIP.
-        client.set_unreadable_attributes(UnreadableAttributes::Keep);
+        client.set_settings(Settings::new().unreadable_attributes(UnreadableAttributes::Keep));
         let state = |client: &mut Client, id: &Identifier| {
             let read = client
                 .get_attributes(id.clone())

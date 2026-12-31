@@ -37,6 +37,7 @@ from kmipkit.constants import (
     CryptographicUsageMask,
     Encoding,
     ExtensionNames,
+    HashingAlgorithm,
     MaskNames,
     ObjectType,
     Status,
@@ -45,6 +46,7 @@ from kmipkit.constants import (
     Version,
 )
 from kmipkit.operations import DiscoverVersionsRequest, GetRequest
+from kmipkit.structures import CryptographicParameters
 from kmipkit.vendors import Cosmian
 
 from .conftest import Servers
@@ -117,7 +119,7 @@ def test_what_is_changed_reaches_the_server_in_the_next_request(servers: Servers
 
             pool.set_settings(Settings(mask_names=MaskNames.NUMBER))
             assert await written(pool) != by_default
-            pool.set_unreadable_attributes(UnreadableAttributes.KEEP)
+            pool.set_settings(Settings(unreadable_attributes=UnreadableAttributes.KEEP))
             # What is not said stays as it was.
             assert pool.settings() == Settings(
                 mask_names=MaskNames.NUMBER, unreadable_attributes=UnreadableAttributes.KEEP
@@ -166,7 +168,7 @@ def test_unreadable_attributes_are_kept_once_told(servers: Servers) -> None:
             try:
                 with pytest.raises(KmipError):
                     await pool.get_attributes(unique_identifier=key)
-                pool.set_unreadable_attributes(UnreadableAttributes.KEEP)
+                pool.set_settings(Settings(unreadable_attributes=UnreadableAttributes.KEEP))
                 kept = await pool.get_attributes(unique_identifier=key)
                 assert len(kept.unread_attributes) == 1
             finally:
@@ -510,6 +512,48 @@ def test_a_failed_exchange_closes_the_transport() -> None:
         with pytest.raises(kmipkit.ConnectionFailure, match="the tunnel is down"):
             await AsyncPool.over(broken)
         assert broken.closed == 1
+
+    asyncio.run(main())
+
+
+def test_a_transport_is_closed_with_its_pool_whatever_is_kept() -> None:
+    """Data in parts and a client outlive their pool; what the transport needs does not have to."""
+    sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256)
+
+    async def main() -> None:
+        for given_back in ("parts, client", "client, parts", "collector"):
+            transport = InMemory()
+            pool = await AsyncPool.over(transport, Version.V2_1)
+            client = await pool.acquire()
+            parts = client.hash_parts(sha256)
+            await parts.add(b"one")
+            await pool.aclose()
+            await asyncio.sleep(0)
+            assert transport.closed == 1, given_back
+            with pytest.raises(ValueError):
+                await parts.finish()
+            if given_back == "parts, client":
+                parts.close()
+                client.close()
+            elif given_back == "client, parts":
+                client.close()
+                parts.close()
+            del parts, client
+            gc.collect()
+            await asyncio.sleep(0)
+            assert (transport.closed, transport.requests) == (1, 0), given_back
+        # All of it left to the collector, which chooses the order.
+        transport = InMemory()
+        pool = await AsyncPool.over(transport, Version.V2_1)
+        client = await pool.acquire()
+        lost: dict[str, Any] = {"pool": pool, "parts": client.hash_parts(sha256)}
+        lost["cycle"] = lost
+        del pool, client, lost
+        ends = time.monotonic() + 20
+        while transport.closed == 0 and time.monotonic() < ends:
+            gc.collect()
+            await asyncio.sleep(0.001)
+        assert transport.closed == 1
 
     asyncio.run(main())
 

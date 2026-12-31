@@ -17,13 +17,15 @@ import type { Pointer } from './native.ts';
 import { lib, off, readSized, readText, readTexts } from './native.ts';
 import { fields, flag, list, present, text } from './values.ts';
 
-/** How a transfer is done. */
+/** What a transfer moves, `everything` or `only`, and how. */
 export interface TransferOptions {
   /** A rehearsal: asks both servers and says what would happen to each object. Nothing is written in
    * either, nor is the journal written. */
   dryRun?: boolean | undefined;
-  /** Only these objects, by their *Unique Identifier* in the source; an empty array moves none. By
-   * default, all that the client of the source can see. */
+  /** All that the client of the source can see. Either this or `only` has to be given, and not both.
+   * From 2.0.0 on. */
+  everything?: boolean | undefined;
+  /** Only these objects, by their *Unique Identifier* in the source; an empty array moves none. */
   only?: readonly string[] | null | undefined;
   /** The key that wraps the others on the way, an AES key *Active* in both servers: its identifier in
    * the source and that in the target. */
@@ -41,6 +43,7 @@ export interface TransferOptions {
 }
 const OPTIONS: ReadonlySet<string> = new Set([
   'dryRun',
+  'everything',
   'only',
   'wrappingKey',
   'allowClearMaterial',
@@ -108,7 +111,7 @@ export interface TransferReport {
  * Moves the objects of the server of `source` to that of `target`. Nothing is written in the source.
  * Neither client does anything else meanwhile, and nothing stops it but the end of the process.
  *
- *     const report = await transfer.run(old, now, 'old-kms', 'old-kms.journal', { dryRun: true });
+ *     const report = await transfer.run(old, now, 'old-kms', 'old-kms.journal', { everything: true });
  *     console.log(report.text);
  *
  * `sourceName` is a name for the source, that you choose and keep: 1 to 64 letters, digits, `-`, `_`
@@ -118,7 +121,8 @@ export interface TransferReport {
  *
  * An object that cannot be moved is in the report with its reason, and the others go on; so is a
  * connection that is lost once it has begun (`TransferReport.stopped`). It fails if none can be
- * moved: an `InvalidArgument` if both clients are the same one; a `ConfigurationError` if the name,
+ * moved: an `InvalidArgument` if both clients are the same one, or if the options say neither
+ * `everything` nor `only`, or both; a `ConfigurationError` if the name,
  * the journal or the wrapping key cannot be used, or the target makes no objects; or what listing the
  * source failed with.
  */
@@ -127,9 +131,13 @@ export async function run(
   target: Client,
   sourceName: string,
   journal: string,
-  options: TransferOptions = {},
+  options: TransferOptions,
 ): Promise<TransferReport> {
   const given = fields(options, OPTIONS, 'TransferOptions');
+  // What to move is never taken from the prototype of the options.
+  const own = <K extends 'everything' | 'only'>(name: K) =>
+    Object.hasOwn(given, name) ? given[name] : undefined;
+  const [everything, only] = [own('everything'), own('only')];
   return await keeping(async (keep) => {
     const [name, file] = [
       keep.text(text(sourceName, 'sourceName')),
@@ -138,6 +146,7 @@ export async function run(
     const c = keep
       .struct(ffi.kmip_transfer_options)
       .set('dry_run', flag(given.dryRun ?? false, 'dryRun'))
+      .set('everything', flag(everything ?? false, 'everything'))
       .set('allow_clear_material', flag(given.allowClearMaterial ?? false, 'allowClearMaterial'))
       .set('register_only', flag(given.registerOnly ?? false, 'registerOnly'))
       .set('check_use', flag(given.checkUse ?? false, 'checkUse'));
@@ -146,8 +155,8 @@ export async function run(
       c.set('wrapping_key_in_source', keep.text(text(wrapping.source, 'wrappingKey.source')));
       c.set('wrapping_key_in_target', keep.text(text(wrapping.target, 'wrappingKey.target')));
     }
-    if (present(given.only)) {
-      const ids = list(given.only, 'only').map((each) => keep.text(text(each, 'only')));
+    if (present(only)) {
+      const ids = list(only, 'only').map((each) => keep.text(text(each, 'only')));
       // With none it is still an array: none of them, not all of them.
       c.get('only').set('items', keep.array('p', ids)).set('count', ids.length);
     }

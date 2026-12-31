@@ -121,7 +121,7 @@ pub unsafe extern "C" fn kmip_profile_identify(
         let mut failure = None;
         let item = item::given(answer.server_information)
             .map_err(|failure| failure.at("server_information"))?;
-        for version in Version::ALL.into_iter().rev() {
+        for version in Version::ALL.iter().copied().rev() {
             let Some(item) = item else {
                 break;
             };

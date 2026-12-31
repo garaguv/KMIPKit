@@ -463,7 +463,8 @@ impl<'a> Measure<'a> {
     /// `version`: the fixed point from `start`, then pairs.
     pub fn cell(&mut self, channel: Channel, version: Version, start: Choice) -> Cell {
         let knobs: Vec<Knob> = Knob::WRITTEN
-            .into_iter()
+            .iter()
+            .copied()
             .filter(|knob| knob.applies(channel))
             .collect();
         self.start = start;
@@ -541,7 +542,8 @@ impl<'a> Measure<'a> {
             return; // a person decides already
         }
         let needed: Vec<(Knob, Setting)> = Knob::WRITTEN
-            .into_iter()
+            .iter()
+            .copied()
             .filter_map(|knob| {
                 let found = findings.iter().find(|found| found.setting == knob.name())?;
                 let Outcome::Needs(value) = found.outcome else {

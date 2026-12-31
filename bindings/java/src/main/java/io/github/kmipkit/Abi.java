@@ -8,7 +8,7 @@ package io.github.kmipkit;
  * settings of a connection. The enumerations of the runtime
  * ({@link KmipVersion}, {@link Encoding}...) are made of them.
  */
-public final class Abi {
+final class Abi {
     private Abi() {}
 
     /**
@@ -179,6 +179,12 @@ public final class Abi {
     public static final int ENCODING_XML = 2;
 
     /**
+     * The encoding is not known, or there was no message: only read, never given
+     * to a function. From 2.0.0 on.
+     */
+    public static final int ENCODING_UNKNOWN = 0xFFFFFFFF;
+
+    /**
      * The version of the binary interface this header describes. It changes
      * only when a program compiled against an older header could misbehave
      * with this library: a function removed or with another signature, a
@@ -189,7 +195,7 @@ public final class Abi {
      * the bindings refuse a library of another ABI. The rule is
      * docs/decisions/0021-versions-and-releases.md.
      */
-    public static final int ABI_VERSION = 2;
+    public static final int ABI_VERSION = 3;
 
     /**
      * The header has no <em>Time Stamp</em>.

@@ -1,7 +1,7 @@
 # Installing and building
 
 Part of the [C++ guide](../cpp.md). `kmipkit::cpp` is a C++20 static library
-(`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) that links against `kmipkit_c` of ABI 2:
+(`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) that links against `kmipkit_c` of ABI 3:
 the one whose headers it is built with, or a newer one.
 
 ## Prerequisites
@@ -12,7 +12,7 @@ the one whose headers it is built with, or a newer one.
   `windows-latest` ([below](#where-it-is-tested)); no older compiler is
   tested.
 - **CMake 3.21** or later.
-- **`kmipkit_c` (ABI 2)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`).
+- **`kmipkit_c` (ABI 3)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`).
 
 No other C++ libraries are required at compile time or runtime.
 

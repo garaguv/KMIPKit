@@ -140,7 +140,8 @@ public sealed class KmipKitOptions
     public int PoolSize { get; set; } = 4;
 
     /// <summary>
-    /// The longest a thread waits for a connection when all are in use. Default: for as long as it takes. From 1.5.0 on.
+    /// The longest a thread waits for a connection when all are in use. Default: until 30 seconds
+    /// pass without any coming back; negative: for as long as it takes. From 1.5.0 on.
     /// </summary>
     public TimeSpan? PoolWait { get; set; }
 

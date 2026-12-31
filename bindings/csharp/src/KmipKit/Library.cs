@@ -25,7 +25,6 @@ internal static class Library
     private static bool _hasProbe;
     private static string? _explicitPath;
     private static string? _path;
-    private static bool _checkAbi = true;
 
     // What is given to kmip_loaded_also once this library is loaded.
     private static readonly List<nint> LoadedInto = new();
@@ -48,7 +47,7 @@ internal static class Library
         }
     }
 
-    internal static void Load(string? path = null, bool checkAbi = true)
+    internal static void Load(string? path = null)
     {
         EnsureResolver();
         lock (Sync)
@@ -62,9 +61,7 @@ internal static class Library
                 throw new InvalidOperationException("the KMIPKit library is already loaded");
             }
             string? pathBefore = _explicitPath;
-            bool checkBefore = _checkAbi;
             _explicitPath = path;
-            _checkAbi = checkAbi;
             try
             {
                 _ = LoadLocked();
@@ -73,7 +70,6 @@ internal static class Library
             {
                 // A path that failed is not what every later load tries.
                 _explicitPath = pathBefore;
-                _checkAbi = checkBefore;
                 throw;
             }
         }
@@ -409,29 +405,26 @@ internal static class Library
     /// </summary>
     private static unsafe bool Accept(nint loaded, string path, string source, bool strict, List<string> problems)
     {
-        if (_checkAbi)
+        string? problem = null;
+        if (!NativeLibrary.TryGetExport(loaded, "kmip_abi_version", out var abiSym))
         {
-            string? problem = null;
-            if (!NativeLibrary.TryGetExport(loaded, "kmip_abi_version", out var abiSym))
+            // Not kmipkit_c, or one from before it had an ABI number: none of its functions is called.
+            problem = $"{source}: not a KMIPKit C library this C# binding can use: it has no kmip_abi_version";
+        }
+        else
+        {
+            uint found = ((delegate* unmanaged[Cdecl]<uint>)abiSym)();
+            problem = AbiProblem(source, found);
+        }
+        if (problem is not null)
+        {
+            NativeLibrary.Free(loaded);
+            if (strict)
             {
-                // Not kmipkit_c, or one from before it had an ABI number: none of its functions is called.
-                problem = $"{source}: not a KMIPKit C library this C# binding can use: it has no kmip_abi_version";
+                throw new InvalidOperationException(problem);
             }
-            else
-            {
-                uint found = ((delegate* unmanaged[Cdecl]<uint>)abiSym)();
-                problem = AbiProblem(source, found);
-            }
-            if (problem is not null)
-            {
-                NativeLibrary.Free(loaded);
-                if (strict)
-                {
-                    throw new InvalidOperationException(problem);
-                }
-                problems.Add(problem);
-                return false;
-            }
+            problems.Add(problem);
+            return false;
         }
         _hasAsync = NativeLibrary.TryGetExport(loaded, "kmip_async_pool_new", out _);
         _hasProbe = NativeLibrary.TryGetExport(loaded, "kmip_probe_run", out _);

@@ -80,7 +80,7 @@ public final class BlindIndex implements AutoCloseable {
      *
      * @param envelope the envelope that sealed the key, or that accepts its KMS key
      * @param client the client, its own or one of a pool
-     * @param sealedKey what {@link #newKey(Envelope, Client, byte[])} or {@link #bindKey} gave
+     * @param sealedKey what {@link #newKey} or {@link #bindKey} gave
      * @param context the name of the column
      * @return the index
      * @throws KmipException {@link ErrorKind#INTEGRITY} if it is not a key of that column
@@ -106,22 +106,22 @@ public final class BlindIndex implements AutoCloseable {
     public static byte[] newKey(Envelope envelope, Client client, byte[] context) {
         Objects.requireNonNull(context, "context");
         return sealed(envelope, client, (sealer, pointer, marshal, buffer, error) ->
-            Native.kmip_blind_index_new_key_for(sealer, pointer, marshal.cBytes(context), context.length, buffer, error));
+            Native.kmip_blind_index_new_key(sealer, pointer, marshal.cBytes(context), context.length, buffer, error));
     }
 
     /**
      * A new random key that opens for any column, as those of 1.5: for one that
      * several columns share, or that a program older than 1.6.0 reads. For any
-     * other, {@link #newKey(Envelope, Client, byte[])}.
+     * other, {@link #newKey}. From 2.0.0 on.
      *
      * @param envelope the envelope
      * @param client the client
      * @return the sealed key
      * @throws KmipException if it cannot be sealed
      */
-    public static byte[] newKey(Envelope envelope, Client client) {
+    public static byte[] newKeyForAnyColumn(Envelope envelope, Client client) {
         return sealed(envelope, client, (sealer, pointer, marshal, buffer, error) ->
-            Native.kmip_blind_index_new_key(sealer, pointer, buffer, error));
+            Native.kmip_blind_index_new_key_for_any_column(sealer, pointer, buffer, error));
     }
 
     /**

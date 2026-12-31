@@ -659,8 +659,8 @@ public final class ClientOptions {
 
     /**
      * How long a pool makes a caller wait for a connection. A negative
-     * duration waits for ever; null: the default (for ever). Zero does not
-     * wait.
+     * duration waits for ever; null: until 30 seconds pass without any coming back. Zero
+     * does not wait.
      *
      * @param wait the time
      * @return these options
@@ -850,7 +850,7 @@ public final class ClientOptions {
     /**
      * What to do with an attribute of a response that cannot be read.
      * Default: what the profile says, or fail. A call or a batch may say
-     * otherwise, and {@link Client#setUnreadableAttributes} changes it later.
+     * otherwise, and {@link Client#setSettings} changes it later.
      *
      * @param what what to do, or null to leave it to the profile
      * @return these options
@@ -1078,6 +1078,11 @@ public final class ClientOptions {
         return duration;
     }
 
+    /** {@link #millis}, where zero is not to wait: {@code KMIP_NO_WAIT}. */
+    static long poolWaitMillis(Duration wait) {
+        return wait != null && wait.isZero() ? Long.MIN_VALUE : millis(wait);
+    }
+
     /**
      * A wait in the milliseconds of the C ABI: 0 for null (the default), -1
      * for negative (for ever), at least 1, at most {@code Long.MAX_VALUE}.
@@ -1090,7 +1095,8 @@ public final class ClientOptions {
             return -1;
         }
         try {
-            return Math.max(duration.toMillis(), 1);
+            // A part of a millisecond is a whole one.
+            return Math.max(duration.plusNanos(999_999).toMillis(), 1);
         } catch (ArithmeticException tooLong) {
             return Long.MAX_VALUE;
         }
@@ -1177,8 +1183,7 @@ public final class ClientOptions {
         o.set(JAVA_LONG, MAX_MESSAGE_SIZE, maxMessageSize);
         o.set(JAVA_LONG, MAX_DEPTH, maxDepth);
         o.set(JAVA_LONG, MAX_MESSAGE_ITEMS, maxMessageItems);
-        // KMIP_NO_WAIT
-        o.set(JAVA_LONG, POOL_WAIT, poolWait != null && poolWait.isZero() ? Long.MIN_VALUE : millis(poolWait));
+        o.set(JAVA_LONG, POOL_WAIT, poolWaitMillis(poolWait));
         o.set(ADDRESS, USERNAME, marshal.cText(username, "ClientOptions.username"));
         o.set(ADDRESS, PASSWORD, marshal.cText(password, "ClientOptions.password"));
         if (!credentials.isEmpty()) {

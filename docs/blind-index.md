@@ -87,8 +87,8 @@ base64 -w0 index.key     # for a setting in text (Linux)
 
 | The sealed key | Who makes it | What it opens for |
 |---|---|---|
-| **Of one column**, from 1.6.0 on | `new_key` with the name of the column (`new_key_for` in Rust, `kmip_blind_index_new_key_for` in C, `NewBlindIndexKeyFor` in Go); `bind_key` | That column. For another it is an error, `Integrity` |
-| **Of any column** | `new_key` without a name; every version before 1.6.0 | Any column. For a key that several columns share, or that a program older than 1.6.0 reads: those do not open the other form |
+| **Of one column**, from 1.6.0 on | `new_key` (`NewBlindIndexKey` in Go), with the name of the column; `bind_key` | That column. For another it is an error, `Integrity` |
+| **Of any column** | `new_key_for_any_column`, which was `new_key` without a name before 2.0.0; every version before 1.6.0 | Any column. For a key that several columns share, or that a program older than 1.6.0 reads: those do not open the other form |
 
 `open` reads both, and for ever. When the key is of any column it says so in a line
 of the [logs](diagnostics.md#the-librarys-logs), at `info`. `open_bound` takes only

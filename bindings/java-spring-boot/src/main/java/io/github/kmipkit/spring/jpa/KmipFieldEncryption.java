@@ -48,7 +48,7 @@ public final class KmipFieldEncryption {
      *
      * @param envelope the envelope, with the KMS key of the columns
      * @param pool the pool each value takes a client from
-     * @param indexKeys what {@link BlindIndex#newKey(Envelope, Client)} gave, for every column: one, or two while it
+     * @param indexKeys what {@link BlindIndex#newKeyForAnyColumn} gave, for every column: one, or two while it
      *     is being changed
      */
     public static synchronized void use(Envelope envelope, Pool pool, List<byte[]> indexKeys) {
@@ -63,7 +63,7 @@ public final class KmipFieldEncryption {
      * @param pool the pool each value takes a client from
      * @param indexKeys the keys of the columns that {@code columnIndexKeys} does not name; empty if there are none
      * @param columnIndexKeys by the context of the column, such as {@code customers.iban}, what
-     *     {@link BlindIndex#newKey(Envelope, Client, byte[])} or {@link BlindIndex#bindKey} gave for it: one, or two
+     *     {@link BlindIndex#newKey} or {@link BlindIndex#bindKey} gave for it: one, or two
      *     while it is being changed. A key that is not of its column is an error, one of 1.5 too
      */
     public static synchronized void use(Envelope envelope, Pool pool, List<byte[]> indexKeys,

@@ -131,7 +131,7 @@ std::vector<kmipkit::spec::Operation> over_one_connection(kmipkit::AsyncPool& po
 
 What the options said can be changed while the pool is used, with the functions
 of a connected client: `add_credential`, `remove_credential`, `add_vendor`,
-`set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` and
+`set_settings`, `settings`, `set_trace` and
 `set_request_hook`. To renew a ticket, for one:
 
 ```cpp

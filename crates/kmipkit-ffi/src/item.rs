@@ -721,6 +721,9 @@ pub const KMIP_ENCODING_TTLV: u32 = 0;
 pub const KMIP_ENCODING_JSON: u32 = 1;
 /// XML, as the KMIP profiles define it.
 pub const KMIP_ENCODING_XML: u32 = 2;
+/// The encoding is not known, or there was no message: only read, never given
+/// to a function. From 2.0.0 on.
+pub const KMIP_ENCODING_UNKNOWN: u32 = 0xFFFFFFFF;
 
 /// The encoding a number of the header (`KMIP_ENCODING_*`) names.
 pub(crate) fn encoding(number: u32) -> Result<Encoding, Failure> {
@@ -1315,7 +1318,7 @@ pub unsafe extern "C" fn kmip_value_in_version(tag: u32, value: u32, version: u3
 /// program compares it with `kmip_abi_version()` before anything else;
 /// the bindings refuse a library of another ABI. The rule is
 /// docs/decisions/0021-versions-and-releases.md.
-pub const KMIP_ABI_VERSION: u32 = 2;
+pub const KMIP_ABI_VERSION: u32 = 3;
 
 /// The version of the binary interface of the library that is running:
 /// what `KMIP_ABI_VERSION` was when it was built. A program compiled

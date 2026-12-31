@@ -28,7 +28,7 @@ pub(crate) enum Knob {
 }
 
 impl Knob {
-    pub const ALL: [Knob; 11] = [
+    pub const ALL: &[Knob] = &[
         Knob::TagNames,
         Knob::EnumerationNames,
         Knob::MaskNames,
@@ -44,7 +44,7 @@ impl Knob {
 
     /// The settings of how a request is written in JSON and XML that the
     /// requests of [`cases`](crate::cases) measure, without an object.
-    pub const WRITTEN: [Knob; 7] = [
+    pub const WRITTEN: &[Knob] = &[
         Knob::TagNames,
         Knob::EnumerationNames,
         Knob::MaskNames,
@@ -226,14 +226,14 @@ impl Knob {
 /// [`Knob::ALL`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct Choice {
-    values: [Setting; 11],
+    values: [Setting; Knob::ALL.len()],
 }
 
 impl Choice {
     /// The standard value of every setting.
     pub fn standard() -> Choice {
         Choice {
-            values: Knob::ALL.map(Knob::standard),
+            values: std::array::from_fn(|index| Knob::ALL[index].standard()),
         }
     }
 
@@ -273,7 +273,8 @@ impl Choice {
     /// the report writes them (`mask_names: number`); `standard` if none.
     pub fn forms(&self, channel: Channel) -> String {
         let changed: Vec<String> = Knob::ALL
-            .into_iter()
+            .iter()
+            .copied()
             .filter(|knob| knob.applies(channel) && self.get(*knob) != knob.standard())
             .map(|knob| format!("{}: {}", knob.name(), self.get(knob).value()))
             .collect();

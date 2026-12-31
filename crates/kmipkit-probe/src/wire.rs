@@ -45,7 +45,7 @@ pub enum Channel {
 
 impl Channel {
     /// Every channel, in the order of the report.
-    pub const ALL: [Channel; 4] = [
+    pub const ALL: &[Channel] = &[
         Channel::TtlvTls,
         Channel::TtlvHttps,
         Channel::JsonHttps,
@@ -65,7 +65,8 @@ impl Channel {
     /// The channel named `key` in `--transports`.
     pub fn from_key(key: &str) -> Option<Channel> {
         Channel::ALL
-            .into_iter()
+            .iter()
+            .copied()
             .find(|channel| channel.key() == key)
     }
 

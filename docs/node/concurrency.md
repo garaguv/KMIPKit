@@ -41,8 +41,8 @@ try {
   [trace](diagnostics.md#tracing-every-exchange), or the
   [metrics](telemetry.md)) before asking for more. A server may limit how many
   it accepts.
-- A request waits for a connection without a limit, unless `poolWaitMs`
-  says one: then it is a `PoolTimeout`.
+- A request waits for a connection until 30 seconds pass without any coming back, or
+  what `poolWaitMs` says, and then it is a `PoolTimeout`.
 - `size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can
   still count a request for a moment after its promise resolves: `close()` is
   what waits for all of them.
@@ -102,7 +102,7 @@ async function overOneConnection(pool: AsyncPool, key: string): Promise<void> {
 
 ### Changing the asynchronous pool
 
-`setSettings`, `setUnreadableAttributes`, `addCredential`,
+`setSettings`, `addCredential`,
 `removeCredential`, `addVendor`, `setTrace` and `setRequestHook` act at once,
 without a promise, on the requests that take a connection after them.
 `settings()` gives the settings, without a promise too.

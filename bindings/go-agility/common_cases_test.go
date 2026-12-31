@@ -192,6 +192,18 @@ func TestCommonAgilityLaterRequestRefused(t *testing.T) {
 	}
 }
 
+func TestCommonAgilityPolicySignedByAnOlderVersion(t *testing.T) {
+	for _, row := range commonRows(t, "agility_policy_signed_by_an_older_version") {
+		trusted := must(agility.TrustedKeyFromPEM([]byte(commonText(row[0]))))
+		policy := must(agility.PolicyFromSignedYAML(commonText(row[1]), []*agility.TrustedKey{trusted}))
+		if policy.Name() != "payments" {
+			t.Error(policy.Name())
+		}
+		policy.Close()
+		trusted.Close()
+	}
+}
+
 func TestCommonAgilitySerialsOfEachKey(t *testing.T) {
 	folder, serials := t.TempDir(), filepath.Join(t.TempDir(), "serials.json")
 	signs, trusts := map[string]*agility.SigningKey{}, map[string]*agility.TrustedKey{}

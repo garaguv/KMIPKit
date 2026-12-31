@@ -143,7 +143,7 @@ fn rotate(guard: &Guard, client: &mut Client, recipe: &str) -> Result<Rotated, K
 
 #[test]
 fn a_name_gives_the_one_active_key_or_an_error() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = connected(version);
         let pair = active(&mut client, &shared, &guard, "signing", "pair");
         assert_eq!(
@@ -230,7 +230,7 @@ fn a_key_is_the_only_one_with_its_name_if_that_is_known() {
 
 #[test]
 fn a_rotation_moves_the_name_and_leaves_the_old_key() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = connected(version);
         let old = active(&mut client, &shared, &guard, "dek", "k");
         let encrypt = client.encrypt(&old.unique_identifier, b"before".to_vec());
@@ -263,7 +263,7 @@ fn a_rotation_moves_the_name_and_leaves_the_old_key() {
 
 #[test]
 fn a_key_pair_rotates_whole() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         let (mut client, shared, guard) = connected(version);
         let old = active(&mut client, &shared, &guard, "signing", "k");
         guard.set_policy(policy(2));
@@ -1048,7 +1048,7 @@ recipes:
 /// server is not what such a recipe says, and is replaced.
 #[test]
 fn a_key_that_may_leave_the_server_is_not_what_a_recipe_that_keeps_it_says() {
-    for version in Version::ALL {
+    for &version in Version::ALL {
         for leaves in [Attribute::Sensitive(false), Attribute::Extractable(true)] {
             let (mut client, shared, guard) = connected(version);
             let old = active(&mut client, &shared, &guard, "dek", "k").unique_identifier;

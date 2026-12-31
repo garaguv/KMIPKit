@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.spec.HashingAlgorithm;
 import io.github.kmipkit.spec.CredentialType;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
@@ -82,7 +83,7 @@ class AsyncChangesTest {
             assertTrue(written(pool, null).contains("\"value\":\"Encrypt\""));
             pool.setSettings(new Settings().maskNames(MaskNames.NUMBER));
             assertFalse(written(pool, null).contains("\"value\":\"Encrypt\""));
-            pool.setUnreadableAttributes(UnreadableAttributes.KEEP);
+            pool.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
             // What is not said stays as it was.
             assertEquals(MaskNames.NUMBER, pool.settings().maskNames());
             assertEquals(UnreadableAttributes.KEEP, pool.settings().unreadableAttributes());
@@ -106,7 +107,7 @@ class AsyncChangesTest {
             try {
                 GetAttributesRequest request = new GetAttributesRequest().uniqueIdentifier(id);
                 failure(pool.getAttributes(request));
-                pool.setUnreadableAttributes(UnreadableAttributes.KEEP);
+                pool.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
                 assertEquals(1, pool.getAttributes(request).get(30, TimeUnit.SECONDS).unreadAttributes().size());
             } finally {
                 pool.destroy(new DestroyRequest().uniqueIdentifier(id)).get(30, TimeUnit.SECONDS);
@@ -306,6 +307,46 @@ class AsyncChangesTest {
         public void close() {
             closed.incrementAndGet();
         }
+    }
+
+    /** Data in parts and a client outlive their pool; what the transport needs does not have to. */
+    @Test
+    void aTransportIsClosedWithItsPoolWhateverIsKept() throws Exception {
+        CryptographicParameters sha256 = new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256);
+        for (String givenBack : List.of("parts, client", "client, parts", "collector")) {
+            Carried transport = new Carried();
+            AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
+            AsyncClient client = pool.get().join();
+            AsyncParts<HashResponse> parts = client.hashParts(new HashRequest().cryptographicParameters(sha256));
+            parts.add(new byte[] {1}).join();
+            pool.close();
+            assertEquals(1, transport.closed.get(), givenBack);
+            AsyncParts<HashResponse> kept = parts;
+            assertThrows(RuntimeException.class, () -> kept.finish().join());
+            if (givenBack.equals("parts, client")) {
+                parts.close();
+                client.close();
+            } else if (givenBack.equals("client, parts")) {
+                client.close();
+                parts.close();
+            }
+            Thread.sleep(20);
+            assertEquals(1, transport.closed.get(), givenBack);
+        }
+        // Left to the collector, which chooses the order.
+        Carried transport = new Carried();
+        lost(transport, sha256);
+        for (int i = 0; i < 500 && transport.closed.get() == 0; i++) {
+            System.gc();
+            Thread.sleep(10);
+        }
+        assertEquals(1, transport.closed.get());
+    }
+
+    private static void lost(Carried transport, CryptographicParameters sha256) {
+        AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
+        AsyncClient client = pool.get().join();
+        client.hashParts(new HashRequest().cryptographicParameters(sha256)).add(new byte[] {1}).join();
     }
 
     /** Answers when told, from the thread that tells it. */

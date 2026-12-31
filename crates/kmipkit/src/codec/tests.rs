@@ -920,7 +920,7 @@ mod shared {
             xml_namespace: true,
             ..Naming::default()
         };
-        for version in Version::ALL {
+        for &version in Version::ALL {
             // The message and its item are two levels, and the payload a third.
             let payload = vec![empty_chain(limits.max_depth - 3)];
             let item = RequestBatchItem::new(Operation::Query, payload);

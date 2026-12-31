@@ -78,7 +78,7 @@ func saysItsError(t *testing.T, transport failing) {
 type toldTransport struct {
 	loopBack
 	asked, answers chan struct{}
-	limit          time.Duration
+	limit, wait    time.Duration
 }
 
 func newTold() *toldTransport {
@@ -93,6 +93,8 @@ func (o *toldTransport) Exchange(request []byte) ([]byte, error) {
 }
 
 func (o *toldTransport) ExchangeTimeout() time.Duration { return o.limit }
+
+func (o *toldTransport) PoolWait() time.Duration { return o.wait }
 
 func TestCommonAsyncPoolClosedAtOnce(t *testing.T) {
 	for _, waits := range []bool{false, true} {
@@ -166,6 +168,24 @@ func TestCommonAsyncTransportWithATimeOfItsOwn(t *testing.T) {
 	started := time.Now()
 	_, err := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
 	expect(t, errors.Is(err, kmipkit.StatusTimeout) && time.Since(started) < 20*time.Second, fmt.Sprint(err))
+}
+
+func TestCommonAsyncTransportWithAWaitOfItsOwn(t *testing.T) {
+	transport := newTold()
+	transport.wait = 50 * time.Millisecond
+	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))
+	defer pool.Close()
+	first := make(chan error, 1)
+	go func() {
+		_, err := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+		first <- err
+	}()
+	<-transport.asked
+	started := time.Now()
+	_, err := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	expect(t, errors.Is(err, kmipkit.StatusPoolTimeout) && time.Since(started) < 20*time.Second, fmt.Sprint(err))
+	close(transport.answers)
+	expect(t, <-first == nil, "the first")
 }
 
 // The same as TestCommonRefusalInAnotherVersion, with the pool and a client taken from it.

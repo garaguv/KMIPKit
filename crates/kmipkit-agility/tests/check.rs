@@ -61,7 +61,7 @@ const LONG: Duration = Duration::from_secs(10);
 
 /// A KMS that says it is Cosmian's, in `version`.
 fn cosmian(version: &str) -> Shared {
-    let kms = Shared::new(&Version::ALL);
+    let kms = Shared::new(Version::ALL);
     {
         let mut server = kms.0.lock().unwrap();
         server.vendor_identification = Some("cosmian".into());
@@ -185,7 +185,7 @@ fn another_version_of_the_product_is_compared_and_said() {
 fn a_server_not_verified_is_not_known() {
     let policy = Policy::from_yaml(RECIPES).unwrap();
     // It says nothing of itself.
-    let kms = Shared::new(&Version::ALL);
+    let kms = Shared::new(Version::ALL);
     let report = policy.check(&mut connect(&kms)().unwrap()).unwrap();
     assert_eq!(report.measured, None);
     let (can, why) = found(&report, "aes");
@@ -315,7 +315,7 @@ fn each_kms_of_a_program_is_reported_apart_and_nothing_is_applied() {
     let certificates = Certificates::new();
     let server = server(&certificates, &folder("apart"));
     let store = store(&certificates, &server).build();
-    let (known, unknown) = (cosmian("5.30.0"), Shared::new(&Version::ALL));
+    let (known, unknown) = (cosmian("5.30.0"), Shared::new(Version::ALL));
     store.check_with("main", || panic!("replaced: never called"));
     store.check_with("backup", connect(&unknown));
     store.check_with("gone", || {

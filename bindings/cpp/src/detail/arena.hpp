@@ -359,6 +359,10 @@ private:
     void* response_{nullptr};
 };
 
+/// How long a call waits for a connection, for C: there 0 is not given, not to wait is
+/// `KMIP_NO_WAIT`, and any other negative is no limit.
+std::int64_t pool_wait(const std::optional<std::chrono::milliseconds>& given);
+
 /// What a transport of the program says of itself, in `out`, its C structure.
 template <typename CTransport, typename Carrier>
 void say_carried(CTransport& out, const Carrier& transport) {

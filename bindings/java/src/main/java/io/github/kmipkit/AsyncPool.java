@@ -401,6 +401,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
                 Upcalls.Carrier.LIMIT);
             structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "exchange_timeout_ms"),
                 ClientOptions.millis(ClientOptions.notZero(transport.exchangeTimeout(), "exchangeTimeout")));
+            structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "pool_wait_ms"),
+                ClientOptions.poolWaitMillis(transport.poolWait()));
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);
@@ -1228,16 +1230,6 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      */
     public void addVendor(Vendor vendor) {
         change((pool, marshal, error) -> Native.kmip_async_pool_add_vendor(pool, vendor.write(marshal), error));
-    }
-
-    /**
-     * Changes what the pool does with attributes it cannot read.
-     *
-     * @param what what to do
-     */
-    public void setUnreadableAttributes(UnreadableAttributes what) {
-        change((pool, marshal, error) ->
-            Native.kmip_async_pool_set_unreadable_attributes(pool, what.number(), error));
     }
 
     /**
