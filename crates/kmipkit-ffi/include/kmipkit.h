@@ -6187,10 +6187,12 @@ kmip_status kmip_async_pool_set_request_hook(
  *
  * The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
  * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
- * sent. It does not wait for them to be freed: the connection of each, and the
- * thread, end when the last of them is. Give them back before, for nothing of
- * the pool to be left when this returns. While they are all its connections, a
- * request that waits for one fails with `KMIP_STATUS_CONFIGURATION`, and is not sent.
+ * sent; so does data in parts. It does not wait for them to be freed: their
+ * connections are closed before this returns (so the `close` of a
+ * `kmip_async_transport` was called), and the thread ends when the last of them
+ * is. Give them back before, for nothing of the pool to be left when this returns.
+ * While they are all its connections, a request that waits for one fails with
+ * `KMIP_STATUS_CONFIGURATION`, and is not sent.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (`kmip_async_transport.exchange_timeout_ms`, or that of its
@@ -6250,7 +6252,7 @@ const kmip_async_pool *kmip_async_client_pool(const kmip_async_client *client);
  * Gives a client back to its pool. It does not wait, and may be called from any
  * thread, a completion function included: the calls of the client that are in
  * flight end as they would, and the connection is the pool's again when the last
- * one has. If the pool was freed, the connection is closed then. Null is
+ * one has. If the pool was freed, the connection was closed with it. Null is
  * accepted. From 1.5.0 on.
  */
 void kmip_async_client_free(kmip_async_client *client);

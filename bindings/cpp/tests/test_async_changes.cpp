@@ -834,5 +834,44 @@ int main() {
             auto [request, reply] = held.asked.get_future().get();
             answer_now(request, reply);
         }},
+        {"a_transport_is_closed_with_its_pool_whatever_is_kept", [&] {
+            HashRequest hash{};
+            hash.cryptographic_parameters = Structures::cryptographic_parameters(
+                CryptographicParameters{.hashing_algorithm = spec::HashingAlgorithm::SHA256});
+            for (const bool parts_first : {true, false}) {
+                for (const bool destroyed : {true, false}) {
+                    const auto seen = std::make_shared<Seen>();
+                    std::optional<AsyncPool> pool(
+                        AsyncPool::over(std::make_unique<Carried>(seen), Version::V2_1));
+                    std::optional<AsyncClient> client(pool->get().get());
+                    std::optional parts(client->hash_parts(hash));
+                    parts->add(std::vector<std::uint8_t>{1}).get();
+                    if (destroyed) {
+                        pool.reset();
+                    } else {
+                        pool->close();
+                    }
+                    KMIP_CHECK_EQ(seen->closed.load(), 1);
+                    // The transport is the program's no more, and goes with the pool.
+                    KMIP_CHECK_EQ(seen->destroyed.load(), 1);
+                    bool refused = false;
+                    try {
+                        (void)parts->finish().get();
+                    } catch (const Error&) {
+                        refused = true;
+                    }
+                    KMIP_CHECK(refused);
+                    if (parts_first) {
+                        parts.reset();
+                        client.reset();
+                    } else {
+                        client.reset();
+                        parts.reset();
+                    }
+                    KMIP_CHECK_EQ(seen->closed.load(), 1);
+                    KMIP_CHECK_EQ(seen->size(), 0u);
+                }
+            }
+        }},
     });
 }

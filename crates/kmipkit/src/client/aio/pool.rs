@@ -449,14 +449,29 @@ impl Pool {
     /// Dropping every clone of a pool closes it too, but a client it lent
     /// goes on working until it is dropped. From 1.5.0 on.
     pub fn close(&self) {
+        if let Some(idle) = self.end() {
+            self.shared.log_closed(idle);
+        }
+    }
+
+    /// Closes the connection of a client that was [`kept`](Pool::kept), whose pool is
+    /// closed and has no request under way: it does not wait for whoever still has it.
+    #[doc(hidden)]
+    pub fn close_kept(&self) {
+        self.end();
+    }
+
+    /// Closes the connections nobody uses, and says how many; `None` if it was closed.
+    fn end(&self) -> Option<usize> {
         let mut state = self.shared.state();
         if self.shared.lender.closed.swap(true, Ordering::SeqCst) {
-            return;
+            return None;
         }
+        // Dropped without the lock: a transport of the program is told.
         let idle = std::mem::take(&mut state.idle);
         drop(state);
         self.shared.permits.close();
-        self.shared.log_closed(idle.len());
+        Some(idle.len())
     }
 
     /// Closes the pool once the requests given to it have ended: those of

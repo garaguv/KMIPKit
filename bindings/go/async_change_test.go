@@ -268,6 +268,71 @@ func TestTheTraceOfAnAsyncPoolMayChangeIt(t *testing.T) {
 }
 
 // At once or later, the version asked or told.
+// Data in parts and a client outlive their pool; what the transport needs does not have to.
+func TestATransportIsClosedWithItsPoolWhateverIsKept(t *testing.T) {
+	sha256 := kmipkit.Structure(kmipkit.TagCryptographicParameters,
+		kmipkit.Enumeration(kmipkit.TagHashingAlgorithm, uint32(kmipkit.HashingAlgorithmSHA256)))
+	for _, givenBack := range []string{"parts, client", "client, parts", "collector"} {
+		transport := &loopBack{handler: &kmipkit.Handler{}}
+		pool := overAsync(t, transport, kmipkit.Version21)
+		client := must(pool.Acquire(t.Context()))
+		parts := must(client.HashParts(t.Context(), &kmipkit.HashRequest{CryptographicParameters: sha256}, nil))
+		if err := parts.Add(t.Context(), []byte("one")); err != nil {
+			t.Fatal(err)
+		}
+		_ = pool.Close()
+		if transport.closed != 1 {
+			t.Fatal(givenBack, "closed", transport.closed)
+		}
+		if _, err := parts.Finish(t.Context()); err == nil {
+			t.Fatal("the pool is closed")
+		}
+		switch givenBack {
+		case "parts, client":
+			_ = parts.Close()
+			_ = client.Close()
+		case "client, parts":
+			_ = client.Close()
+			_ = parts.Close()
+		}
+		parts, client = nil, nil
+		runtime.GC()
+		time.Sleep(20 * time.Millisecond)
+		if transport.closed != 1 {
+			t.Fatal(givenBack, "closed", transport.closed)
+		}
+	}
+	// All of it left to the collector, which chooses the order.
+	closed := make(chan struct{}, 2)
+	func() {
+		pool := must(kmipkit.AsyncPoolOver(tellsClosed{closed}, kmipkit.Version21))
+		client := must(pool.Acquire(t.Context()))
+		parts := must(client.HashParts(t.Context(), &kmipkit.HashRequest{CryptographicParameters: sha256}, nil))
+		if err := parts.Add(t.Context(), []byte("one")); err != nil {
+			t.Fatal(err)
+		}
+	}()
+	for range 500 {
+		runtime.GC()
+		select {
+		case <-closed:
+			return
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	t.Fatal("the transport was never closed")
+}
+
+// tellsClosed is a transport that is only closed.
+type tellsClosed struct{ closed chan struct{} }
+
+func (tellsClosed) Exchange([]byte) ([]byte, error) { return nil, errors.New("nothing is sent") }
+
+func (c tellsClosed) Close() error {
+	c.closed <- struct{}{}
+	return nil
+}
+
 func TestAsyncPoolOver(t *testing.T) {
 	for _, delay := range []time.Duration{0, 5 * time.Millisecond} {
 		for _, version := range []kmipkit.Version{0, kmipkit.Version21} {
