@@ -8,7 +8,7 @@ import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.KmipVersion;
-import io.github.kmipkit.NativeLibraries;
+import io.github.kmipkit.InternalNativeLibraries;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.nio.file.Path;
@@ -82,7 +82,7 @@ public final class Connection {
 
     /** Whether only a client of the core can do what the options say: it calls a trace or a request hook. */
     boolean needsAClient() {
-        return options != null && NativeLibraries.needAClient(options);
+        return options != null && InternalNativeLibraries.needAClient(options);
     }
 
     /** The client a store uses, a new one if it is made of the options; null if it opens the connection itself. */
@@ -192,7 +192,7 @@ public final class Connection {
             return;
         }
         refuseMore();
-        NativeLibraries.withOptions(options, (given, credentials) -> {
+        InternalNativeLibraries.withOptions(options, (given, credentials) -> {
             MemorySegment connection = arena.allocate(Native.CONNECTION);
             connection.set(JAVA_LONG, 0, Native.CONNECTION.byteSize());
             connection.set(ADDRESS, Native.offset(Native.CONNECTION, "options"), given);

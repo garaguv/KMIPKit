@@ -83,7 +83,7 @@ minimal container image). Neither serves everyone.
 - The release builds both C libraries whenever a jar or a NuGet package is
   built, and keeps what it put in the jars so that the job of Maven Central
   can check its rebuild byte for byte.
-- `io.github.kmipkit.NativeLibraries` is public so that the jar of
+- `io.github.kmipkit.InternalNativeLibraries` is public so that the jar of
   crypto-agility can use it; it is not part of the interface.
 
 ## Amended 2026-12-28: the package before the system

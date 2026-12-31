@@ -248,7 +248,7 @@ What holds it:
 
 | Binding | Knows | A library of another ABI |
 |---|---|---|
-| Java | `Abi.ABI_VERSION` | `UnsatisfiedLinkError` on every use, naming the file and both numbers |
+| Java | `Kmip.abiVersion()` | `UnsatisfiedLinkError` on every use, naming the file and both numbers |
 | C# | `Abi.AbiVersion` | `InvalidOperationException` when loading `kmipkit_c`, naming the file and both numbers |
 | C++ | `kmipkit::kExpectedAbiVersion` | `kmipkit::LibraryError` from `kmipkit::check_abi()` naming both numbers |
 | Python | `kmipkit._ffi.KMIP_ABI_VERSION` | `OSError` from `load_library()` (or the first use), naming the file and both numbers |

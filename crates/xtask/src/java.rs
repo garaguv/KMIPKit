@@ -1534,7 +1534,7 @@ fn abi(header: &Header) -> String {
          * settings of a connection. The enumerations of the runtime\n \
          * ({@link KmipVersion}, {@link Encoding}...) are made of them.\n \
          */\n\
-         public final class Abi {\n    private Abi() {}\n\n",
+         final class Abi {\n    private Abi() {}\n\n",
     );
     for constant in &header.constants {
         javadoc(&mut out, "    ", &constant.docs);

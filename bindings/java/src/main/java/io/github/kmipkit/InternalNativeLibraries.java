@@ -56,9 +56,11 @@ import java.util.stream.Stream;
  * macOS the file is removed as soon as it is loaded, and the directory when
  * the program ends. Windows keeps a loaded DLL from being removed: each start
  * removes what earlier ones left, when no program uses it any more.
+ *
+ * @hidden
  */
 @SuppressWarnings("restricted")
-public final class NativeLibraries {
+public final class InternalNativeLibraries {
     /** The system property that forces one flavour: {@code system} or {@code bundled}. */
     public static final String OPENSSL_PROPERTY = "kmipkit.openssl";
 
@@ -77,7 +79,7 @@ public final class NativeLibraries {
     /** The directory of this process, made at the first copy. */
     private static Path directory;
 
-    private NativeLibraries() {}
+    private InternalNativeLibraries() {}
 
     /**
      * Calls {@code use} with the {@code kmip_options} of {@code options},
@@ -137,7 +139,7 @@ public final class NativeLibraries {
      * @since 1.6.0
      */
     public static void loadedToo(MemorySegment function) {
-        synchronized (NativeLibraries.class) {
+        synchronized (InternalNativeLibraries.class) {
             if (loadedToo != null) {
                 loadedToo.add(function);
                 return;
@@ -152,7 +154,7 @@ public final class NativeLibraries {
      */
     static void inUse() {
         List<MemorySegment> others;
-        synchronized (NativeLibraries.class) {
+        synchronized (InternalNativeLibraries.class) {
             others = loadedToo;
             loadedToo = null;
         }
@@ -465,7 +467,7 @@ public final class NativeLibraries {
      */
     static List<String> withoutPath(String path, List<String> directories) {
         List<String> searched = Stream.of((path == null ? "" : path).split(";"))
-            .map(NativeLibraries::windowsDirectory).toList();
+            .map(InternalNativeLibraries::windowsDirectory).toList();
         List<String> kept = new ArrayList<>(directories);
         kept.subList(Math.min(BEFORE_PATH, kept.size()), kept.size())
             .removeIf(each -> searched.contains(windowsDirectory(each)));

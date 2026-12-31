@@ -176,7 +176,7 @@ Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /
 ```
 
 The jar is generated for one binary interface of the C library, its ABI
-(`Abi.ABI_VERSION`). When it loads the library, it asks it its ABI
+(`Kmip.abiVersion()`). When it loads the library, it asks it its ABI
 (`kmip_abi_version()`) and refuses one of another: a jar and a library of
 two ABIs do not agree on the layout of some structure or function, which
 would show as wrong values, not as an error. The message names the file
