@@ -128,6 +128,20 @@ func shareKey(ctx context.Context, client *kmipkit.Client,
   `SharedKey`, take a `SharedKeyOptions`, and an asynchronous pool has them too
   (`AsyncPool.EncapsulateAESKey` and `AsyncPool.DecapsulateAESKey`).
 
+## A seed, and how long a key protects
+
+From 2.0.0 on. What they are, and the warning that goes with a seed, is in
+[post-quantum keys](../post-quantum.md#the-seed-of-a-private-key).
+
+| What | How |
+|---|---|
+| A pair from its seed | `CreateKeyPairOf(ctx, algorithm, WithSeed(seed))` |
+| A private key given as its seed | `RegisterPrivateKeySeed(ctx, algorithm, seed, usage)`, or `NewPrivateKeySeedRegisterRequest` |
+| The same, with its identifier | `ImportPrivateKeySeed(ctx, id, algorithm, seed, usage)`, or `NewPrivateKeySeedImportRequest` |
+| The seed of a key of the server | `GetPrivateKeySeed(ctx, key)`, nil if the server gives none |
+| For how many years a new key has to protect | `WithProtection(years, ProtectionLevelHigh)` (a `ProtectionOption`), or `AddProtection` of `Attributes` |
+| What the server kept of it | `GetProtection(ctx, id)`: a `Protection` (`Period`, `Level`, `QuantumSafe`, `Unread`) |
+
 ## The whole of it
 
 [`examples/post_quantum`](../../bindings/go/examples/post_quantum/main.go) does all this, up to

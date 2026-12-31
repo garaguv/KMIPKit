@@ -136,9 +136,15 @@ static kmip_status signatures(kmip_client *client, kmip_error **error)
 }
 
 /*
- * An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the
- * *Derivation Data* with the secret as its key. The same secret and the same
- * data give the same key on both sides.
+ * How the AES key comes from the secret: HKDF (RFC 5869), as is usual with
+ * ML-KEM. For a server without it, another that derives from a *Secret Data*,
+ * such as HMAC: both sides use the same one.
+ */
+#define DERIVATION KMIP_DERIVATION_METHOD_HKDF
+
+/*
+ * An AES-256 key derived from a shared secret with DERIVATION and SHA-256. The
+ * same secret and the same *Derivation Data* give the same key on both sides.
  */
 static kmip_status aes_key(kmip_client *client, kmip_id secret, kmip_id *key, kmip_error **error)
 {
@@ -161,7 +167,7 @@ static kmip_status aes_key(kmip_client *client, kmip_id secret, kmip_id *key, km
     request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     request.unique_identifiers.items = &secret;
     request.unique_identifiers.count = 1;
-    request.derivation_method = KMIP_DERIVATION_METHOD_HMAC;
+    request.derivation_method = DERIVATION;
     request.derivation_parameters = parameters;
     request.attributes = attributes;
     kmip_derive_key_response derived = KMIP_DERIVE_KEY_RESPONSE_INIT;

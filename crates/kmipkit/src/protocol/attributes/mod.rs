@@ -469,6 +469,35 @@ impl Attribute {
         Attribute::ActivationDate(now - 60 * 60)
     }
 
+    /// What says that an object has to protect for `years`, 1 to 136, and how well, also
+    /// against a quantum computer: *Protection Period*, *Protection Level* and *Quantum
+    /// Safe*, which KMIP says of the other two. A year is of 365.25 days. The three are of
+    /// KMIP 2.0, 2.1 and 3.0.
+    ///
+    /// The *NIST Security Category* of KMIP 3.0 is not among them: it is a fact of the
+    /// algorithm, which the server may set. A program that has to say it adds
+    /// `Attribute::NistSecurityCategory(5)`
+    /// ([`nist_security_category`](WithAttributes::nist_security_category)); in 2.0 and 2.1
+    /// it is refused before anything is sent.
+    ///
+    /// Fails for another number of years: an *Interval* has no room for more.
+    pub fn protection(years: i32, level: spec::ProtectionLevel) -> Result<[Attribute; 3]> {
+        const YEAR: u32 = 31_557_600;
+        let period = u32::try_from(years)
+            .ok()
+            .and_then(|years| years.checked_mul(YEAR));
+        let period = period.filter(|period| *period > 0);
+        let period = period.ok_or_else(|| super::Error::Invalid {
+            tag: Tag::ProtectionPeriod.into(),
+            reason: format!("a key protects for 1 to 136 years, and not for {years}"),
+        })?;
+        Ok([
+            Attribute::ProtectionPeriod(period),
+            Attribute::ProtectionLevel(level.into()),
+            Attribute::QuantumSafe(true),
+        ])
+    }
+
     /// Writes a structure with tag `tag` (usually *Attributes*) containing
     /// `attributes`, in order.
     pub fn encode_all(tag: Tag, attributes: &[Attribute], version: Version) -> Result<Ttlv> {

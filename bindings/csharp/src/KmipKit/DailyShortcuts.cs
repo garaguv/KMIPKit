@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -114,6 +115,17 @@ public sealed class ImportCall<TResult> : NamedCall<ImportRequest, TResult, Impo
         return this;
     }
 }
+
+/// <summary>
+/// What a server keeps of how long and how well an object has to protect (<see cref="Client.GetProtection"/>). Null is that it
+/// does not say it, unless it is in <c>Unread</c>. That it says it is not that it does something with it. From 2.0.0 on.
+/// </summary>
+/// <param name="Period">Protection Period, in seconds. A year of <c>WithProtection</c> has 31,557,600.</param>
+/// <param name="Level">Protection Level: a <see cref="ProtectionLevel"/>.</param>
+/// <param name="QuantumSafe">Quantum Safe.</param>
+/// <param name="Unread">The tags of those of the three that the server gave and could not be read, since they are not of the
+/// type that KMIP says. <see cref="Client.GetAttributes(Id)"/> has them as they came.</param>
+public sealed record Protection(uint? Period, uint? Level, bool? QuantumSafe, IReadOnlyList<uint> Unread);
 
 public partial class Client
 {
@@ -255,6 +267,43 @@ public partial class Client
     /// </summary>
     public CertifyCall<CertifyResponse> CertifyCsr(byte[] csr) =>
         new(Daily.Csr(csr), SyncVia<CertifyRequest, CertifyResponse, CertifyCall<CertifyResponse>>());
+
+    /// <summary>
+    /// Register of a private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for ML-KEM, d and then z.
+    /// One of another size, or of another algorithm, is an <see cref="ErrorKind.InvalidRequest"/>. KMIP 3.0.
+    /// <para>Warning: the seed is the private key. The program erases its array.</para>
+    /// The server decides whether the key may be taken out of it: <c>.WithAttribute(Item.Bool(Tag.Sensitive, true))</c> lets
+    /// it out only wrapped, and <c>Item.Bool(Tag.Extractable, false)</c> never. Rust:
+    /// <c>client.register_private_key_seed</c>. From 2.0.0 on.
+    /// </summary>
+    public RegisterCall<RegisterResponse> RegisterPrivateKeySeed(uint algorithm, byte[] seed, uint usage) =>
+        new(Daily.RegisterSeed(algorithm, seed, usage), SyncVia<RegisterRequest, RegisterResponse, RegisterCall<RegisterResponse>>());
+
+    /// <summary>
+    /// Import of the key of <see cref="RegisterPrivateKeySeed"/>, with the identifier that it has to have. More servers take
+    /// the Register. Rust: <c>client.import_private_key_seed</c>. From 2.0.0 on.
+    /// </summary>
+    public ImportCall<ImportResponse> ImportPrivateKeySeed(Id id, uint algorithm, byte[] seed, uint usage) =>
+        new(Daily.ImportSeed(id, algorithm, seed, usage), SyncVia<ImportRequest, ImportResponse, ImportCall<ImportResponse>>());
+
+    /// <summary>
+    /// Takes the seed of a private key of ML-DSA or ML-KEM out of the server. Null is that the server gave the key without it.
+    /// KMIP 3.0.
+    /// <para>Warning: the seed is the private key: once it is out, the server protects it no more. The program erases the
+    /// array.</para>
+    /// Rust: <c>client.get_private_key_seed</c>. From 2.0.0 on.
+    /// </summary>
+    public GetCall<byte[]?> GetPrivateKeySeed(Id key) =>
+        new(Daily.SeedOf(key), new(
+            (request, call, _) => Daily.Seed(Send(request, call)), ValidateRequest, PreviewRequest));
+
+    /// <summary>
+    /// What the server keeps of <c>WithProtection</c>, which may be nothing: a server may make the key and drop what it was
+    /// told. Rust: <c>client.get_protection</c>. From 2.0.0 on.
+    /// </summary>
+    public GetAttributesCall<Protection> GetProtection(Id id) =>
+        new(Daily.ProtectionOf(id), new(
+            (request, call, _) => Daily.Protection(Send(request, Call.Keeping(call))), ValidateRequest, PreviewRequest));
 }
 
 public partial class AsyncPool
@@ -389,6 +438,27 @@ public partial class AsyncPool
     /// </summary>
     public CertifyCall<Task<CertifyResponse>> CertifyCsr(byte[] csr) =>
         new(Daily.Csr(csr), AsyncVia<CertifyRequest, CertifyResponse, CertifyCall<Task<CertifyResponse>>>());
+
+    /// <summary><see cref="Client.RegisterPrivateKeySeed"/>, awaited. From 2.0.0 on.</summary>
+    public RegisterCall<Task<RegisterResponse>> RegisterPrivateKeySeed(uint algorithm, byte[] seed, uint usage) =>
+        new(Daily.RegisterSeed(algorithm, seed, usage), AsyncVia<RegisterRequest, RegisterResponse, RegisterCall<Task<RegisterResponse>>>());
+
+    /// <summary><see cref="Client.ImportPrivateKeySeed"/>, awaited. From 2.0.0 on.</summary>
+    public ImportCall<Task<ImportResponse>> ImportPrivateKeySeed(Id id, uint algorithm, byte[] seed, uint usage) =>
+        new(Daily.ImportSeed(id, algorithm, seed, usage), AsyncVia<ImportRequest, ImportResponse, ImportCall<Task<ImportResponse>>>());
+
+    /// <summary><see cref="Client.GetPrivateKeySeed"/>, awaited. From 2.0.0 on.</summary>
+    public GetCall<Task<byte[]?>> GetPrivateKeySeed(Id key) =>
+        new(Daily.SeedOf(key), new(
+            async (request, call, token) => Daily.Seed(await SendAsync(request, call, token).ConfigureAwait(false)),
+            ValidateRequest, PreviewRequest));
+
+    /// <summary><see cref="Client.GetProtection"/>, awaited. From 2.0.0 on.</summary>
+    public GetAttributesCall<Task<Protection>> GetProtection(Id id) =>
+        new(Daily.ProtectionOf(id), new(
+            async (request, call, token) => Daily.Protection(
+                await SendAsync(request, Call.Keeping(call), token).ConfigureAwait(false)),
+            ValidateRequest, PreviewRequest));
 }
 
 /// <summary>What these shortcuts send, and how the answer is read. The rules are of the library, for every language.</summary>
@@ -542,43 +612,108 @@ internal static unsafe class Daily
         });
     }
 
-    internal static RegisterRequest RegisterWrapped(
-        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how)
+    private delegate uint Registers(nint list, nint found, MarshalArena arena, nint error);
+
+    private static RegisterRequest Registered(Registers registers)
     {
-        ArgumentNullException.ThrowIfNull(wrapped);
-        ShortcutStarts.RequireId(wrappingKey);
         Library.EnsureLoaded();
         using var arena = new MarshalArena();
         nint list = arena.WriteAttributes(new Attributes());
         nint found = arena.AllocPointer();
         nint error = arena.AllocPointer();
-        KmipBytes data = arena.WriteBytes(wrapped);
-        KmipException.Check(
-            Native.kmip_register_request_set_wrapped_key(
-                0, list, found, algorithm, length, data.Data, data.Len,
-                arena.IdPointer(wrappingKey, nameof(wrappingKey)), usage, (uint)how, error),
-            error);
+        KmipException.Check(registers(list, found, arena, error), error);
         RegisterRequest request =
             ShortcutStarts.Register(Item.TakeNative(*(nint*)found, "the object is not a valid item"));
         request.Attributes = Attributes.FromNative(list);
         return request;
     }
 
-    internal static ImportRequest ImportWrapped(
-        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how)
+    private static ImportRequest Imported(Id id, RegisterRequest made, uint wrapType)
     {
         ShortcutStarts.RequireId(id);
-        RegisterRequest made = RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage, how);
-        // The server unwraps it before it stores it, so that it can be used there.
         return new ImportRequest
         {
             UniqueIdentifier = id,
             ObjectType = made.ObjectType,
-            KeyWrapType = KeyWrapType.NotWrapped,
+            KeyWrapType = wrapType,
             Attributes = made.Attributes,
             Object = made.Object,
         };
     }
+
+    internal static RegisterRequest RegisterWrapped(
+        uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how)
+    {
+        ArgumentNullException.ThrowIfNull(wrapped);
+        ShortcutStarts.RequireId(wrappingKey);
+        return Registered((list, found, arena, error) =>
+        {
+            KmipBytes data = arena.WriteBytes(wrapped);
+            return Native.kmip_register_request_set_wrapped_key(
+                0, list, found, algorithm, length, data.Data, data.Len,
+                arena.IdPointer(wrappingKey, nameof(wrappingKey)), usage, (uint)how, error);
+        });
+    }
+
+    // The server unwraps it before it stores it, so that it can be used there.
+    internal static ImportRequest ImportWrapped(
+        Id id, uint algorithm, int length, byte[] wrapped, Id wrappingKey, uint usage, WrapMode how) =>
+        Imported(id, RegisterWrapped(algorithm, length, wrapped, wrappingKey, usage, how), KeyWrapType.NotWrapped);
+
+    internal static RegisterRequest RegisterSeed(uint algorithm, byte[] seed, uint usage)
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        return Registered((list, found, arena, error) =>
+        {
+            KmipBytes data = arena.WriteBytes(seed);
+            return Native.kmip_register_request_set_private_key_seed(
+                0, list, found, algorithm, data.Data, data.Len, usage, error);
+        });
+    }
+
+    internal static ImportRequest ImportSeed(Id id, uint algorithm, byte[] seed, uint usage) =>
+        Imported(id, RegisterSeed(algorithm, seed, usage), 0);
+
+    internal static GetRequest SeedOf(Id key)
+    {
+        ShortcutStarts.RequireId(key);
+        return new GetRequest { UniqueIdentifier = key, KeyFormatType = KeyFormatType.SeedPrivateKey };
+    }
+
+    internal static byte[]? Seed(GetResponse answer)
+    {
+        // A seed has 32 bytes or more: an empty one is that there is none.
+        try
+        {
+            byte[] seed = Kmip.Written(answer.Object!, Native.kmip_object_private_key_seed);
+            return seed.Length == 0 ? null : seed;
+        }
+        finally
+        {
+            // It may have the whole private key too, and the program never sees it.
+            answer.Object?.Wipe();
+            answer.WipeRaw();
+        }
+    }
+
+    private static readonly uint[] _protection = [Tag.ProtectionPeriod, Tag.ProtectionLevel, Tag.QuantumSafe];
+
+    internal static GetAttributesRequest ProtectionOf(Id id)
+    {
+        ShortcutStarts.RequireId(id);
+        return new GetAttributesRequest
+        {
+            UniqueIdentifier = id,
+            AttributeReferences = [.. _protection.Select(ShortcutStarts.AttributeReference)],
+        };
+    }
+
+    internal static Protection Protection(GetAttributesResponse answer) => new(
+        answer.Attributes?.First(Tag.ProtectionPeriod)?.IntervalValue,
+        answer.Attributes?.First(Tag.ProtectionLevel)?.EnumerationValue,
+        answer.Attributes?.First(Tag.QuantumSafe)?.BooleanValue,
+        // An empty array is always the same one, so that two with nothing unread are equal.
+        answer.UnreadAttributes.Select(item => item.Tag).Where(_protection.Contains).ToArray());
 
     internal static CertifyRequest Csr(byte[] csr)
     {

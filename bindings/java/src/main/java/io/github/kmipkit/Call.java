@@ -40,7 +40,7 @@ import java.util.Objects;
  * client.send(request, new Call().maskNames(MaskNames.NUMBER));
  * }</pre>
  */
-public final class Call {
+public final class Call implements Cloneable {
     private static final long SIZE = Layouts.offset(Structs.KMIP_CALL, "size");
     private static final long ASYNCHRONOUS = Layouts.offset(Structs.KMIP_CALL, "asynchronous");
     private static final long EXTENSIONS = Layouts.offset(Structs.KMIP_CALL, "extensions");
@@ -366,6 +366,18 @@ public final class Call {
         keepUnreadAnswer = merged.keepUnreadAnswer();
         identifierCheck = merged.identifierCheck();
         return this;
+    }
+
+    /** This call, for which an attribute that cannot be read is no error, if it does not say. */
+    Call keeping() {
+        if (unreadableAttributes != null) {
+            return this;
+        }
+        try {
+            return ((Call) super.clone()).unreadableAttributes(UnreadableAttributes.KEEP);
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 
     /**

@@ -17,6 +17,7 @@ The program compiles, and does another thing. Look at these first.
 | A transfer that does not say what it moves (not Rust) | Is an error of the kind `InvalidArgument`, and neither server is asked. It moved all, and in Go nothing | Say `everything`, or `only` a list. In the command line, `--everything`: look at what is scheduled |
 | C: `kmip_error_unread_encoding` and `kmip_sent.encoding` when there is no encoding to say | `KMIP_ENCODING_UNKNOWN`, `0xFFFFFFFF`; it was 0, which is TTLV | Compare with it before using it as the index of an array, or ask `kmip_error_has_unread_answer` first |
 | C#: an extension method of the program with the name and the parameters of a shortcut | The shortcut is called, as it is a method now | Call it by its class, or give it another name |
+| A *Create Key Pair* with a *Seed* that is not as long as that of its algorithm (ML-DSA, ML-KEM, SLH-DSA) | An error of the kind `InvalidRequest`, and nothing is sent. It was sent | Give the 32 bytes of ML-DSA, the 64 of ML-KEM, or the 48, 72 or 96 of SLH-DSA |
 
 ## What has another name
 

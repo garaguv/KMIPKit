@@ -99,7 +99,8 @@
 //!
 //! The line `shortcuts <words>` starts, each time, a server with what the calls that
 //! programs use most need, done well or as the words say, separated by commas
-//! (`fake::daily::server`), and is answered with `shortcuts <port>`.
+//! (`fake::daily::server`), and is answered with `shortcuts <port>`; with 0 if it has to
+//! be `post-quantum` and this machine has no `openssl` that can do it.
 //!
 //! The line `first-alone` starts, each time, a server like the first whose *Locate*
 //! gives one object at most and says how many there are, and which takes a *Name* that
@@ -617,11 +618,15 @@ fn main() {
                 format!("sent {}", scripts[port].sent(operation))
             }
             Some(("shortcuts", words)) => {
-                let server = servers::serve(&certificates, 0);
-                *server.state.lock().unwrap() = fake::daily::server(words);
-                let answer = format!("shortcuts {}", server.port);
-                authorities.push(server);
-                answer
+                if words.contains("post-quantum") && !fake::post_quantum::available() {
+                    "shortcuts 0".into()
+                } else {
+                    let server = servers::serve(&certificates, 0);
+                    *server.state.lock().unwrap() = fake::daily::server(words);
+                    let answer = format!("shortcuts {}", server.port);
+                    authorities.push(server);
+                    answer
+                }
             }
             Some(("wraps", how)) => {
                 let server = servers::serve(&certificates, 0);

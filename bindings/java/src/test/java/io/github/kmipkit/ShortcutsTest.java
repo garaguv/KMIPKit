@@ -104,6 +104,8 @@ class ShortcutsTest {
             case "registerWrappedKey" -> java.util.Arrays.copyOfRange(wrapped, 1, wrapped.length);
             case "getWrappedKey" -> new Object[] {"key", "with", WrapMode.PADDED};
             case "certifyCsr" -> new Object[] {csr()};
+            case "registerPrivateKeySeed" -> new Object[] {CryptographicAlgorithm.ML_DSA_65, new byte[32], 1};
+            case "importPrivateKeySeed" -> new Object[] {"new", CryptographicAlgorithm.ML_DSA_65, new byte[32], 1};
             default -> null;
         };
     }
@@ -139,7 +141,7 @@ class ShortcutsTest {
     static final Set<String> DAILY = Set.of(
         "encryptAesGcm", "decryptAesGcm", "encryptChaCha20Poly1305", "decryptChaCha20Poly1305", "findByName",
         "getWrappedKey", "deriveAesKeyHkdf", "deriveAesKeyPbkdf2", "registerWrappedKey", "importWrappedKey",
-        "certifyCsr");
+        "certifyCsr", "registerPrivateKeySeed", "importPrivateKeySeed", "getPrivateKeySeed", "getProtection");
 
     /** The starts marked "all" in docs/rust/shortcuts.md: Rust's name, then Java's arguments. */
     private static final Map<String, List<Class<?>>> STARTS = new LinkedHashMap<>();

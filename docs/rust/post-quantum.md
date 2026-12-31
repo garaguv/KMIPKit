@@ -123,6 +123,20 @@ println!("{} and {} are the same key", sent.key, received.key);
 - The key is not *Extractable*, and has a random name that starts with `kmipkit-kem-`. The
   asynchronous client has both too.
 
+## A seed, and how long a key protects
+
+From 2.0.0 on. What they are, and the warning that goes with a seed, is in
+[post-quantum keys](../post-quantum.md#the-seed-of-a-private-key).
+
+| What | How |
+|---|---|
+| A pair from its seed | `create_key_pair_of(algorithm)?.seed(seed)` |
+| A private key given as its seed | `register_private_key_seed(algorithm, seed, usage)?` |
+| The same, with its identifier | `import_private_key_seed(id, algorithm, seed, usage)?` |
+| The seed of a key of the server | `get_private_key_seed(key)`, `None` if the server gives none |
+| For how many years a new key has to protect | `.protected_for(years, ProtectionLevel::High)?`, or `Attribute::protection` |
+| What the server kept of it | `get_protection(id)`: a `Protection` (`period`, `level`, `quantum_safe`, `unread`) |
+
 ## The whole of it
 
 [`post_quantum.rs`](../../crates/kmipkit/examples/post_quantum.rs) does all this, up to

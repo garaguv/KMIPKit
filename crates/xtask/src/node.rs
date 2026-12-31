@@ -1275,6 +1275,12 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
             "shortcuts.wrapped({ algorithm, length, wrapped, wrappingKey, usage, how }, attributes, {\n      name,\n      active,\n    })"
         }
+        "_shortcuts.registered(\"register_private_key_seed\", (algorithm, seed, usage), attributes, name=name, active=active)" => {
+            "shortcuts.registered({ algorithm, seed, usage }, attributes, { name, active })"
+        }
+        "_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active)" => {
+            "shortcuts.importedSeed(newIdentifier, { algorithm, seed, usage }, attributes, {\n      name,\n      active,\n    })"
+        }
         "_shortcuts.imported(new_identifier, (algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active)" => {
             "shortcuts.imported(\n      newIdentifier,\n      { algorithm, length, wrapped, wrappingKey, usage, how },\n      attributes,\n      { name, active },\n    )"
         }

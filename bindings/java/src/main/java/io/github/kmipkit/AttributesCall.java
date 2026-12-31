@@ -67,6 +67,24 @@ public abstract class AttributesCall<Q extends Request<?>, T, S extends Attribut
     }
 
     /**
+     * Says for how many years, 1 to 136, what the new object protects has to be safe, and
+     * how well, also against a quantum computer ({@link Attributes#addProtection(int, int)}).
+     * KMIP does not say what the server does with it: it may refuse the key, which is its
+     * error as it came, keep what it was told, or drop it.
+     * {@link Client#getProtection(String)} says what it kept.
+     * Rust: {@code .protected_for(years, level)}. From 2.0.0 on.
+     *
+     * @param years the years, of 365.25 days
+     * @param level a value of {@link io.github.kmipkit.spec.ProtectionLevel}
+     * @return this shortcut
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) for another number of years
+     */
+    public S protectedFor(int years, int level) {
+        attributes().addProtection(years, level);
+        return self();
+    }
+
+    /**
      * Adds a vendor attribute, by its name and its value
      * ({@link Attributes#addVendorAttribute(VendorAttributeName, Object)}).
      * Rust: {@code .vendor_attribute(name, value)}.

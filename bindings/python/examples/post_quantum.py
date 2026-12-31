@@ -29,6 +29,11 @@ from kmipkit.constants import (
 )
 from kmipkit.operations import CreateKeyPairRequest
 
+#: How the AES key comes from the secret: HKDF (RFC 5869), as is usual with ML-KEM. For a
+#: server without it, another that derives from a *Secret Data*, such as HMAC: both sides
+#: use the same one.
+DERIVATION = DerivationMethod.HKDF
+
 
 def active_pair(
     client: Client, algorithm: int, private_usage: int, public_usage: int, made: list[str | Id]
@@ -138,13 +143,13 @@ def key_agreement(client: Client, made: list[str | Id]) -> None:
 
 
 def aes_key(client: Client, secret: str | Id, made: list[str | Id]) -> str | Id:
-    """An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the
-    *Derivation Data* with the secret as its key. The same secret and the
-    same data give the same key on both sides."""
+    """An AES-256 key derived from a shared secret with `DERIVATION` and SHA-256.
+    The same secret and the same *Derivation Data* give the same key on both
+    sides."""
     derived = client.derive_key(
         object_type=ObjectType.SYMMETRIC_KEY,
         unique_identifiers=[secret],
-        derivation_method=DerivationMethod.HMAC,
+        derivation_method=DERIVATION,
         derivation_parameters=Item.structure(
             Tag.DERIVATION_PARAMETERS,
             CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256).to_item(),

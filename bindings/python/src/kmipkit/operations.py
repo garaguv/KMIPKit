@@ -4165,6 +4165,34 @@ class Operations:
         """Sends *Import* and waits for the answer: `ImportRequest` has its fields."""
         return self.send(ImportRequest(unique_identifier=unique_identifier, object_type=object_type, replace_existing=replace_existing, key_wrap_type=key_wrap_type, attributes=attributes, object=object), call)
 
+    def import_private_key_seed(
+        self,
+        new_identifier: str | Id,
+        algorithm: int,
+        seed: Bytes,
+        usage: int,
+        *,
+        replace_existing: bool | None = None,
+        key_wrap_type: int = 0,
+        attributes: Attributes | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> ImportResponse:
+        """Sends the *Import* of Rust's `client.import_private_key_seed(id, algorithm, seed, usage)` and waits for the answer.
+
+        The key of `client.register_private_key_seed`, with the identifier that it has to have.
+        More servers take the *Register*.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+
+        WARNING: the seed is the private key. Who has it has the key.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        """
+        return self.send(ImportRequest(**_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active), replace_existing=replace_existing, key_wrap_type=key_wrap_type), call)
+
     def import_wrapped_key(
         self,
         new_identifier: str | Id,
@@ -4621,6 +4649,33 @@ class Operations:
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
         return self.send(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    def register_private_key_seed(
+        self,
+        algorithm: int,
+        seed: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_private_key_seed(algorithm, seed, usage)` and waits for the answer.
+
+        A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+        ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+        `InvalidRequest`. KMIP 3.0.
+
+        WARNING: the seed is the private key. Who has it has the key.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.send(RegisterRequest(**_shortcuts.registered("register_private_key_seed", (algorithm, seed, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
 
     def revoke(
         self,
@@ -5421,6 +5476,34 @@ class AsyncOperations:
         """Sends *Import* without blocking: `ImportRequest` has its fields."""
         return await self.send(ImportRequest(unique_identifier=unique_identifier, object_type=object_type, replace_existing=replace_existing, key_wrap_type=key_wrap_type, attributes=attributes, object=object), call)
 
+    async def import_private_key_seed(
+        self,
+        new_identifier: str | Id,
+        algorithm: int,
+        seed: Bytes,
+        usage: int,
+        *,
+        replace_existing: bool | None = None,
+        key_wrap_type: int = 0,
+        attributes: Attributes | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> ImportResponse:
+        """Sends the *Import* of Rust's `client.import_private_key_seed(id, algorithm, seed, usage)` without blocking.
+
+        The key of `client.register_private_key_seed`, with the identifier that it has to have.
+        More servers take the *Register*.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+
+        WARNING: the seed is the private key. Who has it has the key.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        """
+        return await self.send(ImportRequest(**_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active), replace_existing=replace_existing, key_wrap_type=key_wrap_type), call)
+
     async def import_wrapped_key(
         self,
         new_identifier: str | Id,
@@ -5877,6 +5960,33 @@ class AsyncOperations:
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
         return await self.send(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    async def register_private_key_seed(
+        self,
+        algorithm: int,
+        seed: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> RegisterResponse:
+        """Sends the *Register* of Rust's `client.register_private_key_seed(algorithm, seed, usage)` without blocking.
+
+        A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+        ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+        `InvalidRequest`. KMIP 3.0.
+
+        WARNING: the seed is the private key. Who has it has the key.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return await self.send(RegisterRequest(**_shortcuts.registered("register_private_key_seed", (algorithm, seed, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
 
     async def revoke(
         self,
@@ -6633,6 +6743,33 @@ class BatchOperations:
         """Adds *Import* to the batch: `ImportRequest` has its fields."""
         return self.add(ImportRequest(unique_identifier=unique_identifier, object_type=object_type, replace_existing=replace_existing, key_wrap_type=key_wrap_type, attributes=attributes, object=object))
 
+    def import_private_key_seed(
+        self,
+        new_identifier: str | Id,
+        algorithm: int,
+        seed: Bytes,
+        usage: int,
+        *,
+        replace_existing: bool | None = None,
+        key_wrap_type: int = 0,
+        attributes: Attributes | None = None,
+        name: str | None = None,
+        active: bool = False,
+    ) -> Receipt[ImportResponse]:
+        """Adds to the batch the *Import* of Rust's `client.import_private_key_seed(id, algorithm, seed, usage)`.
+
+        The key of `client.register_private_key_seed`, with the identifier that it has to have.
+        More servers take the *Register*.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+
+        WARNING: the seed is the private key. Who has it has the key.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        """
+        return self.add(ImportRequest(**_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active), replace_existing=replace_existing, key_wrap_type=key_wrap_type))
+
     def import_wrapped_key(
         self,
         new_identifier: str | Id,
@@ -7057,6 +7194,32 @@ class BatchOperations:
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
         return self.add(RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
+
+    def register_private_key_seed(
+        self,
+        algorithm: int,
+        seed: Bytes,
+        usage: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        active: bool = False,
+    ) -> Receipt[RegisterResponse]:
+        """Adds to the batch the *Register* of Rust's `client.register_private_key_seed(algorithm, seed, usage)`.
+
+        A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+        ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+        `InvalidRequest`. KMIP 3.0.
+
+        WARNING: the seed is the private key. Who has it has the key.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        """
+        return self.add(RegisterRequest(**_shortcuts.registered("register_private_key_seed", (algorithm, seed, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
 
     def revoke(
         self,
@@ -7686,6 +7849,38 @@ def get_attributes_request(
     return GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references))
 
 
+def import_private_key_seed_request(
+    new_identifier: str | Id,
+    algorithm: int,
+    seed: Bytes,
+    usage: int,
+    *,
+    replace_existing: bool | None = None,
+    key_wrap_type: int = 0,
+    attributes: Attributes | None = None,
+    name: str | None = None,
+    active: bool = False,
+) -> ImportRequest:
+    """The *Import* request of `client.import_private_key_seed`, without sending it.
+
+    Rust: `client.import_private_key_seed(id, algorithm, seed, usage).into_request()`. The arguments are those of
+    `client.import_private_key_seed`; send the request with `client.send`, check it
+    with `client.validate_request`, see it with `client.preview_request`,
+    or add it to a batch with `batch.add`.
+
+    The key of `client.register_private_key_seed`, with the identifier that it has to have.
+    More servers take the *Register*.
+    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+
+    WARNING: the seed is the private key. Who has it has the key.
+
+    The server decides whether the key may be taken out of it. Give as `attributes`
+    `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+    `add_boolean(Tag.EXTRACTABLE, False)`, never.
+    """
+    return ImportRequest(**_shortcuts.imported_seed(new_identifier, (algorithm, seed, usage), attributes, name=name, active=active), replace_existing=replace_existing, key_wrap_type=key_wrap_type)
+
+
 def import_wrapped_key_request(
     new_identifier: str | Id,
     algorithm: int,
@@ -7998,6 +8193,37 @@ def register_wrapped_key_request(
     return RegisterRequest(**_shortcuts.wrapped((algorithm, length, wrapped, wrapping_key, usage, how), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
 
 
+def register_private_key_seed_request(
+    algorithm: int,
+    seed: Bytes,
+    usage: int,
+    *,
+    attributes: Attributes | None = None,
+    protection_storage_masks: Sequence[int] | None = None,
+    name: str | None = None,
+    active: bool = False,
+) -> RegisterRequest:
+    """The *Register* request of `client.register_private_key_seed`, without sending it.
+
+    Rust: `client.register_private_key_seed(algorithm, seed, usage).into_request()`. The arguments are those of
+    `client.register_private_key_seed`; send the request with `client.send`, check it
+    with `client.validate_request`, see it with `client.preview_request`,
+    or add it to a batch with `batch.add`.
+
+    A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+    ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+    `InvalidRequest`. KMIP 3.0.
+
+    WARNING: the seed is the private key. Who has it has the key.
+
+    The server decides whether the key may be taken out of it. Give as `attributes`
+    `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+    `add_boolean(Tag.EXTRACTABLE, False)`, never.
+    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+    """
+    return RegisterRequest(**_shortcuts.registered("register_private_key_seed", (algorithm, seed, usage), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
+
+
 def revoke_request(
     unique_identifier: str | Id,
     revocation_reason: Item | Structure | None,
@@ -8226,6 +8452,7 @@ __all__ = [
     "encrypt_request",
     "get_attributes_request",
     "get_request",
+    "import_private_key_seed_request",
     "import_wrapped_key_request",
     "locate_request",
     "mac_request",
@@ -8235,6 +8462,7 @@ __all__ = [
     "re_key_request",
     "register_certificate_request",
     "register_private_key_request",
+    "register_private_key_seed_request",
     "register_public_key_request",
     "register_request",
     "register_symmetric_key_request",

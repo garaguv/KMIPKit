@@ -296,6 +296,18 @@ public abstract class AttributesCall<TRequest, TResult, TSelf> : Shortcut<TReque
         return attrs;
     }
 
+    /// <summary>
+    /// Says for how many years, 1 to 136, what the new object protects has to be safe, and how well (a
+    /// <see cref="ProtectionLevel"/>), also against a quantum computer (<see cref="Attributes.AddProtection"/>). KMIP does not
+    /// say what the server does with it: it may refuse the key, which is its error as it came, keep what it was told, or drop
+    /// it. <see cref="Client.GetProtection"/> says what it kept. Rust: <c>.protected_for(years, level)</c>. From 2.0.0 on.
+    /// </summary>
+    public TSelf WithProtection(int years, uint level)
+    {
+        EnsureAttributes().AddProtection(years, level);
+        return Self();
+    }
+
     /// <summary>Appends an attribute item.</summary>
     public TSelf WithAttribute(Item attribute)
     {
@@ -393,6 +405,20 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
     {
         ArgumentNullException.ThrowIfNull(attribute);
         PublicAttrs().AddItem(attribute).Settled();
+        return this;
+    }
+
+    /// <summary>
+    /// The pair comes from <paramref name="seed"/>, and the same seed makes the same pair: of 32 bytes for ML-DSA; of 64 for
+    /// ML-KEM, d and then z; and of 48, 72 or 96 for SLH-DSA. One of another size is refused before it is sent. KMIP 3.0.
+    /// <para>Warning: the seed is the private key. Who has it has the key, wherever the server keeps it. The program erases its
+    /// array.</para>
+    /// Rust: <c>.seed(seed)</c>. From 2.0.0 on.
+    /// </summary>
+    public CreateKeyPairCall<TResult> WithSeed(byte[] seed)
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        Request.Seed = seed;
         return this;
     }
 

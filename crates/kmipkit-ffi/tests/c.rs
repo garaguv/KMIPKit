@@ -1189,8 +1189,7 @@ fn the_common_tests_of_a_purge_pass_from_c() {
 /// servers for each of their words.
 #[test]
 fn the_common_tests_of_the_shortcuts_pass_from_c() {
-    let ground = Ground::new("c-common-shortcuts");
-    let list = root().join("tests/common/cases.txt");
+    // As many of `plain` as cases and lines use, and two of the rest.
     let words = [
         "plain",
         "no-iv",
@@ -1207,10 +1206,36 @@ fn the_common_tests_of_the_shortcuts_pass_from_c() {
         "profile",
         "safe,3.0",
     ];
-    // As many of `plain` as cases and lines use, and two of the rest.
     let count = |words: &str| if words == "plain" { 24 } else { 2 };
-    let started: Vec<(&str, servers::Server)> = (words.iter())
-        .flat_map(|words| (0..count(words)).map(move |_| *words))
+    let servers = words.map(|words| (words, count(words)));
+    shortcuts_from_c("common_shortcuts", &servers, &[]);
+}
+
+/// Those of post-quantum keys (`tests/c/common_post_quantum.c`), without those of a
+/// server that makes them if this machine cannot have it.
+#[test]
+fn the_common_tests_of_post_quantum_keys_pass_from_c() {
+    let mut servers = vec![
+        ("plain", 8),
+        ("3.0", 8),
+        ("drops-protection", 1),
+        ("refuses-protection", 1),
+        ("another-type", 1),
+    ];
+    let mut more = Vec::new();
+    if fake::post_quantum::available() {
+        servers.push(("post-quantum", 32));
+        more.push(("KMIP_TEST_POST_QUANTUM", "1".to_string()));
+    }
+    shortcuts_from_c("common_post_quantum", &servers, &more);
+}
+
+/// Runs a program of C with as many servers of each word as it is said.
+fn shortcuts_from_c(program: &str, servers: &[(&str, usize)], more: &[(&str, String)]) {
+    let ground = Ground::new(&format!("c-{program}"));
+    let list = root().join("tests/common/cases.txt");
+    let started: Vec<(&str, servers::Server)> = (servers.iter())
+        .flat_map(|(words, count)| (0..*count).map(move |_| *words))
         .map(|words| {
             let server = servers::serve(&ground.certificates, 0);
             *server.state.lock().unwrap() = fake::daily::server(words);
@@ -1220,13 +1245,12 @@ fn the_common_tests_of_the_shortcuts_pass_from_c() {
     let ports: Vec<String> = (started.iter())
         .map(|(words, server)| format!("{words}={}", server.port))
         .collect();
-    let printed = ground.run_test_program_with(
-        "common_shortcuts",
-        &[
-            ("KMIP_TEST_CASES", list.display().to_string()),
-            ("KMIP_TEST_SHORTCUTS", ports.join(" ")),
-        ],
-    );
+    let mut environment = vec![
+        ("KMIP_TEST_CASES", list.display().to_string()),
+        ("KMIP_TEST_SHORTCUTS", ports.join(" ")),
+    ];
+    environment.extend_from_slice(more);
+    let printed = ground.run_test_program_with(program, &environment);
     assert_eq!(printed, "ok\n");
 }
 

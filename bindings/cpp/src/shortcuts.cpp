@@ -328,19 +328,94 @@ RegisterRequest start_register_wrapped(
     });
 }
 
+ImportRequest start_import(Id id, RegisterRequest made) {
+    ImportRequest req{};
+    req.unique_identifier = std::move(id);
+    req.object_type = made.object_type;
+    req.attributes = std::move(made.attributes);
+    req.object = std::move(made.object);
+    return req;
+}
+
 ImportRequest start_import_wrapped(
     Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length,
     std::span<const std::uint8_t> wrapped, const Id& wrapping_key,
     spec::CryptographicUsageMask usage, WrapMode how) {
-    RegisterRequest made = start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage, how);
-    ImportRequest req{};
-    req.unique_identifier = std::move(id);
-    req.object_type = made.object_type;
+    ImportRequest req = start_import(
+        std::move(id), start_register_wrapped(algorithm, length, wrapped, wrapping_key, usage, how));
     // The server unwraps it before it stores it, so that it can be used there.
     req.key_wrap_type = spec::KeyWrapType::NotWrapped;
-    req.attributes = std::move(made.attributes);
-    req.object = std::move(made.object);
     return req;
+}
+
+RegisterRequest start_register_seed(
+    spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> seed,
+    spec::CryptographicUsageMask usage) {
+    return start_file([&](auto* list, kmip_item** object, kmip_error** error) {
+        return kmip_register_request_set_private_key_seed(
+            nullptr, list, object, spec::to_raw(algorithm), detail::address(seed), seed.size(),
+            spec::to_raw(usage), error);
+    });
+}
+
+GetRequest start_seed_of(Id key) {
+    GetRequest req{};
+    req.unique_identifier = std::move(key);
+    req.key_format_type = spec::KeyFormatType::SeedPrivateKey;
+    return req;
+}
+
+std::optional<Secret> seed_of(const GetResponse& answer) {
+    const detail::ItemPtr object = detail::to_c_item(answer.object);
+    detail::Buffer buffer;
+    library_check([&](kmip_error** error) {
+        return kmip_object_private_key_seed(object.get(), &buffer.value, error);
+    });
+    if (buffer.value.data == nullptr) {
+        return std::nullopt;
+    }
+    return Secret(std::vector<std::uint8_t>(buffer.value.data, buffer.value.data + buffer.value.len));
+}
+
+constexpr std::array kProtection{
+    spec::Tag::ProtectionPeriod, spec::Tag::ProtectionLevel, spec::Tag::QuantumSafe};
+
+GetAttributesRequest start_protection_of(Id id) {
+    GetAttributesRequest req{};
+    req.unique_identifier = std::move(id);
+    for (const auto tag : kProtection) {
+        req.attribute_references.push_back(Structures::attribute_reference(tag));
+    }
+    return req;
+}
+
+Protection protection_of(const GetAttributesResponse& answer) {
+    Protection kept{};
+    if (const Item* period = answer.attributes.get(spec::Tag::ProtectionPeriod)) {
+        kept.period = period->as_interval();
+    }
+    if (const Item* level = answer.attributes.get(spec::Tag::ProtectionLevel)) {
+        if (const auto raw = level->as_enumeration()) {
+            kept.level = static_cast<spec::ProtectionLevel>(*raw);
+        }
+    }
+    if (const Item* safe = answer.attributes.get(spec::Tag::QuantumSafe)) {
+        kept.quantum_safe = safe->as_boolean();
+    }
+    for (const Item& item : answer.info.unread_attributes) {
+        if (std::ranges::find(kProtection, item.tag()) != kProtection.end()) {
+            kept.unread.push_back(item.tag());
+        }
+    }
+    return kept;
+}
+
+/// `call`, for which an attribute that cannot be read is no error, if it does not say.
+CallOptions keeping(CallOptions call) {
+    if (!call.unreadable_attributes) {
+        call.unreadable_attributes = UnreadableAttributes::Keep;
+    }
+    return call;
 }
 
 CertifyRequest start_csr(std::span<const std::uint8_t> csr) {
@@ -387,15 +462,15 @@ CallType make_async_call(AsyncPool& owner, Req req) {
 
 /// `make_sync_call` whose answer is read with `read`.
 template <typename CallType, typename T, typename Req, typename Read>
-CallType read_sync(Client& owner, Req req, Read read) {
+CallType read_sync(Client& owner, Req req, Read read, CallOptions (*with)(CallOptions) = nullptr) {
     const detail::Bound<Client> client(owner);
     return CallType(
         std::move(req),
-        [client, read](const Req& r, const CallOptions& c, const std::stop_token& stop) -> T {
+        [client, read, with](const Req& r, const CallOptions& c, const std::stop_token& stop) -> T {
             if (stop.stop_requested()) {
                 std::rethrow_exception(detail::cancelled_error());
             }
-            return read(client.lock()->send(r, c));
+            return read(client.lock()->send(r, with ? with(c) : c));
         },
         [client](const Req& r, const CallOptions& c) { client.lock()->validate_request(r, c); },
         [client](const Req& r, const CallOptions& c) {
@@ -405,15 +480,15 @@ CallType read_sync(Client& owner, Req req, Read read) {
 
 /// `make_async_call` whose answer is read with `read`, on the thread of the pool.
 template <typename CallType, typename T, typename Req, typename Read>
-CallType read_async(AsyncPool& owner, Req req, Read read) {
+CallType read_async(AsyncPool& owner, Req req, Read read, CallOptions (*with)(CallOptions) = nullptr) {
     const detail::Bound<AsyncPool> pool(owner);
     return CallType(
         std::move(req),
-        [pool, read](const Req& r, const CallOptions& c, std::stop_token stop) {
+        [pool, read, with](const Req& r, const CallOptions& c, std::stop_token stop) {
             auto promise = std::make_shared<std::promise<T>>();
             auto future = promise->get_future();
             pool.lock()->send_then(
-                r, c, std::move(stop),
+                r, with ? with(c) : c, std::move(stop),
                 [promise, read](typename OperationTraits<Req>::response_type answer) {
                     try {
                         promise->set_value(read(std::move(answer)));
@@ -558,6 +633,28 @@ ImportCall<ImportResponse> Client::import_wrapped_key(
     Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
     Id wrapping_key, spec::CryptographicUsageMask usage, WrapMode how) {
     return make_sync_call<ImportCall<ImportResponse>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage, how));
+}
+
+RegisterCall<RegisterResponse> Client::register_private_key_seed(
+    spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> seed,
+    spec::CryptographicUsageMask usage) {
+    return make_sync_call<RegisterCall<RegisterResponse>>(*this, start_register_seed(algorithm, seed, usage));
+}
+
+ImportCall<ImportResponse> Client::import_private_key_seed(
+    Id id, spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> seed,
+    spec::CryptographicUsageMask usage) {
+    return make_sync_call<ImportCall<ImportResponse>>(
+        *this, start_import(std::move(id), start_register_seed(algorithm, seed, usage)));
+}
+
+GetCall<std::optional<Secret>> Client::get_private_key_seed(Id key) {
+    return read_sync<GetCall<std::optional<Secret>>, std::optional<Secret>>(*this, start_seed_of(std::move(key)), seed_of);
+}
+
+GetAttributesCall<Protection> Client::get_protection(Id id) {
+    return read_sync<GetAttributesCall<Protection>, Protection>(
+        *this, start_protection_of(std::move(id)), protection_of, keeping);
 }
 
 CertifyCall<CertifyResponse> Client::certify_csr(std::span<const std::uint8_t> csr) {
@@ -984,6 +1081,28 @@ ImportCall<std::future<ImportResponse>> AsyncPool::import_wrapped_key(
     Id id, spec::CryptographicAlgorithm algorithm, std::int32_t length, std::span<const std::uint8_t> wrapped,
     Id wrapping_key, spec::CryptographicUsageMask usage, WrapMode how) {
     return make_async_call<ImportCall<std::future<ImportResponse>>>(*this, start_import_wrapped(std::move(id), algorithm, length, wrapped, wrapping_key, usage, how));
+}
+
+RegisterCall<std::future<RegisterResponse>> AsyncPool::register_private_key_seed(
+    spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> seed,
+    spec::CryptographicUsageMask usage) {
+    return make_async_call<RegisterCall<std::future<RegisterResponse>>>(*this, start_register_seed(algorithm, seed, usage));
+}
+
+ImportCall<std::future<ImportResponse>> AsyncPool::import_private_key_seed(
+    Id id, spec::CryptographicAlgorithm algorithm, std::span<const std::uint8_t> seed,
+    spec::CryptographicUsageMask usage) {
+    return make_async_call<ImportCall<std::future<ImportResponse>>>(
+        *this, start_import(std::move(id), start_register_seed(algorithm, seed, usage)));
+}
+
+GetCall<std::future<std::optional<Secret>>> AsyncPool::get_private_key_seed(Id key) {
+    return read_async<GetCall<std::future<std::optional<Secret>>>, std::optional<Secret>>(*this, start_seed_of(std::move(key)), seed_of);
+}
+
+GetAttributesCall<std::future<Protection>> AsyncPool::get_protection(Id id) {
+    return read_async<GetAttributesCall<std::future<Protection>>, Protection>(
+        *this, start_protection_of(std::move(id)), protection_of, keeping);
 }
 
 CertifyCall<std::future<CertifyResponse>> AsyncPool::certify_csr(std::span<const std::uint8_t> csr) {

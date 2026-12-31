@@ -4,7 +4,7 @@
 
 import { Attributes } from './attributes.ts';
 import type { WrapMode } from './constants.ts';
-import { StorageStatusMask } from './constants.ts';
+import { KeyFormatType, StorageStatusMask, Tag, UnreadableAttributes } from './constants.ts';
 import { identifier, idPointer, keepingNow } from './convert.ts';
 import type { Call, Identifier, Request, Response } from './core.ts';
 import { attempt } from './errors.ts';
@@ -14,18 +14,20 @@ import { lib, readText } from './native.ts';
 import type {
   DecryptResponse,
   EncryptResponse,
+  GetAttributesResponse,
   GetResponse,
   LocateResponse,
 } from './operations.ts';
 import {
   DecryptRequest,
   EncryptRequest,
+  GetAttributesRequest,
   GetRequest,
   LocateRequest,
   Operations,
 } from './operations.ts';
 import { aesGcm, chacha20Poly1305 } from './parameters.ts';
-import { modeOf } from './shortcuts.ts';
+import { modeOf, references } from './shortcuts.ts';
 import { bytes } from './values.ts';
 
 /** What `encryptAesGcm` and `encryptChaCha20Poly1305` give: the encrypted data and all that
@@ -43,6 +45,21 @@ export interface EncryptedData {
   readonly data: Uint8Array;
   /** The authentication tag, of 16 bytes. */
   readonly tag: Uint8Array;
+}
+
+/** What a server keeps of how long and how well an object has to protect (`getProtection`). Null is
+ * that it does not say it, unless it is in `unread`. That it says it is not that it does something
+ * with it. From 2.0.0 on. */
+export interface Protection {
+  /** *Protection Period*, in seconds. A year of `addProtection` has 31,557,600. */
+  readonly period: number | null;
+  /** *Protection Level* (`ProtectionLevel`). */
+  readonly level: number | null;
+  /** *Quantum Safe*. */
+  readonly quantumSafe: boolean | null;
+  /** The tags of those of the three that the server gave and could not be read, since they are not of
+   * the type that KMIP says. `getAttributes` has them as they came. */
+  readonly unread: readonly number[];
 }
 
 /** What `findByName` found: nothing (`all` is empty), one object (`one`), or several, among which
@@ -286,5 +303,57 @@ export abstract class Daily extends Operations<'client'> {
         attempt(keep, (error) => lib().kmip_object_wrapped_key(object, wrapping, mode, out, error));
       });
     });
+  }
+
+  /** Takes the seed of a private key of ML-DSA or ML-KEM out of the server. Null is that the server
+   * gave the key without it. KMIP 3.0.
+   *
+   * WARNING: the seed is the private key: once it is out, the server protects it no more. The program
+   * erases it (`fill(0)`).
+   *
+   * Rust: `client.get_private_key_seed(key)`. From 2.0.0 on. */
+  async getPrivateKeySeed(key: Identifier, call?: Call | null): Promise<Buffer | null> {
+    identifier(key, 'key');
+    const keyFormatType = KeyFormatType.SEED_PRIVATE_KEY;
+    const request = new GetRequest({ uniqueIdentifier: key, keyFormatType });
+    const answer: GetResponse = await this.send(request, call);
+    try {
+      const seed = withBuffer((out) => {
+        keepingNow((keep) => {
+          const object = keep.item(answer.object);
+          attempt(keep, (error) => lib().kmip_object_private_key_seed(object, out, error));
+        });
+      });
+      // A seed has 32 bytes or more: an empty one is that there is none.
+      return seed.length === 0 ? null : seed;
+    } finally {
+      // It may have the whole private key too, and the program never sees it.
+      answer.object.dispose();
+      for (const raw of [answer.rawTtlv, answer.rawJson, answer.rawXml]) raw?.fill(0);
+    }
+  }
+
+  /** What the server keeps of `Attributes.addProtection`, which may be nothing: a server may make the
+   * key and drop what it was told.
+   *
+   * Rust: `client.get_protection(id)`. From 2.0.0 on. */
+  async getProtection(uniqueIdentifier: Identifier, call?: Call | null): Promise<Protection> {
+    identifier(uniqueIdentifier, 'uniqueIdentifier');
+    const asked = [Tag.PROTECTION_PERIOD, Tag.PROTECTION_LEVEL, Tag.QUANTUM_SAFE];
+    const request = new GetAttributesRequest({
+      uniqueIdentifier,
+      attributeReferences: references(asked),
+    });
+    const unreadableAttributes = call?.unreadableAttributes || UnreadableAttributes.KEEP;
+    const how = { ...call, unreadableAttributes };
+    const answer: GetAttributesResponse = await this.send(request, how);
+    const unread = answer.unreadAttributes.map((item) => item.tag);
+    const kept = new Map(Array.from(answer.attributes, (item) => [item.tag, item.value]));
+    return {
+      period: (kept.get(Tag.PROTECTION_PERIOD) ?? null) as number | null,
+      level: (kept.get(Tag.PROTECTION_LEVEL) ?? null) as number | null,
+      quantumSafe: (kept.get(Tag.QUANTUM_SAFE) ?? null) as boolean | null,
+      unread: unread.filter((tag) => (asked as number[]).includes(tag)),
+    };
   }
 }

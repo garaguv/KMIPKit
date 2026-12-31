@@ -161,7 +161,7 @@ fn described<T: HasPublic>(
     let length = match algorithm {
         A::Ed25519 => 256,
         A::Ed448 => 448,
-        // KMIP 3.0 has for ML-DSA the size of this key, not one of the pair.
+        // KMIP 3.0 has for the post-quantum ones the size of this key, not one of the pair.
         _ => bits(raw.ok_or_else(unknown)? as u32 * 8)?,
     };
     Ok((algorithm, length))
@@ -241,7 +241,8 @@ impl RegisterRequest {
     /// and nothing is asked for on the terminal. Fails also if the bytes have no
     /// private key, or more than one, if its algorithm is not known here (those
     /// known are RSA, elliptic curves, DSA, DH, Ed25519, Ed448, X25519, X448
-    /// and, with OpenSSL 3.5 or later, ML-DSA), or if `usage` is empty.
+    /// and, with OpenSSL 3.5 or later, ML-DSA, ML-KEM and SLH-DSA), or if `usage` is
+    /// empty.
     pub fn private_key(
         key: &[u8],
         usage: CryptographicUsageMask,

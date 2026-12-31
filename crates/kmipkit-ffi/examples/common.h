@@ -307,8 +307,10 @@ static inline kmip_status common_new_signing_pair(kmip_client *client, kmip_id i
 /*
  * Removes an object from the server whatever state it is in, so that an
  * example leaves nothing behind: kmip_retire revokes it if it is Active,
- * then destroys it. key_lifecycle.c shows the steps one by one. An identifier
- * without text is accepted: an object that was never created.
+ * then destroys it. key_lifecycle.c shows the steps one by one. If the server
+ * refuses that, it is asked again without a reason, which KMIP 3.0 lets a
+ * *Deactivate* leave out. An identifier without text is accepted: an object
+ * that was never created.
  */
 static inline void common_retire(kmip_client *client, kmip_id id)
 {
@@ -322,8 +324,19 @@ static inline void common_retire(kmip_client *client, kmip_id id)
         KMIP_STATUS_OK) {
         kmip_response_free(&destroyed);
     } else {
-        fprintf(stderr, "could not destroy %s: %s\n", id.text,
-                error != NULL ? kmip_error_message(error) : "no details");
+        kmip_deactivate_request deactivate = KMIP_DEACTIVATE_REQUEST_INIT;
+        deactivate.unique_identifier = id;
+        kmip_deactivate_response deactivated = KMIP_DEACTIVATE_RESPONSE_INIT;
+        /* It may be out of use already: Destroy says it. */
+        (void)kmip_deactivate(client, &deactivate, &deactivated, NULL);
+        kmip_response_free(&deactivated);
+        kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
+        destroy.unique_identifier = id;
+        if (kmip_destroy(client, &destroy, &destroyed, NULL) != KMIP_STATUS_OK) {
+            fprintf(stderr, "could not destroy %s: %s\n", id.text,
+                    error != NULL ? kmip_error_message(error) : "no details");
+        }
+        kmip_response_free(&destroyed);
         kmip_error_free(error);
     }
     kmip_item_free(reason);

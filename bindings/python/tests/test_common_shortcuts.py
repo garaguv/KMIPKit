@@ -54,7 +54,7 @@ USES = ENCRYPT | CryptographicUsageMask.DECRYPT
 def to(servers: Servers, words: str) -> Options:
     given = options(servers)
     given.port = servers.shortcuts(words)
-    given.version = Version.V3_0 if "3.0" in words else Version.V2_1
+    given.version = Version.V3_0 if "3.0" in words or words == "post-quantum" else Version.V2_1
     return given
 
 
@@ -325,7 +325,7 @@ def test_common_shortcut_ready_for_post_quantum(servers: Servers) -> None:
     known = {"-": None, "yes": True, "no": False}
     for words, server, encapsulation, why in rows("shortcut_ready_for_post_quantum"):
         given = to(servers, words)
-        given.groups = "x25519"
+        given.groups = "secp256r1"
         with Client(given) as client:
             for ready in both(given, client, "post_quantum_readiness"):
                 assert not isinstance(ready, KmipError), ready

@@ -126,7 +126,7 @@ export type {
   VendorEntry,
 } from './item.ts';
 export { PostQuantumReadiness } from './daily.ts';
-export type { AdditionalData, EncryptedData, Found } from './daily.ts';
+export type { AdditionalData, EncryptedData, Found, Protection } from './daily.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export { PurgePlan } from './purge.ts';

@@ -3774,6 +3774,11 @@ export interface Functions {
   kmip_readiness_answer(readiness: Memory, of: number): number;
   kmip_readiness_explanation(readiness: Memory): Pointer | null;
   kmip_readiness_free(readiness: Memory): undefined;
+  kmip_register_request_set_private_key_seed(request: Memory, attributes: Memory, object: Memory, algorithm: number, seed: Memory, seedLen: number | bigint, usage: number, error: Memory): number;
+  kmip_import_request_set_private_key_seed(request: Memory, attributes: Memory, object: Memory, id: Memory, algorithm: number, seed: Memory, seedLen: number | bigint, usage: number, error: Memory): number;
+  kmip_get_request_set_private_key_seed(request: Memory, key: Memory, error: Memory): number;
+  kmip_object_private_key_seed(object: Memory, seed: Memory, error: Memory): number;
+  kmip_attributes_add_protection(attributes: Memory, years: number, level: number, error: Memory): number;
   kmip_wait_for(client: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, polled: Memory, error: Memory): number;
   kmip_pool_wait_for(poolPointer: Memory, value: Memory, valueLen: number | bigint, wait: Memory, call: Memory, polled: Memory, error: Memory): number;
   kmip_profile_detect(client: Memory, detected: Memory, error: Memory): number;

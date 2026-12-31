@@ -247,6 +247,16 @@ public sealed class Item : IEquatable<Item>
 
     public int Count => Inside.Length;
 
+    /// <summary>Erases its bytes, for one that the program never sees.</summary>
+    internal void Wipe()
+    {
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(_value as byte[]);
+        foreach (Item item in Inside)
+        {
+            item.Wipe();
+        }
+    }
+
     public Item At(int index) => Inside[index];
 
     public Item? Child(uint tag)

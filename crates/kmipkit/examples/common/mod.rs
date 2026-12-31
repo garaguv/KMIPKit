@@ -107,9 +107,15 @@ pub fn missing(what: &str) -> Error {
 /// Removes an object from the server whatever state it is in, so that an
 /// example leaves nothing behind: `Client::retire` revokes it if it is
 /// Active, then destroys it. `key_lifecycle.rs` shows the steps one by one.
+/// If the server refuses that, it is asked again without a reason, which KMIP
+/// 3.0 lets a *Deactivate* leave out.
 pub fn retire(client: &mut Client, id: &Identifier) {
     let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
     if let Err(error) = client.retire(id, reason).send() {
+        let _ = client.deactivate(id).send();
+        if client.destroy(id).send().is_ok() {
+            return;
+        }
         eprintln!("could not destroy {id}: {error}");
     }
 }

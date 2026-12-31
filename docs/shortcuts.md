@@ -242,6 +242,11 @@ in its memory; and the envelope for the rest.
   say is *not known*, and is never taken for a yes. In KMIP 2.0 and 2.1 *Encapsulate* is not known: they
   do not have it, and the server may in 3.0.
 
+### Post-quantum keys
+
+A pair made from a seed, a private key registered or imported by its seed, the seed taken out, and
+a key that says for how many years it has to protect: [post-quantum keys](post-quantum.md).
+
 ### Whether a key may leave the server
 
 No shortcut that makes, derives or registers a key says whether it may be taken out: **the server

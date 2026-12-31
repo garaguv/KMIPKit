@@ -115,7 +115,7 @@ export function pair(
   return attributes(given, rest, lists[which]);
 }
 
-/** What a file has, for `registered`: one of the four, and what it is for. */
+/** What a file has, for `registered`: one of these, and what it is for. */
 type FromFile = {
   usage: number;
   algorithm?: number;
@@ -124,6 +124,7 @@ type FromFile = {
   passphrase?: string | null | undefined;
   publicKey?: Uint8Array;
   certificate?: Uint8Array;
+  seed?: Uint8Array;
 };
 
 /** The fields of a *Register* of what a file has, which the library reads. */
@@ -133,7 +134,10 @@ export function registered(
   rest: Rest,
 ): { objectType: number; attributes: Attributes | null | undefined; object: Item } {
   const what = file.certificate === undefined ? 'a key' : 'a certificate';
-  const data = bytes(file.key ?? file.privateKey ?? file.publicKey ?? file.certificate, what);
+  const data = bytes(
+    file.key ?? file.seed ?? file.privateKey ?? file.publicKey ?? file.certificate,
+    what,
+  );
   const usage = number(file.usage, 'uint32_t', 'the usage');
   const algorithm = file.algorithm === undefined ? 0 : whole(file.algorithm);
   const made = new Attributes();
@@ -179,16 +183,28 @@ export function registered(
           error,
         );
       }
-      return c.kmip_register_request_set_symmetric_key(
-        null,
-        list,
-        out.address,
-        algorithm,
-        at,
-        length,
-        usage,
-        error,
-      );
+      const place = out.address;
+      return file.seed === undefined
+        ? c.kmip_register_request_set_symmetric_key(
+            null,
+            list,
+            place,
+            algorithm,
+            at,
+            length,
+            usage,
+            error,
+          )
+        : c.kmip_register_request_set_private_key_seed(
+            null,
+            list,
+            place,
+            algorithm,
+            at,
+            length,
+            usage,
+            error,
+          );
     });
     return Item.own(out.get('value'));
   });
@@ -400,6 +416,17 @@ export function imported(
 ) {
   identifier(uniqueIdentifier, 'uniqueIdentifier');
   return { uniqueIdentifier, keyWrapType: KeyWrapType.NOT_WRAPPED, ...wrapped(key, given, rest) };
+}
+
+/** The fields of the *Import* of a private key by its seed, with its identifier. */
+export function importedSeed(
+  uniqueIdentifier: Identifier,
+  key: FromFile,
+  given: Attributes | null | undefined,
+  rest: Rest,
+) {
+  identifier(uniqueIdentifier, 'uniqueIdentifier');
+  return { uniqueIdentifier, ...registered(key, given, rest) };
 }
 
 /** The fields of the *Certify* of a certificate request, which the library reads. */

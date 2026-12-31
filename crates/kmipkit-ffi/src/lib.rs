@@ -59,6 +59,7 @@ pub mod relay;
 #[cfg(test)]
 #[rustfmt::skip]
 mod samples;
+pub mod seeds;
 pub mod serve;
 pub mod shortcuts;
 pub mod signing;

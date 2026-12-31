@@ -542,7 +542,11 @@ for_both_clients! {
 fn say(attributes: &mut Vec<Attribute>, attribute: Attribute) {
     let only_one = matches!(
         attribute,
-        Attribute::CryptographicUsageMask(_) | Attribute::ActivationDate(_)
+        Attribute::CryptographicUsageMask(_)
+            | Attribute::ActivationDate(_)
+            | Attribute::ProtectionPeriod(_)
+            | Attribute::ProtectionLevel(_)
+            | Attribute::QuantumSafe(_)
     );
     let there = attributes
         .iter_mut()
@@ -912,8 +916,13 @@ macro_rules! key_pair_protection_masks {
 key_pair_protection_masks!(CreateKeyPairRequest, ReKeyKeyPairRequest);
 
 impl<C> Call<'_, CreateKeyPairRequest, C> {
-    /// Sets *Seed* for deterministic key-pair generation (KMIP 3.0; 64 bytes
-    /// for ML-KEM, 32 bytes for ML-DSA).
+    /// The pair comes from `seed`, and the same seed makes the same pair: of 32 bytes for
+    /// ML-DSA; of 64 for ML-KEM, *d* and then *z*; and of 48, 72 or 96 for SLH-DSA,
+    /// *SK.seed*, *SK.prf* and *PK.seed*. One of another size is refused before it is
+    /// sent. KMIP 3.0.
+    ///
+    /// > **Warning**: the seed is the private key. Who has it has the key, wherever the
+    /// > server keeps it.
     pub fn seed(mut self, seed: impl Into<Secret<Vec<u8>>>) -> Self {
         self.request.seed = Some(seed.into());
         self

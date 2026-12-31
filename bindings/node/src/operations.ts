@@ -6422,6 +6422,36 @@ export function getAttributesRequest(
   });
 }
 
+/** What `importPrivateKeySeed` takes besides what goes before it. */
+export type ImportPrivateKeySeedOptions = Omit<ImportFields, 'uniqueIdentifier' | 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Import* that `importPrivateKeySeed` sends, without sending it.
+ *
+ * Rust: `client.import_private_key_seed(id, algorithm, seed, usage)`.
+ * The key of `client.registerPrivateKeySeed`, with the identifier that it has to have.
+ * More servers take the *Register*.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ *
+ * WARNING: the seed is the private key. Who has it has the key.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ */
+export function importPrivateKeySeedRequest(
+  newIdentifier: Identifier, algorithm: number, seed: Uint8Array, usage: number, options: ImportPrivateKeySeedOptions = {},
+): ImportRequest {
+  const { name, active, attributes, ...fields } = options;
+  return new ImportRequest({
+    ...fields,
+    ...shortcuts.importedSeed(newIdentifier, { algorithm, seed, usage }, attributes, {
+      name,
+      active,
+    }),
+  });
+}
+
 /** What `importWrappedKey` takes besides what goes before it. */
 export type ImportWrappedKeyOptions = Omit<ImportFields, 'uniqueIdentifier' | 'objectType' | 'keyWrapType' | 'object'> & { how?: number | null | undefined; name?: string | null | undefined; active?: boolean | undefined; };
 
@@ -6708,6 +6738,34 @@ export function registerWrappedKeyRequest(
       name,
       active,
     }),
+  });
+}
+
+/** What `registerPrivateKeySeed` takes besides what goes before it. */
+export type RegisterPrivateKeySeedOptions = Omit<RegisterFields, 'objectType' | 'object'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Register* that `registerPrivateKeySeed` sends, without sending it.
+ *
+ * Rust: `client.register_private_key_seed(algorithm, seed, usage)`.
+ * A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+ * ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+ * `InvalidRequest`. KMIP 3.0.
+ *
+ * WARNING: the seed is the private key. Who has it has the key.
+ *
+ * The server decides whether the key may be taken out of it. Give as `attributes`
+ * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+ * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function registerPrivateKeySeedRequest(
+  algorithm: number, seed: Uint8Array, usage: number, options: RegisterPrivateKeySeedOptions = {},
+): RegisterRequest {
+  const { name, active, attributes, ...fields } = options;
+  return new RegisterRequest({
+    ...fields,
+    ...shortcuts.registered({ algorithm, seed, usage }, attributes, { name, active }),
   });
 }
 
@@ -7266,6 +7324,27 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   /**
    * *Import*, as `ImportRequest` has its fields.
    *
+   * Rust: `client.import_private_key_seed(id, algorithm, seed, usage)`.
+   * The key of `client.registerPrivateKeySeed`, with the identifier that it has to have.
+   * More servers take the *Register*.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   *
+   * WARNING: the seed is the private key. Who has it has the key.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   */
+  importPrivateKeySeed(
+    newIdentifier: Identifier, algorithm: number, seed: Uint8Array, usage: number, options?: ImportPrivateKeySeedOptions & Sent<M>,
+  ): Answer<M, ImportResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => importPrivateKeySeedRequest(newIdentifier, algorithm, seed, usage, fields), call);
+  }
+
+  /**
+   * *Import*, as `ImportRequest` has its fields.
+   *
    * Rust: `client.import_wrapped_key(id, algorithm, length, wrapped, wrapping_key, usage, how)`.
    * The key of `client.registerWrappedKey`, with the identifier that it has to have. The
    * server unwraps it before it stores it. More servers take the *Register*.
@@ -7569,6 +7648,28 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   ): Answer<M, RegisterResponse> {
     const [fields, call] = split(options);
     return this.perform(() => registerWrappedKeyRequest(algorithm, length, wrapped, wrappingKey, usage, fields), call);
+  }
+
+  /**
+   * *Register*, as `RegisterRequest` has its fields.
+   *
+   * Rust: `client.register_private_key_seed(algorithm, seed, usage)`.
+   * A private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64 for
+   * ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+   * `InvalidRequest`. KMIP 3.0.
+   *
+   * WARNING: the seed is the private key. Who has it has the key.
+   *
+   * The server decides whether the key may be taken out of it. Give as `attributes`
+   * `new Attributes().addBoolean(Tag.SENSITIVE, true)` to let it out only wrapped, or
+   * `addBoolean(Tag.EXTRACTABLE, false)`, never.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  registerPrivateKeySeed(
+    algorithm: number, seed: Uint8Array, usage: number, options?: RegisterPrivateKeySeedOptions & Sent<M>,
+  ): Answer<M, RegisterResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => registerPrivateKeySeedRequest(algorithm, seed, usage, fields), call);
   }
 
   /**

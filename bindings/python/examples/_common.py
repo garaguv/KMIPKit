@@ -23,6 +23,7 @@ against any KMIP server without editing them:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import sys
 from collections.abc import Callable
@@ -133,11 +134,18 @@ def create_aes_key(client: Client, name: str, usage: int) -> str | Id:
 def retire(client: Client, identifier: str | Id | None) -> None:
     """Removes an object from the server whatever state it is in, so that an
     example leaves nothing behind: `client.retire` revokes it if it is
-    Active, then destroys it. key_lifecycle.py shows it too. None is
-    accepted: an object that was never created."""
+    Active, then destroys it. key_lifecycle.py shows it too. If the
+    server refuses that, it is asked again without a reason, which KMIP 3.0
+    lets a *Deactivate* leave out. None is accepted: an object that was never
+    created."""
     if identifier is None:
         return
     try:
         client.retire(identifier, revocation_reason())
     except KmipError as error:
-        print(f"could not destroy {identifier}: {error.message}", file=sys.stderr)
+        with contextlib.suppress(KmipError):
+            client.deactivate(unique_identifier=identifier)
+        try:
+            client.destroy(identifier)
+        except KmipError:
+            print(f"could not destroy {identifier}: {error.message}", file=sys.stderr)

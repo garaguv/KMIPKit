@@ -19,10 +19,12 @@ var noWrapper = map[string]string{
 	"kmip_item_cosmian_certificate_attributes": "cosmian.CertificateAttributes writes the structure in Go",
 
 	// The calls that programs use most.
-	"kmip_encrypt_request_set_aead":       "the request is made in Go: EncryptAESGCM",
-	"kmip_decrypt_request_set_aead":       "the request is made in Go: DecryptAESGCM",
-	"kmip_locate_request_set_name":        "the request is made in Go: FindByName",
-	"kmip_import_request_set_wrapped_key": "NewWrappedKeyImportRequest has what the Register has",
+	"kmip_encrypt_request_set_aead":            "the request is made in Go: EncryptAESGCM",
+	"kmip_decrypt_request_set_aead":            "the request is made in Go: DecryptAESGCM",
+	"kmip_locate_request_set_name":             "the request is made in Go: FindByName",
+	"kmip_import_request_set_wrapped_key":      "NewWrappedKeyImportRequest has what the Register has",
+	"kmip_import_request_set_private_key_seed": "NewPrivateKeySeedImportRequest has what the Register has",
+	"kmip_get_request_set_private_key_seed":    "the request is made in Go: GetPrivateKeySeed",
 
 	"kmip_signing_key_decrypt":               "the Decrypter of a SigningKey sends its Decrypt itself",
 	"kmip_signing_key_private_key":           "SigningKey.PrivateKeyID gives what ReadSigningKey was given",

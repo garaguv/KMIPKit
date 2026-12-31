@@ -467,6 +467,36 @@ public:
         Id wrapping_key,
         spec::CryptographicUsageMask usage,
         WrapMode how = WrapMode::Padded);
+    /// A *Register* of a private key of ML-DSA or ML-KEM by its seed, of 32 bytes for ML-DSA and of 64
+    /// for ML-KEM, *d* and then *z*. One of another size, or of another algorithm, is an
+    /// `InvalidRequestError`. KMIP 3.0.
+    ///
+    /// Warning: the seed is the private key.
+    ///
+    /// The server decides whether the key may be taken out of it:
+    /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
+    /// `Item::boolean(Tag::Extractable, false)` never.
+    /// From 2.0.0 on.
+    [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_private_key_seed(
+        spec::CryptographicAlgorithm algorithm,
+        std::span<const std::uint8_t> seed,
+        spec::CryptographicUsageMask usage);
+    /// An *Import* of the key of `register_private_key_seed`, with the identifier that it has to have.
+    /// More servers take the *Register*. From 2.0.0 on.
+    [[nodiscard]] ImportCall<std::future<ImportResponse>> import_private_key_seed(
+        Id id,
+        spec::CryptographicAlgorithm algorithm,
+        std::span<const std::uint8_t> seed,
+        spec::CryptographicUsageMask usage);
+    /// Takes the seed of a private key of ML-DSA or ML-KEM out of the server. `std::nullopt` is that the
+    /// server gave the key without it. KMIP 3.0.
+    ///
+    /// Warning: the seed is the private key: once it is out, the server protects it no more. `Secret`
+    /// erases it. From 2.0.0 on.
+    [[nodiscard]] GetCall<std::future<std::optional<Secret>>> get_private_key_seed(Id key);
+    /// What the server keeps of `protected_for`, which may be nothing: a server may make the key and
+    /// drop what it was told. From 2.0.0 on.
+    [[nodiscard]] GetAttributesCall<std::future<Protection>> get_protection(Id id);
     /// A *Certify* of a certificate request (CSR) that a file has in PEM or DER. Bytes that are not
     /// one are a `ConfigurationError`. The answer has the identifier of the certificate, which `get`
     /// gives and `Structures::to_pem` writes. From 2.0.0 on.

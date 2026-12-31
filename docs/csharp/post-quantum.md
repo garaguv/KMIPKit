@@ -97,6 +97,20 @@ Console.WriteLine($"{made.Key} and {same.Key} are the same key");
 - The key is not *Extractable*, and has a random name that starts with `kmipkit-kem-`. An
   asynchronous pool has both too: `EncapsulateAesKeyAsync` and `DecapsulateAesKeyAsync`.
 
+## A seed, and how long a key protects
+
+From 2.0.0 on. What they are, and the warning that goes with a seed, is in
+[post-quantum keys](../post-quantum.md#the-seed-of-a-private-key).
+
+| What | How |
+|---|---|
+| A pair from its seed | `CreateKeyPairOf(algorithm).WithSeed(seed)` |
+| A private key given as its seed | `RegisterPrivateKeySeed(algorithm, seed, usage)` |
+| The same, with its identifier | `ImportPrivateKeySeed(id, algorithm, seed, usage)` |
+| The seed of a key of the server | `GetPrivateKeySeed(key)`, null if the server gives none |
+| For how many years a new key has to protect | `.WithProtection(years, ProtectionLevel.High)`, or `AddProtection` of `Attributes` |
+| What the server kept of it | `GetProtection(id)`: a `Protection` (`Period`, `Level`, `QuantumSafe`, `Unread`) |
+
 ## The whole of it
 
 [`PostQuantumExample.cs`](../../bindings/csharp/examples/PostQuantumExample.cs) does all this, up to

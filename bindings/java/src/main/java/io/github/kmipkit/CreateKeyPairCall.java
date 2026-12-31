@@ -139,4 +139,21 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
         }
         return request().publicKeyAttributes();
     }
+
+    /**
+     * The pair comes from {@code seed}, and the same seed makes the same pair: of 32 bytes
+     * for ML-DSA; of 64 for ML-KEM, <em>d</em> and then <em>z</em>; and of 48, 72 or 96 for
+     * SLH-DSA. One of another size is refused before it is sent. KMIP 3.0.
+     *
+     * <p><strong>Warning</strong>: the seed is the private key. Who has it has the key,
+     * wherever the server keeps it. The program erases its array.
+     * Rust: {@code .seed(seed)}. From 2.0.0 on.
+     *
+     * @param seed the seed
+     * @return this shortcut
+     */
+    public CreateKeyPairCall<T> seed(byte[] seed) {
+        request().seed(Objects.requireNonNull(seed, "seed"));
+        return this;
+    }
 }

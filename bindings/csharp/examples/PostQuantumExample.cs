@@ -121,14 +121,19 @@ internal static class PostQuantumExample
     }
 
     /// <summary>
-    /// An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the
-    /// Derivation Data with the secret as its key. The same secret and the
-    /// same data give the same key on both sides.
+    /// How the AES key comes from the secret: HKDF (RFC 5869), as is usual with ML-KEM. For a server without it, another
+    /// that derives from a Secret Data, such as HMAC: both sides use the same one.
+    /// </summary>
+    private const uint Derivation = DerivationMethod.Hkdf;
+
+    /// <summary>
+    /// An AES-256 key derived from a shared secret with <see cref="Derivation"/> and SHA-256. The same secret and the
+    /// same Derivation Data give the same key on both sides.
     /// </summary>
     private static Id AesKey(Client client, Id secret) => Made(client.DeriveKey(new DeriveKeyRequest()
         .WithObjectType(ObjectType.SymmetricKey)
         .WithUniqueIdentifiers([secret])
-        .WithDerivationMethod(DerivationMethod.Hmac)
+        .WithDerivationMethod(Derivation)
         .WithDerivationParameters(Item.Structure(Tag.DerivationParameters,
             new CryptographicParameters().WithHashingAlgorithm(HashingAlgorithm.Sha256).ToItem(),
             Item.Bytes(Tag.DerivationData, System.Text.Encoding.UTF8.GetBytes("kmipkit example, messages"))))

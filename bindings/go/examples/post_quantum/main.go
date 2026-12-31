@@ -149,14 +149,19 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	return nil
 }
 
-// aesKey is an AES-256 key derived from a shared secret: the HMAC-SHA-256 of
-// the Derivation Data with the secret as its key. The same secret and the
-// same data give the same key on both sides.
+// derivation is how the AES key comes from the secret: HKDF (RFC 5869), as is
+// usual with ML-KEM. For a server without it, another that derives from a
+// Secret Data, such as HMAC: both sides use the same one.
+const derivation = kmipkit.DerivationMethodHKDF
+
+// aesKey is an AES-256 key derived from a shared secret with derivation and
+// SHA-256. The same secret and the same Derivation Data give the same key on
+// both sides.
 func (p *party) aesKey(ctx context.Context, secret kmipkit.ID) (kmipkit.ID, error) {
 	derived, err := p.client.DeriveKey(ctx, &kmipkit.DeriveKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSymmetricKey,
 		UniqueIdentifiers: []kmipkit.ID{secret},
-		DerivationMethod:  kmipkit.DerivationMethodHMAC,
+		DerivationMethod:  derivation,
 		DerivationParameters: kmipkit.Structure(kmipkit.TagDerivationParameters,
 			kmipkit.CryptographicParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256}.Item(),
 			kmipkit.Bytes(kmipkit.TagDerivationData, []byte("kmipkit example, messages"))),

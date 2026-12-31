@@ -1,6 +1,7 @@
 // The common tests (test_common_cases.cpp) of the calls that programs use most: those of the cases
 // `shortcut_...`.
 #include "cases.hpp"
+#include "shortcuts_server.hpp"
 #include "test_harness.hpp"
 
 #include <algorithm>
@@ -14,51 +15,8 @@
 
 using namespace kmipkit;
 using namespace kmipkit::test;
-using Bytes = std::vector<std::uint8_t>;
 
 namespace {
-
-TestServer& server() {
-    static TestServer started = TestServer::start();
-    return started;
-}
-
-/// A client and an asynchronous pool of a new server, which does what `words` say.
-struct On {
-    ClientOptions options;
-    Client client;
-    AsyncPool pool;
-
-    static ClientOptions to(const std::string& words, const std::string& groups) {
-        const std::string line = server().ask_server("shortcuts " + words);
-        ClientOptions options = server().tls_options(
-            static_cast<std::uint16_t>(std::stoi(line.substr(line.find(' ') + 1))));
-        options.version = words.find("3.0") == std::string::npos ? Version::V2_1 : Version::V3_0;
-        if (!groups.empty()) {
-            options.groups = groups;
-        }
-        return options;
-    }
-
-    explicit On(const std::string& words, const std::string& groups = {})
-        : options(to(words, groups)),
-          client(Client::connect(options)),
-          pool(AsyncPool::open(options, 1)) {}
-};
-
-std::string spaced(std::string words) {
-    std::replace(words.begin(), words.end(), '_', ' ');
-    return words;
-}
-
-template <typename Call>
-Error refused(ErrorKind kind, const std::string& words, Call call) {
-    Error error = error_of<Error>(call, kind);
-    KMIP_CHECK(std::string(error.what()).find(spaced(words)) != std::string::npos);
-    return error;
-}
-
-Bytes text(const std::string& given) { return {given.begin(), given.end()}; }
 
 spec::CryptographicAlgorithm algorithm(const std::string& name) {
     return name == "AES" ? spec::CryptographicAlgorithm::AES
@@ -378,7 +336,7 @@ int main() {
         }},
         {"common_shortcut_ready_for_post_quantum", [] {
             for (const auto& row : rows("shortcut_ready_for_post_quantum")) {
-                On on(row[0], "x25519");
+                On on(row[0], "secp256r1");
                 for (const PostQuantumReadiness& ready :
                      {on.client.post_quantum_readiness(), on.pool.post_quantum_readiness().get()}) {
                     KMIP_CHECK_EQ(known(ready.ready) + known(ready.connection), "nono");

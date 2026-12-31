@@ -170,6 +170,9 @@ pub struct FakeServer {
     /// Whether it does what `daily.rs` says: Derive Key with HKDF and PBKDF2, and
     /// Register of a wrapped key, which it unwraps.
     pub derives: bool,
+    /// What becomes of *Protection Period*, *Protection Level* and *Quantum Safe* in
+    /// a *Create*: kept if it is `None`.
+    pub protection: Option<daily::NoProtection>,
     /// What it leaves out of what it encrypts and decrypts.
     pub leaves_out: Option<daily::LeavesOut>,
     /// What it says that it is, in the *Quantum Safe Capability*.
@@ -573,6 +576,7 @@ impl FakeServer {
             lists_for_ever: None,
             listed: 0,
             derives: false,
+            protection: None,
             leaves_out: None,
             quantum_safe: None,
             quantum_safe_profile: false,
@@ -989,7 +993,8 @@ impl FakeServer {
     }
 
     fn create(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = CreateRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = CreateRequest::decode(fields, version).map_err(invalid)?;
+        self.protects(&mut request.attributes)?;
         let Some(length) =
             length_of(&request.attributes).filter(|length| length % 8 == 0 && *length > 0)
         else {
@@ -1520,7 +1525,16 @@ impl FakeServer {
     }
 
     fn register(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = RegisterRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = RegisterRequest::decode(fields, version).map_err(invalid)?;
+        // What the Key Block says is an attribute of the object too.
+        let of_block = request.object.key_block();
+        if self.post_quantum
+            && algorithm_of(&request.attributes).is_none()
+            && let Some(own) = of_block.and_then(|block| block.cryptographic_algorithm)
+        {
+            let own = Attribute::CryptographicAlgorithm(own);
+            request.attributes.push(own);
+        }
         let id = if self.moves() {
             self.register_moved(request.object, request.attributes, version)?
         } else {

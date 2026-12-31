@@ -25,6 +25,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
@@ -37,11 +38,11 @@ class CommonShortcutsTest {
     private static final int DECRYPT = CryptographicUsageMask.DECRYPT;
 
     /** A client and an asynchronous pool of a new server, which does what {@code words} say. */
-    private record On(Client client, AsyncPool pool) implements AutoCloseable {
+    record On(Client client, AsyncPool pool) implements AutoCloseable {
         static On server(String words, String groups) {
             int port = Integer.parseInt(TestServer.get().ask("shortcuts " + words).substring("shortcuts ".length()));
             ClientOptions options = TestServer.get().options().port(port)
-                .version(words.contains("3.0") ? KmipVersion.V3_0 : KmipVersion.V2_1);
+                .version(words.contains("3.0") || words.equals("post-quantum") ? KmipVersion.V3_0 : KmipVersion.V2_1);
             if (groups != null) {
                 options.groups(groups);
             }
@@ -52,6 +53,13 @@ class CommonShortcutsTest {
             return server(words, null);
         }
 
+        /** That of the post-quantum keys. Without an OpenSSL that has them the test is skipped. */
+        static On postQuantum() {
+            String said = TestServer.get().ask("shortcuts post-quantum");
+            Assumptions.assumeFalse(said.equals("shortcuts 0"), "openssl has no ML-DSA or ML-KEM");
+            return server("post-quantum");
+        }
+
         @Override
         public void close() {
             client.close();
@@ -59,7 +67,7 @@ class CommonShortcutsTest {
         }
     }
 
-    private static <T> T joined(CompletableFuture<T> future) {
+    static <T> T joined(CompletableFuture<T> future) {
         try {
             return future.join();
         } catch (CompletionException failed) {
@@ -67,7 +75,7 @@ class CommonShortcutsTest {
         }
     }
 
-    private static KmipException refused(ErrorKind kind, String words, Executable call) {
+    static KmipException refused(ErrorKind kind, String words, Executable call) {
         KmipException error = assertThrows(KmipException.class, call);
         assertEquals(kind, error.kind(), error.getMessage());
         assertTrue(error.getMessage().contains(words.replace('_', ' ')), error.getMessage());
@@ -83,7 +91,7 @@ class CommonShortcutsTest {
         return name.equals("AES") ? CryptographicAlgorithm.AES : CryptographicAlgorithm.CHACHA20POLY1305;
     }
 
-    private static byte[] text(String text) {
+    static byte[] text(String text) {
         return text.getBytes(StandardCharsets.UTF_8);
     }
 
@@ -109,7 +117,7 @@ class CommonShortcutsTest {
         return (with == null ? call : call.additionalData(text(with))).send();
     }
 
-    private static byte[] changed(byte[] bytes) {
+    static byte[] changed(byte[] bytes) {
         byte[] other = bytes.clone();
         other[0] ^= 1;
         return other;
@@ -401,7 +409,7 @@ class CommonShortcutsTest {
     @Test
     void commonShortcutReadyForPostQuantum() {
         for (String[] row : rows("shortcut_ready_for_post_quantum")) {
-            try (On on = On.server(row[0], "x25519")) {
+            try (On on = On.server(row[0], "secp256r1")) {
                 for (PostQuantumReadiness ready : List.of(
                         on.client.postQuantumReadiness(), joined(on.pool.postQuantumReadiness()))) {
                     assertEquals(List.of("no", "no", row[1], row[2]), List.of(known(ready.ready()),

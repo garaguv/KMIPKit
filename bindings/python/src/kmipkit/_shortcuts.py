@@ -118,6 +118,7 @@ _FILES = {
     "register_private_key": "kmip_register_request_set_private_key",
     "register_public_key": "kmip_register_request_set_public_key",
     "register_certificate": "kmip_register_request_set_certificate",
+    "register_private_key_seed": "kmip_register_request_set_private_key_seed",
 }
 
 
@@ -252,6 +253,21 @@ def imported(
         "key_wrap_type": KeyWrapType.NOT_WRAPPED,
         **fields,
     }
+
+
+def imported_seed(
+    identifier: str | Id,
+    values: tuple[int, Bytes, int],
+    given: Attributes | None,
+    *,
+    name: str | None,
+    active: bool,
+) -> dict[str, Any]:
+    """The fields of the *Import* of a private key by its seed, with its identifier."""
+    if identifier is None:
+        raise TypeError("the identifier of an imported key is a str or an Id, not None")
+    fields = registered("register_private_key_seed", values, given, name=name, active=active)
+    return {"unique_identifier": identifier, **fields}
 
 
 def csr(data: Bytes, given: Attributes | None, *, name: str | None) -> dict[str, Any]:
