@@ -255,7 +255,7 @@ static void inside(bool asking)
     kmip_async_pool *pool = over(line, KMIP_VERSION_2_1);
     kmip_async_client *client = taken(pool);
     if (!asking) { /* So that giving the client back closes its connection, there. */
-        kmip_async_pool_close(pool);
+        kmip_async_pool_close_now(pool);
     }
     line->pauses = 1;
     pthread_t in, other;

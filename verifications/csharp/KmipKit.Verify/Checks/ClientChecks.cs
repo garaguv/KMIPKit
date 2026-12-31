@@ -442,7 +442,7 @@ public static class ClientChecks
     private static void ClosedWithOneLent(Session s)
     {
         Pool pool = Named("connect", () => Pool.Open(s.ConnectOptions(), 2));
-        using Client client = Named("connect", pool.Get);
+        using Client client = Named("connect", pool.Acquire);
         pool.Dispose();
         Closed("a request of the client that was lent", "the pool", () => client.DiscoverVersions(new()));
         Closed("asking the pool for another", "the pool", () => pool.Acquire());

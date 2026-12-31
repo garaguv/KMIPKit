@@ -37,7 +37,7 @@ func algorithmOf(field string) kmipkit.CryptographicAlgorithm {
 	return kmipkit.CryptographicAlgorithm(number(field))
 }
 
-func toSign(algorithm kmipkit.CryptographicAlgorithm, context []byte) *kmipkit.Item {
+func toSign(algorithm kmipkit.CryptographicAlgorithm, context []byte) kmipkit.CryptographicParameters {
 	parameters := kmipkit.SLHDSAParameters
 	switch {
 	case algorithm == 88:
@@ -45,7 +45,7 @@ func toSign(algorithm kmipkit.CryptographicAlgorithm, context []byte) *kmipkit.I
 	case algorithm < 63:
 		parameters = kmipkit.MLDSAParameters
 	}
-	return must(parameters(algorithm, context, false)).Item()
+	return must(parameters(algorithm, context, false))
 }
 
 func changedFirst(data []byte) []byte {

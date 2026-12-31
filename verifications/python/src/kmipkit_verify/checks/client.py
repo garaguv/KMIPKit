@@ -143,7 +143,7 @@ def _closed_with_one_lent(s: Session) -> None:
             client = pool.acquire()
         pool.close()
         _closed(s, "a request of the client that was lent", client.discover_versions)
-        _closed(s, "asking the pool for another", pool.get)
+        _closed(s, "asking the pool for another", pool.acquire)
 
 
 def _closed(s: Session, what: str, use: Callable[[], object], of: str = "the pool") -> None:
@@ -615,7 +615,7 @@ def _what_was_closed(s: Session) -> None:
         one.close()
         one.close()
     _closed(s, "a request of the client", client.discover_versions, "it")
-    _closed(s, "asking the pool for a client", pool.get, "it")
+    _closed(s, "asking the pool for a client", pool.acquire, "it")
     other = need(s.client())
     _closed(s, "sealing with the envelope", lambda: envelope.seal(other, b"", b""), "it")
 

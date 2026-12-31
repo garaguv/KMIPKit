@@ -2770,10 +2770,10 @@ fn c_names(
     ] {
         names.insert(c.into(), csharp.into());
     }
-    // Not `AsyncPool.Get()`, the operation.
+    // Not `AsyncPool.Acquire()`.
     names.insert(
         "kmip_async_pool_acquire".into(),
-        "AsyncPool.GetAsync()".into(),
+        "AsyncPool.AcquireAsync()".into(),
     );
 
     for func in &header.functions {

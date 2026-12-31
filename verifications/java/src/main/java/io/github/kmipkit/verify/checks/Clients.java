@@ -516,11 +516,11 @@ public final class Clients {
 
     private static void poolClosedWithAClientLent(Session s) throws Fail {
         try (Pool pool = Pool.open(s.options(), 2)) {
-            Client client = s.step("connect", pool::get);
+            Client client = s.step("connect", pool::acquire);
             s.run("close the pool", pool::close);
             saysClosed("a request of the client that was lent",
                 () -> client.discoverVersions(new DiscoverVersionsRequest()));
-            saysClosed("asking the pool for another", pool::get);
+            saysClosed("asking the pool for another", pool::acquire);
         }
     }
 
@@ -973,7 +973,7 @@ public final class Clients {
             }
             DiscoverVersionsRequest ask = new DiscoverVersionsRequest();
             saysClosed("a request of a client", () -> client.discoverVersions(ask));
-            saysClosed("asking a pool for a client", pool::get);
+            saysClosed("asking a pool for a client", pool::acquire);
             saysClosed("a request of an asynchronous pool", () -> async.discoverVersions(ask).join());
             saysClosed("a setting of an envelope", () -> envelope.accept("another"));
         }

@@ -197,18 +197,20 @@ fn symmetric(algorithm: CryptographicAlgorithm, size: usize) -> Result<(), Error
         A::ChaCha20 | A::ChaCha20Poly1305 => size == 32,
         other if other.name().starts_with("HMAC-") => (1..1 << 16).contains(&size),
         other => {
-            return Err(Error::Key(format!(
-                "{} is not of the symmetric keys that are registered from their bytes: \
+            return Err(Error::Key(
+                format!(
+                    "{} is not of the symmetric keys that are registered from their bytes: \
                  register it as an object",
-                other.name()
-            ).into()));
+                    other.name()
+                )
+                .into(),
+            ));
         }
     };
     if !fits {
-        return Err(Error::Key(format!(
-            "{} has no key of {size} bytes",
-            algorithm.name()
-        ).into()));
+        return Err(Error::Key(
+            format!("{} has no key of {size} bytes", algorithm.name()).into(),
+        ));
     }
     Ok(())
 }
@@ -450,18 +452,21 @@ fn wrapped_block(
 ) -> Result<KeyBlock, Error> {
     let size = usize::try_from(length).unwrap_or(0);
     if size % 8 != 0 {
-        return Err(Error::Key(format!(
-            "a key is of whole bytes, and not of {length} bits"
-        ).into()));
+        return Err(Error::Key(
+            format!("a key is of whole bytes, and not of {length} bits").into(),
+        ));
     }
     symmetric(algorithm, size / 8)?;
     // What wraps a key adds to it: one of its own size may be in clear.
     if wrapped.len() <= size / 8 {
-        return Err(Error::Key(format!(
-            "{} bytes are not a key of {length} bits wrapped with another, which is longer: \
+        return Err(Error::Key(
+            format!(
+                "{} bytes are not a key of {length} bits wrapped with another, which is longer: \
              one in clear is registered from its bytes",
-            wrapped.len()
-        ).into()));
+                wrapped.len()
+            )
+            .into(),
+        ));
     }
     let mut block = KeyBlock::raw(Vec::new(), algorithm, length);
     block.key_value = Some(KeyValue::Wrapped(wrapped.into()));

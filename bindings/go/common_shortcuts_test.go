@@ -229,7 +229,7 @@ func hashOf(t *testing.T, name string) kmipkit.HashingAlgorithm {
 func toDeriveFrom(t *testing.T, client *kmipkit.Client, kind kmipkit.SecretDataType, data []byte) kmipkit.ID {
 	t.Helper()
 	stored := kmipkit.SecretData{SecretDataType: kind, KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: data}}
-	request := kmipkit.NewRegisterRequest(stored.Item(), kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive())
+	request := kmipkit.NewRegisterRequest(stored, kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive())
 	return must(client.Register(t.Context(), request)).UniqueIdentifier
 }
 
@@ -286,7 +286,7 @@ func twoKeys(t *testing.T, client *kmipkit.Client, how kmipkit.WrapMode) (wrappi
 	t.Helper()
 	options := []kmipkit.CreateOption{kmipkit.WithActive()}
 	if how == kmipkit.WrapModeUnpadded {
-		options = append(options, kmipkit.WithAttribute(kmipkit.AESKeyWrapParameters(false).Item()))
+		options = append(options, kmipkit.WithAttribute(kmipkit.AESKeyWrapParameters(false)))
 	}
 	wrapping = must(client.CreateAESKeyFor(t.Context(), 256, kmipkit.KeyPurposeWrap, options...)).UniqueIdentifier
 	key = must(client.RegisterSymmetricKey(t.Context(), kmipkit.CryptographicAlgorithmAES, sixteen, encrypts|decrypts, kmipkit.WithActive())).UniqueIdentifier

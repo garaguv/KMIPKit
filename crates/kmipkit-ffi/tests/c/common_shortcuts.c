@@ -684,7 +684,7 @@ static void ready(const row *row)
 
     struct found found = {0, row};
     kmip_async_pool *pool = NULL;
-    GOES(kmip_async_pool_new(&options, 1, &pool, &error));
+    GOES(kmip_async_pool_new(&options, 1, NULL, &pool, &error));
     GOES(kmip_async_post_quantum_readiness(pool, answered, &found, &error));
     for (int left = 1000; !found.done && left > 0; left--) {
         nanosleep(&(struct timespec){.tv_nsec = 10000000}, NULL);

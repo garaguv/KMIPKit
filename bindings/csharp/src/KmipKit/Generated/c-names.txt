@@ -1754,7 +1754,7 @@ kmip_async_ping	AsyncPool.PingAsync
 kmip_async_pkcs11	AsyncPool.Pkcs11Async
 kmip_async_plan_purge	AsyncPool.PlanPurgeAsync()
 kmip_async_poll	AsyncPool.PollAsync
-kmip_async_pool_acquire	AsyncPool.GetAsync()
+kmip_async_pool_acquire	AsyncPool.AcquireAsync()
 kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
 kmip_async_pool_cancel	CancellationToken

@@ -115,7 +115,7 @@ func checked(check func(failure **C.kmip_error) C.kmip_status) error {
 }
 
 func (o operations) encryptWith(ctx context.Context, parameters CryptographicParameters, key ID, data []byte, options []EncryptOption) (*EncryptedData, error) {
-	request := NewEncryptRequest(key, data, append([]EncryptOption{WithParameters(parameters.Item())}, options...)...)
+	request := NewEncryptRequest(key, data, append([]EncryptOption{parameters}, options...)...)
 	answer, err := o.Encrypt(ctx, request)
 	if err != nil {
 		return nil, err
@@ -143,7 +143,7 @@ func (o operations) decryptWith(ctx context.Context, parameters CryptographicPar
 	if err != nil {
 		return nil, err
 	}
-	all := append([]DecryptOption{WithParameters(parameters.Item()), WithIV(encrypted.IV), WithTag(encrypted.Tag)}, options...)
+	all := append([]DecryptOption{parameters, WithIV(encrypted.IV), WithTag(encrypted.Tag)}, options...)
 	answer, err := o.Decrypt(ctx, NewDecryptRequest(encrypted.Key, encrypted.Data, all...))
 	if err != nil {
 		return nil, err
