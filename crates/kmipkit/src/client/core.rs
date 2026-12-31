@@ -835,8 +835,8 @@ pub(crate) fn in_time(
         let (host, port) = connector.map_or(("this connection", 0), |connector| {
             (connector.host.as_str(), connector.port)
         });
-        let late = transport::Error::Io(std::io::ErrorKind::TimedOut.into());
-        return Err(transport::opening(host, port, late));
+        let late = std::io::Error::new(std::io::ErrorKind::TimedOut, transport::Late);
+        return Err(transport::opening(host, port, transport::Error::Io(late)));
     }
     Ok(left)
 }

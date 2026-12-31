@@ -532,6 +532,28 @@ pub(crate) fn is_opening(error: &io::Error) -> bool {
     error.get_ref().is_some_and(|inner| inner.is::<Opening>())
 }
 
+/// The time that a request had ended before it could be sent: nothing says that there is
+/// no connection.
+#[derive(Debug)]
+pub(crate) struct Late;
+
+impl fmt::Display for Late {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("the time it was given ended before it was sent")
+    }
+}
+
+impl std::error::Error for Late {}
+
+/// Whether `error` is of a request that came [`Late`].
+pub(crate) fn is_late(error: &io::Error) -> bool {
+    let opening = error
+        .get_ref()
+        .and_then(|inner| inner.downcast_ref::<Opening>());
+    let inner = opening.and_then(|opening| opening.error.get_ref());
+    inner.is_some_and(|inner| inner.is::<Late>())
+}
+
 impl std::error::Error for Opening {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         Some(&self.error)

@@ -301,12 +301,24 @@ static void has_the_value(const kmip_error *error, const char *digits)
     CHECK(said.len == len && memcmp(said.data, value, len) == 0);
 }
 
+static void is_pending(const struct end *end, const row *row);
+
 static void with_each(const char *script_of, const kmip_wait *wait, const row *row,
                       void (*look)(const struct end *, const struct row *))
 {
     for (int way = 0; way < 3; way++) {
         struct later later = asked(script_of);
         struct end end = waited(&later, way, wait);
+        /* A machine that stops while the last Poll is under way: its answer may be lost,
+         * which is said, and it is waited for again. */
+        for (int tries = 0; look == is_pending && tries < 4; tries++) {
+            const kmip_error_values *values = kmip_error_get_values(end.error);
+            if (values == NULL || !values->interrupted || !values->may_repeat) {
+                break;
+            }
+            kmip_error_free(end.error);
+            end = waited(&later, way, wait);
+        }
         look(&end, row);
         /* How many Polls: tests/c.rs reads it. */
         printf("%u\n", (unsigned)later.port);

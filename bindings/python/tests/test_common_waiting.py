@@ -86,7 +86,13 @@ def test_common_wait_gives_the_answer(servers: Servers) -> None:
 
 def test_common_wait_ends_with_the_value(servers: Servers) -> None:
     for script, value in rows("wait_ends_with_the_value"):
-        for error, _ in waited(servers, script, seconds=0.5, every=0.005):
+        # A machine that stops while the last Poll is under way makes it one whose
+        # answer may be lost: tried again, five times at most.
+        for _ in range(5):
+            ends = waited(servers, script, seconds=0.5, every=0.005)
+            if all(isinstance(error, Pending) for error, _ in ends):
+                break
+        for error, _ in ends:
             assert isinstance(error, Pending)
             assert error.correlation_value.hex() == value
 

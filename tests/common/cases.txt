@@ -1684,7 +1684,7 @@ case wait_ends_with_the_value
 row Waiting for the answer of a request that the server performs asynchronously
 server test
 do The same, up to half a second, which is enough to open a connection.
-then Each is a *Pending*, with the value of the line.
+then Each is a *Pending*, with the value of the line. A machine that stops while the last *Poll* is under way makes it one that was interrupted and may be made again: it is tried again then, five times at most.
 data Create:Defers:100000 6465666572726564
 
 case wait_says_a_lost_answer

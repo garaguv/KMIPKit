@@ -22,6 +22,9 @@ const SILENCE: Duration = Duration::from_secs(60);
 /// none begins: it would end for lack of time, and say of a server that answers that
 /// its answer was lost, or that there is no connection.
 const LEAST: Duration = Duration::from_millis(10);
+/// The room that is left for the last *Poll*, besides twice what the one before took: for
+/// a machine that stops a while. Never more than a quarter of the whole time.
+const SPARE: Duration = Duration::from_millis(100);
 /// How often a pause asks whether to stop ([`WaitFor::stop`]).
 const STEP: Duration = Duration::from_millis(100);
 
@@ -364,6 +367,8 @@ impl Wait {
             pause: self.every.unwrap_or(FIRST_PAUSE),
             fixed: self.every.is_some(),
             silence: self.silence,
+            spare: (until.map(|up_to| up_to / 4))
+                .map_or(SPARE, |most| most.clamp(LEAST * 2, SPARE)),
             took: Duration::ZERO,
             answered: begins,
             lost: None,
@@ -437,6 +442,8 @@ struct Waiting {
     /// Whether the pause does not grow.
     fixed: bool,
     silence: Option<Duration>,
+    /// [`SPARE`], or less.
+    spare: Duration,
     /// How long the last *Poll* took, once there was a connection.
     took: Duration,
     /// The last answer that came, or the beginning.
@@ -456,6 +463,8 @@ enum Told {
     Lost,
     /// It did not leave, and the next may.
     Failed,
+    /// It did not leave, for the time had ended: not a failure of anything.
+    Late,
     /// It did not leave, and nor would the next.
     Never,
     /// It came, and cannot be read.
@@ -494,6 +503,7 @@ impl Told {
                 Told::NotDone
             }
             Error::Transport(T::Io(io)) if core::is_connection_lost(io) => Told::Never,
+            Error::Transport(T::Io(io)) if transport::is_late(io) => Told::Late,
             Error::Transport(T::Io(io)) if transport::is_opening(io) => Told::Failed,
             // A gateway answers what is not of the server, after the Poll passed or not.
             Error::Transport(T::Io(_) | T::Http(_)) => Told::Lost,
@@ -583,6 +593,7 @@ impl Waiting {
             }
             Told::Lost => self.lost = Some(error),
             Told::Failed => self.failed = Some(error),
+            Told::Late => return Next::Ends(Box::new(Err(self.over()))),
             Told::Never => {
                 let lost = self.lost.is_some();
                 return ends(self.interrupted(not_sent(lost), error, lost.then_some(false), true));
@@ -637,9 +648,8 @@ impl Waiting {
         let mut pause = self.pause;
         if let Some(until) = self.options.until {
             let left = until.saturating_duration_since(now);
-            // Room for the last Poll, if it takes twice as long as this one and the thread
-            // wakes late.
-            let room = self.took.saturating_add(LEAST).saturating_mul(2);
+            // Room for the last Poll, if it takes twice as long as this one.
+            let room = self.took.saturating_mul(2).saturating_add(self.spare);
             if left <= room {
                 return Next::Ends(Box::new(Err(self.over())));
             }
@@ -988,6 +998,20 @@ mod tests {
             (Box::new(handshake), None),
             (Box::new(waited), None),
         ];
+        // One that came late says nothing of the connection: the server said Pending.
+        let late = || {
+            let late = std::io::Error::new(ErrorKind::TimedOut, transport::Late);
+            transport::opening("kms", 5696, transport::Error::Io(late)).into()
+        };
+        let mut state = wait(Some(SECOND)).begun().unwrap();
+        let begins = state.answered;
+        goes_on(state.told(Err(Error::Pending(b"value".to_vec())), begins));
+        assert!(pending(state.told(Err(late()), begins + SECOND)));
+        // After one that was lost, that is told.
+        let mut state = wait(Some(SECOND)).begun().unwrap();
+        goes_on(state.told(Err(io(ErrorKind::TimedOut)), begins));
+        let ended = end(state.told(Err(late()), begins + SECOND));
+        assert_eq!(ended, (Some(false), true));
         for (error, polled) in &answers {
             let mut state = wait(Some(SECOND)).begun().unwrap();
             let begins = state.answered;
@@ -1034,11 +1058,11 @@ mod tests {
         let ms = Duration::from_millis;
         let mut state = wait(Some(SECOND)).begun().unwrap();
         let until = state.options.until.unwrap();
-        assert_eq!(goes_on(state.told(not_done(), until - ms(210))), ms(190));
-        assert_eq!(goes_on(state.told(not_done(), until - ms(399))), ms(379));
-        assert!(pending(state.told(not_done(), until - LEAST * 2)));
+        assert_eq!(goes_on(state.told(not_done(), until - ms(210))), ms(110));
+        assert_eq!(goes_on(state.told(not_done(), until - ms(399))), ms(299));
+        assert!(pending(state.told(not_done(), until - SPARE)));
         // More room, if they take long; and none, if there is no more.
-        for (left, room) in [(300, true), (200, false)] {
+        for (left, room) in [(380, true), (300, false)] {
             let mut state = wait(Some(SECOND)).begun().unwrap();
             let until = state.options.until.unwrap();
             let now = until - ms(left);
