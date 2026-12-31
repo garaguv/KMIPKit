@@ -1786,7 +1786,7 @@ server test
 do Makes a key, and wraps it for AWS with `wrapping-key.pem`, on the server of the line.
 then The error says that it was interrupted, the operation that failed (its number) and that it may not be made again, since that would make another of what is left; that nothing was done to objects of the program; and that one object is left, of type *Public Key*, whose name starts with `kmipkit-byok-`: sure and with its identifier if the line says yes, not sure and without one if it says no.
 data Destroy:Refuses:PermissionDenied 20 yes
-data Register:LostAfter 3 no
+data Register:LateAfter:9 3 no
 
 # Data in parts: on a new server of the script `script`, whose cryptography is real and
 # which takes data in parts (Streams), in KMIP 2.1.

@@ -131,7 +131,12 @@ key. After importing a symmetric key, make it the primary version with
    Cosmian KMS) 5.30.0 leaves the keys it makes *Pre-Active*.
 4. One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key
    by the AES key.
-5. *Revoke* and *Destroy* of what was made, **also after an error**.
+5. *Revoke* (over KMIP 3.0, *Deactivate*, with no reason) and *Destroy* of what was made, **also after an
+   error**.
+
+Between them, *Get Attributes* reads the name and the type of what was made, once it is made and before
+it is destroyed: what does not have the random name it was given is never touched, whatever identifier
+the KMS answered. If the answer of *Register* or *Create* is lost, *Locate* looks for that name.
 
 A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the
 identifier as the server gave it, which every language takes from 1.5.0 on.
@@ -145,6 +150,8 @@ can be found if the program is killed halfway.
   RSA-OAEP. For RSA AES key wrap, also with an AES key and `AESKeyWrapPadding`, and private
   keys in PKCS#8.
 - *Register* of a public key in X.509, with *Wrap Key* as its usage.
+- *Get Attributes* that gives the *Name*, the *Object Type* and the *State* of what was made. From 2.0.0 on
+  the key is not given without them: what cannot be proved to be of this call is neither used nor destroyed.
 - That your user may register, create, activate, revoke and destroy keys.
 - **Of your key: that it is *Extractable*.** One made with *Extractable* false cannot be
   taken anywhere, wrapped or not, and that cannot be changed later: make another. *Sensitive* is no
@@ -179,4 +186,6 @@ ESKM; of PQCToday, it is read from what it answered there:
 | `the wrapping key is not ...` | The file is not the public key of that cloud. That of AWS is in base64 inside JSON, and is decoded first. |
 | The KMS's error, and `(while wrapping ...)` | The step that failed. The hint says what the KMS lacks. |
 | `the KMS gave the key without wrapping it` | The KMS did not heed the wrapping. The key was erased from memory and not given to you, but **it travelled in clear inside TLS**: decide whether it is still good. |
-| `... is still in the KMS` | What was made could not be destroyed. Destroy the objects it names. |
+| `... could not be destroyed and is still in the KMS` | Destroy the objects it names. |
+| `an object named ... is still in the KMS and was not touched` | The KMS says that it made it, and the identifier it gave is not that of an object with that name and type: it may be of another object. Look for the name, and destroy what has it. |
+| `... may still be in the KMS`, `the KMS may have made ...` | An answer was lost, or the KMS says that it does not find the object, which is not that it is destroyed. Look for it in a while, and destroy it. |

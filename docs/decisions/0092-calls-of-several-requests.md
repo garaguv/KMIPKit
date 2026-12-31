@@ -31,6 +31,16 @@ call made a second key that nobody knew of.
 7. **What stops a wait is of each language**: a function in Rust and C, a token, a context, a signal,
    the interruption of the thread. A *Poll* under way ends by its own limit, but in the asynchronous
    pools, which cut it.
+8. **What a call makes for itself has a random name of 128 bits, and is destroyed only if it is
+   proved**: its name and its type were read by the identifier that the server gave. After an answer
+   that did not come it is looked for by that name. What is not proved is not touched, and is told
+   without the identifier, which may be of another object. How it is taken away depends on its state
+   and the version, in one place for every call; with a state that is not known, nothing is done.
+   Not found is not destroyed, after a *Destroy* that was lost either: it is told, not sure.
+9. **What follows a look goes on the connection of that look.** If it is lost the request does not
+   leave, and the call looks again: to wait for a server and then act on what was read before is
+   to act on another moment, or on another server. Where each request has a connection of its own,
+   it opens one and does not try again.
 
 ## What was considered and left out
 

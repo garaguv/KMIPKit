@@ -21,7 +21,7 @@ use super::core::{self, Core};
 use super::hook::Hook;
 use super::trace::Tracer;
 use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
-use super::{CallOptions, Negotiation, Settings, UnreadableAttributes};
+use super::{CallOptions, Negotiation, Opens, Settings, UnreadableAttributes};
 use super::{failure_of, not_connected};
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
@@ -552,7 +552,8 @@ impl Client {
                     failure
                 }
             };
-            let may_repeat = self.connector.is_some() && (repeatable || !sent);
+            let may_repeat =
+                self.connector.is_some() && options.opens == Opens::Any && (repeatable || !sent);
             let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
             match again {
                 Some(pause) => {
@@ -599,6 +600,7 @@ impl Client {
         };
         let mut transport = match kept {
             Some(transport) => transport,
+            None if options.opens == Opens::Never => return Err((core::connection_lost(), false)),
             None => {
                 // A client over a transport somebody else opened closed it
                 // after a failure, and cannot open another.
@@ -620,6 +622,9 @@ impl Client {
         }
         if let Some(limit) = limit {
             transport.limit_next_exchange(limit);
+        }
+        if options.opens == Opens::Never {
+            transport.keep_connection();
         }
         // The connections the client opens limit themselves; a transport of
         // the program may not.

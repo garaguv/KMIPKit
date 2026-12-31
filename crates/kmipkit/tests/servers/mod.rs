@@ -138,11 +138,15 @@ pub fn serve_line(certificates: &Certificates, line: &Line) -> u16 {
                 let Ok(answer) = line.exchange(&request) else {
                     break;
                 };
-                if stream.write_all(&answer).is_err() {
+                let closes = line.closes.load(std::sync::atomic::Ordering::SeqCst);
+                if stream.write_all(&answer).is_err() || closes {
                     break;
                 }
             }
             let _ = stream.shutdown();
+            drop(stream);
+            line.closes
+                .store(false, std::sync::atomic::Ordering::SeqCst);
         },
     )
 }

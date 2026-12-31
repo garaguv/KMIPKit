@@ -5,7 +5,8 @@ use std::fmt;
 use std::io::Read;
 use std::path::Path;
 
-use super::{Call, of_several, retire::names_one};
+use super::{Call, of_several};
+use crate::client::flow::names_one;
 use crate::client::interrupted::{Done, Interrupted, may_have_been_done};
 use crate::client::{CallOptions, Client, Error};
 use crate::files;
