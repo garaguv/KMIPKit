@@ -11,15 +11,15 @@ use std::mem::ManuallyDrop;
 use std::ptr;
 use std::time::Duration;
 
-use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
+use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{Enumeration, Tag};
 use kmipkit::ttlv::{self, Ttlv};
 use kmipkit::{Secret, Version};
 use kmipkit_agility::{
     Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, OldKey, ReencryptOptions,
-    RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SignWith, SignatureCheck, Step,
-    Steps, StepsError, VerifyOptions, identifier_kind,
+    RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SendFailure, SignWith,
+    SignatureCheck, Step, Steps, StepsError, VerifyOptions, identifier_kind,
 };
 use zeroize::Zeroizing;
 
@@ -182,6 +182,27 @@ pub struct kmip_agility_inventory_options {
     pub time_limit_ms: i64,
 }
 
+/// Why a request has no answer (`kmip_agility_failure`).
+#[repr(C)]
+pub struct kmip_agility_failure {
+    /// The caller's `sizeof`.
+    pub size: usize,
+    /// Why, in words.
+    pub message: *const c_char,
+    /// The *Asynchronous Correlation Value*; null: none.
+    pub correlation_value: kmip_bytes,
+    /// The status of its error; 0: not known.
+    pub status: kmip_status,
+    /// The *Result Status*; 0: none.
+    pub result_status: u32,
+    /// The *Result Reason*; 0: none.
+    pub result_reason: u32,
+    /// Whether the connection failed.
+    pub connection_lost: bool,
+    /// Whether the server received nothing.
+    pub nothing_was_sent: bool,
+}
+
 /// How a certificate is renewed (`kmip_agility_renewal`).
 #[repr(C)]
 pub struct kmip_agility_renewal {
@@ -248,6 +269,8 @@ pub struct kmip_agility_step {
     pub check_whys: [*const c_char; 2],
     /// What the pointers of the end point to.
     pub owner: *mut kmip_agility_owner,
+    /// Asked for: the request is sent only once.
+    pub send_once: bool,
 }
 
 /// What a step points to (`kmip_agility_owner`).
@@ -329,6 +352,7 @@ impl kmip_agility_step {
             checks: [0; 2],
             check_whys: [ptr::null(); 2],
             owner: ptr::null_mut(),
+            send_once: false,
         }
     }
 
@@ -350,6 +374,7 @@ impl kmip_agility_step {
             number: 0,
         };
         self.ephemeral = request.ephemeral;
+        self.send_once = request.send_once;
         Ok(())
     }
 
@@ -414,23 +439,14 @@ pub struct kmip_agility_steps {
 enum Answer {
     /// It may have a plaintext.
     Payload(Zeroizing<Vec<u8>>),
-    Failed {
-        message: String,
-        connection_lost: bool,
-    },
+    Failed(SendFailure),
 }
 
 impl Answer {
     fn told(&self) -> SendAnswer<'_> {
         match self {
             Answer::Payload(bytes) => SendAnswer::Payload(bytes),
-            Answer::Failed {
-                message,
-                connection_lost,
-            } => SendAnswer::Failed {
-                message,
-                connection_lost: *connection_lost,
-            },
+            Answer::Failed(why) => SendAnswer::Failed(why),
         }
     }
 }
@@ -1020,8 +1036,7 @@ pub unsafe extern "C" fn kmip_agility_steps_answer(
     steps: *mut kmip_agility_steps,
     payload: *const u8,
     len: usize,
-    failure: *const c_char,
-    connection_lost: bool,
+    failure: *const kmip_agility_failure,
 ) {
     guard_void(|| {
         // SAFETY: null or a task of this library, which no other thread uses.
@@ -1030,25 +1045,47 @@ pub unsafe extern "C" fn kmip_agility_steps_answer(
         };
         // Whatever they hold, they are the answer: the new key of a rotation
         // must not be lost for a text or a null.
-        let answer = if !failure.is_null() {
-            // SAFETY: not null, and the header says it ends with a zero byte.
-            let message = unsafe { std::ffi::CStr::from_ptr(failure) };
-            Answer::Failed {
-                message: message.to_string_lossy().into_owned(),
-                connection_lost,
+        // SAFETY: the header's contract for `failure`.
+        let answer = match unsafe { failure_at(failure) } {
+            Some(why) => Answer::Failed(why),
+            None if payload.is_null() => {
+                Answer::Failed(SendFailure::new("the program gave no answer"))
             }
-        } else if payload.is_null() {
-            Answer::Failed {
-                message: "the program gave no answer".to_string(),
-                connection_lost,
+            None => {
+                // SAFETY: the header says `payload` has `len` bytes.
+                let bytes = unsafe { std::slice::from_raw_parts(payload, len) };
+                Answer::Payload(Zeroizing::new(bytes.to_vec()))
             }
-        } else {
-            // SAFETY: the header says `payload` has `len` bytes.
-            let bytes = unsafe { std::slice::from_raw_parts(payload, len) };
-            Answer::Payload(Zeroizing::new(bytes.to_vec()))
         };
         steps.answers.push(answer);
     })
+}
+
+/// Why a request has no answer; `None` if `failure` is null. One that cannot be
+/// read is a failure all the same, that says so.
+unsafe fn failure_at(failure: *const kmip_agility_failure) -> Option<SendFailure> {
+    // SAFETY: the caller's contract, passed on.
+    let its = match unsafe { sized(failure, "failure") } {
+        Ok(its) => its?,
+        Err(why) => return Some(SendFailure::new(why.message)),
+    };
+    let message = if its.message.is_null() {
+        "the request failed".to_string()
+    } else {
+        // SAFETY: not null, and the header says it ends with a zero byte.
+        let message = unsafe { std::ffi::CStr::from_ptr(its.message) };
+        message.to_string_lossy().into_owned()
+    };
+    let mut why = SendFailure::new(message);
+    why.status = its.status;
+    why.connection_lost = its.connection_lost;
+    why.nothing_was_sent = its.nothing_was_sent;
+    why.result_status = (its.result_status != 0).then(|| Enumerated::from_value(its.result_status));
+    why.result_reason = (its.result_reason != 0).then(|| Enumerated::from_value(its.result_reason));
+    // SAFETY: the header's contract for its bytes.
+    let value = unsafe { lent_or_none(its.correlation_value, "failure.correlation_value") };
+    why.correlation_value = value.ok().flatten();
+    Some(why)
 }
 
 /// Receives in `out` what comes after the answers given, or the first time:
@@ -1209,6 +1246,45 @@ pub unsafe extern "C" fn kmip_agility_steps_free(steps: *mut kmip_agility_steps)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Each thing that the error of the client says is kept, and what cannot be read is
+    /// a failure all the same.
+    #[test]
+    fn a_failure_is_read_whole() {
+        let value = [7u8, 0, 7];
+        let mut told = kmip_agility_failure {
+            size: size_of::<kmip_agility_failure>(),
+            message: c"not yet".as_ptr(),
+            correlation_value: kmip_bytes {
+                data: value.as_ptr(),
+                len: value.len(),
+            },
+            status: 8,
+            result_status: 2,
+            result_reason: 0x1234_5678,
+            connection_lost: true,
+            nothing_was_sent: true,
+        };
+        // SAFETY: what it points to lives in this function.
+        let read = unsafe { failure_at(&told) }.unwrap();
+        let mut expected = SendFailure::new("not yet");
+        expected.status = 8;
+        expected.connection_lost = true;
+        expected.nothing_was_sent = true;
+        expected.result_status = Some(Enumerated::from_value(2));
+        expected.result_reason = Some(Enumerated::from_value(0x1234_5678));
+        expected.correlation_value = Some(value.to_vec());
+        assert_eq!(read, expected);
+        told.size = 1;
+        // SAFETY: the same.
+        let read = unsafe { failure_at(&told) }.unwrap();
+        assert!(
+            !read.nothing_was_sent && read.message.contains("size"),
+            "{read:?}"
+        );
+        // SAFETY: null is taken.
+        assert!(unsafe { failure_at(ptr::null()) }.is_none());
+    }
 
     /// Under Miri (`cargo +nightly miri test -p kmipkit-agility-ffi --lib
     /// end_points`), also that no text moved after its pointer was taken.

@@ -81,7 +81,7 @@ fn in_c(hint: &str) -> String {
 
 /// The header's, which says when it changes (`cargo xtask ffi` writes the
 /// interface in `abi.txt`; `tests/c/agility.c` holds the two numbers equal).
-pub const KMIP_AGILITY_ABI_VERSION: u32 = 2;
+pub const KMIP_AGILITY_ABI_VERSION: u32 = 3;
 
 /// What [`KMIP_AGILITY_ABI_VERSION`] was when the library was built.
 #[unsafe(no_mangle)]

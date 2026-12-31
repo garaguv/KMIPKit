@@ -641,13 +641,16 @@ static void together(void)
     CHECK(step.next == NULL);
     /* Not one answer for two, nor three; one failure is enough. */
     const uint8_t empty[8] = {0x42, 0x00, 0x7c, 0x01, 0, 0, 0, 0};
-    kmip_agility_steps_answer(steps, empty, sizeof empty, NULL, false);
+    kmip_agility_steps_answer(steps, empty, sizeof empty, NULL);
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     for (int given = 0; given < 3; given++) {
-        kmip_agility_steps_answer(steps, empty, sizeof empty, NULL, false);
+        kmip_agility_steps_answer(steps, empty, sizeof empty, NULL);
     }
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    kmip_agility_steps_answer(steps, NULL, 0, "the line is down", true);
+    kmip_agility_failure down = KMIP_AGILITY_FAILURE_INIT;
+    down.message = "the line is down";
+    down.connection_lost = true;
+    kmip_agility_steps_answer(steps, NULL, 0, &down);
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_AGILITY_STATUS_SENDING);
     kmip_agility_steps_free(steps);
 

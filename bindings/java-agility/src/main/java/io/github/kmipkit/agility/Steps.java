@@ -12,6 +12,7 @@ import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Batch;
 import io.github.kmipkit.BatchResults;
+import io.github.kmipkit.Call;
 import io.github.kmipkit.CertifyRequest;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairRequest;
@@ -57,6 +58,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -108,8 +110,9 @@ public final class Steps<T> implements AutoCloseable {
      * @param request the request; it may have a plaintext: do not log it
      * @param ephemeral whether its batch item says <em>Ephemeral</em> ({@link Batch#ephemeral}), so that the
      *     server does not return the data
+     * @param sendOnce whether not to send it again if its answer is lost: every one that is not a read. From 2.0.0 on
      */
-    public record Step(Request<?> request, boolean ephemeral) {}
+    public record Step(Request<?> request, boolean ephemeral, boolean sendOnce) {}
 
     private static final class Mail {
         List<Step> asked = List.of();
@@ -255,33 +258,33 @@ public final class Steps<T> implements AutoCloseable {
      * a client, or later, from an asynchronous pool.
      *
      * @param version the version of KMIP it speaks
-     * @param send sends one request
+     * @param send sends one request, as the call says
      * @param batch an empty batch
      * @param together sends a batch
      * @param ask in place of the three before it, gives the requests of a step to the program, who has them
      *     answered; null if it does not send them itself
      */
-    record Sender(int version, Function<Request<?>, CompletableFuture<Item>> send, Supplier<Batch> batch,
+    record Sender(int version, BiFunction<Request<?>, Call, CompletableFuture<Item>> send, Supplier<Batch> batch,
             Function<Batch, CompletableFuture<BatchResults>> together,
             Function<List<Step>, CompletableFuture<List<Answer>>> ask) {
-        private Sender(int version, Function<Request<?>, CompletableFuture<Item>> send, Supplier<Batch> batch,
+        private Sender(int version, BiFunction<Request<?>, Call, CompletableFuture<Item>> send, Supplier<Batch> batch,
                 Function<Batch, CompletableFuture<BatchResults>> together) {
             this(version, send, batch, together, null);
         }
 
         static Sender of(Client client) {
-            return now(client.version().number(), request -> client.sendRaw(request), client::batch);
+            return now(client.version().number(), client::sendRaw, client::batch);
         }
 
         static Sender of(AsyncPool pool) {
             if (pool.isClosed()) {
                 throw new IllegalStateException("the asynchronous pool is closed");
             }
-            return new Sender(pool.version().number(), request -> pool.sendRaw(request), pool::batch, Batch::sendAsync);
+            return new Sender(pool.version().number(), pool::sendRaw, pool::batch, Batch::sendAsync);
         }
 
-        static Sender now(int version, Function<Request<?>, Item> send, Supplier<Batch> batch) {
-            return new Sender(version, request -> CompletableFuture.completedFuture(send.apply(request)),
+        static Sender now(int version, BiFunction<Request<?>, Call, Item> send, Supplier<Batch> batch) {
+            return new Sender(version, (request, call) -> CompletableFuture.completedFuture(send.apply(request, call)),
                 batch, requests -> CompletableFuture.completedFuture(requests.send()));
         }
     }
@@ -362,7 +365,7 @@ public final class Steps<T> implements AutoCloseable {
     /** {@link #start}, with {@code send} and {@code batch} of a client of KMIP {@code version}. */
     static Done run(Guard guard, int version, Function<Request<?>, Item> send, Supplier<Batch> batch, int kind,
             String recipe, String name, BiConsumer<Arena, MemorySegment> fill) {
-        return now(start(guard, Sender.now(version, send, batch), kind, recipe, name, fill));
+        return now(start(guard, Sender.now(version, (request, call) -> send.apply(request), batch), kind, recipe, name, fill));
     }
 
     /**
@@ -514,7 +517,7 @@ public final class Steps<T> implements AutoCloseable {
         /** Instead of the answers of a request that is not sent. */
         private static CompletableFuture<List<Answer>> stopped() {
             return CompletableFuture.completedFuture(
-                List.of(new Answer(null, new CancellationException("the task was cancelled"))));
+                List.of(new Answer(null, new NotSent("the task was cancelled"))));
         }
 
         /**
@@ -599,11 +602,11 @@ public final class Steps<T> implements AutoCloseable {
                 List<Step> asked = new ArrayList<>();
                 for (MemorySegment part = step; !part.equals(MemorySegment.NULL);
                         part = Native.at(next(part), Native.STEP.byteSize())) {
-                    asked.add(new Step(request(part), ephemeral(part)));
+                    asked.add(new Step(request(part), ephemeral(part), once(part)));
                 }
                 answers = sender.ask().apply(List.copyOf(asked));
             } else if (next(step).equals(MemorySegment.NULL) && !ephemeral(step)) {
-                CompletableFuture<Item> request = sender.send().apply(request(step));
+                CompletableFuture<Item> request = sender.send().apply(request(step), once(step) ? new Call().sendOnce() : new Call());
                 answers = request.thenApply(answer -> List.of(new Answer(answer.encode(Encoding.TTLV), null)));
                 sent.accept(request);
             } else {
@@ -631,6 +634,9 @@ public final class Steps<T> implements AutoCloseable {
                 receipts.add(receipt);
                 if (ephemeral(part)) {
                     batch.ephemeral(receipt);
+                }
+                if (once(part)) {
+                    batch.sendOnce();
                 }
             }
             CompletableFuture<BatchResults> request = sender.together().apply(batch);
@@ -698,21 +704,51 @@ public final class Steps<T> implements AutoCloseable {
 
     private static void tell(Arena arena, MemorySegment steps, byte[] payload, Throwable failure) {
         MemorySegment answer = payload == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_BYTE, payload);
-        MemorySegment told = MemorySegment.NULL;
-        if (failure != null) {
-            String why = failure.getMessage() != null ? failure.getMessage() : failure.toString();
-            // Only to be read: what C or UTF-8 cannot hold is replaced.
-            told = Native.c(arena, new String(
-                why.replace("\0", "").getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8));
-        }
-        // Nor is anything else asked once it is cancelled.
-        boolean lost = failure instanceof CancellationException
-            || failure instanceof KmipException kmip && kmip.isConnectionFailure();
+        MemorySegment told = failure == null ? MemorySegment.NULL : told(arena, failure);
         try {
-            Native.run(Native.STEPS_ANSWER, steps, answer, answer.byteSize(), told, lost);
+            Native.run(Native.STEPS_ANSWER, steps, answer, answer.byteSize(), told);
         } finally {
             answer.fill((byte) 0);
             wipe(payload);
+        }
+    }
+
+    /** Why a request has no answer, with what the library cannot know: whether the server may have done it. */
+    private static MemorySegment told(Arena arena, Throwable failure) {
+        String why = failure.getMessage() != null ? failure.getMessage() : failure.toString();
+        MemorySegment told = arena.allocate(Native.WHY);
+        told.set(JAVA_LONG, 0, Native.WHY.byteSize());
+        // Only to be read: what C or UTF-8 cannot hold is replaced.
+        told.set(ADDRESS, Native.offset(Native.WHY, "message"), Native.c(arena, new String(
+            why.replace("\0", "").getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8)));
+        // Nor is anything else asked once it is cancelled.
+        boolean lost = failure instanceof CancellationException;
+        boolean unsent = failure instanceof NotSent;
+        if (failure instanceof KmipException kmip) {
+            lost = kmip.isConnectionFailure();
+            unsent = kmip.nothingWasSent();
+            told.set(JAVA_INT, Native.offset(Native.WHY, "status"), kmip.status());
+            told.set(JAVA_INT, Native.offset(Native.WHY, "result_status"), kmip.resultStatus());
+            told.set(JAVA_INT, Native.offset(Native.WHY, "result_reason"), kmip.resultReason());
+            byte[] value = kmip.correlationValue();
+            if (value.length > 0) {
+                MemorySegment bytes = told.asSlice(
+                    Native.offset(Native.WHY, "correlation_value"), Native.BYTES.byteSize());
+                bytes.set(ADDRESS, 0, arena.allocateFrom(JAVA_BYTE, value));
+                bytes.set(JAVA_LONG, ADDRESS.byteSize(), value.length);
+            }
+        }
+        told.set(JAVA_BOOLEAN, Native.offset(Native.WHY, "connection_lost"), lost);
+        told.set(JAVA_BOOLEAN, Native.offset(Native.WHY, "nothing_was_sent"), unsent);
+        return told;
+    }
+
+    /** The task was told to stop before its request was sent. */
+    private static final class NotSent extends CancellationException {
+        private static final long serialVersionUID = 1L;
+
+        NotSent(String message) {
+            super(message);
         }
     }
 
@@ -799,6 +835,11 @@ public final class Steps<T> implements AutoCloseable {
 
     private static MemorySegment next(MemorySegment step) {
         return step.get(ADDRESS, Native.offset(Native.STEP, "next"));
+    }
+
+    /** Whether the request is not to be sent again: its answer may name an object that nobody else knows. */
+    private static boolean once(MemorySegment step) {
+        return step.get(JAVA_BOOLEAN, Native.offset(Native.STEP, "send_once"));
     }
 
     private static boolean ephemeral(MemorySegment step) {

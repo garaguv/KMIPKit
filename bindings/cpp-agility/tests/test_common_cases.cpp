@@ -380,6 +380,59 @@ void common_agility_task_a_request_at_a_time() {
     KMIP_CHECK(by_hand(std::move(begun), on.client) == newer);
 }
 
+void common_agility_new_key_is_asked_for_once() {
+    const std::string name = "cpp-common-once";
+    const Item ctr = parameters(spec::BlockCipherMode::CTR);
+    for (const auto& row : rows("agility_new_key_is_asked_for_once")) {
+        const std::uint16_t port = another_port("script " + row[0]);
+        Connected on(port, orders("90"));
+        const std::string old = on.make("dek", name).text;
+        ClientOptions given = server().tls_options(port);
+        given.retry = RetryPolicy{};
+        given.retry->attempts = 2;
+        given.retry->also = {
+            spec::Operation::ReKey, spec::Operation::Decrypt, spec::Operation::Encrypt};
+        auto pool = AsyncPool::open(given, 1);
+        auto rotated = on.guard.rotate_async(pool, "dek", name);
+        bool failed = false;
+        try {
+            (void)rotated.get();
+            KMIP_CHECK(row[1] == "Decrypt");
+            Encrypted kept{};
+            kept.unique_identifier = old;
+            kept.data.assign(6, std::uint8_t{1});
+            kept.iv_counter_nonce.emplace(16, std::uint8_t{0});
+            kept.cryptographic_parameters = ctr;
+            ReencryptOptions again{};
+            again.cryptographic_parameters = ctr;
+            again.old_keys = {{.unique_identifier = old, .cryptographic_parameters = ctr}};
+            (void)on.guard.reencrypt_async(pool, "dek", name, kept, again).get();
+        } catch (const kmipkit::Error&) {
+            failed = true;
+        }
+        KMIP_CHECK(failed);
+        KMIP_CHECK_EQ(another_port("sent " + std::to_string(port) + " " + row[1]), 1);
+    }
+}
+
+void common_agility_step_that_is_sent_once() {
+    const std::string name = "cpp-common-sent-once";
+    Connected on(server().port, orders("90"));
+    (void)on.make("dek", name);
+    Steps<Rotated> steps = on.guard.rotate_steps(on.client.version(), "dek", name);
+    int rekeys = 0;
+    for (std::vector<Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
+        const AnyRequest& request = asked.front().request;
+        const bool reads = std::holds_alternative<LocateRequest>(request) ||
+            std::holds_alternative<GetAttributesRequest>(request);
+        KMIP_CHECK_EQ(asked.front().send_once, !reads);
+        rekeys += std::holds_alternative<ReKeyRequest>(request) ? 1 : 0;
+        steps.answer(
+            std::visit([&](const auto& one) { return on.client.send_raw(one); }, request));
+    }
+    KMIP_CHECK_EQ(rekeys, 1);
+}
+
 void common_agility_old_keys_of_a_reencryption() {
     const std::string name = "cpp-common-old-keys";
     Connected on(pairs(), orders("90"));
@@ -481,6 +534,8 @@ int main() {
             }
         }},
         {"common_agility_task_a_request_at_a_time", common_agility_task_a_request_at_a_time},
+        {"common_agility_new_key_is_asked_for_once", common_agility_new_key_is_asked_for_once},
+        {"common_agility_step_that_is_sent_once", common_agility_step_that_is_sent_once},
         {"common_agility_old_keys_of_a_reencryption", common_agility_old_keys_of_a_reencryption},
         {"common_agility_page_of_size_zero", [] {
             Connected on(server().port, orders("90"));

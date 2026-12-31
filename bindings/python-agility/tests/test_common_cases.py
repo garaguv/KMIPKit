@@ -21,15 +21,18 @@ from typing import Any
 import kmipkit
 import pytest
 from kmipkit import (
+    AsyncPool,
     Client,
     CryptographicParameters,
     Event,
     Item,
+    KmipError,
     Options,
     Profile,
     Refuse,
     Refused,
     RequestHook,
+    Retry,
     Send,
     Verdict,
 )
@@ -41,7 +44,7 @@ from kmipkit.constants import (
     Tag,
     Version,
 )
-from kmipkit.operations import GetAttributesRequest
+from kmipkit.operations import GetAttributesRequest, LocateRequest, ReKeyRequest
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -316,6 +319,57 @@ def test_common_agility_task_a_request_at_a_time(server: Server) -> None:
         assert by_hand(begun, client) == newer
         with pytest.raises(ValueError, match="closed"):
             other.key_steps(client.version, name)
+
+
+def test_common_agility_new_key_is_asked_for_once(server: Server) -> None:
+    ctr = CryptographicParameters(block_cipher_mode=BlockCipherMode.CTR, random_iv=True)
+    also = (Operation.RE_KEY, Operation.DECRYPT, Operation.ENCRYPT)
+    name = "python-common-once"
+
+    async def asked(script: str, operation: str) -> None:
+        port = int(server.ask(f"script {script}", "script"))
+        with connected(server, port) as (guard, client):
+            old = make(guard, client, "dek", name)
+            given = options(server, port=port, retry=Retry(attempts=2, also=also))
+            async with AsyncPool(given, 1) as pool:
+                try:
+                    await guard.rotate_async(pool, "dek", name)
+                except KmipError:
+                    assert operation == "ReKey"
+                else:
+                    kept = Encrypted(
+                        str(old), b"a text", bytes(16), cryptographic_parameters=ctr.to_item()
+                    )
+                    with pytest.raises(KmipError):
+                        await guard.reencrypt_async(
+                            pool,
+                            "dek",
+                            name,
+                            kept,
+                            cryptographic_parameters=ctr.to_item(),
+                            old_keys=[OldKey(str(old), ctr.to_item())],
+                        )
+        assert server.ask(f"sent {port} {operation}", "sent") == "1"
+
+    for script, operation in rows("agility_new_key_is_asked_for_once"):
+        asyncio.run(asked(script, operation))
+
+
+def test_common_agility_step_that_is_sent_once(server: Server) -> None:
+    name = "python-common-sent-once"
+    with connected(server) as (guard, client):
+        make(guard, client, "dek", name)
+        steps = guard.rotate_steps(client.version, "dek", name)
+        once = []
+        while asked := steps.next():
+            request = asked[0].request
+            if asked[0].send_once:
+                once.append(type(request))
+            else:
+                assert isinstance(request, (LocateRequest, GetAttributesRequest))
+            steps.answer(client.send_raw(request))
+        assert once.count(ReKeyRequest) == 1
+        assert LocateRequest not in once and GetAttributesRequest not in once
 
 
 def test_common_agility_old_keys_of_a_reencryption(server: Server) -> None:

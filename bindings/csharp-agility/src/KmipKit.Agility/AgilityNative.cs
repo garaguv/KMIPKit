@@ -21,7 +21,7 @@ internal static unsafe partial class AgilityNative
     internal const string EnvironmentVariable = "KMIPKIT_AGILITY_LIBRARY";
 
     /// <summary>The binary interface this package is written for: <c>KMIP_AGILITY_ABI_VERSION</c>.</summary>
-    internal const uint Abi = 2;
+    internal const uint Abi = 3;
 
     // PublicationOnly: a failure is not kept, and the next call looks again.
     private static readonly Lazy<nint> Loaded = new(LoadWithTheCore, LazyThreadSafetyMode.PublicationOnly);
@@ -385,7 +385,7 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_renewal_start(nint renewal, uint version, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial void kmip_agility_steps_answer(nint steps, nint payload, nuint payloadLen, nint failure, [MarshalAs(UnmanagedType.U1)] bool connectionLost);
+    internal static partial void kmip_agility_steps_answer(nint steps, nint payload, nuint payloadLen, nint failure);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_steps_next(nint steps, nint made, out nint error);
@@ -661,6 +661,20 @@ internal struct KmipAgilityStep
     public nint CheckWhys0;
     public nint CheckWhys1;
     public nint Owner;
+    public byte SendOnce;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct KmipAgilityFailure
+{
+    public nuint Size;
+    public nint Message;
+    public KmipBytes CorrelationValue;
+    public uint Status;
+    public uint ResultStatus;
+    public uint ResultReason;
+    public byte ConnectionLost;
+    public byte NothingWasSent;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -1469,6 +1469,20 @@ data both one 10 taken
 data two two 2 refused
 data two two 4 taken
 
+case agility_new_key_is_asked_for_once
+row A new key is asked for once, whatever is said of what is sent again
+server test
+do Makes an active key by a recipe, on the server of the line, and with an asynchronous pool of 1 connection, whose retry has 2 attempts and says that also Re-key, Decrypt and Encrypt are sent again, rotates the key and then encrypts again `a text`, said to be encrypted by the old key with CTR and an IV of 16 bytes, with that key and those parameters in the list of old keys.
+then The operation that the line says second is the one that fails, and the server was sent one request, or one message that begins with it, of the operation that the line says second.
+data ReKey:LostAfter,ReKey:LostAfter,ReKey:LostAfter ReKey
+data Decrypt:LostAfter,Decrypt:LostAfter,Decrypt:LostAfter Decrypt
+
+case agility_step_that_is_sent_once
+row A new key is asked for once, whatever is said of what is sent again
+server test
+do Makes an active key by a recipe, rotates it a request at a time, sending each with the client, and reads of each whether it is sent once.
+then It is true for the Re-key, and false for each Locate and each Get Attributes. There is one Re-key.
+
 case agility_old_keys_of_a_reencryption
 row Encrypting again only what the program, or the links of the server, say
 server test

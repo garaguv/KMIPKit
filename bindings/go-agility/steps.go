@@ -21,6 +21,9 @@ type Step struct {
 	// Ephemeral is whether its batch item says Ephemeral (Batch.Ephemeral), so
 	// that the server does not return the data.
 	Ephemeral bool
+	// SendOnce is whether not to send it again if its answer is lost: every one
+	// that is not a read. From 2.0.0 on.
+	SendOnce bool
 }
 
 // Steps is a task that asks for its requests, and sends none: the library says
@@ -88,7 +91,7 @@ func (h *byHand) exchange(ctx context.Context, steps *C.kmip_agility_steps, step
 		if err != nil {
 			return failed(err)
 		}
-		asked = append(asked, Step{Request: request, Ephemeral: bool(part.ephemeral)})
+		asked = append(asked, Step{Request: request, Ephemeral: bool(part.ephemeral), SendOnce: bool(part.send_once)})
 	}
 	if ctx.Err() != nil {
 		return failed(ctx.Err())

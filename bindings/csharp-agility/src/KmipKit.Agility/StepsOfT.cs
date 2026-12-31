@@ -14,7 +14,10 @@ namespace KmipKit.Agility;
 /// Whether its batch item says <i>Ephemeral</i> (<see cref="Batch.Ephemeral"/>), so that the server does not return the
 /// data.
 /// </param>
-public sealed record Step(Request Request, bool Ephemeral);
+/// <param name="SendOnce">
+/// Whether not to send it again if its answer is lost: every one that is not a read. From 2.0.0 on.
+/// </param>
+public sealed record Step(Request Request, bool Ephemeral, bool SendOnce);
 
 /// <summary>
 /// A task that asks for its requests, and sends none (docs/agility.md, "A task a request at a time"): the library says each

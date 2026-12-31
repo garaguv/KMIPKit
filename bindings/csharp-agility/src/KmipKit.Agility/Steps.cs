@@ -54,7 +54,7 @@ internal static unsafe partial class Steps
         uint kind,
         string? recipe,
         string? name,
-        Fill? fill = null) => Now(Start(guard, Sender.Now(version, send, batch), kind, recipe, name, fill));
+        Fill? fill = null) => Now(Start(guard, Sender.Now(version, (request, _) => send(request), batch), kind, recipe, name, fill));
 
     /// <summary>
     /// Does a task. Whatever a request throws is told to the library, which knows whether a new key was made: only then does
@@ -150,7 +150,12 @@ internal static unsafe partial class Steps
     {
         try
         {
-            sender.Cancelled.ThrowIfCancellationRequested();
+            if (sender.Cancelled.IsCancellationRequested)
+            {
+                var stopped = new OperationCanceledException(sender.Cancelled);
+                stopped.Data[NotSent] = true;
+                throw stopped;
+            }
             // The answer that names a new object is waited for: without it the object is lost.
             CancellationToken during = makes ? default : sender.Cancelled;
             if (sender.Ask is { } ask)
@@ -158,12 +163,12 @@ internal static unsafe partial class Steps
                 var asked = new List<Step>();
                 for (KmipAgilityStep* part = step; part is not null; part = (KmipAgilityStep*)part->Next)
                 {
-                    asked.Add(new(Request(*part), part->Ephemeral != 0));
+                    asked.Add(new(Request(*part), part->Ephemeral != 0, part->SendOnce != 0));
                 }
                 return ask(asked);
             }
             return step->Next == 0 && step->Ephemeral == 0
-                ? Then(sender.Send(Request(*step), during), answer => new List<Answer> { new(answer.Encode(Encoding.Ttlv), null) })
+                ? Then(sender.Send(Request(*step), step->SendOnce != 0 ? new Call { SendOnce = true } : null, during), answer => new List<Answer> { new(answer.Encode(Encoding.Ttlv), null) })
                 : Together(step, sender, during);
         }
         catch (Exception why)
@@ -193,6 +198,10 @@ internal static unsafe partial class Steps
                 if (part->Ephemeral != 0)
                 {
                     batch.Ephemeral(receipt);
+                }
+                if (part->SendOnce != 0)
+                {
+                    batch.SendOnce();
                 }
             }
             return Payloads(batch, sender.Together(batch, during), receipts);
@@ -239,17 +248,35 @@ internal static unsafe partial class Steps
         return Item.Structure(Tag.ResponsePayload, fields).Encode(Encoding.Ttlv);
     }
 
+    /// <summary>Of an <see cref="OperationCanceledException"/>: the task was told to stop before its request was sent.</summary>
+    private const string NotSent = "KmipKit.Agility.NotSent";
+
     /// <summary>Gives the library an answer, whose bytes are wiped, or why there is none.</summary>
     private static void Tell(nint steps, byte[]? payload, Exception? failure)
     {
         using var arena = new MarshalArena();
-        nint told = failure is null ? 0 : arena.WriteMessage(failure.Message);
+        KmipAgilityFailure told = default;
+        if (failure is not null)
+        {
+            var kmip = failure as KmipException;
+            byte[]? value = kmip?.CorrelationValue;
+            told = new()
+            {
+                Size = (nuint)sizeof(KmipAgilityFailure),
+                Message = arena.WriteMessage(failure.Message),
+                CorrelationValue = arena.WriteBytes(value is { Length: > 0 } ? value : null),
+                Status = (uint?)kmip?.Kind ?? 0,
+                ResultStatus = kmip?.ResultStatus ?? 0,
+                ResultReason = kmip?.ResultReason ?? 0,
+                // Nor is anything else asked once it is cancelled.
+                ConnectionLost = failure is OperationCanceledException || kmip is { IsConnectionFailure: true } ? (byte)1 : (byte)0,
+                NothingWasSent = kmip is { NothingWasSent: true } || failure.Data.Contains(NotSent) ? (byte)1 : (byte)0,
+            };
+        }
         fixed (byte* answer = payload)
         {
             AgilityNative.kmip_agility_steps_answer(
-                steps, (nint)answer, (nuint)(payload?.Length ?? 0), told,
-                // Nor is anything else asked once it is cancelled.
-                failure is OperationCanceledException or KmipException { IsConnectionFailure: true });
+                steps, (nint)answer, (nuint)(payload?.Length ?? 0), failure is null ? 0 : (nint)(&told));
         }
         CryptographicOperations.ZeroMemory(payload);
     }
@@ -417,7 +444,7 @@ internal static partial class Steps
     /// </summary>
     internal sealed record Sender(
         KmipVersion Version,
-        Func<Request, CancellationToken, Task<Item>> Send,
+        Func<Request, Call?, CancellationToken, Task<Item>> Send,
         Func<Batch> Batch,
         Func<Batch, CancellationToken, Task<BatchResults>> Together,
         CancellationToken Cancelled = default)
@@ -431,7 +458,7 @@ internal static partial class Steps
         internal static Sender Of(Client client)
         {
             ArgumentNullException.ThrowIfNull(client);
-            return Now(client.Version, request => client.SendRaw(request), client.Batch);
+            return Now(client.Version, client.SendRaw, client.Batch);
         }
 
         internal static Sender Of(AsyncPool pool, CancellationToken cancelled)
@@ -439,14 +466,14 @@ internal static partial class Steps
             ArgumentNullException.ThrowIfNull(pool);
             return new(
                 pool.Version,
-                (request, during) => pool.SendRawAsync(request, null, during),
+                pool.SendRawAsync,
                 pool.Batch,
                 (batch, during) => batch.SendAsync(during),
                 cancelled);
         }
 
-        internal static Sender Now(KmipVersion version, Func<Request, Item> send, Func<Batch> batch) => new(
-            version, (request, _) => Task.FromResult(send(request)), batch, (requests, _) => Task.FromResult(requests.Send()));
+        internal static Sender Now(KmipVersion version, Func<Request, Call?, Item> send, Func<Batch> batch) => new(
+            version, (request, call, _) => Task.FromResult(send(request, call)), batch, (requests, _) => Task.FromResult(requests.Send()));
     }
 
     /// <summary>What <paramref name="task"/> gives, whose sender answers at once: it has ended.</summary>

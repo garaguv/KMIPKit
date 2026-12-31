@@ -11,8 +11,8 @@ use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
 use kmipkit::protocol::operations::{Operation, Payload, Response};
-use kmipkit::protocol::{Identifier, attributes::Attribute};
-use kmipkit::spec::{self, Enumeration, State, Tag};
+use kmipkit::protocol::{Enumerated, Identifier, attributes::Attribute};
+use kmipkit::spec::{self, Enumeration, ResultReason, ResultStatus, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Error, Secret, Version};
 use serde_json::{Value as Json, json};
@@ -125,6 +125,17 @@ pub struct Step {
     /// Whether the server is asked not to return the *Data* (*Ephemeral*, in
     /// its batch item).
     pub ephemeral: bool,
+    /// Whether the request is not to be sent again once it may have reached the
+    /// server, whatever the client says of its operation: every one that is not a
+    /// read. The answer of the first could name an object that nobody else
+    /// knows. From 2.0.0 on.
+    pub send_once: bool,
+}
+
+/// Whether a request of a procedure goes only once: all but the reads.
+pub(crate) fn only_once(operation: spec::Operation) -> bool {
+    use spec::Operation as O;
+    !matches!(operation, O::Locate | O::Get | O::GetAttributes | O::Query)
 }
 
 /// Without the values, which may be a plaintext.
@@ -138,6 +149,7 @@ impl fmt::Debug for Step {
             .field("items", &self.items)
             .field("fields", &fields)
             .field("ephemeral", &self.ephemeral)
+            .field("send_once", &self.send_once)
             .finish_non_exhaustive()
     }
 }
@@ -155,6 +167,7 @@ impl Step {
             items: Vec::new(),
             fields: Vec::new(),
             ephemeral: false,
+            send_once: only_once(operation),
         };
         // Of any other request, attributes go in `fields`: a program built
         // before the library sent them refuses what it finds there.
@@ -203,19 +216,78 @@ impl Step {
     }
 }
 
+/// Why the request of a [`Step`] has no answer: what the error of the client that
+/// sent it says. Whether the server may have done it is known only from here.
+/// From 2.0.0 on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct SendFailure {
+    /// Why, in words.
+    pub message: String,
+    /// Which error it is: the number of its [`ErrorKind`](kmipkit::ErrorKind), as
+    /// the C library numbers them, or another of that library; 0: not known.
+    pub status: u32,
+    /// Whether the connection failed: an inventory then asks no more.
+    pub connection_lost: bool,
+    /// Whether it is certain that the server received nothing
+    /// ([`Error::nothing_was_sent`]). False: it may have done it, unless it is a
+    /// refusal of the server.
+    pub nothing_was_sent: bool,
+    /// The *Result Status* of a refusal of the server.
+    pub result_status: Option<Enumerated<ResultStatus>>,
+    /// Its *Result Reason*.
+    pub result_reason: Option<Enumerated<ResultReason>>,
+    /// The *Asynchronous Correlation Value* of a request that the server has not
+    /// answered yet.
+    pub correlation_value: Option<Vec<u8>>,
+}
+
+impl SendFailure {
+    /// A failure of which only the words are known: the server may have done the
+    /// request.
+    pub fn new(message: impl Into<String>) -> SendFailure {
+        SendFailure {
+            message: message.into(),
+            status: 0,
+            connection_lost: false,
+            nothing_was_sent: false,
+            result_status: None,
+            result_reason: None,
+            correlation_value: None,
+        }
+    }
+}
+
+/// What `error`, of a client of this library, says.
+impl From<&Error> for SendFailure {
+    fn from(error: &Error) -> SendFailure {
+        let (result_status, result_reason) = match error {
+            Error::Server { status, reason, .. } => (Some(*status), *reason),
+            _ => (None, None),
+        };
+        SendFailure {
+            status: error.kind().code(),
+            connection_lost: error.is_connection_failure(),
+            nothing_was_sent: error.nothing_was_sent(),
+            result_status,
+            result_reason,
+            correlation_value: match error {
+                Error::Pending(value) => Some(value.clone()),
+                _ => None,
+            },
+            ..SendFailure::new(error.to_string())
+        }
+    }
+}
+
 /// What became of the request of a [`Step`].
 #[derive(Clone, Copy)]
 #[non_exhaustive]
 pub enum SendAnswer<'a> {
     /// The server did it: the *Response Payload* as it sent it, in TTLV.
     Payload(&'a [u8]),
-    /// There is no answer.
-    Failed {
-        /// Why, in words.
-        message: &'a str,
-        /// Whether the connection failed: an inventory then asks no more.
-        connection_lost: bool,
-    },
+    /// There is no answer, and why.
+    Failed(&'a SendFailure),
     /// To [`Next::SendTogether`]: the answer of each request, in order.
     Together(&'a [SendAnswer<'a>]),
 }
@@ -225,14 +297,7 @@ impl fmt::Debug for SendAnswer<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             SendAnswer::Payload(bytes) => write!(f, "Payload({} bytes)", bytes.len()),
-            SendAnswer::Failed {
-                message,
-                connection_lost,
-            } => f
-                .debug_struct("Failed")
-                .field("message", message)
-                .field("connection_lost", connection_lost)
-                .finish(),
+            SendAnswer::Failed(why) => f.debug_tuple("Failed").field(why).finish(),
             SendAnswer::Together(all) => f.debug_tuple("Together").field(all).finish(),
         }
     }
@@ -516,7 +581,7 @@ impl Steps {
         // What the caller says failed: the procedure may end with it as it
         // came, or with what it makes of it, which the caller does not know.
         let failed = |answer: &SendAnswer<'_>| match answer {
-            SendAnswer::Failed { message, .. } => Some(message.to_string()),
+            SendAnswer::Failed(why) => Some(why.message.clone()),
             _ => None,
         };
         let told: Vec<String> = match &answer {
@@ -524,12 +589,14 @@ impl Steps {
             Some(answer) => failed(answer).into_iter().collect(),
             None => Vec::new(),
         };
-        // One that failed too: nothing says that it did not reach the server.
-        self.sent |= answer.is_some();
+        self.sent |= match &answer {
+            Some(SendAnswer::Failed(why)) => !why.nothing_was_sent,
+            answer => answer.is_some(),
+        };
         self.mail.open().answer = answer.map(|answer| match answer {
             SendAnswer::Together(all) => Ok(all.iter().map(one).collect()),
             SendAnswer::Payload(_) => Ok(vec![one(&answer)]),
-            SendAnswer::Failed { .. } => Err(one(&answer).expect_err("a failure")),
+            SendAnswer::Failed(_) => Err(one(&answer).expect_err("a failure")),
         });
         let result = procedure
             .as_mut()
@@ -562,13 +629,7 @@ impl Steps {
 fn one(answer: &SendAnswer<'_>) -> Result<Vec<Ttlv>, Failed> {
     match answer {
         SendAnswer::Payload(bytes) => Ok(fields(bytes)?),
-        SendAnswer::Failed {
-            message,
-            connection_lost,
-        } => Err(Failed::There {
-            message: message.to_string(),
-            lost: *connection_lost,
-        }),
+        SendAnswer::Failed(why) => Err(Failed::There(Box::new((*why).clone()))),
         SendAnswer::Together(_) => unreachable!("Steps::next refused it"),
     }
 }

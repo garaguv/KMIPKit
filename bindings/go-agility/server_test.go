@@ -143,10 +143,7 @@ func (s *testServer) certificates(t *testing.T) uint16 { return s.another(t, "ce
 // another is the port of a new server of a kind.
 func (s *testServer) another(t *testing.T, kind string) uint16 {
 	t.Helper()
-	_, err := io.WriteString(s.in, kind+"\n")
-	check(t, err)
-	line := must(s.out.ReadString('\n'))
-	return uint16(must(strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, kind+" ")))))
+	return uint16(must(strconv.Atoi(s.say(t, kind, kind))))
 }
 
 func (s *testServer) file(name string) string { return filepath.Join(s.dir, name) }

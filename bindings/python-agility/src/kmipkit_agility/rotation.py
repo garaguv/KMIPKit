@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 from kmipkit import (
     Attributes,
     Batch,
+    Call,
     Client,
     DataSource,
     Id,
@@ -73,7 +74,7 @@ class Sender(Protocol):
 
     async def send(self, request: Request[_R]) -> _R: ...
 
-    async def send_raw(self, request: Request[Any]) -> Item: ...
+    async def send_raw(self, request: Request[Any], call: Call | None = None) -> Item: ...
 
     def batch(self) -> Batch: ...
 
@@ -94,8 +95,8 @@ class Now:
     async def send(self, request: Request[_R]) -> _R:
         return self._client.send(request)
 
-    async def send_raw(self, request: Request[Any]) -> Item:
-        return self._client.send_raw(request)
+    async def send_raw(self, request: Request[Any], call: Call | None = None) -> Item:
+        return self._client.send_raw(request, call)
 
     def batch(self) -> Batch:
         return self._client.batch()
@@ -583,18 +584,26 @@ def _done(step: _ffi.Step) -> Done:
 
 
 async def answered(
-    client: Sender, kind: str, sent: Any, stops: list[BaseException], makes: bool = True
+    client: Sender,
+    kind: str,
+    sent: Any,
+    stops: list[BaseException],
+    makes: bool = True,
+    *,
+    call: Call | None = None,
 ) -> Any:
     """What `client.send` (`kind` is ""), `send_raw` ("_raw") or `send_batch`
-    ("_batch") gives for `sent`. The end of the asyncio task waits for it in
-    `stops`, as a signal does, if the task `makes` an object: the answer may
-    name a new key. If not, it ends the request."""
+    ("_batch") gives for `sent`, as `call` says, which a batch has
+    inside. The end of the asyncio task waits for it in `stops`, as a signal does, if the
+    task `makes` an object: the answer may name a new key. If not, it ends the
+    request."""
+    given = (sent,) if call is None else (sent, call)
     if isinstance(client, Now) or not makes:
-        return await getattr(client, "send" + kind)(sent)
+        return await getattr(client, "send" + kind)(*given)
     # The future of the pool, and not a task made for it: who cancels every
     # task, as the end of `asyncio.run` does, would cancel the request too,
     # and its answer would be lost.
-    answer: asyncio.Future[Any] = getattr(client, "_answer" + kind)(sent)
+    answer: asyncio.Future[Any] = getattr(client, "_answer" + kind)(*given)
     while not answer.done():
         try:
             await asyncio.wait([answer])
@@ -614,7 +623,8 @@ async def _exchange(
         return await _by_hand(steps, step)
     try:
         if not step.next and not step.ephemeral:
-            answer = await answered(client, "_raw", _request(step), stops, makes)
+            call = Call(_send_once=True) if step.send_once else None
+            answer = await answered(client, "_raw", _request(step), stops, makes, call=call)
             _tell(steps, answer.encode(), None)
             return None
         batch = client.batch()
@@ -626,6 +636,8 @@ async def _exchange(
             receipts.append(batch.add(_request(part.contents)))
             if part.contents.ephemeral:
                 batch.ephemeral(receipts[-1])
+            if part.contents.send_once:
+                batch._send_once = True
             part = part.contents.next
         results = await answered(client, "_batch", batch, stops, makes)
         failures = [results.error(receipt) for receipt in receipts]
@@ -647,7 +659,8 @@ async def _by_hand(steps: c_void_p, step: _ffi.Step) -> BaseException | None:
         asked = []
         part = pointer(step)
         while part:
-            asked.append(Step(_request(part.contents), bool(part.contents.ephemeral)))
+            its = part.contents
+            asked.append(Step(_request(its), its.ephemeral, its.send_once))
             part = part.contents.next
         given = [
             (None, one)
@@ -685,17 +698,32 @@ def _tell(
     stopped: bool = False,
 ) -> None:
     """Gives the library an answer, or why there is none. After the failure of
-    a connection, or an order to stop (`stopped`), it asks for nothing more
-    than it has to."""
+    a connection, or an order to stop before the request was sent (`stopped`), it
+    asks for nothing more than it has to."""
     told = None
     if failure is not None:
         try:
             text = str(failure) or type(failure).__name__
         except BaseException:  # noqa: BLE001 - the library has to be told all the same
             text = type(failure).__name__
-        told = text.replace("\0", "").encode("utf-8", "replace")
-    lost = stopped or (isinstance(failure, KmipError) and failure.is_connection_failure)
-    lib().kmip_agility_steps_answer(steps, payload, len(payload or b""), told, lost)
+        told = _ffi.Failure(
+            size=sizeof(_ffi.Failure),
+            message=text.replace("\0", "").encode("utf-8", "replace"),
+            connection_lost=stopped,
+            nothing_was_sent=stopped,
+        )
+        if isinstance(failure, KmipError) and not stopped:
+            told.status = failure.kind
+            told.result_status = failure.result_status or 0
+            told.result_reason = failure.result_reason or 0
+            told.connection_lost = failure.is_connection_failure
+            told.nothing_was_sent = failure.nothing_was_sent
+            value = failure.correlation_value
+            if value:
+                told.correlation_value = _ffi.Bytes(value, len(value))
+    lib().kmip_agility_steps_answer(
+        steps, payload, len(payload or b""), None if told is None else byref(told)
+    )
 
 
 def _next(steps: c_void_p, failure: BaseException | None) -> _ffi.Step:

@@ -38,6 +38,8 @@ export interface Step {
   /** Whether its batch item says *Ephemeral* (`Batch.ephemeral`), so that the server does not return
    * the data. */
   readonly ephemeral: boolean;
+  /** Whether not to send it again if its answer is lost: every one that is not a read. From 2.0.0 on. */
+  readonly sendOnce: boolean;
 }
 
 /** The answer of a request, or why it has none. */

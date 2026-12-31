@@ -41,7 +41,7 @@ from kmipkit.constants import IdKind
 ENVIRONMENT = "KMIPKIT_AGILITY_LIBRARY"
 
 #: The binary interface this package is written for: KMIP_AGILITY_ABI_VERSION.
-ABI = 2
+ABI = 3
 
 
 class Finding(Structure):
@@ -194,7 +194,21 @@ Step._fields_ = [
     ("checks", c_uint32 * 2),
     ("check_whys", c_char_p * 2),
     ("owner", c_void_p),
+    ("send_once", c_bool),
 ]
+
+
+class Failure(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("message", c_char_p),
+        ("correlation_value", Bytes),
+        ("status", c_uint32),
+        ("result_status", c_uint32),
+        ("result_reason", c_uint32),
+        ("connection_lost", c_bool),
+        ("nothing_was_sent", c_bool),
+    ]
 
 
 #: With `connect_user`, and the kmip_agility_connecting to answer.
@@ -361,7 +375,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     ),
     "kmip_agility_key_request_free": (None, (POINTER(KeyRequest),)),
     "kmip_agility_guard_start": (_S, (_P, POINTER(Task), c_uint32, _PP, _PP)),
-    "kmip_agility_steps_answer": (None, (_P, c_char_p, c_size_t, c_char_p, c_bool)),
+    "kmip_agility_steps_answer": (None, (_P, c_char_p, c_size_t, POINTER(Failure))),
     "kmip_agility_steps_next": (_S, (_P, POINTER(Step), _PP)),
     "kmip_agility_step_free": (None, (POINTER(Step),)),
     "kmip_agility_steps_free": (None, (_P,)),

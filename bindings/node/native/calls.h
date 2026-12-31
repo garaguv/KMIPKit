@@ -4151,7 +4151,7 @@ _Static_assert(offsetof(kmip_agility_renewal, offset) == 24, "kmip_agility_renew
 _Static_assert(offsetof(kmip_agility_renewal, public_key) == 32, "kmip_agility_renewal.public_key");
 _Static_assert(offsetof(kmip_agility_renewal, certificate_request) == 48, "kmip_agility_renewal.certificate_request");
 _Static_assert(offsetof(kmip_agility_renewal, attributes) == 64, "kmip_agility_renewal.attributes");
-_Static_assert(sizeof(kmip_agility_step) == 176, "kmip_agility_step");
+_Static_assert(sizeof(kmip_agility_step) == 184, "kmip_agility_step");
 _Static_assert(offsetof(kmip_agility_step, size) == 0, "kmip_agility_step.size");
 _Static_assert(offsetof(kmip_agility_step, operation) == 8, "kmip_agility_step.operation");
 _Static_assert(offsetof(kmip_agility_step, maximum_items) == 12, "kmip_agility_step.maximum_items");
@@ -4176,6 +4176,7 @@ _Static_assert(offsetof(kmip_agility_step, checks) + 1 * sizeof(((kmip_agility_s
 _Static_assert(offsetof(kmip_agility_step, check_whys) + 0 * sizeof(((kmip_agility_step *)0)->check_whys[0]) == 152, "kmip_agility_step.check_whys[0]");
 _Static_assert(offsetof(kmip_agility_step, check_whys) + 1 * sizeof(((kmip_agility_step *)0)->check_whys[1]) == 160, "kmip_agility_step.check_whys[1]");
 _Static_assert(offsetof(kmip_agility_step, owner) == 168, "kmip_agility_step.owner");
+_Static_assert(offsetof(kmip_agility_step, send_once) == 176, "kmip_agility_step.send_once");
 static void call_kmip_agility_step_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_agility_step *))f)(a[0].p);
@@ -4204,9 +4205,18 @@ static void call_kmip_agility_renewal_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_renewal *, uint32_t, kmip_agility_steps **, kmip_agility_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p);
 }
+_Static_assert(sizeof(kmip_agility_failure) == 48, "kmip_agility_failure");
+_Static_assert(offsetof(kmip_agility_failure, size) == 0, "kmip_agility_failure.size");
+_Static_assert(offsetof(kmip_agility_failure, message) == 8, "kmip_agility_failure.message");
+_Static_assert(offsetof(kmip_agility_failure, correlation_value) == 16, "kmip_agility_failure.correlation_value");
+_Static_assert(offsetof(kmip_agility_failure, status) == 32, "kmip_agility_failure.status");
+_Static_assert(offsetof(kmip_agility_failure, result_status) == 36, "kmip_agility_failure.result_status");
+_Static_assert(offsetof(kmip_agility_failure, result_reason) == 40, "kmip_agility_failure.result_reason");
+_Static_assert(offsetof(kmip_agility_failure, connection_lost) == 44, "kmip_agility_failure.connection_lost");
+_Static_assert(offsetof(kmip_agility_failure, nothing_was_sent) == 45, "kmip_agility_failure.nothing_was_sent");
 static void call_kmip_agility_steps_answer(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    ((void (*)(kmip_agility_steps *, const uint8_t *, size_t, const char *, bool))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p, a[4].b);
+    ((void (*)(kmip_agility_steps *, const uint8_t *, size_t, const kmip_agility_failure *))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p);
 }
 static void call_kmip_agility_steps_next(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4993,7 +5003,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_inventory_start_with", call_kmip_agility_inventory_start_with, "ppupp", 'u'},
     {"kmip_agility_certificates_start_with", call_kmip_agility_certificates_start_with, "Upupp", 'u'},
     {"kmip_agility_renewal_start", call_kmip_agility_renewal_start, "pupp", 'u'},
-    {"kmip_agility_steps_answer", call_kmip_agility_steps_answer, "ppzpb", 'v'},
+    {"kmip_agility_steps_answer", call_kmip_agility_steps_answer, "ppzp", 'v'},
     {"kmip_agility_steps_next", call_kmip_agility_steps_next, "ppp", 'u'},
     {"kmip_agility_steps_free", call_kmip_agility_steps_free, "p", 'v'},
     {"kmip_agility_inventory_export", call_kmip_agility_inventory_export, "pupp", 'u'},

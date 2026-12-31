@@ -1039,10 +1039,13 @@ static kmip_status exchange_step(const kmip_async_pool *pool, kmip_agility_steps
     if (status == KMIP_STATUS_OK) {
         status = kmip_item_encode(to.payload, KMIP_ENCODING_TTLV, &answer, error);
     }
-    const char *why = *error != NULL ? kmip_error_message(*error) : "the request cannot be sent";
+    kmip_agility_failure failure = kmip_agility_failure_of(*error);
+    if (*error == NULL) {
+        failure.message = "the request cannot be sent";
+        failure.status = status;
+    }
     kmip_agility_steps_answer(steps, answer.data, answer.len,
-                              status != KMIP_STATUS_OK ? why : NULL,
-                              kmip_error_is_connection_failure(*error));
+                              status != KMIP_STATUS_OK ? &failure : NULL);
     kmip_buffer_free(&answer);
     kmip_item_free(to.payload);
     pthread_cond_destroy(&to.changed);

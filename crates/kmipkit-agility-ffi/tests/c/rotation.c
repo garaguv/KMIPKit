@@ -317,17 +317,20 @@ static void steps(void)
     CHECK(kmip_agility_steps_next(rotation, &step, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     /* A step without its size drops the answer too: it is given again. */
     kmip_agility_step unset = {0};
-    kmip_agility_steps_answer(rotation, NULL, 0, "no", true);
+    kmip_agility_failure why = KMIP_AGILITY_FAILURE_INIT;
+    why.message = "no";
+    kmip_agility_steps_answer(rotation, NULL, 0, &why);
     CHECK(kmip_agility_steps_next(rotation, &unset, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    kmip_agility_steps_answer(rotation, NULL, 0, "no\xff", true);
+    why.message = "no\xff";
+    kmip_agility_steps_answer(rotation, NULL, 0, &why);
     CHECK(kmip_agility_steps_next(rotation, &step, NULL) == KMIP_AGILITY_STATUS_SENDING);
-    kmip_agility_steps_answer(rotation, NULL, 0, NULL, true);
+    kmip_agility_steps_answer(rotation, NULL, 0, NULL);
     CHECK(kmip_agility_steps_next(rotation, &step, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(step.operation == 0 && step.unique_identifier.text == NULL);
     kmip_agility_steps_free(rotation);
     kmip_agility_steps_free(NULL);
     kmip_agility_step_free(NULL);
-    kmip_agility_steps_answer(NULL, NULL, 0, "no", true);
+    kmip_agility_steps_answer(NULL, NULL, 0, &why);
     CHECK(kmip_agility_steps_next(NULL, &step, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
 }
 
@@ -354,7 +357,7 @@ static void zero_byte(kmip_client *client, const kmip_agility_guard *guard)
     while (status == KMIP_STATUS_OK && step.operation != 0) {
         if (step.operation == KMIP_OPERATION_RE_KEY) {
             answered = true;
-            kmip_agility_steps_answer(rotation, answer, sizeof answer, NULL, false);
+            kmip_agility_steps_answer(rotation, answer, sizeof answer, NULL);
         } else {
             kmip_error *error = NULL;
             CHECK(kmip_agility_exchange_(client, rotation, &step, &error) == KMIP_STATUS_OK);
@@ -388,7 +391,7 @@ static void by_reference(kmip_client *client, const kmip_agility_guard *guard)
     CHECK(kmip_agility_steps_next(key, &step, NULL) == KMIP_STATUS_OK);
     CHECK(step.operation == KMIP_OPERATION_LOCATE);
     kmip_agility_step_free(&step);
-    kmip_agility_steps_answer(key, answer, sizeof answer, NULL, false);
+    kmip_agility_steps_answer(key, answer, sizeof answer, NULL);
     CHECK(kmip_agility_steps_next(key, &step, NULL) == KMIP_STATUS_OK);
     CHECK(step.operation == KMIP_OPERATION_GET_ATTRIBUTES);
     CHECK(step.unique_identifier.text != NULL && strcmp(step.unique_identifier.text, "7") == 0);

@@ -1,11 +1,13 @@
 package io.github.kmipkit.agility;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Batch;
 import io.github.kmipkit.BatchResults;
 import io.github.kmipkit.Client;
@@ -23,8 +25,12 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.LocateRequest;
 import io.github.kmipkit.Profile;
+import io.github.kmipkit.ReKeyRequest;
 import io.github.kmipkit.Receipt;
+import io.github.kmipkit.Request;
+import io.github.kmipkit.Retry;
 import io.github.kmipkit.Transport;
 import io.github.kmipkit.Vendor;
 import io.github.kmipkit.Verdict;
@@ -46,7 +52,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -219,6 +228,54 @@ class CommonCasesTest {
         assertTrue(taken(folder, pairs, "both", "one", "9"));
         for (String[] row : rows("agility_serials_of_each_key")) {
             assertEquals(row[3].equals("taken"), taken(folder, pairs, row[0], row[1], row[2]), String.join(" ", row));
+        }
+    }
+
+    @Test
+    void commonAgilityNewKeyIsAskedForOnce() throws Exception {
+        String name = "java-common-once";
+        Item ctr = new CryptographicParameters().blockCipherMode(BlockCipherMode.CTR).randomIv(true).item();
+        Retry retry = new Retry(2, Duration.ofMillis(1), 1, Duration.ofMillis(1),
+            List.of(Operation.RE_KEY, Operation.DECRYPT, Operation.ENCRYPT));
+        for (String[] row : rows("agility_new_key_is_asked_for_once")) {
+            int port = Integer.parseInt(TestServer.get().say("script " + row[0], "script"));
+            try (MigrationTest.Connected on = new MigrationTest.Connected(port);
+                    AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).retry(retry), 1)) {
+                Id old = on.make("dek", name);
+                CompletableFuture<Rotated> rotated = on.guard.rotateAsync(pool, "dek", name, null);
+                if (row[1].equals("ReKey")) {
+                    lost(rotated);
+                } else {
+                    rotated.get(30, TimeUnit.SECONDS);
+                    lost(on.guard.reencryptAsync(pool, "dek", name,
+                        new Encrypted(old, new byte[6], new byte[16], null, null, ctr),
+                        new ReencryptOptions().cryptographicParameters(ctr).oldKeys(List.of(new OldKey(old, ctr)))));
+                }
+            }
+            assertEquals("1", TestServer.get().say("sent " + port + " " + row[1], "sent"));
+        }
+    }
+
+    private static void lost(CompletableFuture<?> task) {
+        Throwable why = assertThrows(ExecutionException.class, () -> task.get(30, TimeUnit.SECONDS)).getCause();
+        assertInstanceOf(KmipException.class, why);
+    }
+
+    @Test
+    void commonAgilityStepThatIsSentOnce() {
+        String name = "java-common-sent-once";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().port)) {
+            on.make("dek", name);
+            Steps<Rotated> steps = on.guard.rotateSteps(on.client.version(), "dek", name, null);
+            int rekeys = 0;
+            for (List<Steps.Step> asked = steps.next(); !asked.isEmpty(); asked = steps.next()) {
+                Request<?> request = asked.get(0).request();
+                boolean reads = request instanceof LocateRequest || request instanceof GetAttributesRequest;
+                assertEquals(!reads, asked.get(0).sendOnce());
+                rekeys += request instanceof ReKeyRequest ? 1 : 0;
+                steps.answer(on.client.sendRaw(request));
+            }
+            assertEquals(1, rekeys);
         }
     }
 

@@ -17,9 +17,12 @@ import {
   enableLogging,
   GetAttributesRequest,
   Item,
+  KmipError,
   loadVendor,
+  LocateRequest,
   Profile,
   Refused,
+  ReKeyRequest,
   Status,
   Tag,
   Version,
@@ -361,6 +364,57 @@ test('common_agility_task_a_request_at_a_time', async () => {
   const begun = other.keySteps(version, name);
   other.dispose();
   assert.equal(await byHand(begun, client), newer);
+});
+
+test('common_agility_new_key_is_asked_for_once', async () => {
+  const name = 'node-common-once';
+  const ctr = cryptographicParameters({ blockCipherMode: BlockCipherMode.CTR, randomIv: true });
+  const also = [Operation.RE_KEY, Operation.DECRYPT, Operation.ENCRYPT];
+  for (const [script, operation] of rows('agility_new_key_is_asked_for_once')) {
+    const [port] = await server.tell(`script ${script!}`, 'script');
+    const { guard, client } = await connected(server, policy(), port);
+    const old = String(await make(guard, client, 'dek', name));
+    const given = options(server, { port: port!, retry: { attempts: 2, also } });
+    const pool = closing(await AsyncPool.connect(given, 1));
+    const rotated = guard.rotate(pool, 'dek', name);
+    if (operation === 'ReKey') {
+      await assert.rejects(rotated, KmipError);
+    } else {
+      await rotated;
+      const kept = {
+        uniqueIdentifier: old,
+        data: Buffer.from('a text'),
+        ivCounterNonce: Buffer.alloc(16),
+        authenticatedEncryptionTag: null,
+        authenticatedEncryptionAdditionalData: null,
+        cryptographicParameters: ctr,
+      };
+      const oldKeys = [{ uniqueIdentifier: old, cryptographicParameters: ctr }];
+      const again = guard.reencrypt(pool, 'dek', name, kept, {
+        cryptographicParameters: ctr,
+        oldKeys,
+      });
+      await assert.rejects(again, KmipError);
+    }
+    const [sent] = await server.tell(`sent ${String(port)} ${operation!}`, 'sent');
+    assert.equal(sent, 1);
+  }
+});
+
+test('common_agility_step_that_is_sent_once', async () => {
+  const name = 'node-common-sent-once';
+  const { guard, client } = await connected(server, policy());
+  await make(guard, client, 'dek', name);
+  const steps = guard.rotateSteps(client.version, 'dek', name);
+  let rekeys = 0;
+  for (let asked; (asked = (await steps.next())[0]) !== undefined;) {
+    const { request, sendOnce } = asked;
+    const reads = request instanceof LocateRequest || request instanceof GetAttributesRequest;
+    assert.equal(sendOnce, !reads);
+    if (request instanceof ReKeyRequest) rekeys++;
+    steps.answer(await client.sendRaw(request));
+  }
+  assert.equal(rekeys, 1);
 });
 
 test('common_agility_old_keys_of_a_reencryption', async () => {

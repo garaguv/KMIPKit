@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -375,6 +376,61 @@ func TestCommonAgilityTaskARequestAtATime(t *testing.T) {
 	}
 	if _, err := other.KeySteps(version, name).Result(); !errors.Is(err, agility.ErrClosed) {
 		t.Errorf("%v", err)
+	}
+}
+
+func TestCommonAgilityNewKeyIsAskedForOnce(t *testing.T) {
+	const name = "go-common-once"
+	random := true
+	ctr := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR, RandomIV: &random}.Item()
+	for _, row := range commonRows(t, "agility_new_key_is_asked_for_once") {
+		port := uint16(must(strconv.Atoi(needServer(t).say(t, "script "+row[0], "script"))))
+		on := connect(t, port)
+		old := on.make("dek", name)
+		options := needServer(t).options(nil)
+		options.Port = port
+		options.Retry = &kmipkit.Retry{Attempts: 2, Also: []kmipkit.Operation{
+			kmipkit.OperationReKey, kmipkit.OperationDecrypt, kmipkit.OperationEncrypt}}
+		pool := must(kmipkit.NewAsyncPool(options, 1))
+		_, err := on.guard.RotateAsync(on.ctx, pool, "dek", name, nil)
+		if row[1] != "ReKey" {
+			check(t, err)
+			kept := agility.Encrypted{UniqueIdentifier: old.Text, Data: []byte("a text"), IVCounterNonce: make([]byte, 16), CryptographicParameters: ctr}
+			_, err = on.guard.ReencryptAsync(on.ctx, pool, "dek", name, kept, &agility.ReencryptOptions{CryptographicParameters: ctr,
+				OldKeys: []agility.OldKey{{UniqueIdentifier: old.Text, CryptographicParameters: ctr}}})
+		}
+		pool.Close()
+		var lost *kmipkit.Error
+		if !errors.As(err, &lost) {
+			t.Errorf("%v: %v", row, err)
+		}
+		if sent := needServer(t).say(t, fmt.Sprintf("sent %d %s", port, row[1]), "sent"); sent != "1" {
+			t.Errorf("%v: %s were sent", row, sent)
+		}
+	}
+}
+
+func TestCommonAgilityStepThatIsSentOnce(t *testing.T) {
+	const name = "go-common-sent-once"
+	on := connect(t, needServer(t).port)
+	on.make("dek", name)
+	steps := on.guard.RotateSteps(on.client.Version(), "dek", name, nil)
+	rekeys := 0
+	for asked := must(steps.Next()); len(asked) > 0; asked = must(steps.Next()) {
+		reads := false
+		switch asked[0].Request.(type) {
+		case *kmipkit.LocateRequest, *kmipkit.GetAttributesRequest:
+			reads = true
+		case *kmipkit.ReKeyRequest:
+			rekeys++
+		}
+		if asked[0].SendOnce == reads {
+			t.Errorf("%T: %v", asked[0].Request, asked[0].SendOnce)
+		}
+		check(t, steps.Answer(must(on.client.SendRaw(on.ctx, asked[0].Request, nil))))
+	}
+	if rekeys != 1 {
+		t.Errorf("%d Re-keys", rekeys)
 	}
 }
 

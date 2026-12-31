@@ -44,7 +44,7 @@ cc program.c $(pkg-config --cflags --libs kmipkit_agility) \
 
 The library has the version of its binary interface, apart from the core's and
 by the same rule ([releases](../releases.md#the-abi-of-the-c-library)):
-`KMIP_AGILITY_ABI_VERSION` in the header, `2` from 1.5.0 on, and
+`KMIP_AGILITY_ABI_VERSION` in the header, `3` from 2.0.0 on, and
 `kmip_agility_abi_version()` in the library that runs. A program built for one
 number runs with the release its header came from, or a newer one of the same
 number, and can check it before anything else:

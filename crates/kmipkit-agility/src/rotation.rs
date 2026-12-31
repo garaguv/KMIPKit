@@ -25,7 +25,7 @@ use kmipkit::{Client, Error, Version};
 
 use crate::inventory::Within;
 use crate::names::one_line;
-use crate::steps::Mail;
+use crate::steps::{Mail, SendFailure, only_once};
 use crate::{Created, Finding, FindingKind, Guard, Makes, PolicyTag, Recipe, names, report, tag};
 
 /// How a [`Guard::rotate`] is done.
@@ -276,11 +276,7 @@ pub(crate) enum Failed {
     Here(Error),
     /// A failure of another language's client, which keeps its own error
     /// ([`Steps`](crate::Steps)).
-    There {
-        message: String,
-        /// Whether the connection failed.
-        lost: bool,
-    },
+    There(Box<SendFailure>),
     /// The [time](Within) of the procedure is over, and why: it was not sent.
     Over(String),
 }
@@ -291,7 +287,7 @@ impl Failed {
     pub(crate) fn lost(&self) -> bool {
         match self {
             Failed::Here(error) => error.is_connection_failure(),
-            Failed::There { lost, .. } => *lost,
+            Failed::There(why) => why.connection_lost,
             Failed::Over(_) => true,
         }
     }
@@ -301,7 +297,8 @@ impl fmt::Display for Failed {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Failed::Here(error) => error.fmt(f),
-            Failed::There { message, .. } | Failed::Over(message) => f.write_str(message),
+            Failed::There(why) => f.write_str(&why.message),
+            Failed::Over(message) => f.write_str(message),
         }
     }
 }
@@ -316,7 +313,7 @@ impl From<Failed> for Error {
     fn from(failed: Failed) -> Error {
         match failed {
             Failed::Here(error) => error,
-            Failed::There { message, .. } => Error::Refused(message),
+            Failed::There(why) => Error::Refused(why.message),
             // Only a list fails for it: of each object it is told apart.
             Failed::Over(why) => {
                 let reason = format!("the server does not end its list: {why}");
@@ -410,7 +407,8 @@ impl<'a> AnyClient<'a> {
         //           inventory. Nothing is sent differently.
         // Standard: KMIP 2.1 §4.51, Rotate Interval is an Interval.
         // Tested:   `an_attribute_that_cannot_be_read_hides_no_other`.
-        let options = CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep);
+        let mut options = CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep);
+        options.once = only_once(O::OPERATION);
         if let Some(why) = self.within.as_ref().and_then(Within::over) {
             return Err(Failed::Over(why));
         }
@@ -539,7 +537,7 @@ impl<'a> AnyClient<'a> {
     ) -> Result<Vec<(DecryptResponse, EncryptResponse)>, Failed> {
         macro_rules! batch {
             ($client:expr, $($wait:tt)*) => {{
-                let mut batch = $client.batch();
+                let mut batch = $client.batch().once();
                 let mut added = Vec::new();
                 for (decrypt, encrypt) in pairs {
                     let decrypted = batch.add(decrypt)?;

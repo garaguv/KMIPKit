@@ -26,6 +26,11 @@ struct Failure {
     std::string message{};
     bool connection_lost{false};
     bool nothing_was_sent{false};
+    /// Of a kmipkit::Error: its status, and what the server said.
+    std::uint32_t status{0};
+    std::uint32_t result_status{0};
+    std::uint32_t result_reason{0};
+    std::vector<std::uint8_t> correlation_value{};
     /// What ends at once what makes no key, and is not taken by the library for a key that cannot
     /// be read: `thrown` if it is of the machine, a stop or not a std::exception.
     std::exception_ptr serious{};
@@ -40,11 +45,18 @@ Failure current_failure() {
         failure.message = why.what();
         failure.connection_lost = true; // nor is anything else asked once it is stopped
         failure.nothing_was_sent = why.nothing_was_sent();
+        failure.status = static_cast<std::uint32_t>(why.kind());
         failure.serious = failure.thrown;
     } catch (const kmipkit::Error& why) {
         failure.message = why.what();
         failure.connection_lost = why.is_connection_failure();
         failure.nothing_was_sent = why.nothing_was_sent();
+        failure.status = static_cast<std::uint32_t>(why.kind());
+        failure.result_status = static_cast<std::uint32_t>(
+            why.result_status().value_or(spec::ResultStatus{}));
+        failure.result_reason = static_cast<std::uint32_t>(
+            why.result_reason().value_or(spec::ResultReason{}));
+        failure.correlation_value = why.correlation_value();
     } catch (const std::bad_alloc& why) {
         failure.message = why.what();
         failure.serious = failure.thrown;
@@ -73,11 +85,21 @@ using Answer = std::variant<Secret, Failure>;
 
 void tell(kmip_agility_steps* steps, const Answer& answer) noexcept {
     if (const Secret* payload = std::get_if<Secret>(&answer)) {
-        kmip_agility_steps_answer(steps, payload->data(), payload->size(), nullptr, false);
+        kmip_agility_steps_answer(steps, payload->data(), payload->size(), nullptr);
     } else {
         const Failure& failure = std::get<Failure>(answer);
-        kmip_agility_steps_answer(
-            steps, nullptr, 0, failure.message.c_str(), failure.connection_lost);
+        kmip_agility_failure told = KMIP_AGILITY_FAILURE_INIT;
+        told.message = failure.message.c_str();
+        if (!failure.correlation_value.empty()) {
+            told.correlation_value = {
+                failure.correlation_value.data(), failure.correlation_value.size()};
+        }
+        told.status = failure.status;
+        told.result_status = failure.result_status;
+        told.result_reason = failure.result_reason;
+        told.connection_lost = failure.connection_lost;
+        told.nothing_was_sent = failure.nothing_was_sent;
+        kmip_agility_steps_answer(steps, nullptr, 0, &told);
     }
 }
 
@@ -127,6 +149,13 @@ struct Together {
     }
 };
 
+/// How the request of `step` goes: once, if its answer may name an object that nobody else knows.
+CallOptions call_of(const kmip_agility_step& step) {
+    CallOptions call{};
+    call.internal_send_once = step.send_once;
+    return call;
+}
+
 /// `step` and those that follow it, in `batch`.
 Together together(const kmip_agility_step& step, Batch batch) {
     Together all{std::move(batch)};
@@ -139,6 +168,9 @@ Together together(const kmip_agility_step& step, Batch batch) {
                     const auto receipt = all.batch.add(request);
                     if (part->ephemeral) {
                         all.batch.ephemeral(receipt);
+                    }
+                    if (part->send_once) {
+                        all.batch.call_options(call_of(*part));
                     }
                     all.readers.emplace_back([receipt](const BatchResults& results) {
                         return payload_of(results.get(receipt));
@@ -373,7 +405,7 @@ private:
             if (sender_.by_hand) {
                 std::vector<agility::Step> steps;
                 for (const kmip_agility_step* part = &step; part != nullptr; part = part->next) {
-                    steps.push_back({request_of(*part), part->ephemeral});
+                    steps.push_back({request_of(*part), part->ephemeral, part->send_once});
                 }
                 // It is there while the task is: the `Steps` closes it before.
                 sender_.mail.lock()->ask(std::move(steps), [self](std::vector<Answer> answers) {
@@ -383,7 +415,7 @@ private:
             }
             if (alone(step)) {
                 sender_.send(
-                    request_of(step), [self](Item payload) { self->read([&] { return answered(payload); }); },
+                    request_of(step), call_of(step), [self](Item payload) { self->read([&] { return answered(payload); }); },
                     on_error);
                 return;
             }
@@ -672,9 +704,10 @@ Sender sender_of(Client& client) {
     const kmipkit::detail::Bound<Client> bound(client);
     return Sender{
         client.version(),
-        [bound](const AnyRequest& any) {
+        [bound](const AnyRequest& any, const CallOptions& call) {
             const auto open = bound.lock();
-            return std::visit([&](const auto& request) { return open->send_raw(request); }, any);
+            return std::visit(
+                [&](const auto& request) { return open->send_raw(request, call); }, any);
         },
         [bound] { return bound.lock()->batch(); }};
 }
@@ -684,12 +717,15 @@ AsyncSender sender_of(AsyncPool& pool, std::stop_token stop, bool makes) {
     const kmipkit::detail::Bound<AsyncPool> bound(pool);
     return AsyncSender{
         pool.version(),
-        [bound, stop, makes](const AnyRequest& any, std::function<void(Item)> on_ok, OnError on_error) {
+        [bound, stop, makes](
+            const AnyRequest& any, const CallOptions& call, std::function<void(Item)> on_ok,
+            OnError on_error) {
             const auto open = bound.lock();
             std::visit(
                 [&](const auto& request) {
                     open->send_raw_then(
-                        request, {}, makes ? before(stop) : stop, std::move(on_ok), std::move(on_error));
+                        request, call, makes ? before(stop) : stop, std::move(on_ok),
+                        std::move(on_error));
                 },
                 any);
         },
@@ -736,7 +772,7 @@ Done run(const Sender& sender, bool makes, const Start& start) {
         std::vector<Answer> answers;
         try {
             if (alone(step.value)) {
-                answers = answered(sender.send(request_of(step.value)));
+                answers = answered(sender.send(request_of(step.value), call_of(step.value)));
             } else {
                 Together all = together(step.value, sender.batch());
                 answers = all.answers(all.batch.send());

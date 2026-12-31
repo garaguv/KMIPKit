@@ -750,6 +750,9 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 			if err == nil && bool(part.ephemeral) {
 				err = batch.Ephemeral(receipt)
 			}
+			if bool(part.send_once) {
+				kmipkit.BatchOnce(batch)
+			}
 			receipts, responses = append(receipts, receipt), append(responses, response)
 		}
 		if err != nil {
@@ -803,17 +806,33 @@ func payloadOf(response kmipkit.Response, failure error) ([]byte, error) {
 // there is none.
 func tell(steps *C.kmip_agility_steps, payload []byte, failure error) {
 	defer clear(payload)
+	data, length := (*C.uint8_t)(unsafe.SliceData(payload)), C.size_t(len(payload))
+	if failure == nil {
+		C.kmip_agility_steps_answer(steps, data, length, nil)
+		return
+	}
 	var texts cstrings
 	defer texts.free()
-	var why *C.char
-	var lost bool
-	if failure != nil {
-		why = texts.text(strings.ReplaceAll(failure.Error(), "\x00", ""))
-		var core *kmipkit.Error
-		// Nor is anything else asked once the context ended.
-		lost = ofContext(failure) || errors.As(failure, &core) && core.ConnectionFailure
+	told := C.kmip_agility_failure{size: C.sizeof_kmip_agility_failure}
+	told.message = texts.text(strings.ReplaceAll(failure.Error(), "\x00", ""))
+	var core *kmipkit.Error
+	if errors.As(failure, &core) {
+		told.status = C.kmip_status(core.Kind)
+		told.result_status = C.uint32_t(core.ResultStatus)
+		told.result_reason = C.uint32_t(core.ResultReason)
+		told.connection_lost = C.bool(core.ConnectionFailure)
+		told.nothing_was_sent = C.bool(core.NothingWasSent)
+		if len(core.CorrelationValue) > 0 {
+			value := C.CBytes(core.CorrelationValue)
+			defer C.free(value)
+			told.correlation_value = C.kmip_bytes{data: (*C.uint8_t)(value), len: C.size_t(len(core.CorrelationValue))}
+		}
 	}
-	C.kmip_agility_steps_answer(steps, (*C.uint8_t)(unsafe.SliceData(payload)), C.size_t(len(payload)), why, C.bool(lost))
+	if ofContext(failure) {
+		// Nor is anything else asked once the context ended.
+		told.connection_lost = true
+	}
+	C.kmip_agility_steps_answer(steps, data, length, &told)
 }
 
 // send sends the request of step, and gives the payload of the answer.
@@ -823,7 +842,11 @@ func send(ctx context.Context, client sender, step *C.kmip_agility_step) ([]byte
 	if err != nil {
 		return nil, err
 	}
-	answer, err := client.SendRaw(ctx, request, nil)
+	var options *kmipkit.CallOptions
+	if bool(step.send_once) {
+		options = kmipkit.CallOnce(nil)
+	}
+	answer, err := client.SendRaw(ctx, request, options)
 	if err != nil {
 		return nil, err
 	}
