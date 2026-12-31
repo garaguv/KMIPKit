@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -27,6 +28,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
@@ -341,6 +343,28 @@ class AsyncChangesTest {
             Thread.sleep(10);
         }
         assertEquals(1, transport.closed.get());
+    }
+
+    /** Closing the pool waits for the thread that is in the transport, whichever that is. */
+    @Test
+    void aTransportThatIsAskedDoesNotCloseItsPool() throws Exception {
+        AtomicReference<AsyncPool> closes = new AtomicReference<>();
+        List<Throwable> refused = new CopyOnWriteArrayList<>();
+        AsyncPool pool = AsyncPool.over(new Carried() {
+            @Override
+            public Optional<TlsDetails> tlsDetails() {
+                if (closes.get() != null) {
+                    refused.add(assertThrows(IllegalStateException.class, closes.get()::close));
+                }
+                return Optional.empty();
+            }
+        }, KmipVersion.V2_1);
+        AsyncClient client = pool.acquire().join();
+        closes.set(pool);
+        CompletableFuture.runAsync(client::tlsDetails).get(20, TimeUnit.SECONDS);
+        assertEquals(1, refused.size());
+        closes.set(null);
+        pool.close();
     }
 
     private static void lost(Carried transport, CryptographicParameters sha256) {

@@ -5194,7 +5194,9 @@ final class Native {
      * Waits until every request given has been answered and its function has
      * returned, closes the connections and stops the thread. Not to be called
      * on the thread of the pool: from a completion function, a trace function,
-     * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
+     * a request hook or a function of a {@code kmip_async_transport}; nor from the {@code close} or
+     * the {@code tls_details} of one on any other thread. It would wait for itself for ever.
+     * Null is accepted.
      * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for, and
      * {@code kmip_async_pool_close_now}, called before, what waits for a connection.
      *

@@ -630,7 +630,9 @@ def _carrier_functions(carrier: _Carrier) -> Any:
         del user
         carrier = reference()
         if carrier is not None:
-            say_tls(carrier.transport, out)
+            # On the thread of who asks, for whom the closing of the pool waits.
+            with _as_the_pool():
+                say_tls(carrier.transport, out)
 
     def limit(user: int | None, timeout_ms: int) -> None:
         del user

@@ -219,7 +219,7 @@ The rules a completion function lives by:
 | `response` and `error` are lent | They live only during the call. Copy what is kept (`kmip_error_clone` for the error) and free nothing ([memory](memory.md#what-is-lent)). |
 | It may send more requests | `kmip_async_<operation>` from inside it is fine, as `on_key_created` does. |
 | It must not block for long | Every other answer waits for it. |
-| It must not call `kmip_async_pool_free` | It waits for the pool, which is waiting for the function. `kmip_async_request_validate`, `kmip_async_request_preview` and the functions that [change the pool](#changing-the-pool) are fine: they need no connection. |
+| It must not call `kmip_async_pool_free` | It waits for the pool, which is waiting for the function; so it is in the `close` and the `tls_details` of a transport, also when they run on a thread of the program. `kmip_async_request_validate`, `kmip_async_request_preview` and the functions that [change the pool](#changing-the-pool) are fine: they need no connection. |
 
 | Function | What it does |
 |---|---|

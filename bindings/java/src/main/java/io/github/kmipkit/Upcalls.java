@@ -6,6 +6,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.ref.WeakReference;
 import java.net.SocketTimeoutException;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
@@ -69,14 +70,17 @@ final class Upcalls {
     }
 
     /**
-     * Whether the running thread is one the library started (that of an
-     * asynchronous pool): the first function of Java on it is one the library
-     * called, not the program's.
+     * Whether freeing an asynchronous pool here could wait for this thread: it is
+     * one the library started (the first function of Java on it is one the library
+     * called, not the program's), or it is in the transport of a pool, whose close
+     * and details the library also asks on the program's threads.
      */
     static boolean onLibraryThread() {
-        String first = StackWalker.getInstance().walk(frames -> frames.reduce((inner, outer) -> outer))
-            .orElseThrow().getClassName();
-        return first.startsWith(Upcalls.class.getName() + "$") || first.equals(Logs.class.getName());
+        List<String> classes = StackWalker.getInstance()
+            .walk(frames -> frames.map(StackWalker.StackFrame::getClassName).toList());
+        String first = classes.getLast();
+        return first.startsWith(Upcalls.class.getName() + "$") || first.equals(Logs.class.getName())
+            || classes.contains(Carrier.class.getName());
     }
 
     /** Runs a function the library called, with nothing escaping it. */

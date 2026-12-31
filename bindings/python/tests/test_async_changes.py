@@ -515,6 +515,31 @@ def test_a_failed_exchange_closes_the_transport() -> None:
     asyncio.run(main())
 
 
+def test_a_transport_that_is_asked_does_not_close_its_pool() -> None:
+    """Closing the pool waits for the thread that is in the transport, whichever that is."""
+    refused: list[RuntimeError] = []
+    closes: list[AsyncPool] = []
+
+    class Asked(InMemory):
+        @property
+        def tls_details(self) -> None:
+            for pool in closes:
+                with pytest.raises(RuntimeError) as raised:
+                    pool.close()
+                refused.append(raised.value)
+
+    async def main() -> None:
+        pool = await AsyncPool.over(Asked(), Version.V2_1)
+        client = await pool.acquire()
+        closes.append(pool)
+        await asyncio.wait_for(asyncio.to_thread(lambda: client.tls_details), 20)
+        assert len(refused) == 1
+        closes.clear()
+        await pool.aclose()
+
+    asyncio.run(main())
+
+
 def test_a_transport_is_closed_with_its_pool_whatever_is_kept() -> None:
     """Data in parts and a client outlive their pool; what the transport needs does not have to."""
     sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256)

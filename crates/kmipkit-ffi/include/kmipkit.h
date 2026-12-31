@@ -6160,7 +6160,9 @@ kmip_status kmip_async_pool_set_request_hook(
  * Waits until every request given has been answered and its function has
  * returned, closes the connections and stops the thread. Not to be called
  * on the thread of the pool: from a completion function, a trace function,
- * a request hook or a function of a `kmip_async_transport`. Null is accepted.
+ * a request hook or a function of a `kmip_async_transport`; nor from the `close` or
+ * the `tls_details` of one on any other thread. It would wait for itself for ever.
+ * Null is accepted.
  * `kmip_async_pool_cancel` ends sooner what is not worth waiting for, and
  * `kmip_async_pool_close_now`, called before, what waits for a connection.
  *
