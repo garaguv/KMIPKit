@@ -43,7 +43,7 @@ static kmip_status move(kmip_client *source, kmip_client *target, kmip_id key,
     kmip_transfer_options options = KMIP_TRANSFER_OPTIONS_INIT;
     options.wrapping_key_in_source = common_variable("KMIP_WRAPPING_KEY");
     options.wrapping_key_in_target = common_variable("KMIP_TARGET_WRAPPING_KEY");
-    /* Without `only`, every object the client can see. */
+    /* `everything` in its place moves every object the client can see. */
     options.only.items = &key.text;
     options.only.count = 1;
 

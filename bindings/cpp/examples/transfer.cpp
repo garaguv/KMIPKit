@@ -62,7 +62,7 @@ void example(Client& source, Client& target, const Id& key) {
     TransferOptions options;
     options.wrapping_key_in_source = examples::env_or("KMIP_WRAPPING_KEY");
     options.wrapping_key_in_target = examples::env_or("KMIP_TARGET_WRAPPING_KEY");
-    options.only = {key.text}; // Without it, every object the client can see.
+    options.only = {key.text}; // Or `everything = true`: all the client can see.
 
     options.dry_run = true;
     std::cout << Transfer::run(source, target, "old-kms", journal.path, options).text << '\n';

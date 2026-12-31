@@ -35,7 +35,7 @@ internal static class TransferExample
                 .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier;
             try
             {
-                // Without WithOnly, every object the client can see.
+                // WithEverything in place of WithOnly moves every object the client can see.
                 Example(source, target,
                     new TransferOptions().WithWrappingKey(inSource, inTarget).WithOnly([key!.Text!]));
             }

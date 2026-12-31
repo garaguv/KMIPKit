@@ -278,22 +278,26 @@ fn signing_pair(
     Ok((private, public.to_string()))
 }
 
-/// Moves `ids` from the server of the run to the one of `target`, and notes
-/// in `made` what that one has of them, whatever happens after.
+/// To move these.
+fn these(ids: &[&Identifier]) -> TransferOptions {
+    TransferOptions::only(ids.iter().map(ToString::to_string))
+}
+
+/// Moves the `count` objects of `options` from the server of the run to the one
+/// of `target`, and notes in `made` what that one has of them, whatever happens
+/// after.
 fn moved(
     s: &mut Session,
     target: &mut Client,
     made: &mut Vec<Identifier>,
     journal: &local::Folder,
-    ids: &[&Identifier],
+    count: usize,
     options: TransferOptions,
 ) -> Checked<TransferReport> {
     // As docs/transfer.md says: with a Digest that is not of the key, only its
     // use says that it is the same.
     let check = encrypts(s.client()?) && encrypts(target);
-    let options = options
-        .check_use(check)
-        .only(ids.iter().map(ToString::to_string));
+    let options = options.check_use(check);
     let (source, journal) = (journal.name(), journal.file("journal"));
     // A target may remember what other runs had, by the name of the source.
     let report = transfer(s.client()?, target, &source, &journal, &options);
@@ -331,8 +335,8 @@ fn moved(
             object.reason.as_deref().unwrap_or("it does not say why")
         )));
     }
-    ensure(report.objects.len() == ids.len(), || {
-        format!("{} objects, of {}", report.objects.len(), ids.len())
+    ensure(report.objects.len() == count, || {
+        format!("{} objects, of {count}", report.objects.len())
     })?;
     Ok(report)
 }
@@ -384,10 +388,10 @@ fn within(s: &mut Session) {
             let folder = local::Folder::new(s)?;
             let mut target = another(s)?;
             let mut made = Vec::new();
-            let options = TransferOptions::new()
+            let options = these(&[&key])
                 .allow_clear_material(true)
                 .register_only(true);
-            let report = moved(s, &mut target, &mut made, &folder, &[&key], options);
+            let report = moved(s, &mut target, &mut made, &folder, 1, options);
             made.iter().for_each(|id| s.track(id));
             let copy = in_target(&report?, &key)?;
             let bytes = kit::get_bytes(s, &key)?;
@@ -428,10 +432,8 @@ fn within(s: &mut Session) {
             let before = named(s)?.unique_identifiers;
             let mut target = another(s)?;
             let mut made = Vec::new();
-            let options = TransferOptions::new()
-                .allow_clear_material(true)
-                .dry_run(true);
-            let report = moved(s, &mut target, &mut made, &folder, &[&key], options);
+            let options = these(&[&key]).allow_clear_material(true).dry_run(true);
+            let report = moved(s, &mut target, &mut made, &folder, 1, options);
             made.iter().for_each(|id| s.track(id));
             let report = report?;
             ensure(
@@ -515,8 +517,8 @@ fn second(flexible: bool) -> Result<Client, Error> {
 
 fn to_another(s: &mut Session) {
     // The flexible way, with Register: for an Import that is not that of KMIP.
-    let in_clear = |s: &Session| {
-        TransferOptions::new()
+    let in_clear = |s: &Session, ids: &[&Identifier]| {
+        these(ids)
             .allow_clear_material(true)
             .register_only(s.flexible())
     };
@@ -553,9 +555,9 @@ fn to_another(s: &mut Session) {
                 let secret = kit::register(s, object, usage)?;
                 let folder = local::Folder::new(s)?;
                 let ids = [&key, &private, &public.as_str().into(), &secret];
-                let options = in_clear(s);
+                let options = in_clear(s, &ids);
                 let Second { client, made } = second;
-                let report = moved(s, client, made, &folder, &ids, options)?;
+                let report = moved(s, client, made, &folder, ids.len(), options)?;
                 for (id, kind) in [
                     (&key, ObjectType::SymmetricKey),
                     (&secret, ObjectType::SecretData),
@@ -584,10 +586,10 @@ fn to_another(s: &mut Session) {
             with_second(s, |s, second| {
                 let key = kit::active_aes(s, 256, kit::cipher_usage())?;
                 let folder = local::Folder::new(s)?;
-                let options = in_clear(s);
+                let options = in_clear(s, &[&key]);
                 let Second { client, made } = second;
-                let first = moved(s, client, made, &folder, &[&key], options.clone())?;
-                let again = moved(s, client, made, &folder, &[&key], options)?;
+                let first = moved(s, client, made, &folder, 1, options.clone())?;
+                let again = moved(s, client, made, &folder, 1, options)?;
                 ensure(
                     again.objects[0].outcome == TransferOutcome::AlreadyThere
                         && in_target(&again, &key)? == in_target(&first, &key)?,
@@ -653,10 +655,10 @@ fn to_another(s: &mut Session) {
 
                 let key = kit::active_aes(s, 256, kit::cipher_usage())?;
                 let folder = local::Folder::new(s)?;
-                let options = TransferOptions::new()
+                let options = these(&[&key])
                     .wrapping_key(here.to_string(), there.to_string())
                     .register_only(s.flexible());
-                let report = moved(s, client, made, &folder, &[&key], options)?;
+                let report = moved(s, client, made, &folder, 1, options)?;
                 let material = report.objects[0].material;
                 ensure(material == Some(TransferMaterial::Wrapped), || {
                     let how = material.map_or("not told", TransferMaterial::name);

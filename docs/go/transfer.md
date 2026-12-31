@@ -42,8 +42,8 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 | `TransferOptions` | Default | |
 |---|---|---|
 | `DryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `Everything` | `false` | All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only` |
-| `Only` | `nil`: none | Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on) |
+| `Everything` | `false` | Every object the client can see. This or `Only` has to be given, and not both |
+| `Only` | `nil`: none said | Only these objects, by their identifier in the source. A list that is empty and not nil moves none, and a note of the report says so |
 | `WrappingKeyInSource`, `WrappingKeyInTarget` | `ID{}` | The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not "no key" |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |
@@ -64,7 +64,7 @@ empty text looks the same as one with none: `JSON` has `null` for what there is 
 
 | `Kind` of the error | What happened |
 |---|---|
-| `StatusInvalidArgument` | Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent |
+| `StatusInvalidArgument` | Neither `Everything` nor `Only` is given, or both are; both clients are the same one; or only one identifier of the wrapping key is given. Nothing was sent |
 | `StatusConfiguration` | The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made |
 | Another | The source could not be listed, or a connection was lost before the first object |
 

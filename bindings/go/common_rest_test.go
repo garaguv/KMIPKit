@@ -311,6 +311,23 @@ func TestCommonTransferThatCannotBegin(t *testing.T) {
 	expect(t, s.ask(t, "holds "+ports[2]) == "holds 1", "the target has something new")
 }
 
+func TestCommonTransferThatSaysNothing(t *testing.T) {
+	s := needServer(t)
+	ports := strings.Fields(s.ask(t, "transfer import"))
+	source := commonConnect(t, commonTo(t, uint16(commonNumber(ports[1]))))
+	target := commonConnect(t, commonTo(t, uint16(commonNumber(ports[2]))))
+	journal := filepath.Join(t.TempDir(), "old.journal")
+	for _, options := range []*kmipkit.TransferOptions{nil, {}, {Everything: true, Only: []string{"aes"}}} {
+		_, err := kmipkit.Transfer(source, target, "old", journal, options)
+		var failure *kmipkit.Error
+		expect(t, errors.As(err, &failure) && failure.Kind == kmipkit.StatusInvalidArgument && failure.NothingWasSent,
+			fmt.Sprintf("%+v", err))
+	}
+	none := must(kmipkit.Transfer(source, target, "old", journal, &kmipkit.TransferOptions{Only: []string{}}))
+	expect(t, none.Complete && len(none.Objects) == 0, fmt.Sprintf("%+v", none))
+	expect(t, s.ask(t, "holds "+ports[2]) == "holds 1", "the target has something new")
+}
+
 func TestCommonEnvelopeRewrappedAlone(t *testing.T) {
 	folder, envelopes := t.TempDir(), []*kmipkit.Envelope{}
 	at := func(name string) string { return filepath.Join(folder, name) }

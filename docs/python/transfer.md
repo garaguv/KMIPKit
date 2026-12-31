@@ -14,13 +14,14 @@ from kmipkit import Client, transfer
 
 def move_keys(old_kms: Client, new_kms: Client) -> None:
     kek = ("kek-in-old", "kek-in-new")
+    journal = "old-kms.journal"
     # A rehearsal: it writes nothing.
     rehearsal = transfer.run(
-        old_kms, new_kms, "old-kms", "old-kms.journal", wrapping_key=kek, dry_run=True
+        old_kms, new_kms, "old-kms", journal, everything=True, wrapping_key=kek, dry_run=True
     )
     print(rehearsal.text)
 
-    report = transfer.run(old_kms, new_kms, "old-kms", "old-kms.journal", wrapping_key=kek)
+    report = transfer.run(old_kms, new_kms, "old-kms", journal, everything=True, wrapping_key=kek)
     for moved in report.objects:
         if moved.reason is not None:
             print(f"{moved.source_id}: {moved.reason}")
@@ -31,7 +32,8 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
 | Argument | Default | |
 |---|---|---|
 | `dry_run` | `False` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only` | `None`: all the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
+| `everything` | `False` | Every object the client can see. This or `only` has to be given, and not both. From 2.0.0 on: before, it was what was moved if nothing said what |
+| `only` | `None`: none said | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `wrapping_key` | `None` | The AES key, in both servers, that wraps the others on the way, as a pair: its identifier in the source and that in the target |
 | `allow_clear_material` | `False` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `False` | *Register* also where the target has *Import* |
@@ -55,7 +57,7 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
 
 | Exception | What happened |
 |---|---|
-| `InvalidArgument` | Both clients are the same one. Nothing was sent |
+| `InvalidArgument` | Neither `everything` nor `only` is given, or both are; or both clients are the same one. Nothing was sent |
 | `ConfigurationError` | The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made |
 | Another `KmipError` | The source could not be listed, or a connection was lost before the first object |
 

@@ -365,8 +365,23 @@ def test_common_transfer_that_cannot_begin(servers: Servers, tmp_path: Path) -> 
         Client(to(servers, target)) as new,
         pytest.raises(kmipkit.ConfigurationError, match="`nothing`") as refused,
     ):
-        transfer.run(old, new, "old", tmp_path / "old.journal", wrapping_key=keys)
+        journal = tmp_path / "old.journal"
+        transfer.run(old, new, "old", journal, everything=True, wrapping_key=keys)
     assert not refused.value.nothing_was_sent
+    assert servers.holds(target) == 1
+
+
+def test_common_transfer_that_says_nothing(servers: Servers, tmp_path: Path) -> None:
+    source, target = servers.transfer("import")
+    journal = tmp_path / "old.journal"
+    with Client(to(servers, source)) as old, Client(to(servers, target)) as new:
+        for both in (False, True):
+            with pytest.raises(kmipkit.InvalidArgument) as refused:
+                only = ["aes"] if both else None
+                transfer.run(old, new, "old", journal, everything=both, only=only)
+            assert refused.value.nothing_was_sent
+        none = transfer.run(old, new, "old", journal, only=[])
+        assert (none.complete, none.objects) == (True, ())
     assert servers.holds(target) == 1
 
 

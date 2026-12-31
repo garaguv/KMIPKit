@@ -3260,7 +3260,7 @@ export const kmip_sealed_info = {
 } as const;
 
 export const kmip_transfer_options = {
-  size: 48,
+  size: 56,
   fields: {
     size: [0, 'z'],
     dry_run: [8, 'b'],
@@ -3270,6 +3270,7 @@ export const kmip_transfer_options = {
     wrapping_key_in_source: [16, 'p'],
     wrapping_key_in_target: [24, 'p'],
     only: [32, kmip_text_list],
+    everything: [48, 'b'],
   },
 } as const;
 

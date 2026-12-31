@@ -11,6 +11,7 @@ journal and the options, and gives a report:
 ```cpp
 void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
     kmipkit::TransferOptions options;
+    options.everything = true;
     options.wrapping_key_in_source = "kek-in-old";
     options.wrapping_key_in_target = "kek-in-new";
     options.dry_run = true; // A rehearsal: it writes nothing.
@@ -32,7 +33,8 @@ void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
 | `TransferOptions` | Default | |
 |---|---|---|
 | `dry_run` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
+| `everything` | `false` | Every object the client can see. This or `only` has to be given, and not both. From 2.0.0 on: before, it was what was moved if nothing said what |
+| `only` | None said | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `wrapping_key_in_source`, `wrapping_key_in_target` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material` | `false` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `false` | *Register* also where the target has *Import* |
@@ -62,7 +64,7 @@ report has `null` for what there is not.
 
 | `Error::kind()` | What happened |
 |---|---|
-| `InvalidArgument` | Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent |
+| `InvalidArgument` | Neither `everything` nor `only` is given, or both are; both clients are the same one; or only one identifier of the wrapping key is given. Nothing was sent |
 | `Configuration` | The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made |
 | Another | The source could not be listed, or a connection was lost before the first object |
 

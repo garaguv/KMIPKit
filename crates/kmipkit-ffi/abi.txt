@@ -2620,6 +2620,7 @@ struct-sized kmip_transfer_options
     const char * wrapping_key_in_source
     const char * wrapping_key_in_target
     kmip_text_list only
+    bool everything
 opaque kmip_transfer_report
 function kmip_transfer_report_complete(const kmip_transfer_report *) -> bool
 function kmip_transfer_report_csv(const kmip_transfer_report *) -> const char *

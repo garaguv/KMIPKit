@@ -47,7 +47,7 @@ def example(source: Client) -> None:
         with new_server() as target, tempfile.TemporaryDirectory() as directory:
             journal = Path(directory) / "old-kms.journal"  # Yours: a place that stays.
             wrapping_key = (in_source, in_target)
-            # Without `only`, every object the client can see.
+            # `everything=True` in place of `only` moves all the client can see.
             rehearsal = transfer.run(
                 source,
                 target,

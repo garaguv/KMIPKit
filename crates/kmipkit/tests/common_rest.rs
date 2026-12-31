@@ -519,12 +519,32 @@ fn common_transfer_that_cannot_begin() {
     };
     let (mut from, mut to) = (connect(source.port), connect(target.port));
     let journal = std::env::temp_dir().join(format!("kmipkit-common-{}", std::process::id()));
-    let options = TransferOptions::new().wrapping_key("nothing", "kek-target");
+    let options = TransferOptions::everything().wrapping_key("nothing", "kek-target");
     let error = transfer(&mut from, &mut to, "old", &journal, &options).unwrap_err();
     let _ = std::fs::remove_file(journal);
     assert_eq!(error.kind(), ErrorKind::Configuration);
     assert!(error.to_string().contains("`nothing`"), "{error}");
     assert!(!error.nothing_was_sent());
+    assert_eq!(target.state.lock().unwrap().stored(), 1);
+}
+
+/// One that says neither `everything` nor `only`, or both, does not compile.
+#[test]
+fn common_transfer_that_says_nothing() {
+    let certificates = Certificates::new();
+    let (source, target) =
+        servers::serve_transfer(&certificates, fake::moving::Moves::ExportAndImport);
+    let connect = |port| {
+        builder(&certificates, port, Encoding::Ttlv)
+            .connect()
+            .unwrap()
+    };
+    let (mut from, mut to) = (connect(source.port), connect(target.port));
+    let journal = std::env::temp_dir().join(format!("kmipkit-nothing-{}", std::process::id()));
+    let none = TransferOptions::only([""; 0]);
+    let report = transfer(&mut from, &mut to, "old", &journal, &none).unwrap();
+    let _ = std::fs::remove_file(journal);
+    assert!(report.is_complete() && report.objects.is_empty());
     assert_eq!(target.state.lock().unwrap().stored(), 1);
 }
 

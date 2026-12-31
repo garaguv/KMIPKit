@@ -1504,7 +1504,7 @@ def test_an_interruption_does_not_lose_what_1_3_0_gives(
             (
                 "kmip_transfer",
                 "kmip_transfer_report_free",
-                lambda: transfer.run(old, new, "old", journal, dry_run=True),
+                lambda: transfer.run(old, new, "old", journal, everything=True, dry_run=True),
             ),
         ]
         for function, freed, call in calls:

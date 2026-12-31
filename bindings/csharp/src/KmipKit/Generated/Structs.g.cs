@@ -646,6 +646,7 @@ internal unsafe struct KmipTransferOptions
     public nint WrappingKeyInSource;
     public nint WrappingKeyInTarget;
     public KmipTextList Only;
+    public byte Everything;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -8781,8 +8781,8 @@ kmip_status kmip_tape_attributes_to_locate(
 #define KMIP_TRANSFER_MATERIAL_CLEAR 4u
 
 /**
- * How a transfer is done (`kmip_transfer`). What is zero or null is the
- * default.
+ * How a transfer is done (`kmip_transfer`). Give `everything` or `only`; what
+ * else is zero or null is the default.
  */
 typedef struct kmip_transfer_options {
     /**
@@ -8818,10 +8818,15 @@ typedef struct kmip_transfer_options {
      */
     const char *wrapping_key_in_target;
     /**
-     * Only these objects, by their *Unique Identifier* in the source. Null
-     * `items`: every one the client can see; a list of none moves none.
+     * Only these objects, by their *Unique Identifier* in the source; a list
+     * of none, with its `items`, moves none. Null `items`: say `everything`.
      */
     kmip_text_list only;
+    /**
+     * Every object that the client of the source can see. Either this or
+     * `only` has to be given, and not both. From 2.0.0 on.
+     */
+    bool everything;
 } kmip_transfer_options;
 
 /** A `kmip_transfer_options` with nothing set. */
@@ -8894,7 +8899,7 @@ typedef struct kmip_transferred_object {
 /**
  * Moves the objects of the server of `source` to that of `target`, which are
  * two clients, each with its own version of KMIP and profile. The source is
- * only read. `options` may be null: the defaults.
+ * only read. `options` says what to move, and how.
  *
  * `source_name` is a name for the source, that you choose and keep: 1 to 64
  * letters, digits, `-`, `_` or `.`. Every object that is made has it, in an

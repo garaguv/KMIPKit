@@ -139,8 +139,8 @@ public sealed record TransferReport(
 }
 
 /// <summary>
-/// How a <see cref="Transfer"/> is done. By default it moves all that the client of the source can see, and no secret
-/// material: say how it may travel with <see cref="WithWrappingKey"/> or <see cref="AllowClearMaterial"/>.
+/// How a <see cref="Transfer"/> is done. It has to say what is moved, <see cref="Everything"/> or <see cref="Only"/>;
+/// and secret material is not, by default: say how it may travel with <see cref="WithWrappingKey"/> or <see cref="AllowClearMaterial"/>.
 /// </summary>
 public sealed class TransferOptions
 {
@@ -148,8 +148,12 @@ public sealed class TransferOptions
     /// nor is the journal written. Default: false.</summary>
     public bool DryRun { get; set; }
 
+    /// <summary>All that the client of the source can see. Either this or <see cref="Only"/> has to be given, and not both.
+    /// Default: false. From 2.0.0 on.</summary>
+    public bool Everything { get; set; }
+
     /// <summary>Only these objects, by their <em>Unique Identifier</em> in the source; an empty list moves none. Default:
-    /// null, all that the client of the source can see.</summary>
+    /// null, and then <see cref="Everything"/> is needed.</summary>
     public IReadOnlyList<string>? Only { get; set; }
 
     /// <summary>The key that wraps the others on the way, by its <em>Unique Identifier</em> in the source. With
@@ -171,6 +175,9 @@ public sealed class TransferOptions
 
     /// <summary>Sets <see cref="DryRun"/>.</summary>
     public TransferOptions WithDryRun(bool dryRun = true) { DryRun = dryRun; return this; }
+
+    /// <summary>Sets <see cref="Everything"/>. From 2.0.0 on.</summary>
+    public TransferOptions WithEverything(bool everything = true) { Everything = everything; return this; }
 
     /// <summary>Sets <see cref="Only"/>.</summary>
     public TransferOptions WithOnly(IReadOnlyList<string>? ids) { Only = ids; return this; }
@@ -199,6 +206,7 @@ public sealed class TransferOptions
         var o = (KmipTransferOptions*)arena.Alloc((nuint)sizeof(KmipTransferOptions));
         o->Size = (nuint)sizeof(KmipTransferOptions);
         o->DryRun = (byte)(DryRun ? 1 : 0);
+        o->Everything = (byte)(Everything ? 1 : 0);
         o->AllowClearMaterial = (byte)(AllowClearMaterial ? 1 : 0);
         o->RegisterOnly = (byte)(RegisterOnly ? 1 : 0);
         o->CheckUse = (byte)(CheckUse ? 1 : 0);
@@ -235,7 +243,8 @@ public static unsafe class Transfer
     /// lost once it has begun (<see cref="TransferReport.Stopped"/>). It throws <see cref="KmipException"/> if none can
     /// be moved: of kind <see cref="ErrorKind.Configuration"/> for a name, a journal or a wrapping key that cannot be
     /// used, and for a target that makes no objects; <see cref="ErrorKind.InvalidArgument"/> if both clients are the same
-    /// one; or the error of listing the source.
+    /// one, or if the options say neither <see cref="TransferOptions.Everything"/> nor <see cref="TransferOptions.Only"/>,
+    /// or both; or the error of listing the source.
     /// </remarks>
     /// <param name="source">The client of the server the objects are in.</param>
     /// <param name="target">The client of the one they go to.</param>
@@ -244,14 +253,15 @@ public static unsafe class Transfer
     /// it.</param>
     /// <param name="journal">A file with what was done, by identifiers and with no key: the same one to run it again after
     /// a stop. It is made if it does not exist.</param>
-    /// <param name="options">How it is done; null for the defaults.</param>
+    /// <param name="options">What is moved, and how.</param>
     public static TransferReport Run(
-        Client source, Client target, string sourceName, string journal, TransferOptions? options = null)
+        Client source, Client target, string sourceName, string journal, TransferOptions options)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(sourceName);
         ArgumentNullException.ThrowIfNull(journal);
+        options ??= new TransferOptions();
         if (ReferenceEquals(source, target))
         {
             throw KmipException.OfBinding(ErrorKind.InvalidArgument, "source and target are the same client");
@@ -269,14 +279,14 @@ public static unsafe class Transfer
             : target.WithHandle(to => source.WithHandle(from => Move(from, to, sourceName, journal, options)));
     }
 
-    private static TransferReport Move(nint from, nint to, string sourceName, string journal, TransferOptions? options)
+    private static TransferReport Move(nint from, nint to, string sourceName, string journal, TransferOptions options)
     {
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint error = arena.AllocPointer();
         KmipException.Check(
             Native.kmip_transfer(from, to, arena.WriteText(sourceName, "sourceName"),
-                arena.WriteText(journal, "journal"), options?.Write(arena) ?? 0, outPtr, error),
+                arena.WriteText(journal, "journal"), options.Write(arena), outPtr, error),
             error);
         nint report = *(nint*)outPtr;
         try
