@@ -36,8 +36,7 @@ no shortcut covers ([below](#a-field-no-shortcut-covers)).
 
 ## How a shortcut is shaped
 
-- **A start** is a method on `Client` (from `IShortcuts`) and on `AsyncPool`
-  (from `IAsyncShortcuts`), overloaded alongside the request-form method on
+- **A start** is a method of `Client` and of `AsyncPool`, overloaded alongside the request-form method on
   `Client` (`client.Get(key)` next to `client.Get(new GetRequest()...)`). A
   `Pool` lends `Client` instances, which inherit all shortcuts.
 - **It returns a fluent builder**: `CreateCall<TResult>`, `GetCall<TResult>`...
@@ -121,8 +120,7 @@ client.DeleteAttribute(key, tier).Send();
 ## The other operations
 
 From 1.6.0 on there is one for each other operation too, which takes what Rust's
-takes. They are extension methods of `Client` and `AsyncPool`, in
-`OperationShortcuts`, and give an `OperationCall`: any other field is set with
+takes. They give an `OperationCall`: any other field is set with
 `.With(request => ...)`.
 
 | Rust | C# |
@@ -316,7 +314,7 @@ QueryResponse answer = client.Query(new QueryRequest()
 
 | Type | Role |
 |---|---|
-| `IShortcuts`, `IAsyncShortcuts` | Interfaces implemented by `Client` and `AsyncPool` declaring 24 of the starts. The five of the [keys made for one thing](keys.md#keys-made-for-one-thing) are extension methods (`KeyShortcuts`). |
+| `Client`, `AsyncPool` | Have every start, those of the [keys made for one thing](keys.md#keys-made-for-one-thing) too. |
 | `Shortcut<TRequest, TResult, TSelf>` | Common base: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`. |
 | `AttributesCall<TRequest, TResult, TSelf>` | Adds `WithName` and `WithAttribute`. |
 | `CryptographicCall<TRequest, TResult, TSelf>` | Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`. |

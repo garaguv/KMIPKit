@@ -7,380 +7,379 @@ using System.Threading.Tasks;
 
 namespace KmipKit;
 
-/// <summary>
-/// The shortcuts of the operations that <see cref="IShortcuts"/> has no class for, on a <see cref="Client"/> and on
-/// an <see cref="AsyncPool"/>: each takes what the Rust client's call of the same name takes, and gives an
-/// <see cref="OperationCall{TRequest, TResult}"/>, whose <c>With</c> sets any other field:
-/// <c>client.Check(id).With(request =&gt; request.LeaseTime = 60).Send()</c>. docs/csharp/shortcuts.md has the list. From
-/// 1.6.0 on.
-/// </summary>
-public static class OperationShortcuts
+// The shortcuts of the operations that Shortcuts.cs has no class for: each takes what the Rust client's call of the
+// same name takes, and gives an OperationCall, whose With sets any other field:
+// client.Check(id).With(request => request.LeaseTime = 60).Send(). docs/csharp/shortcuts.md has the list.
+public sealed partial class Client
 {
-    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields.</summary>
-    public static OperationCall<AdjustAttributeRequest, AdjustAttributeResponse> AdjustAttribute(this Client client, Id id, uint attributeReference, uint adjustmentType) =>
-        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, client.SyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, AdjustAttributeResponse>>());
-
-    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields.</summary>
-    public static OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>> AdjustAttribute(this AsyncPool pool, Id id, uint attributeReference, uint adjustmentType) =>
-        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, pool.AsyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>>>());
-
-    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields.</summary>
-    public static OperationCall<AdjustAttributeRequest, AdjustAttributeResponse> AdjustAttribute(this Client client, Id id, VendorAttributeName attributeReference, uint adjustmentType) =>
-        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, client.SyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, AdjustAttributeResponse>>());
-
-    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields.</summary>
-    public static OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>> AdjustAttribute(this AsyncPool pool, Id id, VendorAttributeName attributeReference, uint adjustmentType) =>
-        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, pool.AsyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>>>());
-
-    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields.</summary>
-    public static OperationCall<AdjustAttributeRequest, AdjustAttributeResponse> AdjustAttribute(this Client client, Id id, Item attributeReference, uint adjustmentType) =>
-        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, client.SyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, AdjustAttributeResponse>>());
-
-    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields.</summary>
-    public static OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>> AdjustAttribute(this AsyncPool pool, Id id, Item attributeReference, uint adjustmentType) =>
-        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, pool.AsyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>>>());
-
-    /// <summary>Starts Archive: <see cref="ArchiveRequest"/> with these fields.</summary>
-    public static OperationCall<ArchiveRequest, ArchiveResponse> Archive(this Client client, Id id) =>
-        new(new ArchiveRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<ArchiveRequest, ArchiveResponse, OperationCall<ArchiveRequest, ArchiveResponse>>());
-
-    /// <summary>Starts Archive: <see cref="ArchiveRequest"/> with these fields.</summary>
-    public static OperationCall<ArchiveRequest, Task<ArchiveResponse>> Archive(this AsyncPool pool, Id id) =>
-        new(new ArchiveRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<ArchiveRequest, ArchiveResponse, OperationCall<ArchiveRequest, Task<ArchiveResponse>>>());
-
-    /// <summary>Starts Cancel: <see cref="CancelRequest"/> with these fields.</summary>
-    public static OperationCall<CancelRequest, CancelResponse> Cancel(this Client client, byte[] correlationValue) =>
-        new(new CancelRequest { AsynchronousCorrelationValue = correlationValue }, client.SyncVia<CancelRequest, CancelResponse, OperationCall<CancelRequest, CancelResponse>>());
-
-    /// <summary>Starts Cancel: <see cref="CancelRequest"/> with these fields.</summary>
-    public static OperationCall<CancelRequest, Task<CancelResponse>> Cancel(this AsyncPool pool, byte[] correlationValue) =>
-        new(new CancelRequest { AsynchronousCorrelationValue = correlationValue }, pool.AsyncVia<CancelRequest, CancelResponse, OperationCall<CancelRequest, Task<CancelResponse>>>());
-
-    /// <summary>Starts Check: <see cref="CheckRequest"/> with these fields.</summary>
-    public static OperationCall<CheckRequest, CheckResponse> Check(this Client client, Id id) =>
-        new(new CheckRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<CheckRequest, CheckResponse, OperationCall<CheckRequest, CheckResponse>>());
-
-    /// <summary>Starts Check: <see cref="CheckRequest"/> with these fields.</summary>
-    public static OperationCall<CheckRequest, Task<CheckResponse>> Check(this AsyncPool pool, Id id) =>
-        new(new CheckRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<CheckRequest, CheckResponse, OperationCall<CheckRequest, Task<CheckResponse>>>());
-
-    /// <summary>Starts Create Credential: <see cref="CreateCredentialRequest"/> with these fields.</summary>
-    public static OperationCall<CreateCredentialRequest, CreateCredentialResponse> CreateCredential(this Client client, uint credentialType, Item credential) =>
-        new(new CreateCredentialRequest { CredentialType = credentialType, Credential = credential }, client.SyncVia<CreateCredentialRequest, CreateCredentialResponse, OperationCall<CreateCredentialRequest, CreateCredentialResponse>>());
-
-    /// <summary>Starts Create Credential: <see cref="CreateCredentialRequest"/> with these fields.</summary>
-    public static OperationCall<CreateCredentialRequest, Task<CreateCredentialResponse>> CreateCredential(this AsyncPool pool, uint credentialType, Item credential) =>
-        new(new CreateCredentialRequest { CredentialType = credentialType, Credential = credential }, pool.AsyncVia<CreateCredentialRequest, CreateCredentialResponse, OperationCall<CreateCredentialRequest, Task<CreateCredentialResponse>>>());
-
-    /// <summary>Starts Create Group: <see cref="CreateGroupRequest"/> with these fields.</summary>
-    public static OperationCall<CreateGroupRequest, CreateGroupResponse> CreateGroup(this Client client) =>
-        new(new CreateGroupRequest(), client.SyncVia<CreateGroupRequest, CreateGroupResponse, OperationCall<CreateGroupRequest, CreateGroupResponse>>());
-
-    /// <summary>Starts Create Group: <see cref="CreateGroupRequest"/> with these fields.</summary>
-    public static OperationCall<CreateGroupRequest, Task<CreateGroupResponse>> CreateGroup(this AsyncPool pool) =>
-        new(new CreateGroupRequest(), pool.AsyncVia<CreateGroupRequest, CreateGroupResponse, OperationCall<CreateGroupRequest, Task<CreateGroupResponse>>>());
-
-    /// <summary>Starts Create Split Key: <see cref="CreateSplitKeyRequest"/> with these fields.</summary>
-    public static OperationCall<CreateSplitKeyRequest, CreateSplitKeyResponse> CreateSplitKey(this Client client, int splitKeyParts, int splitKeyThreshold, uint splitKeyMethod) =>
-        new(new CreateSplitKeyRequest { SplitKeyParts = splitKeyParts, SplitKeyThreshold = splitKeyThreshold, SplitKeyMethod = splitKeyMethod, ObjectType = Spec.ObjectType.SplitKey }, client.SyncVia<CreateSplitKeyRequest, CreateSplitKeyResponse, OperationCall<CreateSplitKeyRequest, CreateSplitKeyResponse>>());
-
-    /// <summary>Starts Create Split Key: <see cref="CreateSplitKeyRequest"/> with these fields.</summary>
-    public static OperationCall<CreateSplitKeyRequest, Task<CreateSplitKeyResponse>> CreateSplitKey(this AsyncPool pool, int splitKeyParts, int splitKeyThreshold, uint splitKeyMethod) =>
-        new(new CreateSplitKeyRequest { SplitKeyParts = splitKeyParts, SplitKeyThreshold = splitKeyThreshold, SplitKeyMethod = splitKeyMethod, ObjectType = Spec.ObjectType.SplitKey }, pool.AsyncVia<CreateSplitKeyRequest, CreateSplitKeyResponse, OperationCall<CreateSplitKeyRequest, Task<CreateSplitKeyResponse>>>());
-
-    /// <summary>Starts Create User: <see cref="CreateUserRequest"/> with these fields.</summary>
-    public static OperationCall<CreateUserRequest, CreateUserResponse> CreateUser(this Client client) =>
-        new(new CreateUserRequest(), client.SyncVia<CreateUserRequest, CreateUserResponse, OperationCall<CreateUserRequest, CreateUserResponse>>());
-
-    /// <summary>Starts Create User: <see cref="CreateUserRequest"/> with these fields.</summary>
-    public static OperationCall<CreateUserRequest, Task<CreateUserResponse>> CreateUser(this AsyncPool pool) =>
-        new(new CreateUserRequest(), pool.AsyncVia<CreateUserRequest, CreateUserResponse, OperationCall<CreateUserRequest, Task<CreateUserResponse>>>());
-
-    /// <summary>Starts Deactivate: <see cref="DeactivateRequest"/> with these fields.</summary>
-    public static OperationCall<DeactivateRequest, DeactivateResponse> Deactivate(this Client client, Id id) =>
-        new(new DeactivateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<DeactivateRequest, DeactivateResponse, OperationCall<DeactivateRequest, DeactivateResponse>>());
-
-    /// <summary>Starts Deactivate: <see cref="DeactivateRequest"/> with these fields.</summary>
-    public static OperationCall<DeactivateRequest, Task<DeactivateResponse>> Deactivate(this AsyncPool pool, Id id) =>
-        new(new DeactivateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<DeactivateRequest, DeactivateResponse, OperationCall<DeactivateRequest, Task<DeactivateResponse>>>());
-
-    /// <summary>Starts Decapsulate: <see cref="DecapsulateRequest"/> with these fields.</summary>
-    public static OperationCall<DecapsulateRequest, DecapsulateResponse> Decapsulate(this Client client, Id id, byte[] data) =>
-        new(new DecapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Data = data }, client.SyncVia<DecapsulateRequest, DecapsulateResponse, OperationCall<DecapsulateRequest, DecapsulateResponse>>());
-
-    /// <summary>Starts Decapsulate: <see cref="DecapsulateRequest"/> with these fields.</summary>
-    public static OperationCall<DecapsulateRequest, Task<DecapsulateResponse>> Decapsulate(this AsyncPool pool, Id id, byte[] data) =>
-        new(new DecapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Data = data }, pool.AsyncVia<DecapsulateRequest, DecapsulateResponse, OperationCall<DecapsulateRequest, Task<DecapsulateResponse>>>());
-
-    /// <summary>Starts Delegated Login: <see cref="DelegatedLoginRequest"/> with these fields.</summary>
-    public static OperationCall<DelegatedLoginRequest, DelegatedLoginResponse> DelegatedLogin(this Client client, Item rights) =>
-        new(new DelegatedLoginRequest { Rights = rights }, client.SyncVia<DelegatedLoginRequest, DelegatedLoginResponse, OperationCall<DelegatedLoginRequest, DelegatedLoginResponse>>());
-
-    /// <summary>Starts Delegated Login: <see cref="DelegatedLoginRequest"/> with these fields.</summary>
-    public static OperationCall<DelegatedLoginRequest, Task<DelegatedLoginResponse>> DelegatedLogin(this AsyncPool pool, Item rights) =>
-        new(new DelegatedLoginRequest { Rights = rights }, pool.AsyncVia<DelegatedLoginRequest, DelegatedLoginResponse, OperationCall<DelegatedLoginRequest, Task<DelegatedLoginResponse>>>());
-
-    /// <summary>Starts Derive Key: <see cref="DeriveKeyRequest"/> with these fields.</summary>
-    public static OperationCall<DeriveKeyRequest, DeriveKeyResponse> DeriveKey(this Client client, uint objectType, Id id, uint derivationMethod, Item derivationParameters) =>
-        new(new DeriveKeyRequest { ObjectType = objectType, UniqueIdentifiers = [ShortcutStarts.RequireId(id)], DerivationMethod = derivationMethod, DerivationParameters = derivationParameters }, client.SyncVia<DeriveKeyRequest, DeriveKeyResponse, OperationCall<DeriveKeyRequest, DeriveKeyResponse>>());
-
-    /// <summary>Starts Derive Key: <see cref="DeriveKeyRequest"/> with these fields.</summary>
-    public static OperationCall<DeriveKeyRequest, Task<DeriveKeyResponse>> DeriveKey(this AsyncPool pool, uint objectType, Id id, uint derivationMethod, Item derivationParameters) =>
-        new(new DeriveKeyRequest { ObjectType = objectType, UniqueIdentifiers = [ShortcutStarts.RequireId(id)], DerivationMethod = derivationMethod, DerivationParameters = derivationParameters }, pool.AsyncVia<DeriveKeyRequest, DeriveKeyResponse, OperationCall<DeriveKeyRequest, Task<DeriveKeyResponse>>>());
-
-    /// <summary>Starts Discover Versions: <see cref="DiscoverVersionsRequest"/> with these fields.</summary>
-    public static OperationCall<DiscoverVersionsRequest, DiscoverVersionsResponse> DiscoverVersions(this Client client) =>
-        new(new DiscoverVersionsRequest(), client.SyncVia<DiscoverVersionsRequest, DiscoverVersionsResponse, OperationCall<DiscoverVersionsRequest, DiscoverVersionsResponse>>());
-
-    /// <summary>Starts Discover Versions: <see cref="DiscoverVersionsRequest"/> with these fields.</summary>
-    public static OperationCall<DiscoverVersionsRequest, Task<DiscoverVersionsResponse>> DiscoverVersions(this AsyncPool pool) =>
-        new(new DiscoverVersionsRequest(), pool.AsyncVia<DiscoverVersionsRequest, DiscoverVersionsResponse, OperationCall<DiscoverVersionsRequest, Task<DiscoverVersionsResponse>>>());
-
-    /// <summary>Starts Encapsulate: <see cref="EncapsulateRequest"/> with these fields.</summary>
-    public static OperationCall<EncapsulateRequest, EncapsulateResponse> Encapsulate(this Client client, Id id) =>
-        new(new EncapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<EncapsulateRequest, EncapsulateResponse, OperationCall<EncapsulateRequest, EncapsulateResponse>>());
-
-    /// <summary>Starts Encapsulate: <see cref="EncapsulateRequest"/> with these fields.</summary>
-    public static OperationCall<EncapsulateRequest, Task<EncapsulateResponse>> Encapsulate(this AsyncPool pool, Id id) =>
-        new(new EncapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<EncapsulateRequest, EncapsulateResponse, OperationCall<EncapsulateRequest, Task<EncapsulateResponse>>>());
-
-    /// <summary>Starts Export: <see cref="ExportRequest"/> with these fields.</summary>
-    public static OperationCall<ExportRequest, ExportResponse> Export(this Client client, Id id) =>
-        new(new ExportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<ExportRequest, ExportResponse, OperationCall<ExportRequest, ExportResponse>>());
-
-    /// <summary>Starts Export: <see cref="ExportRequest"/> with these fields.</summary>
-    public static OperationCall<ExportRequest, Task<ExportResponse>> Export(this AsyncPool pool, Id id) =>
-        new(new ExportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<ExportRequest, ExportResponse, OperationCall<ExportRequest, Task<ExportResponse>>>());
-
-    /// <summary>Starts Get Attribute List: <see cref="GetAttributeListRequest"/> with these fields.</summary>
-    public static OperationCall<GetAttributeListRequest, GetAttributeListResponse> GetAttributeList(this Client client, Id id) =>
-        new(new GetAttributeListRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<GetAttributeListRequest, GetAttributeListResponse, OperationCall<GetAttributeListRequest, GetAttributeListResponse>>());
-
-    /// <summary>Starts Get Attribute List: <see cref="GetAttributeListRequest"/> with these fields.</summary>
-    public static OperationCall<GetAttributeListRequest, Task<GetAttributeListResponse>> GetAttributeList(this AsyncPool pool, Id id) =>
-        new(new GetAttributeListRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<GetAttributeListRequest, GetAttributeListResponse, OperationCall<GetAttributeListRequest, Task<GetAttributeListResponse>>>());
-
-    /// <summary>Starts Get Constraints: <see cref="GetConstraintsRequest"/> with these fields.</summary>
-    public static OperationCall<GetConstraintsRequest, GetConstraintsResponse> GetConstraints(this Client client) =>
-        new(new GetConstraintsRequest(), client.SyncVia<GetConstraintsRequest, GetConstraintsResponse, OperationCall<GetConstraintsRequest, GetConstraintsResponse>>());
-
-    /// <summary>Starts Get Constraints: <see cref="GetConstraintsRequest"/> with these fields.</summary>
-    public static OperationCall<GetConstraintsRequest, Task<GetConstraintsResponse>> GetConstraints(this AsyncPool pool) =>
-        new(new GetConstraintsRequest(), pool.AsyncVia<GetConstraintsRequest, GetConstraintsResponse, OperationCall<GetConstraintsRequest, Task<GetConstraintsResponse>>>());
-
-    /// <summary>Starts Get Usage Allocation: <see cref="GetUsageAllocationRequest"/> with these fields.</summary>
-    public static OperationCall<GetUsageAllocationRequest, GetUsageAllocationResponse> GetUsageAllocation(this Client client, Id id, long usageLimitsCount) =>
-        new(new GetUsageAllocationRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), UsageLimitsCount = usageLimitsCount }, client.SyncVia<GetUsageAllocationRequest, GetUsageAllocationResponse, OperationCall<GetUsageAllocationRequest, GetUsageAllocationResponse>>());
-
-    /// <summary>Starts Get Usage Allocation: <see cref="GetUsageAllocationRequest"/> with these fields.</summary>
-    public static OperationCall<GetUsageAllocationRequest, Task<GetUsageAllocationResponse>> GetUsageAllocation(this AsyncPool pool, Id id, long usageLimitsCount) =>
-        new(new GetUsageAllocationRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), UsageLimitsCount = usageLimitsCount }, pool.AsyncVia<GetUsageAllocationRequest, GetUsageAllocationResponse, OperationCall<GetUsageAllocationRequest, Task<GetUsageAllocationResponse>>>());
-
-    /// <summary>Starts Hash: <see cref="HashRequest"/> with these fields.</summary>
-    public static OperationCall<HashRequest, HashResponse> Hash(this Client client, Item cryptographicParameters, OperationData? data) =>
-        new(new HashRequest { CryptographicParameters = cryptographicParameters, Data = data }, client.SyncVia<HashRequest, HashResponse, OperationCall<HashRequest, HashResponse>>());
-
-    /// <summary>Starts Hash: <see cref="HashRequest"/> with these fields.</summary>
-    public static OperationCall<HashRequest, Task<HashResponse>> Hash(this AsyncPool pool, Item cryptographicParameters, OperationData? data) =>
-        new(new HashRequest { CryptographicParameters = cryptographicParameters, Data = data }, pool.AsyncVia<HashRequest, HashResponse, OperationCall<HashRequest, Task<HashResponse>>>());
-
-    /// <summary>Starts Import: <see cref="ImportRequest"/> with these fields.</summary>
-    public static OperationCall<ImportRequest, ImportResponse> Import(this Client client, Id id, Item @object) =>
-        new(new ImportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, ObjectType = ShortcutStarts.ObjectTypeOf(@object) }, client.SyncVia<ImportRequest, ImportResponse, OperationCall<ImportRequest, ImportResponse>>());
-
-    /// <summary>Starts Import: <see cref="ImportRequest"/> with these fields.</summary>
-    public static OperationCall<ImportRequest, Task<ImportResponse>> Import(this AsyncPool pool, Id id, Item @object) =>
-        new(new ImportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, ObjectType = ShortcutStarts.ObjectTypeOf(@object) }, pool.AsyncVia<ImportRequest, ImportResponse, OperationCall<ImportRequest, Task<ImportResponse>>>());
-
-    /// <summary>Starts Interop: <see cref="InteropRequest"/> with these fields.</summary>
-    public static OperationCall<InteropRequest, InteropResponse> Interop(this Client client, uint interopFunction, string interopIdentifier) =>
-        new(new InteropRequest { InteropFunction = interopFunction, InteropIdentifier = interopIdentifier }, client.SyncVia<InteropRequest, InteropResponse, OperationCall<InteropRequest, InteropResponse>>());
-
-    /// <summary>Starts Interop: <see cref="InteropRequest"/> with these fields.</summary>
-    public static OperationCall<InteropRequest, Task<InteropResponse>> Interop(this AsyncPool pool, uint interopFunction, string interopIdentifier) =>
-        new(new InteropRequest { InteropFunction = interopFunction, InteropIdentifier = interopIdentifier }, pool.AsyncVia<InteropRequest, InteropResponse, OperationCall<InteropRequest, Task<InteropResponse>>>());
-
-    /// <summary>Starts Join Split Key: <see cref="JoinSplitKeyRequest"/> with these fields.</summary>
-    public static OperationCall<JoinSplitKeyRequest, JoinSplitKeyResponse> JoinSplitKey(this Client client, uint objectType, IReadOnlyList<Id> uniqueIdentifiers) =>
-        new(new JoinSplitKeyRequest { ObjectType = objectType, UniqueIdentifiers = uniqueIdentifiers }, client.SyncVia<JoinSplitKeyRequest, JoinSplitKeyResponse, OperationCall<JoinSplitKeyRequest, JoinSplitKeyResponse>>());
-
-    /// <summary>Starts Join Split Key: <see cref="JoinSplitKeyRequest"/> with these fields.</summary>
-    public static OperationCall<JoinSplitKeyRequest, Task<JoinSplitKeyResponse>> JoinSplitKey(this AsyncPool pool, uint objectType, IReadOnlyList<Id> uniqueIdentifiers) =>
-        new(new JoinSplitKeyRequest { ObjectType = objectType, UniqueIdentifiers = uniqueIdentifiers }, pool.AsyncVia<JoinSplitKeyRequest, JoinSplitKeyResponse, OperationCall<JoinSplitKeyRequest, Task<JoinSplitKeyResponse>>>());
-
-    /// <summary>Starts Log: <see cref="LogRequest"/> with these fields.</summary>
-    public static OperationCall<LogRequest, LogResponse> Log(this Client client, string logMessage) =>
-        new(new LogRequest { LogMessage = logMessage }, client.SyncVia<LogRequest, LogResponse, OperationCall<LogRequest, LogResponse>>());
-
-    /// <summary>Starts Log: <see cref="LogRequest"/> with these fields.</summary>
-    public static OperationCall<LogRequest, Task<LogResponse>> Log(this AsyncPool pool, string logMessage) =>
-        new(new LogRequest { LogMessage = logMessage }, pool.AsyncVia<LogRequest, LogResponse, OperationCall<LogRequest, Task<LogResponse>>>());
-
-    /// <summary>Starts Login: <see cref="LoginRequest"/> with these fields.</summary>
-    public static OperationCall<LoginRequest, LoginResponse> Login(this Client client) =>
-        new(new LoginRequest(), client.SyncVia<LoginRequest, LoginResponse, OperationCall<LoginRequest, LoginResponse>>());
-
-    /// <summary>Starts Login: <see cref="LoginRequest"/> with these fields.</summary>
-    public static OperationCall<LoginRequest, Task<LoginResponse>> Login(this AsyncPool pool) =>
-        new(new LoginRequest(), pool.AsyncVia<LoginRequest, LoginResponse, OperationCall<LoginRequest, Task<LoginResponse>>>());
-
-    /// <summary>Starts Logout: <see cref="LogoutRequest"/> with these fields.</summary>
-    public static OperationCall<LogoutRequest, LogoutResponse> Logout(this Client client, Item ticket) =>
-        new(new LogoutRequest { Ticket = ticket }, client.SyncVia<LogoutRequest, LogoutResponse, OperationCall<LogoutRequest, LogoutResponse>>());
-
-    /// <summary>Starts Logout: <see cref="LogoutRequest"/> with these fields.</summary>
-    public static OperationCall<LogoutRequest, Task<LogoutResponse>> Logout(this AsyncPool pool, Item ticket) =>
-        new(new LogoutRequest { Ticket = ticket }, pool.AsyncVia<LogoutRequest, LogoutResponse, OperationCall<LogoutRequest, Task<LogoutResponse>>>());
-
-    /// <summary>Starts Notify: <see cref="NotifyRequest"/> with these fields.</summary>
-    public static OperationCall<NotifyRequest, NotifyResponse> Notify(this Client client, Id id, Attributes? attributes) =>
-        new(new NotifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Attributes = attributes }, client.SyncVia<NotifyRequest, NotifyResponse, OperationCall<NotifyRequest, NotifyResponse>>());
-
-    /// <summary>Starts Notify: <see cref="NotifyRequest"/> with these fields.</summary>
-    public static OperationCall<NotifyRequest, Task<NotifyResponse>> Notify(this AsyncPool pool, Id id, Attributes? attributes) =>
-        new(new NotifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Attributes = attributes }, pool.AsyncVia<NotifyRequest, NotifyResponse, OperationCall<NotifyRequest, Task<NotifyResponse>>>());
-
-    /// <summary>Starts Obliterate: <see cref="ObliterateRequest"/> with these fields.</summary>
-    public static OperationCall<ObliterateRequest, ObliterateResponse> Obliterate(this Client client, Id id) =>
-        new(new ObliterateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<ObliterateRequest, ObliterateResponse, OperationCall<ObliterateRequest, ObliterateResponse>>());
-
-    /// <summary>Starts Obliterate: <see cref="ObliterateRequest"/> with these fields.</summary>
-    public static OperationCall<ObliterateRequest, Task<ObliterateResponse>> Obliterate(this AsyncPool pool, Id id) =>
-        new(new ObliterateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<ObliterateRequest, ObliterateResponse, OperationCall<ObliterateRequest, Task<ObliterateResponse>>>());
-
-    /// <summary>Starts Obtain Lease: <see cref="ObtainLeaseRequest"/> with these fields.</summary>
-    public static OperationCall<ObtainLeaseRequest, ObtainLeaseResponse> ObtainLease(this Client client, Id id) =>
-        new(new ObtainLeaseRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<ObtainLeaseRequest, ObtainLeaseResponse, OperationCall<ObtainLeaseRequest, ObtainLeaseResponse>>());
-
-    /// <summary>Starts Obtain Lease: <see cref="ObtainLeaseRequest"/> with these fields.</summary>
-    public static OperationCall<ObtainLeaseRequest, Task<ObtainLeaseResponse>> ObtainLease(this AsyncPool pool, Id id) =>
-        new(new ObtainLeaseRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<ObtainLeaseRequest, ObtainLeaseResponse, OperationCall<ObtainLeaseRequest, Task<ObtainLeaseResponse>>>());
-
-    /// <summary>Starts Ping: <see cref="PingRequest"/> with these fields.</summary>
-    public static OperationCall<PingRequest, PingResponse> Ping(this Client client) =>
-        new(new PingRequest(), client.SyncVia<PingRequest, PingResponse, OperationCall<PingRequest, PingResponse>>());
-
-    /// <summary>Starts Ping: <see cref="PingRequest"/> with these fields.</summary>
-    public static OperationCall<PingRequest, Task<PingResponse>> Ping(this AsyncPool pool) =>
-        new(new PingRequest(), pool.AsyncVia<PingRequest, PingResponse, OperationCall<PingRequest, Task<PingResponse>>>());
-
-    /// <summary>Starts PKCS#11: <see cref="Pkcs11Request"/> with these fields.</summary>
-    public static OperationCall<Pkcs11Request, Pkcs11Response> Pkcs11(this Client client, uint function) =>
-        new(new Pkcs11Request { Function = function }, client.SyncVia<Pkcs11Request, Pkcs11Response, OperationCall<Pkcs11Request, Pkcs11Response>>());
-
-    /// <summary>Starts PKCS#11: <see cref="Pkcs11Request"/> with these fields.</summary>
-    public static OperationCall<Pkcs11Request, Task<Pkcs11Response>> Pkcs11(this AsyncPool pool, uint function) =>
-        new(new Pkcs11Request { Function = function }, pool.AsyncVia<Pkcs11Request, Pkcs11Response, OperationCall<Pkcs11Request, Task<Pkcs11Response>>>());
-
-    /// <summary>Starts Poll: <see cref="PollRequest"/> with these fields.</summary>
-    public static OperationCall<PollRequest, PollResponse> Poll(this Client client, byte[] correlationValue) =>
-        new(new PollRequest { AsynchronousCorrelationValue = correlationValue }, client.SyncVia<PollRequest, PollResponse, OperationCall<PollRequest, PollResponse>>());
-
-    /// <summary>Starts Poll: <see cref="PollRequest"/> with these fields.</summary>
-    public static OperationCall<PollRequest, Task<PollResponse>> Poll(this AsyncPool pool, byte[] correlationValue) =>
-        new(new PollRequest { AsynchronousCorrelationValue = correlationValue }, pool.AsyncVia<PollRequest, PollResponse, OperationCall<PollRequest, Task<PollResponse>>>());
-
-    /// <summary>Starts Process: <see cref="ProcessRequest"/> with these fields.</summary>
-    public static OperationCall<ProcessRequest, ProcessResponse> Process(this Client client, byte[] correlationValue) =>
-        new(new ProcessRequest { AsynchronousCorrelationValue = correlationValue }, client.SyncVia<ProcessRequest, ProcessResponse, OperationCall<ProcessRequest, ProcessResponse>>());
-
-    /// <summary>Starts Process: <see cref="ProcessRequest"/> with these fields.</summary>
-    public static OperationCall<ProcessRequest, Task<ProcessResponse>> Process(this AsyncPool pool, byte[] correlationValue) =>
-        new(new ProcessRequest { AsynchronousCorrelationValue = correlationValue }, pool.AsyncVia<ProcessRequest, ProcessResponse, OperationCall<ProcessRequest, Task<ProcessResponse>>>());
-
-    /// <summary>Starts Put: <see cref="PutRequest"/> with these fields.</summary>
-    public static OperationCall<PutRequest, PutResponse> Put(this Client client, Id id, Item @object) =>
-        new(new PutRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, PutFunction = Spec.PutFunction.New }, client.SyncVia<PutRequest, PutResponse, OperationCall<PutRequest, PutResponse>>());
-
-    /// <summary>Starts Put: <see cref="PutRequest"/> with these fields.</summary>
-    public static OperationCall<PutRequest, Task<PutResponse>> Put(this AsyncPool pool, Id id, Item @object) =>
-        new(new PutRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, PutFunction = Spec.PutFunction.New }, pool.AsyncVia<PutRequest, PutResponse, OperationCall<PutRequest, Task<PutResponse>>>());
-
-    /// <summary>Starts Query: <see cref="QueryRequest"/> with these fields.</summary>
-    public static OperationCall<QueryRequest, QueryResponse> Query(this Client client, IReadOnlyList<uint> queryFunctions) =>
-        new(new QueryRequest { QueryFunctions = queryFunctions }, client.SyncVia<QueryRequest, QueryResponse, OperationCall<QueryRequest, QueryResponse>>());
-
-    /// <summary>Starts Query: <see cref="QueryRequest"/> with these fields.</summary>
-    public static OperationCall<QueryRequest, Task<QueryResponse>> Query(this AsyncPool pool, IReadOnlyList<uint> queryFunctions) =>
-        new(new QueryRequest { QueryFunctions = queryFunctions }, pool.AsyncVia<QueryRequest, QueryResponse, OperationCall<QueryRequest, Task<QueryResponse>>>());
-
-    /// <summary>Starts Query Asynchronous Requests: <see cref="QueryAsynchronousRequestsRequest"/> with these fields.</summary>
-    public static OperationCall<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse> QueryAsynchronousRequests(this Client client) =>
-        new(new QueryAsynchronousRequestsRequest(), client.SyncVia<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse, OperationCall<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse>>());
-
-    /// <summary>Starts Query Asynchronous Requests: <see cref="QueryAsynchronousRequestsRequest"/> with these fields.</summary>
-    public static OperationCall<QueryAsynchronousRequestsRequest, Task<QueryAsynchronousRequestsResponse>> QueryAsynchronousRequests(this AsyncPool pool) =>
-        new(new QueryAsynchronousRequestsRequest(), pool.AsyncVia<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse, OperationCall<QueryAsynchronousRequestsRequest, Task<QueryAsynchronousRequestsResponse>>>());
-
-    /// <summary>Starts Re-certify: <see cref="ReCertifyRequest"/> with these fields.</summary>
-    public static OperationCall<ReCertifyRequest, ReCertifyResponse> ReCertify(this Client client, Id id) =>
-        new(new ReCertifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<ReCertifyRequest, ReCertifyResponse, OperationCall<ReCertifyRequest, ReCertifyResponse>>());
-
-    /// <summary>Starts Re-certify: <see cref="ReCertifyRequest"/> with these fields.</summary>
-    public static OperationCall<ReCertifyRequest, Task<ReCertifyResponse>> ReCertify(this AsyncPool pool, Id id) =>
-        new(new ReCertifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<ReCertifyRequest, ReCertifyResponse, OperationCall<ReCertifyRequest, Task<ReCertifyResponse>>>());
-
-    /// <summary>Starts Re-Provision: <see cref="ReProvisionRequest"/> with these fields.</summary>
-    public static OperationCall<ReProvisionRequest, ReProvisionResponse> ReProvision(this Client client) =>
-        new(new ReProvisionRequest(), client.SyncVia<ReProvisionRequest, ReProvisionResponse, OperationCall<ReProvisionRequest, ReProvisionResponse>>());
-
-    /// <summary>Starts Re-Provision: <see cref="ReProvisionRequest"/> with these fields.</summary>
-    public static OperationCall<ReProvisionRequest, Task<ReProvisionResponse>> ReProvision(this AsyncPool pool) =>
-        new(new ReProvisionRequest(), pool.AsyncVia<ReProvisionRequest, ReProvisionResponse, OperationCall<ReProvisionRequest, Task<ReProvisionResponse>>>());
-
-    /// <summary>Starts Recover: <see cref="RecoverRequest"/> with these fields.</summary>
-    public static OperationCall<RecoverRequest, RecoverResponse> Recover(this Client client, Id id) =>
-        new(new RecoverRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, client.SyncVia<RecoverRequest, RecoverResponse, OperationCall<RecoverRequest, RecoverResponse>>());
-
-    /// <summary>Starts Recover: <see cref="RecoverRequest"/> with these fields.</summary>
-    public static OperationCall<RecoverRequest, Task<RecoverResponse>> Recover(this AsyncPool pool, Id id) =>
-        new(new RecoverRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, pool.AsyncVia<RecoverRequest, RecoverResponse, OperationCall<RecoverRequest, Task<RecoverResponse>>>());
-
-    /// <summary>Starts RNG Retrieve: <see cref="RngRetrieveRequest"/> with these fields.</summary>
-    public static OperationCall<RngRetrieveRequest, RngRetrieveResponse> RngRetrieve(this Client client, int dataLength) =>
-        new(new RngRetrieveRequest { DataLength = dataLength }, client.SyncVia<RngRetrieveRequest, RngRetrieveResponse, OperationCall<RngRetrieveRequest, RngRetrieveResponse>>());
-
-    /// <summary>Starts RNG Retrieve: <see cref="RngRetrieveRequest"/> with these fields.</summary>
-    public static OperationCall<RngRetrieveRequest, Task<RngRetrieveResponse>> RngRetrieve(this AsyncPool pool, int dataLength) =>
-        new(new RngRetrieveRequest { DataLength = dataLength }, pool.AsyncVia<RngRetrieveRequest, RngRetrieveResponse, OperationCall<RngRetrieveRequest, Task<RngRetrieveResponse>>>());
-
-    /// <summary>Starts RNG Seed: <see cref="RngSeedRequest"/> with these fields.</summary>
-    public static OperationCall<RngSeedRequest, RngSeedResponse> RngSeed(this Client client, byte[] data) =>
-        new(new RngSeedRequest { Data = data }, client.SyncVia<RngSeedRequest, RngSeedResponse, OperationCall<RngSeedRequest, RngSeedResponse>>());
-
-    /// <summary>Starts RNG Seed: <see cref="RngSeedRequest"/> with these fields.</summary>
-    public static OperationCall<RngSeedRequest, Task<RngSeedResponse>> RngSeed(this AsyncPool pool, byte[] data) =>
-        new(new RngSeedRequest { Data = data }, pool.AsyncVia<RngSeedRequest, RngSeedResponse, OperationCall<RngSeedRequest, Task<RngSeedResponse>>>());
-
-    /// <summary>Starts Set Constraints: <see cref="SetConstraintsRequest"/> with these fields.</summary>
-    public static OperationCall<SetConstraintsRequest, SetConstraintsResponse> SetConstraints(this Client client, Item? constraints) =>
-        new(new SetConstraintsRequest { Constraints = constraints }, client.SyncVia<SetConstraintsRequest, SetConstraintsResponse, OperationCall<SetConstraintsRequest, SetConstraintsResponse>>());
-
-    /// <summary>Starts Set Constraints: <see cref="SetConstraintsRequest"/> with these fields.</summary>
-    public static OperationCall<SetConstraintsRequest, Task<SetConstraintsResponse>> SetConstraints(this AsyncPool pool, Item? constraints) =>
-        new(new SetConstraintsRequest { Constraints = constraints }, pool.AsyncVia<SetConstraintsRequest, SetConstraintsResponse, OperationCall<SetConstraintsRequest, Task<SetConstraintsResponse>>>());
-
-    /// <summary>Starts Set Defaults: <see cref="SetDefaultsRequest"/> with these fields.</summary>
-    public static OperationCall<SetDefaultsRequest, SetDefaultsResponse> SetDefaults(this Client client, Item? defaultsInformation) =>
-        new(new SetDefaultsRequest { DefaultsInformation = defaultsInformation }, client.SyncVia<SetDefaultsRequest, SetDefaultsResponse, OperationCall<SetDefaultsRequest, SetDefaultsResponse>>());
-
-    /// <summary>Starts Set Defaults: <see cref="SetDefaultsRequest"/> with these fields.</summary>
-    public static OperationCall<SetDefaultsRequest, Task<SetDefaultsResponse>> SetDefaults(this AsyncPool pool, Item? defaultsInformation) =>
-        new(new SetDefaultsRequest { DefaultsInformation = defaultsInformation }, pool.AsyncVia<SetDefaultsRequest, SetDefaultsResponse, OperationCall<SetDefaultsRequest, Task<SetDefaultsResponse>>>());
-
-    /// <summary>Starts Set Endpoint Role: <see cref="SetEndpointRoleRequest"/> with these fields.</summary>
-    public static OperationCall<SetEndpointRoleRequest, SetEndpointRoleResponse> SetEndpointRole(this Client client, uint endpointRole) =>
-        new(new SetEndpointRoleRequest { EndpointRole = endpointRole }, client.SyncVia<SetEndpointRoleRequest, SetEndpointRoleResponse, OperationCall<SetEndpointRoleRequest, SetEndpointRoleResponse>>());
-
-    /// <summary>Starts Set Endpoint Role: <see cref="SetEndpointRoleRequest"/> with these fields.</summary>
-    public static OperationCall<SetEndpointRoleRequest, Task<SetEndpointRoleResponse>> SetEndpointRole(this AsyncPool pool, uint endpointRole) =>
-        new(new SetEndpointRoleRequest { EndpointRole = endpointRole }, pool.AsyncVia<SetEndpointRoleRequest, SetEndpointRoleResponse, OperationCall<SetEndpointRoleRequest, Task<SetEndpointRoleResponse>>>());
-
-    /// <summary>Starts Validate: <see cref="ValidateRequest"/> with these fields.</summary>
-    public static OperationCall<ValidateRequest, ValidateResponse> Validate(this Client client) =>
-        new(new ValidateRequest(), client.SyncVia<ValidateRequest, ValidateResponse, OperationCall<ValidateRequest, ValidateResponse>>());
-
-    /// <summary>Starts Validate: <see cref="ValidateRequest"/> with these fields.</summary>
-    public static OperationCall<ValidateRequest, Task<ValidateResponse>> Validate(this AsyncPool pool) =>
-        new(new ValidateRequest(), pool.AsyncVia<ValidateRequest, ValidateResponse, OperationCall<ValidateRequest, Task<ValidateResponse>>>());
+    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<AdjustAttributeRequest, AdjustAttributeResponse> AdjustAttribute(Id id, uint attributeReference, uint adjustmentType) =>
+        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, SyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, AdjustAttributeResponse>>());
+
+    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<AdjustAttributeRequest, AdjustAttributeResponse> AdjustAttribute(Id id, VendorAttributeName attributeReference, uint adjustmentType) =>
+        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, SyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, AdjustAttributeResponse>>());
+
+    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<AdjustAttributeRequest, AdjustAttributeResponse> AdjustAttribute(Id id, Item attributeReference, uint adjustmentType) =>
+        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, SyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, AdjustAttributeResponse>>());
+
+    /// <summary>Starts Archive: <see cref="ArchiveRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ArchiveRequest, ArchiveResponse> Archive(Id id) =>
+        new(new ArchiveRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<ArchiveRequest, ArchiveResponse, OperationCall<ArchiveRequest, ArchiveResponse>>());
+
+    /// <summary>Starts Cancel: <see cref="CancelRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CancelRequest, CancelResponse> Cancel(byte[] correlationValue) =>
+        new(new CancelRequest { AsynchronousCorrelationValue = correlationValue }, SyncVia<CancelRequest, CancelResponse, OperationCall<CancelRequest, CancelResponse>>());
+
+    /// <summary>Starts Check: <see cref="CheckRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CheckRequest, CheckResponse> Check(Id id) =>
+        new(new CheckRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<CheckRequest, CheckResponse, OperationCall<CheckRequest, CheckResponse>>());
+
+    /// <summary>Starts Create Credential: <see cref="CreateCredentialRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateCredentialRequest, CreateCredentialResponse> CreateCredential(uint credentialType, Item credential) =>
+        new(new CreateCredentialRequest { CredentialType = credentialType, Credential = credential }, SyncVia<CreateCredentialRequest, CreateCredentialResponse, OperationCall<CreateCredentialRequest, CreateCredentialResponse>>());
+
+    /// <summary>Starts Create Group: <see cref="CreateGroupRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateGroupRequest, CreateGroupResponse> CreateGroup() =>
+        new(new CreateGroupRequest(), SyncVia<CreateGroupRequest, CreateGroupResponse, OperationCall<CreateGroupRequest, CreateGroupResponse>>());
+
+    /// <summary>Starts Create Split Key: <see cref="CreateSplitKeyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateSplitKeyRequest, CreateSplitKeyResponse> CreateSplitKey(int splitKeyParts, int splitKeyThreshold, uint splitKeyMethod) =>
+        new(new CreateSplitKeyRequest { SplitKeyParts = splitKeyParts, SplitKeyThreshold = splitKeyThreshold, SplitKeyMethod = splitKeyMethod, ObjectType = Spec.ObjectType.SplitKey }, SyncVia<CreateSplitKeyRequest, CreateSplitKeyResponse, OperationCall<CreateSplitKeyRequest, CreateSplitKeyResponse>>());
+
+    /// <summary>Starts Create User: <see cref="CreateUserRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateUserRequest, CreateUserResponse> CreateUser() =>
+        new(new CreateUserRequest(), SyncVia<CreateUserRequest, CreateUserResponse, OperationCall<CreateUserRequest, CreateUserResponse>>());
+
+    /// <summary>Starts Deactivate: <see cref="DeactivateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DeactivateRequest, DeactivateResponse> Deactivate(Id id) =>
+        new(new DeactivateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<DeactivateRequest, DeactivateResponse, OperationCall<DeactivateRequest, DeactivateResponse>>());
+
+    /// <summary>Starts Decapsulate: <see cref="DecapsulateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DecapsulateRequest, DecapsulateResponse> Decapsulate(Id id, byte[] data) =>
+        new(new DecapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Data = data }, SyncVia<DecapsulateRequest, DecapsulateResponse, OperationCall<DecapsulateRequest, DecapsulateResponse>>());
+
+    /// <summary>Starts Delegated Login: <see cref="DelegatedLoginRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DelegatedLoginRequest, DelegatedLoginResponse> DelegatedLogin(Item rights) =>
+        new(new DelegatedLoginRequest { Rights = rights }, SyncVia<DelegatedLoginRequest, DelegatedLoginResponse, OperationCall<DelegatedLoginRequest, DelegatedLoginResponse>>());
+
+    /// <summary>Starts Derive Key: <see cref="DeriveKeyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DeriveKeyRequest, DeriveKeyResponse> DeriveKey(uint objectType, Id id, uint derivationMethod, Item derivationParameters) =>
+        new(new DeriveKeyRequest { ObjectType = objectType, UniqueIdentifiers = [ShortcutStarts.RequireId(id)], DerivationMethod = derivationMethod, DerivationParameters = derivationParameters }, SyncVia<DeriveKeyRequest, DeriveKeyResponse, OperationCall<DeriveKeyRequest, DeriveKeyResponse>>());
+
+    /// <summary>Starts Discover Versions: <see cref="DiscoverVersionsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DiscoverVersionsRequest, DiscoverVersionsResponse> DiscoverVersions() =>
+        new(new DiscoverVersionsRequest(), SyncVia<DiscoverVersionsRequest, DiscoverVersionsResponse, OperationCall<DiscoverVersionsRequest, DiscoverVersionsResponse>>());
+
+    /// <summary>Starts Encapsulate: <see cref="EncapsulateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<EncapsulateRequest, EncapsulateResponse> Encapsulate(Id id) =>
+        new(new EncapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<EncapsulateRequest, EncapsulateResponse, OperationCall<EncapsulateRequest, EncapsulateResponse>>());
+
+    /// <summary>Starts Export: <see cref="ExportRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ExportRequest, ExportResponse> Export(Id id) =>
+        new(new ExportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<ExportRequest, ExportResponse, OperationCall<ExportRequest, ExportResponse>>());
+
+    /// <summary>Starts Get Attribute List: <see cref="GetAttributeListRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<GetAttributeListRequest, GetAttributeListResponse> GetAttributeList(Id id) =>
+        new(new GetAttributeListRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<GetAttributeListRequest, GetAttributeListResponse, OperationCall<GetAttributeListRequest, GetAttributeListResponse>>());
+
+    /// <summary>Starts Get Constraints: <see cref="GetConstraintsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<GetConstraintsRequest, GetConstraintsResponse> GetConstraints() =>
+        new(new GetConstraintsRequest(), SyncVia<GetConstraintsRequest, GetConstraintsResponse, OperationCall<GetConstraintsRequest, GetConstraintsResponse>>());
+
+    /// <summary>Starts Get Usage Allocation: <see cref="GetUsageAllocationRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<GetUsageAllocationRequest, GetUsageAllocationResponse> GetUsageAllocation(Id id, long usageLimitsCount) =>
+        new(new GetUsageAllocationRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), UsageLimitsCount = usageLimitsCount }, SyncVia<GetUsageAllocationRequest, GetUsageAllocationResponse, OperationCall<GetUsageAllocationRequest, GetUsageAllocationResponse>>());
+
+    /// <summary>Starts Hash: <see cref="HashRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<HashRequest, HashResponse> Hash(Item cryptographicParameters, OperationData? data) =>
+        new(new HashRequest { CryptographicParameters = cryptographicParameters, Data = data }, SyncVia<HashRequest, HashResponse, OperationCall<HashRequest, HashResponse>>());
+
+    /// <summary>Starts Import: <see cref="ImportRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ImportRequest, ImportResponse> Import(Id id, Item @object) =>
+        new(new ImportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, ObjectType = ShortcutStarts.ObjectTypeOf(@object) }, SyncVia<ImportRequest, ImportResponse, OperationCall<ImportRequest, ImportResponse>>());
+
+    /// <summary>Starts Interop: <see cref="InteropRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<InteropRequest, InteropResponse> Interop(uint interopFunction, string interopIdentifier) =>
+        new(new InteropRequest { InteropFunction = interopFunction, InteropIdentifier = interopIdentifier }, SyncVia<InteropRequest, InteropResponse, OperationCall<InteropRequest, InteropResponse>>());
+
+    /// <summary>Starts Join Split Key: <see cref="JoinSplitKeyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<JoinSplitKeyRequest, JoinSplitKeyResponse> JoinSplitKey(uint objectType, IReadOnlyList<Id> uniqueIdentifiers) =>
+        new(new JoinSplitKeyRequest { ObjectType = objectType, UniqueIdentifiers = uniqueIdentifiers }, SyncVia<JoinSplitKeyRequest, JoinSplitKeyResponse, OperationCall<JoinSplitKeyRequest, JoinSplitKeyResponse>>());
+
+    /// <summary>Starts Log: <see cref="LogRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<LogRequest, LogResponse> Log(string logMessage) =>
+        new(new LogRequest { LogMessage = logMessage }, SyncVia<LogRequest, LogResponse, OperationCall<LogRequest, LogResponse>>());
+
+    /// <summary>Starts Login: <see cref="LoginRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<LoginRequest, LoginResponse> Login() =>
+        new(new LoginRequest(), SyncVia<LoginRequest, LoginResponse, OperationCall<LoginRequest, LoginResponse>>());
+
+    /// <summary>Starts Logout: <see cref="LogoutRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<LogoutRequest, LogoutResponse> Logout(Item ticket) =>
+        new(new LogoutRequest { Ticket = ticket }, SyncVia<LogoutRequest, LogoutResponse, OperationCall<LogoutRequest, LogoutResponse>>());
+
+    /// <summary>Starts Notify: <see cref="NotifyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<NotifyRequest, NotifyResponse> Notify(Id id, Attributes? attributes) =>
+        new(new NotifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Attributes = attributes }, SyncVia<NotifyRequest, NotifyResponse, OperationCall<NotifyRequest, NotifyResponse>>());
+
+    /// <summary>Starts Obliterate: <see cref="ObliterateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ObliterateRequest, ObliterateResponse> Obliterate(Id id) =>
+        new(new ObliterateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<ObliterateRequest, ObliterateResponse, OperationCall<ObliterateRequest, ObliterateResponse>>());
+
+    /// <summary>Starts Obtain Lease: <see cref="ObtainLeaseRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ObtainLeaseRequest, ObtainLeaseResponse> ObtainLease(Id id) =>
+        new(new ObtainLeaseRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<ObtainLeaseRequest, ObtainLeaseResponse, OperationCall<ObtainLeaseRequest, ObtainLeaseResponse>>());
+
+    /// <summary>Starts Ping: <see cref="PingRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<PingRequest, PingResponse> Ping() =>
+        new(new PingRequest(), SyncVia<PingRequest, PingResponse, OperationCall<PingRequest, PingResponse>>());
+
+    /// <summary>Starts PKCS#11: <see cref="Pkcs11Request"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<Pkcs11Request, Pkcs11Response> Pkcs11(uint function) =>
+        new(new Pkcs11Request { Function = function }, SyncVia<Pkcs11Request, Pkcs11Response, OperationCall<Pkcs11Request, Pkcs11Response>>());
+
+    /// <summary>Starts Poll: <see cref="PollRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<PollRequest, PollResponse> Poll(byte[] correlationValue) =>
+        new(new PollRequest { AsynchronousCorrelationValue = correlationValue }, SyncVia<PollRequest, PollResponse, OperationCall<PollRequest, PollResponse>>());
+
+    /// <summary>Starts Process: <see cref="ProcessRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ProcessRequest, ProcessResponse> Process(byte[] correlationValue) =>
+        new(new ProcessRequest { AsynchronousCorrelationValue = correlationValue }, SyncVia<ProcessRequest, ProcessResponse, OperationCall<ProcessRequest, ProcessResponse>>());
+
+    /// <summary>Starts Put: <see cref="PutRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<PutRequest, PutResponse> Put(Id id, Item @object) =>
+        new(new PutRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, PutFunction = Spec.PutFunction.New }, SyncVia<PutRequest, PutResponse, OperationCall<PutRequest, PutResponse>>());
+
+    /// <summary>Starts Query: <see cref="QueryRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<QueryRequest, QueryResponse> Query(IReadOnlyList<uint> queryFunctions) =>
+        new(new QueryRequest { QueryFunctions = queryFunctions }, SyncVia<QueryRequest, QueryResponse, OperationCall<QueryRequest, QueryResponse>>());
+
+    /// <summary>Starts Query Asynchronous Requests: <see cref="QueryAsynchronousRequestsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse> QueryAsynchronousRequests() =>
+        new(new QueryAsynchronousRequestsRequest(), SyncVia<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse, OperationCall<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse>>());
+
+    /// <summary>Starts Re-certify: <see cref="ReCertifyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ReCertifyRequest, ReCertifyResponse> ReCertify(Id id) =>
+        new(new ReCertifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<ReCertifyRequest, ReCertifyResponse, OperationCall<ReCertifyRequest, ReCertifyResponse>>());
+
+    /// <summary>Starts Re-Provision: <see cref="ReProvisionRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ReProvisionRequest, ReProvisionResponse> ReProvision() =>
+        new(new ReProvisionRequest(), SyncVia<ReProvisionRequest, ReProvisionResponse, OperationCall<ReProvisionRequest, ReProvisionResponse>>());
+
+    /// <summary>Starts Recover: <see cref="RecoverRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<RecoverRequest, RecoverResponse> Recover(Id id) =>
+        new(new RecoverRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, SyncVia<RecoverRequest, RecoverResponse, OperationCall<RecoverRequest, RecoverResponse>>());
+
+    /// <summary>Starts RNG Retrieve: <see cref="RngRetrieveRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<RngRetrieveRequest, RngRetrieveResponse> RngRetrieve(int dataLength) =>
+        new(new RngRetrieveRequest { DataLength = dataLength }, SyncVia<RngRetrieveRequest, RngRetrieveResponse, OperationCall<RngRetrieveRequest, RngRetrieveResponse>>());
+
+    /// <summary>Starts RNG Seed: <see cref="RngSeedRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<RngSeedRequest, RngSeedResponse> RngSeed(byte[] data) =>
+        new(new RngSeedRequest { Data = data }, SyncVia<RngSeedRequest, RngSeedResponse, OperationCall<RngSeedRequest, RngSeedResponse>>());
+
+    /// <summary>Starts Set Constraints: <see cref="SetConstraintsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<SetConstraintsRequest, SetConstraintsResponse> SetConstraints(Item? constraints) =>
+        new(new SetConstraintsRequest { Constraints = constraints }, SyncVia<SetConstraintsRequest, SetConstraintsResponse, OperationCall<SetConstraintsRequest, SetConstraintsResponse>>());
+
+    /// <summary>Starts Set Defaults: <see cref="SetDefaultsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<SetDefaultsRequest, SetDefaultsResponse> SetDefaults(Item? defaultsInformation) =>
+        new(new SetDefaultsRequest { DefaultsInformation = defaultsInformation }, SyncVia<SetDefaultsRequest, SetDefaultsResponse, OperationCall<SetDefaultsRequest, SetDefaultsResponse>>());
+
+    /// <summary>Starts Set Endpoint Role: <see cref="SetEndpointRoleRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<SetEndpointRoleRequest, SetEndpointRoleResponse> SetEndpointRole(uint endpointRole) =>
+        new(new SetEndpointRoleRequest { EndpointRole = endpointRole }, SyncVia<SetEndpointRoleRequest, SetEndpointRoleResponse, OperationCall<SetEndpointRoleRequest, SetEndpointRoleResponse>>());
+
+    /// <summary>Starts Validate: <see cref="ValidateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ValidateRequest, ValidateResponse> Validate() =>
+        new(new ValidateRequest(), SyncVia<ValidateRequest, ValidateResponse, OperationCall<ValidateRequest, ValidateResponse>>());
+}
+
+public partial class AsyncPool
+{
+    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>> AdjustAttribute(Id id, uint attributeReference, uint adjustmentType) =>
+        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, AsyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>>>());
+
+    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>> AdjustAttribute(Id id, VendorAttributeName attributeReference, uint adjustmentType) =>
+        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, AsyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>>>());
+
+    /// <summary>Starts Adjust Attribute: <see cref="AdjustAttributeRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>> AdjustAttribute(Id id, Item attributeReference, uint adjustmentType) =>
+        new(new AdjustAttributeRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), AttributeReference = ShortcutStarts.AttributeReference(attributeReference), AdjustmentType = adjustmentType }, AsyncVia<AdjustAttributeRequest, AdjustAttributeResponse, OperationCall<AdjustAttributeRequest, Task<AdjustAttributeResponse>>>());
+
+    /// <summary>Starts Archive: <see cref="ArchiveRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ArchiveRequest, Task<ArchiveResponse>> Archive(Id id) =>
+        new(new ArchiveRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<ArchiveRequest, ArchiveResponse, OperationCall<ArchiveRequest, Task<ArchiveResponse>>>());
+
+    /// <summary>Starts Cancel: <see cref="CancelRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CancelRequest, Task<CancelResponse>> Cancel(byte[] correlationValue) =>
+        new(new CancelRequest { AsynchronousCorrelationValue = correlationValue }, AsyncVia<CancelRequest, CancelResponse, OperationCall<CancelRequest, Task<CancelResponse>>>());
+
+    /// <summary>Starts Check: <see cref="CheckRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CheckRequest, Task<CheckResponse>> Check(Id id) =>
+        new(new CheckRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<CheckRequest, CheckResponse, OperationCall<CheckRequest, Task<CheckResponse>>>());
+
+    /// <summary>Starts Create Credential: <see cref="CreateCredentialRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateCredentialRequest, Task<CreateCredentialResponse>> CreateCredential(uint credentialType, Item credential) =>
+        new(new CreateCredentialRequest { CredentialType = credentialType, Credential = credential }, AsyncVia<CreateCredentialRequest, CreateCredentialResponse, OperationCall<CreateCredentialRequest, Task<CreateCredentialResponse>>>());
+
+    /// <summary>Starts Create Group: <see cref="CreateGroupRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateGroupRequest, Task<CreateGroupResponse>> CreateGroup() =>
+        new(new CreateGroupRequest(), AsyncVia<CreateGroupRequest, CreateGroupResponse, OperationCall<CreateGroupRequest, Task<CreateGroupResponse>>>());
+
+    /// <summary>Starts Create Split Key: <see cref="CreateSplitKeyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateSplitKeyRequest, Task<CreateSplitKeyResponse>> CreateSplitKey(int splitKeyParts, int splitKeyThreshold, uint splitKeyMethod) =>
+        new(new CreateSplitKeyRequest { SplitKeyParts = splitKeyParts, SplitKeyThreshold = splitKeyThreshold, SplitKeyMethod = splitKeyMethod, ObjectType = Spec.ObjectType.SplitKey }, AsyncVia<CreateSplitKeyRequest, CreateSplitKeyResponse, OperationCall<CreateSplitKeyRequest, Task<CreateSplitKeyResponse>>>());
+
+    /// <summary>Starts Create User: <see cref="CreateUserRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<CreateUserRequest, Task<CreateUserResponse>> CreateUser() =>
+        new(new CreateUserRequest(), AsyncVia<CreateUserRequest, CreateUserResponse, OperationCall<CreateUserRequest, Task<CreateUserResponse>>>());
+
+    /// <summary>Starts Deactivate: <see cref="DeactivateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DeactivateRequest, Task<DeactivateResponse>> Deactivate(Id id) =>
+        new(new DeactivateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<DeactivateRequest, DeactivateResponse, OperationCall<DeactivateRequest, Task<DeactivateResponse>>>());
+
+    /// <summary>Starts Decapsulate: <see cref="DecapsulateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DecapsulateRequest, Task<DecapsulateResponse>> Decapsulate(Id id, byte[] data) =>
+        new(new DecapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Data = data }, AsyncVia<DecapsulateRequest, DecapsulateResponse, OperationCall<DecapsulateRequest, Task<DecapsulateResponse>>>());
+
+    /// <summary>Starts Delegated Login: <see cref="DelegatedLoginRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DelegatedLoginRequest, Task<DelegatedLoginResponse>> DelegatedLogin(Item rights) =>
+        new(new DelegatedLoginRequest { Rights = rights }, AsyncVia<DelegatedLoginRequest, DelegatedLoginResponse, OperationCall<DelegatedLoginRequest, Task<DelegatedLoginResponse>>>());
+
+    /// <summary>Starts Derive Key: <see cref="DeriveKeyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DeriveKeyRequest, Task<DeriveKeyResponse>> DeriveKey(uint objectType, Id id, uint derivationMethod, Item derivationParameters) =>
+        new(new DeriveKeyRequest { ObjectType = objectType, UniqueIdentifiers = [ShortcutStarts.RequireId(id)], DerivationMethod = derivationMethod, DerivationParameters = derivationParameters }, AsyncVia<DeriveKeyRequest, DeriveKeyResponse, OperationCall<DeriveKeyRequest, Task<DeriveKeyResponse>>>());
+
+    /// <summary>Starts Discover Versions: <see cref="DiscoverVersionsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<DiscoverVersionsRequest, Task<DiscoverVersionsResponse>> DiscoverVersions() =>
+        new(new DiscoverVersionsRequest(), AsyncVia<DiscoverVersionsRequest, DiscoverVersionsResponse, OperationCall<DiscoverVersionsRequest, Task<DiscoverVersionsResponse>>>());
+
+    /// <summary>Starts Encapsulate: <see cref="EncapsulateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<EncapsulateRequest, Task<EncapsulateResponse>> Encapsulate(Id id) =>
+        new(new EncapsulateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<EncapsulateRequest, EncapsulateResponse, OperationCall<EncapsulateRequest, Task<EncapsulateResponse>>>());
+
+    /// <summary>Starts Export: <see cref="ExportRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ExportRequest, Task<ExportResponse>> Export(Id id) =>
+        new(new ExportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<ExportRequest, ExportResponse, OperationCall<ExportRequest, Task<ExportResponse>>>());
+
+    /// <summary>Starts Get Attribute List: <see cref="GetAttributeListRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<GetAttributeListRequest, Task<GetAttributeListResponse>> GetAttributeList(Id id) =>
+        new(new GetAttributeListRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<GetAttributeListRequest, GetAttributeListResponse, OperationCall<GetAttributeListRequest, Task<GetAttributeListResponse>>>());
+
+    /// <summary>Starts Get Constraints: <see cref="GetConstraintsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<GetConstraintsRequest, Task<GetConstraintsResponse>> GetConstraints() =>
+        new(new GetConstraintsRequest(), AsyncVia<GetConstraintsRequest, GetConstraintsResponse, OperationCall<GetConstraintsRequest, Task<GetConstraintsResponse>>>());
+
+    /// <summary>Starts Get Usage Allocation: <see cref="GetUsageAllocationRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<GetUsageAllocationRequest, Task<GetUsageAllocationResponse>> GetUsageAllocation(Id id, long usageLimitsCount) =>
+        new(new GetUsageAllocationRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), UsageLimitsCount = usageLimitsCount }, AsyncVia<GetUsageAllocationRequest, GetUsageAllocationResponse, OperationCall<GetUsageAllocationRequest, Task<GetUsageAllocationResponse>>>());
+
+    /// <summary>Starts Hash: <see cref="HashRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<HashRequest, Task<HashResponse>> Hash(Item cryptographicParameters, OperationData? data) =>
+        new(new HashRequest { CryptographicParameters = cryptographicParameters, Data = data }, AsyncVia<HashRequest, HashResponse, OperationCall<HashRequest, Task<HashResponse>>>());
+
+    /// <summary>Starts Import: <see cref="ImportRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ImportRequest, Task<ImportResponse>> Import(Id id, Item @object) =>
+        new(new ImportRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, ObjectType = ShortcutStarts.ObjectTypeOf(@object) }, AsyncVia<ImportRequest, ImportResponse, OperationCall<ImportRequest, Task<ImportResponse>>>());
+
+    /// <summary>Starts Interop: <see cref="InteropRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<InteropRequest, Task<InteropResponse>> Interop(uint interopFunction, string interopIdentifier) =>
+        new(new InteropRequest { InteropFunction = interopFunction, InteropIdentifier = interopIdentifier }, AsyncVia<InteropRequest, InteropResponse, OperationCall<InteropRequest, Task<InteropResponse>>>());
+
+    /// <summary>Starts Join Split Key: <see cref="JoinSplitKeyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<JoinSplitKeyRequest, Task<JoinSplitKeyResponse>> JoinSplitKey(uint objectType, IReadOnlyList<Id> uniqueIdentifiers) =>
+        new(new JoinSplitKeyRequest { ObjectType = objectType, UniqueIdentifiers = uniqueIdentifiers }, AsyncVia<JoinSplitKeyRequest, JoinSplitKeyResponse, OperationCall<JoinSplitKeyRequest, Task<JoinSplitKeyResponse>>>());
+
+    /// <summary>Starts Log: <see cref="LogRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<LogRequest, Task<LogResponse>> Log(string logMessage) =>
+        new(new LogRequest { LogMessage = logMessage }, AsyncVia<LogRequest, LogResponse, OperationCall<LogRequest, Task<LogResponse>>>());
+
+    /// <summary>Starts Login: <see cref="LoginRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<LoginRequest, Task<LoginResponse>> Login() =>
+        new(new LoginRequest(), AsyncVia<LoginRequest, LoginResponse, OperationCall<LoginRequest, Task<LoginResponse>>>());
+
+    /// <summary>Starts Logout: <see cref="LogoutRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<LogoutRequest, Task<LogoutResponse>> Logout(Item ticket) =>
+        new(new LogoutRequest { Ticket = ticket }, AsyncVia<LogoutRequest, LogoutResponse, OperationCall<LogoutRequest, Task<LogoutResponse>>>());
+
+    /// <summary>Starts Notify: <see cref="NotifyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<NotifyRequest, Task<NotifyResponse>> Notify(Id id, Attributes? attributes) =>
+        new(new NotifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Attributes = attributes }, AsyncVia<NotifyRequest, NotifyResponse, OperationCall<NotifyRequest, Task<NotifyResponse>>>());
+
+    /// <summary>Starts Obliterate: <see cref="ObliterateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ObliterateRequest, Task<ObliterateResponse>> Obliterate(Id id) =>
+        new(new ObliterateRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<ObliterateRequest, ObliterateResponse, OperationCall<ObliterateRequest, Task<ObliterateResponse>>>());
+
+    /// <summary>Starts Obtain Lease: <see cref="ObtainLeaseRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ObtainLeaseRequest, Task<ObtainLeaseResponse>> ObtainLease(Id id) =>
+        new(new ObtainLeaseRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<ObtainLeaseRequest, ObtainLeaseResponse, OperationCall<ObtainLeaseRequest, Task<ObtainLeaseResponse>>>());
+
+    /// <summary>Starts Ping: <see cref="PingRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<PingRequest, Task<PingResponse>> Ping() =>
+        new(new PingRequest(), AsyncVia<PingRequest, PingResponse, OperationCall<PingRequest, Task<PingResponse>>>());
+
+    /// <summary>Starts PKCS#11: <see cref="Pkcs11Request"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<Pkcs11Request, Task<Pkcs11Response>> Pkcs11(uint function) =>
+        new(new Pkcs11Request { Function = function }, AsyncVia<Pkcs11Request, Pkcs11Response, OperationCall<Pkcs11Request, Task<Pkcs11Response>>>());
+
+    /// <summary>Starts Poll: <see cref="PollRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<PollRequest, Task<PollResponse>> Poll(byte[] correlationValue) =>
+        new(new PollRequest { AsynchronousCorrelationValue = correlationValue }, AsyncVia<PollRequest, PollResponse, OperationCall<PollRequest, Task<PollResponse>>>());
+
+    /// <summary>Starts Process: <see cref="ProcessRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ProcessRequest, Task<ProcessResponse>> Process(byte[] correlationValue) =>
+        new(new ProcessRequest { AsynchronousCorrelationValue = correlationValue }, AsyncVia<ProcessRequest, ProcessResponse, OperationCall<ProcessRequest, Task<ProcessResponse>>>());
+
+    /// <summary>Starts Put: <see cref="PutRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<PutRequest, Task<PutResponse>> Put(Id id, Item @object) =>
+        new(new PutRequest { UniqueIdentifier = ShortcutStarts.RequireId(id), Object = @object, PutFunction = Spec.PutFunction.New }, AsyncVia<PutRequest, PutResponse, OperationCall<PutRequest, Task<PutResponse>>>());
+
+    /// <summary>Starts Query: <see cref="QueryRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<QueryRequest, Task<QueryResponse>> Query(IReadOnlyList<uint> queryFunctions) =>
+        new(new QueryRequest { QueryFunctions = queryFunctions }, AsyncVia<QueryRequest, QueryResponse, OperationCall<QueryRequest, Task<QueryResponse>>>());
+
+    /// <summary>Starts Query Asynchronous Requests: <see cref="QueryAsynchronousRequestsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<QueryAsynchronousRequestsRequest, Task<QueryAsynchronousRequestsResponse>> QueryAsynchronousRequests() =>
+        new(new QueryAsynchronousRequestsRequest(), AsyncVia<QueryAsynchronousRequestsRequest, QueryAsynchronousRequestsResponse, OperationCall<QueryAsynchronousRequestsRequest, Task<QueryAsynchronousRequestsResponse>>>());
+
+    /// <summary>Starts Re-certify: <see cref="ReCertifyRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ReCertifyRequest, Task<ReCertifyResponse>> ReCertify(Id id) =>
+        new(new ReCertifyRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<ReCertifyRequest, ReCertifyResponse, OperationCall<ReCertifyRequest, Task<ReCertifyResponse>>>());
+
+    /// <summary>Starts Re-Provision: <see cref="ReProvisionRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ReProvisionRequest, Task<ReProvisionResponse>> ReProvision() =>
+        new(new ReProvisionRequest(), AsyncVia<ReProvisionRequest, ReProvisionResponse, OperationCall<ReProvisionRequest, Task<ReProvisionResponse>>>());
+
+    /// <summary>Starts Recover: <see cref="RecoverRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<RecoverRequest, Task<RecoverResponse>> Recover(Id id) =>
+        new(new RecoverRequest { UniqueIdentifier = ShortcutStarts.RequireId(id) }, AsyncVia<RecoverRequest, RecoverResponse, OperationCall<RecoverRequest, Task<RecoverResponse>>>());
+
+    /// <summary>Starts RNG Retrieve: <see cref="RngRetrieveRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<RngRetrieveRequest, Task<RngRetrieveResponse>> RngRetrieve(int dataLength) =>
+        new(new RngRetrieveRequest { DataLength = dataLength }, AsyncVia<RngRetrieveRequest, RngRetrieveResponse, OperationCall<RngRetrieveRequest, Task<RngRetrieveResponse>>>());
+
+    /// <summary>Starts RNG Seed: <see cref="RngSeedRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<RngSeedRequest, Task<RngSeedResponse>> RngSeed(byte[] data) =>
+        new(new RngSeedRequest { Data = data }, AsyncVia<RngSeedRequest, RngSeedResponse, OperationCall<RngSeedRequest, Task<RngSeedResponse>>>());
+
+    /// <summary>Starts Set Constraints: <see cref="SetConstraintsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<SetConstraintsRequest, Task<SetConstraintsResponse>> SetConstraints(Item? constraints) =>
+        new(new SetConstraintsRequest { Constraints = constraints }, AsyncVia<SetConstraintsRequest, SetConstraintsResponse, OperationCall<SetConstraintsRequest, Task<SetConstraintsResponse>>>());
+
+    /// <summary>Starts Set Defaults: <see cref="SetDefaultsRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<SetDefaultsRequest, Task<SetDefaultsResponse>> SetDefaults(Item? defaultsInformation) =>
+        new(new SetDefaultsRequest { DefaultsInformation = defaultsInformation }, AsyncVia<SetDefaultsRequest, SetDefaultsResponse, OperationCall<SetDefaultsRequest, Task<SetDefaultsResponse>>>());
+
+    /// <summary>Starts Set Endpoint Role: <see cref="SetEndpointRoleRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<SetEndpointRoleRequest, Task<SetEndpointRoleResponse>> SetEndpointRole(uint endpointRole) =>
+        new(new SetEndpointRoleRequest { EndpointRole = endpointRole }, AsyncVia<SetEndpointRoleRequest, SetEndpointRoleResponse, OperationCall<SetEndpointRoleRequest, Task<SetEndpointRoleResponse>>>());
+
+    /// <summary>Starts Validate: <see cref="ValidateRequest"/> with these fields. From 1.6.0 on.</summary>
+    public OperationCall<ValidateRequest, Task<ValidateResponse>> Validate() =>
+        new(new ValidateRequest(), AsyncVia<ValidateRequest, ValidateResponse, OperationCall<ValidateRequest, Task<ValidateResponse>>>());
 }

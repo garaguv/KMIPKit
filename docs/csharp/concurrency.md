@@ -110,7 +110,7 @@ native worker thread.
 
 `AsyncPool` implements `IAsyncOperations` (`CreateAsync`, `GetAsync`,
 `EncryptAsync`..., each accepting an optional `CancellationToken`),
-`IAsyncShortcuts` (all the shortcuts whose `.Send()` returns `Task<TResponse>`),
+and has all the shortcuts, whose `.Send()` returns `Task<TResponse>`,
 `Retire(...)`, `DetectProfileAsync(...)`, `SendRawAsync(...)`, `Batch()`,
 `GetAsync()` for [one connection to keep](#keeping-one-connection),
 `IDisposable`, and `IAsyncDisposable`:

@@ -12,7 +12,7 @@ namespace KmipKit;
 /// All requests in flight advance on a single native worker thread; task continuations run asynchronously on the .NET thread pool.
 /// <see cref="GetAsync(CancellationToken)"/> takes one of its connections for several requests.
 /// </summary>
-public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable, IAsyncDisposable
+public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
 {
     private readonly HandleLock _lock;
     /// <summary>Guards which functions the pool has: to replace one, and to hold on to them for a request.</summary>
