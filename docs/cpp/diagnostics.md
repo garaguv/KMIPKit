@@ -10,7 +10,7 @@ Validate or inspect the encoded KMIP payload of any request before transmitting
 it over the network:
 
 ```cpp
-auto call = client.create_aes_key(256).name("preview-test");
+auto call = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("preview-test");
 call.validate(); // throws InvalidRequestError / InvalidArgumentError if invalid
 std::cout << call.preview() << '\n';
 

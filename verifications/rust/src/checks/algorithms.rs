@@ -10,7 +10,7 @@ use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{
     KeyBlock, KeyInformation, KeyValue, KeyWrappingData, ManagedObject,
 };
-use kmipkit::protocol::operations::{DerivationParameters, KeyWrappingSpecification};
+use kmipkit::protocol::operations::{DerivationParameters, KeyPurpose, KeyWrappingSpecification};
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod,
@@ -114,7 +114,7 @@ fn key_generation(s: &mut Session) {
             |s| {
                 let name = s.name();
                 let id = s
-                    .go("Create", |c| c.create_symmetric_key(algorithm, bits).usage(usage).name(name))?
+                    .go("Create", |c| c.create_symmetric_key(algorithm, bits, KeyPurpose::Encrypt).unwrap().usage(usage).name(name))?
                     .unique_identifier;
                 s.track(&id);
                 let key = kit::get_bytes(s, &id)?;

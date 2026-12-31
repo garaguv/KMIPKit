@@ -24,10 +24,12 @@ request act on the object of the request before it without the client
 knowing its identifier yet.
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 use kmipkit::protocol::Identifier;
 
 // The calls build the requests as usual: `into_request` instead of `send`.
-let create = client.create_aes_key(256).name("backups").into_request();
+let create = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").into_request();
 let activate = client.activate(Identifier::placeholder()).into_request();
 
 let mut batch = client.batch();
@@ -212,11 +214,11 @@ have them). It does so only when the request lets it:
 ```rust
 use std::time::Duration;
 use kmipkit::Error;
-use kmipkit::protocol::operations::CreateResponse;
+use kmipkit::protocol::operations::{CreateResponse, KeyPurpose};
 use kmipkit::spec::AsynchronousIndicator;
 
 let asked = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .asynchronous(AsynchronousIndicator::Optional)
     .send();
 let created: CreateResponse = match asked {

@@ -104,7 +104,9 @@ def test_common_shortcut_data_in_one_call(servers: Servers) -> None:
             aes = algorithm == "AES"
             of = AES if aes else CryptographicAlgorithm.CHACHA20POLY1305
             key, other = (
-                client.create_symmetric_key(of, 256, usage=USES, active=True).unique_identifier
+                client.create_symmetric_key(
+                    of, 256, KeyPurpose.ENCRYPT, usage=USES, active=True
+                ).unique_identifier
                 for _ in range(2)
             )
 
@@ -157,7 +159,9 @@ def test_common_shortcut_data_that_is_not_whole(servers: Servers) -> None:
                 said(refused.value, InvalidRequest, row[2])
             continue
         with on(servers, row[0]) as client:
-            key = client.create_aes_key(256, usage=USES, active=True).unique_identifier
+            key = client.create_aes_key(
+                256, KeyPurpose.ENCRYPT, usage=USES, active=True
+            ).unique_identifier
             with pytest.raises(InvalidResponse) as wrong:
                 made = client.encrypt_aes_gcm(key, b"a text")
                 assert what == "decrypt"
@@ -170,7 +174,7 @@ def test_common_shortcut_object_by_its_name(servers: Servers) -> None:
         given = to(servers, words)
         with Client(given) as client:
             made = [
-                client.create_aes_key(256, name="the name").unique_identifier
+                client.create_aes_key(256, KeyPurpose.ENCRYPT, name="the name").unique_identifier
                 for _ in range(int(count))
             ]
             for found in both(given, client, "find_by_name", "the name"):
@@ -243,7 +247,7 @@ def two_keys(client: Client, how: int | None = None) -> tuple[str | Id, str | Id
     given = Attributes()
     if how == WrapMode.UNPADDED:
         given.add_item(parameters.aes_key_wrap(False).to_item())
-    wrapping = client.create_aes_key_for(256, KeyPurpose.WRAP, attributes=given, active=True)
+    wrapping = client.create_aes_key(256, KeyPurpose.WRAP, attributes=given, active=True)
     key = client.register_symmetric_key(AES, bytes(range(16)), USES, active=True)
     return wrapping.unique_identifier, key.unique_identifier
 

@@ -18,7 +18,8 @@ use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, RevocationReason};
-use kmipkit::spec::{CryptographicUsageMask, RevocationReasonCode, Tag};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{RevocationReasonCode, Tag};
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
@@ -39,9 +40,8 @@ fn example(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), Error>
     //    rest.
     let name = common::unique_name("lifecycle");
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .name(&name)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?;
     let key = created.unique_identifier;
     made.push(key.clone());

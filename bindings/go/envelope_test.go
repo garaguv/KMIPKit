@@ -34,8 +34,7 @@ func acmeOptions(s *testServer) *kmipkit.Options {
 func kmsKey(t *testing.T, client *kmipkit.Client) string {
 	t.Helper()
 	ctx := context.Background()
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		t.Fatal(err)
 	}

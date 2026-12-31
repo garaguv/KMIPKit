@@ -11,6 +11,7 @@ import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.EventKind;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.IdKind;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
@@ -182,7 +183,7 @@ class SameEverywhereTest {
                     TestServer.get().options().requestHook(own.hook()));
                 Thread.ofPlatform().daemon().start(() -> {
                     try (client) {
-                        client.createSymmetricKey(CryptographicAlgorithm.AES, 128).send();
+                        client.createSymmetricKey(CryptographicAlgorithm.AES, 128, KeyPurpose.ENCRYPT).send();
                     }
                 });
             }

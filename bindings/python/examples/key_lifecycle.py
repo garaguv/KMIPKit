@@ -9,7 +9,7 @@ Destroyed Compromised (the state model, §4.57), so an Active key is revoked
 first: that works with every server. The library does not check the state;
 the server does.
 
-Each call is a shortcut of the Rust client (`client.create_aes_key(256)`,
+Each call is a shortcut of the Rust client (`client.create_aes_key(256, KeyPurpose.ENCRYPT)`,
 `client.activate(key)`...), with the same name and arguments
 (docs/python/shortcuts.md).
 
@@ -23,7 +23,7 @@ import sys
 from _common import name_of, retire, revocation_reason, run, unique_name
 
 from kmipkit import Client, Id
-from kmipkit.constants import CryptographicUsageMask, Tag
+from kmipkit.constants import KeyPurpose, Tag
 
 
 def print_state(client: Client, key: str | Id) -> None:
@@ -45,11 +45,7 @@ def example(client: Client) -> None:
         #    usage mask says what the key may do, and the server refuses the
         #    rest. `create_aes_key` puts the algorithm and the length in the
         #    attributes, then the name and the usage mask.
-        created = client.create_aes_key(
-            256,
-            name=name,
-            usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-        )
+        created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name=name)
         key = created.unique_identifier
         print(f"created {key}")
 

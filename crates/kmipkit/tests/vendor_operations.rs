@@ -8,7 +8,7 @@ use kmipkit::client::{CallOptions, HeaderFields, TimeStamp};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
 use kmipkit::protocol::objects::ManagedObject;
-use kmipkit::protocol::operations::Payload;
+use kmipkit::protocol::operations::{KeyPurpose, Payload};
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{AttestationType, Enumeration, Operation, ResultReason, Tag};
 use kmipkit::ttlv::{TagId, Ttlv, Value};
@@ -98,7 +98,12 @@ fn an_operation_of_kmip_takes_a_payload_of_the_program() {
     let get = Operation::Get.value();
     for version in VERSIONS {
         let (mut client, server) = connected(version);
-        let key = client.create_aes_key(256).send().unwrap().unique_identifier;
+        let key = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
         let named = client.get(&key).into_request().encode(version).unwrap();
         let options = CallOptions::new();
         let answer = client.send_operation(get, named.clone(), &options);
@@ -141,7 +146,12 @@ fn an_answer_about_another_object_is_refused_there_too() {
     let version = Version::V2_1;
     let server = Shared::new(&[version]);
     let mut client = Client::over(fake::AboutAnotherObject(server), version);
-    let key = client.create_aes_key(256).send().unwrap().unique_identifier;
+    let key = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     let named = client.get(&key).into_request().encode(version).unwrap();
     let get = Operation::Get.value();
     let answer = client.send_operation(get, named.clone(), &CallOptions::new());
@@ -154,7 +164,10 @@ fn an_answer_about_another_object_is_refused_there_too() {
 fn a_batch_takes_operations_of_a_vendor_among_the_others() {
     for version in VERSIONS {
         let (mut client, _server) = connected(version);
-        let create = client.create_aes_key(256).into_request();
+        let create = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .into_request();
         let get = client.get(Identifier::placeholder()).into_request();
         let mut batch = client
             .batch()
@@ -189,7 +202,10 @@ fn a_batch_takes_operations_of_a_vendor_among_the_others() {
 fn a_field_of_a_vendor_goes_in_one_request_of_a_batch() {
     for version in VERSIONS {
         let (mut client, server) = connected(version);
-        let create = client.create_aes_key(256).into_request();
+        let create = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .into_request();
         let field = |value| Ttlv::new(TagId::new(0x54_FFFF).unwrap(), Value::Integer(value));
         let mut other = client.batch();
         let stray = other.add(&create).unwrap();
@@ -306,7 +322,12 @@ fn the_fields_of_a_call_and_of_a_batch_are_in_their_header() {
 #[test]
 fn a_response_larger_than_the_client_takes_is_refused_by_the_server() {
     let (mut client, server) = connected(Version::V2_1);
-    let id = client.create_aes_key(256).send().unwrap().unique_identifier;
+    let id = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     let small = HeaderFields::new().maximum_response_size(64);
     let refused = client.get(&id).header_fields(small).send().unwrap_err();
     assert!(

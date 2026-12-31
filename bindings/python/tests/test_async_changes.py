@@ -37,6 +37,7 @@ from kmipkit.constants import (
     Encoding,
     ExtensionNames,
     HashingAlgorithm,
+    KeyPurpose,
     MaskNames,
     ObjectType,
     Status,
@@ -341,11 +342,11 @@ def test_the_hook_of_a_pool_over_a_transport() -> None:
         pool.set_request_hook(grouped)
         # The handler makes no keys: what it was sent is what counts.
         with pytest.raises(KmipError):
-            await pool.create_aes_key(256)
+            await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
         assert b"by-policy" in transport.seen[0]
         pool.set_request_hook(None)
         with pytest.raises(KmipError):
-            await pool.create_aes_key(256)
+            await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
         assert b"by-policy" not in transport.seen[1]
         await pool.aclose()
 

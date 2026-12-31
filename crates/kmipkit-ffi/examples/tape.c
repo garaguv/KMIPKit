@@ -15,9 +15,7 @@ static kmip_status create(kmip_client *client, const uint8_t *kad, size_t length
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, error);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
+    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     if (status == KMIP_STATUS_OK) {
         /* The unauthenticated KAD, no authenticated one, and the barcode. */
         status = kmip_tape_attributes_to_create(KMIP_TAPE_FORMAT_LTO6, kad, length, NULL, 0,

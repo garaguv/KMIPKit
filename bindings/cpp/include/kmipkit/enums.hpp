@@ -173,7 +173,7 @@ enum class TimeStamp : std::uint32_t {
 /// How a key is wrapped with an AES one (`get_wrapped_key`). From 2.0.0 on.
 enum class WrapMode : std::uint32_t {
     /// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
-    /// `create_aes_key_for` gives a key to wrap.
+    /// `create_aes_key` gives a key to wrap.
     Padded = 0u,
     /// AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
     Unpadded = 1u,

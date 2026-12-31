@@ -2684,7 +2684,7 @@ bool kmip_attributes_add_mask(kmip_attributes *attributes, uint32_t tag, uint32_
  * of a call (docs/shortcuts.md). False only if the list is null.
  *
  * An object has only one: it takes the place of the one that is in the list
- * already, as after `kmip_create_request_set_aes_key_for`.
+ * already, as after `kmip_create_request_set_aes_key`.
  */
 bool kmip_attributes_add_usage(kmip_attributes *attributes, uint32_t bits);
 
@@ -7457,71 +7457,6 @@ void kmip_connection_free(kmip_connection *connection);
 /* ---- shortcuts ---- */
 
 /**
- * Fills `request` as Rust's `client.create_symmetric_key(algorithm,
- * length)`: a *Create* of a *Symmetric Key* (`object_type`), whose
- * attributes are those of `attributes` with, put first, *Cryptographic
- * Algorithm* `algorithm` (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`) and
- * *Cryptographic Length* `length` in bits. `request->attributes` then
- * points to `attributes`, which stays the program's: it adds the name and
- * the usage (`kmip_attributes_add_name`, `kmip_attributes_add_usage`) and
- * frees it after the request is sent.
- *
- * `request` comes from `KMIP_CREATE_REQUEST_INIT`. Fails with
- * `KMIP_STATUS_INVALID_ARGUMENT` if it does not, or if `attributes` is
- * null or `algorithm` 0.
- */
-kmip_status kmip_create_request_set_symmetric_key(
-    kmip_create_request *request,
-    kmip_attributes *attributes,
-    uint32_t algorithm,
-    int32_t length,
-    kmip_error **error);
-
-/**
- * Fills `request` as Rust's `client.create_aes_key(length)`:
- * `kmip_create_request_set_symmetric_key` with
- * `KMIP_CRYPTOGRAPHIC_ALGORITHM_AES`. `length` is 128, 192 or 256.
- *
- * ```c
- * kmip_attributes *attributes = kmip_attributes_new();
- * kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
- * kmip_create_request_set_aes_key(&create, attributes, 256, &error);
- * kmip_attributes_add_name(attributes, "backups", 0);
- * kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
- *                                       KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
- * kmip_create(client, &create, &created, &error);
- * kmip_attributes_free(attributes);
- * ```
- */
-kmip_status kmip_create_request_set_aes_key(
-    kmip_create_request *request,
-    kmip_attributes *attributes,
-    int32_t length,
-    kmip_error **error);
-
-/**
- * Fills `request` as Rust's `client.create_key_pair(algorithm, length)`:
- * a *Create Key Pair* whose common attributes (for both keys) are those of
- * `common_attributes` with, put first, *Cryptographic Algorithm*
- * `algorithm` (`KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA`...) and *Cryptographic
- * Length* `length`. `request->common_attributes` then points to
- * `common_attributes`, which stays the program's. What each key may be
- * used for goes in lists of their own, `private_key_attributes` and
- * `public_key_attributes` (`kmip_attributes_add_usage`): Rust's
- * `.usage(private, public)`.
- *
- * `request` comes from `KMIP_CREATE_KEY_PAIR_REQUEST_INIT`. Fails with
- * `KMIP_STATUS_INVALID_ARGUMENT` if it does not, or if
- * `common_attributes` is null or `algorithm` 0.
- */
-kmip_status kmip_create_key_pair_request_set_algorithm(
-    kmip_create_key_pair_request *request,
-    kmip_attributes *common_attributes,
-    uint32_t algorithm,
-    int32_t length,
-    kmip_error **error);
-
-/**
  * To encrypt and decrypt data. Of a pair, the public key encrypts and the
  * private one decrypts.
  */
@@ -7545,22 +7480,26 @@ kmip_status kmip_create_key_pair_request_set_algorithm(
 #define KMIP_KEY_PURPOSE_KEY_AGREEMENT 4u
 
 /**
- * Fills `request` as Rust's `client.create_aes_key_for(length, purpose)`: a
- * *Create* of an AES key of 128, 192 or 256 bits whose *Cryptographic Usage
- * Mask* is the least that `purpose` needs, `KMIP_KEY_PURPOSE_ENCRYPT` or
- * `KMIP_KEY_PURPOSE_WRAP`. The rest is as in
- * `kmip_create_request_set_symmetric_key`, with that mask after the length.
+ * Fills `request` as Rust's `client.create_aes_key(length, purpose)`: a
+ * *Create* of a *Symmetric Key* (`object_type`) of AES, of 128, 192 or 256 bits,
+ * whose *Cryptographic Usage Mask* is the least that `purpose` needs,
+ * `KMIP_KEY_PURPOSE_ENCRYPT` or `KMIP_KEY_PURPOSE_WRAP`. Its attributes are those
+ * of `attributes` with, put first, the algorithm, the length and that mask.
+ * `request->attributes` then points to `attributes`, which stays the program's:
+ * it adds the rest (`kmip_attributes_add_name`), and frees it after the request
+ * is sent. `kmip_attributes_add_usage` puts another mask in the place of that one.
  *
  * ```c
  * kmip_attributes *attributes = kmip_attributes_new();
  * kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
- * kmip_create_request_set_aes_key_for(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
+ * kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
  * kmip_attributes_add_active(attributes);
  * kmip_create(client, &create, &created, &error);
  * kmip_attributes_free(attributes);
  * ```
  *
- * This and the four below take a null `request` too, and then fill only the
+ * `request` comes from `KMIP_CREATE_REQUEST_INIT`. This and the six below take a
+ * null one too, and then fill only the
  * lists. They fail with `KMIP_STATUS_INVALID_ARGUMENT` if a list is null, or an
  * enumeration is not one of KMIP, and with `KMIP_STATUS_INVALID_REQUEST` if no
  * such key is made: another purpose or length. Nothing is then written.
@@ -7569,9 +7508,25 @@ kmip_status kmip_create_key_pair_request_set_algorithm(
  * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
  * wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
  */
-kmip_status kmip_create_request_set_aes_key_for(
+kmip_status kmip_create_request_set_aes_key(
     kmip_create_request *request,
     kmip_attributes *attributes,
+    int32_t length,
+    uint32_t purpose,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.create_symmetric_key(algorithm, length,
+ * purpose)`: a *Create* of a key of any symmetric algorithm
+ * (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`), `length` bits long, to encrypt or to wrap,
+ * for what has no function of its own, as Camellia. Neither the length nor what
+ * the algorithm can do is checked: the server says it. The rest is as in
+ * `kmip_create_request_set_aes_key`.
+ */
+kmip_status kmip_create_request_set_symmetric_key(
+    kmip_create_request *request,
+    kmip_attributes *attributes,
+    uint32_t algorithm,
     int32_t length,
     uint32_t purpose,
     kmip_error **error);
@@ -7581,7 +7536,7 @@ kmip_status kmip_create_request_set_aes_key_for(
  * length)`: a *Create* of a key of `length` bits, 112 or more in whole bytes,
  * to make and verify HMAC codes with `hashing_algorithm`
  * (`KMIP_HASHING_ALGORITHM_*`). The rest is as in
- * `kmip_create_request_set_aes_key_for`.
+ * `kmip_create_request_set_aes_key`.
  *
  * The server decides whether the key may be taken out of it;
  * `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
@@ -7603,7 +7558,7 @@ kmip_status kmip_create_request_set_hmac_key(
  * sent; `request` then points to them. What it adds is first in each.
  *
  * `request` is null or comes from `KMIP_CREATE_KEY_PAIR_REQUEST_INIT`. It fails
- * as `kmip_create_request_set_aes_key_for` does.
+ * as `kmip_create_request_set_aes_key` does.
  *
  * The server decides whether the private key may be taken out of it;
  * `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
@@ -7638,6 +7593,24 @@ kmip_status kmip_create_key_pair_request_set_ec(
     kmip_attributes *private_key_attributes,
     kmip_attributes *public_key_attributes,
     uint32_t curve,
+    uint32_t purpose,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.create_key_pair(algorithm, length,
+ * purpose)`: a *Create Key Pair* of any algorithm
+ * (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`), `length` bits long, each of whose keys can
+ * only do its part of `purpose`, for what has no function of its own, as DSA.
+ * Neither the length nor what the algorithm can do is checked: the server says
+ * it. The rest is as in `kmip_create_key_pair_request_set_rsa`.
+ */
+kmip_status kmip_create_key_pair_request_set_algorithm(
+    kmip_create_key_pair_request *request,
+    kmip_attributes *common_attributes,
+    kmip_attributes *private_key_attributes,
+    kmip_attributes *public_key_attributes,
+    uint32_t algorithm,
+    int32_t length,
     uint32_t purpose,
     kmip_error **error);
 
@@ -8047,7 +8020,7 @@ kmip_status kmip_derive_key_request_set_aes_pbkdf2(
 
 /**
  * AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
- * `kmip_create_request_set_aes_key_for` gives a key to wrap.
+ * `kmip_create_request_set_aes_key` gives a key to wrap.
  */
 #define KMIP_WRAP_MODE_PADDED 0u
 

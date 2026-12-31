@@ -236,7 +236,7 @@ fn common_protected_for_years() {
     let mut client = on("plain");
     for row in rows("protected_for_years") {
         let years = row[1].parse().unwrap();
-        let key = client.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+        let key = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
         if row[0] == "not" {
             let made = key.protected_for(years, ProtectionLevel::High);
             let words = format!("1 to 136 years, and not for {years}");
@@ -253,14 +253,14 @@ fn common_protected_for_years() {
     }
     // A server that keeps nothing of it is no error: what it kept is told.
     let mut drops = on("drops-protection");
-    let key = drops.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+    let key = drops.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     let key = key.protected_for(13, ProtectionLevel::High).unwrap();
     let key = key.send().unwrap().unique_identifier;
     let kept = drops.get_protection(key).send().unwrap();
     assert_eq!(kept, Protection::default());
     // What it says in another type is not that it does not say it.
     let mut other = on("another-type");
-    let key = other.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+    let key = other.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     let key = key.protected_for(13, ProtectionLevel::High).unwrap();
     let key = key.send().unwrap().unique_identifier;
     let kept = other.get_protection(key).send().unwrap();
@@ -269,14 +269,12 @@ fn common_protected_for_years() {
     assert_eq!(kept.unread, [Tag::ProtectionPeriod]);
     // And a refusal comes as it is.
     let mut refuses = on("refuses-protection");
-    let key = refuses
-        .create_aes_key_for(256, KeyPurpose::Encrypt)
-        .unwrap();
+    let key = refuses.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     let made = key.protected_for(13, ProtectionLevel::High).unwrap().send();
     let refused = made.unwrap_err();
     assert_eq!(refused.kind(), ErrorKind::Server);
     assert!(refused.to_string().contains("not so safe"), "{refused}");
-    let key = client.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+    let key = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     is_refused(key.nist_security_category(5).validate(), "KMIP 2.1");
 }
 

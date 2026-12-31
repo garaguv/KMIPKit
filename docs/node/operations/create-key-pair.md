@@ -27,11 +27,9 @@ Makes an RSA pair of 3072 bits: the private key signs and the public key
 verifies.
 
 ```ts
-import { CryptographicAlgorithm, CryptographicUsageMask } from 'kmipkit';
+import { CryptographicAlgorithm, KeyPurpose } from 'kmipkit';
 
-const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 3072, {
-  usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
-});
+const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 3072, KeyPurpose.SIGN);
 console.log('private key:', pair.privateKeyUniqueIdentifier);
 console.log('public key:', pair.publicKeyUniqueIdentifier);
 ```
@@ -54,17 +52,16 @@ import {
   Attributes,
   CryptographicAlgorithm,
   cryptographicDomainParameters,
-  CryptographicUsageMask,
+  KeyPurpose,
   RecommendedCurve,
 } from 'kmipkit';
 
 const curve = cryptographicDomainParameters({
   recommendedCurve: RecommendedCurve.P_256,
 });
-const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
+const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN, {
   commonAttributes: new Attributes(curve),
   name: ['orders-signing-private', 'orders-signing-public'],
-  usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
 });
 
 // Two objects: each one is activated on its own.

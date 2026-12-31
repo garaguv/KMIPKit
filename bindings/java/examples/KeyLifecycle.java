@@ -2,6 +2,7 @@ import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.Tag;
 import java.util.List;
@@ -18,8 +19,8 @@ import java.util.List;
  * <em>Deactivate</em>: {@code client.retire} sends the right one.
  *
  * <p>Each request is started with a shortcut, the Rust client's call of the
- * same name ({@code client.createAesKey(256)} is Rust's
- * {@code client.create_aes_key(256)}), refined, and sent with {@code send()}.
+ * same name ({@code client.createAesKey(256, KeyPurpose.ENCRYPT)} is Rust's
+ * {@code client.create_aes_key(256, KeyPurpose::Encrypt)}), refined, and sent with {@code send()}.
  */
 public final class KeyLifecycle {
     private KeyLifecycle() {}
@@ -44,9 +45,8 @@ public final class KeyLifecycle {
             //    The usage mask says what the key may do, and the server
             //    refuses the rest. createAesKey fills the algorithm and the
             //    length; name and usage add those attributes after them.
-            key = client.createAesKey(256)
+            key = client.createAesKey(256, KeyPurpose.ENCRYPT)
                 .name(name)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
                 .send()
                 .uniqueIdentifier();
             System.out.println("created " + key);

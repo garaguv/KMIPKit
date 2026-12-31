@@ -761,7 +761,7 @@ int main() {
                 throw std::runtime_error("the listener fails");
             });
             auto client = Client::connect(options(server().port, guard.hook()));
-            KMIP_CHECK(!client.create_aes_key(128).send().unique_identifier.text.empty());
+            KMIP_CHECK(!client.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).send().unique_identifier.text.empty());
             KMIP_CHECK_EQ(told, 1);
         }},
     });

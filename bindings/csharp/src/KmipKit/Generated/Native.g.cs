@@ -1101,16 +1101,10 @@ internal static unsafe partial class Native
     internal static partial void kmip_connection_free(nint connection);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_create_request_set_symmetric_key(nint request, nint attributes, uint algorithm, int length, nint error);
+    internal static partial uint kmip_create_request_set_aes_key(nint request, nint attributes, int length, uint purpose, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_create_request_set_aes_key(nint request, nint attributes, int length, nint error);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_create_key_pair_request_set_algorithm(nint request, nint commonAttributes, uint algorithm, int length, nint error);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_create_request_set_aes_key_for(nint request, nint attributes, int length, uint purpose, nint error);
+    internal static partial uint kmip_create_request_set_symmetric_key(nint request, nint attributes, uint algorithm, int length, uint purpose, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_create_request_set_hmac_key(nint request, nint attributes, uint hashingAlgorithm, int length, nint error);
@@ -1120,6 +1114,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_create_key_pair_request_set_ec(nint request, nint commonAttributes, nint privateKeyAttributes, nint publicKeyAttributes, uint curve, uint purpose, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_create_key_pair_request_set_algorithm(nint request, nint commonAttributes, nint privateKeyAttributes, nint publicKeyAttributes, uint algorithm, int length, uint purpose, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_create_key_pair_request_set_algorithm_of(nint request, nint commonAttributes, nint privateKeyAttributes, nint publicKeyAttributes, uint algorithm, nint error);
@@ -1903,13 +1900,12 @@ internal static unsafe partial class Native
         "kmip_connection_receive",
         "kmip_connection_reply",
         "kmip_connection_free",
-        "kmip_create_request_set_symmetric_key",
         "kmip_create_request_set_aes_key",
-        "kmip_create_key_pair_request_set_algorithm",
-        "kmip_create_request_set_aes_key_for",
+        "kmip_create_request_set_symmetric_key",
         "kmip_create_request_set_hmac_key",
         "kmip_create_key_pair_request_set_rsa",
         "kmip_create_key_pair_request_set_ec",
+        "kmip_create_key_pair_request_set_algorithm",
         "kmip_create_key_pair_request_set_algorithm_of",
         "kmip_register_request_set_object",
         "kmip_retire",

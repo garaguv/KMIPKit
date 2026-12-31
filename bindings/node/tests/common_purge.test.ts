@@ -11,6 +11,7 @@ import {
   Client,
   type ErrorValues,
   InvalidRequest,
+  KeyPurpose,
   KmipError,
   Operation,
   PlanChanged,
@@ -38,7 +39,9 @@ async function ways(script: string) {
     const [port] = await server.tell(`script ${script}`, 'script');
     const options = server.options({ port: port!, version: Version.V3_0 });
     const client = closing(await Client.connect(options));
-    const { uniqueIdentifier: key } = await client.createAesKey(256, { name: 'purged' });
+    const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
+      name: 'purged',
+    });
     await client.activate(key);
     const by = asynchronous ? closing(await AsyncPool.connect(options, 1)) : client;
     // A plan changes nothing.

@@ -4,6 +4,7 @@ import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Retry;
 import io.github.kmipkit.spec.BlockCipherMode;
@@ -59,9 +60,8 @@ public final class AsyncPoolExample {
                 .cryptographicAlgorithm(CryptographicAlgorithm.AES)
                 .item();
             // join() waits for one answer: here, the key, before anything else.
-            Id key = pool.createAesKey(256)
+            Id key = pool.createAesKey(256, KeyPurpose.ENCRYPT)
                 .name(Common.uniqueName("async"))
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
                 .send()
                 .join().uniqueIdentifier();
             try {

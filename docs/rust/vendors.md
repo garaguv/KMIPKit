@@ -24,11 +24,13 @@ vendor names keep it.
 ## Sending
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 use kmipkit::vendors::cosmian;
 
 // A value the vendor adds to an enumeration of KMIP:
 client
-    .create_key_pair(cosmian::CryptographicAlgorithm::Covercrypt, 256)
+    .create_key_pair(cosmian::CryptographicAlgorithm::Covercrypt, 256, KeyPurpose::Sign)?
     .send()?;
 
 client

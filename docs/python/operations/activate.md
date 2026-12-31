@@ -33,14 +33,13 @@ program does not know yet. Each request of the batch has its own result.
 
 ```python
 from kmipkit import Id
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose
 
 batch = client.batch()
 created = batch.create_aes_key(
     256,
-    name="sessions-2026",
-    usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-)
+    KeyPurpose.ENCRYPT,
+    name="sessions-2026")
 activated = batch.activate(Id.placeholder())
 results = batch.send()
 

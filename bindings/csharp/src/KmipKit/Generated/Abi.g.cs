@@ -483,7 +483,7 @@ public static class Abi
 
     /// <summary>
     /// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
-    /// <c>kmip_create_request_set_aes_key_for</c> gives a key to wrap.
+    /// <c>kmip_create_request_set_aes_key</c> gives a key to wrap.
     /// </summary>
     public const uint WrapModePadded = 0u;
 

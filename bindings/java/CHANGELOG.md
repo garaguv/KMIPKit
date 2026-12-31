@@ -1298,7 +1298,7 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
 - The shortcuts of the Rust client, with its names in Java's case
   (`docs/java/shortcuts.md`, decision 0028): the 24 starts of
   `docs/shortcuts.md` on `Client` (the interface `Shortcuts`) and on
-  `AsyncPool` (`AsyncShortcuts`), from `createAesKey(256)` to
+  `AsyncPool` (`AsyncShortcuts`), from `createAesKey(256, KeyPurpose.ENCRYPT)` to
   `macVerify(id, data, mac)`, each taking an identifier as a `String` or an
   `Id`; they return `CreateCall`, `GetCall`, `EncryptCall`... (and
   `OperationCall` for the operations with nothing to refine), generic in

@@ -53,20 +53,18 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      * 1. Create. The server makes the key; it never has to leave it. The
      *    usage mask says what the key may do, and the server refuses the
      *    rest. kmip_create_request_set_aes_key fills the request as Rust's
-     *    client.create_aes_key(256) does (a Symmetric Key, AES, 256 bits)
+     *    client.create_aes_key(256, KeyPurpose::Encrypt) does (a Symmetric Key, AES, 256 bits)
      *    and points it to the list of attributes, to which the name and
      *    the usage are added: Rust's .name(name).usage(...).
      */
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    status = kmip_create_request_set_aes_key(&create, attributes, 256, error);
+    status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     if (status != KMIP_STATUS_OK) {
         kmip_attributes_free(attributes);
         return status;
     }
     kmip_attributes_add_name(attributes, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     status = kmip_create(client, &create, &created, error);
     /* What a request points to is only read during the call. */

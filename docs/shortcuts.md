@@ -9,14 +9,14 @@ things ([decision 0028](decisions/0028-shortcuts-in-every-binding.md)):
 
 | Language | The same request | The whole list, with the Rust name of each |
 |---|---|---|
-| Rust | `client.create_aes_key(256).name("backups").usage(ENCRYPT \| DECRYPT).send()?` | [rust/shortcuts.md](rust/shortcuts.md) |
-| Java | `client.createAesKey(256).name("backups").usage(ENCRYPT \| DECRYPT).send()` | [java/shortcuts.md](java/shortcuts.md) |
-| C# | `client.CreateAesKey(256).WithName("backups").WithUsage(Encrypt \| Decrypt).Send()` | [csharp/shortcuts.md](csharp/shortcuts.md) |
-| C++ | `client.create_aes_key(256).name("backups").usage(Encrypt \| Decrypt).send()` | [cpp/shortcuts.md](cpp/shortcuts.md) |
-| Python | `client.create_aes_key(256, name="backups", usage=ENCRYPT \| DECRYPT)` | [python/shortcuts.md](python/shortcuts.md) |
-| Go | `client.CreateAESKey(ctx, 256, kmipkit.WithName("backups"), kmipkit.WithUsage(...))` | [go/shortcuts.md](go/shortcuts.md) |
-| Node.js | `await client.createAesKey(256, { name: 'backups', usage: ENCRYPT \| DECRYPT })` | [node/shortcuts.md](node/shortcuts.md) |
-| C | `kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, then `kmip_attributes_add_name`, `kmip_attributes_add_usage` | [c/shortcuts.md](c/shortcuts.md) |
+| Rust | `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()?` | [rust/shortcuts.md](rust/shortcuts.md) |
+| Java | `client.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send()` | [java/shortcuts.md](java/shortcuts.md) |
+| C# | `client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("backups").Send()` | [csharp/shortcuts.md](csharp/shortcuts.md) |
+| C++ | `client.create_aes_key(256, KeyPurpose::Encrypt).name("backups").send()` | [cpp/shortcuts.md](cpp/shortcuts.md) |
+| Python | `client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups")` | [python/shortcuts.md](python/shortcuts.md) |
+| Go | `client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))` | [go/shortcuts.md](go/shortcuts.md) |
+| Node.js | `await client.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'backups' })` | [node/shortcuts.md](node/shortcuts.md) |
+| C | `kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error)`, then `kmip_attributes_add_name` | [c/shortcuts.md](c/shortcuts.md) |
 
 A shortcut builds the same request the request form builds: what it sends
 is the same, and so is everything that can be done with a request (send it,
@@ -31,10 +31,9 @@ arguments do not say. They are the same in every language.
 | Shortcut (Rust) | Operation | What it fills besides its arguments |
 |---|---|---|
 | `create(object_type)` | *Create* | nothing |
-| `create_symmetric_key(algorithm, length)` | *Create* | *Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm* and *Cryptographic Length*, first in the list |
-| `create_aes_key(length)` | *Create* | as `create_symmetric_key`, with the algorithm *AES* |
-| `create_key_pair(algorithm, length)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys) |
-| `create_aes_key_for(length, purpose)` | *Create* | as `create_aes_key`, and a *Cryptographic Usage Mask*: *Encrypt* and *Decrypt*, or *Wrap Key* and *Unwrap Key* |
+| `create_symmetric_key(algorithm, length, purpose)` | *Create* | *Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm*, *Cryptographic Length* and *Cryptographic Usage Mask* (*Encrypt* and *Decrypt*, or *Wrap Key* and *Unwrap Key*), first in the list |
+| `create_key_pair(algorithm, length, purpose)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys), and the usage of each key: *Sign* and *Verify*, *Decrypt* and *Encrypt*, *Unwrap Key* and *Wrap Key*, or in both *Key Agreement* and *Derive Key* |
+| `create_aes_key(length, purpose)` | *Create* | as `create_symmetric_key`, with the algorithm *AES*, whose length is checked |
 | `create_hmac_key(hashing_algorithm, length)` | *Create* | as `create_symmetric_key`, with the HMAC of that hash, and the usage *MAC Generate* and *MAC Verify* |
 | `create_rsa_key_pair(length, purpose)` | *Create Key Pair* | as `create_key_pair`, with *RSA*, and the usage of each key: *Sign* and *Verify*, *Decrypt* and *Encrypt*, or *Unwrap Key* and *Wrap Key* |
 | `create_ec_key_pair(curve, purpose)` | *Create Key Pair* | *Cryptographic Algorithm* (*EC* to sign, *ECDH* to agree on a secret), the *Cryptographic Length* in the name of the curve and *Cryptographic Domain Parameters* with it; the usage *Sign* and *Verify*, or in both keys *Key Agreement* and *Derive Key* |
@@ -95,7 +94,7 @@ use kmipkit::protocol::operations::KeyPurpose;
 
 // A key that never leaves the server, not even wrapped.
 let key = client
-    .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .name("cards")
     .extractable(false)
     .active()
@@ -142,7 +141,7 @@ let of_password = client
 
 // A key to derive others from, and one of them.
 let parent = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .usage(CryptographicUsageMask::DERIVE_KEY)
     .active()
     .send()?
@@ -155,7 +154,7 @@ let for_invoices = client
 
 // A key to wrap others with; and one of them, read wrapped with it and stored again.
 let wrapping_key = client
-    .create_aes_key_for(256, KeyPurpose::Wrap)?
+    .create_aes_key(256, KeyPurpose::Wrap)?
     .active()
     .send()?
     .unique_identifier;
@@ -219,7 +218,7 @@ in its memory; and the envelope for the rest.
   as a text.
 - **Wrapped keys.** The bytes of the key, wrapped alone (*No Encoding*). How it is
   wrapped is said, the same, in the three places where KMIP has it: in the key that
-  `create_aes_key_for` makes to wrap, in the *Get*, and in the *Register* or the *Import*. A server has
+  `create_aes_key` makes to wrap, in the *Get*, and in the *Register* or the *Import*. A server has
   to refuse in the *Get* what the wrapping key does not say (KMIP 2.1 §7.18).
 
   | `how` | |

@@ -176,7 +176,7 @@ public class ConnectionTest
             server.Options(server.Another("links-by-name")).WithVersion(KmipVersion.V3_0));
         InventoryCertificate web =
             Certificates.List(client, TimeSpan.Zero).Certificates.First(one => one.Names.Contains("web"));
-        Id key = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256).Send().PublicKeyUniqueIdentifier!;
+        Id key = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign).Send().PublicKeyUniqueIdentifier!;
         client.Activate(key).Send();
         Assert.Equal(IdKind.Reference, key.Kind);
         var asText = new RenewOptions { PublicKey = key.Text };

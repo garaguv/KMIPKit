@@ -196,7 +196,7 @@ def test_common_post_quantum_key_in_a_file(servers: Servers) -> None:
 def test_common_protected_for_years(servers: Servers) -> None:
     def made(client: Client, years: int, level: int) -> str | Id:
         given = Attributes().add_protection(years, level)
-        key = client.create_aes_key_for(256, KeyPurpose.ENCRYPT, attributes=given, active=True)
+        key = client.create_aes_key(256, KeyPurpose.ENCRYPT, attributes=given, active=True)
         return key.unique_identifier
 
     given = to(servers, "plain")
@@ -211,7 +211,7 @@ def test_common_protected_for_years(servers: Servers) -> None:
             key = made(client, int(years), level)
             assert both(given, client, "get_protection", key) == [kept, kept]
         category = Attributes().add_integer(Tag.NIST_SECURITY_CATEGORY, 5)
-        create = client.create_aes_key_for
+        create = client.create_aes_key
         is_refused("KMIP 2.1", create, 256, KeyPurpose.ENCRYPT, attributes=category)
     with on(servers, "drops-protection") as client:
         kept = client.get_protection(made(client, 13, ProtectionLevel.HIGH))

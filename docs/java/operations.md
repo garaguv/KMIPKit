@@ -16,7 +16,7 @@ QueryResponse server = client.query(new QueryRequest()
 System.out.println(server.vendorIdentification());
 
 // A shortcut.
-CreateResponse created = client.createAesKey(256).name("backups").send();
+CreateResponse created = client.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send();
 System.out.println(created.uniqueIdentifier().text());
 ```
 
@@ -329,7 +329,7 @@ client.notify(new NotifyRequest()                                               
 
 | | How |
 |---|---|
-| A request started from what it always needs, as in Rust | `client.createAesKey(256)`, `client.get(key)`... and `.send()` ([shortcuts](shortcuts.md)) |
+| A request started from what it always needs, as in Rust | `client.createAesKey(256, KeyPurpose.ENCRYPT)`, `client.get(key)`... and `.send()` ([shortcuts](shortcuts.md)) |
 | Several requests in one message | `client.batch()` ([batches](batches.md)) |
 | Taking an object out of use whatever its state | `client.retire(id, reason).send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object)) |
 | Any request, with a `Call` (asynchronous indicator, vendor fields, the settings of that request) | `client.send(request, call)` ([a call](requests.md#more-than-the-fields-a-call)) |

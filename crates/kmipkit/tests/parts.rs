@@ -15,6 +15,7 @@ use kmipkit::client::{ClientBuilder, Interrupted, Parts, Retry, Unverified, Verd
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     AsynchronousIndicator, BlockCipherMode as Mode, CryptographicAlgorithm, HashingAlgorithm,
     Operation, PaddingMethod, ResultReason, ResultStatus, Tag, ValidityIndicator,
@@ -169,7 +170,11 @@ fn sha256() -> CryptographicParameters {
 }
 
 fn aes(client: &mut Client) -> Identifier {
-    let made = client.create_aes_key(256).send().unwrap();
+    let made = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.activate(&made.unique_identifier).send().unwrap();
     made.unique_identifier
 }
@@ -341,7 +346,9 @@ fn the_parts_give_what_one_request_gives() {
 fn a_signature_of_parts_is_of_the_whole() {
     let wire = Wire::new();
     let mut client = wire.client(Version::V2_1);
-    let pair = client.create_key_pair(CryptographicAlgorithm::Rsa, 2048);
+    let pair = client
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+        .unwrap();
     let pair = pair.send().unwrap();
     for id in [
         &pair.private_key_unique_identifier,
@@ -940,7 +947,7 @@ macro_rules! gives_the_same {
         let valid = Some(ValidityIndicator::Valid.into());
         let end = all!($on.mac_verify(&mac_key, b"", mac));
         assert_eq!(end.validity_indicator, valid);
-        let pair = client.create_key_pair(CryptographicAlgorithm::Rsa, 2048);
+        let pair = client.create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign).unwrap();
         let pair = pair.send().unwrap();
         let ids = [&pair.private_key_unique_identifier, &pair.public_key_unique_identifier];
         for id in ids {

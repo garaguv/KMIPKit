@@ -2,6 +2,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.GetResponse;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.spec.CryptographicUsageMask;
@@ -78,8 +79,7 @@ public final class Quickstart {
             // The server makes a 256-bit AES key and answers with its
             // identifier. A shortcut starts the request, its methods add to
             // it, send() sends it: the same names as Rust's.
-            Id id = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
+            Id id = client.createAesKey(256, KeyPurpose.ENCRYPT)
                 .send()
                 .uniqueIdentifier();
             System.out.println("created " + id);

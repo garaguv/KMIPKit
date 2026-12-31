@@ -110,7 +110,7 @@ public sealed class CommonShortcutsTest
                 continue;
             }
             using var on = new On("plain");
-            Id Make() => on.Client.CreateSymmetricKey(AlgorithmOf(row[0]), 256).WithUsage(Uses).WithActive().Send()
+            Id Make() => on.Client.CreateSymmetricKey(AlgorithmOf(row[0]), 256, KeyPurpose.Encrypt).WithUsage(Uses).WithActive().Send()
                 .UniqueIdentifier!;
             Id key = Make(), other = Make();
             foreach (string text in new[] { "a text", "" })
@@ -174,7 +174,7 @@ public sealed class CommonShortcutsTest
                 await Refused(ErrorKind.InvalidRequest, row[3], () => Task.FromResult(on.Client.DecryptAesGcm(given)));
                 continue;
             }
-            Id key = on.Client.CreateAesKey(256).WithUsage(Uses).WithActive().Send().UniqueIdentifier!;
+            Id key = on.Client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(Uses).WithActive().Send().UniqueIdentifier!;
             var encrypt = on.Client.EncryptAesGcm(key, Text("a text"));
             if (row[0] == "encrypt")
             {
@@ -196,7 +196,7 @@ public sealed class CommonShortcutsTest
             var made = new List<Id>();
             for (int n = 0; n < Number(row[1]); n++)
             {
-                made.Add(on.Client.CreateAesKey(256).WithName("the name").Send().UniqueIdentifier!);
+                made.Add(on.Client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("the name").Send().UniqueIdentifier!);
             }
             var ways = new Func<Task<Found>>[]
             {
@@ -284,7 +284,7 @@ public sealed class CommonShortcutsTest
     /// </summary>
     private static (Id Wrapping, Id Key) TwoKeys(Client client, WrapMode how = WrapMode.Padded)
     {
-        var call = client.CreateAesKeyFor(256, KeyPurpose.Wrap);
+        var call = client.CreateAesKey(256, KeyPurpose.Wrap);
         if (how == WrapMode.Unpadded)
         {
             call.WithAttribute(Parameters.AesKeyWrap(false));

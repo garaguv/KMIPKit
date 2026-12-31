@@ -6,7 +6,9 @@ Part of the [Rust guide](../rust.md). Each KMIP operation is a method of
 response.
 
 ```rust
-let created = client.create_aes_key(256).name("backups").send()?;
+use kmipkit::protocol::operations::KeyPurpose;
+
+let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()?;
 println!("created {}", created.unique_identifier);
 ```
 
@@ -175,10 +177,10 @@ use kmipkit::spec::{
 };
 
 client.create(ObjectType::SymmetricKey);                          // Create
-client.create_symmetric_key(CryptographicAlgorithm::Aes, 256);    // Create, a symmetric key
-client.create_aes_key(256);                                       // Create, an AES key
-client.create_key_pair(CryptographicAlgorithm::Rsa, 2048);        // Create Key Pair
-client.create_aes_key_for(256, KeyPurpose::Encrypt)?;               // Create, with its usage
+client.create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)?;    // Create, a symmetric key
+client.create_aes_key(256, KeyPurpose::Encrypt)?;                                       // Create, an AES key
+client.create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)?;        // Create Key Pair
+client.create_aes_key(256, KeyPurpose::Encrypt)?;               // Create, with its usage
 client.create_hmac_key(HashingAlgorithm::Sha256, 256)?;             // Create, with its usage
 client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
 client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage

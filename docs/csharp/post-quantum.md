@@ -8,7 +8,7 @@ nothing.
 ## A key pair
 
 The algorithm fixes the sizes, so the request has no length and
-`client.CreateKeyPair(algorithm, length)` is not used:
+`client.CreateKeyPair(algorithm, length, purpose)` is not used:
 
 ```csharp
 CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()

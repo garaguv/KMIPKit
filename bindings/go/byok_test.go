@@ -40,7 +40,7 @@ func wrappingClient(t *testing.T, s *testServer, port string) (*kmipkit.Client, 
 	options := s.options()
 	options.Port = uint16(number)
 	client := s.connect(t, options)
-	made, err := client.CreateAESKey(context.Background(), 256)
+	made, err := client.CreateAESKey(context.Background(), 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		t.Fatal(err)
 	}

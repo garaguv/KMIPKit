@@ -18,7 +18,11 @@ import time
 from _common import options, report, revocation_reason, unique_name
 
 from kmipkit import AsyncPool, CryptographicParameters, Id, Item, KmipError, Retry
-from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask
+from kmipkit.constants import (
+    BlockCipherMode,
+    CryptographicAlgorithm,
+    KeyPurpose,
+)
 
 TASKS = 8
 CONNECTIONS = 3
@@ -48,11 +52,7 @@ async def example() -> None:
             cryptographic_algorithm=CryptographicAlgorithm.AES,
         ).to_item()
         # The methods of the pool are those of the client, as coroutines.
-        created = await pool.create_aes_key(
-            256,
-            name=unique_name("async"),
-            usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-        )
+        created = await pool.create_aes_key(256, KeyPurpose.ENCRYPT, name=unique_name("async"))
         key = created.unique_identifier
         try:
             await pool.activate(key)

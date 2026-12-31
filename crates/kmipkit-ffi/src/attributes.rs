@@ -227,7 +227,7 @@ pub unsafe extern "C" fn kmip_attributes_add_mask(
 /// of a call (docs/shortcuts.md). False only if the list is null.
 ///
 /// An object has only one: it takes the place of the one that is in the list
-/// already, as after `kmip_create_request_set_aes_key_for`.
+/// already, as after `kmip_create_request_set_aes_key`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_attributes_add_usage(
     attributes: *mut kmip_attributes,

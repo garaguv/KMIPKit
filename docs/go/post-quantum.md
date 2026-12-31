@@ -8,7 +8,7 @@ nothing.
 ## A key pair
 
 The algorithm fixes the sizes, so the request has no length and
-`NewCreateKeyPairRequest(algorithm, length)` is not used:
+`NewCreateKeyPairRequest(algorithm, length, purpose)` is not used:
 
 ```go
 func signingPair(ctx context.Context, client *kmipkit.Client) (*kmipkit.CreateKeyPairResponse, error) {

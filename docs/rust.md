@@ -7,13 +7,13 @@ without knowing how the protocol is written.
 
 ```rust
 use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 
 let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 let key = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .name("backups")
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
     .send()?
     .unique_identifier;
 client.activate(&key).send()?; // a new key is Pre-Active: it encrypts nothing yet
@@ -89,7 +89,7 @@ copy it as the `src/main.rs` of a new project.
 use std::env;
 use std::process::ExitCode;
 
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::transport::tls::TlsConfig;
 use kmipkit::{Client, Error};
 
@@ -141,10 +141,7 @@ fn run() -> Result<(), Error> {
     println!("connected, speaking KMIP {}", client.version());
 
     // The server makes a 256-bit AES key and answers with its identifier.
-    let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
-        .send()?;
+    let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.send()?;
     let id = created.unique_identifier;
     println!("created {id}");
 
@@ -222,10 +219,12 @@ That one is a missing `KMIP_CA`. The ones that come up first are in
 There is one pattern, and the sixty-odd operations follow it:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 use kmipkit::client::WithAttributes;
 
 let response = client             // a `Client`: one connection
-    .create_aes_key(256)          // a method per operation starts a call...
+    .create_aes_key(256, KeyPurpose::Encrypt)?          // a method per operation starts a call...
     .name("backups")              // ...more methods refine the request...
     .extractable(false)
     .send()?;                     // ...and `send` exchanges it.
@@ -270,7 +269,7 @@ What almost every program needs.
 |---|---|---|
 | Connect: TLS, a client certificate, HTTPS, JSON or XML, a user name and password, a KMIP version | [Connecting](rust/connecting.md) | [`connect.rs`](../crates/kmipkit/examples/connect.rs) |
 | Write a request whole, read a response, build any structure of KMIP; send a request built by hand | [Requests, responses, attributes and items](rust/requests.md) | [`diagnostics.rs`](../crates/kmipkit/examples/diagnostics.rs) |
-| Write the requests programs write most: `create_aes_key(256).name(..)`, `encrypt(key, data)`; every call and refinement | [Shortcuts](rust/shortcuts.md) | [`key_lifecycle.rs`](../crates/kmipkit/examples/key_lifecycle.rs) |
+| Write the requests programs write most: `create_aes_key(256, KeyPurpose::Encrypt)?.name(..)`, `encrypt(key, data)`; every call and refinement | [Shortcuts](rust/shortcuts.md) | [`key_lifecycle.rs`](../crates/kmipkit/examples/key_lifecycle.rs) |
 | Create a key, find it, activate it, rotate it, retire it | [Keys: the life of a key](rust/keys.md#the-life-of-a-key) | [`key_lifecycle.rs`](../crates/kmipkit/examples/key_lifecycle.rs) |
 | Read and change attributes; find objects with *Locate* | [Keys: attributes](rust/keys.md#attributes) | [`key_lifecycle.rs`](../crates/kmipkit/examples/key_lifecycle.rs) |
 | Store a key you have; take one out, wrapped or in the clear | [Keys: getting keys in and out](rust/keys.md#importing-and-exporting-keys) | [`wrap_export.rs`](../crates/kmipkit/examples/wrap_export.rs) |

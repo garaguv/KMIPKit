@@ -798,7 +798,7 @@ System.out.println("made " + key + " as the recipe payments-dek says");
 try {
     // Another request, on any connection of the pool: the same
     // policy refuses a DES key, and nothing is sent.
-    Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64).send()
+    Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64, KeyPurpose.ENCRYPT).send()
         .join().uniqueIdentifier();
     throw new IllegalStateException("the policy did not refuse " + made);
 } catch (CompletionException failed) {

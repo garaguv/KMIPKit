@@ -14,7 +14,7 @@ Program: [`BatchExample.cs`](../../bindings/csharp/examples/BatchExample.cs).
 using var batch = client.Batch();
 // Build requests (or grab .Request from a shortcut) and add them to the batch.
 Receipt<CreateResponse> created = batch.Add(
-    client.CreateAesKey(256).WithName("batch-demo").Request);
+    client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("batch-demo").Request);
 // Id.Placeholder() refers to the object produced by the preceding batch item.
 Receipt<GetResponse> fetched = batch.Add(
     client.Get(Id.Placeholder()).Request);

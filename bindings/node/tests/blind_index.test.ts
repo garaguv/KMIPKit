@@ -14,6 +14,7 @@ import {
   CryptographicUsageMask,
   Envelope,
   Integrity,
+  KeyPurpose,
   StateError,
 } from '../src/index.ts';
 
@@ -31,7 +32,7 @@ after(async () => {
 
 async function kmsKey(): Promise<string> {
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage });
   await client.activate(uniqueIdentifier);
   return String(uniqueIdentifier);
 }

@@ -318,7 +318,7 @@ int main() {
                 const Program active(*tracer);
                 third = active.id();
                 auto batch = pool.batch();
-                (void)batch.add(pool.create_aes_key(128).into_request());
+                (void)batch.add(pool.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).into_request());
                 batched = batch.send_async();
             }
             (void)batched.get();

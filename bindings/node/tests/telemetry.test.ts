@@ -29,6 +29,7 @@ import {
   CryptographicUsageMask,
   Envelope,
   EventKind,
+  KeyPurpose,
   libraryVersion,
   Pool,
   QueryRequest,
@@ -227,7 +228,7 @@ test('the span of a call is under the span it was made in', async () => {
     await Client.connect({ ...server.options({ trace: telemetry.trace }), port }),
   );
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage });
   await client.activate(uniqueIdentifier);
   const envelope = closing(new Envelope(String(uniqueIdentifier)));
   spans.reset();

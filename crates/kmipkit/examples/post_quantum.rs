@@ -146,7 +146,7 @@ fn key_agreement(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), 
 /// A new key pair, Active: its private key and its public key. The algorithm
 /// says the parameter set, which fixes the sizes: there is no *Cryptographic
 /// Length* to give, so the request is written with its fields, and not with
-/// `client.create_key_pair(algorithm, length)`.
+/// `client.create_key_pair(algorithm, length, purpose)`.
 fn active_pair(
     client: &mut Client,
     algorithm: CryptographicAlgorithm,

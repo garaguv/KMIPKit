@@ -18,7 +18,7 @@ use std::process::ExitCode;
 
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{KeyInformation, ManagedObject};
-use kmipkit::protocol::operations::{ImportRequest, KeyWrappingSpecification};
+use kmipkit::protocol::operations::{ImportRequest, KeyPurpose, KeyWrappingSpecification};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, EncodingOption,
     HashingAlgorithm, KeyWrapType, MaskGenerator, ObjectType, PaddingMethod, State, WrappingMethod,
@@ -32,9 +32,9 @@ fn main() -> ExitCode {
         let mut target = target()?;
         // A key to move; yours are there already.
         let key = source
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .name(common::unique_name("transfer"))
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
         let (in_source, in_target) = wrapping_key_in_both(source, &mut target)?;
@@ -120,7 +120,7 @@ fn wrapping_key_in_both(
     };
 
     let pair = target
-        .create_key_pair(CryptographicAlgorithm::Rsa, 3072)
+        .create_key_pair(CryptographicAlgorithm::Rsa, 3072, KeyPurpose::Wrap)?
         .usage(
             CryptographicUsageMask::UNWRAP_KEY,
             CryptographicUsageMask::WRAP_KEY,
@@ -147,7 +147,7 @@ fn wrapping_key_in_both(
     source.activate(&once).send()?;
     let usage = CryptographicUsageMask::WRAP_KEY | CryptographicUsageMask::UNWRAP_KEY;
     let in_source = source
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .usage(usage)
         .attribute(Attribute::CryptographicParameters(key_wrap.clone()))
         .send()?

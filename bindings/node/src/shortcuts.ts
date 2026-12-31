@@ -1,8 +1,8 @@
 // What the shortcuts of the Rust client fill, for the generated methods of
 // `operations.ts` (docs/shortcuts.md and docs/node/shortcuts.md).
 //
-// `client.createAesKey(256, { name: 'k', usage })` is Rust's
-// `client.create_aes_key(256).name("k").usage(...)`: a *Create* of a
+// `client.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'k', usage })` is Rust's
+// `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k")`: a *Create* of a
 // *Symmetric Key* whose attributes are, in this order, *Cryptographic
 // Algorithm*, *Cryptographic Length*, *Name*, *Cryptographic Usage Mask*, and
 // then those of the `attributes` given.
@@ -31,33 +31,30 @@ import { bytes, flag, kindOf, list, number, text } from './values.ts';
 export function attributes(
   given: Attributes | null | undefined,
   add: {
-    algorithm?: number | null | undefined;
-    length?: number | null | undefined;
     name?: string | null | undefined;
     usage?: number | null | undefined;
     active?: boolean | null | undefined;
   },
   start?: Attributes,
 ): Attributes | null | undefined {
-  const { algorithm, length, name } = add;
+  const { name } = add;
   let { usage } = add;
   let active = flag(add.active ?? false, 'active');
-  const none = algorithm == null && length == null && name == null && usage == null && !active;
+  const none = name == null && usage == null && !active;
   if (none && start === undefined) return given;
   if (given != null && !(given instanceof Attributes)) {
     throw new TypeError(`attributes are Attributes, not ${kindOf(given)}`);
   }
   let made = start ?? new Attributes();
   // An object has only one of these: that of `given` is the last one said.
-  if (given?.has(Tag.CRYPTOGRAPHIC_USAGE_MASK)) {
-    usage = null;
+  const ofProgram = given?.has(Tag.CRYPTOGRAPHIC_USAGE_MASK) ?? false;
+  if (ofProgram) usage = null;
+  if (ofProgram || usage != null) {
     const others = [...made].filter((each) => each.tag !== Tag.CRYPTOGRAPHIC_USAGE_MASK);
     made = new Attributes();
     for (const each of others) made.addItem(each);
   }
   if (given?.has(Tag.ACTIVATION_DATE)) active = false;
-  if (algorithm != null) made.addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm);
-  if (length != null) made.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
   if (name != null) made.addName(name);
   if (usage != null) made.addUsage(usage);
   if (active) made.addActive();
@@ -70,17 +67,20 @@ type Rest = Parameters<typeof attributes>[1];
 /** The attributes of a new key of a kind, which the library fills, with the rest as `attributes`
  * adds it. */
 export function key(
-  kind: 'aes_key_for' | 'hmac_key',
-  [first, second]: readonly [number, number],
+  kind: 'aes_key' | 'symmetric_key' | 'hmac_key',
+  values: readonly number[],
   given: Attributes | null | undefined,
   rest: Rest,
 ): Attributes | null | undefined {
-  const [made, one, two] = [new Attributes(), whole(first), whole(second)];
+  const made = new Attributes();
+  const [one = 0, two = 0, three = 0] = values.map(whole);
   withArena((arena) => {
     attempt(arena, (error) =>
       kind === 'hmac_key'
         ? lib().kmip_create_request_set_hmac_key(null, made.handle, one, two, error)
-        : lib().kmip_create_request_set_aes_key_for(null, made.handle, one, two, error),
+        : kind === 'aes_key'
+          ? lib().kmip_create_request_set_aes_key(null, made.handle, one, two, error)
+          : lib().kmip_create_request_set_symmetric_key(null, made.handle, one, two, three, error),
     );
   });
   return attributes(given, rest, made);
@@ -89,30 +89,28 @@ export function key(
 /** The same of a new pair of a kind: one of its three lists, the common one (0), that of the private
  * key (1) or that of the public one (2). */
 export function pair(
-  kind: 'rsa' | 'ec' | 'algorithm_of',
-  [first, second]: readonly [number, number?],
+  kind: 'rsa' | 'ec' | 'algorithm' | 'algorithm_of',
+  values: readonly number[],
   which: 0 | 1 | 2,
   given: Attributes | null | undefined,
   rest: Rest,
 ): Attributes | null | undefined {
   const lists = [new Attributes(), new Attributes(), new Attributes()] as const;
-  const [common, own, open] = [lists[0].handle, lists[1].handle, lists[2].handle];
-  const [one, two] = [whole(first), whole(second ?? 0)];
+  const to = [null, lists[0].handle, lists[1].handle, lists[2].handle] as const;
+  const [one = 0, two = 0, three = 0] = values.map(whole);
   withArena((arena) => {
-    attempt(arena, (error) =>
-      kind === 'rsa'
-        ? lib().kmip_create_key_pair_request_set_rsa(null, common, own, open, one, two, error)
-        : kind === 'ec'
-          ? lib().kmip_create_key_pair_request_set_ec(null, common, own, open, one, two, error)
-          : lib().kmip_create_key_pair_request_set_algorithm_of(
-              null,
-              common,
-              own,
-              open,
-              one,
-              error,
-            ),
-    );
+    attempt(arena, (error) => {
+      switch (kind) {
+        case 'rsa':
+          return lib().kmip_create_key_pair_request_set_rsa(...to, one, two, error);
+        case 'ec':
+          return lib().kmip_create_key_pair_request_set_ec(...to, one, two, error);
+        case 'algorithm':
+          return lib().kmip_create_key_pair_request_set_algorithm(...to, one, two, three, error);
+        case 'algorithm_of':
+          return lib().kmip_create_key_pair_request_set_algorithm_of(...to, one, error);
+      }
+    });
   });
   return attributes(given, rest, lists[which]);
 }

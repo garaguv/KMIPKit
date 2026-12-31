@@ -29,7 +29,7 @@ public sealed class EnvelopeTest
 
     internal static string KmsKey(Client client)
     {
-        Id id = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+        Id id = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .Send().UniqueIdentifier!;
         client.Activate(id).Send();
         return id.Text!;

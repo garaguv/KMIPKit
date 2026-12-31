@@ -43,7 +43,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 			return err
 		},
 		"retire": func(pool *kmipkit.AsyncPool, ctx context.Context) error {
-			made, err := pool.CreateAESKey(ctx, 256)
+			made, err := pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 			if err != nil {
 				return err
 			}

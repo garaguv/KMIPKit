@@ -30,7 +30,7 @@ static Id CreateLater(Client client)
     byte[] correlation;
     try
     {
-        return client.CreateAesKey(256)
+        return client.CreateAesKey(256, KeyPurpose.Encrypt)
             .WithAsynchronous(AsynchronousIndicator.Optional)
             .Send().UniqueIdentifier!;              // the server answered at once
     }

@@ -6,6 +6,7 @@ mod fake;
 
 use fake::Shared;
 use kmipkit::protocol::attributes::WithAttributes;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version};
@@ -77,7 +78,8 @@ fn an_object_made_says_the_policies_in_force_and_the_recipe() {
 
     // Through the hook: the policies, without a recipe.
     client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     assert_eq!(
@@ -111,7 +113,8 @@ fn the_program_s_own_mark_is_left_and_warn_mode_writes_none() {
     );
     let (mut client, shared) = client(&guard);
     client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .application_specific_information(
             kmipkit::protocol::attributes::ApplicationSpecificInformation {
                 namespace: TAG_NAMESPACE.to_string(),
@@ -125,7 +128,8 @@ fn the_program_s_own_mark_is_left_and_warn_mode_writes_none() {
     // In warn mode the policies were not applied: the hook says nothing.
     guard.set_mode(Mode::Warn);
     client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     assert!(marks(&shared).is_empty());
@@ -163,7 +167,8 @@ rules:
     assert_eq!(marks(&shared).len(), 1);
     // The rule still applies to the program's.
     let refused = client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .application_specific_information(
             kmipkit::protocol::attributes::ApplicationSpecificInformation {
                 namespace: "ledger".to_string(),
@@ -197,7 +202,8 @@ fn the_other_places_write_the_same_text() {
     );
     // A description of the program's is not replaced.
     client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .description("mine")
         .send()
         .unwrap();
@@ -224,7 +230,8 @@ fn the_hook_writes_the_same_text_in_each_place_and_nothing_when_off() {
     let (mut client, shared) = client(&guard);
     let sent = |client: &mut Client| {
         client
-            .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+            .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+            .unwrap()
             .send()
             .unwrap();
         last(&shared)
@@ -260,7 +267,8 @@ fn a_mark_of_the_program_s_on_one_key_of_a_pair_is_not_doubled() {
     );
     let (mut client, shared) = client(&guard);
     client
-        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+        .unwrap()
         .private_key_attribute(
             kmipkit::protocol::attributes::Attribute::ApplicationSpecificInformation(
                 kmipkit::protocol::attributes::ApplicationSpecificInformation {
@@ -288,7 +296,8 @@ rules:
     let guard = Guard::new(Policy::from_yaml(strict).unwrap(), Mode::Enforce);
     let (mut client, _shared) = client(&guard);
     let refused = client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .description("{\"policies\":[\"mine\"]}")
         .send()
         .unwrap_err();
@@ -312,7 +321,8 @@ fn an_attribute_the_program_wrote_where_the_mark_goes_is_left_unmarked_and_repor
     // The hook may not add a second of a field the program wrote: the
     // request is sent unmarked rather than refused.
     client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .application_specific_information(ApplicationSpecificInformation {
             namespace: "billing".to_string(),
             data: Some("acct-42".to_string()),
@@ -335,7 +345,8 @@ fn an_attribute_the_program_wrote_where_the_mark_goes_is_left_unmarked_and_repor
 
     guard.set_tag(PolicyTag::VendorAttribute);
     client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .attribute(kmipkit::protocol::attributes::Attribute::Vendor(
             VendorAttribute {
                 vendor_identification: "acme".to_string(),
@@ -398,7 +409,8 @@ fn a_description_mark_does_not_keep_the_vendor_mark_out() {
         description.version()
     );
     client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .description(mark)
         .send()
         .unwrap();
@@ -449,7 +461,9 @@ fn what_is_not_a_mark_is_the_program_s_wherever_it_is() {
         });
         let (mut client, _) = client(&guard);
         let mut create = |data: &str| {
-            let request = client.create_symmetric_key(CryptographicAlgorithm::Aes, 256);
+            let request = client
+                .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+                .unwrap();
             request.attribute(attribute(data)).send().map(drop)
         };
         let refused = create("forbidden").unwrap_err().to_string();

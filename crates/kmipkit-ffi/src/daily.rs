@@ -513,7 +513,7 @@ pub unsafe extern "C" fn kmip_derive_key_request_set_aes_pbkdf2(
 }
 
 /// AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
-/// `kmip_create_request_set_aes_key_for` gives a key to wrap.
+/// `kmip_create_request_set_aes_key` gives a key to wrap.
 pub const KMIP_WRAP_MODE_PADDED: u32 = 0;
 /// AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights.
 pub const KMIP_WRAP_MODE_UNPADDED: u32 = 1;

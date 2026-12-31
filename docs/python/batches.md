@@ -27,7 +27,7 @@ from typing import Any
 from _common import retire, run, unique_name
 
 from kmipkit import Batch, BatchResults, Client, Id, Receipt
-from kmipkit.constants import BatchErrorContinuationOption, CryptographicUsageMask
+from kmipkit.constants import BatchErrorContinuationOption, KeyPurpose
 
 
 def outcome(results: BatchResults, receipt: Receipt[Any]) -> str:
@@ -42,11 +42,7 @@ def example(client: Client) -> None:
     #    shortcuts among them. The second names no object: it acts on the
     #    one the first made.
     batch = client.batch()
-    created = batch.create_aes_key(
-        256,
-        name=unique_name("batch"),
-        usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-    )
+    created = batch.create_aes_key(256, KeyPurpose.ENCRYPT, name=unique_name("batch"))
     fetched = batch.get(Id.placeholder())
     results = batch.send()
 
@@ -106,7 +102,7 @@ get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1
 requests are added. Every operation is a
 method of it that adds the request built from its arguments (`batch.create(...)`,
 `batch.get(...)`) and returns a `Receipt`, the shortcuts of the Rust client
-included (`batch.create_aes_key(256)`, `batch.get(key)`:
+included (`batch.create_aes_key(256, KeyPurpose.ENCRYPT)`, `batch.get(key)`:
 [shortcuts](shortcuts.md)); `batch.add(request)` adds a request object, and
 `receipt.request` is the request a method built. Nothing is sent until `batch.send()`, which
 exchanges the whole batch in one message and returns `BatchResults`:
@@ -114,7 +110,9 @@ exchanges the whole batch in one message and returns `BatchResults`:
 <!-- python-example: bindings/python/tests/guide.py#batch -->
 ```python
 batch = client.batch()
-created = batch.create_aes_key(256, name="backups")  # adds the request, gives a receipt
+created = batch.create_aes_key(
+    256, KeyPurpose.ENCRYPT, name="backups"
+)  # adds the request, gives a receipt
 destroyed = batch.destroy(Id.placeholder())  # the key just made
 results = batch.send()
 print(results.get(created).unique_identifier, results.get(destroyed).unique_identifier)
@@ -192,14 +190,14 @@ A request of a batch can name what an earlier one of the same batch made:
 
 ```python
 from kmipkit import DataSource, Id, Item
-from kmipkit.constants import Data
+from kmipkit.constants import Data, KeyPurpose
 
 
 def encrypt_twice(first_key: str, parameters: Item) -> bytes | None:
     # Encrypt with one key, then encrypt the output with a key made in the same message.
     batch = client.batch()
     inner = batch.encrypt(first_key, b"secret", cryptographic_parameters=parameters)
-    created = batch.create_aes_key(256, name="second")
+    created = batch.create_aes_key(256, KeyPurpose.ENCRYPT, name="second")
     activated = batch.activate(Id.placeholder())
     outer = batch.encrypt(
         Id.placeholder(),

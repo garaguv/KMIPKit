@@ -13,8 +13,7 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 		return nil, err
 	}
 	defer client.Close()
-	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
 	if err != nil {
 		return nil, err
 	}
@@ -172,8 +171,7 @@ func run(ctx context.Context) (err error) {
 
 	// The server makes a 256-bit AES key for encrypting and decrypting, and
 	// answers with its identifier.
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		return err
 	}
@@ -332,10 +330,10 @@ func newKey(ctx context.Context, options *kmipkit.Options) (kmipkit.ID, error) {
   (`client.ValidateRequest`) and printed (`client.PreviewRequest`) without a
   server ([diagnostics](go/diagnostics.md)).
 - **A shortcut** builds the requests programs write most in one line, with
-  the Rust client's names and defaults: `kmipkit.NewAESKeyRequest(256,
+  the Rust client's names and defaults: `kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt,
   kmipkit.WithName("backups"))` is the request above with a name, Rust's
-  `client.create_aes_key(256).name("backups")`, and
-  `client.CreateAESKey(ctx, 256, ...)` sends it. The guides use them; the
+  `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups")`, and
+  `client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, ...)` sends it. The guides use them; the
   struct written whole, as above, reaches every field
   ([shortcuts](go/shortcuts.md)).
 - **A response** is a struct with the fields the specification gives that

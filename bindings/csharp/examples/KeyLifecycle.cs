@@ -13,7 +13,7 @@ namespace KmipKit.Examples;
 /// state (KMIP 2.1 section 6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, section 4.57), so
 /// an Active key is revoked first: that works with every server. The library does not check the state; the server
 /// does.</para>
-/// <para>Each request is started with a shortcut (<c>client.CreateAesKey(256)</c>), refined, and sent with <c>Send()</c>.
+/// <para>Each request is started with a shortcut (<c>client.CreateAesKey(256, KeyPurpose.Encrypt)</c>), refined, and sent with <c>Send()</c>.
 /// Common.cs says which variables name the server.</para>
 /// <code>dotnet run --project bindings/csharp/examples -- KeyLifecycle</code>
 /// </remarks>
@@ -42,9 +42,8 @@ internal static class KeyLifecycle
             // 1. Create. The server makes the key; it never has to leave it. The usage mask says what the key may do, and
             //    the server refuses the rest. CreateAesKey puts the algorithm and the length in the attributes, then the
             //    name and the usage mask.
-            key = client.CreateAesKey(256)
+            key = client.CreateAesKey(256, KeyPurpose.Encrypt)
                 .WithName(name)
-                .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
                 .Send().UniqueIdentifier!;
             Console.WriteLine($"created {key}");
 

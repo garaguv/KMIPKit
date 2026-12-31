@@ -58,7 +58,7 @@ static kmip_status short_key(kmip_client *client, const char *said, kmip_error *
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_status status = kmip_create_request_set_symmetric_key(
-        &request, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 128, error);
+        &request, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 128, KMIP_KEY_PURPOSE_ENCRYPT, error);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     if (status == KMIP_STATUS_OK) {
         status = kmip_create(client, &request, &created, error);

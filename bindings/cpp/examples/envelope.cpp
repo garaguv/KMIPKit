@@ -18,10 +18,8 @@ namespace {
 
 /// An Active AES key that may Encrypt and Decrypt: a KMS key.
 kmipkit::Id kms_key(kmipkit::Client& client, const std::string& name) {
-    const kmipkit::Id key = client.create_aes_key(256)
+    const kmipkit::Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
         .name(name)
-        .usage(kmipkit::spec::CryptographicUsageMask::Encrypt |
-               kmipkit::spec::CryptographicUsageMask::Decrypt)
         .send()
         .unique_identifier;
     client.activate(key).send();

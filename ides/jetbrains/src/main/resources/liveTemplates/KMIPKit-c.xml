@@ -9,7 +9,7 @@
       <option name="OC_SOURCE" value="true" />
     </context>
   </template>
-  <template name="kmip-create-key" value="kmip_attributes *attributes = kmip_attributes_new();&#10;kmip_create_request create = KMIP_CREATE_REQUEST_INIT;&#10;kmip_status status = kmip_create_request_set_aes_key(&amp;create, attributes, 256, error);&#10;kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |&#10;                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);&#10;kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;&#10;if (status == KMIP_STATUS_OK) {&#10;    status = kmip_create(client, &amp;create, &amp;created, error);&#10;}&#10;kmip_attributes_free(attributes);&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
+  <template name="kmip-create-key" value="kmip_attributes *attributes = kmip_attributes_new();&#10;kmip_create_request create = KMIP_CREATE_REQUEST_INIT;&#10;kmip_status status = kmip_create_request_set_aes_key(&#10;    &amp;create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);&#10;kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;&#10;if (status == KMIP_STATUS_OK) {&#10;    status = kmip_create(client, &amp;create, &amp;created, error);&#10;}&#10;kmip_attributes_free(attributes);&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
     <context>
       <option name="OC_SOURCE" value="true" />
     </context>

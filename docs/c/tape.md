@@ -13,9 +13,7 @@ static kmip_status create_for_tape(kmip_client *client, const uint8_t *kad, size
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, error);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
+    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     if (status == KMIP_STATUS_OK) {
         /* In LTO-6, at most 32 bytes that the drive does not authenticate, and 60 that it
          * does. Here there are none of these. */

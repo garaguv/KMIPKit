@@ -35,7 +35,7 @@ test('common_shortcut_data_in_one_call', async () => {
     if (notHere(name!)) continue;
     const { client, both } = await on('plain');
     const of = { usage: USES, active: true };
-    const make = () => client.createSymmetricKey(algorithmOf(name!), 256, of);
+    const make = () => client.createSymmetricKey(algorithmOf(name!), 256, KeyPurpose.ENCRYPT, of);
     const key = (await make()).uniqueIdentifier;
     const other = (await make()).uniqueIdentifier;
     const additionalData = Buffer.from('for 42');
@@ -102,7 +102,8 @@ test('common_shortcut_data_that_is_not_whole', async () => {
       continue;
     }
     const { client } = await on(first!);
-    const key = (await client.createAesKey(256, { usage: USES, active: true })).uniqueIdentifier;
+    const key = (await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage: USES, active: true }))
+      .uniqueIdentifier;
     const encrypt = () => client.encryptAesGcm(key, Buffer.from('a text'));
     if (what === 'encrypt') {
       await refused(encrypt, k.InvalidResponse, second!);
@@ -118,7 +119,9 @@ test('common_shortcut_object_by_its_name', async () => {
     const { client, both } = await on(words!);
     const made: k.Identifier[] = [];
     for (let n = 0; n < Number(count); n++) {
-      made.push((await client.createAesKey(256, { name: 'the name' })).uniqueIdentifier);
+      made.push(
+        (await client.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'the name' })).uniqueIdentifier,
+      );
     }
     for (const sender of both) {
       if (one === 'refused') {
@@ -196,7 +199,7 @@ async function twoKeys(client: k.Client, how?: number) {
     attributes.addItem(k.cryptographicParameters(k.parameters.aesKeyWrap(false)));
   }
   const of = { attributes, active: true };
-  const wrapping = await client.createAesKeyFor(256, KeyPurpose.WRAP, of);
+  const wrapping = await client.createAesKey(256, KeyPurpose.WRAP, of);
   const key = await client.registerSymmetricKey(CryptographicAlgorithm.AES, SIXTEEN, USES, {
     active: true,
   });

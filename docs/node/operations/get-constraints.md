@@ -37,7 +37,7 @@ Looks at the rules before creating a key, to say what is wrong instead of
 waiting for the refusal.
 
 ```ts
-import { Item, ObjectType, Tag } from 'kmipkit';
+import { Item, KeyPurpose, ObjectType, Tag } from 'kmipkit';
 
 function appliesTo(rule: Item, objectType: ObjectType): boolean {
   const types = rule.child(Tag.OBJECT_TYPES);
@@ -64,7 +64,7 @@ if (planned < shortest) {
     `a key of ${planned} bits will be refused: the server asks for ${shortest}`,
   );
 } else {
-  console.log((await client.createAesKey(planned)).uniqueIdentifier);
+  console.log((await client.createAesKey(planned, KeyPurpose.ENCRYPT)).uniqueIdentifier);
 }
 ```
 

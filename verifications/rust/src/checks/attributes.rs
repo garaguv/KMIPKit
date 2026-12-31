@@ -10,7 +10,9 @@ use kmipkit::protocol::attributes::{
     UsageLimits, VendorAttribute,
 };
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, OpaqueObject};
-use kmipkit::protocol::operations::{AttributeReference, GetAttributesRequest, GetRequest};
+use kmipkit::protocol::operations::{
+    AttributeReference, GetAttributesRequest, GetRequest, KeyPurpose,
+};
 use kmipkit::spec::{
     AlternativeNameType, BlockCipherMode, CertificateType, CryptographicAlgorithm,
     CryptographicUsageMask, Enumeration, KeyFormatType, KeyValueLocationType, LinkType, Mask,
@@ -592,8 +594,8 @@ fn create_with(s: &mut Session, attribute: &Attribute) -> Checked<Identifier> {
         let masks = each.into_iter().filter(|mask| *asked & *mask == *mask);
         let masks = Some(masks.collect());
         let created = s.go("Create", |c| {
-            c.create_aes_key(256)
-                .usage(cipher_usage())
+            c.create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
                 .with(|request| request.protection_storage_masks = masks)
         })?;
         s.track(&created.unique_identifier);
@@ -604,7 +606,10 @@ fn create_with(s: &mut Session, attribute: &Attribute) -> Checked<Identifier> {
         _ => Some(cipher_usage()),
     };
     let created = s.go("Create", |c| {
-        let call = c.create_aes_key(256).attribute(attribute.clone());
+        let call = c
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .attribute(attribute.clone());
         match usage {
             Some(usage) => call.usage(usage),
             None => call,

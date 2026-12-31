@@ -103,7 +103,7 @@ static void make(kmip_client *client, bool aes, char id[128])
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     if (aes) {
-        OK(kmip_create_request_set_aes_key(&request, attributes, 256, NULL));
+        OK(kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, NULL));
     } else {
         OK(kmip_create_request_set_hmac_key(&request, attributes, KMIP_HASHING_ALGORITHM_SHA_256,
                                             256, NULL));

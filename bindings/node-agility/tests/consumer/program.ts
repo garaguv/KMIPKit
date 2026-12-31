@@ -14,7 +14,7 @@ export async function program(options: kmipkit.Options): Promise<string> {
   await using store = new agility.Store(agility.Source.folder('policies'));
   const guard: agility.Guard = await store.guard(agility.Mode.ENFORCE);
   await using client = await kmipkit.Client.connect({ ...options, requestHook: guard.hook });
-  return String((await client.createAesKey(256)).uniqueIdentifier);
+  return String((await client.createAesKey(256, kmipkit.KeyPurpose.ENCRYPT)).uniqueIdentifier);
 }
 
 export { constants, internal, operations, probe, telemetry, vendors };

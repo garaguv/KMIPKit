@@ -6,6 +6,7 @@
 mod fake;
 
 use fake::Shared;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, Tag};
 use kmipkit::ttlv::Value;
 use kmipkit::{Client, Error, Version};
@@ -134,7 +135,8 @@ fn a_key_pair_is_asked_for_as_its_recipe_says() {
 fn a_request_the_policy_refuses_is_not_sent() {
     let (mut client, shared, _guard) = client(Version::V2_1);
     let error = client
-        .create_symmetric_key(CryptographicAlgorithm::Des, 64)
+        .create_symmetric_key(CryptographicAlgorithm::Des, 64, KeyPurpose::Encrypt)
+        .unwrap()
         .name("legacy")
         .send()
         .unwrap_err();
@@ -178,7 +180,8 @@ fn an_attribute_the_version_does_not_have_fails_before_anything_is_sent() {
 fn the_fields_filled_in_are_on_the_wire() {
     let (mut client, shared, _guard) = client(Version::V2_1);
     client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name("payments-x")
         .send()
         .unwrap();

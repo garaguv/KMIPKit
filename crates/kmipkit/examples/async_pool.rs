@@ -18,9 +18,8 @@ use kmipkit::Error;
 use kmipkit::aio::Pool;
 use kmipkit::client::Retry;
 use kmipkit::protocol::attributes::{CryptographicParameters, RevocationReason};
-use kmipkit::spec::{
-    BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, RevocationReasonCode,
-};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, RevocationReasonCode};
 
 const TASKS: usize = 8;
 const CONNECTIONS: usize = 3;
@@ -49,9 +48,8 @@ async fn example() -> Result<(), Error> {
         // Waiting for a connection does not block the thread either.
         let mut client = pool.acquire().await?;
         let created = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name(common::unique_name("async"))
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()
             .await?;
         client.activate(&created.unique_identifier).send().await?;

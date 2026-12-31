@@ -24,6 +24,7 @@ import type { Event, Identifier, Item, Options } from 'kmipkit';
 import {
   Client,
   Connection,
+  KeyPurpose,
   KmipError,
   Profile,
   revocationReason,
@@ -131,7 +132,7 @@ export async function createAesKey(
   name: string,
   usage: number,
 ): Promise<Identifier> {
-  const { uniqueIdentifier } = await client.createAesKey(256, { name, usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { name, usage });
   return uniqueIdentifier;
 }
 

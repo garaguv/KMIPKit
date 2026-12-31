@@ -6,7 +6,7 @@ the specification defines.
 
 This page is the request form: a request object per operation, with a
 setter per field, given to the method of its operation. The
-[shortcuts](shortcuts.md) (`client.createAesKey(256).name("k").send()`)
+[shortcuts](shortcuts.md) (`client.createAesKey(256, KeyPurpose.ENCRYPT).name("k").send()`)
 build the same objects for the 24 requests programs write most, and are
 what the other pages start with. The request form is the one to use:
 
@@ -22,7 +22,7 @@ what the other pages start with. The request form is the one to use:
 | Java | What it is | In C |
 |---|---|---|
 | `client.create(request)`, `client.get(request)`... | One method per operation (the interface `Operations`). | `kmip_create`... |
-| `client.createAesKey(256)`, `client.get(key)`... | A shortcut: the request of the operation, started as Rust starts it ([shortcuts](shortcuts.md)); `.request()` is that request. | `kmip_create_request_set_aes_key`... |
+| `client.createAesKey(256, KeyPurpose.ENCRYPT)`, `client.get(key)`... | A shortcut: the request of the operation, started as Rust starts it ([shortcuts](shortcuts.md)); `.request()` is that request. | `kmip_create_request_set_aes_key`... |
 | `CreateRequest`, `CreateResponse`... | The request (a class with fluent setters) and the response (a record) of each operation. | `kmip_create_request`... |
 | `client.send(request)`, `client.send(request, call)` | Sends any request; the response has the type the request says. | `kmip_send_with` |
 | `client.sendRaw(request)`, `client.sendRaw(request, call)` | Sends any request and gives the payload of the response unread, as an `Item` ([below](#payloads-the-library-does-not-read)). | `kmip_send_raw` |

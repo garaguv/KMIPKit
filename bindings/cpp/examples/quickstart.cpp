@@ -63,7 +63,7 @@ void run() {
 
     // The server makes a 256-bit AES key that may encrypt and decrypt, and answers with its
     // identifier.
-    const auto created = client.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send();
+    const auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send();
     const Id& key = created.unique_identifier;
     std::cout << "created " << key.text << '\n';
 

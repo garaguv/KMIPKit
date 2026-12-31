@@ -79,8 +79,8 @@ class OriginAndLogsTest {
 
     /** A key's whole life, and a Get the server refuses; gives the key's bytes. */
     private static byte[] lifecycle(Client client) {
-        Id key = client.createAesKey(256)
-            .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+        Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+            .send().uniqueIdentifier();
         client.activate(key).send();
         client.encrypt(key, PLAINTEXT).send();
         byte[] material = client.keyBytes(client.get(key).send().object());

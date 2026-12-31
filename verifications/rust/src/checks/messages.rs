@@ -5,6 +5,7 @@
 use kmipkit::client::{BatchResults, HeaderFields};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::message::MessageExtension;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     AsynchronousIndicator, BatchErrorContinuationOption, QueryFunction, ResultReason, ResultStatus,
     State,
@@ -14,7 +15,7 @@ use kmipkit::{Error, Version, codec};
 
 use super::versions::finish;
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
-use crate::kit::{self, cipher_usage};
+use crate::kit;
 
 const AREA: Area = Area::Message;
 
@@ -117,14 +118,12 @@ fn batches(s: &mut Session) {
             let (first_name, second_name) = (s.name(), s.name());
             let client = s.client()?;
             let first = client
-                .create_aes_key(256)
+                .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                 .name(first_name)
-                .usage(cipher_usage())
                 .into_request();
             let second = client
-                .create_aes_key(128)
+                .create_aes_key(128, KeyPurpose::Encrypt).unwrap()
                 .name(second_name)
-                .usage(cipher_usage())
                 .into_request();
             let query = client.query([QueryFunction::QueryOperations]).into_request();
             let mut batch = client.batch();
@@ -224,9 +223,8 @@ fn batches(s: &mut Session) {
                 let name = s.name();
                 let client = s.client()?;
                 let create = client
-                    .create_aes_key(256)
+                    .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                     .name(name)
-                    .usage(cipher_usage())
                     .into_request();
                 let mut activate = client.activate(Identifier::placeholder()).into_request();
                 let mut get = client.get(Identifier::placeholder()).into_request();
@@ -329,9 +327,9 @@ fn batches(s: &mut Session) {
             |s| {
                 let (first_name, second_name) = (s.name(), s.name());
                 let client = s.client()?;
-                let first = client.create_aes_key(256).name(first_name).usage(cipher_usage()).into_request();
+                let first = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().name(first_name).into_request();
                 let missing = client.get("kmipkit-interop-no-such-object").into_request();
-                let last = client.create_aes_key(256).name(&second_name).usage(cipher_usage()).into_request();
+                let last = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().name(&second_name).into_request();
                 let mut batch = client.batch();
                 if let Some(option) = option {
                     batch = batch.on_error(option);
@@ -431,9 +429,9 @@ fn batches(s: &mut Session) {
         |s| {
             let (first_name, second_name) = (s.name(), s.name());
             let client = s.client()?;
-            let first = client.create_aes_key(256).name(first_name).usage(cipher_usage()).into_request();
+            let first = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().name(first_name).into_request();
             let missing = client.get("kmipkit-interop-no-such-object").into_request();
-            let last = client.create_aes_key(256).name(second_name).usage(cipher_usage()).into_request();
+            let last = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().name(second_name).into_request();
             let mut batch = client
                 .batch()
                 .on_error(BatchErrorContinuationOption::Continue);
@@ -510,7 +508,7 @@ fn batches(s: &mut Session) {
         |s| {
             let name = s.name();
             let client = s.client()?;
-            let create = client.create_aes_key(256).name(&name).usage(cipher_usage()).into_request();
+            let create = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().name(&name).into_request();
             let missing = client.get("kmipkit-interop-no-such-object").into_request();
             let mut batch = client.batch().on_error(BatchErrorContinuationOption::Undo);
             let created = batch.add(&create).map_err(|e| s_fail("Batch", e))?;
@@ -595,9 +593,8 @@ fn asynchronous(s: &mut Session) {
                 let name = s.name();
                 let answer = s
                     .client()?
-                    .create_aes_key(256)
+                    .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                     .name(&name)
-                    .usage(cipher_usage())
                     .asynchronous(indicator)
                     .send();
                 if let Ok(created) = &answer {

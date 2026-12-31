@@ -37,7 +37,7 @@ constexpr std::chrono::milliseconds kOften{5};
 
 /// The value of a key asked for that the server answers later.
 std::vector<std::uint8_t> asked(Client& client) {
-    auto call = client.create_aes_key(256).asynchronous(spec::AsynchronousIndicator::Optional);
+    auto call = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).asynchronous(spec::AsynchronousIndicator::Optional);
     return error_of<Error>([&] { (void)call.send(); }, ErrorKind::Pending).correlation_value();
 }
 
@@ -177,7 +177,7 @@ int main() {
                 auto client = Client::connect(to(row[0]));
                 std::ifstream file(server().dir / "wrapping-key.pem", std::ios::binary);
                 const std::vector<std::uint8_t> wrapping{std::istreambuf_iterator<char>(file), {}};
-                const Id key = client.create_aes_key(256).send().unique_identifier;
+                const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier;
                 std::optional<ErrorValues> values;
                 try {
                     (void)Byok::wrap(client, key, Cloud::Aws, wrapping);

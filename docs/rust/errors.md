@@ -75,7 +75,9 @@ The question that matters after a failed *Create* or *Destroy* is whether
 the server may have done it:
 
 ```rust
-match client.create_aes_key(256).name("backups").send() {
+use kmipkit::protocol::operations::KeyPurpose;
+
+match client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send() {
     Ok(created) => println!("{}", created.unique_identifier),
     // The request never left: asking again cannot make a second key.
     Err(error) if error.nothing_was_sent() => return Err(error.into()),
@@ -308,7 +310,9 @@ run time with those built in (`profiles::find("Acme KMS", "2.4.1")` for a
 loaded one).
 
 ```rust
-match client.create_aes_key(256).send() {
+use kmipkit::protocol::operations::KeyPurpose;
+
+match client.create_aes_key(256, KeyPurpose::Encrypt)?.send() {
     Err(error) if error.kind() == kmipkit::ErrorKind::Server => {
         eprintln!("error: {error}");
         if let Some(hint) = error.hint() {

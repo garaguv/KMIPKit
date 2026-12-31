@@ -16,9 +16,7 @@
     "prefix": "kmip-create-key",
     "description": "KMIPKit: create a 256-bit AES key",
     "body": [
-      "const auto created = client.create_aes_key(256)",
-      "    .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)",
-      "    .send();",
+      "const auto created = client.create_aes_key(256, KeyPurpose::Encrypt).send();",
       "$0"
     ]
   },

@@ -16,9 +16,8 @@ func readmeExample(ctx context.Context) error {
 		return err
 	}
 	defer client.Close()
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName("backups"))
 	if err != nil {
 		return err
 	}

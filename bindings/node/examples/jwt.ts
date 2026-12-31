@@ -15,9 +15,9 @@ import {
   Attributes,
   CryptographicAlgorithm,
   cryptographicDomainParameters,
-  CryptographicUsageMask,
-  JwsKey,
   jwkSet,
+  JwsKey,
+  KeyPurpose,
   RecommendedCurve,
 } from 'kmipkit';
 
@@ -50,9 +50,8 @@ const base64url = (text: string): string => Buffer.from(text).toString('base64ur
 /** A new P-256 pair. A real program has the identifiers of its keys in its settings. */
 async function newSigner(client: Client, made: Identifier[]): Promise<KmsSigner> {
   const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
-  const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
+  const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN, {
     commonAttributes: new Attributes(curve),
-    usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
   });
   const privateKey = pair.privateKeyUniqueIdentifier;
   const publicKey = pair.publicKeyUniqueIdentifier;

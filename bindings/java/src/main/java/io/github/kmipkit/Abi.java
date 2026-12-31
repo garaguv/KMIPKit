@@ -484,7 +484,7 @@ final class Abi {
 
     /**
      * AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
-     * {@code kmip_create_request_set_aes_key_for} gives a key to wrap.
+     * {@code kmip_create_request_set_aes_key} gives a key to wrap.
      */
     public static final int WRAP_MODE_PADDED = 0;
 

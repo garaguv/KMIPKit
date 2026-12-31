@@ -18,6 +18,7 @@ use k8s_openapi::api::core::v1::Secret;
 use kmipkit::Version;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, State, Tag};
 use kmipkit_kubernetes::api::{KmipConnection, KmipObject, KmipSyncedSecret};
 use kmipkit_kubernetes::bounds::Bounds;
@@ -486,7 +487,7 @@ async fn an_object_that_is_not_the_one_declared() {
         CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT,
     );
     let theirs = admin
-        .create_aes_key(128)
+        .create_aes_key(128, KeyPurpose::Encrypt).unwrap()
         .name("payments")
         .attribute(usage)
         .send()
@@ -516,7 +517,7 @@ async fn two_objects_of_one_name() {
     lab.kms.state.lock().unwrap().repeats_names = true;
     for _ in 0..2 {
         lab.admin()
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
             .name("payments")
             .send()
             .unwrap();
@@ -533,7 +534,7 @@ async fn two_objects_of_one_name() {
 async fn attributes_that_cannot_be_read() {
     let lab = Lab::new();
     lab.admin()
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
         .name("payments")
         .send()
         .unwrap();
@@ -561,7 +562,7 @@ async fn an_object_is_found_on_any_page() {
     let lab = Lab::new();
     for number in 0..7 {
         let name = format!("other-{number}");
-        lab.admin().create_aes_key(256).name(name).send().unwrap();
+        lab.admin().create_aes_key(256, KeyPurpose::Encrypt).unwrap().name(name).send().unwrap();
     }
     let password = lab.password("database", b"hunter2");
     lab.declare(json!({}));

@@ -192,7 +192,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request legacy = KMIP_CREATE_REQUEST_INIT;
     status = kmip_create_request_set_symmetric_key(&legacy, attributes,
-                                                   KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, &error);
+                                                   KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, KMIP_KEY_PURPOSE_ENCRYPT, &error);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     if (status == KMIP_STATUS_OK) {
         status = kmip_create(client, &legacy, &created, &error);
@@ -1912,7 +1912,7 @@ printf("made %s as the recipe payments-dek says\n", key.text);
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request legacy = KMIP_CREATE_REQUEST_INIT;
 status = kmip_create_request_set_symmetric_key(&legacy, attributes,
-                                               KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, error);
+                                               KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, KMIP_KEY_PURPOSE_ENCRYPT, error);
 if (status == KMIP_STATUS_OK) {
     status = kmip_async_create(pool, &legacy, on_created, answer, error);
 }

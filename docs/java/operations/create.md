@@ -28,9 +28,8 @@ An AES-256 key with a name, for encrypting and decrypting. The server makes
 it and answers with its identifier.
 
 ```java
-Id created = client.createAesKey(256)
+Id created = client.createAesKey(256, KeyPurpose.ENCRYPT)
     .name("backups-2026")
-    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
     .send()
     .uniqueIdentifier();
 System.out.println("created " + created.text());
@@ -39,7 +38,7 @@ System.out.println("created " + created.text());
 The key is *Pre-Active*: it cannot be used until the program
 [activates](activate.md) it.
 
-`createAesKeyFor` and others like it say the usage by what the key is for, and
+`createAesKey` and others like it say the usage by what the key is for, and
 `.active()` makes it *Active* in the same request: [keys made for one
 thing](../keys.md#keys-made-for-one-thing).
 

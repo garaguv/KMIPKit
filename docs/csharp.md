@@ -10,9 +10,8 @@ C# (F#, VB.NET).
 static EncryptResponse EncryptWithNewKey(ClientOptions options, byte[] data)
 {
     using var client = Client.Connect(options);
-    Id key = client.CreateAesKey(256)
+    Id key = client.CreateAesKey(256, KeyPurpose.Encrypt)
         .WithName("backups")
-        .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
         .Send()
         .UniqueIdentifier!;
     client.Activate(key).Send(); // a new key is Pre-Active: it encrypts nothing yet
@@ -29,7 +28,7 @@ static EncryptResponse EncryptWithNewKey(ClientOptions options, byte[] data)
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](csharp/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName("k").Send()` ([shortcuts](csharp/shortcuts.md)). The server-to-client ones are answered ([guide](csharp/server-requests.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](csharp/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("k").Send()` ([shortcuts](csharp/shortcuts.md)). The server-to-client ones are answered ([guide](csharp/server-requests.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`. |
 | **Shape** | A blocking `Client`, disposed with `using`. A `Pool` for threads. An `AsyncPool` whose methods return `Task<T>` and implements `IAsyncDisposable`. |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through source-generated `[LibraryImport("kmipkit_c")]` P/Invoke and `[UnmanagedCallersOnly]` callbacks. No C glue code, and NativeAOT compatible (`IsAotCompatible=true`). |
@@ -120,8 +119,7 @@ try
     using var client = Client.Connect(opts);
     Console.WriteLine($"connected, speaking KMIP {client.Version.Label()}");
 
-    CreateResponse created = client.CreateAesKey(256)
-        .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+    CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt)
         .Send();
     Id id = created.UniqueIdentifier!;
     Console.WriteLine($"created {id}");
@@ -231,7 +229,7 @@ static Id NewKey(ClientOptions options)
 {
     using var client = Client.Connect(options);       // a `Client`: one connection
     CreateResponse response = client
-        .CreateAesKey(256)                            // a shortcut starts the request...
+        .CreateAesKey(256, KeyPurpose.Encrypt)                            // a shortcut starts the request...
         .WithName("backups")                          // ...its methods add to it...
         .Send();                                      // ...Send() exchanges it...
     return response.UniqueIdentifier!;                // ...and returns a response object.

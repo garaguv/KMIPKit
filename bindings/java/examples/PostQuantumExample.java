@@ -10,6 +10,7 @@ import io.github.kmipkit.EncapsulateResponse;
 import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
@@ -54,7 +55,7 @@ public final class PostQuantumExample {
      * A new key pair, Active. The algorithm says the parameter set, which
      * fixes the sizes: there is no <em>Cryptographic Length</em> to give, so
      * the request is written with its fields, and not with
-     * {@code client.createKeyPair(algorithm, length)}.
+     * {@code client.createKeyPair(algorithm, length, purpose)}.
      */
     static Pair activePair(Client client, int algorithm, int privateUsage, int publicUsage) {
         CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest()

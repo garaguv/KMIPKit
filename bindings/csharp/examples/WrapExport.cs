@@ -23,9 +23,8 @@ internal static class WrapExport
         try
         {
             // The wrapping key: it may wrap and unwrap other keys, nothing else.
-            wrappingKey = client.CreateAesKey(256)
+            wrappingKey = client.CreateAesKey(256, KeyPurpose.Wrap)
                 .WithName(Common.UniqueName("wrapping"))
-                .WithUsage(CryptographicUsageMask.WrapKey | CryptographicUsageMask.UnwrapKey)
                 .WithAttribute(KeyWrap().ToItem())
                 .Send().UniqueIdentifier!;
             // The key to take out.

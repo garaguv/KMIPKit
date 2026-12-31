@@ -38,9 +38,8 @@ internal static class BatchExample
         // 1. Two requests, one message. A shortcut of the client builds the request of the first; the batch gives a receipt
         //    for each. The second names no object: it acts on the one the first made.
         using Batch batch = client.Batch();
-        Receipt<CreateResponse> created = batch.Add(client.CreateAesKey(256)
+        Receipt<CreateResponse> created = batch.Add(client.CreateAesKey(256, KeyPurpose.Encrypt)
             .WithName(Common.UniqueName("batch"))
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
             .Request);
         Receipt<GetResponse> fetched = batch.Add(new GetRequest().WithUniqueIdentifier(Id.Placeholder()));
         BatchResults results = batch.Send();

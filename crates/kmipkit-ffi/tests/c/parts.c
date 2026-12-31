@@ -68,7 +68,7 @@ static void make_the_key(kmip_client *client)
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    OK(kmip_create_request_set_aes_key(&request, attributes, 256, &error));
+    OK(kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
     kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
     OK(kmip_create(client, &request, &made, &error));
     snprintf(key, sizeof key, "%s", made.unique_identifier.text);

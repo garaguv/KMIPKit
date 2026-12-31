@@ -59,7 +59,7 @@ struct Made {
 
 /// A new key pair, Active: its private key and its public key. The algorithm says the parameter
 /// set, which fixes the sizes: there is no Cryptographic Length to give, so the request is written
-/// with its fields, and not with client.create_key_pair(algorithm, length).
+/// with its fields, and not with client.create_key_pair(algorithm, length, kmipkit::KeyPurpose::Sign).
 std::pair<Id, Id> active_pair(
     Client& client, Made& made, spec::CryptographicAlgorithm algorithm, Mask private_usage, Mask public_usage) {
     CreateKeyPairRequest request{};

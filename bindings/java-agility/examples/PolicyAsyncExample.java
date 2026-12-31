@@ -2,6 +2,7 @@ import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.CreateResponse;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Structures;
 import io.github.kmipkit.agility.Guard;
@@ -45,7 +46,7 @@ public final class PolicyAsyncExample {
         try {
             // Another request, on any connection of the pool: the same
             // policy refuses a DES key, and nothing is sent.
-            Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64).send()
+            Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64, KeyPurpose.ENCRYPT).send()
                 .join().uniqueIdentifier();
             throw new IllegalStateException("the policy did not refuse " + made);
         } catch (CompletionException failed) {

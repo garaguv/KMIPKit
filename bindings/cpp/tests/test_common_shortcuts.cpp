@@ -79,7 +79,7 @@ Bytes sixteen() {
 /// A key to wrap, without padding too if it is said, and one of the bytes 0 to 15 to encrypt and
 /// decrypt.
 std::pair<Id, Id> two_keys(Client& client, WrapMode how = WrapMode::Padded) {
-    auto wrapping = client.create_aes_key_for(256, KeyPurpose::Wrap);
+    auto wrapping = client.create_aes_key(256, KeyPurpose::Wrap);
     if (how == WrapMode::Unpadded) {
         wrapping.attribute(parameters::aes_key_wrap(false).to_item());
     }
@@ -100,7 +100,7 @@ int main() {
                 }
                 On on("plain");
                 const auto make = [&] {
-                    auto call = on.client.create_symmetric_key(algorithm(row[0]), 256);
+                    auto call = on.client.create_symmetric_key(algorithm(row[0]), 256, kmipkit::KeyPurpose::Encrypt);
                     return call.usage(kUses).active().send().unique_identifier;
                 };
                 const Id key = make();
@@ -156,7 +156,7 @@ int main() {
                     continue;
                 }
                 On on(row[1]);
-                const Id key = on.client.create_aes_key(256).usage(kUses).active().send().unique_identifier;
+                const Id key = on.client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).usage(kUses).active().send().unique_identifier;
                 auto call = on.client.encrypt_aes_gcm(key, text("a text"));
                 if (row[0] == "encrypt") {
                     refused(ErrorKind::InvalidResponse, row[2], [&] { (void)call.send(); });
@@ -173,7 +173,7 @@ int main() {
                 On on(row[0]);
                 std::vector<Id> made;
                 for (int n = 0; n < std::stoi(row[1]); ++n) {
-                    made.push_back(on.client.create_aes_key(256).name("the name").send().unique_identifier);
+                    made.push_back(on.client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("the name").send().unique_identifier);
                 }
                 const std::vector<std::function<Found()>> ways{
                     [&] { return on.client.find_by_name("the name").send(); },

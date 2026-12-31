@@ -10,7 +10,7 @@ binding is [`docs/java.md`](../../../docs/java.md).
 
 They start their requests with the
 [shortcuts](../../../docs/java/shortcuts.md), the Rust client's calls with
-the same names in Java's case: `client.createAesKey(256).name(name).send()`.
+the same names in Java's case: `client.createAesKey(256, KeyPurpose.ENCRYPT).name(name).send()`.
 `Diagnostics.java` writes its requests in the request form instead
 (`client.create(new CreateRequest()...)`), the one every operation and every
 field has, and says when to use it.

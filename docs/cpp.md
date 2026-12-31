@@ -15,9 +15,8 @@ kmipkit::EncryptResponse encrypt_with_new_key(
 {
     using namespace kmipkit;
     auto client = Client::connect(options);
-    auto key = client.create_aes_key(256)
+    auto key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
         .name("backups")
-        .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
         .send()
         .unique_identifier;
     client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
@@ -34,7 +33,7 @@ kmipkit::EncryptResponse encrypt_with_new_key(
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method on `kmipkit::Client` taking its request struct ([the list](cpp/operations.md)); the ones asked most also have fluent shortcuts, 24 in all, as in Rust (`client.create_aes_key(256).name("k").send()`, [shortcuts](cpp/shortcuts.md)). Server-to-client operations are answered via `kmipkit::Handler` ([guide](cpp/server-requests.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method on `kmipkit::Client` taking its request struct ([the list](cpp/operations.md)); the ones asked most also have fluent shortcuts, 24 in all, as in Rust (`client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("k").send()`, [shortcuts](cpp/shortcuts.md)). Server-to-client operations are answered via `kmipkit::Handler` ([guide](cpp/server-requests.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 via OpenSSL inside `kmipkit_c`. |
 | **Shape** | Blocking RAII `Client`, thread-safe `Pool`, and non-blocking `AsyncPool` returning `std::future<T>`. Move-only handles; `Secret` erases its buffer on destruction. |
 | **How it is made** | A C++20 wrapper over the Rust library behind its [C ABI](c-abi.md). Public headers under `include/kmipkit/` never include `<kmipkit.h>`, preventing C macro pollution. |
@@ -170,7 +169,7 @@ void run() {
 
     // The server makes a 256-bit AES key that may encrypt and decrypt, and answers with its
     // identifier.
-    const auto created = client.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send();
+    const auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send();
     const Id& key = created.unique_identifier;
     std::cout << "created " << key.text << '\n';
 
@@ -245,7 +244,7 @@ most also have fluent shortcuts ending in `.send()`:
 using namespace kmipkit;
 
 // Shortcut form
-auto created = client.create_aes_key(256)
+auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
     .name("backups")
     .send();
 

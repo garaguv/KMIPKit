@@ -8,6 +8,7 @@ use kmipkit::byok::{self, Cloud};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, ObjectType,
@@ -380,7 +381,7 @@ fn within(s: &mut Session) {
             // Without a name: the copy would have it too, and in a server no two
             // objects have the same one.
             let created = s.go("Create", |c| {
-                c.create_aes_key(256).usage(kit::cipher_usage())
+                c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
             })?;
             let key = created.unique_identifier;
             s.track(&key);
@@ -420,9 +421,9 @@ fn within(s: &mut Session) {
         |s| {
             let name = s.name();
             let created = s.go("Create", |c| {
-                c.create_aes_key(256)
+                c.create_aes_key(256, KeyPurpose::Encrypt)
+                    .unwrap()
                     .name(name.clone())
-                    .usage(kit::cipher_usage())
             })?;
             let key = created.unique_identifier;
             s.track(&key);

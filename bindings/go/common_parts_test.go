@@ -67,9 +67,9 @@ func allParts[R kmipkit.Response](t *testing.T, parts *kmipkit.Parts[R], pieces 
 func givesWhatOneRequestGives(t *testing.T, on inParts, client *kmipkit.Client, data []byte, count int) {
 	t.Helper()
 	ctx, pieces := t.Context(), cut(data, count)
-	key := activated(t, client, must(client.Create(ctx, kmipkit.NewAESKeyRequest(256))).UniqueIdentifier)
+	key := activated(t, client, must(client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)).UniqueIdentifier)
 	macKey := activated(t, client, must(client.Create(ctx, must(kmipkit.NewHMACKeyRequest(kmipkit.HashingAlgorithmSHA256, 256)))).UniqueIdentifier)
-	pair := must(client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048)))
+	pair := must(client.CreateKeyPair(ctx, must(kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign))))
 	private := activated(t, client, pair.PrivateKeyUniqueIdentifier)
 	public := activated(t, client, pair.PublicKeyUniqueIdentifier)
 	once := must(client.Encrypt(ctx, &kmipkit.EncryptRequest{UniqueIdentifier: key, CryptographicParameters: partsGCM,
@@ -191,7 +191,7 @@ func TestCommonPartsDecryptedAreUnverified(t *testing.T) {
 	s := needServer(t)
 	for _, row := range commonRows(t, "parts_decrypted_are_unverified") {
 		client, ctx := s.connect(t, s.scripted(t, row[0])), t.Context()
-		key := activated(t, client, must(client.Create(ctx, kmipkit.NewAESKeyRequest(256))).UniqueIdentifier)
+		key := activated(t, client, must(client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)).UniqueIdentifier)
 		once := must(client.Encrypt(ctx, &kmipkit.EncryptRequest{UniqueIdentifier: key, CryptographicParameters: partsGCM,
 			IVCounterNonce: partsIV, Data: kmipkit.DataBytes(must(hex.DecodeString(row[1])))}))
 		parts := must(client.DecryptParts(ctx, &kmipkit.DecryptRequest{UniqueIdentifier: key, CryptographicParameters: partsGCM,

@@ -354,6 +354,7 @@ public sealed class OperationsTest
         "Id" => Id.Of($"id-{place}"),
         "UInt32" => (uint)Spec.Tag.CryptographicLength,
         "Int32" => 128 + place,
+        "KeyPurpose" => KeyPurpose.Encrypt,
         "Byte[]" => new byte[3 + place],
         "OperationData" => OperationData.Of(new byte[3 + place]),
         "VendorAttributeName" => new VendorAttributeName("x.vendor", "tier"),

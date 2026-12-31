@@ -23,7 +23,7 @@ use std::time::Duration;
 use kmipkit::client::Event;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::{Client, Error, ErrorKind};
 
 fn main() -> ExitCode {
@@ -44,9 +44,8 @@ fn main() -> ExitCode {
 /// An Active AES key that may Encrypt and Decrypt: a KMS key.
 fn kms_key(client: &mut Client, what: &str) -> Result<Identifier, Error> {
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .name(common::unique_name(what))
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?;
     client.activate(&created.unique_identifier).send()?;
     Ok(created.unique_identifier)

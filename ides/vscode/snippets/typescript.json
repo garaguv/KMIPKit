@@ -20,9 +20,7 @@
     "prefix": "kmip-create-key",
     "description": "KMIPKit: create a 256-bit AES key",
     "body": [
-      "const { uniqueIdentifier: key } = await client.createAesKey(256, {",
-      "  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,",
-      "});",
+      "const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT);",
       "$0"
     ]
   },

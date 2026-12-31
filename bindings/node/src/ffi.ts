@@ -3755,13 +3755,12 @@ export interface Functions {
   kmip_connection_receive(connectionPointer: Memory, request: Memory, error: Memory): number;
   kmip_connection_reply(connectionPointer: Memory, response: Memory, error: Memory): number;
   kmip_connection_free(connection: Memory): undefined;
-  kmip_create_request_set_symmetric_key(request: Memory, attributes: Memory, algorithm: number, length: number, error: Memory): number;
-  kmip_create_request_set_aes_key(request: Memory, attributes: Memory, length: number, error: Memory): number;
-  kmip_create_key_pair_request_set_algorithm(request: Memory, commonAttributes: Memory, algorithm: number, length: number, error: Memory): number;
-  kmip_create_request_set_aes_key_for(request: Memory, attributes: Memory, length: number, purpose: number, error: Memory): number;
+  kmip_create_request_set_aes_key(request: Memory, attributes: Memory, length: number, purpose: number, error: Memory): number;
+  kmip_create_request_set_symmetric_key(request: Memory, attributes: Memory, algorithm: number, length: number, purpose: number, error: Memory): number;
   kmip_create_request_set_hmac_key(request: Memory, attributes: Memory, hashingAlgorithm: number, length: number, error: Memory): number;
   kmip_create_key_pair_request_set_rsa(request: Memory, commonAttributes: Memory, privateKeyAttributes: Memory, publicKeyAttributes: Memory, length: number, purpose: number, error: Memory): number;
   kmip_create_key_pair_request_set_ec(request: Memory, commonAttributes: Memory, privateKeyAttributes: Memory, publicKeyAttributes: Memory, curve: number, purpose: number, error: Memory): number;
+  kmip_create_key_pair_request_set_algorithm(request: Memory, commonAttributes: Memory, privateKeyAttributes: Memory, publicKeyAttributes: Memory, algorithm: number, length: number, purpose: number, error: Memory): number;
   kmip_create_key_pair_request_set_algorithm_of(request: Memory, commonAttributes: Memory, privateKeyAttributes: Memory, publicKeyAttributes: Memory, algorithm: number, error: Memory): number;
   kmip_register_request_set_object(request: Memory, attributes: Memory, object: Memory, error: Memory): number;
   kmip_retire(client: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, response: Memory, error: Memory): number;

@@ -253,7 +253,7 @@ and the server's certificate and name are verified unless
 What applications use: `Client::builder(host).tls(config).connect()`
 (with `.https()` and `.encoding(Encoding::Json)` for the other transports),
 version negotiation, and fluent calls such as
-`client.create_aes_key(256).name("x").send()`.
+`client.create_aes_key(256, KeyPurpose::Encrypt)?.name("x").send()`.
 
 - Each operation is a method of `Client` returning a `Call<Request>`; methods
   of the call only fill the `protocol` request type, and contain no encoding

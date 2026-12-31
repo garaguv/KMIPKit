@@ -25,7 +25,11 @@ whether it is done.
 
 ```go
 func createPairLater(ctx context.Context, client *kmipkit.Client) error {
-	err := client.SendWith(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 4096), nil,
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 4096, kmipkit.KeyPurposeSign)
+	if err != nil {
+		return err
+	}
+	err = client.SendWith(ctx, request, nil,
 		&kmipkit.CallOptions{Asynchronous: kmipkit.AsynchronousIndicatorMandatory})
 	var pending *kmipkit.Error
 	for errors.As(err, &pending) && pending.Kind == kmipkit.StatusPending {

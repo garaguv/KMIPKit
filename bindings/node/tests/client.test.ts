@@ -17,7 +17,7 @@ import { closing, PROFILE_FILE, Server } from './server.ts';
 import * as k from '../src/index.ts';
 import { addon, library } from '../src/native.ts';
 
-const { AsyncPool, Batch, Client, Encoding, Item, Pool, Profile, Tag, Version } = k;
+const { AsyncPool, Batch, Client, Encoding, Item, KeyPurpose, Pool, Profile, Tag, Version } = k;
 const USAGE = k.CryptographicUsageMask.ENCRYPT | k.CryptographicUsageMask.DECRYPT;
 
 let server: Server;
@@ -103,7 +103,10 @@ test('common_pool_closed_at_once', async () => {
 });
 
 test('the life of a key', async () => {
-  const { uniqueIdentifier } = await client.createAesKey(256, { name: 'life', usage: USAGE });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
+    name: 'life',
+    usage: USAGE,
+  });
   assert.equal(typeof uniqueIdentifier, 'string');
   const { object, objectType } = await client.get(uniqueIdentifier);
   assert.equal(objectType, k.ObjectType.SYMMETRIC_KEY);
@@ -128,13 +131,18 @@ test('the life of a key', async () => {
 test('each key of a pair has a name of its own', async () => {
   const pairs = closing(await Client.connect(server.options({ port: server.identity[0]! })));
   const rsa = k.CryptographicAlgorithm.RSA;
-  const pair = await pairs.createKeyPair(rsa, 2048, { name: ['signing', 'verifying'] });
+  const pair = await pairs.createKeyPair(rsa, 2048, KeyPurpose.SIGN, {
+    name: ['signing', 'verifying'],
+  });
   const found = await pairs.locate({ attributes: new k.Attributes().addName('signing') });
   assert.deepEqual(found.uniqueIdentifiers, [pair.privateKeyUniqueIdentifier]);
   const other = await pairs.locate({ attributes: new k.Attributes().addName('verifying') });
   assert.deepEqual(other.uniqueIdentifiers, [pair.publicKeyUniqueIdentifier]);
   const one = 'pair' as unknown as [string, string];
-  await assert.rejects(async () => pairs.createKeyPair(rsa, 2048, { name: one }), /\['signing'/);
+  await assert.rejects(
+    async () => pairs.createKeyPair(rsa, 2048, KeyPurpose.SIGN, { name: one }),
+    /\['signing'/,
+  );
 });
 
 // The program was told by the exception, and the list stays as it was.
@@ -160,7 +168,7 @@ test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
       }),
     );
     assert.equal(other.version, Version.V3_0);
-    const { uniqueIdentifier } = await other.createAesKey(128);
+    const { uniqueIdentifier } = await other.createAesKey(128, KeyPurpose.ENCRYPT);
     assert.equal((await other.get(uniqueIdentifier)).object.keyBytes(other.version).length, 16);
     // The HTTPS server of the tests serves one connection at a time.
     await other.close();
@@ -169,7 +177,7 @@ test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
 
 test('a batch: its receipts, and an error of one request', async () => {
   const batch = client.batch();
-  const created = batch.createAesKey(128, { name: 'batched' });
+  const created = batch.createAesKey(128, KeyPurpose.ENCRYPT, { name: 'batched' });
   const got = batch.get(k.Id.placeholder());
   const missing = batch.get('no-such-object');
   assert.equal(batch.length, 3);
@@ -256,7 +264,7 @@ test('every setting reaches the wire, of a call and of the connection', async ()
     ],
   ];
   const create = (of: k.Client | k.AsyncPool, more: k.Call = {}) =>
-    echoed(of.createAesKey(256, { attributes, call: more }));
+    echoed(of.createAesKey(256, KeyPurpose.ENCRYPT, { attributes, call: more }));
   const standard = closing(await Client.connect(echo()));
   for (const [setting, told, usual] of cases) {
     assert.ok((await create(standard)).includes(usual));
@@ -278,7 +286,7 @@ test('every setting reaches the wire, of a call and of the connection', async ()
   assert.ok((await create(profiled)).includes(told));
   assert.ok((await create(profiled, { maskNames: k.MaskNames.BY_NAME })).includes(usual));
   await assert.rejects(
-    standard.createAesKey(128, { call: { maskNames: 'number' as never } }),
+    standard.createAesKey(128, KeyPurpose.ENCRYPT, { call: { maskNames: 'number' as never } }),
     TypeError,
   );
   await assert.rejects(standard.discoverVersions({ call: { maskName: 1 } } as never), /maskName/);
@@ -298,9 +306,13 @@ test('common_profile_without_settings', async () => {
     for (const encoding of [Encoding.JSON, Encoding.XML]) {
       const sent = async (more: Partial<k.Options>) =>
         echoed(
-          closing(await Client.connect(echo({ encoding, ...more }))).createAesKey(256, {
-            attributes: new k.Attributes().addInteger(Tag.CRYPTOGRAPHIC_USAGE_MASK, USAGE),
-          }),
+          closing(await Client.connect(echo({ encoding, ...more }))).createAesKey(
+            256,
+            KeyPurpose.ENCRYPT,
+            {
+              attributes: new k.Attributes().addInteger(Tag.CRYPTOGRAPHIC_USAGE_MASK, USAGE),
+            },
+          ),
         );
       assert.equal(await sent({ profile }), await sent({}));
     }
@@ -317,7 +329,7 @@ test('an answer about another object is refused, unless told', async () => {
   const other = closing(
     await Client.connect(server.options({ port: server.otherIdentifier, version: Version.V2_1 })),
   );
-  const { uniqueIdentifier } = await other.createAesKey(256);
+  const { uniqueIdentifier } = await other.createAesKey(256, KeyPurpose.ENCRYPT);
   const id = String(uniqueIdentifier);
   await assert.rejects(other.get(id), (error) => {
     assert.ok(error instanceof k.InvalidResponse);
@@ -449,7 +461,7 @@ test('the hook sees each request, without its credentials, and judges it', async
   const hooked = closing(await Client.connect(given));
   const pool = closing(await AsyncPool.connect(given, 2));
   for (const each of [hooked, pool]) {
-    const { uniqueIdentifier } = await each.createAesKey(128);
+    const { uniqueIdentifier } = await each.createAesKey(128, KeyPurpose.ENCRYPT);
     await assert.rejects(each.destroy(uniqueIdentifier), (error) => {
       assert.ok(error instanceof k.Refused);
       assert.ok(error.nothingWasSent);
@@ -547,7 +559,7 @@ test('a hook may add to a request, and nothing else', async () => {
       item.tag === Tag.ATTRIBUTES ? item.add(Item.text(Tag.OBJECT_GROUP, 'by-policy')) : item,
     ),
   });
-  const request = k.createAesKeyRequest(256);
+  const request = k.createAesKeyRequest(256, KeyPurpose.ENCRYPT);
   await client.setRequestHook(grouped);
   assert.match(await client.previewRequest(request), /by-policy/);
   await client.destroy((await client.send(request)).uniqueIdentifier);
@@ -569,7 +581,7 @@ test('a hook may add to a request, and nothing else', async () => {
   ];
   for (const [hook, said] of wrong) {
     await client.setRequestHook(hook);
-    await assert.rejects(client.createAesKey(256), (error) => {
+    await assert.rejects(client.createAesKey(256, KeyPurpose.ENCRYPT), (error) => {
       assert.ok(error instanceof k.Refused);
       assert.match(error.message, said);
       return true;
@@ -588,7 +600,7 @@ test('a call from inside a function its own call waits for is refused, not a dea
       else await inner.discoverVersions();
       return 'send';
     });
-    await assert.rejects(inner.createAesKey(128), (error) => {
+    await assert.rejects(inner.createAesKey(128, KeyPurpose.ENCRYPT), (error) => {
       assert.ok(error instanceof k.Refused);
       assert.match(error.message, /is waiting for the function that calls it/);
       return true;
@@ -608,13 +620,13 @@ test('a call from inside a function its own call waits for is refused, not a dea
       }),
     ),
   );
-  await traced.createAesKey(128);
+  await traced.createAesKey(128, KeyPurpose.ENCRYPT);
   while (told.length === 0) await sleep(5);
   await Promise.all(told);
 });
 
 test('calls at once on one client take turns; on an asynchronous pool, they do not', async () => {
-  const { uniqueIdentifier } = await client.createAesKey(128);
+  const { uniqueIdentifier } = await client.createAesKey(128, KeyPurpose.ENCRYPT);
   const some = await Promise.all(Array.from({ length: 20 }, () => client.get(uniqueIdentifier)));
   assert.equal(some.length, 20);
   const pool = closing(await AsyncPool.connect(server.options(), 4));
@@ -843,7 +855,7 @@ test('a zero that can mean nothing is refused', async () => {
 
 test('closing waits for the calls in progress, and ends for whoever asks', async () => {
   const other = await Client.connect(server.options());
-  const calls = [other.createAesKey(128), other.discoverVersions()];
+  const calls = [other.createAesKey(128, KeyPurpose.ENCRYPT), other.discoverVersions()];
   await Promise.all([other.close(), other.close()]);
   await Promise.all(calls);
   await assert.rejects(other.discoverVersions(), k.StateError);
@@ -1303,7 +1315,7 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
       '--input-type=module',
       '-e',
       `import { setTimeout as sleep } from 'node:timers/promises';
-       const { Client, AsyncPool, Pool } = await import(${JSON.stringify(index)});
+       const { Client, AsyncPool, KeyPurpose, Pool } = await import(${JSON.stringify(index)});
        const watched = [];
        async function drop(make) {
          const holder = {};
@@ -1311,7 +1323,7 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
          holder.of = await make({ ...${options}, trace: () => holder.of });
          watched.push(new WeakRef(holder));
          // Dropped with a call in progress, which still ends.
-         return holder.of.createAesKey ? holder.of.createAesKey(128) : holder.of.acquire().then((c) => c.createAesKey(128));
+         return holder.of.createAesKey ? holder.of.createAesKey(128, KeyPurpose.ENCRYPT) : holder.of.acquire().then((c) => c.createAesKey(128, KeyPurpose.ENCRYPT));
        }
        const calls = [
          await drop((o) => Client.connect(o)),

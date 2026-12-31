@@ -2,6 +2,7 @@
 //!
 //! ```no_run
 //! use kmipkit::Client;
+//! use kmipkit::protocol::operations::KeyPurpose;
 //! use kmipkit::spec::CryptographicUsageMask;
 //! use kmipkit::transport::tls::TlsConfig;
 //!
@@ -11,7 +12,7 @@
 //! let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 //!
 //! let created = client
-//!     .create_aes_key(256)
+//!     .create_aes_key(256, KeyPurpose::Encrypt).unwrap()
 //!     .name("backups")
 //!     .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
 //!     .send()?;
@@ -1739,6 +1740,7 @@ impl From<ttlv::DecodeError> for Error {
 /// starts a [`Call`]; nothing is sent until the call's `send()`.
 ///
 /// ```no_run
+/// use kmipkit::protocol::operations::KeyPurpose;
 /// use kmipkit::Client;
 /// use kmipkit::client::WithAttributes;
 /// use kmipkit::transport::tls::TlsConfig;
@@ -1749,7 +1751,7 @@ impl From<ttlv::DecodeError> for Error {
 /// let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 /// println!("speaking KMIP {}", client.version());
 ///
-/// let key = client.create_aes_key(256).name("backups").send()?.unique_identifier;
+/// let key = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()?.unique_identifier;
 /// let found = client.locate().name("backups").send()?;
 /// assert!(found.unique_identifiers.contains(&key));
 /// # Ok::<(), kmipkit::Error>(())

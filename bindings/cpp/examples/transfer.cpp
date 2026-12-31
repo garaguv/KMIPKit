@@ -92,7 +92,7 @@ int main() {
         auto target = Client::connect(target_options());
         // A key to move; yours are there already.
         const Id key =
-            source.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send().unique_identifier;
+            source.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier;
         try {
             example(source, target, key);
         } catch (...) {

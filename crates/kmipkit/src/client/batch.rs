@@ -8,10 +8,11 @@
 //!
 //! ```no_run
 //! # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+//! use kmipkit::protocol::operations::KeyPurpose;
 //! use kmipkit::protocol::Identifier;
 //!
 //! // The fluent calls build the requests: `into_request` instead of `send`.
-//! let create = client.create_aes_key(256).name("backups").into_request();
+//! let create = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().name("backups").into_request();
 //! let activate = client.activate(Identifier::placeholder()).into_request();
 //!
 //! let mut batch = client.batch();

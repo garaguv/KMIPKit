@@ -16,6 +16,7 @@ use kmipkit::protocol::attributes::{
     ApplicationSpecificInformation, Attribute, CryptographicParameters,
 };
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     CertificateRequestType, CertificateType, CryptographicAlgorithm, HashingAlgorithm, LinkType,
     PaddingMethod, Tag,
@@ -418,7 +419,12 @@ fn rules(s: &mut Session) {
         |s| {
             under_policy(s, 256, |s, _| {
                 let name = s.name();
-                let call = s.client()?.create_aes_key(128).name(&name).send();
+                let call = s
+                    .client()?
+                    .create_aes_key(128, KeyPurpose::Encrypt)
+                    .unwrap()
+                    .name(&name)
+                    .send();
                 match s.keep(call) {
                     Err(Error::Refused(reason)) => {
                         ensure(reason.contains("length"), || {
@@ -603,7 +609,7 @@ fn marks(s: &mut Session) {
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of every key",
         |s| {
             let old = s.go("Create", |c| {
-                c.create_aes_key(128).usage(kit::cipher_usage())
+                c.create_aes_key(128, KeyPurpose::Encrypt).unwrap()
             })?;
             let old = old.unique_identifier;
             s.track(&old);

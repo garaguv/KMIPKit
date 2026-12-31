@@ -245,7 +245,7 @@ fn create(client: *mut kmip_client) -> CString {
         let attributes = kmip_attributes_new();
         let mut request: kmip_create_request = init();
         let mut error = null_mut();
-        let status = kmip_create_request_set_aes_key(&mut request, attributes, 256, &mut error);
+        let status = kmip_create_request_set_aes_key(&mut request, attributes, 256, 1, &mut error);
         ok(status, error);
         send(
             client,

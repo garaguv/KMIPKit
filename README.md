@@ -127,6 +127,7 @@ Connect with mutual TLS, have the server make an AES key, and encrypt with
 it. The key never leaves the server:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::Client;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
@@ -140,9 +141,8 @@ let tls = TlsConfig::new()
 let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 
 let key = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .name("payments")
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
     .send()?
     .unique_identifier;
 client.activate(&key).send()?;

@@ -9,7 +9,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <pre>{@code
  * CompletableFuture<CreateResponse> created = pool
- *     .createAesKey(256)
+ *     .createAesKey(256, KeyPurpose.ENCRYPT)
  *     .name("backups")
  *     .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
  *     .send();
@@ -66,46 +66,6 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
-     * <em>Create</em> of a <em>Symmetric Key</em> for {@code algorithm},
-     * {@code length} bits long: the attributes <em>Cryptographic Algorithm</em> and
-     * <em>Cryptographic Length</em>, first in the list.
-     * Rust: {@code client.create_symmetric_key(algorithm, length)}.
-     *
-     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
-     * @param length the length in bits
-     * @return the shortcut, to refine and {@code send()}
-     */
-    default CreateCall<CompletableFuture<CreateResponse>> createSymmetricKey(int algorithm, int length) {
-        return new CreateCall<>(Starts.createSymmetricKey(algorithm, length), via());
-    }
-
-    /**
-     * <em>Create</em> of an AES key: {@link #createSymmetricKey(int, int)} with
-     * {@link io.github.kmipkit.spec.CryptographicAlgorithm#AES}.
-     * Rust: {@code client.create_aes_key(length)}.
-     *
-     * @param length 128, 192 or 256
-     * @return the shortcut, to refine and {@code send()}
-     */
-    default CreateCall<CompletableFuture<CreateResponse>> createAesKey(int length) {
-        return new CreateCall<>(Starts.createAesKey(length), via());
-    }
-
-    /**
-     * <em>Create Key Pair</em> for {@code algorithm}, {@code length} bits long: the
-     * attributes <em>Cryptographic Algorithm</em> and <em>Cryptographic Length</em>
-     * in the <em>Common Attributes</em> (both keys).
-     * Rust: {@code client.create_key_pair(algorithm, length)}.
-     *
-     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm} ({@code RSA}, {@code EC}...)
-     * @param length the length in bits
-     * @return the shortcut, to refine and {@code send()}
-     */
-    default CreateKeyPairCall<CompletableFuture<CreateKeyPairResponse>> createKeyPair(int algorithm, int length) {
-        return new CreateKeyPairCall<>(Starts.createKeyPair(algorithm, length), via());
-    }
-
-    /**
      * An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to
      * encrypt and decrypt, or to wrap and unwrap other keys. Another purpose or length
      * is refused.
@@ -113,15 +73,30 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * <p>The server decides whether the key may be taken out of it:
      * {@code .attribute(Item.bool(Tag.SENSITIVE, true))} lets it out only wrapped, and
      * {@code Item.bool(Tag.EXTRACTABLE, false)} never.
-     * Rust: {@code client.create_aes_key_for(length, purpose)}.
+     * Rust: {@code client.create_aes_key(length, purpose)}.
      *
      * @param length the length in bits
      * @param purpose what it is for
      * @return the shortcut, to refine and {@code send()}
      * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
      */
-    default CreateCall<CompletableFuture<CreateResponse>> createAesKeyFor(int length, KeyPurpose purpose) {
-        return new CreateCall<>(Starts.createAesKeyFor(length, purpose), via());
+    default CreateCall<CompletableFuture<CreateResponse>> createAesKey(int length, KeyPurpose purpose) {
+        return new CreateCall<>(Starts.createAesKey(length, purpose), via());
+    }
+
+    /**
+     * A key of any symmetric algorithm, to encrypt or to wrap, for what has no method of
+     * its own, as Camellia. The server says whether there is one.
+     * Rust: {@code client.create_symmetric_key(algorithm, length, purpose)}.
+     *
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param length the length in bits
+     * @param purpose what it is for
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) for another purpose; nothing is sent
+     */
+    default CreateCall<CompletableFuture<CreateResponse>> createSymmetricKey(int algorithm, int length, KeyPurpose purpose) {
+        return new CreateCall<>(Starts.createSymmetricKey(algorithm, length, purpose), via());
     }
 
     /**
@@ -180,6 +155,20 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      */
     default CreateKeyPairCall<CompletableFuture<CreateKeyPairResponse>> createEcKeyPair(int curve, KeyPurpose purpose) {
         return new CreateKeyPairCall<>(Starts.createEcKeyPair(curve, purpose), via());
+    }
+
+    /**
+     * A pair of any algorithm, each of whose keys can only do its part of the purpose,
+     * for what has no method of its own, as DSA. The server says whether there is one.
+     * Rust: {@code client.create_key_pair(algorithm, length, purpose)}.
+     *
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @param length the length in bits
+     * @param purpose what it is for
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default CreateKeyPairCall<CompletableFuture<CreateKeyPairResponse>> createKeyPair(int algorithm, int length, KeyPurpose purpose) {
+        return new CreateKeyPairCall<>(Starts.createKeyPair(algorithm, length, purpose), via());
     }
 
     /**
@@ -1115,7 +1104,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * {@link ErrorKind#INVALID_RESPONSE}, and the key is not given.
      *
      * <p>It is wrapped with padding, {@link WrapMode#PADDED}, which is what a key made with
-     * {@code createAesKeyFor(256, KeyPurpose.WRAP)} has; {@link #getWrappedKey(Id, Id, WrapMode)}
+     * {@code createAesKey(256, KeyPurpose.WRAP)} has; {@link #getWrappedKey(Id, Id, WrapMode)}
      * asks for another way.
      * Rust: {@code client.get_wrapped_key(key, wrapping_key)}. From 2.0.0 on.
      *

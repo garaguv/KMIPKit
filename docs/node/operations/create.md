@@ -28,19 +28,16 @@ Makes an AES key of 256 bits that encrypts and decrypts. `createAesKey`
 is a [shortcut](../shortcuts.md) of *Create*.
 
 ```ts
-import { CryptographicUsageMask } from 'kmipkit';
+import { KeyPurpose } from 'kmipkit';
 
-const created = await client.createAesKey(256, {
-  name: 'invoices-2026',
-  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-});
+const created = await client.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'invoices-2026' });
 console.log('new key:', created.uniqueIdentifier);
 ```
 
 Keep the identifier, or the name: *Locate* finds the key by it. For another
-algorithm there is `client.createSymmetricKey(algorithm, length)`.
+algorithm there is `client.createSymmetricKey(algorithm, length, purpose)`.
 
-`createAesKeyFor` and others like it say the usage by what the key is for, and
+`createAesKey` and others like it say the usage by what the key is for, and
 `active: true` makes it *Active* in the same request: [keys made for one
 thing](../keys.md#keys-made-for-one-thing).
 

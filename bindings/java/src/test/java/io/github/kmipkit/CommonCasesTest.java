@@ -475,7 +475,7 @@ class CommonCasesTest {
             assertNull(list.vendorAttribute(VendorAttributeName.of("example", "other")));
         }
         try (InMemory on = new InMemory()) {
-            assertThrows(KmipException.class, () -> on.client.createSymmetricKey(CryptographicAlgorithm.AES, 256)
+            assertThrows(KmipException.class, () -> on.client.createSymmetricKey(CryptographicAlgorithm.AES, 256, KeyPurpose.ENCRYPT)
                 .vendorAttribute(name, 365).send());
             assertThrows(KmipException.class, () -> on.client.getAttributes("key").attribute(name).send());
             assertThrows(KmipException.class, () -> on.client.deleteAttribute("key", name).send());
@@ -512,7 +512,7 @@ class CommonCasesTest {
             Name name = new Name().value("b-key").nameType(NameType.UNINTERPRETED_TEXT_STRING);
             assertThrows(KmipException.class, () -> client.addAttribute("a-key", name).send());
             assertThrows(KmipException.class,
-                () -> client.createAesKeyFor(128, KeyPurpose.ENCRYPT).attribute(name).send());
+                () -> client.createAesKey(128, KeyPurpose.ENCRYPT).attribute(name).send());
             Certificate certificate = new Certificate().certificateType(CertificateType.X_509)
                 .certificateValue(new byte[] {1, 2});
             assertThrows(KmipException.class, () -> client.validate(new ValidateRequest().certificates(certificate)));
@@ -954,10 +954,12 @@ class CommonCasesTest {
 
     private static Shortcut<?, ?, ?> keyOf(Client client, String kind, String[] args) {
         int first = args[0].equals("-") ? 0 : Integer.parseInt(args[0]);
-        KeyPurpose purpose = args.length == 2 && !kind.equals("hmac_key")
-            ? KeyPurpose.values()[Integer.parseInt(args[1]) - 1] : null;
+        KeyPurpose purpose = args.length > 1 && !kind.equals("hmac_key")
+            ? KeyPurpose.values()[Integer.parseInt(args[args.length - 1]) - 1] : null;
         return switch (kind) {
-            case "aes_key_for" -> client.createAesKeyFor(first, purpose).active();
+            case "aes_key" -> client.createAesKey(first, purpose).active();
+            case "symmetric_key" -> client.createSymmetricKey(first, Integer.parseInt(args[1]), purpose).active();
+            case "algorithm" -> client.createKeyPair(first, Integer.parseInt(args[1]), purpose).active();
             case "hmac_key" -> client.createHmacKey(first, Integer.parseInt(args[1])).active();
             case "rsa" -> client.createRsaKeyPair(first, purpose).active();
             case "ec" -> client.createEcKeyPair(first, purpose).active();
@@ -1053,7 +1055,7 @@ class CommonCasesTest {
             int encrypt = CryptographicUsageMask.ENCRYPT;
             int signs = CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN;
             for (Shortcut<?, ?, ?> call : List.of(
-                on.client.createAesKeyFor(256, KeyPurpose.ENCRYPT).active().usage(encrypt)
+                on.client.createAesKey(256, KeyPurpose.ENCRYPT).active().usage(encrypt)
                     .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000)),
                 on.client.createRsaKeyPair(3072, KeyPurpose.SIGN).usage(signs, CryptographicUsageMask.VERIFY),
                 on.client.locate().attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000))

@@ -3,6 +3,7 @@ import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.SignResponse;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
@@ -65,8 +66,7 @@ public final class Sign {
         // verifies. Each gets its own usage mask (usage: the private key's,
         // then the public key's); the algorithm and the length go in the
         // common attributes, which both share.
-        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
-            .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
+        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
             .send();
         Id privateKey = pair.privateKeyUniqueIdentifier();
         Id publicKey = pair.publicKeyUniqueIdentifier();

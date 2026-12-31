@@ -15,7 +15,7 @@ use certificates::Certificates;
 use kmipkit::client::{EnumerationNames, MaskNames, Negotiation};
 use kmipkit::profiles::{self, Error, LoadError, Profile};
 use kmipkit::protocol::attributes::Attribute;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::transport::Encoding;
 use kmipkit::{Client, Version};
 
@@ -180,8 +180,8 @@ fn a_loaded_profile_writes_what_the_built_in_one_writes() {
                 .connect()
                 .unwrap();
             match client
-                .create_aes_key(256)
-                .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
                 .attribute(Attribute::ActivationDate(978_307_200))
                 .send()
             {

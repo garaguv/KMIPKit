@@ -199,7 +199,7 @@ class CommonPostQuantumTest {
         try (On on = On.server("plain"); On drops = On.server("drops-protection");
                 On refuses = On.server("refuses-protection"); On other = On.server("another-type")) {
             for (String[] row : rows("protected_for_years")) {
-                CreateCall<CreateResponse> call = on.client().createAesKeyFor(256, KeyPurpose.ENCRYPT).active();
+                CreateCall<CreateResponse> call = on.client().createAesKey(256, KeyPurpose.ENCRYPT).active();
                 int years = Integer.parseInt(row[1]);
                 if (row[0].equals("not")) {
                     refused(ErrorKind.INVALID_REQUEST, "1 to 136 years, and not for " + years,
@@ -212,19 +212,19 @@ class CommonPostQuantumTest {
                 assertEquals(kept, on.client().getProtection(key).send());
                 assertEquals(kept, joined(on.pool().getProtection(key).send()));
             }
-            Id key = drops.client().createAesKeyFor(256, KeyPurpose.ENCRYPT).protectedFor(13, 1).send()
+            Id key = drops.client().createAesKey(256, KeyPurpose.ENCRYPT).protectedFor(13, 1).send()
                 .uniqueIdentifier();
             assertEquals(new Protection(null, null, null, List.of()), drops.client().getProtection(key).send());
-            Id said = other.client().createAesKeyFor(256, KeyPurpose.ENCRYPT).protectedFor(13, 1).send()
+            Id said = other.client().createAesKey(256, KeyPurpose.ENCRYPT).protectedFor(13, 1).send()
                 .uniqueIdentifier();
             Protection kept = new Protection(null, 1, true, List.of(Tag.PROTECTION_PERIOD));
             Call own = new Call();
             assertEquals(kept, other.client().getProtection(said).call(own).send());
             assertEquals(kept, joined(other.pool().getProtection(said).send()));
             refused(ErrorKind.SERVER, "not so safe",
-                () -> refuses.client().createAesKeyFor(256, KeyPurpose.ENCRYPT).protectedFor(13, 1).send());
+                () -> refuses.client().createAesKey(256, KeyPurpose.ENCRYPT).protectedFor(13, 1).send());
             refused(ErrorKind.INVALID_REQUEST, "KMIP 2.1",
-                () -> on.client().createAesKeyFor(256, KeyPurpose.ENCRYPT)
+                () -> on.client().createAesKey(256, KeyPurpose.ENCRYPT)
                     .attribute(Item.integer(Tag.NIST_SECURITY_CATEGORY, 5)).send());
         }
     }

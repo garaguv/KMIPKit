@@ -17,7 +17,7 @@ from typing import Any
 from _common import retire, run, unique_name
 
 from kmipkit import Batch, BatchResults, Client, Id, Receipt
-from kmipkit.constants import BatchErrorContinuationOption, CryptographicUsageMask
+from kmipkit.constants import BatchErrorContinuationOption, KeyPurpose
 
 
 def outcome(results: BatchResults, receipt: Receipt[Any]) -> str:
@@ -32,11 +32,7 @@ def example(client: Client) -> None:
     #    shortcuts among them. The second names no object: it acts on the
     #    one the first made.
     batch = client.batch()
-    created = batch.create_aes_key(
-        256,
-        name=unique_name("batch"),
-        usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-    )
+    created = batch.create_aes_key(256, KeyPurpose.ENCRYPT, name=unique_name("batch"))
     fetched = batch.get(Id.placeholder())
     results = batch.send()
 

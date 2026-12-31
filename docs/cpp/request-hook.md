@@ -102,7 +102,7 @@ with them, and an `AsyncPool`, asks it too:
 opts.request_hook = grouped;
 auto client = kmipkit::Client::connect(opts);
 // What would be sent shows the group, without sending anything.
-std::cout << client.create_aes_key(256).preview() << '\n';
+std::cout << client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).preview() << '\n';
 ```
 
 On a client that exists, `client.set_request_hook(hook)` sets another from its

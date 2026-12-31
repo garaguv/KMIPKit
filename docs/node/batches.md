@@ -31,10 +31,10 @@ answer as soon as it comes, use an [`AsyncPool`](concurrency.md).
 of it, which adds its request and gives a `Receipt`:
 
 ```ts
-import { Id } from 'kmipkit';
+import { Id, KeyPurpose } from 'kmipkit';
 
 const batch = client.batch();
-const created = batch.createAesKey(256, { name: 'backups' });
+const created = batch.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'backups' });
 const activated = batch.activate(Id.placeholder()); // the key just made
 const results = await batch.send();
 const { uniqueIdentifier } = results.get(created); // each `get` throws if that request was refused

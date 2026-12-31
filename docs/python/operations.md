@@ -5,7 +5,9 @@ Part of the [Python guide](../python.md). Each of the 66 operations of KMIP
 as arguments, sends it, and returns the response:
 
 ```python
-created = client.create_aes_key(256, name="backups")
+from kmipkit.constants import KeyPurpose
+
+created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="backups")
 print("created", created.unique_identifier)
 ```
 
@@ -179,8 +181,8 @@ used most, also take the first ones by position ([shortcuts](shortcuts.md)):
 | `signature_verify` | `unique_identifier`, `data`, `signature_data` |
 | `mac_verify` | `unique_identifier`, `data`, `mac_data` |
 
-*Create* has two more methods: `create_symmetric_key(algorithm, length)` and
-`create_aes_key(length)`. These two, `create`, `create_key_pair`, `register`,
+*Create* has two more methods: `create_symmetric_key(algorithm, length, purpose)` and
+`create_aes_key(length, purpose)`. These two, `create`, `create_key_pair`, `register`,
 `re_key`, `certify` and `locate` take `name=`; the ones that create or
 register take `usage=` too, and for `create_key_pair` each of the two is a
 pair, private then public ([what they fill](shortcuts.md#what-a-shortcut-fills)).

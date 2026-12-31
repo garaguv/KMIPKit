@@ -9,9 +9,8 @@ works from any language of the JVM that calls Java (Kotlin, Scala).
 ```java
 static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
     try (Client client = Client.connect(options)) {
-        Id key = client.createAesKey(256)
+        Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
             .name("backups")
-            .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
             .send()
             .uniqueIdentifier();
         client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
@@ -30,7 +29,7 @@ static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](java/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256).name("k").send()` ([shortcuts](java/shortcuts.md)). The server-to-client ones are answered ([guide](java/server-requests.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](java/operations.md)); those asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256, KeyPurpose.ENCRYPT).name("k").send()` ([shortcuts](java/shortcuts.md)). The server-to-client ones are answered ([guide](java/server-requests.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the JDK. |
 | **Shape** | A blocking `Client`, closed with try-with-resources. A `Pool` for threads. An `AsyncPool` whose methods return `CompletableFuture`s. |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through the Foreign Function & Memory API (`java.lang.foreign`). No JNI, and no C code of the binding's own. |
@@ -108,6 +107,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.GetResponse;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.spec.CryptographicUsageMask;
@@ -184,8 +184,7 @@ public final class Quickstart {
             // The server makes a 256-bit AES key and answers with its
             // identifier. A shortcut starts the request, its methods add to
             // it, send() sends it: the same names as Rust's.
-            Id id = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
+            Id id = client.createAesKey(256, KeyPurpose.ENCRYPT)
                 .send()
                 .uniqueIdentifier();
             System.out.println("created " + id);
@@ -307,7 +306,7 @@ A request is started with a shortcut, refined, and sent:
 static Id newKey(ClientOptions options) {
     try (Client client = Client.connect(options)) {       // a `Client`: one connection
         CreateResponse response = client
-            .createAesKey(256)                            // a shortcut starts the request...
+            .createAesKey(256, KeyPurpose.ENCRYPT)                            // a shortcut starts the request...
             .name("backups")                              // ...its methods add to it...
             .send();                                      // ...send() exchanges it...
         return response.uniqueIdentifier();               // ...and returns a response record.

@@ -2095,7 +2095,7 @@ func TestRetireRevokesOnlyAnActiveObjectThenDestroysIt(t *testing.T) {
 	client := s.connect(t, s.options())
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 
-	active, err := client.CreateAESKey(ctx, 128)
+	active, err := client.CreateAESKey(ctx, 128, kmipkit.KeyPurposeEncrypt)
 	expect(t, err == nil, fmt.Sprint("create: ", err))
 	_, err = client.Activate(ctx, kmipkit.NewActivateRequest(active.UniqueIdentifier))
 	expect(t, err == nil, fmt.Sprint("activate: ", err))
@@ -2103,7 +2103,7 @@ func TestRetireRevokesOnlyAnActiveObjectThenDestroysIt(t *testing.T) {
 	expect(t, err == nil && retired.UniqueIdentifier == active.UniqueIdentifier, fmt.Sprint("retire an active key: ", err))
 
 	// A state the program knows: Destroy only.
-	revoked, err := client.CreateAESKey(ctx, 128)
+	revoked, err := client.CreateAESKey(ctx, 128, kmipkit.KeyPurposeEncrypt)
 	expect(t, err == nil, fmt.Sprint("create: ", err))
 	_, err = client.Activate(ctx, kmipkit.NewActivateRequest(revoked.UniqueIdentifier))
 	expect(t, err == nil, fmt.Sprint("activate: ", err))

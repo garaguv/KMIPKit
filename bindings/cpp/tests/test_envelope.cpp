@@ -29,8 +29,7 @@ bool same(const Secret& opened, const std::vector<std::uint8_t>& expected) {
 }
 
 std::string kms_key(Client& client) {
-    const Id id = client.create_aes_key(256)
-                      .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+    const Id id = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                       .send()
                       .unique_identifier;
     (void)client.activate(id).send();

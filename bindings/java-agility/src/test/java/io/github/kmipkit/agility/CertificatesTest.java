@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
@@ -120,7 +121,7 @@ class CertificatesTest {
             assertEquals(id, CommonCasesTest.byHand(
                 Certificates.renewSteps(client.version(), old, new RenewOptions()), client).created().uniqueIdentifier());
 
-            String key = client.createKeyPair(CryptographicAlgorithm.EC, 256).send()
+            String key = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN).send()
                 .publicKeyUniqueIdentifier().toString();
             // Without the O of the old one: it does not take the name.
             RenewOptions other = new RenewOptions().publicKey(key).offset(Duration.ofHours(1))

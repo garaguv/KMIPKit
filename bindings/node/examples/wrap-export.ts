@@ -14,6 +14,7 @@ import {
   cryptographicParameters,
   CryptographicUsageMask,
   EncodingOption,
+  KeyPurpose,
   Tag,
   types,
   WrappingMethod,
@@ -78,9 +79,8 @@ await run(async (client) => {
   let dataKey: Identifier | undefined;
   try {
     // The wrapping key: it may wrap and unwrap other keys, nothing else.
-    const created = await client.createAesKey(256, {
+    const created = await client.createAesKey(256, KeyPurpose.WRAP, {
       name: uniqueName('wrapping'),
-      usage: CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
       attributes: new Attributes(cryptographicParameters(KEY_WRAP)),
     });
     wrappingKey = created.uniqueIdentifier;

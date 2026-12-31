@@ -84,7 +84,7 @@ func TestCommonShortcutDataInOneCall(t *testing.T) {
 		}
 		client, senders, _ := s.shortcutsOf(t, "plain", "")
 		make := func() kmipkit.ID {
-			return must(client.CreateSymmetricKey(ctx, aeadOf(row[0]), 256, kmipkit.WithUsage(encrypts|decrypts), kmipkit.WithActive())).UniqueIdentifier
+			return must(client.CreateSymmetricKey(ctx, aeadOf(row[0]), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithUsage(encrypts|decrypts), kmipkit.WithActive())).UniqueIdentifier
 		}
 		key, other := make(), make()
 		encrypt := func(of daily, data []byte) *kmipkit.EncryptedData {
@@ -176,7 +176,7 @@ func TestCommonShortcutDataThatIsNotWhole(t *testing.T) {
 			continue
 		}
 		client, _, _ := s.shortcutsOf(t, row[1], "")
-		key := must(client.CreateAESKey(ctx, 256, kmipkit.WithUsage(encrypts|decrypts), kmipkit.WithActive())).UniqueIdentifier
+		key := must(client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithUsage(encrypts|decrypts), kmipkit.WithActive())).UniqueIdentifier
 		made, err := client.EncryptAESGCM(ctx, key, []byte("a text"))
 		if row[0] == "decrypt" {
 			_, err = client.DecryptAESGCM(ctx, made)
@@ -191,7 +191,7 @@ func TestCommonShortcutObjectByItsName(t *testing.T) {
 		client, senders, _ := s.shortcutsOf(t, row[0], "")
 		var made []kmipkit.ID
 		for range number(row[1]) {
-			made = append(made, must(client.CreateAESKey(ctx, 256, kmipkit.WithName("the name"))).UniqueIdentifier)
+			made = append(made, must(client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("the name"))).UniqueIdentifier)
 		}
 		for _, sender := range senders {
 			found, err := sender.FindByName(ctx, "the name")
@@ -288,7 +288,7 @@ func twoKeys(t *testing.T, client *kmipkit.Client, how kmipkit.WrapMode) (wrappi
 	if how == kmipkit.WrapModeUnpadded {
 		options = append(options, kmipkit.WithAttribute(kmipkit.AESKeyWrapParameters(false)))
 	}
-	wrapping = must(client.CreateAESKeyFor(t.Context(), 256, kmipkit.KeyPurposeWrap, options...)).UniqueIdentifier
+	wrapping = must(client.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeWrap, options...)).UniqueIdentifier
 	key = must(client.RegisterSymmetricKey(t.Context(), kmipkit.CryptographicAlgorithmAES, sixteen, encrypts|decrypts, kmipkit.WithActive())).UniqueIdentifier
 	return wrapping, key
 }

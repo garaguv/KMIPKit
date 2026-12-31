@@ -15,8 +15,7 @@
     "prefix": "kmip-create-key",
     "description": "KMIPKit: create a 256-bit AES key",
     "body": [
-      "Id id = client.createAesKey(256)",
-      "    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)",
+      "Id id = client.createAesKey(256, KeyPurpose.ENCRYPT)",
       "    .send()",
       "    .uniqueIdentifier();",
       "$0"

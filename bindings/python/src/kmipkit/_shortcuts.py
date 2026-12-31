@@ -3,7 +3,7 @@
 repository).
 
 `client.create_aes_key(256, name="k", usage=...)` is Rust's
-`client.create_aes_key(256).name("k").usage(...)`: a *Create* of a
+`client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k")`: a *Create* of a
 *Symmetric Key* whose attributes are, in this order, *Cryptographic
 Algorithm*, *Cryptographic Length*, *Name*, *Cryptographic Usage Mask*, and
 then those of the `attributes` given. The methods call these functions to
@@ -35,8 +35,6 @@ def _lib() -> Any:
 def attributes(
     given: Attributes | None,
     *,
-    algorithm: int | None = None,
-    length: int | None = None,
     name: str | None = None,
     usage: int | None = None,
     active: bool = False,
@@ -46,21 +44,19 @@ def attributes(
     the shortcut adds, first, then a copy of `given`. `given` itself, unchanged,
     if the shortcut adds none."""
     active = flag(active, "active")
-    if (algorithm, length, name, usage, made) == (None,) * 5 and not active:
+    if (name, usage, made) == (None,) * 3 and not active:
         return given
     if given is not None and not isinstance(given, Attributes):
         raise TypeError(f"attributes are Attributes, not {type(given).__name__}")
     made = Attributes() if made is None else made
     # An object has only one of these: that of `given` is the last one said.
-    if given is not None and Tag.CRYPTOGRAPHIC_USAGE_MASK in given:
-        usage = None
+    of_program = given is not None and Tag.CRYPTOGRAPHIC_USAGE_MASK in given
+    if of_program or usage is not None:
         made = Attributes(*(each for each in made if each.tag != Tag.CRYPTOGRAPHIC_USAGE_MASK))
+    if of_program:
+        usage = None
     if given is not None and Tag.ACTIVATION_DATE in given:
         active = False
-    if algorithm is not None:
-        made.add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm)
-    if length is not None:
-        made.add_integer(Tag.CRYPTOGRAPHIC_LENGTH, length)
     if name is not None:
         made.add_name(name)
     if usage is not None:
@@ -74,23 +70,31 @@ def attributes(
 
 #: The function of the library that fills the attributes of each kind.
 _KINDS = {
-    "aes_key_for": "kmip_create_request_set_aes_key_for",
+    "aes_key": "kmip_create_request_set_aes_key",
+    "symmetric_key": "kmip_create_request_set_symmetric_key",
     "hmac_key": "kmip_create_request_set_hmac_key",
     "rsa": "kmip_create_key_pair_request_set_rsa",
     "ec": "kmip_create_key_pair_request_set_ec",
+    "algorithm": "kmip_create_key_pair_request_set_algorithm",
     "algorithm_of": "kmip_create_key_pair_request_set_algorithm_of",
 }
 
 
 def key(
-    kind: str, values: tuple[int, ...], given: Attributes | None, *, name: str | None, active: bool
+    kind: str,
+    values: tuple[int, ...],
+    given: Attributes | None,
+    *,
+    name: str | None,
+    usage: int | None,
+    active: bool,
 ) -> Attributes | None:
     """The attributes of a new key of a kind, which the library fills
     (`_KINDS`), with the rest as `attributes` adds it."""
     made, error = Attributes(), c_void_p()
     call = getattr(_lib(), _KINDS[kind])
     check(call(None, made._handle, *_numbers(values), byref(error)), error)
-    return attributes(given, name=name, active=active, made=made)
+    return attributes(given, name=name, usage=usage, active=active, made=made)
 
 
 def pair(
@@ -100,6 +104,7 @@ def pair(
     given: Attributes | None,
     *,
     name: str | None = None,
+    usage: int | None = None,
     active: bool = False,
 ) -> Attributes | None:
     """The same of a new pair of a kind:
@@ -109,7 +114,7 @@ def pair(
     call = getattr(_lib(), _KINDS[kind])
     handles = [each._handle for each in lists]
     check(call(None, *handles, *_numbers(values), byref(error)), error)
-    return attributes(given, name=name, active=active, made=lists[which])
+    return attributes(given, name=name, usage=usage, active=active, made=lists[which])
 
 
 #: The function of the library that reads what each registers.

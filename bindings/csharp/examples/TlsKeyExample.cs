@@ -31,9 +31,9 @@ internal static class TlsKeyExample
     internal static int Run() => Common.Run(client =>
     {
         // A real program has the identifiers of its key in its settings.
-        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign)
             .WithAttribute(Structures.CryptographicDomainParameters(RecommendedCurve.P256))
-            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
+            .Send();
         try
         {
             client.Activate(pair.PrivateKeyUniqueIdentifier!).Send();

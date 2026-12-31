@@ -18,7 +18,7 @@ ClientOptions kms = new ClientOptions()
 // A server that needs more than the standard: its profile.
 //   kms.profile(Profile.find("Cosmian KMS", "5.30.0"));
 try (Client connected = Client.connect(kms)) {
-    CreateResponse created = connected.createAesKey(256).name("backups").send();
+    CreateResponse created = connected.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send();
     connected.activate(created.uniqueIdentifier()).send();
 }
 ```

@@ -77,12 +77,12 @@ wait_for!(
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
     /// use std::time::Duration;
-    /// use kmipkit::protocol::operations::CreateResponse;
+    /// use kmipkit::protocol::operations::{CreateResponse, KeyPurpose};
     /// use kmipkit::spec::AsynchronousIndicator;
     /// use kmipkit::Error;
     ///
     /// let asked = client
-    ///     .create_aes_key(256)
+    ///     .create_aes_key(256, KeyPurpose::Encrypt)?
     ///     .name("backups")
     ///     .asynchronous(AsynchronousIndicator::Optional)
     ///     .send();

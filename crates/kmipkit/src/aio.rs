@@ -16,6 +16,7 @@
 //! ```no_run
 //! # async fn example() -> Result<(), kmipkit::Error> {
 //! use kmipkit::aio::Client;
+//! use kmipkit::protocol::operations::KeyPurpose;
 //! use kmipkit::spec::CryptographicUsageMask;
 //! use kmipkit::transport::tls::TlsConfig;
 //!
@@ -28,7 +29,7 @@
 //!     .await?;
 //!
 //! let created = client
-//!     .create_aes_key(256)
+//!     .create_aes_key(256, KeyPurpose::Encrypt)?
 //!     .name("backups")
 //!     .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
 //!     .send()

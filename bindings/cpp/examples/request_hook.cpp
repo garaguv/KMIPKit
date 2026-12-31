@@ -68,7 +68,7 @@ int main() {
 
     // 1. A key the rule lets through, filled with the group. What would be sent shows it, without
     //    sending anything.
-    auto create = client.create_aes_key(256);
+    auto create = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt);
     if (create.preview().find(kGroup) != std::string::npos) {
         std::cout << "the request carries the group " << kGroup
                   << ", which the program did not write\n";

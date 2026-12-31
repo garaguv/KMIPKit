@@ -15,7 +15,8 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
-use kmipkit::spec::{BatchErrorContinuationOption, CryptographicUsageMask};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::BatchErrorContinuationOption;
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
@@ -27,9 +28,8 @@ fn example(client: &mut Client) -> Result<(), Error> {
     //    `into_request` instead of `send` gives the request without sending
     //    it. The second names no object: it acts on the one the first made.
     let create = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .name(common::unique_name("batch"))
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .into_request();
     let get = client.get(Identifier::placeholder()).into_request();
 

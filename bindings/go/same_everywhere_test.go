@@ -53,7 +53,7 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 
 	exchanges := transport.exchanges
 	batch := client.NewBatch()
-	added(batch.Add(kmipkit.NewAESKeyRequest(256), nil))
+	added(batch.Add(must(kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)), nil))
 	_, err = batch.Add(kmipkit.NewDestroyRequest(none), nil)
 	refused("a batch", err)
 	refused("alone", client.Send(context.Background(), kmipkit.NewDestroyRequest(none), &kmipkit.DestroyResponse{}))

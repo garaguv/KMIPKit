@@ -61,9 +61,8 @@ internal static class AsyncPoolExample
         await using var pool = await AsyncPool.OpenAsync(options, Connections);
 
         // The methods of the pool are those of the client, with a Task for each answer.
-        CreateResponse created = await pool.CreateAesKey(256)
+        CreateResponse created = await pool.CreateAesKey(256, KeyPurpose.Encrypt)
             .WithName(Common.UniqueName("async"))
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
             .Send();
         Id key = created.UniqueIdentifier!;
         try

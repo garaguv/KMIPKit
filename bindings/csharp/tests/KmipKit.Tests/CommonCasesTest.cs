@@ -430,7 +430,7 @@ public sealed class CommonCasesTest
         using (client)
         {
             Assert.ThrowsAny<KmipException>(() =>
-                client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 256).WithVendorAttribute(name, 365).Send());
+                client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 256, KeyPurpose.Encrypt).WithVendorAttribute(name, 365).Send());
             Assert.ThrowsAny<KmipException>(() => client.GetAttributes("key").WithAttribute(("example", "tier")).Send());
             Assert.ThrowsAny<KmipException>(() => client.DeleteAttribute("key", name).Send());
         }
@@ -469,7 +469,7 @@ public sealed class CommonCasesTest
             Assert.ThrowsAny<KmipException>(() => client.Retire("a-key", reason).WithState(State.Active).Send());
             Name name = new Name().WithValue("b-key").WithNameType(NameType.UninterpretedTextString);
             Assert.ThrowsAny<KmipException>(() => client.AddAttribute("a-key", name).Send());
-            Assert.ThrowsAny<KmipException>(() => client.CreateAesKeyFor(128, KeyPurpose.Encrypt).WithAttribute(name).Send());
+            Assert.ThrowsAny<KmipException>(() => client.CreateAesKey(128, KeyPurpose.Encrypt).WithAttribute(name).Send());
             Certificate certificate = new Certificate()
                 .WithCertificateType(CertificateType.X509).WithCertificateValue([1, 2]);
             Assert.ThrowsAny<KmipException>(() => client.Validate(new ValidateRequest().WithCertificates([certificate])));
@@ -983,10 +983,13 @@ public sealed class CommonCasesTest
     private static Response MakeTheKey(Client client, string kind, string[] args)
     {
         uint first = args[0] == "-" ? 0 : uint.Parse(args[0], CultureInfo.InvariantCulture);
-        uint second = args.Length == 2 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        uint second = args.Length > 1 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        var last = (KeyPurpose)uint.Parse(args[^1] == "-" ? "0" : args[^1], CultureInfo.InvariantCulture);
         return kind switch
         {
-            "aes_key_for" => client.CreateAesKeyFor((int)first, (KeyPurpose)second).WithActive().Send(),
+            "aes_key" => client.CreateAesKey((int)first, (KeyPurpose)second).WithActive().Send(),
+            "symmetric_key" => client.CreateSymmetricKey(first, (int)second, last).WithActive().Send(),
+            "algorithm" => client.CreateKeyPair(first, (int)second, last).WithActive().Send(),
             "hmac_key" => client.CreateHmacKey(first, (int)second).WithActive().Send(),
             "rsa" => client.CreateRsaKeyPair((int)first, (KeyPurpose)second).WithActive().Send(),
             "ec" => client.CreateEcKeyPair(first, (KeyPurpose)second).WithActive().Send(),
@@ -999,10 +1002,13 @@ public sealed class CommonCasesTest
     private static async Task MakeTheKey(AsyncPool pool, string kind, string[] args)
     {
         uint first = args[0] == "-" ? 0 : uint.Parse(args[0], CultureInfo.InvariantCulture);
-        uint second = args.Length == 2 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        uint second = args.Length > 1 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        var last = (KeyPurpose)uint.Parse(args[^1] == "-" ? "0" : args[^1], CultureInfo.InvariantCulture);
         Task sent = kind switch
         {
-            "aes_key_for" => pool.CreateAesKeyFor((int)first, (KeyPurpose)second).WithActive().Send(),
+            "aes_key" => pool.CreateAesKey((int)first, (KeyPurpose)second).WithActive().Send(),
+            "symmetric_key" => pool.CreateSymmetricKey(first, (int)second, last).WithActive().Send(),
+            "algorithm" => pool.CreateKeyPair(first, (int)second, last).WithActive().Send(),
             "hmac_key" => pool.CreateHmacKey(first, (int)second).WithActive().Send(),
             "rsa" => pool.CreateRsaKeyPair((int)first, (KeyPurpose)second).WithActive().Send(),
             "ec" => pool.CreateEcKeyPair(first, (KeyPurpose)second).WithActive().Send(),
@@ -1131,7 +1137,7 @@ public sealed class CommonCasesTest
         (Client client, List<Item> sent) = Connected();
         using Client open = client;
         static Item Date(long seconds) => Item.DateTime(Tag.ActivationDate, seconds);
-        Assert.ThrowsAny<KmipException>(() => client.CreateAesKeyFor(256, KeyPurpose.Encrypt).WithActive()
+        Assert.ThrowsAny<KmipException>(() => client.CreateAesKey(256, KeyPurpose.Encrypt).WithActive()
             .WithUsage(CryptographicUsageMask.Encrypt).WithAttribute(Date(1000)).Send());
         Assert.ThrowsAny<KmipException>(() => client.CreateRsaKeyPair(3072, KeyPurpose.Sign)
             .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.CertificateSign,

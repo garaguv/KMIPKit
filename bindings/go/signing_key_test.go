@@ -51,9 +51,9 @@ func signingKeyPair(t *testing.T, pool *kmipkit.Pool, algorithm kmipkit.Cryptogr
 		t.Fatal(err)
 	}
 	defer client.Close()
-	pair, err := client.CreateKeyPair(context.Background(), kmipkit.NewCreateKeyPairRequest(algorithm, length,
+	pair, err := client.CreateKeyPair(context.Background(), must(kmipkit.NewCreateKeyPairRequest(algorithm, length, kmipkit.KeyPurposeSign,
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign|kmipkit.CryptographicUsageMaskDecrypt,
-			kmipkit.CryptographicUsageMaskVerify|kmipkit.CryptographicUsageMaskEncrypt)))
+			kmipkit.CryptographicUsageMaskVerify|kmipkit.CryptographicUsageMaskEncrypt))))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -404,7 +404,7 @@ func poolShared(s *session) bool {
 			}
 			err = func() error {
 				defer client.Close()
-				created, err := client.CreateAESKey(ctx, 256, kmipkit.WithUsage(cipherUsage))
+				created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 				if err != nil {
 					return err
 				}
@@ -506,6 +506,16 @@ func (s *session) atRest(pool *kmipkit.AsyncPool) bool {
 	return s.failWrong("%d connections in use, 30 seconds later", pool.InUse())
 }
 
+// newAESKey is the request of an AES key to encrypt, which only fails for a length that AES
+// does not have.
+func newAESKey(length int32) *kmipkit.CreateRequest {
+	request, err := kmipkit.NewAESKeyRequest(length, kmipkit.KeyPurposeEncrypt)
+	if err != nil {
+		panic(err)
+	}
+	return request
+}
+
 func asyncManyAtOnce(s *session) bool {
 	pool, ok := s.newAsyncPool(2)
 	if !ok {
@@ -535,7 +545,7 @@ func asyncManyAtOnce(s *session) bool {
 	}
 	created := make([]kmipkit.CreateResponse, many)
 	err := all(func(index int) (kmipkit.Request, kmipkit.Response) {
-		return kmipkit.NewAESKeyRequest(256, kmipkit.WithUsage(cipherUsage)), &created[index]
+		return newAESKey(256), &created[index]
 	})
 	// Every one that was made, before the first failure ends it.
 	made := make([]string, many)
@@ -574,7 +584,7 @@ func asyncOneClient(s *session) bool {
 		return false
 	}
 	defer client.Close()
-	created, err := client.Create(ctx, kmipkit.NewAESKeyRequest(256, kmipkit.WithUsage(cipherUsage)))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if !s.settle("Create", err) {
 		return false
 	}
@@ -627,9 +637,9 @@ func batchEachItsAnswer(s *session) bool {
 	}
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
 	var made [2]kmipkit.CreateResponse
-	first := s.addTo(batch, kmipkit.NewAESKeyRequest(256, kmipkit.WithUsage(cipherUsage)), &made[0])
+	first := s.addTo(batch, newAESKey(256), &made[0])
 	none := s.addTo(batch, kmipkit.NewGetRequest(noSuch), &kmipkit.GetResponse{})
-	last := s.addTo(batch, kmipkit.NewAESKeyRequest(128, kmipkit.WithUsage(cipherUsage)), &made[1])
+	last := s.addTo(batch, newAESKey(128), &made[1])
 	results, ok := s.sendBatch("send the batch", batch)
 	if !ok {
 		return false
@@ -803,7 +813,7 @@ func retryNotACreate(s *session) bool {
 	}
 	r.next.Store(relayCutRequest)
 	// Not through the session, which would open another connection.
-	made, err := s.client.CreateAESKey(ctx, 256, kmipkit.WithUsage(cipherUsage))
+	made, err := s.client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err == nil {
 		s.track(made.UniqueIdentifier.Text)
 		return s.failWrong("the Create was sent again")
@@ -881,7 +891,7 @@ func hookFills(s *session) bool {
 		}
 		return kmipkit.Fill(message)
 	}, func(client *kmipkit.Client) (err error) {
-		created, err = client.CreateAESKey(ctx, 256, kmipkit.WithUsage(cipherUsage))
+		created, err = client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 		return err
 	})
 	if created != nil {
@@ -938,7 +948,7 @@ func telemetryOfEachCall(s *session) bool {
 // keyWith makes a key with a client that is not the one of the session, reads
 // it and destroys it.
 func (s *session) keyWith(client *kmipkit.Client) bool {
-	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithUsage(cipherUsage))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if !s.settle("Create", err) {
 		return false
 	}
@@ -1073,7 +1083,7 @@ func callShownIsSent(s *session) bool {
 	if !ok {
 		return false
 	}
-	request := kmipkit.NewAESKeyRequest(256, kmipkit.WithUsage(cipherUsage))
+	request := newAESKey(256)
 	if !s.settle("validate the request", client.ValidateRequest(request, nil)) {
 		return false
 	}

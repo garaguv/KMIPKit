@@ -12,6 +12,7 @@ import {
   ConfigurationError,
   InvalidArgument,
   InvalidResponse,
+  KeyPurpose,
   KmipError,
   ResultReason,
   ServerError,
@@ -27,7 +28,7 @@ after(() => server.stop());
 /** A client of the server of `port`, a key of it, and the public key of the cloud. */
 async function connected(port: number): Promise<[client: Client, key: string, wrapping: Buffer]> {
   const client = closing(await Client.connect(server.options({ port })));
-  const { uniqueIdentifier } = await client.createAesKey(256);
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
   return [client, String(uniqueIdentifier), readFileSync(server.file('wrapping-key.pem'))];
 }
 

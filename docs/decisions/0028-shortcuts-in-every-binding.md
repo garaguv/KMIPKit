@@ -143,11 +143,11 @@ a function with the same arguments.
 
 ## Later: keys made for one thing, and active at once (2026-12-30)
 
-Five more starts make a key or a pair of one kind: `create_aes_key_for`,
+Five more starts make a key or a pair of one kind: `create_aes_key`,
 `create_hmac_key`, `create_rsa_key_pair`, `create_ec_key_pair` and
 `create_key_pair_of`. They take what the key is for and fill the least usage that it
 needs. What they fill is decided once, in Rust, and refused there; each binding asks
-the C library for the lists of attributes (`kmip_create_request_set_aes_key_for` and
+the C library for the lists of attributes (`kmip_create_request_set_aes_key` and
 the others), and does not write it again. They take few arguments instead of being
 many functions: an algorithm whose name says all has one function for all of them.
 

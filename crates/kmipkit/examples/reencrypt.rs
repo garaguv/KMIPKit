@@ -18,8 +18,8 @@ use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::protocol::operations::Data;
-use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
+use kmipkit::protocol::operations::{Data, KeyPurpose};
+use kmipkit::spec::BlockCipherMode;
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
@@ -42,9 +42,8 @@ fn main() -> ExitCode {
 /// An active AES key that encrypts and decrypts.
 fn new_key(client: &mut Client, name: &str) -> Result<Identifier, Error> {
     let key = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .name(common::unique_name(name))
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?
         .unique_identifier;
     client.activate(&key).send()?;

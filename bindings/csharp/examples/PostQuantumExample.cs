@@ -43,7 +43,7 @@ internal static class PostQuantumExample
     /// A new key pair, Active. The algorithm says the parameter set, which
     /// fixes the sizes: there is no Cryptographic Length to give, so the
     /// request is written with its fields, and not with
-    /// client.CreateKeyPair(algorithm, length).
+    /// client.CreateKeyPair(algorithm, length, KeyPurpose.Sign).
     /// </summary>
     private static (Id Private, Id Public) ActivePair(Client client, uint algorithm, uint privateUsage, uint publicUsage)
     {

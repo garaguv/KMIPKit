@@ -328,18 +328,17 @@ public:
     // ---- Fluent shortcuts (parity with Rust/Java/Python/Go) ----
 
     [[nodiscard]] CreateCall<CreateResponse> create(spec::ObjectType object_type);
-    [[nodiscard]] CreateCall<CreateResponse> create_symmetric_key(
-        spec::CryptographicAlgorithm algorithm, std::int32_t length_bits);
-    [[nodiscard]] CreateCall<CreateResponse> create_aes_key(std::int32_t length_bits);
-    [[nodiscard]] CreateKeyPairCall<CreateKeyPairResponse> create_key_pair(
-        spec::CryptographicAlgorithm algorithm, std::int32_t length_bits);
     /// An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to encrypt and
     /// decrypt, or to wrap and unwrap other keys. Another purpose or length is refused.
     /// The server decides whether the key may be taken out of it:
     /// `.attribute(Item::boolean(Tag::Sensitive, true))` lets it out only wrapped, and
     /// `Item::boolean(Tag::Extractable, false)` never.
-    [[nodiscard]] CreateCall<CreateResponse> create_aes_key_for(
+    [[nodiscard]] CreateCall<CreateResponse> create_aes_key(
         std::int32_t length, KeyPurpose purpose);
+    /// A key of any symmetric algorithm, to encrypt or to wrap, for what has no function of its own,
+    /// as Camellia. The server says whether there is one.
+    [[nodiscard]] CreateCall<CreateResponse> create_symmetric_key(
+        spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose);
     /// A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a hash.
     /// Another length, or a hash that KMIP has no HMAC for, is refused.
     /// The server decides whether the key may be taken out of it:
@@ -363,6 +362,10 @@ public:
     /// `Item::boolean(Tag::Extractable, false)` never.
     [[nodiscard]] CreateKeyPairCall<CreateKeyPairResponse> create_ec_key_pair(
         spec::RecommendedCurve curve, KeyPurpose purpose);
+    /// A pair of any algorithm, each of whose keys can only do its part of the purpose, for what has
+    /// no function of its own, as DSA. The server says whether there is one.
+    [[nodiscard]] CreateKeyPairCall<CreateKeyPairResponse> create_key_pair(
+        spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose);
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign;
     /// X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one. Any
     /// other is refused.
@@ -427,7 +430,7 @@ public:
     /// Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server gives
     /// the key in clear, or wrapped with another, it is an `InvalidResponseError`, and the key is not
     /// given, nor if it was wrapped another way. With padding, if `how` is not said, is what a key made
-    /// with `create_aes_key_for(256, KeyPurpose::Wrap)` has; a server refuses a way that the wrapping
+    /// with `create_aes_key(256, KeyPurpose::Wrap)` has; a server refuses a way that the wrapping
     /// key does not say in its *Cryptographic Parameters*. From 2.0.0 on.
     [[nodiscard]] GetCall<std::vector<std::uint8_t>> get_wrapped_key(
         Id key, Id wrapping_key, WrapMode how = WrapMode::Padded);

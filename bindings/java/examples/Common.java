@@ -4,6 +4,7 @@ import io.github.kmipkit.ConnectionMode;
 import io.github.kmipkit.Event;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
@@ -189,7 +190,7 @@ final class Common {
      * KeyLifecycle.java does the same step by step.
      */
     static Id createAesKey(Client client, String name, int usage) {
-        return client.createAesKey(256).name(name).usage(usage).send().uniqueIdentifier();
+        return client.createAesKey(256, KeyPurpose.ENCRYPT).name(name).usage(usage).send().uniqueIdentifier();
     }
 
     /**

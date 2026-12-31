@@ -101,7 +101,7 @@ public sealed class CertificatesTest
         Assert.Equal(id, Certificates.Renew(client, old).Created.UniqueIdentifier);
         Assert.Equal(id, CommonCasesTest.ByHand(Certificates.RenewSteps(client.Version, old), client).Created.UniqueIdentifier);
 
-        string key = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256).Send().PublicKeyUniqueIdentifier!.ToString()!;
+        string key = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign).Send().PublicKeyUniqueIdentifier!.ToString()!;
         // Without the O of the old one: it does not take the name.
         Renewed wrong = Certificates.Renew(client, id, new RenewOptions
         {

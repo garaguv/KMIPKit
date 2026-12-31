@@ -163,6 +163,7 @@ import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
@@ -254,7 +255,7 @@ public final class RequestHookExample {
         try {
             // 2. A key the rule refuses: nothing reaches the server.
             try {
-                Id refused = client.createSymmetricKey(CryptographicAlgorithm._3DES, 192)
+                Id refused = client.createSymmetricKey(CryptographicAlgorithm._3DES, 192, KeyPurpose.ENCRYPT)
                     .send().uniqueIdentifier();
                 System.err.println("the rule let a Triple DES key through");
                 Common.retire(client, refused);

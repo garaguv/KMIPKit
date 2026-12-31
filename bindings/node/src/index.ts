@@ -2,7 +2,7 @@
  * KMIPKit for Node.js: a client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and
  * 3.0): every operation, over TLS or HTTPS, in TTLV, JSON or XML.
  *
- *     import { Client } from 'kmipkit';
+ *     import { Client, KeyPurpose } from 'kmipkit';
  *
  *     const client = await Client.connect({
  *       host: 'kms.example.com',
@@ -10,7 +10,7 @@
  *       certificateFile: 'client.pem',
  *       keyFile: 'client.key',
  *     });
- *     const { uniqueIdentifier } = await client.createAesKey(256, { name: 'payments' });
+ *     const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'payments' });
  *     await client.close();
  *
  * The guide is docs/node.md in the repository. Every tag, enumeration and mask of the specification

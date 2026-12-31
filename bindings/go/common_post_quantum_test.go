@@ -207,7 +207,7 @@ func TestCommonProtectedForYears(t *testing.T) {
 	drops, _, _ := s.shortcutsOf(t, "drops-protection", "")
 	refuses, _, _ := s.shortcutsOf(t, "refuses-protection", "")
 	made := func(where *kmipkit.Client, years int, level kmipkit.ProtectionLevel) (kmipkit.ID, error) {
-		key, err := where.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(), kmipkit.WithProtection(years, level))
+		key, err := where.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(), kmipkit.WithProtection(years, level))
 		if err != nil {
 			return kmipkit.ID{}, err
 		}
@@ -237,6 +237,6 @@ func TestCommonProtectedForYears(t *testing.T) {
 	}
 	_, err := made(refuses, 13, kmipkit.ProtectionLevelHigh)
 	isSaid(t, err, kmipkit.StatusServer, "not so safe")
-	_, err = client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(kmipkit.Integer(kmipkit.TagNISTSecurityCategory, 5)))
+	_, err = client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(kmipkit.Integer(kmipkit.TagNISTSecurityCategory, 5)))
 	isSaid(t, err, kmipkit.StatusInvalidRequest, "KMIP 2.1")
 }

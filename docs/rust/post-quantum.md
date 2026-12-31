@@ -8,7 +8,7 @@ nothing.
 ## A key pair
 
 The algorithm fixes the sizes, so the request has no length and
-`client.create_key_pair(algorithm, length)` is not used:
+`client.create_key_pair(algorithm, length, purpose)` is not used:
 
 ```rust
 use kmipkit::protocol::attributes::Attribute;

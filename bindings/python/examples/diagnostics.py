@@ -45,7 +45,7 @@ def trace(event: Event) -> None:
 def example(client: Client) -> None:
     # The request form: the request as an object, every field by its name in
     # the specification, the attributes one by one. It is what the methods
-    # and their shortcuts (`client.create_aes_key(256, name=...)` builds this
+    # and their shortcuts (`client.create_aes_key(256, KeyPurpose.ENCRYPT, name=...)` builds this
     # same request) build and send; a program writes it itself to keep a
     # request, check or preview it before sending it, put it in a batch
     # later, or give a field no shortcut has (docs/python/requests.md).

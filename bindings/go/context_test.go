@@ -108,7 +108,7 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 		return err
 	}
 	retired := func(client *kmipkit.Client, ctx context.Context) error {
-		made, err := client.CreateAESKey(ctx, 256)
+		made, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 		if err != nil {
 			return err
 		}

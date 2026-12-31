@@ -50,7 +50,7 @@ public sealed class AspNetCoreTest
     {
         using IHost host = Host();
         using Client client = host.Services.GetRequiredService<Pool>().Acquire();
-        Id id = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+        Id id = client.CreateAesKey(256, KeyPurpose.Encrypt)
             .Send().UniqueIdentifier!;
         client.Activate(id).Send();
         return id.Text!;
@@ -580,8 +580,8 @@ public sealed class AspNetCoreTest
         settings["KmipKit:Port"] = TestServer.Get().SigningPort();
         using IHost host = Host(settings);
         using Client client = host.Services.GetRequiredService<Pool>().Acquire();
-        var ids = Enumerable.Range(0, 2).Select(_ => client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
-            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send()).ToArray();
+        var ids = Enumerable.Range(0, 2).Select(_ => client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign)
+            .Send()).ToArray();
         client.Activate(ids[0].PrivateKeyUniqueIdentifier!).Send();
         string output = await Run("KmipKit.AspNetCore.Tokens.dll", $"--KmipKit:Port={settings["KmipKit:Port"]}",
             $"--Tokens:PrivateKey={ids[0].PrivateKeyUniqueIdentifier!.Text}",

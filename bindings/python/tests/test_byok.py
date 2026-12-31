@@ -13,7 +13,7 @@ from kmipkit import (
     ServerError,
     byok,
 )
-from kmipkit.constants import Cloud, ResultReason
+from kmipkit.constants import Cloud, KeyPurpose, ResultReason
 
 from .conftest import Servers
 from .test_docs import environment, run
@@ -28,7 +28,7 @@ def connected(servers: Servers, port: int) -> tuple[Client, str, bytes]:
     given = options(servers)
     given.port = port
     client = Client(given)
-    key = str(client.create_aes_key(256).unique_identifier)
+    key = str(client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier)
     return client, key, (servers.ca.parent / "wrapping-key.pem").read_bytes()
 
 

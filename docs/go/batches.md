@@ -42,9 +42,12 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
-		kmipkit.WithName(common.UniqueName("batch")),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName(common.UniqueName("batch")))
+	if err != nil {
+		return err
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		return err
 	}
@@ -142,8 +145,8 @@ get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1
   it can be erased at once. One that the KMIP version of the connection does not
   have, or that cannot be written, is an error here, and the batch keeps the
   others. The request is one a [shortcut](shortcuts.md)
-  builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's
-  `client.create_aes_key(256).into_request()`) or one written whole. The response
+  builds (`kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, ...)`, Rust's
+  `client.create_aes_key(256, KeyPurpose::Encrypt)?.into_request()`) or one written whole. The response
   must be of the request's operation.
   `batch.Len()` is how many it has; printing a batch names its operations
   and nothing of what they hold.
@@ -354,7 +357,7 @@ ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`
 A server may take a request and perform it later. It does so only when the
 request lets it, with [`CallOptions`](requests.md#more-than-the-fields-calloptions)
 (Rust's `.asynchronous(...)`; the request may be one a shortcut built,
-`kmipkit.NewAESKeyRequest(256)`):
+`kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)`):
 
 ```go
 func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.CreateRequest) (*kmipkit.CreateResponse, error) {

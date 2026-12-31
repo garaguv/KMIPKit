@@ -29,6 +29,7 @@ import {
   AsynchronousIndicator,
   CreateKeyPairResponse,
   CryptographicAlgorithm,
+  KeyPurpose,
   Pending,
   PollResponse,
 } from 'kmipkit';
@@ -46,7 +47,7 @@ async function whenReady(correlationValue: Buffer): Promise<PollResponse> {
 }
 
 try {
-  await client.createKeyPair(CryptographicAlgorithm.RSA, 4096, {
+  await client.createKeyPair(CryptographicAlgorithm.RSA, 4096, KeyPurpose.SIGN, {
     call: { asynchronous: AsynchronousIndicator.MANDATORY },
   });
 } catch (pending) {
@@ -71,6 +72,7 @@ import {
   AsynchronousIndicator,
   CreateKeyPairResponse,
   CryptographicAlgorithm,
+  KeyPurpose,
   Pending,
   PollResponse,
 } from 'kmipkit';
@@ -94,7 +96,7 @@ async function wait(correlationValue: Buffer, limitMs: number): Promise<PollResp
 }
 
 try {
-  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 4096, {
+  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 4096, KeyPurpose.SIGN, {
     call: { asynchronous: AsynchronousIndicator.OPTIONAL },
   });
   console.log('at once:', pair.privateKeyUniqueIdentifier);

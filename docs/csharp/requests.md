@@ -6,7 +6,7 @@ fields, object attributes, and arbitrary KMIP structures.
 This page covers the request form: a request class per operation, with a
 property and fluent `With...` setter per field, passed to the operation's method
 on `Client` or `AsyncPool`. The [shortcuts](shortcuts.md)
-(`client.CreateAesKey(256).WithName("k").Send()`) build the same request objects
+(`client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("k").Send()`) build the same request objects
 for the 22 operations programs write most. Use the request form when:
 
 - setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is
@@ -22,7 +22,7 @@ is written in the request form.
 | C# | What it is | In C |
 |---|---|---|
 | `client.Create(request)`, `client.Get(request)`... | One method per operation (`IOperations`; on `AsyncPool`, `IAsyncOperations` with `CreateAsync`, `GetAsync`...). | `kmip_create`... |
-| `client.CreateAesKey(256)`, `client.Get(key)`... | A shortcut building a request as Rust does ([shortcuts](shortcuts.md)); `.Request` exposes the underlying request. | `kmip_create_request_set_aes_key`... |
+| `client.CreateAesKey(256, KeyPurpose.Encrypt)`, `client.Get(key)`... | A shortcut building a request as Rust does ([shortcuts](shortcuts.md)); `.Request` exposes the underlying request. | `kmip_create_request_set_aes_key`... |
 | `CreateRequest`, `CreateResponse`... | The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation. | `kmip_create_request`... |
 | `client.Send(request)`, `client.Send(request, call)` | Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`). | `kmip_send_with` |
 | `client.SendRaw(request)`, `client.SendRaw(request, call)` | Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](#payloads-the-library-does-not-read)). | `kmip_send_raw` |

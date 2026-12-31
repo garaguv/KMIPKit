@@ -34,7 +34,7 @@ The whole program is
 **Create.** The server makes the key; it never has to leave it. The usage
 mask says what the key may do, and the server refuses the rest.
 `kmip_create_request_set_aes_key` fills the request as Rust's
-`client.create_aes_key(256)` does: a *Symmetric Key*, with *Cryptographic
+`client.create_aes_key(256, KeyPurpose::Encrypt)` does: a *Symmetric Key*, with *Cryptographic
 Algorithm* AES and *Cryptographic Length* 256 first in the list of
 attributes, to which the program adds the rest
 ([shortcuts](shortcuts.md)).
@@ -42,10 +42,8 @@ attributes, to which the program adds the rest
 ```c
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, &error);
+kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
 kmip_attributes_add_name(attributes, "payments-2027", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
 
 kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
 char made[128] = "";
@@ -186,10 +184,10 @@ of the request says since when.
 
 ## A key pair
 
-A key pair is two objects. Each gets its own usage mask; what both share
-goes in the common attributes. `kmip_create_key_pair_request_set_algorithm`
-puts the algorithm and the length in the common attributes, as Rust's
-`client.create_key_pair(algorithm, length)` does. The whole program is
+A key pair is two objects. Each gets its own usage mask, by what the pair is
+for; what both share goes in the common attributes, as the algorithm and the
+length. `kmip_create_key_pair_request_set_algorithm` puts all of it, as Rust's
+`client.create_key_pair(algorithm, length, purpose)` does. The whole program is
 [`sign.c`](../../crates/kmipkit-ffi/examples/sign.c).
 
 ```c
@@ -198,12 +196,8 @@ kmip_attributes *for_private = kmip_attributes_new();
 kmip_attributes *for_public = kmip_attributes_new();
 kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
 kmip_status status = kmip_create_key_pair_request_set_algorithm(
-    &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, &error);
-kmip_attributes_add_usage(for_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN);
-kmip_attributes_add_usage(for_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY);
-
-request.private_key_attributes = for_private;
-request.public_key_attributes = for_public;
+    &request, common, for_private, for_public, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048,
+        KMIP_KEY_PURPOSE_SIGN, &error);
 kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK &&
     kmip_create_key_pair(client, &request, &pair, &error) == KMIP_STATUS_OK) {
@@ -220,30 +214,33 @@ Other kinds of key are the same functions with other arguments. An
 elliptic curve pair names its curve in *Cryptographic Domain Parameters*,
 an attribute of both keys; a symmetric key of another algorithm is
 `kmip_create_request_set_symmetric_key` (Rust's
-`create_symmetric_key(algorithm, length)`):
+`create_symmetric_key(algorithm, length, purpose)`):
 
 ```c
 /* An elliptic curve pair: the curve is an attribute of both keys. */
 kmip_attributes *common = kmip_attributes_new();
+kmip_attributes *for_private = kmip_attributes_new();
+kmip_attributes *for_public = kmip_attributes_new();
 kmip_create_key_pair_request pair = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
 kmip_status status = kmip_create_key_pair_request_set_algorithm(
-    &pair, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, &error);
+    &pair, common, for_private, for_public, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256,
+        KMIP_KEY_PURPOSE_SIGN, &error);
 kmip_attributes_add_item(common, /* the list takes the item */
                          kmip_item_cryptographic_domain_parameters(
                              KMIP_RECOMMENDED_CURVE_P_256, 0));
 
-/* An HMAC key: any symmetric algorithm. */
-kmip_attributes *for_mac = kmip_attributes_new();
-kmip_create_request hmac = KMIP_CREATE_REQUEST_INIT;
+/* A Camellia key: any symmetric algorithm. */
+kmip_attributes *camellia = kmip_attributes_new();
+kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
 if (status == KMIP_STATUS_OK) {
     status = kmip_create_request_set_symmetric_key(
-        &hmac, for_mac, KMIP_CRYPTOGRAPHIC_ALGORITHM_HMAC_SHA256, 256, &error);
+        &create, camellia, KMIP_CRYPTOGRAPHIC_ALGORITHM_CAMELLIA, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
 }
-kmip_attributes_add_usage(for_mac, KMIP_CRYPTOGRAPHIC_USAGE_MASK_MAC_GENERATE |
-                                       KMIP_CRYPTOGRAPHIC_USAGE_MASK_MAC_VERIFY);
 /* ...sent with kmip_create_key_pair and kmip_create, as above. */
 kmip_attributes_free(common);
-kmip_attributes_free(for_mac);
+kmip_attributes_free(for_private);
+kmip_attributes_free(for_public);
+kmip_attributes_free(camellia);
 ```
 
 Anything else is `object_type` of a `kmip_create_request` and every
@@ -264,7 +261,7 @@ of a pair that signs only verifies. The purpose is `KMIP_KEY_PURPOSE_ENCRYPT`,
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
 kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-if (kmip_create_request_set_aes_key_for(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT,
+if (kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT,
                                         &error) == KMIP_STATUS_OK) {
     kmip_attributes_add_name(attributes, "payments", 0);
     kmip_attributes_add_active(attributes);
@@ -292,11 +289,13 @@ kmip_attributes_free(open);
 
 | | |
 |---|---|
-| `kmip_create_request_set_aes_key_for(...)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `kmip_create_request_set_aes_key(...)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `kmip_create_request_set_hmac_key(...)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `kmip_create_key_pair_request_set_rsa(...)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `kmip_create_key_pair_request_set_ec(...)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `kmip_create_key_pair_request_set_algorithm_of(...)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `kmip_create_request_set_symmetric_key(...)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `kmip_create_key_pair_request_set_algorithm(...)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `kmip_create_key_pair_request` of *ECDH* and
@@ -307,9 +306,8 @@ Parameters*.
 
 What is not of the table is `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent:
 an RSA pair of 1024 bits, an AES key to sign, a curve whose name does not say
-its length. `kmip_create_request_set_symmetric_key` and
-`kmip_create_key_pair_request_set_algorithm` make any other key, with the usage
-that the program says.
+its length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
 `kmip_attributes_add_active` makes the new object *Active*, ready to use, in
 the same request, so that no program finds it half made; it is of *Create*,
@@ -568,8 +566,6 @@ kmip_item *object = kmip_item_symmetric_key(block);   /* takes the block */
 bool built = object != NULL;
 
 kmip_attributes *attributes = kmip_attributes_new();
-kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
 
 /* The object type is the object's (kmip_item_object_type), as in Rust's register(object). */
 kmip_register_request request = KMIP_REGISTER_REQUEST_INIT;

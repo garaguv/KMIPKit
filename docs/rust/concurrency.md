@@ -80,11 +80,13 @@ kmipkit = { version = "1", features = ["tokio"] }
 feature is given the same way: [installation](install.md#the-tokio-feature).)
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 let mut client = Client::builder("kms.example.com")
     .tls(tls)
     .connect_async()            // instead of connect()
     .await?;
-let created = client.create_aes_key(256).name("backups").send().await?;
+let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send().await?;
 ```
 
 It is the same client with `.await` after `send()`. Everything in
@@ -186,10 +188,12 @@ from asynchronous code on the runtime's threads for blocking work, with a
 `Pool` sized for the requests in flight:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 let pool = pool.clone();
 let created = tokio::task::spawn_blocking(move || {
     let mut client = pool.acquire()?;
-    client.create_aes_key(256).send()
+    client.create_aes_key(256, KeyPurpose::Encrypt)?.send()
 })
 .await
 .expect("the task ran")?;

@@ -105,7 +105,7 @@ class AsyncChangesTest {
     @Test
     void attributesThatCannotBeReadAreKeptOnceTold() throws Exception {
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1)) {
-            Id id = pool.createAesKey(256).send().get(30, TimeUnit.SECONDS).uniqueIdentifier();
+            Id id = pool.createAesKey(256, KeyPurpose.ENCRYPT).send().get(30, TimeUnit.SECONDS).uniqueIdentifier();
             try {
                 GetAttributesRequest request = new GetAttributesRequest().uniqueIdentifier(id);
                 failure(pool.getAttributes(request));

@@ -13,6 +13,7 @@ import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.DiscoverVersionsRequest;
 import io.github.kmipkit.Envelope;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipServerException;
@@ -64,8 +65,8 @@ class KmipKitAutoConfigurationTest {
 
     static String aesKey(Pool pool) {
         try (Client client = pool.acquire()) {
-            String key = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier().text();
+            String key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+                .send().uniqueIdentifier().text();
             client.activate(key).send();
             return key;
         }

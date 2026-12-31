@@ -179,11 +179,12 @@ connection failed or timed out on the way:
 
 ```python
 from kmipkit import KmipError
+from kmipkit.constants import KeyPurpose
 
 
 def create_once(name: str) -> str:
     try:
-        return str(client.create_aes_key(256, name=name).unique_identifier)
+        return str(client.create_aes_key(256, KeyPurpose.ENCRYPT, name=name).unique_identifier)
     except KmipError as error:
         if error.nothing_was_sent:
             raise  # the request never left: asking again cannot make a second key

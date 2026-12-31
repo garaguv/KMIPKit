@@ -11,8 +11,8 @@ use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
 use kmipkit::protocol::operations::{
     AdjustmentValue, AttributeReference, Constraint, Constraints, DefaultsInformation,
-    DerivationParameters, LeaseTime, NotifyRequest, ObjectDefaults, ObjectTypes, ProtocolVersion,
-    PutRequest, Right, Rights,
+    DerivationParameters, KeyPurpose, LeaseTime, NotifyRequest, ObjectDefaults, ObjectTypes,
+    ProtocolVersion, PutRequest, Right, Rights,
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
@@ -603,7 +603,9 @@ fn life_cycle(s: &mut Session) {
             let name = s.name();
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(128).name(&name).usage(cipher_usage())
+                    c.create_aes_key(128, KeyPurpose::Encrypt)
+                        .unwrap()
+                        .name(&name)
                 })?
                 .unique_identifier;
             s.track(&id);
@@ -642,7 +644,7 @@ fn life_cycle(s: &mut Session) {
             let name = s.name();
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(192).name(&name).usage(cipher_usage())
+                    c.create_aes_key(192, KeyPurpose::Encrypt).unwrap().name(&name)
                 })?
                 .unique_identifier;
             s.track(&id);
@@ -711,8 +713,7 @@ fn life_cycle(s: &mut Session) {
             for _ in 0..3 {
                 let id = s
                     .go("Create", |c| {
-                        c.create_aes_key(128)
-                            .usage(cipher_usage())
+                        c.create_aes_key(128, KeyPurpose::Encrypt).unwrap()
                             .attribute(Attribute::ApplicationSpecificInformation(group.clone()))
                     })?
                     .unique_identifier;
@@ -819,7 +820,9 @@ fn life_cycle(s: &mut Session) {
             let name = s.name();
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(128).name(&name).usage(cipher_usage())
+                    c.create_aes_key(128, KeyPurpose::Encrypt)
+                        .unwrap()
+                        .name(&name)
                 })?
                 .unique_identifier;
             s.track(&id);
@@ -1320,7 +1323,7 @@ fn attributes(s: &mut Session) {
         |s| {
             let name = s.name();
             let id = s
-                .go("Create", |c| c.create_aes_key(256).name(&name).usage(cipher_usage()))?
+                .go("Create", |c| c.create_aes_key(256, KeyPurpose::Encrypt).unwrap().name(&name))?
                 .unique_identifier;
             s.track(&id);
             let wanted = [
@@ -1669,8 +1672,7 @@ fn attributes(s: &mut Session) {
         |s| {
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                         .attribute(Attribute::ProtectionPeriod(100))
                 })?
                 .unique_identifier;
@@ -1693,7 +1695,9 @@ fn with_two_names(s: &mut Session) -> Checked<(Identifier, Attribute, Attribute)
     let first = s.name();
     let id = s
         .go("Create", |c| {
-            c.create_aes_key(256).name(&first).usage(cipher_usage())
+            c.create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .name(&first)
         })?
         .unique_identifier;
     s.track(&id);
@@ -3778,8 +3782,8 @@ fn unsupported(s: &mut Session) {
         |s| {
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt)
+                        .unwrap()
                         .attribute(Attribute::UsageLimits(UsageLimits {
                             total: 1000,
                             count: None,

@@ -37,7 +37,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      */
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, error);
+    kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     if (status != KMIP_STATUS_OK) {
         kmip_attributes_free(attributes);
         return status;

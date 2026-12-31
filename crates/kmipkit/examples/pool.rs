@@ -18,8 +18,8 @@ use std::time::{Duration, Instant};
 use kmipkit::Error;
 use kmipkit::client::{Pool, Retry};
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::protocol::operations::EncryptRequest;
-use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask};
+use kmipkit::protocol::operations::{EncryptRequest, KeyPurpose};
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 
 const THREADS: usize = 8;
 const CONNECTIONS: usize = 3;
@@ -51,9 +51,8 @@ fn example() -> Result<(), Error> {
     let key = {
         let mut client = pool.acquire()?;
         let created = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name(common::unique_name("pool"))
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?;
         client.activate(&created.unique_identifier).send()?;
         created.unique_identifier

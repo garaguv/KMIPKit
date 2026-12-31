@@ -53,8 +53,8 @@ fn algorithm(name: &str) -> CryptographicAlgorithm {
 
 fn a_key(client: &mut Client, of: CryptographicAlgorithm) -> Identifier {
     let call = client
-        .create_symmetric_key(of, 256)
-        .usage(Usage::ENCRYPT | Usage::DECRYPT);
+        .create_symmetric_key(of, 256, KeyPurpose::Encrypt)
+        .unwrap();
     call.active().send().unwrap().unique_identifier
 }
 
@@ -197,7 +197,13 @@ fn common_shortcut_object_by_its_name() {
     for row in rows("shortcut_object_by_its_name") {
         let (mut client, _) = on(row[0]);
         let made: Vec<Identifier> = (0..row[1].parse().unwrap())
-            .map(|_| client.create_aes_key(256).name("the name").send())
+            .map(|_| {
+                client
+                    .create_aes_key(256, KeyPurpose::Encrypt)
+                    .unwrap()
+                    .name("the name")
+                    .send()
+            })
             .map(|made| made.unwrap().unique_identifier)
             .collect();
         let found = client.find_by_name("the name").send();
@@ -215,7 +221,12 @@ fn common_shortcut_object_by_its_name() {
 #[test]
 fn an_archived_object_is_found_by_its_name() {
     let (mut client, shared) = on("plain");
-    let made = client.create_aes_key(256).name("old").send().unwrap();
+    let made = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("old")
+        .send()
+        .unwrap();
     let id = made.unique_identifier;
     let mut server = shared.0.lock().unwrap();
     server.archived.push(id.to_string());
@@ -326,7 +337,7 @@ fn uses() -> Usage {
 /// A key to wrap, without padding too if it is said, and one of the bytes 0 to 15 to
 /// encrypt and decrypt.
 fn two_keys(client: &mut Client, unpadded: bool) -> (Identifier, Identifier) {
-    let mut call = client.create_aes_key_for(256, KeyPurpose::Wrap).unwrap();
+    let mut call = client.create_aes_key(256, KeyPurpose::Wrap).unwrap();
     if unpadded {
         call = call.cryptographic_parameters(CryptographicParameters::aes_key_wrap(false));
     }
@@ -543,7 +554,7 @@ async fn the_asynchronous_client_reads_the_same_answers() {
         .connect_async()
         .await
         .unwrap();
-    let call = client.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+    let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     let key = call.name("a key").active().send().await.unwrap();
     let key = key.unique_identifier;
     let found = client.find_by_name("a key").send().await.unwrap();

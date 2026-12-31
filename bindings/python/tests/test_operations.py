@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from kmipkit import AsyncPool, Attributes, Client, Item, Options, Pool, operations
+from kmipkit import AsyncBatch, AsyncPool, Batch, Client, Item, Options, Pool, operations
 from kmipkit.constants import Encoding, Version
 from kmipkit.errors import InvalidRequest
 
@@ -81,18 +81,15 @@ def _request(operation: str, lines: list[Line]) -> Any:
     return getattr(operations, f"{operation}Request")(**_fields(lines))
 
 
-def _call(on: object, operation: str, lines: list[Line]) -> Any:
+def _call(on: Any, operation: str, lines: list[Line]) -> Any:
     """Calls the method of the operation, with the fields as its arguments."""
     name = re.sub(r"(?<!^)([A-Z])", r"_\1", operation).lower()
     method = getattr(on, "import_" if name == "import" else name)
-    given = _fields(lines)
-    if "algorithm" in inspect.signature(method).parameters:
-        algorithm, length, *rest = given["common_attributes"]
-        given |= {"algorithm": algorithm.value, "length": length.value}
-        given["common_attributes"] = Attributes()
-        for each in rest:
-            given["common_attributes"].add_item(each)
-    return method(**given)
+    if "purpose" in inspect.signature(method).parameters:
+        # It says the usage of each key by itself, and these fields have their own.
+        request = _request(operation, lines)
+        return on.add(request) if isinstance(on, (Batch, AsyncBatch)) else on.send(request)
+    return method(**_fields(lines))
 
 
 def _check(operation: str, sample: Sample, response: Any) -> None:

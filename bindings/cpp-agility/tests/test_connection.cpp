@@ -206,7 +206,7 @@ void renewal_of_a_reference() {
     const auto web = std::find_if(found.begin(), found.end(), [](const auto& one) {
         return one.names == std::vector<std::string>{"web"};
     });
-    const Id key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+    const Id key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256, kmipkit::KeyPurpose::Sign)
                        .send()
                        .public_key_unique_identifier;
     client.activate(key).send();

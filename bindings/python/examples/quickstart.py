@@ -17,7 +17,7 @@ import os
 import sys
 
 from kmipkit import Client, KmipError, Options, Profile
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit.constants import KeyPurpose
 
 
 def run() -> None:
@@ -50,10 +50,8 @@ def run() -> None:
 
         # The server makes a 256-bit AES key that may encrypt and decrypt,
         # and answers with its identifier. Rust's
-        # `client.create_aes_key(256).usage(...)`.
-        created = client.create_aes_key(
-            256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-        )
+        # `client.create_aes_key(256, KeyPurpose::Encrypt)`.
+        created = client.create_aes_key(256, KeyPurpose.ENCRYPT)
         key = created.unique_identifier
         print(f"created {key}")
 

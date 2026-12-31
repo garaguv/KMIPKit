@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  *
  * <pre>{@code
  * try (Client client = Client.connect(options)) {
- *     CreateResponse created = client.createAesKey(256).name("backups").send();
+ *     CreateResponse created = client.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send();
  *     System.out.println("created " + created.uniqueIdentifier());
  * }
  * }</pre>

@@ -204,7 +204,7 @@ test('common_protected_for_years', async () => {
   const make = async (client: k.Client, years: number, level: number) => {
     const attributes = new k.Attributes().addProtection(years, level);
     const of = { attributes, active: true };
-    return (await client.createAesKeyFor(256, KeyPurpose.ENCRYPT, of)).uniqueIdentifier;
+    return (await client.createAesKey(256, KeyPurpose.ENCRYPT, of)).uniqueIdentifier;
   };
   const { client, both } = await on('plain');
   for (const [what, years, given, seconds] of rows('protected_for_years')) {
@@ -219,8 +219,7 @@ test('common_protected_for_years', async () => {
     for (const sender of both) assert.deepEqual(await sender.getProtection(key), kept);
   }
   const attributes = new k.Attributes().addInteger(Tag.NIST_SECURITY_CATEGORY, 5);
-  const category = async () =>
-    await client.createAesKeyFor(256, KeyPurpose.ENCRYPT, { attributes });
+  const category = async () => await client.createAesKey(256, KeyPurpose.ENCRYPT, { attributes });
   await said(category, 'KMIP 2.1');
   const drops = (await on('drops-protection')).client;
   const dropped = await drops.getProtection(await make(drops, 13, ProtectionLevel.HIGH));

@@ -19,7 +19,7 @@ use kmipkit::client::{
 };
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
-use kmipkit::protocol::operations::DiscoverVersionsRequest;
+use kmipkit::protocol::operations::{DiscoverVersionsRequest, KeyPurpose};
 use kmipkit::spec::{CryptographicUsageMask, Tag};
 use kmipkit::transport::{self, Encoding, Received};
 use kmipkit::ttlv::{Ttlv, Value};
@@ -296,7 +296,8 @@ async fn the_settings_of_the_pool_reach_open_and_new_connections() {
     // What the echo server received for a request with a mask.
     async fn written(client: &mut Client) -> String {
         let sent = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .usage(CryptographicUsageMask::ENCRYPT)
             .send()
             .await;
@@ -655,7 +656,12 @@ async fn a_client_put_in_the_place_of_the_one_lent_does_not_enter_the_pool() {
     std::mem::swap(&mut *pool.acquire().await.unwrap(), &mut foreign);
     assert_eq!(pool.idle(), 0);
     let mut client = pool.acquire().await.unwrap();
-    client.create_aes_key(128).send().await.unwrap();
+    client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     assert_eq!(server.state.lock().unwrap().stored(), 1);
     assert_eq!(another.state.lock().unwrap().stored(), 0);
 }

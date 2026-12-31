@@ -12,7 +12,7 @@ import { closing, Server } from './server.ts';
 import * as k from '../src/index.ts';
 import { lib, off } from '../src/native.ts';
 
-const { Client, Listener, Tag, Version } = k;
+const { Client, KeyPurpose, Listener, Tag, Version } = k;
 
 let server: Server;
 before(async () => {
@@ -436,7 +436,7 @@ test('the settings of a call are read the same with a signal', async () => {
     identifierCheck: k.IdentifierCheck.OFF,
   });
   const pool = closing(await k.AsyncPool.connect(options, 1));
-  const { uniqueIdentifier } = await pool.createAesKey(256);
+  const { uniqueIdentifier } = await pool.createAesKey(256, KeyPurpose.ENCRYPT);
   const id = String(uniqueIdentifier);
   assert.equal((await pool.get(id)).uniqueIdentifier, `${id}-other`);
   const [plain, signalled] = [new Checked(), new Checked()];

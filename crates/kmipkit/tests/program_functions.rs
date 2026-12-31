@@ -20,6 +20,7 @@ use certificates::Certificates;
 use fake::Shared;
 use kmipkit::client::Pool;
 use kmipkit::logging::LevelFilter;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Ttlv, Value};
@@ -213,7 +214,12 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(Hostile(shared), Version::V2_1);
     let id = client
-        .create_symmetric_key(kmipkit::spec::CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(
+            kmipkit::spec::CryptographicAlgorithm::Aes,
+            256,
+            KeyPurpose::Encrypt,
+        )
+        .unwrap()
         .send()
         .unwrap()
         .unique_identifier;

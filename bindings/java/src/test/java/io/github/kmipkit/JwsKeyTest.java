@@ -92,8 +92,8 @@ class JwsKeyTest {
         byte[] data = "data".getBytes(StandardCharsets.UTF_8);
         String tooLong = "a".repeat(1025);
         try (Client client = client()) {
-            Id key = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+                .send().uniqueIdentifier();
             client.activate(key).send();
             KmipException read = assertThrows(KmipException.class, () -> JwsKey.read(client, key));
             KmipException wrapped = assertThrows(KmipException.class,
@@ -119,8 +119,8 @@ class JwsKeyTest {
     @Test
     void commonLaterRequestRefused() {
         try (Client client = client()) {
-            Id key = client.createAesKey(256)
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            Id key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+                .send().uniqueIdentifier();
             client.activate(key).send();
             try (Envelope envelope = new Envelope(key)) {
                 byte[] sealed = envelope.seal(client, "data".getBytes(StandardCharsets.UTF_8), new byte[0]);
@@ -218,12 +218,12 @@ class JwsKeyTest {
             CreateKeyPairResponse pair;
             Id key;
             try (Client client = pool.acquire()) {
-                pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
-                    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+                pair = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
+                    .send();
                 assertEquals(IdKind.REFERENCE, pair.privateKeyUniqueIdentifier().kind());
                 client.activate(pair.privateKeyUniqueIdentifier()).send();
-                key = client.createAesKey(256)
-                    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+                key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+                    .send().uniqueIdentifier();
                 client.activate(key).send();
                 JwsKey.read(client, pair.publicKeyUniqueIdentifier())
                     .sign(client, pair.privateKeyUniqueIdentifier(), new byte[] {1});

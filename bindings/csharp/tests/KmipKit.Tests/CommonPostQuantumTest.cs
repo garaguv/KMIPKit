@@ -219,7 +219,7 @@ public sealed class CommonPostQuantumTest
         using var refuses = new On("refuses-protection");
         foreach (string[] row in Rows("protected_for_years"))
         {
-            CreateCall<CreateResponse> call = on.Client.CreateAesKeyFor(256, KeyPurpose.Encrypt).WithActive();
+            CreateCall<CreateResponse> call = on.Client.CreateAesKey(256, KeyPurpose.Encrypt).WithActive();
             if (row[0] == "not")
             {
                 await Said("1 to 136 years, and not for " + row[1], () => call.WithProtection(Number(row[1]), ProtectionLevel.High));
@@ -230,11 +230,11 @@ public sealed class CommonPostQuantumTest
             Assert.Equal(kept, on.Client.GetProtection(key).Send());
             Assert.Equal(kept, await on.Pool.GetProtection(key).Send());
         }
-        Id dropped = drops.Client.CreateAesKeyFor(256, KeyPurpose.Encrypt).WithProtection(13, ProtectionLevel.High).Send()
+        Id dropped = drops.Client.CreateAesKey(256, KeyPurpose.Encrypt).WithProtection(13, ProtectionLevel.High).Send()
             .UniqueIdentifier!;
         Assert.Equal(new Protection(null, null, null, []), drops.Client.GetProtection(dropped).Send());
         using var other = new On("another-type");
-        Id said = other.Client.CreateAesKeyFor(256, KeyPurpose.Encrypt).WithProtection(13, ProtectionLevel.High).Send()
+        Id said = other.Client.CreateAesKey(256, KeyPurpose.Encrypt).WithProtection(13, ProtectionLevel.High).Send()
             .UniqueIdentifier!;
         foreach (Protection told in new[]
         {
@@ -245,8 +245,8 @@ public sealed class CommonPostQuantumTest
             Assert.Equal([Tag.ProtectionPeriod], told.Unread);
         }
         await Refused(ErrorKind.Server, "not so safe", () => Task.FromResult(refuses.Client
-            .CreateAesKeyFor(256, KeyPurpose.Encrypt).WithProtection(13, ProtectionLevel.High).Send()));
-        await Said("KMIP 2.1", () => on.Client.CreateAesKeyFor(256, KeyPurpose.Encrypt)
+            .CreateAesKey(256, KeyPurpose.Encrypt).WithProtection(13, ProtectionLevel.High).Send()));
+        await Said("KMIP 2.1", () => on.Client.CreateAesKey(256, KeyPurpose.Encrypt)
             .WithAttribute(Item.Integer(Tag.NistSecurityCategory, 5)).Send());
     }
 }

@@ -1,7 +1,7 @@
 //! The shortcuts of the Rust client that fill a request with more than the
-//! values they are given (docs/shortcuts.md): `client.create_aes_key(256)`
-//! is a *Create* of a *Symmetric Key* whose attributes say AES and 256
-//! bits. In C each fills a request the program declared from its `_INIT`
+//! values they are given (docs/shortcuts.md): `client.create_aes_key(256,
+//! KeyPurpose::Encrypt)` is a *Create* of a *Symmetric Key* whose attributes say
+//! AES, 256 bits, and what it may be used for. In C each fills a request the program declared from its `_INIT`
 //! macro, which is then sent, batched or sent without waiting as any other
 //! (`kmip_create`, `kmip_batch_add_create`, `kmip_async_create`).
 //!
@@ -19,10 +19,10 @@ use std::mem::offset_of;
 use std::ptr::addr_of_mut;
 
 use kmipkit::Version;
+use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::operations::{CreateKeyPairRequest, CreateRequest, KeyPurpose};
-use kmipkit::spec::{CryptographicAlgorithm, Enumeration, ObjectType, Tag};
-use kmipkit::ttlv::{Ttlv, Value};
+use kmipkit::spec::{CryptographicAlgorithm, Tag};
 
 use crate::attributes::kmip_attributes;
 use crate::client::kmip_client;
@@ -51,154 +51,6 @@ pub(crate) unsafe fn reaching<T>(
     unsafe { check_size(request.cast_const(), offset + width) }.map(drop)
 }
 
-/// Puts the algorithm and the length of a new key first in `attributes`,
-/// before what the program added already, as `create_symmetric_key` and
-/// `create_key_pair` do in Rust.
-///
-/// # Safety
-/// `attributes` is null or a list of the program.
-unsafe fn algorithm_and_length(
-    attributes: *mut kmip_attributes,
-    algorithm: u32,
-    length: i32,
-) -> Result<(), Failure> {
-    if attributes.is_null() {
-        return Err(Failure::argument(
-            "attributes is required: kmip_attributes_new",
-        ));
-    }
-    if algorithm == 0 {
-        return Err(Failure::argument(
-            "algorithm is required: a KMIP_CRYPTOGRAPHIC_ALGORITHM_*",
-        ));
-    }
-    // SAFETY: a list of the program (above).
-    let attributes = unsafe { &mut *attributes };
-    attributes.put_first(vec![
-        Ttlv::new(Tag::CryptographicAlgorithm, Value::Enumeration(algorithm)),
-        Ttlv::new(Tag::CryptographicLength, Value::Integer(length)),
-    ]);
-    Ok(())
-}
-
-/// Fills `request` as Rust's `client.create_symmetric_key(algorithm,
-/// length)`: a *Create* of a *Symmetric Key* (`object_type`), whose
-/// attributes are those of `attributes` with, put first, *Cryptographic
-/// Algorithm* `algorithm` (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`) and
-/// *Cryptographic Length* `length` in bits. `request->attributes` then
-/// points to `attributes`, which stays the program's: it adds the name and
-/// the usage (`kmip_attributes_add_name`, `kmip_attributes_add_usage`) and
-/// frees it after the request is sent.
-///
-/// `request` comes from `KMIP_CREATE_REQUEST_INIT`. Fails with
-/// `KMIP_STATUS_INVALID_ARGUMENT` if it does not, or if `attributes` is
-/// null or `algorithm` 0.
-///
-/// # Safety
-/// `request` is null or a request of the program that starts with its size;
-/// `attributes` null or a list of the program; `error` null or a place for
-/// an error.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_create_request_set_symmetric_key(
-    request: *mut kmip_create_request,
-    attributes: *mut kmip_attributes,
-    algorithm: u32,
-    length: i32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        // SAFETY: the caller's promise.
-        unsafe {
-            reaching(
-                request,
-                offset_of!(kmip_create_request, attributes),
-                size_of::<*const kmip_attributes>(),
-            )?;
-            algorithm_and_length(attributes, algorithm, length)?;
-            addr_of_mut!((*request).object_type).write(ObjectType::SymmetricKey.value());
-            addr_of_mut!((*request).attributes).write(attributes.cast_const());
-        }
-        Ok(())
-    })
-}
-
-/// Fills `request` as Rust's `client.create_aes_key(length)`:
-/// `kmip_create_request_set_symmetric_key` with
-/// `KMIP_CRYPTOGRAPHIC_ALGORITHM_AES`. `length` is 128, 192 or 256.
-///
-/// ```c
-/// kmip_attributes *attributes = kmip_attributes_new();
-/// kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-/// kmip_create_request_set_aes_key(&create, attributes, 256, &error);
-/// kmip_attributes_add_name(attributes, "backups", 0);
-/// kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-///                                       KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
-/// kmip_create(client, &create, &created, &error);
-/// kmip_attributes_free(attributes);
-/// ```
-///
-/// # Safety
-/// As `kmip_create_request_set_symmetric_key`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_create_request_set_aes_key(
-    request: *mut kmip_create_request,
-    attributes: *mut kmip_attributes,
-    length: i32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    // SAFETY: the caller's promise.
-    unsafe {
-        kmip_create_request_set_symmetric_key(
-            request,
-            attributes,
-            CryptographicAlgorithm::Aes.value(),
-            length,
-            error,
-        )
-    }
-}
-
-/// Fills `request` as Rust's `client.create_key_pair(algorithm, length)`:
-/// a *Create Key Pair* whose common attributes (for both keys) are those of
-/// `common_attributes` with, put first, *Cryptographic Algorithm*
-/// `algorithm` (`KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA`...) and *Cryptographic
-/// Length* `length`. `request->common_attributes` then points to
-/// `common_attributes`, which stays the program's. What each key may be
-/// used for goes in lists of their own, `private_key_attributes` and
-/// `public_key_attributes` (`kmip_attributes_add_usage`): Rust's
-/// `.usage(private, public)`.
-///
-/// `request` comes from `KMIP_CREATE_KEY_PAIR_REQUEST_INIT`. Fails with
-/// `KMIP_STATUS_INVALID_ARGUMENT` if it does not, or if
-/// `common_attributes` is null or `algorithm` 0.
-///
-/// # Safety
-/// `request` is null or a request of the program that starts with its size;
-/// `common_attributes` null or a list of the program; `error` null or a
-/// place for an error.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_create_key_pair_request_set_algorithm(
-    request: *mut kmip_create_key_pair_request,
-    common_attributes: *mut kmip_attributes,
-    algorithm: u32,
-    length: i32,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        // SAFETY: the caller's promise.
-        unsafe {
-            reaching(
-                request,
-                offset_of!(kmip_create_key_pair_request, common_attributes),
-                size_of::<*const kmip_attributes>(),
-            )?;
-            algorithm_and_length(common_attributes, algorithm, length)?;
-            addr_of_mut!((*request).common_attributes).write(common_attributes.cast_const());
-        }
-        Ok(())
-    })
-}
-
 /// To encrypt and decrypt data. Of a pair, the public key encrypts and the
 /// private one decrypts.
 pub const KMIP_KEY_PURPOSE_ENCRYPT: u32 = 1;
@@ -225,6 +77,16 @@ pub(crate) fn purpose_of(purpose: u32) -> Result<KeyPurpose, Failure> {
     })
 }
 
+/// An algorithm, also of a vendor.
+fn algorithm_of(algorithm: u32) -> Result<Enumerated<CryptographicAlgorithm>, Failure> {
+    if algorithm == 0 {
+        return Err(Failure::argument(
+            "algorithm is required: a KMIP_CRYPTOGRAPHIC_ALGORITHM_*",
+        ));
+    }
+    Ok(Enumerated::from_value(algorithm))
+}
+
 /// Puts `made` first in the list of the program.
 ///
 /// # Safety
@@ -245,7 +107,7 @@ pub(crate) unsafe fn first(
 /// Fills a *Create* as `made` says. `request` may be null: then only the list is.
 ///
 /// # Safety
-/// As `kmip_create_request_set_symmetric_key`.
+/// As `kmip_create_request_set_aes_key`.
 unsafe fn set_key(
     request: *mut kmip_create_request,
     attributes: *mut kmip_attributes,
@@ -319,22 +181,26 @@ impl Pair {
     }
 }
 
-/// Fills `request` as Rust's `client.create_aes_key_for(length, purpose)`: a
-/// *Create* of an AES key of 128, 192 or 256 bits whose *Cryptographic Usage
-/// Mask* is the least that `purpose` needs, `KMIP_KEY_PURPOSE_ENCRYPT` or
-/// `KMIP_KEY_PURPOSE_WRAP`. The rest is as in
-/// `kmip_create_request_set_symmetric_key`, with that mask after the length.
+/// Fills `request` as Rust's `client.create_aes_key(length, purpose)`: a
+/// *Create* of a *Symmetric Key* (`object_type`) of AES, of 128, 192 or 256 bits,
+/// whose *Cryptographic Usage Mask* is the least that `purpose` needs,
+/// `KMIP_KEY_PURPOSE_ENCRYPT` or `KMIP_KEY_PURPOSE_WRAP`. Its attributes are those
+/// of `attributes` with, put first, the algorithm, the length and that mask.
+/// `request->attributes` then points to `attributes`, which stays the program's:
+/// it adds the rest (`kmip_attributes_add_name`), and frees it after the request
+/// is sent. `kmip_attributes_add_usage` puts another mask in the place of that one.
 ///
 /// ```c
 /// kmip_attributes *attributes = kmip_attributes_new();
 /// kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-/// kmip_create_request_set_aes_key_for(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
+/// kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
 /// kmip_attributes_add_active(attributes);
 /// kmip_create(client, &create, &created, &error);
 /// kmip_attributes_free(attributes);
 /// ```
 ///
-/// This and the four below take a null `request` too, and then fill only the
+/// `request` comes from `KMIP_CREATE_REQUEST_INIT`. This and the six below take a
+/// null one too, and then fill only the
 /// lists. They fail with `KMIP_STATUS_INVALID_ARGUMENT` if a list is null, or an
 /// enumeration is not one of KMIP, and with `KMIP_STATUS_INVALID_REQUEST` if no
 /// such key is made: another purpose or length. Nothing is then written.
@@ -344,9 +210,11 @@ impl Pair {
 /// wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
 ///
 /// # Safety
-/// As `kmip_create_request_set_symmetric_key`.
+/// `request` is null or a request of the program that starts with its size;
+/// `attributes` null or a list of the program; `error` null or a place for
+/// an error.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_create_request_set_aes_key_for(
+pub unsafe extern "C" fn kmip_create_request_set_aes_key(
     request: *mut kmip_create_request,
     attributes: *mut kmip_attributes,
     length: i32,
@@ -354,7 +222,33 @@ pub unsafe extern "C" fn kmip_create_request_set_aes_key_for(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
-        let made = CreateRequest::aes_key_for(length, purpose_of(purpose)?)?;
+        let made = CreateRequest::aes_key(length, purpose_of(purpose)?)?;
+        // SAFETY: the caller's promise.
+        unsafe { set_key(request, attributes, &made) }
+    })
+}
+
+/// Fills `request` as Rust's `client.create_symmetric_key(algorithm, length,
+/// purpose)`: a *Create* of a key of any symmetric algorithm
+/// (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`), `length` bits long, to encrypt or to wrap,
+/// for what has no function of its own, as Camellia. Neither the length nor what
+/// the algorithm can do is checked: the server says it. The rest is as in
+/// `kmip_create_request_set_aes_key`.
+///
+/// # Safety
+/// As `kmip_create_request_set_aes_key`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_create_request_set_symmetric_key(
+    request: *mut kmip_create_request,
+    attributes: *mut kmip_attributes,
+    algorithm: u32,
+    length: i32,
+    purpose: u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let made =
+            CreateRequest::symmetric_key(algorithm_of(algorithm)?, length, purpose_of(purpose)?)?;
         // SAFETY: the caller's promise.
         unsafe { set_key(request, attributes, &made) }
     })
@@ -364,14 +258,14 @@ pub unsafe extern "C" fn kmip_create_request_set_aes_key_for(
 /// length)`: a *Create* of a key of `length` bits, 112 or more in whole bytes,
 /// to make and verify HMAC codes with `hashing_algorithm`
 /// (`KMIP_HASHING_ALGORITHM_*`). The rest is as in
-/// `kmip_create_request_set_aes_key_for`.
+/// `kmip_create_request_set_aes_key`.
 ///
 /// The server decides whether the key may be taken out of it;
 /// `kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, true)` lets it out only
 /// wrapped, and `KMIP_TAG_EXTRACTABLE` with `false` never.
 ///
 /// # Safety
-/// As `kmip_create_request_set_symmetric_key`.
+/// As `kmip_create_request_set_aes_key`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_create_request_set_hmac_key(
     request: *mut kmip_create_request,
@@ -396,7 +290,7 @@ pub unsafe extern "C" fn kmip_create_request_set_hmac_key(
 /// sent; `request` then points to them. What it adds is first in each.
 ///
 /// `request` is null or comes from `KMIP_CREATE_KEY_PAIR_REQUEST_INIT`. It fails
-/// as `kmip_create_request_set_aes_key_for` does.
+/// as `kmip_create_request_set_aes_key` does.
 ///
 /// The server decides whether the private key may be taken out of it;
 /// `kmip_attributes_add_boolean(private_key_attributes, KMIP_TAG_SENSITIVE, true)` lets
@@ -457,6 +351,40 @@ pub unsafe extern "C" fn kmip_create_key_pair_request_set_ec(
     guard(error, || {
         let curve = known(curve, "curve")?;
         let made = CreateKeyPairRequest::ec(curve, purpose_of(purpose)?)?;
+        let lists = Pair {
+            request,
+            common: common_attributes,
+            private: private_key_attributes,
+            public: public_key_attributes,
+        };
+        // SAFETY: the caller's promise.
+        unsafe { lists.set(&made) }
+    })
+}
+
+/// Fills `request` as Rust's `client.create_key_pair(algorithm, length,
+/// purpose)`: a *Create Key Pair* of any algorithm
+/// (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`), `length` bits long, each of whose keys can
+/// only do its part of `purpose`, for what has no function of its own, as DSA.
+/// Neither the length nor what the algorithm can do is checked: the server says
+/// it. The rest is as in `kmip_create_key_pair_request_set_rsa`.
+///
+/// # Safety
+/// As `kmip_create_key_pair_request_set_rsa`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_create_key_pair_request_set_algorithm(
+    request: *mut kmip_create_key_pair_request,
+    common_attributes: *mut kmip_attributes,
+    private_key_attributes: *mut kmip_attributes,
+    public_key_attributes: *mut kmip_attributes,
+    algorithm: u32,
+    length: i32,
+    purpose: u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let made =
+            CreateKeyPairRequest::key_pair(algorithm_of(algorithm)?, length, purpose_of(purpose)?)?;
         let lists = Pair {
             request,
             common: common_attributes,

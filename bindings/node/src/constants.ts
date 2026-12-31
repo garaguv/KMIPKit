@@ -443,7 +443,7 @@ export type TimeStamp = Open<typeof TimeStamp>;
 export const WrapMode = {
   /**
    * AES Key Wrap with padding (RFC 5649), which takes a key of any size, and is what
-   * `kmip_create_request_set_aes_key_for` gives a key to wrap.
+   * `kmip_create_request_set_aes_key` gives a key to wrap.
    */
   PADDED: 0x0,
   /** AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more, in eights. */

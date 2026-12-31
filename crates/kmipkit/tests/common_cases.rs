@@ -397,7 +397,7 @@ fn common_structure_where_an_item_is_asked() {
                 client.add_attribute("a-key", name).send().unwrap_err();
             }
             "create-aes-key-for" => {
-                let call = client.create_aes_key_for(128, KeyPurpose::Encrypt).unwrap();
+                let call = client.create_aes_key(128, KeyPurpose::Encrypt).unwrap();
                 let name = Attribute::Name(Name::new("b-key"));
                 call.attribute(name).send().unwrap_err();
             }
@@ -675,7 +675,8 @@ fn common_vendor_attribute_by_its_name() {
     }
     let (mut client, shared) = in_memory();
     let _ = client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .vendor_attribute(name, 365)
         .send();
     let _ = client.get_attributes("key").attribute(name).send();
@@ -1258,15 +1259,16 @@ fn make_the_key(client: &mut Client, kind: &str, args: &[&str]) -> Result<(), Er
         T::from_value(text.parse().unwrap()).unwrap()
     }
     let length = |at: usize| args[at].parse::<i32>().unwrap();
-    let purpose = || match args[1] {
+    let purpose_of = |text: &str| match text {
         "1" => KeyPurpose::Encrypt,
         "2" => KeyPurpose::Wrap,
         "3" => KeyPurpose::Sign,
         _ => KeyPurpose::KeyAgreement,
     };
+    let purpose = || purpose_of(args[1]);
     match kind {
-        "aes_key_for" => client
-            .create_aes_key_for(length(0), purpose())?
+        "aes_key" => client
+            .create_aes_key(length(0), purpose())?
             .active()
             .send()
             .map(drop),
@@ -1282,6 +1284,24 @@ fn make_the_key(client: &mut Client, kind: &str, args: &[&str]) -> Result<(), Er
             .map(drop),
         "ec" => client
             .create_ec_key_pair(of(args[0]), purpose())?
+            .active()
+            .send()
+            .map(drop),
+        "symmetric_key" => client
+            .create_symmetric_key(
+                of::<CryptographicAlgorithm>(args[0]),
+                length(1),
+                purpose_of(args[2]),
+            )?
+            .active()
+            .send()
+            .map(drop),
+        "algorithm" => client
+            .create_key_pair(
+                of::<CryptographicAlgorithm>(args[0]),
+                length(1),
+                purpose_of(args[2]),
+            )?
             .active()
             .send()
             .map(drop),
@@ -1408,7 +1428,7 @@ fn common_objects_as_files() {
 fn common_usage_and_date_said_again() {
     use CryptographicUsageMask as U;
     let (mut client, shared) = in_memory();
-    let key = client.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+    let key = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
     let _ = key.active().usage(U::ENCRYPT).activation_date(1000).send();
     let pair = client.create_rsa_key_pair(3072, KeyPurpose::Sign).unwrap();
     let _ = pair.usage(U::SIGN | U::CERTIFICATE_SIGN, U::VERIFY).send();
@@ -2272,8 +2292,8 @@ fn common_envelope_cleared_while_calls_run() {
     let (mut client, shared) = in_memory();
     shared.0.lock().unwrap().authenticates = true;
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     let key = created.unique_identifier;
@@ -2313,8 +2333,8 @@ fn common_envelope_time_under_a_millisecond() {
     let (mut client, shared) = in_memory();
     shared.0.lock().unwrap().authenticates = true;
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     let key = created.unique_identifier;

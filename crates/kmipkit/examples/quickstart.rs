@@ -16,7 +16,7 @@
 use std::env;
 use std::process::ExitCode;
 
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::transport::tls::TlsConfig;
 use kmipkit::{Client, Error};
 
@@ -68,10 +68,7 @@ fn run() -> Result<(), Error> {
     println!("connected, speaking KMIP {}", client.version());
 
     // The server makes a 256-bit AES key and answers with its identifier.
-    let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
-        .send()?;
+    let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.send()?;
     let id = created.unique_identifier;
     println!("created {id}");
 

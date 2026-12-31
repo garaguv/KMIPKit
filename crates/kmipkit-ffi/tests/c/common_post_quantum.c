@@ -436,7 +436,7 @@ static void keeps(const char *words, int32_t years, uint32_t level, uint32_t sec
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
-    GOES(kmip_create_request_set_aes_key_for(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT,
+    GOES(kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT,
                                              &error));
     kmip_attributes_add_active(attributes);
     GOES(kmip_attributes_add_protection(attributes, years, level, &error));
@@ -496,7 +496,7 @@ static void common_protected_for_years(void)
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
-    GOES(kmip_create_request_set_aes_key_for(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT,
+    GOES(kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT,
                                              &error));
     kmip_attributes_add_integer(attributes, KMIP_TAG_NIST_SECURITY_CATEGORY, 5);
     REFUSED(kmip_create(client, &request, &made, &error), KMIP_STATUS_INVALID_REQUEST, "KMIP 2.1");

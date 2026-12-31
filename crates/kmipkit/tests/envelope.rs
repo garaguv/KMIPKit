@@ -16,7 +16,8 @@ use kmipkit::client::Verdict;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::RevocationReason;
-use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, Tag};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{Operation, RevocationReasonCode, Tag};
 use kmipkit::ttlv::Value;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
@@ -32,8 +33,8 @@ fn connected() -> (Client, Shared) {
 /// An Active AES-256 key that may Encrypt and Decrypt.
 fn kms_key(client: &mut Client) -> String {
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap();
     client.activate(&created.unique_identifier).send().unwrap();

@@ -140,11 +140,11 @@ have done it. `nothingWasSent` is true only when it is certain that it did
 not:
 
 ```ts
-import { KmipError } from 'kmipkit';
+import { KeyPurpose, KmipError } from 'kmipkit';
 
 async function createOnce(name: string): Promise<string> {
   try {
-    return String((await client.createAesKey(256, { name })).uniqueIdentifier);
+    return String((await client.createAesKey(256, KeyPurpose.ENCRYPT, { name })).uniqueIdentifier);
   } catch (error) {
     if (!(error instanceof KmipError) || !error.isConnectionFailure) throw error;
     if (!error.nothingWasSent) {

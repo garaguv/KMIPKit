@@ -32,7 +32,7 @@ const now = () => Math.floor(Date.now() / 1000);
  *
  * The algorithm says the parameter set, which fixes the sizes: there is no *Cryptographic Length* to
  * give, so the request is written with its fields, and not with the arguments of
- * `client.createKeyPair(algorithm, length)`. */
+ * `client.createKeyPair(algorithm, length, purpose)`. */
 async function activePair(
   client: Client,
   algorithm: CryptographicAlgorithm,

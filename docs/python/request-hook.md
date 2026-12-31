@@ -160,7 +160,14 @@ import sys
 from _common import name_of, options, report, retire
 
 from kmipkit import Attributes, Client, Fill, Item, KmipError, Refuse, Refused, Verdict, operations
-from kmipkit.constants import CryptographicAlgorithm, ItemType, ObjectType, Operation, Tag
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    ItemType,
+    KeyPurpose,
+    ObjectType,
+    Operation,
+    Tag,
+)
 
 # The group the rule puts new keys in.
 GROUP = "kmipkit-example-by-policy"
@@ -218,7 +225,9 @@ def example(client: Client) -> None:
     try:
         # 2. A key the rule refuses: nothing reaches the server.
         try:
-            refused = client.create_symmetric_key(CryptographicAlgorithm.TRIPLE_DES, 192)
+            refused = client.create_symmetric_key(
+                CryptographicAlgorithm.TRIPLE_DES, 192, KeyPurpose.ENCRYPT
+            )
             print("the rule let a Triple DES key through", file=sys.stderr)
             retire(client, refused.unique_identifier)
         except Refused as error:

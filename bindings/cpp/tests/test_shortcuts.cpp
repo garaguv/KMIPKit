@@ -29,10 +29,8 @@ int main() {
             opts.unreadable_attributes = UnreadableAttributes::Keep;
             auto client = Client::connect(opts);
 
-            auto created = client.create_aes_key(256)
+            auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                 .name("shortcut-aes")
-                .usage(spec::CryptographicUsageMask::Encrypt |
-                       spec::CryptographicUsageMask::Decrypt)
                 .send();
             const std::string id = created.unique_identifier.text;
             KMIP_CHECK(!id.empty());
@@ -195,7 +193,7 @@ int main() {
 
             KMIP_CHECK(client.re_key("k").name("n").request().attributes->name() == "n");
             KMIP_CHECK(client.certify("k").name("n").request().attributes->name() == "n");
-            const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
+            const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign)
                                   .attribute(Item::text(Tag::ObjectGroup, "g"))
                                   .name("signing", "verifying");
             KMIP_CHECK(pair.request().private_key_attributes->name() == "signing");

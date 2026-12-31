@@ -7,7 +7,7 @@ use kmipkit::protocol::objects::{
     Certificate, CertificateRequest, KeyBlock, KeyMaterial, ManagedObject, OpaqueObject, PgpKey,
     SecretData, SplitKey,
 };
-use kmipkit::protocol::operations::AttributeReference;
+use kmipkit::protocol::operations::{AttributeReference, KeyPurpose};
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     BlockCipherMode, CertificateRequestType, CertificateType, CryptographicAlgorithm,
@@ -1129,8 +1129,7 @@ fn base_objects(s: &mut Session) {
             };
             let id = s
                 .go("Create", |c| {
-                    c.create_aes_key(256)
-                        .usage(cipher_usage())
+                    c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
                         .attribute(Attribute::Vendor(vendor.clone()))
                 })?
                 .unique_identifier;

@@ -257,8 +257,7 @@ func TestSkipDestroy(t *testing.T) {
 func TestImport(t *testing.T) {
 	kms := startFake(t)
 	c, other := kms.core(t, kms.tls), kms.client(t, kms.tls)
-	made := must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt),
+	made := must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("adopted"),
 		kmipkit.WithAttribute(customAttribute("team", "old"))))(t)
 	id := made.UniqueIdentifier.Text
 	for _, from := range []string{id, "name=adopted"} {
@@ -286,8 +285,8 @@ func TestImport(t *testing.T) {
 	says(t, diagnostics, "is a Symmetric Key, not a Secret Data")
 	// A server which takes a name twice.
 	c, other = kms.core(t, kms.repeats), kms.client(t, kms.repeats)
-	one := must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted")))(t)
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted")))(t)
+	one := must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("adopted")))(t)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("adopted")))(t)
 	_, diagnostics = c.adopt(symmetric, "name=adopted")
 	says(t, diagnostics, "2 of Symmetric Key named", one.UniqueIdentifier.Text)
 }
@@ -484,8 +483,8 @@ func TestObjectData(t *testing.T) {
 
 	// A server which takes a name twice.
 	other := kms.client(t, kms.repeats)
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("twice")))(t)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("twice")))(t)
 	_, diagnostics := kms.core(t, kms.repeats).data(values{"name": "twice"})
 	says(t, diagnostics, `2 of object named "twice"`)
 }

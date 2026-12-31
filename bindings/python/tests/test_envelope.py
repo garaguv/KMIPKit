@@ -27,7 +27,7 @@ from kmipkit import (
     RevocationReason,
     ServerError,
 )
-from kmipkit.constants import CryptographicUsageMask, RevocationReasonCode
+from kmipkit.constants import KeyPurpose, RevocationReasonCode
 from kmipkit.envelope import SealedInfo
 
 from .conftest import Servers
@@ -49,9 +49,7 @@ def options(servers: Servers) -> Options:
 
 
 def kms_key(client: Client) -> str:
-    key = client.create_aes_key(
-        256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-    ).unique_identifier
+    key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
     client.activate(key)
     return str(key)
 
@@ -541,7 +539,7 @@ def test_common_envelope_cleared_while_calls_run(servers: Servers) -> None:
 FORK = """
 import os
 from kmipkit import Client, Envelope, Options
-from kmipkit.constants import CryptographicUsageMask as Usage
+from kmipkit.constants import KeyPurpose
 
 def connect():
     return Client(Options(host=os.environ["KMIP_HOST"], port=int(os.environ["KMIP_PORT"]),
@@ -549,7 +547,7 @@ def connect():
         key_file=os.environ["KMIP_KEY"]))
 
 client = connect()
-key = client.create_aes_key(256, usage=Usage.ENCRYPT | Usage.DECRYPT).unique_identifier
+key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
 client.activate(key)
 envelope = Envelope(str(key)).reuse_data_key(100, 3600)
 

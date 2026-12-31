@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa,
 from cryptography.hazmat.primitives.serialization import pkcs7
 
 from kmipkit import ConfigurationError, InvalidResponse, Pool
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask
+from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose
 from kmipkit.cryptography import private_key
 
 from .conftest import ROOT, Servers
@@ -43,6 +43,7 @@ def pair(pool: Pool, algorithm: int, length: int = 256) -> tuple[str, str]:
         made = client.create_key_pair(
             algorithm,
             length,
+            KeyPurpose.SIGN,
             usage=(
                 CryptographicUsageMask.SIGN | CryptographicUsageMask.DECRYPT,
                 CryptographicUsageMask.VERIFY | CryptographicUsageMask.ENCRYPT,

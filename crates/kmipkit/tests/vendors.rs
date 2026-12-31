@@ -12,7 +12,9 @@ use kmipkit::codec::{Naming, json, xml};
 use kmipkit::protocol::message::{
     RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
-use kmipkit::protocol::operations::{CreateResponse, GetResponse, Payload, PollResponse};
+use kmipkit::protocol::operations::{
+    CreateResponse, GetResponse, KeyPurpose, Payload, PollResponse,
+};
 use kmipkit::spec::{EXTENSION_TAGS, ItemType, ObjectType, Operation, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
@@ -120,7 +122,11 @@ fn a_response_keeps_the_fields_of_vendors() {
     payload.push(unlisted.clone());
 
     let (mut client, _) = client_answered(payload.clone());
-    let response = client.create_aes_key(256).send().unwrap();
+    let response = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert_eq!(response.unique_identifier, "id-1".into());
     assert_eq!(response.extensions, [theirs.clone(), unlisted.clone()]);
 
@@ -131,7 +137,10 @@ fn a_response_keeps_the_fields_of_vendors() {
     );
     assert_eq!(response.extension_item(unlisted_tag()), Some(&unlisted));
     // In a batch, too.
-    let create = client.create_aes_key(256).into_request();
+    let create = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     let receipt = batch.add(&create).unwrap();
     let inside = batch.send().unwrap().get(&receipt).unwrap();
@@ -151,7 +160,10 @@ fn a_response_keeps_the_fields_of_vendors() {
     wrong.push(text(Tag::Comment, "not a field of Create"));
     let (mut client, _) = client_answered(wrong);
     assert!(matches!(
-        client.create_aes_key(256).send(),
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send(),
         Err(Error::InvalidResponse(protocol::Error::Unexpected { .. }))
     ));
 }
@@ -161,7 +173,12 @@ fn the_responses_written_by_hand_keep_them_too() {
     let extension = Ttlv::new(unlisted_tag(), Value::Integer(7));
 
     let mut client = Client::over(Shared::new(&[VERSION]), VERSION);
-    let id = client.create_aes_key(256).send().unwrap().unique_identifier;
+    let id = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     let key = client.get(&id).send().unwrap();
     let mut fields = key.encode(VERSION).unwrap();
     fields.insert(0, extension.clone());
@@ -191,7 +208,8 @@ fn vendor_items_are_sent_where_the_call_puts_them() {
 
     let (mut client, sent) = client_answered(created());
     client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .cryptographic_algorithm(cosmian::CryptographicAlgorithm::Covercrypt)
         .attribute(attribute.clone())
         .extension_field(field.clone())
@@ -261,7 +279,12 @@ fn what_the_product_does_not_have_is_not_sent() {
 
     let (mut client, sent) = client_answered(created());
     client.add_vendor(at(1));
-    match client.create_aes_key(256).extension_field(tenant()).send() {
+    match client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .extension_field(tenant())
+        .send()
+    {
         Err(Error::NotInProduct {
             what,
             product,
@@ -275,23 +298,37 @@ fn what_the_product_does_not_have_is_not_sent() {
     assert!(sent.lock().unwrap().is_empty(), "nothing was sent");
     // As an attribute, too; and everything else goes on working.
     assert!(matches!(
-        client.create_aes_key(256).attribute(tenant()).send(),
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .attribute(tenant())
+            .send(),
         Err(Error::NotInProduct { .. })
     ));
     // In a request of a batch, too.
-    let create = client.create_aes_key(256).into_request();
+    let create = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     let receipt = batch.add(&create).unwrap();
     batch.extensions(&receipt, vec![tenant()]).unwrap();
     assert!(matches!(batch.send(), Err(Error::NotInProduct { .. })));
     assert!(sent.lock().unwrap().is_empty(), "nothing was sent");
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
 
     // The version that has it; and a product whose version nobody said.
     for product in [at(2), Product::from(&EXAMPLE)] {
         let (mut client, sent) = client_answered(created());
         client.add_vendor(product);
-        let call = client.create_aes_key(256).extension_field(tenant());
+        let call = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .extension_field(tenant());
         call.send().unwrap();
         assert_eq!(sent.lock().unwrap().len(), 1);
     }
@@ -299,7 +336,10 @@ fn what_the_product_does_not_have_is_not_sent() {
     // Cosmian's tag has the same number: its tables decide for its server.
     let (mut client, sent) = client_answered(created());
     client.add_vendor(cosmian::version(5, 30, 0));
-    let call = client.create_aes_key(256).extension_field(tenant());
+    let call = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .extension_field(tenant());
     call.send().unwrap();
     assert_eq!(sent.lock().unwrap().len(), 1);
 }
@@ -393,7 +433,8 @@ fn a_preview_names_the_items_of_the_vendors_of_the_client() {
     let curve = Ttlv::new(Tag::RecommendedCurve, Value::Enumeration(0x8000_0001));
     let item = cosmian::Tag::CertificateAttributes.structure(vec![curve]);
     let preview = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .extension_field(item)
         .preview()
         .unwrap();

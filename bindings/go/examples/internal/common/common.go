@@ -145,7 +145,7 @@ func RevocationReason(message string) kmipkit.RevocationReason {
 // step by step.
 func CreateAESKey(ctx context.Context, client *kmipkit.Client, name string,
 	usage kmipkit.CryptographicUsageMask) (kmipkit.ID, error) {
-	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName(name), kmipkit.WithUsage(usage))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName(name), kmipkit.WithUsage(usage))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}

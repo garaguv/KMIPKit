@@ -23,7 +23,8 @@ use std::sync::OnceLock;
 use certificates::Certificates;
 use kmipkit::Client;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
-use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, RecommendedCurve};
 use servers::Server;
 
 /// The module: the one `KMIPKIT_PKCS11_MODULE` names, that of a release say, or
@@ -181,10 +182,10 @@ impl Kms {
         };
         let mut client = self.client();
         let mut call = client
-            .create_key_pair(algorithm, bits)
+            .create_key_pair(algorithm, bits, KeyPurpose::Sign)
+            .unwrap()
             .private_key_attribute(Attribute::Name(Name::new(name)))
-            .public_key_attribute(Attribute::Name(Name::new(format!("{name}-public"))))
-            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY);
+            .public_key_attribute(Attribute::Name(Name::new(format!("{name}-public"))));
         if self.activates {
             call = call.attribute(Attribute::ActivationDate(0));
         }
@@ -206,9 +207,9 @@ impl Kms {
     pub fn aes(&self, name: &str, bits: i32) -> String {
         let mut client = self.client();
         let mut call = client
-            .create_aes_key(bits)
-            .name(name)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT);
+            .create_aes_key(bits, KeyPurpose::Encrypt)
+            .unwrap()
+            .name(name);
         if self.activates {
             call = call.attribute(Attribute::ActivationDate(0));
         }

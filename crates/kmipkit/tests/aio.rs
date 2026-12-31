@@ -19,7 +19,9 @@ use kmipkit::client::{ClientBuilder, Connection, Event, Retry, Verdict};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{CryptographicParameters, RevocationReason};
 use kmipkit::protocol::credential::Credential;
-use kmipkit::protocol::operations::{EncryptRequest, GetRequest, HashRequest, Pkcs11Request};
+use kmipkit::protocol::operations::{
+    EncryptRequest, GetRequest, HashRequest, KeyPurpose, Pkcs11Request,
+};
 use kmipkit::spec::{HashingAlgorithm, RevocationReasonCode};
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{TagId, Ttlv, Value};
@@ -40,7 +42,8 @@ const CLOSED_PORT: u16 = 1;
 /// Creates, fetches and destroys a key.
 async fn use_a_key(client: &mut Client) {
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name("a key")
         .send()
         .await
@@ -74,7 +77,10 @@ async fn the_calls_are_those_of_the_synchronous_client() {
     assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 
     // What needs no server works without one, as in the synchronous client.
-    let call = client.create_aes_key(256).name("backups");
+    let call = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("backups");
     call.validate().unwrap();
     let preview = call.preview().unwrap();
     assert!(preview.contains("Operation: Create"), "{preview}");
@@ -96,10 +102,20 @@ async fn a_request_sent_once_and_not_again_says_that_it_was_sent() {
         .connect_async()
         .await
         .unwrap();
-    let lost = client.create_aes_key(256).send().await.unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap_err();
     assert_eq!(lost.kind(), ErrorKind::Connection, "{lost:?}");
     assert!(!lost.nothing_was_sent(), "{lost:?}");
-    let refused = client.create_aes_key(256).send().await.unwrap_err();
+    let refused = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap_err();
     assert!(refused.nothing_was_sent(), "{refused:?}");
 }
 
@@ -112,8 +128,14 @@ async fn a_batch_travels_in_one_message() {
         .await
         .unwrap();
 
-    let first = client.create_aes_key(256).into_request();
-    let second = client.create_aes_key(128).into_request();
+    let first = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
+    let second = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let missing = client.get("no such object").into_request();
     let mut batch = client.batch();
     let first = batch.add(&first).unwrap();
@@ -180,7 +202,8 @@ async fn an_ephemeral_request_keeps_its_data_on_the_server() {
         .await
         .unwrap();
     let key = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .await
         .unwrap()
@@ -223,7 +246,10 @@ async fn a_field_of_a_vendor_goes_in_one_request_of_a_batch() {
         .connect_async()
         .await
         .unwrap();
-    let create = client.create_aes_key(256).into_request();
+    let create = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let field = Ttlv::new(TagId::new(0x54_FFFF).unwrap(), Value::Integer(7));
     let mut batch = client.batch();
     let first = batch.add(&create).unwrap();
@@ -247,7 +273,12 @@ async fn a_lost_connection_is_opened_again_and_reads_are_repeated() {
         .await
         .unwrap();
 
-    let created = client.create_aes_key(256).send().await.unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     assert_eq!(server.connections.load(Ordering::SeqCst), 1);
     // A Get only reads: it is sent again on a new connection.
     for _ in 0..3 {
@@ -266,18 +297,33 @@ async fn a_request_that_changes_the_server_is_not_repeated() {
         .connect_async()
         .await
         .unwrap();
-    client.create_aes_key(256).send().await.unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
 
     // The server performs the Create and its answer is lost.
     server.lose(1);
-    let lost = client.create_aes_key(256).send().await.unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap_err();
     assert!(lost.is_connection_failure(), "{lost:?}");
     assert!(!lost.nothing_was_sent(), "{lost:?}");
     assert!(lost.hint().is_some());
     assert_eq!(server.state.lock().unwrap().stored(), 2);
 
     // It is not left unusable: the next call opens a connection.
-    client.create_aes_key(256).send().await.unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     assert_eq!(server.state.lock().unwrap().stored(), 3);
 }
 
@@ -372,7 +418,12 @@ async fn a_connection_closed_while_idle_costs_no_request() {
         .await
         .unwrap();
     for calls in 1..=3 {
-        client.create_aes_key(256).send().await.unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
         assert_eq!(server.state.lock().unwrap().stored(), calls);
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
         server.wait_closed(calls);
@@ -386,7 +437,12 @@ async fn a_connection_closed_while_idle_costs_no_request() {
         .unwrap();
     for calls in 1..=3 {
         let mut client = pool.acquire().await.unwrap();
-        client.create_aes_key(256).send().await.unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
         server.wait_closed(calls);
     }
@@ -402,7 +458,12 @@ async fn a_connection_closed_while_idle_costs_no_request() {
         .await
         .unwrap();
     for calls in 1..=3 {
-        client.create_aes_key(256).send().await.unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
         servers::wait_closed(&seen, calls);
     }
 }
@@ -417,7 +478,12 @@ async fn a_connection_with_bytes_nobody_asked_for_is_not_used_again() {
         .await
         .unwrap();
     for calls in 1..=2 {
-        client.create_aes_key(256).send().await.unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
     }
 }
@@ -433,7 +499,12 @@ async fn a_connection_where_session_tickets_wait_is_used() {
     assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
     tokio::time::sleep(Duration::from_millis(100)).await;
     for _ in 0..2 {
-        client.create_aes_key(256).send().await.unwrap();
+        client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
     }
     assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 }
@@ -450,7 +521,12 @@ async fn a_request_whose_answer_is_lost_over_https_is_not_repeated() {
         .connect_async()
         .await
         .unwrap();
-    let lost = client.create_aes_key(256).send().await.unwrap_err();
+    let lost = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap_err();
     assert!(lost.is_connection_failure(), "{lost:?}");
     assert_eq!(seen.lock().unwrap().len(), 1);
 }
@@ -464,7 +540,12 @@ async fn retries_can_be_turned_off_and_a_client_over_a_transport_never_retries()
         .connect_async()
         .await
         .unwrap();
-    let created = client.create_aes_key(256).send().await.unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     let id = &created.unique_identifier;
     server.lose(1);
     let lost = client.get(id).send().await.unwrap_err();
@@ -498,7 +579,12 @@ async fn retrying_waits_without_blocking() {
         .connect_async()
         .await
         .unwrap();
-    let created = client.create_aes_key(256).send().await.unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     server.lose(1);
 
     // While the Get waits to be repeated, the only thread of this runtime
@@ -615,7 +701,12 @@ async fn a_connection_for_each_request_is_closed_after_a_failure() {
     // The server counts it on its own thread, maybe after the client has connected.
     servers::wait_for(&connections, 1);
     for connection in 2..=3 {
-        let unread = client.create_aes_key(256).send().await.unwrap_err();
+        let unread = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap_err();
         assert_eq!(unread.kind(), ErrorKind::InvalidResponse, "{unread:?}");
         assert_eq!(connections.load(Ordering::SeqCst), connection);
     }
@@ -651,7 +742,12 @@ async fn a_connection_can_be_opened_and_closed_for_each_request() {
     // No connection is open: what TLS agreed on is that of the one closed.
     assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
 
-    let created = client.create_aes_key(256).send().await.unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     client.get(&created.unique_identifier).send().await.unwrap();
     client
         .destroy(&created.unique_identifier)
@@ -683,7 +779,12 @@ async fn a_pool_shares_its_connections_between_tasks() {
         tasks.push(tokio::spawn(async move {
             for _ in 0..5 {
                 let mut client = pool.acquire().await.unwrap();
-                let created = client.create_aes_key(256).send().await.unwrap();
+                let created = client
+                    .create_aes_key(256, KeyPurpose::Encrypt)
+                    .unwrap()
+                    .send()
+                    .await
+                    .unwrap();
                 client.get(&created.unique_identifier).send().await.unwrap();
             }
         }));
@@ -754,7 +855,8 @@ async fn a_trace_shows_every_exchange_without_its_secrets() {
         .unwrap();
 
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name("traced")
         .send()
         .await
@@ -877,7 +979,12 @@ async fn https_connections_the_server_closes_and_chunked_responses() {
         .unwrap()
         .with_path("/elsewhere");
     let mut client = Client::over(transport, Version::V3_0);
-    let refused = client.create_aes_key(256).send().await.unwrap_err();
+    let refused = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap_err();
     assert!(refused.to_string().contains("404"), "{refused}");
 }
 
@@ -896,7 +1003,12 @@ async fn json_and_xml_straight_over_tls() {
         assert_eq!(client.version(), Version::V2_1);
         use_a_key(&mut client).await;
         // The response is kept as it arrived, in the connection's encoding.
-        let created = client.create_aes_key(256).send().await.unwrap();
+        let created = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
         let key = client.get(&created.unique_identifier).send().await.unwrap();
         let filled = (key.raw_json.is_empty(), key.raw_xml.is_empty());
         assert_eq!(
@@ -1037,7 +1149,12 @@ async fn a_raw_send_goes_through_a_pool_over_tls() {
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server).pool_async(2).await.unwrap();
     let mut client = pool.acquire().await.unwrap();
-    let created = client.create_aes_key(256).send().await.unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     let request = GetRequest {
         unique_identifier: Some(created.unique_identifier.clone()),
         key_format_type: None,
@@ -1113,8 +1230,18 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
 
     let (a, b, b_bytes) = {
         let mut client = pool.acquire().await.unwrap();
-        let a = client.create_aes_key(256).send().await.unwrap();
-        let b = client.create_aes_key(256).send().await.unwrap();
+        let a = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
+        let b = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .await
+            .unwrap();
         let (a, b) = (a.unique_identifier, b.unique_identifier);
         let got = client.get(&b).send().await.unwrap();
         (a, b, got.object.key_bytes().unwrap().to_vec())
@@ -1185,7 +1312,12 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
         .unwrap();
 
     let mut client = pool.acquire().await.unwrap();
-    let id = client.create_aes_key(256).send().await.unwrap();
+    let id = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     let id = id.unique_identifier;
     slow.store(true, Ordering::SeqCst);
     let call = client.get(&id).send();
@@ -1290,7 +1422,12 @@ async fn an_exchange_timeout_bounds_a_server_that_trickles() {
     // Timed from the request on: the connection is not what is measured
     // (resolving `localhost` alone can take seconds on Windows).
     let started = Instant::now();
-    let error = client.create_aes_key(256).send().await.unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap_err();
     assert!(error.is_connection_failure(), "{error:?}");
     assert!(
         started.elapsed() < Duration::from_secs(2),
@@ -1316,7 +1453,8 @@ async fn a_call_has_a_time_of_its_own() {
         .unwrap();
     let started = Instant::now();
     let error = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .timeout(Some(Duration::from_millis(300)))
         .send()
         .await
@@ -1370,7 +1508,12 @@ async fn a_later_request_refused_does_not_say_that_nothing_was_sent() {
         .connect_async()
         .await
         .unwrap();
-    let key = client.create_aes_key(256).send().await.unwrap();
+    let key = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     let key = key.unique_identifier;
     client.activate(&key).send().await.unwrap();
     let sent = Arc::new(Mutex::new(0));

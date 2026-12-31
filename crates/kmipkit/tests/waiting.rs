@@ -14,7 +14,7 @@ use fake::{FakeServer, Shared};
 use kmipkit::byok;
 use kmipkit::client::{ClientBuilder, Done, Interrupted, Retry, UnreadableAttributes, Verdict};
 use kmipkit::protocol::message::RequestMessage;
-use kmipkit::protocol::operations::{CreateResponse, PollResponse};
+use kmipkit::protocol::operations::{CreateResponse, KeyPurpose, PollResponse};
 use kmipkit::spec::{
     AsynchronousIndicator, Enumeration as _, ObjectType, Operation, ResultReason, Tag,
 };
@@ -120,7 +120,8 @@ fn asked(certificates: &Certificates, more: usize) -> (Line, ClientBuilder) {
     line.cut(Operation::Create, 0, How::Defers(more));
     let mut client = builder.clone().connect().unwrap();
     let asked = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .asynchronous(AsynchronousIndicator::Optional)
         .send();
     assert!(matches!(asked, Err(Error::Pending(value)) if value == VALUE));
@@ -600,7 +601,13 @@ fn a_pool_lends_its_connection_between_two_polls() {
     let using = std::thread::spawn(move || {
         let mut done = 0;
         while done < 3 {
-            other.acquire().unwrap().create_aes_key(128).send().unwrap();
+            other
+                .acquire()
+                .unwrap()
+                .create_aes_key(128, KeyPurpose::Encrypt)
+                .unwrap()
+                .send()
+                .unwrap();
             done += 1;
             std::thread::sleep(MOMENT);
         }
@@ -747,7 +754,8 @@ fn scripted(script: &str, told: Told) -> Vec<(Who, Result<PollResponse, Error>, 
             .also([Operation::Poll]);
         let builder = builder(&certificates, port).retry(retry);
         let asked = (builder.clone().connect().unwrap())
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .asynchronous(AsynchronousIndicator::Optional)
             .send();
         assert!(matches!(asked, Err(Error::Pending(value)) if value == VALUE));
@@ -813,7 +821,8 @@ fn common_wait_stopped_keeps_the_value() {
         let pool = builder(&certificates, port).pool(1).unwrap();
         let mut client = pool.acquire().unwrap();
         let asked = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .asynchronous(AsynchronousIndicator::Optional)
             .send();
         assert!(matches!(asked, Err(Error::Pending(_))));
@@ -857,7 +866,12 @@ fn common_interrupted_says_what_is_left() {
     for row in rows("interrupted_says_what_is_left") {
         let port = servers::serve_line(&certificates, &Line::script(row[0]));
         let mut client = builder(&certificates, port).connect().unwrap();
-        let key = client.create_aes_key(256).send().unwrap().unique_identifier;
+        let key = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap()
+            .unique_identifier;
         let ended = byok::wrap(&mut client, &key, byok::Cloud::Aws, &public);
         let Err(Error::Interrupted(of)) = ended else {
             panic!("{row:?}: {ended:?}");

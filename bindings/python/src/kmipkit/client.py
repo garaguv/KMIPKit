@@ -1684,7 +1684,7 @@ class Client(_Changeable, Operations, InParts):
     Every operation is a method that takes the fields of its request
     (`client.get(unique_identifier=id)`), the arguments of the Rust
     client's call first for those it has a shortcut for (`client.get(id)`,
-    `client.create_aes_key(256)`), and `send` sends any request object.
+    `client.create_aes_key(256, KeyPurpose.ENCRYPT)`), and `send` sends any request object.
     Each returns the response, or raises a `KmipError`.
 
     Several threads may use it, one call at a time: the others wait. A
@@ -2107,7 +2107,7 @@ class Client(_Changeable, Operations, InParts):
         is an `InvalidResponse`, and the key is not given.
 
         `how` is a `WrapMode`, or None for `WrapMode.PADDED`, which is what a key made with
-        `create_aes_key_for(256, KeyPurpose.WRAP)` has. A server refuses a way that the
+        `create_aes_key(256, KeyPurpose.WRAP)` has. A server refuses a way that the
         wrapping key does not say in its *Cryptographic Parameters*. If it says that it
         wrapped the key another way, that is an `InvalidResponse` too.
 
@@ -2389,7 +2389,7 @@ class Client(_Changeable, Operations, InParts):
         `client.wait_for(value, up_to)`).
 
             try:
-                created = client.create_aes_key(256, call=optional)
+                created = client.create_aes_key(256, KeyPurpose.ENCRYPT, call=optional)
             except Pending as pending:
                 polled = client.wait_for(pending.correlation_value, seconds=60)
                 created = CreateResponse.from_poll(polled, client.version)

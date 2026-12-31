@@ -226,7 +226,7 @@ static inline kmip_item *common_revocation_reason(const char *message)
 /*
  * Creates an AES key of 256 bits called `name` that may do what `usage`
  * says (KMIP_CRYPTOGRAPHIC_USAGE_MASK_*): Rust's
- * client.create_aes_key(256).name(name).usage(usage). `id` receives its
+ * client.create_aes_key(256, KeyPurpose::Encrypt)?.name(name).usage(usage). `id` receives its
  * identifier, for the caller to free with common_free_id(). key_lifecycle.c does
  * the same field by field.
  */
@@ -235,7 +235,7 @@ static inline kmip_status common_create_aes_key(kmip_client *client, const char 
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, error);
+    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     if (status != KMIP_STATUS_OK) {
         kmip_attributes_free(attributes);
         return status;
@@ -279,17 +279,14 @@ static inline kmip_status common_new_signing_pair(kmip_client *client, kmip_id i
     kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
     kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
     kmip_status status = kmip_create_key_pair_request_set_algorithm(
-        &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, error);
+        &request, common, of_private, of_public, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256,
+        KMIP_KEY_PURPOSE_SIGN, error);
     if (status == KMIP_STATUS_OK) {
         if (!kmip_attributes_add_item(common, kmip_item_cryptographic_domain_parameters(
-                                              KMIP_RECOMMENDED_CURVE_P_256, 0)) ||
-            !kmip_attributes_add_usage(of_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN) ||
-            !kmip_attributes_add_usage(of_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY)) {
+                                              KMIP_RECOMMENDED_CURVE_P_256, 0))) {
             fprintf(stderr, "could not build the attributes of the keys\n");
             exit(EXIT_FAILURE);
         }
-        request.private_key_attributes = of_private;
-        request.public_key_attributes = of_public;
         status = kmip_create_key_pair(client, &request, &pair, error);
     }
     if (status == KMIP_STATUS_OK) {

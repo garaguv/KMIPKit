@@ -411,6 +411,7 @@ def test_common_vendor_attribute_by_its_name() -> None:
             client.create_symmetric_key(
                 CryptographicAlgorithm.AES,
                 256,
+                KeyPurpose.ENCRYPT,
                 attributes=Attributes().add_vendor_attribute(name, 365),
             )
         with pytest.raises(KmipError):
@@ -498,7 +499,7 @@ def test_common_structure_where_an_item_is_asked() -> None:
             client.add_attribute("a-key", Name("b-key"))
         with contextlib.suppress(KmipError):
             attributes = Attributes(Name("b-key"))
-            client.create_aes_key_for(128, KeyPurpose.ENCRYPT, attributes=attributes)
+            client.create_aes_key(128, KeyPurpose.ENCRYPT, attributes=attributes)
         with contextlib.suppress(KmipError):
             client.validate(certificates=[Certificate(CertificateType.X_509, b"\1\2")])
         client.add_credential(user)
@@ -849,8 +850,12 @@ def _make_the_key(client: Client, kind: str, args: list[str]) -> None:
     if kind == "register":
         block = KeyBlock(KeyFormatType.RAW, bytes(16), CryptographicAlgorithm.AES, 128)
         client.register(SymmetricKey(block).to_item(), active=True)
-    elif kind == "aes_key_for":
-        client.create_aes_key_for(*given, active=True)
+    elif kind == "aes_key":
+        client.create_aes_key(*given, active=True)
+    elif kind == "symmetric_key":
+        client.create_symmetric_key(*given, active=True)
+    elif kind == "algorithm":
+        client.create_key_pair(*given, active=True)
     elif kind == "hmac_key":
         client.create_hmac_key(*given, active=True)
     elif kind == "rsa":
@@ -931,7 +936,7 @@ def test_common_usage_and_date_said_again() -> None:
     dates.add_date_time(Tag.ACTIVATION_DATE, 2000)
     with client:
         with pytest.raises(kmipkit.KmipError):
-            client.create_aes_key_for(256, KeyPurpose.ENCRYPT, active=True, attributes=said)
+            client.create_aes_key(256, KeyPurpose.ENCRYPT, active=True, attributes=said)
         with pytest.raises(kmipkit.KmipError):
             client.create_rsa_key_pair(3072, KeyPurpose.SIGN, private_key_attributes=signs)
         with pytest.raises(kmipkit.KmipError):

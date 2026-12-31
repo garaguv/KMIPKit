@@ -16,20 +16,6 @@ internal static class ShortcutStarts
     internal static CreateRequest Create(uint objectType) =>
         new CreateRequest().WithObjectType(objectType);
 
-    internal static CreateRequest CreateSymmetricKey(uint algorithm, int length) =>
-        Create(ObjectType.SymmetricKey).WithAttributes(AlgorithmAndLength(algorithm, length));
-
-    internal static CreateRequest CreateAesKey(int length) =>
-        CreateSymmetricKey(CryptographicAlgorithm.Aes, length);
-
-    internal static CreateKeyPairRequest CreateKeyPair(uint algorithm, int length) =>
-        new CreateKeyPairRequest().WithCommonAttributes(AlgorithmAndLength(algorithm, length));
-
-    private static Attributes AlgorithmAndLength(uint algorithm, int length) =>
-        new Attributes()
-            .AddEnumeration(Tag.CryptographicAlgorithm, algorithm)
-            .AddInteger(Tag.CryptographicLength, length);
-
     internal static RegisterRequest Register(Item managedObject) =>
         new RegisterRequest().WithObjectType(ObjectTypeOf(managedObject)).WithObject(managedObject);
 
@@ -871,15 +857,6 @@ public sealed partial class Client
     public CreateCall<CreateResponse> Create(uint objectType) =>
         new(ShortcutStarts.Create(objectType), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
 
-    public CreateCall<CreateResponse> CreateSymmetricKey(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateSymmetricKey(algorithm, length), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
-
-    public CreateCall<CreateResponse> CreateAesKey(int length) =>
-        new(ShortcutStarts.CreateAesKey(length), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
-
-    public CreateKeyPairCall<CreateKeyPairResponse> CreateKeyPair(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateKeyPair(algorithm, length), SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
-
     public RegisterCall<RegisterResponse> Register(Item managedObject) =>
         new(ShortcutStarts.Register(managedObject), SyncVia<RegisterRequest, RegisterResponse, RegisterCall<RegisterResponse>>());
 
@@ -1031,15 +1008,6 @@ public partial class AsyncPool
 
     public CreateCall<Task<CreateResponse>> Create(uint objectType) =>
         new(ShortcutStarts.Create(objectType), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
-
-    public CreateCall<Task<CreateResponse>> CreateSymmetricKey(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateSymmetricKey(algorithm, length), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
-
-    public CreateCall<Task<CreateResponse>> CreateAesKey(int length) =>
-        new(ShortcutStarts.CreateAesKey(length), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());
-
-    public CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateKeyPair(uint algorithm, int length) =>
-        new(ShortcutStarts.CreateKeyPair(algorithm, length), AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());
 
     public RegisterCall<Task<RegisterResponse>> Register(Item managedObject) =>
         new(ShortcutStarts.Register(managedObject), AsyncVia<RegisterRequest, RegisterResponse, RegisterCall<Task<RegisterResponse>>>());

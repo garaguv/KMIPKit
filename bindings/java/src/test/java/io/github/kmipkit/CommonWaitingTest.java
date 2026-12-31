@@ -45,7 +45,7 @@ class CommonWaitingTest {
     /** The value of a key asked for that the server answers later. */
     private static byte[] asked(Client client) {
         return assertThrows(KmipException.class,
-            () -> client.createAesKey(256).asynchronous(AsynchronousIndicator.OPTIONAL).send()).correlationValue();
+            () -> client.createAesKey(256, KeyPurpose.ENCRYPT).asynchronous(AsynchronousIndicator.OPTIONAL).send()).correlationValue();
     }
 
     private static PollResponse joined(CompletableFuture<PollResponse> future) {
@@ -193,7 +193,7 @@ class CommonWaitingTest {
         for (String[] row : rows("interrupted_says_what_is_left")) {
             try (Client client = Client.connect(to(script(row[0])))) {
                 byte[] wrappingKey = Files.readAllBytes(TestServer.get().file("wrapping-key.pem"));
-                String key = client.createAesKey(256).send().uniqueIdentifier().text();
+                String key = client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier().text();
                 ErrorValues values = assertThrows(KmipException.class,
                     () -> Byok.wrap(client, key, Cloud.AWS, wrappingKey)).values().orElseThrow();
                 assertTrue(values.interrupted() && !values.mayRepeat());

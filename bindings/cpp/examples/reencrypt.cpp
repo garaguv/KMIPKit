@@ -19,8 +19,7 @@ using namespace kmipkit;
 
 /// An active AES key that encrypts and decrypts.
 Id new_key(Client& client) {
-    const Id key = client.create_aes_key(256)
-        .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+    const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
         .send()
         .unique_identifier;
     client.activate(key).send();

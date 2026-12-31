@@ -87,9 +87,13 @@ func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey 
 }
 
 func withKeyPair(ctx context.Context, client *kmipkit.Client) error {
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign,
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign|kmipkit.CryptographicUsageMaskCertificateSign,
-			kmipkit.CryptographicUsageMaskVerify)))
+			kmipkit.CryptographicUsageMaskVerify))
+	if err != nil {
+		return err
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		return err
 	}

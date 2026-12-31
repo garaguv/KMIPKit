@@ -12,6 +12,7 @@ import pytest
 from kmipkit import Client, Item, KmipError, RevocationReason
 from kmipkit.constants import (
     CryptographicAlgorithm,
+    KeyPurpose,
     Operation,
     RevocationReasonCode,
     State,
@@ -116,7 +117,9 @@ def test_the_same_key_and_a_new_one(server: Server) -> None:
         again = by_hand(agility.renew_certificate_steps(client.version, old), client)
         assert again.created.unique_identifier == new
 
-        key = client.create_key_pair(CryptographicAlgorithm.EC, 256).public_key_unique_identifier
+        key = client.create_key_pair(
+            CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN
+        ).public_key_unique_identifier
         # Without the O of the old one: it does not take the name.
         wrong = renew_certificate(
             client,

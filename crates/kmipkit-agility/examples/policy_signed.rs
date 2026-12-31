@@ -17,6 +17,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use kmipkit::Error;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicAlgorithm;
 use kmipkit_agility::{ChangeKind, Mode, SigningKey, Source, Store, TrustedKey};
 use openssl::pkey::PKey;
@@ -75,7 +76,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     }
     println!("the store says: {}", change.message);
     match client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 128)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 128, KeyPurpose::Encrypt)?
         .name(common::unique_name("aes-128"))
         .send()
     {

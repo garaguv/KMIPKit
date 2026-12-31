@@ -31,8 +31,8 @@ internal static class TransferExample
         {
             using Client target = Client.Connect(Target());
             // A key to move; yours are there already.
-            Id? key = source.CreateAesKey(256).WithName($"kmipkit-example-transfer-{Environment.ProcessId}")
-                .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier;
+            Id? key = source.CreateAesKey(256, KeyPurpose.Encrypt).WithName($"kmipkit-example-transfer-{Environment.ProcessId}")
+                .Send().UniqueIdentifier;
             try
             {
                 // WithEverything in place of WithOnly moves every object the client can see.

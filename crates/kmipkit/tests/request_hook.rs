@@ -16,7 +16,7 @@ use kmipkit::client::{ClientBuilder, Verdict};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
-use kmipkit::protocol::operations::GetRequest;
+use kmipkit::protocol::operations::{GetRequest, KeyPurpose};
 use kmipkit::spec::{Enumeration, KeyFormatType, Operation, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
@@ -80,7 +80,11 @@ fn the_hook_sees_each_request_without_credentials_and_lets_it_go() {
         Verdict::Send
     });
 
-    let created = client.create_aes_key(256).send().unwrap();
+    let created = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     client.get(&created.unique_identifier).send().unwrap();
 
     let seen = seen.lock().unwrap();
@@ -102,7 +106,11 @@ fn a_refused_request_fails_with_its_reason_and_is_not_sent() {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
         client.set_request_hook(no_destroy);
-        let created = client.create_aes_key(128).send().unwrap();
+        let created = client
+            .create_aes_key(128, KeyPurpose::Encrypt)
+            .unwrap()
+            .send()
+            .unwrap();
 
         let error = client
             .destroy(&created.unique_identifier)
@@ -130,7 +138,10 @@ fn a_filled_request_is_sent_with_the_fields_added_and_shown_so_by_preview() {
     let mut client = Client::over(shared.clone(), Version::V2_1);
     client.set_request_hook(grouped);
 
-    let call = client.create_aes_key(256).name("backups");
+    let call = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("backups");
     call.validate().unwrap();
     let preview = call.preview().unwrap();
     assert!(preview.contains("by-policy"), "{preview}");
@@ -140,7 +151,11 @@ fn a_filled_request_is_sent_with_the_fields_added_and_shown_so_by_preview() {
 
     // Without the hook, the program's request goes as it was written.
     client.clear_request_hook();
-    client.create_aes_key(256).send().unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     assert!(!last_create_is_grouped(&shared));
 }
 
@@ -151,7 +166,12 @@ fn an_identifier_the_hook_adds_is_the_one_answered() {
     let version = Version::V2_1;
     let shared = Shared::new(&[version]);
     let mut client = Client::over(shared.clone(), version);
-    let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+    let key = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap()
+        .unique_identifier;
     let named = key.encode(Tag::UniqueIdentifier, version).unwrap();
     let fill = move |message: &RequestMessage| {
         let mut filled = message.clone();
@@ -165,7 +185,10 @@ fn an_identifier_the_hook_adds_is_the_one_answered() {
 
     // In a batch, where no identifier means the object made before.
     client.set_request_hook(fill.clone());
-    let create = client.create_aes_key(128).into_request();
+    let create = client
+        .create_aes_key(128, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let mut batch = client.batch();
     batch.add(&create).unwrap();
     let got = batch.add(&GetRequest::default()).unwrap();
@@ -202,7 +225,11 @@ fn a_hook_may_add_fields_but_not_change_or_remove_them() {
         }
         Verdict::Fill(changed)
     });
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(matches!(error, Error::Refused(_)), "{error:?}");
 
     // It takes a batch item away.
@@ -211,7 +238,11 @@ fn a_hook_may_add_fields_but_not_change_or_remove_them() {
         fewer.batch_items.pop();
         Verdict::Fill(fewer)
     });
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(matches!(error, Error::Refused(_)), "{error:?}");
     assert!(shared.0.lock().unwrap().received.is_empty());
 }
@@ -222,7 +253,11 @@ fn a_field_added_that_the_version_does_not_have_fails_before_anything_is_sent() 
     let shared = Shared::new(&[Version::V3_0]);
     let mut client = Client::over(shared.clone(), Version::V3_0);
     client.set_request_hook(grouped);
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(matches!(error, Error::InvalidRequest(_)), "{error:?}");
     assert!(error.to_string().contains("Object Group"), "{error}");
 
@@ -240,7 +275,11 @@ fn a_field_added_that_the_version_does_not_have_fails_before_anything_is_sent() 
         }
         Verdict::Fill(filled)
     });
-    let error = client.create_aes_key(256).send().unwrap_err();
+    let error = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap_err();
     assert!(matches!(error, Error::InvalidRequest(_)), "{error:?}");
     assert!(error.to_string().contains("Key Format Type"), "{error}");
     assert!(shared.0.lock().unwrap().received.is_empty());
@@ -256,7 +295,10 @@ fn a_batch_is_one_message_to_the_hook_and_is_refused_whole() {
         counter.fetch_add(1, Ordering::SeqCst);
         no_destroy(message)
     });
-    let create = client.create_aes_key(256).into_request();
+    let create = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .into_request();
     let destroy = client.destroy(Identifier::placeholder()).into_request();
 
     let mut batch = client.batch();
@@ -298,7 +340,11 @@ fn every_client_of_a_pool_asks_the_hook_of_its_builder() {
             let pool = pool.clone();
             thread::spawn(move || {
                 let mut client = pool.acquire().unwrap();
-                let created = client.create_aes_key(256).send().unwrap();
+                let created = client
+                    .create_aes_key(256, KeyPurpose::Encrypt)
+                    .unwrap()
+                    .send()
+                    .unwrap();
                 let refused = client.destroy(&created.unique_identifier).send();
                 assert!(matches!(refused, Err(Error::Refused(_))));
             })
@@ -320,7 +366,12 @@ async fn the_asynchronous_client_asks_it_too() {
         .connect_async()
         .await
         .unwrap();
-    client.create_aes_key(256).send().await.unwrap();
+    client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .await
+        .unwrap();
     let received = format!("{:?}", server.state.lock().unwrap().received.last());
     assert!(received.contains("by-policy"), "{received}");
 

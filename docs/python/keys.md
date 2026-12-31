@@ -51,15 +51,14 @@ policy, not the client's identity, and the error's hint says both;
 
 ```python
 from kmipkit import RevocationReason
-from kmipkit.constants import CryptographicUsageMask, RevocationReasonCode
+from kmipkit.constants import CryptographicUsageMask, KeyPurpose, RevocationReasonCode
 
 # Create: the server makes the key; it never has to leave the server.
-# Rust: client.create_aes_key(256).name("payments-2026").usage(ENCRYPT | DECRYPT)
+# Rust: client.create_aes_key(256, KeyPurpose.ENCRYPT).name("payments-2026")
 created = client.create_aes_key(
     256,
-    name="payments-2026",
-    usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-)
+    KeyPurpose.ENCRYPT,
+    name="payments-2026")
 key_id = created.unique_identifier
 
 client.activate(key_id)                                  # usable from now on
@@ -77,11 +76,11 @@ client.destroy(key_id)
   arguments ([shortcuts](shortcuts.md)): `create_aes_key` is a *Create* of
   a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES,
   *Cryptographic Length*, then the *Name* and the *Cryptographic Usage
-  Mask*. `create_symmetric_key(algorithm, length)` is the same for any
+  Mask*. `create_symmetric_key(algorithm, length, purpose)` is the same for any
   algorithm, and `create(object_type, attributes=...)` takes the
   attributes as a list ([how lists are built](requests.md#attributes)).
 - The usage mask says what the key may do; the server refuses the rest.
-- `create_key_pair(algorithm, length, usage=(private, public))` makes a
+- `create_key_pair(algorithm, length, purpose, usage=(private, public))` makes a
   private and a public key at once; `common_attributes`,
   `private_key_attributes` and `public_key_attributes` add to what each
   gets ([certificates](#certificates)).
@@ -112,17 +111,16 @@ elliptic-curve pair names its curve with *Cryptographic Domain Parameters* in th
 
 ```python
 from kmipkit import Attributes, CryptographicDomainParameters
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
+from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose, RecommendedCurve
 
-# Rust: client.create_key_pair(Ec, 256).attribute(domain).name(...).usage(SIGN, VERIFY)
+# Rust: client.create_key_pair(Ec, 256, KeyPurpose.SIGN).attribute(domain).name(...).usage(SIGN, VERIFY)
 curve = CryptographicDomainParameters(recommended_curve=RecommendedCurve.P_256)
 ec = client.create_key_pair(
     CryptographicAlgorithm.EC,
     256,
+    KeyPurpose.SIGN,
     common_attributes=Attributes(curve.to_item()),
-    name=("signing-2026", "signing-2026-public"),
-    usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
-)
+    name=("signing-2026", "signing-2026-public"))
 print("private key", ec.private_key_unique_identifier)
 ```
 
@@ -180,7 +178,7 @@ of a pair that signs only verifies. The purpose is `KeyPurpose.ENCRYPT`,
 ```python
 from kmipkit.constants import CryptographicAlgorithm, KeyPurpose, RecommendedCurve
 
-payments = client.create_aes_key_for(256, KeyPurpose.ENCRYPT, name="payments", active=True)
+payments = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="payments", active=True)
 signer = client.create_ec_key_pair(
     RecommendedCurve.P_256, KeyPurpose.SIGN, name=("signer", "signer-public"), active=True
 )
@@ -190,11 +188,13 @@ of_tomorrow = client.create_key_pair_of(CryptographicAlgorithm.ML_DSA_65, active
 
 | | |
 |---|---|
-| `create_aes_key_for(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `create_aes_key(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `create_hmac_key(hashing_algorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `create_rsa_key_pair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `create_ec_key_pair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `create_key_pair_of(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `create_symmetric_key(algorithm, length, purpose)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `create_key_pair(algorithm, length, purpose)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `create_key_pair` of *ECDH* and 256 bits,
@@ -206,8 +206,8 @@ these.
 
 What is not of the table is a `kmipkit.InvalidRequest`, and nothing is sent: an
 RSA pair of 1024 bits, an AES key to sign, a curve whose name does not say its
-length. `create_symmetric_key` and `create_key_pair` make any other key, with
-the usage that the program says.
+length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
 `active=True` makes the new object *Active*, ready to use, in the same
 request, so that no program finds it half made; it is of *Create*, *Create Key
@@ -520,17 +520,17 @@ public key with *Certify*:
 
 ```python
 from kmipkit import Attributes
-from kmipkit.constants import CertificateType, CryptographicAlgorithm, CryptographicUsageMask, Tag
+from kmipkit.constants import CertificateType, CryptographicAlgorithm, CryptographicUsageMask, KeyPurpose, Tag
 
-# Rust: client.create_key_pair(Rsa, 2048).usage(SIGN | CERTIFICATE_SIGN, VERIFY)
+# Rust: client.create_key_pair(Rsa, 2048, KeyPurpose.SIGN).usage(SIGN | CERTIFICATE_SIGN, VERIFY)
 pair = client.create_key_pair(
     CryptographicAlgorithm.RSA,
     2048,
+    KeyPurpose.SIGN,
     usage=(
         CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN,
         CryptographicUsageMask.VERIFY,
-    ),
-)
+    ))
 certified = client.certify(
     pair.public_key_unique_identifier,
     attributes=Attributes()

@@ -132,7 +132,7 @@ example.
   block ends (and, failing that, when it is garbage collected).
 - Every operation is a method with keyword arguments named as the fields of
   the specification; the calls of the Rust client are there with their
-  names and their arguments in the same order (`client.create_aes_key(256,
+  names and their arguments in the same order (`client.create_aes_key(256, KeyPurpose.ENCRYPT,
   name=..., usage=...)`, `client.encrypt(key, data,
   cryptographic_parameters=...)`: [shortcuts](../../../docs/python/shortcuts.md)).
   Its answer is a frozen dataclass (`EncryptResponse`). The request classes

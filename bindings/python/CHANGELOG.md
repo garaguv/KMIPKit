@@ -1313,18 +1313,19 @@ Cosmian KMS 5.30.0.
   the methods of the 22 operations Rust has a shortcut for take the
   arguments of the Rust call first, by position or by name, in its order
   (`client.encrypt(key, data)`, `client.revoke(key, reason)`,
-  `client.create_key_pair(algorithm, length)`), the other fields by name;
+  `client.create_key_pair(algorithm, length, purpose)`), the other fields by name;
   `name=` (a *Name*) where Rust has `.name`, and `usage=` (a
   *Cryptographic Usage Mask*; for a key pair, `(private, public)`) where
   it has `.usage`. Two more methods, `create_symmetric_key(algorithm,
-  length)` and `create_aes_key(length)`. `register(object)` reads the
+  length,
+  purpose)` and `create_aes_key(length, purpose)`. `register(object)` reads the
   *Object Type* from the object when `object_type` is not given, and
   `delete_attribute` and `get_attributes` (and their `_request` functions)
   take the tag of a standard or a vendor's attribute where an *Attribute
   Reference* goes.
 - The methods of the 24 shortcuts require the arguments of the Rust call,
   as Rust, Java and Go do: `create(object_type)`,
-  `create_key_pair(algorithm, length)`, `register(object)`,
+  `create_key_pair(algorithm, length, purpose)`, `register(object)`,
   `get(unique_identifier)`, `encrypt(unique_identifier, data)`... A call
   that leaves one out (`client.create(attributes=...)`) is a `TypeError`;
   pass the value, or `None` where the field may be absent

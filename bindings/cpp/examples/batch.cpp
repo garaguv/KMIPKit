@@ -48,9 +48,8 @@ void example(Client& client) {
     //    batch gives a receipt for each. The second names no object: it acts on the one the first
     //    made.
     auto batch = client.batch();
-    const auto created = batch.add(client.create_aes_key(256)
+    const auto created = batch.add(client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                        .name(examples::unique_name("batch"))
-                                       .usage(Mask::Encrypt | Mask::Decrypt)
                                        .into_request());
     const auto fetched = batch.add_get({.unique_identifier = Batch::id_placeholder()});
     const auto results = batch.send();

@@ -200,7 +200,7 @@ public partial class Client
     /// <summary>
     /// Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server gives the key in clear, or
     /// wrapped with another or another way, it is an <see cref="ErrorKind.InvalidResponse"/>, and the key is not given. With
-    /// padding, if <paramref name="how"/> is not said, is what a key made with <c>CreateAesKeyFor(256, KeyPurpose.Wrap)</c> has;
+    /// padding, if <paramref name="how"/> is not said, is what a key made with <c>CreateAesKey(256, KeyPurpose.Wrap)</c> has;
     /// a server refuses a way that the wrapping key does not say in its Cryptographic Parameters. Rust:
     /// <c>client.get_wrapped_key</c>. From 2.0.0 on.
     /// </summary>
@@ -370,7 +370,7 @@ public partial class AsyncPool
     /// <summary>
     /// Reads a key wrapped with another of the server: its bytes, wrapped alone. If the server gives the key in clear, or
     /// wrapped with another or another way, it is an <see cref="ErrorKind.InvalidResponse"/>, and the key is not given. With
-    /// padding, if <paramref name="how"/> is not said, is what a key made with <c>CreateAesKeyFor(256, KeyPurpose.Wrap)</c> has;
+    /// padding, if <paramref name="how"/> is not said, is what a key made with <c>CreateAesKey(256, KeyPurpose.Wrap)</c> has;
     /// a server refuses a way that the wrapping key does not say in its Cryptographic Parameters. Rust:
     /// <c>client.get_wrapped_key</c>. From 2.0.0 on.
     /// </summary>

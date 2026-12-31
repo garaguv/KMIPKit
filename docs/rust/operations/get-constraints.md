@@ -44,6 +44,7 @@ an error.
 
 ```rust
 use kmipkit::protocol::attributes::Attribute;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
 let constraints = client.get_constraints().send()?.constraints.unwrap_or_default();
@@ -69,7 +70,7 @@ for constraint in &constraints.constraints {
         }
     }
 }
-let created = client.create_aes_key(bits).send()?;
+let created = client.create_aes_key(bits, KeyPurpose::Encrypt)?.send()?;
 println!("created {} with {bits} bits", created.unique_identifier);
 ```
 

@@ -7,9 +7,8 @@ PascalCase ([decision 0028](../decisions/0028-shortcuts-in-every-binding.md)):
 
 ```csharp
 CreateResponse created = client
-    .CreateAesKey(256)                  // Create, Symmetric Key, AES, 256 bits
+    .CreateAesKey(256, KeyPurpose.Encrypt)                  // Create, Symmetric Key, AES, 256 bits
     .WithName("backups")                // + Name
-    .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
     .Send();
 Console.WriteLine($"created {created.UniqueIdentifier}");
 ```
@@ -63,10 +62,9 @@ taking Rust's arguments in Rust's order. Passing `null` throws
 | Rust | C# | Returns from `Client` |
 |---|---|---|
 | `create(object_type)` | `client.Create(objectType)` | `CreateCall<CreateResponse>` |
-| `create_symmetric_key(algorithm, length)` | `client.CreateSymmetricKey(algorithm, length)` | `CreateCall<CreateResponse>` |
-| `create_aes_key(length)` | `client.CreateAesKey(length)` | `CreateCall<CreateResponse>` |
-| `create_key_pair(algorithm, length)` | `client.CreateKeyPair(algorithm, length)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
-| `create_aes_key_for(length, purpose)` | `client.CreateAesKeyFor(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_symmetric_key(algorithm, length, purpose)` | `client.CreateSymmetricKey(algorithm, length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_aes_key(length, purpose)` | `client.CreateAesKey(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_key_pair(algorithm, length, purpose)` | `client.CreateKeyPair(algorithm, length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_hmac_key(hashing_algorithm, length)` | `client.CreateHmacKey(hashingAlgorithm, length)` | `CreateCall<CreateResponse>` |
 | `create_rsa_key_pair(length, purpose)` | `client.CreateRsaKeyPair(length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_ec_key_pair(curve, purpose)` | `client.CreateEcKeyPair(curve, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
@@ -225,7 +223,7 @@ returning `Task<TResponse>`:
 ```csharp
 static async Task<DestroyResponse> MakeAndDestroyAsync(AsyncPool pool)
 {
-    CreateResponse created = await pool.CreateAesKey(256)
+    CreateResponse created = await pool.CreateAesKey(256, KeyPurpose.Encrypt)
         .WithName("backups")
         .Send();
     return await pool.Destroy(created.UniqueIdentifier!).Send();
@@ -245,7 +243,7 @@ preview against the pool's negotiated version and settings
 ```csharp
 using var batch = client.Batch();
 Receipt<CreateResponse> created = batch.Add(
-    client.CreateAesKey(256).WithName("backups").Request);
+    client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("backups").Request);
 Receipt<ActivateResponse> activated = batch.Add(
     client.Activate(Id.Placeholder()).Request);
 BatchResults results = batch.Send();
@@ -260,7 +258,7 @@ settings on the `Batch` itself ([batches](batches.md)).
 ## Checking and previewing
 
 ```csharp
-var call = client.CreateAesKey(256).WithName("backups");
+var call = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("backups");
 call.Validate();                    // can it be sent on this connection?
 Console.WriteLine(call.Preview());  // the message, without secrets
 CreateResponse created = call.Send();
@@ -295,7 +293,7 @@ Three options, from shortest to most general:
 - **The whole request**: the request form.
 
 ```csharp
-CreateResponse created = client.CreateAesKey(256)
+CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt)
     .WithName("backups")
     .WithAttribute(Item.Bool(Tag.Sensitive, true))
     .WithAttribute(Item.Text(Tag.ObjectGroup, "finance"))
@@ -370,13 +368,13 @@ Id ofPassword = client.DeriveAesKeyPbkdf2(password, 256, KeyPurpose.Encrypt, sal
     .UniqueIdentifier!;
 
 // A key to derive others from, and one of them.
-Id parent = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.DeriveKey).WithActive().Send()
+Id parent = client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(CryptographicUsageMask.DeriveKey).WithActive().Send()
     .UniqueIdentifier!;
 Id forInvoices = client.DeriveAesKeyHkdf(parent, 256, KeyPurpose.Encrypt, null,
     System.Text.Encoding.UTF8.GetBytes("invoices")).WithActive().Send().UniqueIdentifier!;
 
 // A key to wrap others with; and one of them, read wrapped with it and stored again.
-Id wrappingKey = client.CreateAesKeyFor(256, KeyPurpose.Wrap).WithActive().Send().UniqueIdentifier!;
+Id wrappingKey = client.CreateAesKey(256, KeyPurpose.Wrap).WithActive().Send().UniqueIdentifier!;
 byte[] wrapped = client.GetWrappedKey(forInvoices, wrappingKey).Send();
 Id copied = client.RegisterWrappedKey(CryptographicAlgorithm.Aes, 256, wrapped, wrappingKey,
     CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).WithActive().Send().UniqueIdentifier!;

@@ -123,11 +123,11 @@ next request.
 [`pool.ts`](../../bindings/node/examples/pool.ts) is a whole program.
 
 ```ts
-import { CryptographicUsageMask, Pool } from 'kmipkit';
+import { CryptographicUsageMask, KeyPurpose, Pool } from 'kmipkit';
 
 const connections = await Pool.connect(options, 4);
 await connections.use(async (lent) => {
-  const made = await lent.createAesKey(256, { usage: CryptographicUsageMask.ENCRYPT });
+  const made = await lent.createAesKey(256, KeyPurpose.ENCRYPT, { usage: CryptographicUsageMask.ENCRYPT });
   await lent.activate(made.uniqueIdentifier);
 }); // given back here, also after an error
 await connections.close();

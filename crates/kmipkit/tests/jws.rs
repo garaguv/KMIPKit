@@ -16,7 +16,7 @@ use kmipkit::envelope::Envelope;
 use kmipkit::jws::{self, JwsKey};
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, RevocationReason};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
-use kmipkit::protocol::operations::CreateKeyPairRequest;
+use kmipkit::protocol::operations::{CreateKeyPairRequest, KeyPurpose};
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{
@@ -230,8 +230,8 @@ fn common_jwt_vectors() {
 fn common_key_error_after_the_server_was_asked() {
     let (mut client, _) = connected();
     let secret = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap()
         .unique_identifier;
@@ -263,8 +263,8 @@ fn common_key_error_after_the_server_was_asked() {
 fn common_later_request_refused() {
     let (mut client, _) = connected();
     let key = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .unwrap()
         .unique_identifier;
@@ -381,7 +381,11 @@ fn refused(client: &mut Client, id: &str, algorithm: Option<&str>, why: &str) {
 fn what_does_not_sign_tokens_is_refused() {
     let (mut client, _) = connected();
     let (private, p256) = pair(&mut client, ec(RecommendedCurve::P256));
-    let secret = client.create_aes_key(256).send().unwrap();
+    let secret = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .send()
+        .unwrap();
     // A private or a symmetric key is never published.
     refused(
         &mut client,

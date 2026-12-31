@@ -33,7 +33,7 @@ func ExampleConnect() {
 	}
 	defer client.Close()
 
-	created, err := client.CreateAESKey(context.Background(), 256)
+	created, err := client.CreateAESKey(context.Background(), 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -64,16 +64,15 @@ func ExampleClient_Create() {
 }
 
 // A key with a name and what it may be used for: Rust's
-// client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).
+// client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").
 func ExampleClient_CreateAESKey() {
 	client, err := kmipkit.Connect(&kmipkit.Options{Host: "kms.example.com", CAFile: "ca.pem"})
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer client.Close()
-	created, err := client.CreateAESKey(context.Background(), 256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(context.Background(), 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName("backups"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -85,17 +84,18 @@ func ExampleClient_CreateAESKey() {
 // The algorithm and the length come first, then the options in their
 // order.
 func ExampleNewAESKeyRequest() {
-	request := kmipkit.NewAESKeyRequest(256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		log.Fatal(err)
+	}
 	fmt.Println(request.ObjectType)
 	fmt.Println(request.Attributes)
 	// Output:
 	// Symmetric Key
 	// CryptographicAlgorithm: AES
 	// CryptographicLength: 256
-	// Name: backups
 	// CryptographicUsageMask: Encrypt Decrypt
+	// Name: backups
 }
 
 // A key pair whose private key signs and whose public key verifies; then a
@@ -107,9 +107,12 @@ func ExampleNewCreateKeyPairRequest() {
 	}
 	defer client.Close()
 	ctx := context.Background()
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithKeyPairName("signer", "signer-public"),
-		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign,
+		kmipkit.WithKeyPairName("signer", "signer-public"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -234,7 +237,11 @@ func ExampleBatch() {
 	defer client.Close()
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)
+	if err != nil {
+		log.Fatal(err)
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -74,9 +74,8 @@ void example() {
     auto pool = AsyncPool::open(options, kConnections);
 
     // The methods of the pool are those of the client; `get` waits for the answer.
-    const Id key = pool.create_aes_key(256)
+    const Id key = pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                 .name(examples::unique_name("async"))
-                                .usage(Mask::Encrypt | Mask::Decrypt)
                                 .send()
                                 .get()
                                 .unique_identifier;

@@ -57,10 +57,8 @@ int main() {
             std::vector<std::future<CreateResponse>> futures;
             for (int i = 0; i < 6; ++i) {
                 futures.push_back(
-                    pool.create_aes_key(256)
+                    pool.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                         .name("async-key-" + std::to_string(i))
-                        .usage(spec::CryptographicUsageMask::Encrypt |
-                               spec::CryptographicUsageMask::Decrypt)
                         .send());
             }
 
@@ -299,7 +297,7 @@ int main() {
             KMIP_CHECK(!detected.text.empty());
 
             auto batch = pool.batch();
-            auto r1 = batch.add(pool.create_aes_key(128).name("async-batch-key").into_request());
+            auto r1 = batch.add(pool.create_aes_key(128, kmipkit::KeyPurpose::Encrypt).name("async-batch-key").into_request());
             auto r2 = batch.add_activate({.unique_identifier = Batch::id_placeholder()});
             auto results = batch.send_async().get();
             KMIP_CHECK_EQ(results.count(), std::size_t{2});

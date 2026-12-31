@@ -83,7 +83,7 @@ with Pool(dataclasses.replace(options, pool_wait=5), 2) as pool:
 
     def work() -> None:
         with pool.acquire() as client:  # waits for a free connection
-            key = client.create_aes_key(256)
+            key = client.create_aes_key(256, KeyPurpose.ENCRYPT)
             client.destroy(key.unique_identifier)
         # the connection went back to the pool with the end of `with`
 
@@ -136,7 +136,9 @@ operation is a coroutine of it, as `send` is, and `send` of its batches.
 <!-- python-example: bindings/python/tests/guide.py#asyncio -->
 ```python
 async def create_and_destroy(pool: AsyncPool) -> None:
-    created = await pool.create_aes_key(256)  # the methods of Client, as coroutines
+    created = await pool.create_aes_key(
+        256, KeyPurpose.ENCRYPT
+    )  # the methods of Client, as coroutines
     await pool.destroy(created.unique_identifier)
 
 async def main() -> None:
@@ -165,7 +167,7 @@ blocked meanwhile.
 | `await AsyncPool.connect(options, size)` | Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on. |
 | `await AsyncPool.over(transport, version)` | The same [over a transport of yours](#the-asynchronous-pool-over-a-transport-of-your-own). |
 | `pool.add_credential(...)`, `pool.set_settings(...)`, `pool.set_trace(...)`... | [Change the pool](#changing-the-asynchronous-pool). Not coroutines. |
-| `await pool.create(...)`, `await pool.create_aes_key(256)`, `await pool.send(request)`, `await batch.send()` | A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](shortcuts.md)), as a coroutine. |
+| `await pool.create(...)`, `await pool.create_aes_key(256, KeyPurpose.ENCRYPT)`, `await pool.send(request)`, `await batch.send()` | A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](shortcuts.md)), as a coroutine. |
 | `await pool.retire(unique_identifier, reason)` | [`Client.retire`](shortcuts.md#retiring-an-object) without blocking: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, one after the other on one connection of the pool. |
 | `await pool.detect_profile()` | Which profile the server needs: [`Client.detect_profile`](connecting.md#detecting-a-servers-profile) without blocking. Only a suggestion: the pool goes on as it was. |
 | `await pool.send_raw(request)` | The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](requests.md#requests-as-objects) without blocking. |
@@ -359,11 +361,12 @@ hook of the pool took more than a second to return.
 import asyncio
 
 from kmipkit import AsyncPool, KmipError
+from kmipkit.constants import KeyPurpose
 
 
 async def create(pool: AsyncPool) -> None:
     try:
-        await pool.create_aes_key(256, name="k")
+        await pool.create_aes_key(256, KeyPurpose.ENCRYPT, name="k")
     except asyncio.CancelledError as cancelled:
         cause = cancelled.__cause__
         if not (isinstance(cause, KmipError) and cause.nothing_was_sent):
@@ -378,11 +381,12 @@ async def create(pool: AsyncPool) -> None:
 import asyncio
 
 from kmipkit import AsyncPool, Id
+from kmipkit.constants import KeyPurpose
 
 
 async def create_within(pool: AsyncPool, seconds: float) -> str | Id | None:
     try:
-        created = await asyncio.wait_for(pool.create_aes_key(256, name="k"), seconds)
+        created = await asyncio.wait_for(pool.create_aes_key(256, KeyPurpose.ENCRYPT, name="k"), seconds)
     except TimeoutError:
         # The key may exist all the same: look for it by name before trying again.
         return None

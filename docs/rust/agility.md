@@ -111,6 +111,7 @@ mod common;
 
 use std::process::ExitCode;
 
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicAlgorithm;
 use kmipkit::{Client, Error};
 use kmipkit_agility::{Guard, Mode, Policy};
@@ -154,7 +155,7 @@ fn example(guard: &Guard, client: &mut Client) -> Result<(), Error> {
 
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     let legacy = client
-        .create_symmetric_key(CryptographicAlgorithm::Des, 64)
+        .create_symmetric_key(CryptographicAlgorithm::Des, 64, KeyPurpose::Encrypt)?
         .name(common::unique_name("legacy"))
         .send();
     let outcome = match legacy {
@@ -213,6 +214,7 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::{Client, Error};
 use kmipkit_agility::{FindingKind, Guard, Mode, Policy, PolicyError};
 
@@ -282,7 +284,7 @@ fn failed(error: &PolicyError) -> ExitCode {
 /// An AES key of 128 bits: what the stricter policy retires.
 fn short_key(client: &mut Client) -> Result<Identifier, Error> {
     Ok(client
-        .create_aes_key(128)
+        .create_aes_key(128, KeyPurpose::Encrypt)?
         .name(common::unique_name("aes-128"))
         .send()?
         .unique_identifier)
@@ -1128,6 +1130,7 @@ use std::process::ExitCode;
 use kmipkit::Error;
 use kmipkit::aio::Pool;
 use kmipkit::protocol::attributes::RevocationReason;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, RevocationReasonCode};
 use kmipkit_agility::{Guard, Mode, Policy};
 
@@ -1172,7 +1175,7 @@ async fn example(
     // Another client of the pool: the same policy refuses a DES key.
     let mut other = pool.acquire().await?;
     match other
-        .create_symmetric_key(CryptographicAlgorithm::Des, 64)
+        .create_symmetric_key(CryptographicAlgorithm::Des, 64, KeyPurpose::Encrypt)?
         .send()
         .await
     {
@@ -1295,6 +1298,7 @@ use std::process::ExitCode;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
 
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicAlgorithm;
 use kmipkit::{Client, Error};
 use kmipkit_agility::{Change, ChangeKind, Guard, Mode, Source, Store};
@@ -1344,7 +1348,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     )?;
     wait(&changes)?;
     match client
-        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256)
+        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256, KeyPurpose::Encrypt)?
         .name(common::unique_name("chacha"))
         .send()
     {
@@ -1436,6 +1440,7 @@ use kmipkit::client::UnreadableAttributes;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, Tag};
 use kmipkit::{Client, Error};
 use kmipkit_agility::{Mode, Source, Store};
@@ -1512,7 +1517,7 @@ fn example(
         println!("the store says of the policy: {:?}", change.kind);
     }
     match client
-        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256)
+        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256, KeyPurpose::Encrypt)?
         .name(common::unique_name("chacha"))
         .send()
     {
@@ -1614,6 +1619,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use kmipkit::Error;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicAlgorithm;
 use kmipkit_agility::{ChangeKind, Mode, SigningKey, Source, Store, TrustedKey};
 use openssl::pkey::PKey;
@@ -1672,7 +1678,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     }
     println!("the store says: {}", change.message);
     match client
-        .create_symmetric_key(CryptographicAlgorithm::Aes, 128)
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 128, KeyPurpose::Encrypt)?
         .name(common::unique_name("aes-128"))
         .send()
     {
@@ -1894,6 +1900,7 @@ use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
 use kmipkit::Error;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::CryptographicAlgorithm;
 use kmipkit_agility::{Answer, CentralServer, Change, ChangeKind};
 
@@ -1944,7 +1951,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     common::replace(folder, "payments.yaml", &next)?;
     wait(&changes)?;
     match client
-        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256)
+        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256, KeyPurpose::Encrypt)?
         .name(common::unique_name("chacha"))
         .send()
     {

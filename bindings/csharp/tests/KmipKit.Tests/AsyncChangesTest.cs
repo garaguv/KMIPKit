@@ -97,7 +97,7 @@ public sealed class AsyncChangesTest
     public async Task AttributesThatCannotBeReadAreKeptOnceTold()
     {
         await using var pool = AsyncPool.Open(TestServer.Get().Options(), 1);
-        Id id = (await pool.CreateAesKey(256).Send()).UniqueIdentifier!;
+        Id id = (await pool.CreateAesKey(256, KeyPurpose.Encrypt).Send()).UniqueIdentifier!;
         try
         {
             GetAttributesRequest request = new GetAttributesRequest().WithUniqueIdentifier(id);

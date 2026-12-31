@@ -46,7 +46,7 @@ internal static class Diagnostics
     private static void Example(Client client)
     {
         // The request form: the request as an object, every field by its name in the specification, the attributes one by
-        // one. It is what the shortcuts (client.CreateAesKey(256) builds this same request) build and send; a program writes
+        // one. It is what the shortcuts (client.CreateAesKey(256, KeyPurpose.Encrypt) builds this same request) build and send; a program writes
         // it itself to keep a request, check or preview it before sending it, put it in a batch later, or give a field no
         // shortcut has (docs/csharp/requests.md).
         CreateRequest create = new CreateRequest()

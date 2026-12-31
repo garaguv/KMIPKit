@@ -132,7 +132,7 @@ public sealed class RequestHookTest
         Id id;
         await using (var pool = AsyncPool.Open(TestServer.Get().Options().WithRequestHook(NoDestroy), 1))
         {
-            id = (await pool.CreateAesKey(256).Send()).UniqueIdentifier!;
+            id = (await pool.CreateAesKey(256, KeyPurpose.Encrypt).Send()).UniqueIdentifier!;
             var refused = await Assert.ThrowsAsync<KmipLibraryException>(() => pool.Destroy(id).Send());
             Assert.Equal(ErrorKind.Refused, refused.Kind);
             using var batch = pool.Batch();

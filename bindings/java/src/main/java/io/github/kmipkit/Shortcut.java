@@ -14,7 +14,7 @@ import java.util.function.Consumer;
  *
  * <pre>{@code
  * CreateResponse created = client
- *     .createAesKey(256)                  // Create, Symmetric Key, AES, 256 bits
+ *     .createAesKey(256, KeyPurpose.ENCRYPT)                  // Create, Symmetric Key, AES, 256 bits
  *     .name("backups")                    // + Name
  *     .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
  *     .send();

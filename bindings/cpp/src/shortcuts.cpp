@@ -16,23 +16,6 @@ CreateRequest start_create(spec::ObjectType object_type) {
     return req;
 }
 
-CreateRequest start_create_symmetric_key(
-    spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
-    CreateRequest req{};
-    req.object_type = spec::ObjectType::SymmetricKey;
-    req.attributes.cryptographic_algorithm(algorithm).cryptographic_length(length_bits);
-    return req;
-}
-
-CreateKeyPairRequest start_create_key_pair(
-    spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
-    CreateKeyPairRequest req{};
-    req.common_attributes = Attributes{}
-                                .cryptographic_algorithm(algorithm)
-                                .cryptographic_length(length_bits);
-    return req;
-}
-
 /// The lists of attributes that a function of C fills: one, or the three of a pair.
 template <std::size_t Count, typename Fill>
 std::array<Attributes, Count> filled(Fill fill) {
@@ -67,11 +50,19 @@ CreateKeyPairRequest start_pair(Fill fill) {
     return req;
 }
 
-CreateRequest start_create_aes_key_for(
+CreateRequest start_create_aes_key(
     std::int32_t length, KeyPurpose purpose) {
     return start_key([&](auto& lists, kmip_error** error) {
-        return kmip_create_request_set_aes_key_for(
+        return kmip_create_request_set_aes_key(
             nullptr, lists[0].get(), length, static_cast<std::uint32_t>(purpose), error);
+    });
+}
+
+CreateRequest start_create_symmetric_key(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose) {
+    return start_key([&](auto& lists, kmip_error** error) {
+        return kmip_create_request_set_symmetric_key(
+            nullptr, lists[0].get(), spec::to_raw(algorithm), length, static_cast<std::uint32_t>(purpose), error);
     });
 }
 
@@ -96,6 +87,15 @@ CreateKeyPairRequest start_create_ec_key_pair(
     return start_pair([&](auto& lists, kmip_error** error) {
         return kmip_create_key_pair_request_set_ec(
             nullptr, lists[0].get(), lists[1].get(), lists[2].get(), spec::to_raw(curve), static_cast<std::uint32_t>(purpose), error);
+    });
+}
+
+CreateKeyPairRequest start_create_key_pair(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose) {
+    return start_pair([&](auto& lists, kmip_error** error) {
+        return kmip_create_key_pair_request_set_algorithm(
+            nullptr, lists[0].get(), lists[1].get(), lists[2].get(), spec::to_raw(algorithm), length,
+            static_cast<std::uint32_t>(purpose), error);
     });
 }
 
@@ -513,25 +513,14 @@ CreateCall<CreateResponse> Client::create(spec::ObjectType object_type) {
     return make_sync_call<CreateCall<CreateResponse>>(*this, start_create(object_type));
 }
 
-CreateCall<CreateResponse> Client::create_symmetric_key(
-    spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
-    return make_sync_call<CreateCall<CreateResponse>>(
-        *this, start_create_symmetric_key(algorithm, length_bits));
-}
-
-CreateCall<CreateResponse> Client::create_aes_key(std::int32_t length_bits) {
-    return create_symmetric_key(spec::CryptographicAlgorithm::AES, length_bits);
-}
-
-CreateKeyPairCall<CreateKeyPairResponse> Client::create_key_pair(
-    spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
-    return make_sync_call<CreateKeyPairCall<CreateKeyPairResponse>>(
-        *this, start_create_key_pair(algorithm, length_bits));
-}
-
-CreateCall<CreateResponse> Client::create_aes_key_for(
+CreateCall<CreateResponse> Client::create_aes_key(
     std::int32_t length, KeyPurpose purpose) {
-    return make_sync_call<CreateCall<CreateResponse>>(*this, start_create_aes_key_for(length, purpose));
+    return make_sync_call<CreateCall<CreateResponse>>(*this, start_create_aes_key(length, purpose));
+}
+
+CreateCall<CreateResponse> Client::create_symmetric_key(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose) {
+    return make_sync_call<CreateCall<CreateResponse>>(*this, start_create_symmetric_key(algorithm, length, purpose));
 }
 
 CreateCall<CreateResponse> Client::create_hmac_key(
@@ -547,6 +536,11 @@ CreateKeyPairCall<CreateKeyPairResponse> Client::create_rsa_key_pair(
 CreateKeyPairCall<CreateKeyPairResponse> Client::create_ec_key_pair(
     spec::RecommendedCurve curve, KeyPurpose purpose) {
     return make_sync_call<CreateKeyPairCall<CreateKeyPairResponse>>(*this, start_create_ec_key_pair(curve, purpose));
+}
+
+CreateKeyPairCall<CreateKeyPairResponse> Client::create_key_pair(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose) {
+    return make_sync_call<CreateKeyPairCall<CreateKeyPairResponse>>(*this, start_create_key_pair(algorithm, length, purpose));
 }
 
 CreateKeyPairCall<CreateKeyPairResponse> Client::create_key_pair_of(
@@ -960,25 +954,14 @@ CreateCall<std::future<CreateResponse>> AsyncPool::create(spec::ObjectType objec
         *this, start_create(object_type));
 }
 
-CreateCall<std::future<CreateResponse>> AsyncPool::create_symmetric_key(
-    spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
-    return make_async_call<CreateCall<std::future<CreateResponse>>>(
-        *this, start_create_symmetric_key(algorithm, length_bits));
-}
-
-CreateCall<std::future<CreateResponse>> AsyncPool::create_aes_key(std::int32_t length_bits) {
-    return create_symmetric_key(spec::CryptographicAlgorithm::AES, length_bits);
-}
-
-CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_key_pair(
-    spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
-    return make_async_call<CreateKeyPairCall<std::future<CreateKeyPairResponse>>>(
-        *this, start_create_key_pair(algorithm, length_bits));
-}
-
-CreateCall<std::future<CreateResponse>> AsyncPool::create_aes_key_for(
+CreateCall<std::future<CreateResponse>> AsyncPool::create_aes_key(
     std::int32_t length, KeyPurpose purpose) {
-    return make_async_call<CreateCall<std::future<CreateResponse>>>(*this, start_create_aes_key_for(length, purpose));
+    return make_async_call<CreateCall<std::future<CreateResponse>>>(*this, start_create_aes_key(length, purpose));
+}
+
+CreateCall<std::future<CreateResponse>> AsyncPool::create_symmetric_key(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose) {
+    return make_async_call<CreateCall<std::future<CreateResponse>>>(*this, start_create_symmetric_key(algorithm, length, purpose));
 }
 
 CreateCall<std::future<CreateResponse>> AsyncPool::create_hmac_key(
@@ -994,6 +977,11 @@ CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_rsa_key_
 CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_ec_key_pair(
     spec::RecommendedCurve curve, KeyPurpose purpose) {
     return make_async_call<CreateKeyPairCall<std::future<CreateKeyPairResponse>>>(*this, start_create_ec_key_pair(curve, purpose));
+}
+
+CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_key_pair(
+    spec::CryptographicAlgorithm algorithm, std::int32_t length, KeyPurpose purpose) {
+    return make_async_call<CreateKeyPairCall<std::future<CreateKeyPairResponse>>>(*this, start_create_key_pair(algorithm, length, purpose));
 }
 
 CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_key_pair_of(

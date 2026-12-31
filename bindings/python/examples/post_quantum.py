@@ -42,7 +42,7 @@ def active_pair(
 
     The algorithm says the parameter set, which fixes the sizes: there is no
     *Cryptographic Length* to give, so the request is written with its
-    fields, and not with `client.create_key_pair(algorithm, length)`."""
+    fields, and not with `client.create_key_pair(algorithm, length, purpose)`."""
     pair = client.send(
         CreateKeyPairRequest(
             common_attributes=Attributes().add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm),

@@ -36,6 +36,7 @@ use crate::vendors::Product;
 ///
 /// ```no_run
 /// # async fn example() -> Result<(), kmipkit::Error> {
+/// use kmipkit::protocol::operations::KeyPurpose;
 /// use kmipkit::Client;
 ///
 /// let pool = Client::builder("kms.example.com").pool_async(4).await?;
@@ -44,7 +45,7 @@ use crate::vendors::Product;
 ///     let pool = pool.clone();
 ///     tasks.push(tokio::spawn(async move {
 ///         let mut client = pool.acquire().await?; // waits if the four are in use
-///         client.create_aes_key(256).send().await?;
+///         client.create_aes_key(256, KeyPurpose::Encrypt)?.send().await?;
 ///         Ok::<(), kmipkit::Error>(()) // the connection goes back here
 ///     }));
 /// }

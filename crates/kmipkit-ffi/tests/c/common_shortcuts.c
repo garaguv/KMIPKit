@@ -38,9 +38,7 @@ static kmip_create_response a_key(kmip_client *client, uint32_t of, const char *
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    GOES(kmip_create_request_set_symmetric_key(&request, attributes, of, 256, &error));
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
+    GOES(kmip_create_request_set_symmetric_key(&request, attributes, of, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
     kmip_attributes_add_active(attributes);
     if (name != NULL) {
         kmip_attributes_add_name(attributes, name, 0);
@@ -410,7 +408,7 @@ static kmip_create_response to_wrap(kmip_client *client, uint32_t mode)
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     kmip_item *how = NULL;
-    GOES(kmip_create_request_set_aes_key_for(&request, attributes, 256, KMIP_KEY_PURPOSE_WRAP,
+    GOES(kmip_create_request_set_aes_key(&request, attributes, 256, KMIP_KEY_PURPOSE_WRAP,
                                              &error));
     if (mode == KMIP_WRAP_MODE_UNPADDED) {
         GOES(kmip_parameters_aes_key_wrap(false, &how, &error));

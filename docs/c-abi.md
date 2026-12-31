@@ -138,13 +138,11 @@ static kmip_status run(kmip_client *client, kmip_error **error)
      * A request starts from its _INIT macro, and so does a response. The
      * attributes of the key are a list of the program; the request only
      * points to it. kmip_create_request_set_aes_key fills the request as
-     * Rust's client.create_aes_key(256) does: a Symmetric Key, AES, 256 bits.
+     * Rust's client.create_aes_key(256, KeyPurpose::Encrypt) does: a Symmetric Key, AES, 256 bits.
      */
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, error);
-    kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                              KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
+    kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     if (status == KMIP_STATUS_OK) {
         status = kmip_create(client, &create, &created, error);
@@ -340,8 +338,8 @@ kmip_response_free(&response);                            /* right whether it wo
   check ([errors](c/errors.md)).
 - **A shortcut** of the Rust client that fills more than its arguments
   has a function that fills the request:
-  `kmip_create_request_set_aes_key(&create, attributes, 256, &error)` is
-  Rust's `client.create_aes_key(256)`; the others are the fields of the
+  `kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error)` is
+  Rust's `client.create_aes_key(256, KeyPurpose::Encrypt)`; the others are the fields of the
   request ([shortcuts](c/shortcuts.md)).
 - **A structure of KMIP** that is not a plain field (*Cryptographic
   Parameters*, a key, a certificate) is a `kmip_item`: a tag and a value,
@@ -402,7 +400,7 @@ What almost every program needs.
 |---|---|---|
 | Connect: TLS, a client certificate, HTTPS, JSON or XML, a user name and password, a KMIP version | [Connecting](c/connecting.md) | [`connect.c`](../crates/kmipkit-ffi/examples/connect.c) |
 | Write a request and read a response: fields, lists, identifiers, attributes, items, constants | [How KMIP looks in C](c/messages.md) | |
-| Write in C what a Rust program writes with `create_aes_key(256).name("k")`: every shortcut of the Rust client and its C | [Shortcuts](c/shortcuts.md) | [`quickstart.c`](../crates/kmipkit-ffi/examples/quickstart.c), [`key_lifecycle.c`](../crates/kmipkit-ffi/examples/key_lifecycle.c) |
+| Write in C what a Rust program writes with `create_aes_key(256, KeyPurpose::Encrypt)?.name("k")`: every shortcut of the Rust client and its C | [Shortcuts](c/shortcuts.md) | [`quickstart.c`](../crates/kmipkit-ffi/examples/quickstart.c), [`key_lifecycle.c`](../crates/kmipkit-ffi/examples/key_lifecycle.c) |
 | Create a key, find it, activate it, rotate it, retire it; attributes and *Locate* | [Keys, certificates and attributes](c/keys.md) | [`key_lifecycle.c`](../crates/kmipkit-ffi/examples/key_lifecycle.c) |
 | Store a key you have; take one out, wrapped or in the clear | [Keys: getting keys in and out](c/keys.md#importing-and-exporting-keys) | [`wrap_export.c`](../crates/kmipkit-ffi/examples/wrap_export.c) |
 | Have the server issue a certificate | [Keys: certificates](c/keys.md#certificates) | [`certificate.c`](../crates/kmipkit-ffi/examples/certificate.c) |

@@ -183,7 +183,7 @@ inline kmipkit::Item revocation_reason(std::optional<std::string_view> message =
 /// identifier: the shortcut `client.create_aes_key`, as key_lifecycle.cpp explains.
 inline kmipkit::Id create_aes_key(
     kmipkit::Client& client, std::string_view name, kmipkit::spec::CryptographicUsageMask usage) {
-    return client.create_aes_key(256).name(name).usage(usage).send().unique_identifier;
+    return client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name(name).usage(usage).send().unique_identifier;
 }
 
 /// An object of the server that an example made. It is removed when this goes, whatever happened and

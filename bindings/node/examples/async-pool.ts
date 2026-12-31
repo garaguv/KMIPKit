@@ -11,7 +11,7 @@ import {
   BlockCipherMode,
   CryptographicAlgorithm,
   cryptographicParameters,
-  CryptographicUsageMask,
+  KeyPurpose,
 } from 'kmipkit';
 
 import { main, options, reason, uniqueName } from './_common.ts';
@@ -34,9 +34,8 @@ await main(async () => {
       randomIv: true, // the server makes the IV
       cryptographicAlgorithm: CryptographicAlgorithm.AES,
     });
-    const created = await pool.createAesKey(256, {
+    const created = await pool.createAesKey(256, KeyPurpose.ENCRYPT, {
       name: uniqueName('async'),
-      usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     });
     const key = created.uniqueIdentifier;
     try {

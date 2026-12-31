@@ -79,7 +79,7 @@ func createAllowed(ctx context.Context, client *kmipkit.Client, bits int32) (kmi
 	if bits < shortest {
 		return kmipkit.ID{}, fmt.Errorf("the server wants AES keys of %d bits, not %d", shortest, bits)
 	}
-	created, err := client.CreateAESKey(ctx, bits)
+	created, err := client.CreateAESKey(ctx, bits, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		return kmipkit.ID{}, err // it may still be refused: Constraint Violation
 	}

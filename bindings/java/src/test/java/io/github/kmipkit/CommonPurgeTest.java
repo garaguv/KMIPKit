@@ -53,7 +53,7 @@ class CommonPurgeTest {
             ClientOptions options = TestServer.get().options().port(port).version(KmipVersion.V3_0);
             try (Client client = Client.connect(options);
                  AsyncPool pool = asynchronous ? AsyncPool.open(options, 1) : null) {
-                Id key = client.createAesKey(256).name("purged").send().uniqueIdentifier();
+                Id key = client.createAesKey(256, KeyPurpose.ENCRYPT).name("purged").send().uniqueIdentifier();
                 client.activate(key).send();
                 test.accept(new Way(client, pool, key));
             }

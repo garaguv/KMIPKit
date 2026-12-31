@@ -11,7 +11,7 @@ import java.util.Objects;
  * one key. Rust: {@code Call<CreateKeyPairRequest>}.
  *
  * <pre>{@code
- * CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
+ * CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
  *     .name("signing", "verifying")
  *     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
  *     .send();

@@ -219,7 +219,7 @@ void key_in_a_file() {
 void protected_for_years() {
     On on("plain"), drops("drops-protection"), refuses("refuses-protection");
     const auto high = spec::ProtectionLevel::High;
-    const auto make = [](On& where) { return where.client.create_aes_key_for(256, KeyPurpose::Encrypt); };
+    const auto make = [](On& where) { return where.client.create_aes_key(256, KeyPurpose::Encrypt); };
     for (const auto& row : rows("protected_for_years")) {
         auto call = make(on);
         const int years = std::stoi(row[1]);

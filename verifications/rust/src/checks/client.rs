@@ -17,7 +17,8 @@ use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    CreateRequest, DiscoverVersionsRequest, GetRequest, NotifyRequest, Payload, PutRequest,
+    CreateRequest, DiscoverVersionsRequest, GetRequest, KeyPurpose, NotifyRequest, Payload,
+    PutRequest,
 };
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
@@ -92,8 +93,8 @@ fn pools(s: &mut Session) {
                 for _ in 0..3 {
                     let mut client = pool.acquire()?;
                     let id = client
-                        .create_aes_key(256)
-                        .usage(cipher_usage())
+                        .create_aes_key(256, KeyPurpose::Encrypt)
+                        .unwrap()
                         .send()?
                         .unique_identifier;
                     made.lock().expect("no thread panics").push(id.clone());
@@ -233,8 +234,8 @@ fn asynchronous(s: &mut Session) {
                     async move {
                         pool.acquire()
                             .await?
-                            .create_aes_key(256)
-                            .usage(cipher_usage())
+                            .create_aes_key(256, KeyPurpose::Encrypt)
+                            .unwrap()
                             .send()
                             .await
                     }
@@ -294,8 +295,8 @@ fn asynchronous(s: &mut Session) {
                 let pool = builder.pool_async(2).await.map_err(failed("connect"))?;
                 let mut client = pool.acquire().await.map_err(failed("connect"))?;
                 let created = client
-                    .create_aes_key(256)
-                    .usage(cipher_usage())
+                    .create_aes_key(256, KeyPurpose::Encrypt)
+                    .unwrap()
                     .send()
                     .await;
                 let id = created.map_err(failed("Create"))?.unique_identifier;
@@ -421,8 +422,8 @@ fn batches(s: &mut Session) {
         KEYS,
         |s| {
             let client = s.client()?;
-            let long: CreateRequest = client.create_aes_key(256).usage(cipher_usage()).into_request();
-            let short: CreateRequest = client.create_aes_key(128).usage(cipher_usage()).into_request();
+            let long: CreateRequest = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap().into_request();
+            let short: CreateRequest = client.create_aes_key(128, KeyPurpose::Encrypt).unwrap().into_request();
             let missing = GetRequest {
                 unique_identifier: Some(NO_SUCH.into()),
                 ..GetRequest::default()
@@ -650,7 +651,11 @@ fn lost_connections(s: &mut Session) {
             let (relay, id) = through(s)?;
             relay.next.store(CUT_REQUEST, Ordering::SeqCst);
             // Not through the session, which would open another connection.
-            let sent = s.client()?.create_aes_key(256).usage(cipher_usage()).send();
+            let sent = s
+                .client()?
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .send();
             match sent {
                 Ok(made) => {
                     s.track(&made.unique_identifier);
@@ -779,7 +784,10 @@ fn hooks(s: &mut Session) {
             let version = s.version();
             let client = s.client()?;
             client.set_request_hook(move |message| fill(message, &given, version));
-            let created = client.create_aes_key(256).usage(cipher_usage()).send();
+            let created = client
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
+                .send();
             client.clear_request_hook();
             let id = s.keep(created).map_err(failed("Create"))?.unique_identifier;
             s.track(&id);
@@ -822,8 +830,8 @@ fn hooks(s: &mut Session) {
             // Those of the connection itself are not of the program.
             events.lock().expect("no thread panics").clear();
             let created = client
-                .create_aes_key(256)
-                .usage(cipher_usage())
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
                 .send()
                 .map_err(failed("Create"))?;
             let id = created.unique_identifier;
@@ -1052,7 +1060,7 @@ fn calls(s: &mut Session) {
                 .connect()
                 .map_err(failed("connect"))?;
             sent.lock().expect("no thread panics").clear();
-            let call = client.create_aes_key(256).usage(cipher_usage());
+            let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
             call.validate().map_err(failed("validate the request"))?;
             let shown = call.preview().map_err(failed("show the request"))?;
             ensure(sent.lock().expect("no thread panics").is_empty(), || {
@@ -1286,8 +1294,8 @@ fn profile(s: &mut Session) {
             let connected = s.builder().profile(profile).connect();
             let mut client = connected.map_err(failed("connect with the profile"))?;
             let created = client
-                .create_aes_key(256)
-                .usage(cipher_usage())
+                .create_aes_key(256, KeyPurpose::Encrypt)
+                .unwrap()
                 .send()
                 .map_err(failed("Create"))?;
             let id = created.unique_identifier;

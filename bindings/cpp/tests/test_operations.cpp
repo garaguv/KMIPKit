@@ -355,9 +355,9 @@ void every_shortcut_of_the_asynchronous_pool_makes_the_request_of_the_client() {
     // The same call with both.
     const auto alike = [&](auto call) { KMIP_CHECK_EQ(call(client).preview(), call(pool).preview()); };
     alike([&](auto& on) { return on.create(spec::ObjectType::SecretData); });
-    alike([&](auto& on) { return on.create_symmetric_key(spec::CryptographicAlgorithm::AES, 192); });
-    alike([&](auto& on) { return on.create_aes_key(256); });
-    alike([&](auto& on) { return on.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048); });
+    alike([&](auto& on) { return on.create_symmetric_key(spec::CryptographicAlgorithm::AES, 192, kmipkit::KeyPurpose::Encrypt); });
+    alike([&](auto& on) { return on.create_aes_key(256, kmipkit::KeyPurpose::Encrypt); });
+    alike([&](auto& on) { return on.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign); });
     alike([&](auto& on) { return on.register_object(key); });
     alike([&](auto& on) { return on.locate(); });
     // With the text of the identifier, and with an identifier.

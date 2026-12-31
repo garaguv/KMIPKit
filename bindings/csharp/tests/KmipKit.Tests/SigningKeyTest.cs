@@ -42,7 +42,7 @@ public sealed class SigningKeyTest : IDisposable
     private (string Private, string Public) Pair(uint algorithm, int length)
     {
         using Client client = _pool.Acquire();
-        CreateKeyPairResponse pair = client.CreateKeyPair(algorithm, length)
+        CreateKeyPairResponse pair = client.CreateKeyPair(algorithm, length, KeyPurpose.Sign)
             .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.Decrypt,
                 CryptographicUsageMask.Verify | CryptographicUsageMask.Encrypt).Send();
         client.Activate(pair.PrivateKeyUniqueIdentifier!).Send();
@@ -259,8 +259,8 @@ public sealed class SigningKeyTest : IDisposable
         // The message the plaintext came in is not left behind.
         using (Client client = _pool.Acquire())
         {
-            Id id = client.CreateAesKey(256)
-                .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+            Id id = client.CreateAesKey(256, KeyPurpose.Encrypt)
+                .Send().UniqueIdentifier!;
             client.Activate(id).Send();
             EncryptResponse sealedData = client.Encrypt(id, secret)
                 .With(r => r.IvCounterNonce = new byte[12]).Send();

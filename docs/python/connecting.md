@@ -374,7 +374,7 @@ servers = {
 }
 for name, settings in servers.items():
     with Client(settings) as client:
-        created = client.create_aes_key(256)
+        created = client.create_aes_key(256, KeyPurpose.ENCRYPT)
         client.destroy(created.unique_identifier)
         print(f"{name}: a key made and destroyed")
 ```

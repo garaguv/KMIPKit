@@ -24,7 +24,14 @@ from kmipkit import (
     Retry,
     byok,
 )
-from kmipkit.constants import AsynchronousIndicator, Cloud, ObjectType, Operation, Version
+from kmipkit.constants import (
+    AsynchronousIndicator,
+    Cloud,
+    KeyPurpose,
+    ObjectType,
+    Operation,
+    Version,
+)
 from kmipkit.operations import CreateResponse, LocateRequest, PollResponse
 
 from .cases import rows
@@ -58,7 +65,7 @@ def waited(
         optional = Call(asynchronous=AsynchronousIndicator.OPTIONAL)
         with Client(given) as client, Pool(given, 1) as pool:
             with pytest.raises(Pending) as asked:
-                client.create_aes_key(256, call=optional)
+                client.create_aes_key(256, KeyPurpose.ENCRYPT, call=optional)
             value = asked.value.correlation_value
             try:
                 end: PollResponse | KmipError = (
@@ -143,7 +150,7 @@ def test_common_wait_stopped_keeps_the_value(servers: Servers) -> None:
         optional = Call(asynchronous=AsynchronousIndicator.OPTIONAL)
         with Client(given) as client, Pool(given, 1) as pool:
             with pytest.raises(Pending) as asked:
-                client.create_aes_key(256, call=optional)
+                client.create_aes_key(256, KeyPurpose.ENCRYPT, call=optional)
             told = asked.value.correlation_value
             assert told.hex() == value
             for of in (client, pool):
@@ -172,7 +179,7 @@ def test_common_wait_stopped_keeps_the_value(servers: Servers) -> None:
 def test_common_interrupted_says_what_is_left(servers: Servers) -> None:
     for script, during, said in rows("interrupted_says_what_is_left"):
         with Client(to(servers, script)) as client:
-            key = client.create_aes_key(256).unique_identifier
+            key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
             assert key is not None
             public = (servers.ca.parent / "wrapping-key.pem").read_bytes()
             with pytest.raises(KmipError) as raised:

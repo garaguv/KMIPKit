@@ -19,9 +19,10 @@ import {
   HashingAlgorithm,
   type HashResponse,
   InvalidArgument,
+  KeyPurpose,
   KmipError,
-  type Options,
   Operation,
+  type Options,
   PaddingMethod,
   type Parts,
   Pool,
@@ -89,9 +90,9 @@ async function givesWhatOneRequestGives(
   count: number,
 ) {
   const pieces = cut(data, count);
-  const key = (await client.createAesKey(256)).uniqueIdentifier;
+  const key = (await client.createAesKey(256, KeyPurpose.ENCRYPT)).uniqueIdentifier;
   const macKey = (await client.createHmacKey(HashingAlgorithm.SHA_256, 256)).uniqueIdentifier;
-  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048);
+  const pair = await client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN);
   const secret = pair.privateKeyUniqueIdentifier;
   const shared = pair.publicKeyUniqueIdentifier;
   for (const each of [key, macKey, secret, shared]) await client.activate(each);
@@ -184,7 +185,7 @@ test('common_parts_closed_by_an_error', async () => {
 test('common_parts_decrypted_are_unverified', async () => {
   for (const [script, data] of rows('parts_decrypted_are_unverified')) {
     const client = closing(await Client.connect(await to(script!)));
-    const key = (await client.createAesKey(256)).uniqueIdentifier;
+    const key = (await client.createAesKey(256, KeyPurpose.ENCRYPT)).uniqueIdentifier;
     await client.activate(key);
     const once = await client.encrypt(key, unhex(data!), how);
     const tagged = { ...how, authenticatedEncryptionTag: Buffer.alloc(16) };

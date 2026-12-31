@@ -32,13 +32,10 @@ Creates a key and activates it in one message instead of two.
 program does not know yet. Each request of the batch has its own result.
 
 ```ts
-import { CryptographicUsageMask, Id } from 'kmipkit';
+import { Id, KeyPurpose } from 'kmipkit';
 
 const batch = client.batch();
-const created = batch.createAesKey(256, {
-  name: 'sessions-2026',
-  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-});
+const created = batch.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'sessions-2026' });
 const activated = batch.activate(Id.placeholder());
 const results = await batch.send();
 

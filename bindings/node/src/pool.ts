@@ -90,7 +90,7 @@ const LOOK_AGAIN_MS = 30_000;
  *
  *     const pool = await Pool.connect(options, 4);
  *     await pool.use(async (client) => {
- *       const { uniqueIdentifier } = await client.createAesKey(256);
+ *       const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
  *       await client.activate(uniqueIdentifier);
  *     });
  *     await pool.close();

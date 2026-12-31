@@ -16,6 +16,7 @@ use kmipkit::protocol::attributes::{
 };
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{self, KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, ObjectType, QueryFunction,
     RecommendedCurve, ResultReason, RevocationReasonCode, SecretDataType, State, Tag,
@@ -986,7 +987,7 @@ fn create(
                 return Err(invalid("a symmetric key has an algorithm and a length"));
             };
             let made = client
-                .create_symmetric_key(algorithm, length)
+                .create_symmetric_key(algorithm, length, KeyPurpose::Encrypt)?
                 .name(&one.name)
                 .attribute(Attribute::CryptographicUsageMask(one.usage))
                 .send()?;

@@ -789,8 +789,8 @@ public sealed class ServeAndDiagnosticsTest
     private static byte[] Lifecycle(Encoding encoding, string password, byte[] plaintext, string missing)
     {
         using var client = Client.Connect(TestServer.Get().HttpsOptions(encoding).WithCredential("logs", password));
-        Id key = client.CreateAesKey(256)
-            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+        Id key = client.CreateAesKey(256, KeyPurpose.Encrypt)
+            .Send().UniqueIdentifier!;
         client.Activate(key).Send();
         client.Encrypt(key, plaintext).Send();
         byte[] material = client.KeyBytes(client.Get(key).Send().Object!);
@@ -872,7 +872,7 @@ public sealed class ServeAndDiagnosticsTest
     {
         var server = TestServer.Get();
         using var strict = Client.Connect(server.OtherIdentifierOptions());
-        Id id = strict.CreateAesKey(128).WithName("csharp-idcheck").Send().UniqueIdentifier!;
+        Id id = strict.CreateAesKey(128, KeyPurpose.Encrypt).WithName("csharp-idcheck").Send().UniqueIdentifier!;
 
         var mismatch = Assert.Throws<KmipLibraryException>(() => strict.Get(id).Send());
         Assert.Equal(ErrorKind.InvalidResponse, mismatch.Kind);

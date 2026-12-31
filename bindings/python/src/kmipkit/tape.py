@@ -3,9 +3,8 @@ KMIP writes them: the barcode of a tape in an *Alternative Name*, and its *Key
 Associated Data* (KAD), the bytes by which its key is found, in an *Application
 Specific Information*. From 1.6.0 on (of the package and of the library).
 
-    usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
     named = tape.attributes_to_create(TapeFormat.LTO6, kad, b"", "XXA012L6")
-    made = client.create_aes_key(256, usage=usage, attributes=named)
+    made = client.create_aes_key(256, KeyPurpose.ENCRYPT, attributes=named)
 
     # Later, with the KAD that was read from the tape:
     wanted = tape.attributes_to_locate(TapeFormat.LTO6, kad, b"")

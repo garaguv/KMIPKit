@@ -656,7 +656,7 @@ public class CommonCasesTest
             throw new InvalidOperationException("the listener fails");
         });
         using Client client = Client.Connect(TestServer.Get().Options().WithRequestHook(guard.Hook));
-        Assert.NotNull(client.CreateSymmetricKey(Spec.CryptographicAlgorithm.Aes, 128).Send().UniqueIdentifier);
+        Assert.NotNull(client.CreateSymmetricKey(Spec.CryptographicAlgorithm.Aes, 128, KeyPurpose.Encrypt).Send().UniqueIdentifier);
         Assert.Single(told);
     }
 

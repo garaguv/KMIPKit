@@ -50,46 +50,17 @@ for_both_clients! {
         })
     }
 
-    /// *Create*: generates a symmetric key for `algorithm`, `length` bits
-    /// long.
-    pub fn create_symmetric_key(
-        &mut self,
-        algorithm: CryptographicAlgorithm,
-        length: i32,
-    ) -> Call<'_, CreateRequest, Self> {
-        self.create(ObjectType::SymmetricKey)
-            .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
-            .attribute(Attribute::CryptographicLength(length))
-    }
-
-    /// *Create*: generates an AES key of 128, 192 or 256 bits.
-    pub fn create_aes_key(&mut self, length: i32) -> Call<'_, CreateRequest, Self> {
-        self.create_symmetric_key(CryptographicAlgorithm::Aes, length)
-    }
-
-    /// *Create Key Pair*: generates a public and private key pair for
-    /// `algorithm`, `length` bits long.
-    pub fn create_key_pair(
-        &mut self,
-        algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
-        length: i32,
-    ) -> Call<'_, CreateKeyPairRequest, Self> {
-        Call::new(self, CreateKeyPairRequest::default())
-            .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
-            .attribute(Attribute::CryptographicLength(length))
-    }
-
     /// *Create*: generates an AES key of 128, 192 or 256 bits that can only do
     /// what `purpose` needs, to encrypt or to wrap
-    /// ([`CreateRequest::aes_key_for`]). What is not so is
-    /// [`Error::InvalidRequest`], as in the four that follow.
+    /// ([`CreateRequest::aes_key`]). What is not so is
+    /// [`Error::InvalidRequest`], as in those that follow.
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
     /// use kmipkit::protocol::operations::KeyPurpose;
     ///
     /// let key = client
-    ///     .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    ///     .create_aes_key(256, KeyPurpose::Encrypt)?
     ///     .name("payments")
     ///     .active()
     ///     .send()?;
@@ -100,12 +71,25 @@ for_both_clients! {
     ///
     /// The server decides whether the key may be taken out of it; `.sensitive(true)`
     /// lets it out only wrapped, and `.extractable(false)` never.
-    pub fn create_aes_key_for(
+    pub fn create_aes_key(
         &mut self,
         length: i32,
         purpose: KeyPurpose,
     ) -> Result<Call<'_, CreateRequest, Self>, Error> {
-        let request = CreateRequest::aes_key_for(length, purpose);
+        let request = CreateRequest::aes_key(length, purpose);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
+    /// *Create*: generates a key of any symmetric algorithm, `length` bits long, to
+    /// encrypt or to wrap: for what has no function of its own, as Camellia. The
+    /// server says whether there is such a key ([`CreateRequest::symmetric_key`]).
+    pub fn create_symmetric_key(
+        &mut self,
+        algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
+        length: i32,
+        purpose: KeyPurpose,
+    ) -> Result<Call<'_, CreateRequest, Self>, Error> {
+        let request = CreateRequest::symmetric_key(algorithm, length, purpose);
         Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
     }
 
@@ -152,6 +136,20 @@ for_both_clients! {
         purpose: KeyPurpose,
     ) -> Result<Call<'_, CreateKeyPairRequest, Self>, Error> {
         let request = CreateKeyPairRequest::ec(curve, purpose);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
+    /// *Create Key Pair*: generates a pair of any algorithm, `length` bits long,
+    /// each of whose keys can only do its part of `purpose`: for what has no
+    /// function of its own, as DSA. The server says whether there is such a pair
+    /// ([`CreateKeyPairRequest::key_pair`]).
+    pub fn create_key_pair(
+        &mut self,
+        algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
+        length: i32,
+        purpose: KeyPurpose,
+    ) -> Result<Call<'_, CreateKeyPairRequest, Self>, Error> {
+        let request = CreateKeyPairRequest::key_pair(algorithm, length, purpose);
         Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
     }
 
@@ -538,7 +536,7 @@ for_both_clients! {
 
 /// Adds what a program says of a new object. An object has one *Cryptographic
 /// Usage Mask* and one *Activation Date*: the last one said takes the place of
-/// the one there is, as after `create_aes_key_for` or `active`.
+/// the one there is, as after `create_aes_key` or `active`.
 fn say(attributes: &mut Vec<Attribute>, attribute: Attribute) {
     let only_one = matches!(
         attribute,

@@ -373,9 +373,8 @@ int main() {
             bs.unreadable_attributes = UnreadableAttributes::Keep;
             batch.settings(bs);
 
-            auto create_req = client.create_aes_key(256)
+            auto create_req = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                 .name("batch-key")
-                .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
                 .into_request();
             auto r_create = batch.add(create_req);
             auto r_act = batch.add_activate({.unique_identifier = Batch::id_placeholder()});
@@ -399,8 +398,8 @@ int main() {
             auto client = Client::connect(server.tls_options());
             const auto usage =
                 spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt;
-            const Id old = client.create_aes_key(256).usage(usage).send().unique_identifier;
-            const Id fresh = client.create_aes_key(256).usage(usage).send().unique_identifier;
+            const Id old = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).usage(usage).send().unique_identifier;
+            const Id fresh = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).usage(usage).send().unique_identifier;
             (void)client.activate(old).send();
             (void)client.activate(fresh).send();
             const std::vector<std::uint8_t> secret = {'s', 'e', 'c', 'r', 'e', 't'};
@@ -794,7 +793,7 @@ int main() {
             // What a request must have may be of no bytes; a list of masks may have none.
             KMIP_CHECK(
                 client.preview_request(RNGSeedRequest{}).find("(0 bytes") != std::string::npos);
-            CreateRequest create = client.create_aes_key(256).into_request();
+            CreateRequest create = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).into_request();
             KMIP_CHECK(
                 client.preview_request(create).find("ProtectionStorage") == std::string::npos);
             create.protection_storage_masks.emplace();
@@ -973,7 +972,7 @@ int main() {
             Settings settings{};
             settings.tag_names = TagNames::Hexadecimal;
             batch.call_options(call).settings(settings);
-            auto receipt = batch.add(client.create_aes_key(256)
+            auto receipt = batch.add(client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                          .usage(spec::CryptographicUsageMask::Encrypt)
                                          .request());
             const auto results = batch.send();

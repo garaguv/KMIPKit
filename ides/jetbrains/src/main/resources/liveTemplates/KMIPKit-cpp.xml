@@ -9,7 +9,7 @@
       <option name="OC_SOURCE" value="true" />
     </context>
   </template>
-  <template name="kmip-create-key" value="const auto created = client.create_aes_key(256)&#10;    .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)&#10;    .send();&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
+  <template name="kmip-create-key" value="const auto created = client.create_aes_key(256, KeyPurpose::Encrypt).send();&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
     <context>
       <option name="OC_SOURCE" value="true" />
     </context>

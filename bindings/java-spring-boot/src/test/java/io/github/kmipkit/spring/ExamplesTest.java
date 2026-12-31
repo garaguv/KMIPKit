@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
-import io.github.kmipkit.spec.CryptographicUsageMask;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -120,8 +120,8 @@ class ExamplesTest {
             .run(context -> {
                 try (Client client = context.getBean(Pool.class).acquire()) {
                     for (int i = 0; i < 2; i++) {
-                        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
-                            .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+                        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
+                            .send();
                         client.activate(pair.privateKeyUniqueIdentifier()).send();
                         keys.add(pair.privateKeyUniqueIdentifier().text());
                         keys.add(pair.publicKeyUniqueIdentifier().text());

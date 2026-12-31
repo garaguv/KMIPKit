@@ -50,8 +50,8 @@ class EnvelopeTest {
     }
 
     static String kmsKey(Client client) {
-        String key = client.createAesKey(256)
-            .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier().text();
+        String key = client.createAesKey(256, KeyPurpose.ENCRYPT)
+            .send().uniqueIdentifier().text();
         client.activate(key).send();
         return key;
     }

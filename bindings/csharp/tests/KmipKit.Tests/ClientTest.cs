@@ -134,7 +134,7 @@ public sealed class ClientTest
         if (encoding == Encoding.Json) Assert.NotNull(query.RawJson);
         if (encoding == Encoding.Xml) Assert.NotNull(query.RawXml);
 
-        var created = client.CreateAesKey(128).WithName($"csharp-https-{encoding}").Send();
+        var created = client.CreateAesKey(128, KeyPurpose.Encrypt).WithName($"csharp-https-{encoding}").Send();
         Assert.NotNull(created.UniqueIdentifier);
         client.Destroy(created.UniqueIdentifier!).Send();
     }
@@ -308,7 +308,7 @@ public sealed class ClientTest
         using var batch = client.Batch()
             .WithOnError(BatchErrorContinuationOption.Stop)
             .WithUnreadableAttributes(UnreadableAttributes.Keep);
-        var rCreate = batch.Add(client.CreateAesKey(256).WithName("csharp-batch-key").Request);
+        var rCreate = batch.Add(client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("csharp-batch-key").Request);
         var rActivate = batch.Add(new ActivateRequest().WithUniqueIdentifier(Id.Placeholder()));
         var rAttrs = batch.Add(new GetAttributesRequest()
             .WithUniqueIdentifier(Id.Placeholder())
@@ -483,8 +483,8 @@ public sealed class ClientTest
     {
         var server = TestServer.Get();
         using var client = Client.Connect(server.Options());
-        Id old = client.CreateAesKey(256).Send().UniqueIdentifier!;
-        Id fresh = client.CreateAesKey(256).Send().UniqueIdentifier!;
+        Id old = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
+        Id fresh = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
         client.Activate(old).Send();
         client.Activate(fresh).Send();
         byte[] secret = System.Text.Encoding.UTF8.GetBytes("secret");

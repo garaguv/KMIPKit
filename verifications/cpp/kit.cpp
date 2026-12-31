@@ -225,7 +225,7 @@ Attributes key_attributes(
 
 std::string create_aes(Session& s, std::int32_t bits, CryptographicUsageMask usage) {
     const std::string id =
-        s.go("Create", s.client().create_aes_key(bits).name(s.name()).usage(usage))
+        s.go("Create", s.client().create_aes_key(bits, kmipkit::KeyPurpose::Encrypt).name(s.name()).usage(usage))
             .unique_identifier.text;
     s.track(id);
     return id;

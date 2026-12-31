@@ -136,7 +136,7 @@ static int refused(kmip_client *client)
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     kmip_error *error = NULL;
     kmip_status status = kmip_create_request_set_symmetric_key(
-        &chacha, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20, 256, &error);
+        &chacha, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_create(client, &chacha, &created, &error);
     }

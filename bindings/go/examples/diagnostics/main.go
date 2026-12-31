@@ -28,7 +28,7 @@ func trace(event kmipkit.Event) {
 
 func example(ctx context.Context, client *kmipkit.Client) error {
 	// The request form: the request of an operation with every one of its
-	// fields. This one is what kmipkit.NewAESKeyRequest(256,
+	// fields. This one is what kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt,
 	// kmipkit.WithName(...), kmipkit.WithUsage(...)) builds, the shortcut
 	// the other examples use; the request form is for the fields no
 	// shortcut covers (ProtectionStorageMasks, a request of an operation

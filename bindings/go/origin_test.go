@@ -110,8 +110,7 @@ const (
 // returns its bytes.
 func lifeOfAKey(client *kmipkit.Client) ([]byte, error) {
 	ctx := context.Background()
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		return nil, err
 	}

@@ -273,7 +273,7 @@ export abstract class Daily extends Operations<'client'> {
    * is not given.
    *
    * `how` is a `WrapMode`, `WrapMode.PADDED` if it is not said, which is what a key made with
-   * `createAesKeyFor(256, KeyPurpose.WRAP)` has. A server refuses a way that the wrapping key does not
+   * `createAesKey(256, KeyPurpose.WRAP)` has. A server refuses a way that the wrapping key does not
    * say in its *Cryptographic Parameters*. If it says that it wrapped the key another way, that is an
    * `InvalidResponse` too.
    *

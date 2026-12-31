@@ -4,11 +4,11 @@ import io.github.kmipkit.spec.Tag;
 
 /**
  * The shortcut of <em>Create</em>: what {@code create(objectType)},
- * {@code createSymmetricKey(algorithm, length)} and {@code createAesKey(length)}
+ * {@code createSymmetricKey(algorithm, length, purpose)} and {@code createAesKey(length, purpose)}
  * return. Rust: {@code Call<CreateRequest>}.
  *
  * <pre>{@code
- * CreateResponse created = client.createAesKey(256)
+ * CreateResponse created = client.createAesKey(256, KeyPurpose.ENCRYPT)
  *     .name("backups")
  *     .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
  *     .send();

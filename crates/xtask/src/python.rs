@@ -470,6 +470,11 @@ const NAMES: Parameter = Parameter {
     annotation: "tuple[str, str] | None",
     default: "None",
 };
+const USAGES: Parameter = Parameter {
+    name: "usage",
+    annotation: "tuple[int, int] | None",
+    default: "None",
+};
 
 /// A shortcut of the Rust client as a method of the operations (decision
 /// 0028 of docs/decisions; the list is docs/rust/shortcuts.md): the method of an operation takes the
@@ -608,19 +613,20 @@ macro_rules! made_key {
             method: $method,
             doc: &[
                 $($doc,)*
-                "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+                "`name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which",
+                "takes the place of that of the call, and `.active()`.",
                 "",
                 MAY_LEAVE_1,
                 MAY_LEAVE_2,
                 MAY_LEAVE_3,
             ],
             leading: &[$($first),*],
-            trailing: &[NAME, ACTIVE],
+            trailing: &[NAME, USAGE, ACTIVE],
             fills: &[
                 ("object_type", "ObjectType.SYMMETRIC_KEY"),
                 (
                     "attributes",
-                    concat!("_shortcuts.key(\"", $kind, "\", (", $takes, "), attributes, name=name, active=active)"),
+                    concat!("_shortcuts.key(\"", $kind, "\", (", $takes, "), attributes, name=name, usage=usage, active=active)"),
                 ),
             ],
             hidden: &["object_type"],
@@ -637,19 +643,20 @@ macro_rules! made_pair {
             method: $method,
             doc: &[
                 $($doc,)*
-                "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
-                "and `.active()`.",
+                "`name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's",
+                "`.name(private, public)`, `.usage(private, public)`, which takes the place of that",
+                "of the call, and `.active()`.",
                 "",
                 PRIVATE_MAY_LEAVE,
                 MAY_LEAVE_2,
                 MAY_LEAVE_3,
             ],
             leading: &[$($first),*],
-            trailing: &[NAMES, ACTIVE],
+            trailing: &[NAMES, USAGES, ACTIVE],
             fills: &[
                 ("common_attributes", concat!($pair, "0, common_attributes, active=active)")),
-                ("private_key_attributes", concat!($pair, "1, private_key_attributes, name=_shortcuts.name_of(name, 0))")),
-                ("public_key_attributes", concat!($pair, "2, public_key_attributes, name=_shortcuts.name_of(name, 1))")),
+                ("private_key_attributes", concat!($pair, "1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))")),
+                ("public_key_attributes", concat!($pair, "2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))")),
             ],
             ..plain("create_key_pair", concat!("client.", $method, "(", $takes, ")"), &[])
         }
@@ -664,122 +671,24 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         fills: ACTIVE_TOO,
         ..plain("create", "client.create(object_type)", &["object_type"])
     },
-    Shortcut {
-        method: "create_symmetric_key",
-        doc: &[
-            "A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic",
-            "Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.",
-            "`name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*",
-            "and a *Cryptographic Usage Mask*, in that order, after them and before",
-            "the `attributes`. `active=True` is Rust's `.active()`.",
-        ],
-        leading: &[
-            Parameter {
-                name: "algorithm",
-                annotation: "int",
-                default: "",
-            },
-            Parameter {
-                name: "length",
-                annotation: "int",
-                default: "",
-            },
-        ],
-        trailing: &[NAME, USAGE, ACTIVE],
-        fills: &[
-            ("object_type", "ObjectType.SYMMETRIC_KEY"),
-            (
-                "attributes",
-                "_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active)",
-            ),
-        ],
-        hidden: &["object_type"],
-        ..plain(
-            "create",
-            "client.create_symmetric_key(algorithm, length)",
-            &[],
-        )
-    },
-    Shortcut {
-        method: "create_aes_key",
-        doc: &[
-            "`create_symmetric_key` with *AES*: `length` is 128, 192 or 256.",
-            "`name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`",
-            "and `.active()`.",
-        ],
-        leading: &[Parameter {
-            name: "length",
-            annotation: "int",
-            default: "",
-        }],
-        trailing: &[NAME, USAGE, ACTIVE],
-        fills: &[
-            ("object_type", "ObjectType.SYMMETRIC_KEY"),
-            (
-                "attributes",
-                "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active)",
-            ),
-        ],
-        hidden: &["object_type"],
-        ..plain("create", "client.create_aes_key(length)", &[])
-    },
-    Shortcut {
-        doc: &[
-            "`algorithm` and `length` start the `common_attributes`.",
-            "`name=(private, public)` and `usage=(private, public)` are Rust's",
-            "`.name(private, public)` and `.usage(private, public)`: a *Name* and a",
-            "*Cryptographic Usage Mask* first in the `private_key_attributes`, and",
-            "one of each in the `public_key_attributes`. `active=True` is Rust's `.active()`.",
-        ],
-        leading: &[
-            Parameter {
-                name: "algorithm",
-                annotation: "int",
-                default: "",
-            },
-            Parameter {
-                name: "length",
-                annotation: "int",
-                default: "",
-            },
-        ],
-        trailing: &[
-            NAMES,
-            Parameter {
-                name: "usage",
-                annotation: "tuple[int, int] | None",
-                default: "None",
-            },
-            ACTIVE,
-        ],
-        fills: &[
-            (
-                "common_attributes",
-                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active)",
-            ),
-            (
-                "private_key_attributes",
-                "_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))",
-            ),
-            (
-                "public_key_attributes",
-                "_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))",
-            ),
-        ],
-        ..plain(
-            "create_key_pair",
-            "client.create_key_pair(algorithm, length)",
-            &[],
-        )
-    },
     made_key!(
-        "create_aes_key_for",
-        "aes_key_for",
+        "create_aes_key",
+        "aes_key",
         "length, purpose",
         [first("length"), first("purpose")],
         [
             "An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:",
             "`KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.",
+        ]
+    ),
+    made_key!(
+        "create_symmetric_key",
+        "symmetric_key",
+        "algorithm, length, purpose",
+        [first("algorithm"), first("length"), first("purpose")],
+        [
+            "A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or",
+            "to wrap, for what has no method of its own. The server says whether there is one.",
         ]
     ),
     made_key!(
@@ -814,6 +723,17 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "does not say is an `InvalidRequest`.",
             "KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256",
             "bits, with the curve.",
+        ]
+    ),
+    made_pair!(
+        "create_key_pair",
+        "_shortcuts.pair(\"algorithm\", (algorithm, length, purpose), ",
+        "algorithm, length, purpose",
+        [first("algorithm"), first("length"), first("purpose")],
+        [
+            "A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can",
+            "only do its part of `purpose`, for what has no method of its own. The server says",
+            "whether there is one.",
         ]
     ),
     made_pair!(
@@ -2069,7 +1989,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          what it fills (`name=`, `usage=`); `create_symmetric_key` and\n\
          `create_aes_key` are two more (docs/python/shortcuts.md). Each of them is\n\
          also a function of this module that returns the request without sending\n\
-         it: `encrypt_request(key, data)`, `create_aes_key_request(256, name=\"k\")`.\n\n\
+         it: `encrypt_request(key, data)`, `create_aes_key_request(256, KeyPurpose.ENCRYPT)`.\n\n\
          Generated from the C ABI, which is generated from the Rust declarations of\n\
          the payloads (`kmipkit::protocol::operations`): the same fields, names and\n\
          documentation.\n\"\"\"\n\n\

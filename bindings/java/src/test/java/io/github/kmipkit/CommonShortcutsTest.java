@@ -130,8 +130,8 @@ class CommonShortcutsTest {
                 continue;
             }
             try (On on = On.server("plain")) {
-                Supplier<Id> make = () -> on.client.createSymmetricKey(algorithm(row[0]), 256)
-                    .usage(ENCRYPT | DECRYPT).active().send().uniqueIdentifier();
+                Supplier<Id> make = () -> on.client.createSymmetricKey(algorithm(row[0]), 256, KeyPurpose.ENCRYPT)
+                    .active().send().uniqueIdentifier();
                 Id key = make.get();
                 for (String text : List.of("a text", "")) {
                     for (boolean later : new boolean[] {false, true}) {
@@ -193,7 +193,7 @@ class CommonShortcutsTest {
                 continue;
             }
             try (On on = On.server(row[1])) {
-                Id key = on.client.createAesKey(256).usage(ENCRYPT | DECRYPT).active().send().uniqueIdentifier();
+                Id key = on.client.createAesKey(256, KeyPurpose.ENCRYPT).active().send().uniqueIdentifier();
                 EncryptCall<EncryptedData> encrypt = on.client.encryptAesGcm(key, text("a text"));
                 if (row[0].equals("encrypt")) {
                     refused(ErrorKind.INVALID_RESPONSE, row[2], encrypt::send);
@@ -211,7 +211,7 @@ class CommonShortcutsTest {
             try (On on = On.server(row[0])) {
                 List<Id> made = new ArrayList<>();
                 for (int n = 0; n < Integer.parseInt(row[1]); n++) {
-                    made.add(on.client.createAesKey(256).name("the name").send().uniqueIdentifier());
+                    made.add(on.client.createAesKey(256, KeyPurpose.ENCRYPT).name("the name").send().uniqueIdentifier());
                 }
                 List<Supplier<Found>> ways = List.of(() -> on.client.findByName("the name").send(),
                     () -> joined(on.pool.findByName("the name").send()));
@@ -294,7 +294,7 @@ class CommonShortcutsTest {
 
     /** A key to wrap, without padding too if {@code how} says it, and one of the bytes 0 to 15 to encrypt and decrypt. */
     private static Id[] twoKeys(Client client, WrapMode how) {
-        CreateCall<CreateResponse> call = client.createAesKeyFor(256, KeyPurpose.WRAP);
+        CreateCall<CreateResponse> call = client.createAesKey(256, KeyPurpose.WRAP);
         if (how == WrapMode.UNPADDED) {
             call.attribute(Parameters.aesKeyWrap(false).item());
         }

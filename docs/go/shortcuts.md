@@ -1,7 +1,7 @@
 # Shortcuts: the Rust calls in Go
 
 Part of the [Go guide](../go.md). The Rust client writes the requests
-programs send most in one line, `client.create_aes_key(256).name("backups")`;
+programs send most in one line, `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups")`;
 the Go binding has the same shortcuts, with Rust's names, in Go's way of
 writing them. What each one fills is the same in every language and is
 listed once, in [shortcuts.md](../shortcuts.md#what-the-shortcuts-fill);
@@ -9,9 +9,8 @@ this page is how Go spells them.
 
 ```go
 func backupKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName("backups"))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -20,7 +19,7 @@ func backupKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) 
 ```
 
 That is Rust's
-`client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()`,
+`client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()`,
 and the request it sends is the one the
 [request form](requests.md#requests-and-shortcuts) builds with
 its fields: *Create* of a *Symmetric Key* with the attributes
@@ -42,8 +41,8 @@ Go has no overloading, and the methods named after the operations
   `.name("backups")` is `kmipkit.WithName("backups")`. They are applied in
   the order given, and each adds to the request what Rust's method adds.
 - **Two shortcuts are also methods**, the two whose Rust name is free in
-  Go: `client.CreateAESKey(ctx, length, options...)` and
-  `client.CreateSymmetricKey(ctx, algorithm, length, options...)`, which
+  Go: `client.CreateAESKey(ctx, length, purpose, options...)` and
+  `client.CreateSymmetricKey(ctx, algorithm, length, purpose, options...)`, which
   send `NewAESKeyRequest` and `NewSymmetricKeyRequest` and wait for the
   answer. `Client`, `Pool` and `AsyncPool` have both.
 - **`Retire` is a method too**, and has no request: it is not a shortcut
@@ -93,10 +92,9 @@ Those of the other operations have no options ([below](#the-other-operations)).
 | Rust | Go | Options |
 |---|---|---|
 | `create(object_type)` | `kmipkit.NewCreateRequest(objectType, ...)` | `CreateOption` |
-| `create_symmetric_key(algorithm, length)` | `kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)` | `CreateOption` |
-| `create_aes_key(length)` | `kmipkit.NewAESKeyRequest(length, ...)`; sent at once: `client.CreateAESKey(ctx, length, ...)` | `CreateOption` |
-| `create_key_pair(algorithm, length)` | `kmipkit.NewCreateKeyPairRequest(algorithm, length, ...)` | `CreateKeyPairOption` |
-| `create_aes_key_for(length, purpose)` | `kmipkit.NewAESKeyForRequest(length, purpose, ...)`, or `client.CreateAESKeyFor(ctx, ...)` | `CreateOption` |
+| `create_symmetric_key(algorithm, length, purpose)` | `kmipkit.NewSymmetricKeyRequest(algorithm, length, purpose, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, purpose, ...)` | `CreateOption` |
+| `create_aes_key(length, purpose)` | `kmipkit.NewAESKeyRequest(length, purpose, ...)`; sent at once: `client.CreateAESKey(ctx, length, purpose, ...)` | `CreateOption` |
+| `create_key_pair(algorithm, length, purpose)` | `kmipkit.NewCreateKeyPairRequest(algorithm, length, purpose, ...)` | `CreateKeyPairOption` |
 | `create_hmac_key(hashing_algorithm, length)` | `kmipkit.NewHMACKeyRequest(hashingAlgorithm, length, ...)`, or `client.CreateHMACKey(ctx, ...)` | `CreateOption` |
 | `create_rsa_key_pair(length, purpose)` | `kmipkit.NewRSAKeyPairRequest(length, purpose, ...)`, or `client.CreateRSAKeyPair(ctx, ...)` | `CreateKeyPairOption` |
 | `create_ec_key_pair(curve, purpose)` | `kmipkit.NewECKeyPairRequest(curve, purpose, ...)`, or `client.CreateECKeyPair(ctx, ...)` | `CreateKeyPairOption` |
@@ -248,7 +246,7 @@ func keyOfAPassword(ctx context.Context, client *kmipkit.Client, password, salt 
 
 // keyForInvoices is a key to derive others from, and one of them.
 func keyForInvoices(ctx context.Context, client *kmipkit.Client) (*kmipkit.DeriveKeyResponse, error) {
-	parent, err := client.CreateAESKey(ctx, 256,
+	parent, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive())
 	if err != nil {
 		return nil, err
@@ -259,7 +257,7 @@ func keyForInvoices(ctx context.Context, client *kmipkit.Client) (*kmipkit.Deriv
 
 // copied is a key to wrap others with; and key, read wrapped with it and stored again.
 func copied(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) (*kmipkit.RegisterResponse, error) {
-	wrapping, err := client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeWrap, kmipkit.WithActive())
+	wrapping, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeWrap, kmipkit.WithActive())
 	if err != nil {
 		return nil, err
 	}
@@ -425,7 +423,11 @@ A constructor's request is a request: it goes wherever one goes.
 func createAndActivate(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -455,7 +457,10 @@ func manyAtOnce(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) erro
 }
 
 func checkFirst(client *kmipkit.Client) error {
-	request := kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups"))
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		return err
+	}
 	if err := client.ValidateRequest(request, nil); err != nil {
 		return err // what this connection cannot write, found without the server
 	}
@@ -471,7 +476,7 @@ func checkFirst(client *kmipkit.Client) error {
 `ValidateRequest` and `PreviewRequest` are methods of a `Pool` and of an
 `AsyncPool` too, with the same arguments: they need no connection, and none sends
 anything ([pools](concurrency.md#several-goroutines-a-pool)). An `AsyncPool` has
-the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, ...)`
+the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, ...)`
 waits for the answer while the pool's thread carries the request
 ([the asynchronous pool](concurrency.md#the-asynchronous-pool)).
 
@@ -531,7 +536,10 @@ func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 }
 
 func softwareProtectedKey(ctx context.Context, client *kmipkit.Client) (*kmipkit.CreateResponse, error) {
-	request := kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups"))
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		return nil, err
+	}
 	request.ProtectionStorageMasks = []kmipkit.ProtectionStorageMask{kmipkit.ProtectionStorageMaskSoftware}
 	return client.Create(ctx, request)
 }

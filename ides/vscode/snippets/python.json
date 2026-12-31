@@ -15,9 +15,7 @@
     "prefix": "kmip-create-key",
     "description": "KMIPKit: create a 256-bit AES key",
     "body": [
-      "created = client.create_aes_key(",
-      "    256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT",
-      ")",
+      "created = client.create_aes_key(256, KeyPurpose.ENCRYPT)",
       "$0"
     ]
   },

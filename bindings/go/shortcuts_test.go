@@ -108,22 +108,23 @@ func shortcutCases() []shortcutCase {
 			kmipkit.WithName("k"), kmipkit.WithUsage(encryptDecrypt), kmipkit.WithAttribute(group)),
 			&kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey,
 				Attributes: named(kmipkit.NewAttributes(), "k").AddUsage(encryptDecrypt).Add(group)}},
-		{"create_symmetric_key", kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmChaCha20, 256),
+		{"create_symmetric_key", must(kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmChaCha20, 256, kmipkit.KeyPurposeEncrypt)),
 			&kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey,
-				Attributes: algorithmAndLength(kmipkit.CryptographicAlgorithmChaCha20, 256)}},
-		{"create_aes_key with name and usage", kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups"), kmipkit.WithUsage(encryptDecrypt)),
+				Attributes: algorithmAndLength(kmipkit.CryptographicAlgorithmChaCha20, 256).Add(usage(encryptDecrypt))}},
+		{"create_aes_key with name and usage", must(kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))),
 			&kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey,
-				Attributes: named(algorithmAndLength(kmipkit.CryptographicAlgorithmAES, 256), "backups").Add(usage(encryptDecrypt))}},
-		{"create_key_pair", kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048),
-			&kmipkit.CreateKeyPairRequest{CommonAttributes: algorithmAndLength(kmipkit.CryptographicAlgorithmRSA, 2048)}},
-		{"create_key_pair with everything", kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-			kmipkit.WithKeyPairName("signing", "verifying"), kmipkit.WithAttribute(group), kmipkit.WithKeyPairUsage(signOnly, verifyOnly),
+				Attributes: named(algorithmAndLength(kmipkit.CryptographicAlgorithmAES, 256).Add(usage(encryptDecrypt)), "backups")}},
+		{"create_key_pair", must(kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign)),
+			&kmipkit.CreateKeyPairRequest{CommonAttributes: algorithmAndLength(kmipkit.CryptographicAlgorithmRSA, 2048),
+				PrivateKeyAttributes: kmipkit.NewAttributes().Add(usage(signOnly)), PublicKeyAttributes: kmipkit.NewAttributes().Add(usage(verifyOnly))}},
+		{"create_key_pair with everything", must(kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign,
+			kmipkit.WithKeyPairName("signing", "verifying"), kmipkit.WithAttribute(group),
 			kmipkit.WithPrivateKeyAttribute(kmipkit.Boolean(kmipkit.TagSensitive, true)),
-			kmipkit.WithPublicKeyAttribute(contact)),
+			kmipkit.WithPublicKeyAttribute(contact))),
 			&kmipkit.CreateKeyPairRequest{
 				CommonAttributes:     algorithmAndLength(kmipkit.CryptographicAlgorithmRSA, 2048).Add(group),
-				PrivateKeyAttributes: named(kmipkit.NewAttributes(), "signing").Add(usage(signOnly), kmipkit.Boolean(kmipkit.TagSensitive, true)),
-				PublicKeyAttributes:  named(kmipkit.NewAttributes(), "verifying").Add(usage(verifyOnly), contact),
+				PrivateKeyAttributes: named(kmipkit.NewAttributes().Add(usage(signOnly)), "signing").Add(kmipkit.Boolean(kmipkit.TagSensitive, true)),
+				PublicKeyAttributes:  named(kmipkit.NewAttributes().Add(usage(verifyOnly)), "verifying").Add(contact),
 			}},
 		{"register", kmipkit.NewRegisterRequest(key, kmipkit.WithName("imported"), kmipkit.WithUsage(encryptDecrypt), kmipkit.WithAttribute(group)),
 			&kmipkit.RegisterRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey, Object: key,
@@ -236,9 +237,8 @@ func TestShortcutsBuildTheRequestForm(t *testing.T) {
 	}
 
 	// What the defaults fill, as the message says it.
-	preview, err := client.PreviewRequest(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups"),
-		kmipkit.WithUsage(encryptDecrypt)), nil)
-	expect(t, err == nil && regexp.MustCompile(`(?s)SymmetricKey.*CryptographicAlgorithm.*AES.*CryptographicLength.*256.*Name.*backups.*UninterpretedTextString.*CryptographicUsageMask`).
+	preview, err := client.PreviewRequest(must(kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))), nil)
+	expect(t, err == nil && regexp.MustCompile(`(?s)SymmetricKey.*CryptographicAlgorithm.*AES.*CryptographicLength.*256.*CryptographicUsageMask.*Name.*backups.*UninterpretedTextString`).
 		MatchString(preview), "the defaults, in Rust's order:\n"+preview)
 	preview, err = client.PreviewRequest(kmipkit.NewDeleteAttributeRequest(kmipkit.TextID("k"), kmipkit.TagContactInformation), nil)
 	expect(t, err == nil && strings.Contains(preview, "AttributeReference") && strings.Contains(preview, "ContactInformation"),
@@ -279,7 +279,7 @@ func TestShortcutsEdges(t *testing.T) {
 	for name, request := range map[string]kmipkit.Request{
 		"register of no object":  kmipkit.NewRegisterRequest(nil),
 		"delete_attribute of 18": kmipkit.NewDeleteAttributeRequest(kmipkit.TextID("k"), kmipkit.Tag(0x12)),
-		"a nil attribute":        kmipkit.NewAESKeyRequest(256, kmipkit.WithAttribute(nil)),
+		"a nil attribute":        must(kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(nil))),
 		"replacing no name": kmipkit.NewModifyAttributeRequest(kmipkit.TextID("k"), kmipkit.Name("new"),
 			kmipkit.WithReplacing(kmipkit.Name("old\x00"))),
 		"a nil wrapping":           kmipkit.NewGetRequest(kmipkit.TextID("k"), kmipkit.WithWrapping(nil)),
@@ -313,7 +313,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, s.options())
 
-	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName("go-shortcut-key"), kmipkit.WithUsage(encryptDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("go-shortcut-key"))
 	if err != nil {
 		t.Fatalf("CreateAESKey: %v", err)
 	}
@@ -328,7 +328,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	length, _ := read.Attributes.Get(kmipkit.TagCryptographicLength).AsInteger()
 	expect(t, err == nil && length == 256, fmt.Sprint("get attributes: ", err))
 
-	other, err := client.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithmAES, 128, kmipkit.WithName("go-shortcut-key-2"))
+	other, err := client.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithmAES, 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("go-shortcut-key-2"))
 	expect(t, err == nil, fmt.Sprint("CreateSymmetricKey: ", err))
 
 	// Sent with what a request is sent with besides its fields.
@@ -453,8 +453,8 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	// The operations the test server does not carry out: it read each
 	// message, and says so.
 	for _, request := range []kmipkit.Request{
-		kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.WithKeyPairName("go-signing", "go-verifying"),
-			kmipkit.WithKeyPairUsage(signOnly, verifyOnly)),
+		must(kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign, kmipkit.WithKeyPairName("go-signing", "go-verifying"),
+			kmipkit.WithKeyPairUsage(signOnly, verifyOnly))),
 		kmipkit.NewCertifyRequest(id, kmipkit.WithName("go-certificate")),
 		kmipkit.NewSignRequest(id, []byte("data"), kmipkit.WithFirstPart()),
 		kmipkit.NewSignatureVerifyRequest(id, []byte("data"), []byte("signature"), kmipkit.WithLastPart()),
@@ -471,7 +471,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	batch := client.NewBatch()
 	var made kmipkit.CreateResponse
 	var gone, goneToo kmipkit.DestroyResponse
-	first := added(batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("go-shortcut-batch")), &made))
+	first := added(batch.Add(must(kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("go-shortcut-batch"))), &made))
 	second := added(batch.Add(kmipkit.NewDestroyRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &gone))
 	third := added(batch.Add(kmipkit.NewDestroyRequest(id), &goneToo))
 	results, err := batch.Send(ctx)
@@ -488,7 +488,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	}
 	defer pool.Close()
 	// Validated and previewed through the pool as through a client.
-	request := kmipkit.NewAESKeyRequest(192, kmipkit.WithName("go-shortcut-pool"))
+	request := must(kmipkit.NewAESKeyRequest(192, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("go-shortcut-pool")))
 	expect(t, pool.ValidateRequest(request, nil) == nil, "pool.ValidateRequest")
 	preview, err := pool.PreviewRequest(request, nil)
 	expect(t, err == nil && strings.Contains(preview, "go-shortcut-pool"), fmt.Sprint("pool.PreviewRequest: ", err))
@@ -498,7 +498,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	_, err = pool.PreviewRequest(nil, nil)
 	expect(t, err != nil, "no request")
 	expect(t, pool.Idle() == 0, "no connection was opened")
-	pooled, err := pool.CreateAESKey(ctx, 192, kmipkit.WithName("go-shortcut-pool"))
+	pooled, err := pool.CreateAESKey(ctx, 192, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("go-shortcut-pool"))
 	expect(t, err == nil, fmt.Sprint("pool.CreateAESKey: ", err))
 	if err == nil {
 		_, err = pool.Destroy(ctx, kmipkit.NewDestroyRequest(pooled.UniqueIdentifier))
@@ -514,9 +514,8 @@ var (
 	goStarts = map[string][]string{
 		"create":                 {"NewCreateRequest"},
 		"create_symmetric_key":   {"NewSymmetricKeyRequest", "operations.CreateSymmetricKey"},
-		"create_aes_key":         {"NewAESKeyRequest", "operations.CreateAESKey"},
 		"create_key_pair":        {"NewCreateKeyPairRequest"},
-		"create_aes_key_for":     {"NewAESKeyForRequest", "operations.CreateAESKeyFor"},
+		"create_aes_key":         {"NewAESKeyRequest", "operations.CreateAESKey"},
 		"create_hmac_key":        {"NewHMACKeyRequest", "operations.CreateHMACKey"},
 		"create_rsa_key_pair":    {"NewRSAKeyPairRequest", "operations.CreateRSAKeyPair"},
 		"create_ec_key_pair":     {"NewECKeyPairRequest", "operations.CreateECKeyPair"},
@@ -585,8 +584,8 @@ func TestShortcutsParity(t *testing.T) {
 	for _, m := range row.FindAllStringSubmatch(starts, -1) {
 		all = append(all, m[1])
 	}
-	if len(all) != 33 {
-		t.Fatalf("docs/rust/shortcuts.md marks %d starts \"all\", not 33: %v", len(all), all)
+	if len(all) != 32 {
+		t.Fatalf("docs/rust/shortcuts.md marks %d starts \"all\", not 32: %v", len(all), all)
 	}
 
 	// The doc comment of each name, read from the files that have them.
@@ -652,14 +651,18 @@ func TestShortcutsOptionsAreTyped(t *testing.T) {
 		`kmipkit.NewEncryptRequest(id, nil, kmipkit.WithTag(nil))`,
 		`kmipkit.NewSignRequest(id, nil, kmipkit.WithAdditionalData(nil))`,
 		`kmipkit.NewCreateRequest(kmipkit.ObjectTypeSymmetricKey, kmipkit.WithKeyPairUsage(0, 0))`,
-		`kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.WithUsage(0))`,
-		`kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.WithName("x"))`,
+		`kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign, kmipkit.WithUsage(0))`,
+		`kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign, kmipkit.WithName("x"))`,
 		`kmipkit.NewRevokeRequest(id, nil, kmipkit.WithName("x"))`,
 		`kmipkit.NewDeleteAttributeRequest(id, "Name")`,
 	}
 	program := "package main\n\nimport kmipkit \"github.com/garaguv/KMIPKit/bindings/go\"\n\nfunc main() {\n\tid := kmipkit.TextID(\"k\")\n"
 	for _, line := range wrong {
-		program += "\t_ = " + line + "\n"
+		to := "\t_ = "
+		if strings.Contains(line, "CreateKeyPair") {
+			to = "\t_, _ = "
+		}
+		program += to + line + "\n"
 	}
 	program += "}\n"
 	files := map[string]string{

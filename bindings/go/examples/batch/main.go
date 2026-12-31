@@ -27,9 +27,12 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
-	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
-		kmipkit.WithName(common.UniqueName("batch")),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
+	request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName(common.UniqueName("batch")))
+	if err != nil {
+		return err
+	}
+	create, err := batch.Add(request, &created)
 	if err != nil {
 		return err
 	}

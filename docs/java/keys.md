@@ -43,9 +43,8 @@ policy, not the client's identity, and the error's hint says both;
 ```java
 // 1. Create. The server makes the key; it never has to leave it. The usage
 //    mask says what the key may do, and the server refuses the rest.
-Id created = client.createAesKey(256)
+Id created = client.createAesKey(256, KeyPurpose.ENCRYPT)
     .name("backups-2026")
-    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
     .send()
     .uniqueIdentifier();
 
@@ -105,9 +104,8 @@ KMIP a name is of one object only); what both share goes in the common attribute
 ```java
 // The algorithm and the length go in the common attributes; name and usage
 // give the private key's, then the public key's.
-CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
+CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
     .name("signing-2026", "signing-2026-public")
-    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
     .send();
 Id signingKey = pair.privateKeyUniqueIdentifier();
 Id verifyingKey = pair.publicKeyUniqueIdentifier();
@@ -117,9 +115,8 @@ An elliptic curve pair says its curve in the common attributes, with
 *Cryptographic Domain Parameters*:
 
 ```java
-CreateKeyPairResponse ec = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+CreateKeyPairResponse ec = client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
     .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
-    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
     .send();
 System.out.println("private key " + ec.privateKeyUniqueIdentifier());
 ```
@@ -163,7 +160,7 @@ of a pair that signs only verifies. The purpose is `KeyPurpose.ENCRYPT`,
 `KeyPurpose.WRAP`, `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`.
 
 ```java
-CreateResponse made = client.createAesKeyFor(256, KeyPurpose.ENCRYPT)
+CreateResponse made = client.createAesKey(256, KeyPurpose.ENCRYPT)
     .name("payments")
     .active()
     .send();
@@ -177,11 +174,13 @@ CreateKeyPairResponse ofTomorrow = client.createKeyPairOf(CryptographicAlgorithm
 
 | | |
 |---|---|
-| `createAesKeyFor(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `createAesKey(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `createHmacKey(hashingAlgorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `createRsaKeyPair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `createEcKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `createKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `createSymmetricKey(algorithm, length, purpose)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `createKeyPair(algorithm, length, purpose)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `createKeyPair` of *ECDH* and 256 bits, with
@@ -191,8 +190,8 @@ the *Recommended Curve* CURVE25519 in the *Cryptographic Domain Parameters*.
 
 What is not of the table is a `KmipException` of the kind `INVALID_REQUEST`,
 and nothing is sent: an RSA pair of 1024 bits, an AES key to sign, a curve
-whose name does not say its length. `createSymmetricKey` and `createKeyPair`
-make any other key, with the usage that the program says.
+whose name does not say its length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
 `.active()` makes the new object *Active*, ready to use, in the same request,
 so that no program finds it half made; it is of *Create*, *Create Key Pair*

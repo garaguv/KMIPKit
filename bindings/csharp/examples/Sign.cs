@@ -17,8 +17,7 @@ internal static class Sign
     {
         // A key pair is two objects: the private key signs, the public key verifies. The algorithm and the length are for
         // both; each key gets its own usage mask.
-        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048, KeyPurpose.Sign)
             .Send();
         Id privateKey = pair.PrivateKeyUniqueIdentifier!;
         Id publicKey = pair.PublicKeyUniqueIdentifier!;

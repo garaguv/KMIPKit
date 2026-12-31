@@ -5,7 +5,9 @@ Part of the [Node.js guide](../node.md). Each of the 66 operations of KMIP
 sends it, and gives a promise of the response:
 
 ```ts
-const created = await client.createAesKey(256, { name: 'backups' });
+import { KeyPurpose } from 'kmipkit';
+
+const created = await client.createAesKey(256, KeyPurpose.ENCRYPT, { name: 'backups' });
 console.log('created', created.uniqueIdentifier);
 ```
 
@@ -177,8 +179,8 @@ ones used most, take the first ones before it ([shortcuts](shortcuts.md)):
 | `signatureVerify` | `uniqueIdentifier`, `data`, `signatureData` |
 | `macVerify` | `uniqueIdentifier`, `data`, `macData` |
 
-*Create* has two more methods: `createSymmetricKey(algorithm, length)` and
-`createAesKey(length)`. These two, `create`, `createKeyPair`, `register`,
+*Create* has two more methods: `createSymmetricKey(algorithm, length, purpose)` and
+`createAesKey(length, purpose)`. These two, `create`, `createKeyPair`, `register`,
 `reKey`, `certify` and `locate` take `name`; the ones that create or
 register take `usage` too ([what they fill](shortcuts.md#what-a-shortcut-fills)).
 

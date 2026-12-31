@@ -15,27 +15,25 @@ use std::process::ExitCode;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{KeyInformation, KeyValue};
-use kmipkit::protocol::operations::KeyWrappingSpecification;
-use kmipkit::spec::{
-    BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, EncodingOption, WrappingMethod,
-};
+use kmipkit::protocol::operations::{KeyPurpose, KeyWrappingSpecification};
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, EncodingOption, WrappingMethod};
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
     common::run(|client| {
         // The wrapping key: it may wrap and unwrap other keys, nothing else.
         let wrapping_key = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Wrap)
+            .unwrap()
             .name(common::unique_name("wrapping"))
-            .usage(CryptographicUsageMask::WRAP_KEY | CryptographicUsageMask::UNWRAP_KEY)
             .attribute(Attribute::CryptographicParameters(key_wrap()))
             .send()?
             .unique_identifier;
         // The key to take out.
         let data_key = client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
             .name(common::unique_name("data"))
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
 

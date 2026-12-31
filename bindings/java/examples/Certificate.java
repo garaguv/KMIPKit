@@ -10,6 +10,7 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.KeyPurpose;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.vendors.Cosmian;
 import java.util.Base64;
@@ -95,7 +96,7 @@ public final class Certificate {
     }
 
     static void withKeyPair(Client client) {
-        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
+        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
             .usage(CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN,
                 CryptographicUsageMask.VERIFY)
             .send();

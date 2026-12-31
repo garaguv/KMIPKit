@@ -20,7 +20,7 @@ from kmipkit import (
     PurgePlan,
     RevocationReason,
 )
-from kmipkit.constants import Operation, RevocationReasonCode, State, Version
+from kmipkit.constants import KeyPurpose, Operation, RevocationReasonCode, State, Version
 
 from .cases import rows
 from .conftest import Servers
@@ -35,7 +35,7 @@ class Way:
         self.client = client
         self.pool = pool
         self.run = run
-        key = client.create_aes_key(256, name="purged").unique_identifier
+        key = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="purged").unique_identifier
         assert key is not None
         client.activate(key)
         self.key: str | Id = key

@@ -193,8 +193,7 @@ func TestAReferenceTheServerGaveIsTakenBack(t *testing.T) {
 	}
 	private, public := pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier
 	expect(t, private.Kind == kmipkit.IDReference, "it is a reference")
-	made, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	made, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 	if err != nil {
 		t.Fatal(err)
 	}

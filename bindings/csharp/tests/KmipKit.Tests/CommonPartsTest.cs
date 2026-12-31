@@ -83,9 +83,9 @@ public sealed class CommonPartsTest
     private static async Task GivesWhatOneRequestGives(AsyncClient? later, Client client, byte[] data, int count)
     {
         List<byte[]> pieces = Cut(data, count);
-        Id key = Active(client, client.CreateAesKey(256).Send().UniqueIdentifier);
+        Id key = Active(client, client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier);
         Id macKey = Active(client, client.CreateHmacKey(HashingAlgorithm.Sha256, 256).Send().UniqueIdentifier);
-        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048).Send();
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048, KeyPurpose.Sign).Send();
         Id secret = Active(client, pair.PrivateKeyUniqueIdentifier);
         Id shared = Active(client, pair.PublicKeyUniqueIdentifier);
         EncryptRequest whole = Encrypting(key);
@@ -207,7 +207,7 @@ public sealed class CommonPartsTest
         foreach (string[] row in Rows("parts_decrypted_are_unverified"))
         {
             using Client client = Client.Connect(To(Script(row[0])));
-            Id key = Active(client, client.CreateAesKey(256).Send().UniqueIdentifier);
+            Id key = Active(client, client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier);
             EncryptRequest whole = Encrypting(key);
             whole.Data = Unhex(row[1]);
             byte[] ciphertext = client.Send(whole).Data!;

@@ -12,8 +12,6 @@ package kmipkit
 */
 import "C"
 
-import "context"
-
 // ---------------------------------------------------------------------------
 // The options: one interface per request, so that an option given to a
 // request it does not refine does not compile
@@ -495,48 +493,6 @@ func refinedCreate(r *CreateRequest, options []CreateOption) *CreateRequest {
 	return r
 }
 
-// NewSymmetricKeyRequest is a Create of a Symmetric Key for algorithm,
-// length bits long: its first attributes are Cryptographic Algorithm and
-// Cryptographic Length, then those of options.
-//
-// Rust: `client.create_symmetric_key(algorithm, length)`.
-func NewSymmetricKeyRequest(algorithm CryptographicAlgorithm, length int32, options ...CreateOption) *CreateRequest {
-	r := &CreateRequest{
-		ObjectType: ObjectTypeSymmetricKey,
-		Attributes: NewAttributes().
-			Add(Enumeration(TagCryptographicAlgorithm, algorithm)).
-			AddInteger(TagCryptographicLength, length),
-	}
-	return refinedCreate(r, options)
-}
-
-// NewAESKeyRequest is NewSymmetricKeyRequest with
-// CryptographicAlgorithmAES: an AES key of 128, 192 or 256 bits.
-//
-// Rust: `client.create_aes_key(length)`.
-func NewAESKeyRequest(length int32, options ...CreateOption) *CreateRequest {
-	return NewSymmetricKeyRequest(CryptographicAlgorithmAES, length, options...)
-}
-
-// NewCreateKeyPairRequest is a Create Key Pair for algorithm, length bits
-// long: Cryptographic Algorithm and Cryptographic Length are the first of
-// the common attributes (for both keys), then those of options.
-//
-// Rust: `client.create_key_pair(algorithm, length)`.
-func NewCreateKeyPairRequest(algorithm CryptographicAlgorithm, length int32, options ...CreateKeyPairOption) *CreateKeyPairRequest {
-	r := &CreateKeyPairRequest{
-		CommonAttributes: NewAttributes().
-			Add(Enumeration(TagCryptographicAlgorithm, algorithm)).
-			AddInteger(TagCryptographicLength, length),
-	}
-	for _, o := range options {
-		if o != nil {
-			o.applyCreateKeyPair(r)
-		}
-	}
-	return r
-}
-
 // NewRegisterRequest is a Register of object (SymmetricKey{...},
 // Certificate{...}...), whose Object Type is read from it: a
 // Symmetric Key is of type ObjectTypeSymmetricKey. An item that is not a
@@ -791,22 +747,6 @@ func NewMACVerifyRequest(id ID, data, mac []byte, options ...MACVerifyOption) *M
 // ---------------------------------------------------------------------------
 // The methods, where the Rust name is free in Go
 // ---------------------------------------------------------------------------
-
-// CreateSymmetricKey sends NewSymmetricKeyRequest(algorithm, length,
-// options...) and waits for the answer.
-//
-// Rust: `client.create_symmetric_key(algorithm, length).send()`.
-func (o operations) CreateSymmetricKey(ctx context.Context, algorithm CryptographicAlgorithm, length int32, options ...CreateOption) (*CreateResponse, error) {
-	return o.Create(ctx, NewSymmetricKeyRequest(algorithm, length, options...))
-}
-
-// CreateAESKey sends NewAESKeyRequest(length, options...) and waits for the
-// answer: an AES key of 128, 192 or 256 bits.
-//
-// Rust: `client.create_aes_key(length).send()`.
-func (o operations) CreateAESKey(ctx context.Context, length int32, options ...CreateOption) (*CreateResponse, error) {
-	return o.Create(ctx, NewAESKeyRequest(length, options...))
-}
 
 // ---------------------------------------------------------------------------
 // Helpers

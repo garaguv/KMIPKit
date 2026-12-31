@@ -29,9 +29,8 @@ program keeps its identifier.
 
 ```go
 func createBackupKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithName("backups"),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName("backups"))
 	if err != nil {
 		return kmipkit.ID{}, err
 	}
@@ -40,7 +39,7 @@ func createBackupKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, e
 }
 ```
 
-`CreateAESKeyFor` and others like it say the usage by what the key is for, and
+`CreateAESKey` and others like it say the usage by what the key is for, and
 `kmipkit.WithActive()` makes it *Active* in the same request: [keys made for
 one thing](../keys.md#keys-made-for-one-thing).
 

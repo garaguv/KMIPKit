@@ -174,9 +174,9 @@ class CommonPartsTest {
 
     private static void givesWhatOneRequestGives(Way way, Client client, byte[] data, int count) {
         List<byte[]> pieces = cut(data, count);
-        Id key = active(client, client.createAesKey(256).send().uniqueIdentifier());
+        Id key = active(client, client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier());
         Id macKey = active(client, client.createHmacKey(HashingAlgorithm.SHA_256, 256).send().uniqueIdentifier());
-        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048).send();
+        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN).send();
         Id secret = active(client, pair.privateKeyUniqueIdentifier());
         Id shared = active(client, pair.publicKeyUniqueIdentifier());
         EncryptResponse once = client.send(encrypt(key).data(data));
@@ -247,7 +247,7 @@ class CommonPartsTest {
     void commonPartsDecryptedAreUnverified() {
         for (String[] row : rows("parts_decrypted_are_unverified")) {
             try (Client client = Client.connect(to(row[0]))) {
-                Id key = active(client, client.createAesKey(256).send().uniqueIdentifier());
+                Id key = active(client, client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier());
                 byte[] ciphertext = client.send(encrypt(key).data(unhex(row[1]))).data();
                 try (DecryptParts parts = client.decryptParts(decrypt(key, new byte[16]))) {
                     for (byte[] piece : cut(ciphertext, 2)) {

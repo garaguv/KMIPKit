@@ -16,6 +16,7 @@ import {
   CryptographicAlgorithm,
   Item,
   ItemType,
+  KeyPurpose,
   Operation,
   Refused,
   Tag,
@@ -72,7 +73,7 @@ await main(async () => {
   try {
     // 1. A key the rule lets through, filled with the group. What would be sent
     //    shows it, without sending anything.
-    const request = createAesKeyRequest(256);
+    const request = createAesKeyRequest(256, KeyPurpose.ENCRYPT);
     if ((await client.previewRequest(request)).includes(GROUP)) {
       console.log(`the request carries the group ${GROUP}, which the program did not write`);
     }
@@ -81,7 +82,11 @@ await main(async () => {
     try {
       // 2. A key the rule refuses: nothing reaches the server.
       try {
-        const made = await client.createSymmetricKey(CryptographicAlgorithm.TRIPLE_DES, 192);
+        const made = await client.createSymmetricKey(
+          CryptographicAlgorithm.TRIPLE_DES,
+          192,
+          KeyPurpose.ENCRYPT,
+        );
         console.error('the rule let a Triple DES key through');
         await retire(client, made.uniqueIdentifier);
       } catch (error) {

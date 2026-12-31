@@ -20,7 +20,7 @@ var kms = new ClientOptions("kms.example.com")
 // A server that needs more than the standard: its profile.
 //   kms.WithProfile(Profile.Find("Cosmian KMS", "5.30.0"));
 using var connected = Client.Connect(kms);
-CreateResponse created = connected.CreateAesKey(256).WithName("backups").Send();
+CreateResponse created = connected.CreateAesKey(256, KeyPurpose.Encrypt).WithName("backups").Send();
 connected.Activate(created.UniqueIdentifier!).Send();
 ```
 

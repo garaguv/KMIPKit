@@ -13,7 +13,7 @@ import * as k from '../src/index.ts';
 import { rows, unhex } from './cases.ts';
 import './server.ts'; // names the library
 
-const { Client, Item, Operation, Tag, Version } = k;
+const { Client, Item, KeyPurpose, Operation, Tag, Version } = k;
 
 /** A client over a transport of the program that answers as `handler` says, and keeps the messages. */
 async function inMemory(
@@ -308,7 +308,7 @@ test('common_vendor_attribute_by_its_name', async () => {
   }
   const { client, sent } = await inMemory();
   await assert.rejects(
-    client.createSymmetricKey(k.CryptographicAlgorithm.AES, 256, {
+    client.createSymmetricKey(k.CryptographicAlgorithm.AES, 256, KeyPurpose.ENCRYPT, {
       attributes: new k.Attributes().addVendorAttribute(name, 365),
     }),
   );
@@ -362,10 +362,7 @@ test('common_structure_where_an_item_is_asked', async () => {
   };
   await assert.rejects(client.addAttribute('a-key', name), k.KmipError);
   const attributes = new k.Attributes(name);
-  await assert.rejects(
-    client.createAesKeyFor(128, k.KeyPurpose.ENCRYPT, { attributes }),
-    k.KmipError,
-  );
+  await assert.rejects(client.createAesKey(128, k.KeyPurpose.ENCRYPT, { attributes }), k.KmipError);
   const certificate = {
     certificateType: k.CertificateType.X_509,
     certificateValue: Buffer.of(1, 2),
@@ -827,7 +824,7 @@ test('common_parameters_in_a_request', async () => {
 
 /** Asks for the key of a line of `keys_made_for_one_thing`, to be active. */
 async function makeTheKey(client: k.Client, kind: string, args: string[]): Promise<unknown> {
-  const [first, second] = [Number(args[0]), Number(args[1])];
+  const [first, second, third] = [Number(args[0]), Number(args[1]), Number(args[2])];
   const active = { active: true };
   const block = {
     keyFormatType: k.KeyFormatType.RAW,
@@ -836,7 +833,9 @@ async function makeTheKey(client: k.Client, kind: string, args: string[]): Promi
     cryptographicLength: 128,
   };
   const all: Record<string, () => Promise<unknown>> = {
-    aes_key_for: () => client.createAesKeyFor(first, second, active),
+    aes_key: () => client.createAesKey(first, second, active),
+    symmetric_key: () => client.createSymmetricKey(first, second, third, active),
+    algorithm: () => client.createKeyPair(first, second, third, active),
     hmac_key: () => client.createHmacKey(first, second, active),
     rsa: () => client.createRsaKeyPair(first, second, active),
     ec: () => client.createEcKeyPair(first, second, active),
@@ -931,7 +930,7 @@ test('common_usage_and_date_said_again', async () => {
   const signs = new k.Attributes().addUsage(mask.SIGN | mask.CERTIFICATE_SIGN);
   const range = new k.Attributes().addItem(date(1000n)).addItem(date(2000n));
   const { ENCRYPT, SIGN } = k.KeyPurpose;
-  await assert.rejects(client.createAesKeyFor(256, ENCRYPT, { active: true, attributes: said }));
+  await assert.rejects(client.createAesKey(256, ENCRYPT, { active: true, attributes: said }));
   await assert.rejects(client.createRsaKeyPair(3072, SIGN, { privateKeyAttributes: signs }));
   await assert.rejects(client.locate({ attributes: range }));
   const values = (at: number, list: number, tag: number) =>
@@ -957,7 +956,7 @@ test('a key that is refused rejects, and is not thrown', (): Promise<void> => {
   );
   return Promise.all([inMemory(), pooled]).then(([{ client }, pool]) => {
     const seen = [client, pool].flatMap((on) => [
-      on.createAesKeyFor(100, k.KeyPurpose.ENCRYPT).catch((error: unknown) => error),
+      on.createAesKey(100, k.KeyPurpose.ENCRYPT).catch((error: unknown) => error),
       on.createHmacKey(k.HashingAlgorithm.SHA_256, 8).catch((error: unknown) => error),
       on.createRsaKeyPair(1024, k.KeyPurpose.SIGN).catch((error: unknown) => error),
       on

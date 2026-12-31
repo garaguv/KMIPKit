@@ -27,6 +27,7 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     DigitalSignatureAlgorithm,
     HashingAlgorithm,
+    KeyPurpose,
     Operation,
     PaddingMethod,
     ValidityIndicator,
@@ -80,9 +81,9 @@ def gives_what_one_request_gives(
     count: int,
 ) -> None:
     pieces = cut(data, count)
-    key = client.create_aes_key(256).unique_identifier
+    key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
     mac_key = client.create_hmac_key(HashingAlgorithm.SHA_256, 256).unique_identifier
-    pair = client.create_key_pair(CryptographicAlgorithm.RSA, 2048)
+    pair = client.create_key_pair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
     private, public = pair.private_key_unique_identifier, pair.public_key_unique_identifier
     for one in (key, mac_key, private, public):
         client.activate(one)
@@ -161,7 +162,7 @@ def test_common_parts_decrypted_are_unverified(servers: Servers) -> None:
     for script, data_hex in rows("parts_decrypted_are_unverified"):
         data = bytes.fromhex(data_hex)
         with Client(to(servers, script)) as client:
-            key = client.create_aes_key(256).unique_identifier
+            key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
             client.activate(key)
             once = client.encrypt(key, data, cryptographic_parameters=GCM, iv_counter_nonce=IV)
             assert once.data

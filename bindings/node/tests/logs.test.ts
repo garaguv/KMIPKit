@@ -13,7 +13,7 @@ import { closing, Server } from './server.ts';
 import type { LogLine } from '../src/index.ts';
 import * as kmipkit from '../src/index.ts';
 
-const { Client, Origin, Status } = kmipkit;
+const { Client, KeyPurpose, Origin, Status } = kmipkit;
 
 let server: Server;
 before(async () => {
@@ -70,7 +70,7 @@ test('the logs are off until turned on, and carry no secret', async () => {
   const lines: LogLine[] = [];
   const cycle = async (client: kmipkit.Client | kmipkit.AsyncPool) => {
     const usage = kmipkit.CryptographicUsageMask.ENCRYPT | kmipkit.CryptographicUsageMask.DECRYPT;
-    const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+    const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage });
     await client.activate(uniqueIdentifier);
     await client.encrypt(uniqueIdentifier, PLAINTEXT).catch(() => undefined);
     const { object } = await client.get(uniqueIdentifier);

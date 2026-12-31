@@ -109,10 +109,11 @@ pub(crate) fn of_several(options: &CallOptions) -> Result<(), Error> {
 ///
 /// ```no_run
 /// # use kmipkit::Client;
+/// use kmipkit::protocol::operations::KeyPurpose;
 /// use kmipkit::client::WithAttributes;
 ///
 /// # fn example(client: &mut Client) -> Result<(), kmipkit::Error> {
-/// let call = client.create_aes_key(256).name("backups").extractable(false);
+/// let call = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").extractable(false);
 /// call.validate()?;                    // can it be sent on this connection?
 /// println!("{}", call.preview()?);     // the message, without its secrets
 /// let created = call.send()?;          // the exchange
@@ -161,7 +162,9 @@ impl<O: Operation> Call<'_, O> {
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
-    /// let call = client.create_aes_key(256).name("backups");
+    /// use kmipkit::protocol::operations::KeyPurpose;
+    ///
+    /// let call = client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups");
     /// call.validate()?;
     /// call.send()?;
     /// # Ok(())
@@ -211,8 +214,10 @@ impl<O: Operation, C> Call<'_, O, C> {
     /// # use kmipkit::spec::AsynchronousIndicator;
     /// # use kmipkit::protocol::operations::CreateResponse;
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::KeyPurpose;
+    ///
     /// let asked = client
-    ///     .create_aes_key(256)
+    ///     .create_aes_key(256, KeyPurpose::Encrypt)?
     ///     .asynchronous(AsynchronousIndicator::Optional)
     ///     .send();
     /// let created = match asked {
@@ -341,11 +346,12 @@ impl<O: Operation, C> Call<'_, O, C> {
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::KeyPurpose;
     /// use kmipkit::spec::CryptographicAlgorithm;
     ///
     /// // ML-KEM is of KMIP 3.0, and some servers take it in 2.1.
     /// client
-    ///     .create_key_pair(CryptographicAlgorithm::MlKem768, 0)
+    ///     .create_key_pair(CryptographicAlgorithm::MlKem768, 0, KeyPurpose::Sign)?
     ///     .values_as_given()
     ///     .send()?;
     /// # Ok(())

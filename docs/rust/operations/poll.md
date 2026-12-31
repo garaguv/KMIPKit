@@ -27,11 +27,11 @@ done.
 use std::time::Duration;
 
 use kmipkit::Error;
-use kmipkit::protocol::operations::CreateResponse;
+use kmipkit::protocol::operations::{CreateResponse, KeyPurpose};
 use kmipkit::spec::AsynchronousIndicator;
 
 let asked = client
-    .create_aes_key(256)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .asynchronous(AsynchronousIndicator::Optional)
     .send();
 let created: CreateResponse = match asked {
@@ -58,11 +58,11 @@ program.
 use std::time::{Duration, Instant};
 
 use kmipkit::Error;
-use kmipkit::protocol::operations::CreateKeyPairResponse;
+use kmipkit::protocol::operations::{CreateKeyPairResponse, KeyPurpose};
 use kmipkit::spec::{AsynchronousIndicator, CryptographicAlgorithm};
 
 let asked = client
-    .create_key_pair(CryptographicAlgorithm::Rsa, 4096)
+    .create_key_pair(CryptographicAlgorithm::Rsa, 4096, KeyPurpose::Sign)?
     .asynchronous(AsynchronousIndicator::Mandatory)
     .send();
 let correlation_value = match asked {

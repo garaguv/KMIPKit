@@ -21,8 +21,7 @@ $0
 === rust kmip-create-key | KMIPKit: create a 256-bit AES key
 from: crates/kmipkit/examples/quickstart.rs
 let created = client
-    .create_aes_key(256)
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .send()?;
 let id = created.unique_identifier;
 $0
@@ -95,9 +94,8 @@ $0
 from: crates/kmipkit-ffi/examples/quickstart.c
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, error);
-kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT);
+kmip_status status = kmip_create_request_set_aes_key(
+    &create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
 kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK) {
     status = kmip_create(client, &create, &created, error);
@@ -181,9 +179,7 @@ $0
 
 === cpp kmip-create-key | KMIPKit: create a 256-bit AES key
 from: bindings/cpp/examples/quickstart.cpp
-const auto created = client.create_aes_key(256)
-    .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
-    .send();
+const auto created = client.create_aes_key(256, KeyPurpose::Encrypt).send();
 $0
 
 === cpp kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
@@ -237,8 +233,7 @@ try (Client client = Client.connect(options)) {
 
 === java kmip-create-key | KMIPKit: create a 256-bit AES key
 from: bindings/java/examples/Quickstart.java
-Id id = client.createAesKey(256)
-    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
+Id id = client.createAesKey(256, KeyPurpose.ENCRYPT)
     .send()
     .uniqueIdentifier();
 $0
@@ -294,9 +289,7 @@ $0
 
 === csharp kmip-create-key | KMIPKit: create a 256-bit AES key
 from: bindings/csharp/examples/Quickstart.cs
-CreateResponse created = client.CreateAesKey(256)
-    .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
-    .Send();
+CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt).Send();
 $0
 
 === csharp kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
@@ -349,9 +342,7 @@ with Client(options) as client:
 
 === python kmip-create-key | KMIPKit: create a 256-bit AES key
 from: bindings/python/examples/quickstart.py
-created = client.create_aes_key(
-    256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-)
+created = client.create_aes_key(256, KeyPurpose.ENCRYPT)
 $0
 
 === python kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
@@ -408,8 +399,7 @@ $0
 
 === go kmip-create-key | KMIPKit: create a 256-bit AES key
 from: bindings/go/examples/quickstart/main.go
-created, err := client.CreateAESKey(ctx, 256,
-	kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt)
 id := created.UniqueIdentifier
 $0
 
@@ -470,9 +460,7 @@ try {
 
 === typescript kmip-create-key | KMIPKit: create a 256-bit AES key
 from: bindings/node/examples/quickstart.ts
-const { uniqueIdentifier: key } = await client.createAesKey(256, {
-  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-});
+const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
 $0
 
 === typescript kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server

@@ -30,7 +30,7 @@ use crate::jws::base64url;
 use crate::protocol::Identifier;
 use crate::protocol::attributes::{Attribute, CryptographicParameters};
 use crate::protocol::objects::{KeyBlock, KeyInformation, KeyValue, ManagedObject};
-use crate::protocol::operations::{GetAttributesRequest, KeyWrappingSpecification};
+use crate::protocol::operations::{GetAttributesRequest, KeyPurpose, KeyWrappingSpecification};
 use crate::signing::crypto;
 use crate::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, EncodingOption, Enumeration,
@@ -462,7 +462,7 @@ impl Run<'_> {
         let made = self
             .0
             .client
-            .create_aes_key(256)
+            .create_aes_key(256, KeyPurpose::Encrypt)?
             .name(&name)
             .usage(CryptographicUsageMask::WRAP_KEY)
             .attribute(Attribute::CryptographicParameters(key_wrap()))

@@ -14,9 +14,7 @@
     "prefix": "kmip-create-key",
     "description": "KMIPKit: create a 256-bit AES key",
     "body": [
-      "CreateResponse created = client.CreateAesKey(256)",
-      "    .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)",
-      "    .Send();",
+      "CreateResponse created = client.CreateAesKey(256, KeyPurpose.Encrypt).Send();",
       "$0"
     ]
   },

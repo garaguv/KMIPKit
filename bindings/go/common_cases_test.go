@@ -523,7 +523,7 @@ func TestCommonVendorAttributeByItsName(t *testing.T) {
 		expect(t, list.VendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "other"}) == nil, "another name")
 	}
 	client, transport := commonInMemory(t)
-	_, err := client.Create(t.Context(), kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmAES, 256, kmipkit.WithVendorAttribute(name, 365)))
+	_, err := client.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithVendorAttribute(name, 365))
 	expect(t, err != nil && bytes.Contains(transport.last, written["integer"]), fmt.Sprint("create: ", err))
 	_, err = client.GetAttributes(t.Context(), kmipkit.NewGetAttributesRequest(kmipkit.TextID("key"), kmipkit.WithAttributeReference(name)))
 	expect(t, err != nil && bytes.Contains(transport.last, written["reference"]), fmt.Sprint("get attributes: ", err))
@@ -560,7 +560,7 @@ func TestCommonStructureWhereAnItemIsAsked(t *testing.T) {
 	name := new(kmipkit.ObjectName).WithValue("b-key").WithNameType(kmipkit.NameTypeUninterpretedTextString)
 	_, _ = client.AddAttribute(t.Context(), kmipkit.NewAddAttributeRequest(id, name))
 	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte{1, 2}}
-	_, _ = client.CreateAESKeyFor(t.Context(), 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(name))
+	_, _ = client.CreateAESKey(t.Context(), 128, kmipkit.KeyPurposeEncrypt, kmipkit.WithAttribute(name))
 	_, _ = client.Validate(t.Context(), new(kmipkit.ValidateRequest).WithCertificates(certificate))
 	password := kmipkit.SecretText("pass")
 	user := kmipkit.CredentialUsernameAndPassword{Username: "user", Password: &password}
@@ -1053,8 +1053,16 @@ func commonMakeTheKey(client *kmipkit.Client, kind string, args []string) (err e
 	ctx, active := context.Background(), kmipkit.WithActive()
 	number := func(at int) int32 { return int32(commonNumber(args[at])) }
 	switch kind {
-	case "aes_key_for":
-		_, err = client.CreateAESKeyFor(ctx, number(0), kmipkit.KeyPurpose(number(1)), active)
+	case "aes_key":
+		_, err = client.CreateAESKey(ctx, number(0), kmipkit.KeyPurpose(number(1)), active)
+	case "symmetric_key":
+		_, err = client.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithm(number(0)), number(1), kmipkit.KeyPurpose(number(2)), active)
+	case "algorithm":
+		var request *kmipkit.CreateKeyPairRequest
+		request, err = kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithm(number(0)), number(1), kmipkit.KeyPurpose(number(2)), active)
+		if err == nil {
+			_, err = client.CreateKeyPair(ctx, request)
+		}
 	case "hmac_key":
 		_, err = client.CreateHMACKey(ctx, kmipkit.HashingAlgorithm(number(0)), number(1), active)
 	case "rsa":
@@ -1165,7 +1173,7 @@ func TestCommonUsageAndDateSaidAgain(t *testing.T) {
 		return strings.Join(values, " ")
 	}
 	const mask, activation = kmipkit.TagCryptographicUsageMask, kmipkit.TagActivationDate
-	client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(),
+	client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt), date(1000))
 	expect(t, said(kmipkit.TagAttributes, mask) == "0000000400000000", said(kmipkit.TagAttributes, mask))
 	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8", said(kmipkit.TagAttributes, activation))

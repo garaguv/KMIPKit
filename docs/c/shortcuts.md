@@ -1,8 +1,8 @@
 # Shortcuts: the Rust calls in C
 
 Part of the [C guide](../c-abi.md). The Rust client writes the requests
-people write most in one line: `client.create_aes_key(256).name("k")
-.usage(ENCRYPT | DECRYPT).send()`. [shortcuts.md](../shortcuts.md) lists
+people write most in one line: `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k")
+.send()`. [shortcuts.md](../shortcuts.md) lists
 every such shortcut and what each fills; this page says how each is
 written in C.
 
@@ -15,11 +15,9 @@ that fill more than their arguments:
 ```c
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-/* client.create_aes_key(256): a Symmetric Key, AES, 256 bits */
-kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, &error);
-kmip_attributes_add_name(attributes, "backups", 0);              /* .name("backups") */
-kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
-                                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT); /* .usage(...) */
+/* client.create_aes_key(256, KeyPurpose::Encrypt)?: a Symmetric Key, AES, 256 bits */
+kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
+kmip_attributes_add_name(attributes, "backups", 0);              /* .name("backups") */ /* .usage(...) */
 kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK) {
     status = kmip_create(client, &create, &created, &error);    /* .send() */
@@ -47,10 +45,9 @@ What the functions have in common:
 | Rust | C |
 |---|---|
 | `client.create(object_type)` | `request.object_type = ...` of a `kmip_create_request` |
-| `client.create_symmetric_key(algorithm, length)` | `kmip_create_request_set_symmetric_key(&request, attributes, algorithm, length, &error)` |
-| `client.create_aes_key(length)` | `kmip_create_request_set_aes_key(&request, attributes, length, &error)` |
-| `client.create_key_pair(algorithm, length)` | `kmip_create_key_pair_request_set_algorithm(&request, common_attributes, algorithm, length, &error)` |
-| `client.create_aes_key_for(length, purpose)` | `kmip_create_request_set_aes_key_for(&request, attributes, length, purpose, &error)` |
+| `client.create_symmetric_key(algorithm, length, purpose)` | `kmip_create_request_set_symmetric_key(&request, attributes, algorithm, length, purpose, &error)` |
+| `client.create_aes_key(length, purpose)` | `kmip_create_request_set_aes_key(&request, attributes, length, purpose, &error)` |
+| `client.create_key_pair(algorithm, length, purpose)` | `kmip_create_key_pair_request_set_algorithm(&request, common, private, public, algorithm, length, purpose, &error)` |
 | `client.create_hmac_key(hashing_algorithm, length)` | `kmip_create_request_set_hmac_key(&request, attributes, hashing_algorithm, length, &error)` |
 | `client.create_rsa_key_pair(length, purpose)` | `kmip_create_key_pair_request_set_rsa(&request, common, private, public, length, purpose, &error)` |
 | `client.create_ec_key_pair(curve, purpose)` | `kmip_create_key_pair_request_set_ec(&request, common, private, public, curve, purpose, &error)` |
@@ -129,7 +126,7 @@ What is derived from has to be in the server, for *Derive Key* and *Active*. A k
 registered or imported does nothing until it is activated, which `kmip_attributes_add_active` does in
 the same request. This stores a password and derives a key from it; a key to derive from is made with
 `kmip_create_request_set_aes_key` and the same usage, and one to wrap with
-`kmip_create_request_set_aes_key_for` and `KMIP_KEY_PURPOSE_WRAP`, which says how it wraps.
+`kmip_create_request_set_aes_key` and `KMIP_KEY_PURPOSE_WRAP`, which says how it wraps.
 
 ```c
 static const uint8_t password[] = "correct horse battery";

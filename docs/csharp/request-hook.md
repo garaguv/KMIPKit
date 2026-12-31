@@ -115,7 +115,7 @@ with them, and an `AsyncPool`, asks it too:
 ```csharp
 using var policed = Client.Connect(options.WithRequestHook(Grouped));
 // What would be sent shows the group, without sending anything.
-Console.WriteLine(policed.PreviewRequest(policed.CreateAesKey(256).Request));
+Console.WriteLine(policed.PreviewRequest(policed.CreateAesKey(256, KeyPurpose.Encrypt).Request));
 ```
 
 On a client that exists, `client.SetRequestHook(hook)` sets another from its

@@ -297,7 +297,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      *    sent shows it, without sending anything. */
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, error);
+    kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, error);
     char *preview = NULL;
     if (status == KMIP_STATUS_OK) {
         status = kmip_request_preview(client, KMIP_OPERATION_CREATE, &create, NULL, &preview,

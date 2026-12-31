@@ -24,9 +24,10 @@ import {
   Id,
   IdKind,
   InvalidResponse,
-  JwsKey,
   jwkSet,
+  JwsKey,
   KeyFormatType,
+  KeyPurpose,
   KmipKey,
   Operation,
   Pool,
@@ -157,14 +158,10 @@ test('a reference that a server of KMIP 3.0 gave is taken back', async () => {
   });
   const pool = closing(await AsyncPool.connect(options, 2));
   const { privateKeyUniqueIdentifier: privateKey, publicKeyUniqueIdentifier: publicKey } =
-    await pool.createKeyPair(EC, 256, {
-      usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
-    });
+    await pool.createKeyPair(EC, 256, KeyPurpose.SIGN);
   assert.ok(privateKey instanceof Id && privateKey.kind === IdKind.REFERENCE);
   await pool.activate(privateKey);
-  const { uniqueIdentifier: key } = await pool.createAesKey(256, {
-    usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-  });
+  const { uniqueIdentifier: key } = await pool.createAesKey(256, KeyPurpose.ENCRYPT);
   await pool.activate(key);
   const one = closing(await Client.connect(options));
 
@@ -185,7 +182,7 @@ test('a reference that a server of KMIP 3.0 gave is taken back', async () => {
 
 test('common_key_error_after_the_server_was_asked', async () => {
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage });
   await client.activate(uniqueIdentifier);
   const tooLong = 'a'.repeat(1025);
   const [data, none] = [Buffer.from('data'), Buffer.from('none')];
@@ -202,7 +199,7 @@ test('common_key_error_after_the_server_was_asked', async () => {
 
 test('common_later_request_refused', async () => {
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage });
   await client.activate(uniqueIdentifier);
   const envelope = closing(new Envelope(uniqueIdentifier));
   const sealed = await envelope.seal(client, Buffer.from('data'), Buffer.from('none'));

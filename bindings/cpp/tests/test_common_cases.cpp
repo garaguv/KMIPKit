@@ -282,9 +282,15 @@ template <typename On>
 void make_the_key(On& client, const Row& row) {
     const std::string& kind = row[1];
     const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stol(row[at])); };
-    const auto purpose = [&] { return static_cast<KeyPurpose>(std::stoul(row[3])); };
-    if (kind == "aes_key_for") {
-        sent_by(client.create_aes_key_for(number(2), purpose()).active());
+    const auto purpose = [&](std::size_t at = 3) { return static_cast<KeyPurpose>(std::stoul(row[at])); };
+    if (kind == "aes_key") {
+        sent_by(client.create_aes_key(number(2), purpose()).active());
+    } else if (kind == "symmetric_key") {
+        const auto algorithm = static_cast<spec::CryptographicAlgorithm>(number(2));
+        sent_by(client.create_symmetric_key(algorithm, number(3), purpose(4)).active());
+    } else if (kind == "algorithm") {
+        const auto algorithm = static_cast<spec::CryptographicAlgorithm>(number(2));
+        sent_by(client.create_key_pair(algorithm, number(3), purpose(4)).active());
     } else if (kind == "hmac_key") {
         const auto hash = static_cast<spec::HashingAlgorithm>(number(2));
         sent_by(client.create_hmac_key(hash, number(3)).active());
@@ -590,7 +596,7 @@ int main() {
             }
             Connected on;
             fails([&] {
-                (void)on.client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256)
+                (void)on.client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256, kmipkit::KeyPurpose::Encrypt)
                     .vendor_attribute(name, 365).send();
             });
             fails([&] { (void)on.client.get_attributes("key").attribute({"example", "tier"}).send(); });
@@ -630,7 +636,7 @@ int main() {
             (void)error_of<InvalidResponseError>(
                 [&] { (void)on.client.add_attribute("a-key", name).send(); }, ErrorKind::InvalidResponse);
             (void)error_of<InvalidResponseError>(
-                [&] { (void)on.client.create_aes_key_for(128, KeyPurpose::Encrypt).attribute(name).send(); },
+                [&] { (void)on.client.create_aes_key(128, KeyPurpose::Encrypt).attribute(name).send(); },
                 ErrorKind::InvalidResponse);
             types::Certificate certificate{};
             certificate.with_certificate_type(spec::CertificateType::X509)
@@ -1127,7 +1133,7 @@ int main() {
             Connected on;
             const auto date = [](std::int64_t seconds) { return Item::date_time(Tag::ActivationDate, seconds); };
             fails([&] {
-                (void)on.client.create_aes_key_for(256, KeyPurpose::Encrypt).active().usage(Usage::Encrypt)
+                (void)on.client.create_aes_key(256, KeyPurpose::Encrypt).active().usage(Usage::Encrypt)
                     .attribute(date(1000)).send();
             });
             fails([&] {

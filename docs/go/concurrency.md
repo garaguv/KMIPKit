@@ -106,7 +106,7 @@ without doing anything twice:
 
 ```go
 func createWithDeadline(ctx context.Context, pool *kmipkit.AsyncPool) error {
-	_, err := pool.Create(ctx, kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")))
+	_, err := pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
 	var failure *kmipkit.Error
 	if errors.Is(err, context.DeadlineExceeded) && errors.As(err, &failure) && failure.NothingWasSent {
 		return nil // no key was made: ask again later
@@ -226,7 +226,7 @@ func createAndActivate(ctx context.Context, pool *kmipkit.Pool, request *kmipkit
 ```
 
 A `Pool` has the methods of the [shortcuts](shortcuts.md) that send
-(`pool.CreateAESKey(ctx, 256, ...)`, `pool.CreateSymmetricKey(...)`,
+(`pool.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, ...)`, `pool.CreateSymmetricKey(...)`,
 `pool.Retire(ctx, id, reason)`), and
 takes the requests the others build, as a `Client` does.
 

@@ -9,6 +9,7 @@ import {
   CryptographicAlgorithm,
   GetAttributesRequest,
   Item,
+  KeyPurpose,
   KmipError,
   Operation,
   revocationReason,
@@ -120,7 +121,7 @@ test('it is renewed for the same key and for a new one', async () => {
   const again = await byHand(renewCertificateSteps(client.version, old), client);
   assert.equal(again.created.uniqueIdentifier, fresh);
 
-  const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256);
+  const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN);
   const publicKey = String(pair.publicKeyUniqueIdentifier);
   // Without the O of the old one: it does not take the name.
   const wrong = await renewCertificate(client, fresh, {

@@ -11,8 +11,8 @@ import type { HeaderFields, Options, Retry } from 'kmipkit';
 import {
   Client,
   Connection,
-  CryptographicAlgorithm,
   CredentialType,
+  CryptographicAlgorithm,
   Encoding,
   EnumerationNames,
   Id,
@@ -20,6 +20,7 @@ import {
   Item,
   JsonDateTimes,
   JsonNumbers,
+  KeyPurpose,
   KmipError,
   Negotiation,
   Profile,
@@ -229,7 +230,7 @@ test('common_agility_renewal_of_a_reference', async () => {
   const client = closing(await Client.connect(to({ port, version: Version.V3_0 })));
   const { certificates: found } = await certificates(client, 0);
   const web = found.find(({ names }) => names[0] === 'web')!;
-  const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256);
+  const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN);
   const publicKey = pair.publicKeyUniqueIdentifier;
   await client.activate(publicKey);
   assert.deepEqual(publicKey, Id.reference(String(publicKey)));

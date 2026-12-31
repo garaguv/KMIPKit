@@ -31,7 +31,13 @@ from kmipkit import (
     _logs,
     errors,
 )
-from kmipkit.constants import CryptographicUsageMask, ResultReason, RevocationReasonCode, Status
+from kmipkit.constants import (
+    CryptographicUsageMask,
+    KeyPurpose,
+    ResultReason,
+    RevocationReasonCode,
+    Status,
+)
 
 from .conftest import Servers
 
@@ -54,7 +60,7 @@ def options(servers: Servers, **changes: object) -> Options:
 def lifecycle(client: Client) -> bytes:
     """A key's whole life, and a Get the server refuses; the key's bytes."""
     usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-    key = str(client.create_aes_key(256, usage=usage).unique_identifier)
+    key = str(client.create_aes_key(256, KeyPurpose.ENCRYPT, usage=usage).unique_identifier)
     client.activate(key)
     client.encrypt(key, PLAINTEXT)
     material = client.get(key).object.key_bytes(client.version)

@@ -12,7 +12,7 @@ use kmipkit::client::Verdict;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{ApplicationSpecificInformation, Attribute};
 use kmipkit::protocol::message::RequestMessage;
-use kmipkit::protocol::operations::{AddAttributeRequest, SetAttributeRequest};
+use kmipkit::protocol::operations::{AddAttributeRequest, KeyPurpose, SetAttributeRequest};
 use kmipkit::spec::{CryptographicAlgorithm, Enumeration, Operation, State, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::{Client, Error, Version};
@@ -609,7 +609,8 @@ fn a_recipe_without_rotate_every_is_never_due_and_nothing_is_sent() {
 fn a_key_the_program_made_otherwise_is_compared_too() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     let made = client
-        .create_symmetric_key(CryptographicAlgorithm::Blowfish, 256)
+        .create_symmetric_key(CryptographicAlgorithm::Blowfish, 256, KeyPurpose::Encrypt)
+        .unwrap()
         .name("k")
         .send()
         .unwrap();
@@ -831,7 +832,12 @@ fn a_key_of_another_recipe_is_not_rotated_with_this_one() {
 
     // Without a mark, the attributes are enough.
     guard.set_mode(Mode::Off);
-    let made = client.create_aes_key(256).name("plain").send().unwrap();
+    let made = client
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
+        .name("plain")
+        .send()
+        .unwrap();
     client.activate(&made.unique_identifier).send().unwrap();
     let options = RotateOptions::default();
     let rotated = guard.rotate(&mut client, "dek", "plain", options).unwrap();

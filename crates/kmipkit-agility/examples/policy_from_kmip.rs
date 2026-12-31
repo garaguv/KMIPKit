@@ -15,6 +15,7 @@ use kmipkit::client::UnreadableAttributes;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{CryptographicAlgorithm, Tag};
 use kmipkit::{Client, Error};
 use kmipkit_agility::{Mode, Source, Store};
@@ -91,7 +92,7 @@ fn example(
         println!("the store says of the policy: {:?}", change.kind);
     }
     match client
-        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256)
+        .create_symmetric_key(CryptographicAlgorithm::ChaCha20, 256, KeyPurpose::Encrypt)?
         .name(common::unique_name("chacha"))
         .send()
     {

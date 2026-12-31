@@ -23,11 +23,13 @@ import {
   InvalidResponse,
   Item,
   KeyFormatType,
+  KeyPurpose,
   KmipLibraryError,
   KmipServerError,
   libraryVersion,
   loadLibrary,
   MaskGenerator,
+  PaddingMethod,
   Pool,
   Profile,
   PutFunction,
@@ -37,7 +39,6 @@ import {
   ResultReason,
   revocationReason,
   RevocationReasonCode,
-  PaddingMethod,
   ServerError,
   symmetricKey,
   Tag,
@@ -181,17 +182,16 @@ const PARTS: Record<string, () => Promise<void> | void> = {
   shortcuts: () =>
     withClient(async (client) => {
       // [shortcuts]
-      // Rust: client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()
-      const { uniqueIdentifier: key } = await client.createAesKey(256, {
+      // Rust: client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()
+      const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
         name: 'backups',
-        usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
       });
       // Rust: client.get(&key).key_format(KeyFormatType::Raw).send()
       const got = await client.get(key, { keyFormatType: KeyFormatType.RAW });
       console.log(got.object.keyBytes(client.version).length, 'bytes');
 
-      // Rust: client.create_aes_key(256).name("backups").into_request()
-      const request = createAesKeyRequest(256, { name: 'backups' });
+      // Rust: client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").into_request()
+      const request = createAesKeyRequest(256, KeyPurpose.ENCRYPT, { name: 'backups' });
       await client.validateRequest(request);
       console.log(await client.previewRequest(request));
       // [/shortcuts]
@@ -214,7 +214,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
     for (const [name, settings] of Object.entries(servers)) {
       const client = await Client.connect(settings);
       try {
-        const created = await client.createAesKey(256);
+        const created = await client.createAesKey(256, KeyPurpose.ENCRYPT);
         await client.destroy(created.uniqueIdentifier);
         console.log(`${name}: a key made and destroyed, in KMIP ${versionName(client.version)}`);
       } finally {
@@ -260,7 +260,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
   preview: () =>
     withClient(async (client) => {
       // [preview]
-      const request = createAesKeyRequest(256, { name: 'backups' });
+      const request = createAesKeyRequest(256, KeyPurpose.ENCRYPT, { name: 'backups' });
       await client.validateRequest(request); // fails as send would, and sends nothing
       console.log(await client.previewRequest(request));
       // [/preview]
@@ -290,7 +290,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
 
   hook: () =>
     withClient(async (client) => {
-      const { uniqueIdentifier: key } = await client.createAesKey(256);
+      const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
       // [hook]
       const noDestroy: RequestHook = (message) => {
         for (const item of message.children(Tag.BATCH_ITEM)) {

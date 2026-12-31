@@ -32,8 +32,11 @@ The same request, written two ways:
 
 ```go
 func twoWays(ctx context.Context, client *kmipkit.Client) error {
-	// A shortcut: Rust's client.create_aes_key(256).name("backups").
-	short := kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups"))
+	// A shortcut: Rust's client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").
+	short, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("backups"))
+	if err != nil {
+		return err
+	}
 
 	// The request form: the struct of the operation, every field by hand.
 	whole := &kmipkit.CreateRequest{
@@ -41,6 +44,8 @@ func twoWays(ctx context.Context, client *kmipkit.Client) error {
 		Attributes: kmipkit.NewAttributes().
 			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
 			AddInteger(kmipkit.TagCryptographicLength, 256).
+			Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask,
+				kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)).
 			AddName("backups", kmipkit.NameTypeUninterpretedTextString),
 	}
 
@@ -337,8 +342,12 @@ func typedStructures(ctx context.Context, client *kmipkit.Client) error {
 		TagLength:              &tagLength,
 	}
 	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}
-	key, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(
-		kmipkit.CryptographicAlgorithmECDSA, 256, kmipkit.WithAttribute(curve)))
+	request, err := kmipkit.NewCreateKeyPairRequest(
+		kmipkit.CryptographicAlgorithmECDSA, 256, kmipkit.KeyPurposeSign, kmipkit.WithAttribute(curve))
+	if err != nil {
+		return err
+	}
+	key, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		return err
 	}

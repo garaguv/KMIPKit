@@ -9,17 +9,16 @@ program in one can be read by who knows another.
 
 <!-- node-example: bindings/node/tests/guide.ts#shortcuts -->
 ```ts
-// Rust: client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT).send()
-const { uniqueIdentifier: key } = await client.createAesKey(256, {
+// Rust: client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").send()
+const { uniqueIdentifier: key } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
   name: 'backups',
-  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
 });
 // Rust: client.get(&key).key_format(KeyFormatType::Raw).send()
 const got = await client.get(key, { keyFormatType: KeyFormatType.RAW });
 console.log(got.object.keyBytes(client.version).length, 'bytes');
 
-// Rust: client.create_aes_key(256).name("backups").into_request()
-const request = createAesKeyRequest(256, { name: 'backups' });
+// Rust: client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups").into_request()
+const request = createAesKeyRequest(256, KeyPurpose.ENCRYPT, { name: 'backups' });
 await client.validateRequest(request);
 console.log(await client.previewRequest(request));
 ```
@@ -40,6 +39,7 @@ RequestMessage
       Attributes
         CryptographicAlgorithm: AES
         CryptographicLength: 256
+        CryptographicUsageMask: Encrypt Decrypt
         Name
           NameValue: backups
           NameType: UninterpretedTextString
@@ -54,10 +54,9 @@ them.
 | Rust | Node.js | Operation |
 |---|---|---|
 | `create(object_type)` | `create(objectType)` | *Create* |
-| `create_symmetric_key(algorithm, length)` | `createSymmetricKey(algorithm, length)` | *Create* of a *Symmetric Key* |
-| `create_aes_key(length)` | `createAesKey(length)` | the same, AES |
-| `create_key_pair(algorithm, length)` | `createKeyPair(algorithm, length)` | *Create Key Pair* |
-| `create_aes_key_for(length, purpose)` | `createAesKeyFor(length, purpose)` | *Create* |
+| `create_symmetric_key(algorithm, length, purpose)` | `createSymmetricKey(algorithm, length, purpose)` | *Create* of a *Symmetric Key* |
+| `create_aes_key(length, purpose)` | `createAesKey(length, purpose)` | the same, AES |
+| `create_key_pair(algorithm, length, purpose)` | `createKeyPair(algorithm, length, purpose)` | *Create Key Pair* |
 | `create_hmac_key(hashing_algorithm, length)` | `createHmacKey(hashingAlgorithm, length)` | *Create* |
 | `create_rsa_key_pair(length, purpose)` | `createRsaKeyPair(length, purpose)` | *Create Key Pair* |
 | `create_ec_key_pair(curve, purpose)` | `createEcKeyPair(curve, purpose)` | *Create Key Pair* |
@@ -106,7 +105,7 @@ The other operations take only the object with their fields:
 | `.first_part()`, `.next_part(value)`, `.last_part()` | the cryptographic ones | `initIndicator: true`, `correlationValue`, `finalIndicator: true` |
 | `.asynchronous(indicator)`, `.extension_field(item)`, a setting | every call | [`call: { asynchronous, extensions, maskNames }`](requests.md#more-than-the-fields-call) |
 | `.send()` | every call | the method itself |
-| `.into_request()` | every call | the function: `createAesKeyRequest(256, { name: 'k' })` |
+| `.into_request()` | every call | the function: `createAesKeyRequest(256, KeyPurpose.ENCRYPT, { name: 'k' })` |
 | `.validate()`, `.preview()` | every call | `client.validateRequest(request)`, `client.previewRequest(request)` |
 
 ## What a shortcut fills
@@ -131,10 +130,10 @@ It can be sent (`client.send`), checked, shown, kept or added to a batch
 (`batch.add`). In a batch:
 
 ```ts
-import { CryptographicUsageMask, Id } from 'kmipkit';
+import { CryptographicUsageMask, Id, KeyPurpose } from 'kmipkit';
 
 const batch = client.batch();
-const created = batch.createAesKey(256, {
+const created = batch.createAesKey(256, KeyPurpose.ENCRYPT, {
   name: 'backups',
   usage: CryptographicUsageMask.ENCRYPT,
 });
@@ -215,14 +214,14 @@ export async function keyOfAPassword(client: Client, password: string) {
 /** A key to derive others from, and one of them. */
 export async function keyForInvoices(client: Client) {
   const of = { usage: CryptographicUsageMask.DERIVE_KEY, active: true };
-  const parent = await client.createAesKey(256, of);
+  const parent = await client.createAesKey(256, KeyPurpose.ENCRYPT, of);
   const invoices = { info: Buffer.from('invoices'), active: true };
   return await client.deriveAesKeyHkdf(parent.uniqueIdentifier, 256, KeyPurpose.ENCRYPT, invoices);
 }
 
 /** A key to wrap others with; and `key`, read wrapped with it and stored again. */
 export async function copied(client: Client, key: Identifier) {
-  const made = await client.createAesKeyFor(256, KeyPurpose.WRAP, { active: true });
+  const made = await client.createAesKey(256, KeyPurpose.WRAP, { active: true });
   const wrapped = await client.getWrappedKey(key, made.uniqueIdentifier);
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
   const aes = CryptographicAlgorithm.AES;

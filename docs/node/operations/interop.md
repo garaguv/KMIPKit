@@ -25,14 +25,14 @@ it had when the tests began. A server in production must not have it.
 Tells the server under test that a test case begins, and that it ends.
 
 ```ts
-import { InteropFunction } from 'kmipkit';
+import { InteropFunction, KeyPurpose } from 'kmipkit';
 
 const which = 'SKLC-M-1-21';
 await client.interop({
   interopFunction: InteropFunction.BEGIN,
   interopIdentifier: which,
 });
-const created = await client.createAesKey(256);
+const created = await client.createAesKey(256, KeyPurpose.ENCRYPT);
 await client.interop({
   interopFunction: InteropFunction.END,
   interopIdentifier: which,
@@ -46,7 +46,7 @@ A small program that runs several cases. Before each one it puts the server
 back as it was, and it sends the end of the case even if the case fails.
 
 ```ts
-import { Client, InteropFunction, KmipError } from 'kmipkit';
+import { Client, InteropFunction, KeyPurpose, KmipError } from 'kmipkit';
 
 /** Runs each case between its *Begin* and its *End*, and says how it went. */
 async function run(
@@ -76,7 +76,7 @@ async function run(
 
 const results = await run(client, {
   'SKLC-M-1-21': async (server) =>
-    server.destroy((await server.createAesKey(256)).uniqueIdentifier),
+    server.destroy((await server.createAesKey(256, KeyPurpose.ENCRYPT)).uniqueIdentifier),
 });
 for (const [name, result] of Object.entries(results)) console.log(name, result);
 ```

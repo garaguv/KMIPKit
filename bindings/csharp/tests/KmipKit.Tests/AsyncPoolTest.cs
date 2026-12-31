@@ -22,7 +22,7 @@ public sealed class AsyncPoolTest
         Assert.Equal(4, pool.Size);
 
         var tasks = Enumerable.Range(0, 20)
-            .Select(i => pool.CreateAesKey(256).WithName($"csharp-async-{i}").Send())
+            .Select(i => pool.CreateAesKey(256, KeyPurpose.Encrypt).WithName($"csharp-async-{i}").Send())
             .ToArray();
         var created = await Task.WhenAll(tasks);
         Assert.Equal(20, created.Length);
@@ -46,7 +46,7 @@ public sealed class AsyncPoolTest
         Assert.Equal(Tag.ResponsePayload, raw.Tag);
 
         using var batch = pool.Batch().WithUnreadableAttributes(UnreadableAttributes.Keep);
-        var rCreate = batch.Add(pool.CreateAesKey(128).WithName("csharp-async-batch").Request);
+        var rCreate = batch.Add(pool.CreateAesKey(128, KeyPurpose.Encrypt).WithName("csharp-async-batch").Request);
         var rGet = batch.Add(new GetAttributesRequest()
             .WithUniqueIdentifier(Id.Placeholder())
             .WithAttributeReferences([Structures.AttributeReference(Tag.State), Structures.AttributeReference(Tag.Name)]));
@@ -70,18 +70,18 @@ public sealed class AsyncPoolTest
         using var cts = new CancellationTokenSource();
         cts.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.PingAsync(new PingRequest(), cts.Token));
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.CreateAesKey(256).Send(cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.CreateAesKey(256, KeyPurpose.Encrypt).Send(cts.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.Retire(
             "k", Structures.RevocationReason(RevocationReasonCode.CessationOfOperation)).Send(cts.Token));
 
         // A batch that was not sent has its requests yet.
         using var batch = pool.Batch();
-        var kept = batch.Add(pool.CreateAesKey(256).Request);
+        var kept = batch.Add(pool.CreateAesKey(256, KeyPurpose.Encrypt).Request);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => batch.SendAsync(cts.Token));
         using var live = new CancellationTokenSource();
         Id created = (await batch.SendAsync(live.Token)).Get(kept).UniqueIdentifier!;
         await pool.Destroy(created).Send(live.Token);
-        Id retired = (await pool.CreateAesKey(256).Send(live.Token)).UniqueIdentifier!;
+        Id retired = (await pool.CreateAesKey(256, KeyPurpose.Encrypt).Send(live.Token)).UniqueIdentifier!;
         await pool.Retire(retired, Structures.RevocationReason(RevocationReasonCode.CessationOfOperation))
             .Send(live.Token);
 

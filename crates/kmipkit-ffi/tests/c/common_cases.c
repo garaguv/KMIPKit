@@ -1727,6 +1727,7 @@ static kmip_status make_the_key(kmip_client *client, const row *row, kmip_error 
     const int32_t first = (int32_t)strtol(row->field[2], NULL, 10);
     const int32_t second = (int32_t)strtol(row->field[3], NULL, 10);
     const uint32_t one = (uint32_t)first, two = (uint32_t)second;
+    const uint32_t three = (uint32_t)strtoul(row->field[4], NULL, 10);
     kmip_attributes *lists[3] = {kmip_attributes_new(), kmip_attributes_new(),
                                  kmip_attributes_new()};
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
@@ -1744,8 +1745,13 @@ static kmip_status make_the_key(kmip_client *client, const row *row, kmip_error 
         status = kmip_register(client, &request, &response, error);
         kmip_response_free(&response);
         kmip_item_free(key);
-    } else if (strcmp(kind, "aes_key_for") == 0) {
-        status = kmip_create_request_set_aes_key_for(&create, lists[0], first, two, error);
+    } else if (strcmp(kind, "aes_key") == 0) {
+        status = kmip_create_request_set_aes_key(&create, lists[0], first, two, error);
+    } else if (strcmp(kind, "symmetric_key") == 0) {
+        status = kmip_create_request_set_symmetric_key(&create, lists[0], one, second, three, error);
+    } else if (strcmp(kind, "algorithm") == 0) {
+        status = kmip_create_key_pair_request_set_algorithm(&pair, lists[0], lists[1], lists[2],
+                                                            one, second, three, error);
     } else if (strcmp(kind, "hmac_key") == 0) {
         status = kmip_create_request_set_hmac_key(&create, lists[0], one, second, error);
     } else if (strcmp(kind, "rsa") == 0) {
@@ -1841,9 +1847,9 @@ static void common_keys_made_for_one_thing(void)
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_attributes_count(common) == 0 && kmip_attributes_count(own) == 0);
     /* Without a request, the list. */
-    OK(kmip_create_request_set_aes_key_for(NULL, own, 256, KMIP_KEY_PURPOSE_WRAP, &error));
+    OK(kmip_create_request_set_aes_key(NULL, own, 256, KMIP_KEY_PURPOSE_WRAP, &error));
     CHECK(kmip_attributes_count(own) == 4);
-    CHECK(kmip_create_request_set_aes_key_for(NULL, own, 256, 9, NULL) ==
+    CHECK(kmip_create_request_set_aes_key(NULL, own, 256, 9, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     kmip_attributes_free(common);
     kmip_attributes_free(own);
@@ -1984,7 +1990,7 @@ static void common_usage_and_date_said_again(void)
 {
     kmip_attributes *lists[3] = {kmip_attributes_new(), kmip_attributes_new(),
                                  kmip_attributes_new()};
-    OK(kmip_create_request_set_aes_key_for(NULL, lists[0], 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
+    OK(kmip_create_request_set_aes_key(NULL, lists[0], 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
     CHECK(kmip_attributes_add_usage(lists[0], KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT));
     CHECK(only(lists[0], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 4);
     CHECK(kmip_attributes_add_date_time(lists[0], KMIP_TAG_ACTIVATION_DATE, 1000));

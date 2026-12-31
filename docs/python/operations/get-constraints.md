@@ -39,7 +39,7 @@ waiting for the refusal.
 
 ```python
 from kmipkit import Item
-from kmipkit.constants import ObjectType, Tag
+from kmipkit.constants import KeyPurpose, ObjectType, Tag
 
 
 def applies_to(rule: Item, object_type: int) -> bool:
@@ -68,7 +68,7 @@ shortest = max(length_rules(ObjectType.SYMMETRIC_KEY), default=0)
 if planned < shortest:
     print(f"a key of {planned} bits will be refused: the server asks for {shortest}")
 else:
-    print(client.create_aes_key(planned).unique_identifier)
+    print(client.create_aes_key(planned, KeyPurpose.ENCRYPT).unique_identifier)
 ```
 
 This takes the length of a rule as the minimum. KMIP does not say if it is

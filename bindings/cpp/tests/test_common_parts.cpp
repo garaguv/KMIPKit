@@ -148,10 +148,10 @@ void are_closed(P parts) {
 template <typename On>
 void gives_what_one_request_gives(On& on, Client& client, const Bytes& data, std::size_t count) {
     const auto pieces = cut(data, count);
-    const Id key = active(client, client.create_aes_key(256).send().unique_identifier);
+    const Id key = active(client, client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier);
     const Id mac_key = active(
         client, client.create_hmac_key(spec::HashingAlgorithm::SHA256, 256).send().unique_identifier);
-    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048).send();
+    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, KeyPurpose::Sign).send();
     const Id secret = active(client, pair.private_key_unique_identifier);
     const Id shared = active(client, pair.public_key_unique_identifier);
 
@@ -251,7 +251,7 @@ int main() {
         {"common_parts_decrypted_are_unverified", [] {
             for (const auto& row : rows("parts_decrypted_are_unverified")) {
                 auto client = Client::connect(to(row[0]));
-                const Id key = active(client, client.create_aes_key(256).send().unique_identifier);
+                const Id key = active(client, client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier);
                 EncryptRequest whole = encrypting(key);
                 whole.data = OperationData::of(unhex_bytes(row[1]));
                 const Bytes ciphertext = client.encrypt(whole).data.value().bytes();

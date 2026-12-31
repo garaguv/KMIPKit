@@ -57,6 +57,7 @@ from kmipkit.constants import (
     IdKind,
     KeyCompressionType,
     KeyFormatType,
+    KeyPurpose,
     KeyWrapType,
     ObjectType,
     Operation,
@@ -108,10 +109,9 @@ ENCRYPT_DECRYPT = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYP
 #: method, and the parameters Rust's call takes, in its order.
 STARTS: dict[str, tuple[str, list[str]]] = {
     "create": ("create", ["object_type"]),
-    "create_symmetric_key": ("create_symmetric_key", ["algorithm", "length"]),
-    "create_aes_key": ("create_aes_key", ["length"]),
-    "create_key_pair": ("create_key_pair", ["algorithm", "length"]),
-    "create_aes_key_for": ("create_aes_key_for", ["length", "purpose"]),
+    "create_symmetric_key": ("create_symmetric_key", ["algorithm", "length", "purpose"]),
+    "create_key_pair": ("create_key_pair", ["algorithm", "length", "purpose"]),
+    "create_aes_key": ("create_aes_key", ["length", "purpose"]),
     "create_hmac_key": ("create_hmac_key", ["hashing_algorithm", "length"]),
     "create_rsa_key_pair": ("create_rsa_key_pair", ["length", "purpose"]),
     "create_ec_key_pair": ("create_ec_key_pair", ["curve", "purpose"]),
@@ -145,16 +145,17 @@ STARTS: dict[str, tuple[str, list[str]]] = {
 #: The starts that take `name=`, and those that take `usage=` (Rust's
 #: `.name` and `.usage`).
 NAMED = {"create", "create_symmetric_key", "create_aes_key", "create_key_pair", "register"}
-KINDS = {"create_aes_key_for", "create_hmac_key", "create_rsa_key_pair"}
+KINDS = {"create_hmac_key", "create_rsa_key_pair"}
 KINDS |= {"create_ec_key_pair", "create_key_pair_of"}
 KINDS |= {"register_symmetric_key", "register_private_key", "register_public_key"}
 KINDS |= {"register_certificate"}
 NAMED |= {"locate", "re_key", "certify"} | KINDS
 WITH_USAGE = {"create", "create_symmetric_key", "create_aes_key", "create_key_pair", "register"}
+WITH_USAGE |= {"create_hmac_key", "create_rsa_key_pair", "create_ec_key_pair", "create_key_pair_of"}
 
 
-def test_there_are_the_33_starts() -> None:
-    assert len(STARTS) == 33
+def test_there_are_the_32_starts() -> None:
+    assert len(STARTS) == 32
 
 
 @pytest.mark.parametrize("sender", [Client, AsyncPool, Batch], ids=lambda c: c.__name__)
@@ -252,6 +253,7 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
         lambda b: b.create_symmetric_key(
             CryptographicAlgorithm.HMAC_SHA256,
             256,
+            KeyPurpose.ENCRYPT,
             name="m",
             usage=CryptographicUsageMask.MAC_GENERATE | CryptographicUsageMask.MAC_VERIFY,
         ),
@@ -271,8 +273,8 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
         "create_aes_key",
         lambda b: b.create_aes_key(
             256,
+            KeyPurpose.ENCRYPT,
             name="k",
-            usage=ENCRYPT_DECRYPT,
             attributes=Attributes().add_text(Tag.CONTACT_INFORMATION, "security@example.com"),
         ),
         lambda: CreateRequest(
@@ -280,19 +282,20 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
             attributes=Attributes()
             .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
             .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)
-            .add_name("k")
             .add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, ENCRYPT_DECRYPT)
+            .add_name("k")
             .add_text(Tag.CONTACT_INFORMATION, "security@example.com"),
         ),
     ),
     (
         "create_aes_key, nothing else",
-        lambda b: b.create_aes_key(128),
+        lambda b: b.create_aes_key(128, KeyPurpose.ENCRYPT),
         lambda: CreateRequest(
             object_type=ObjectType.SYMMETRIC_KEY,
             attributes=Attributes()
             .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
-            .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 128),
+            .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 128)
+            .add_usage(ENCRYPT_DECRYPT),
         ),
     ),
     (
@@ -300,8 +303,8 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
         lambda b: b.create_key_pair(
             CryptographicAlgorithm.RSA,
             2048,
+            KeyPurpose.SIGN,
             name=("signing", "verifying"),
-            usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
             common_attributes=Attributes().add_text(Tag.CONTACT_INFORMATION, "c"),
             private_key_attributes=Attributes().add_boolean(Tag.SENSITIVE, True),
             public_key_attributes=Attributes().add_text(Tag.OBJECT_GROUP, "public"),
@@ -312,12 +315,12 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
             .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 2048)
             .add_text(Tag.CONTACT_INFORMATION, "c"),
             private_key_attributes=Attributes()
-            .add_name("signing")
             .add_usage(CryptographicUsageMask.SIGN)
+            .add_name("signing")
             .add_boolean(Tag.SENSITIVE, True),
             public_key_attributes=Attributes()
-            .add_name("verifying")
             .add_usage(CryptographicUsageMask.VERIFY)
+            .add_name("verifying")
             .add_text(Tag.OBJECT_GROUP, "public"),
         ),
     ),
@@ -648,9 +651,11 @@ def test_the_arguments_may_still_be_keywords(client: Client) -> None:
 
 def test_what_a_shortcut_is_given_stays_as_it_was(client: Client) -> None:
     given = Attributes().add_raw(Item.text(Tag.ROTATE_NAME, "next"))
-    built = client.batch().create_aes_key(256, name="k", attributes=given).request
+    built = (
+        client.batch().create_aes_key(256, KeyPurpose.ENCRYPT, name="k", attributes=given).request
+    )
     assert isinstance(built, CreateRequest) and built.attributes is not None
-    assert len(given) == 1 and len(built.attributes) == 4
+    assert len(given) == 1 and len(built.attributes) == 5
     # Copied as it was given: sent as it is, not checked against KMIP 2.1.
     client.validate_request(built)
 
@@ -658,7 +663,7 @@ def test_what_a_shortcut_is_given_stays_as_it_was(client: Client) -> None:
 def test_a_shortcut_refuses_what_it_cannot_use(client: Client) -> None:
     batch = client.batch()
     with pytest.raises(TypeError, match=r"tuple \(private, public\)"):
-        batch.create_key_pair(CryptographicAlgorithm.RSA, 2048, usage=4)  # type: ignore[arg-type]
+        batch.create_key_pair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.ENCRYPT, usage=4)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="not a managed object"):
         batch.register(Item.text(Tag.CONTACT_INFORMATION, "not a key"))
     # With its object type given, any item is registered as it is.
@@ -670,7 +675,7 @@ def test_a_shortcut_refuses_what_it_cannot_use(client: Client) -> None:
     with pytest.raises(TypeError):
         batch.get_attributes("key-1", attribute_references=[None])  # type: ignore[list-item]
     with pytest.raises(TypeError):
-        batch.create_aes_key(256, name=3)  # type: ignore[arg-type]
+        batch.create_aes_key(256, KeyPurpose.ENCRYPT, name=3)  # type: ignore[arg-type]
     assert len(batch) == 0
 
 
@@ -682,7 +687,7 @@ def test_a_shortcut_refuses_what_it_cannot_use(client: Client) -> None:
 def test_create_an_aes_key_with_name_and_usage_then_get_it(
     servers: Servers, client: Client
 ) -> None:
-    created = client.create_aes_key(256, name="python-shortcut", usage=ENCRYPT_DECRYPT)
+    created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name="python-shortcut")
     key = created.unique_identifier
     assert created.object_type == ObjectType.SYMMETRIC_KEY
     got = client.get(key, key_format_type=KeyFormatType.RAW)
@@ -695,7 +700,9 @@ def test_create_an_aes_key_with_name_and_usage_then_get_it(
     assert length is not None and length.get_integer() == 256
     # What the call is sent with: Call, as for any request.
     prohibited = Call(asynchronous=AsynchronousIndicator.PROHIBITED)
-    other = client.create_symmetric_key(CryptographicAlgorithm.AES, 128, call=prohibited)
+    other = client.create_symmetric_key(
+        CryptographicAlgorithm.AES, 128, KeyPurpose.ENCRYPT, call=prohibited
+    )
     assert client.destroy(other.unique_identifier).unique_identifier == other.unique_identifier
     assert client.destroy(key).unique_identifier == key
     assert servers.stored() == 0
@@ -703,7 +710,7 @@ def test_create_an_aes_key_with_name_and_usage_then_get_it(
 
 def test_a_batch_of_shortcuts(servers: Servers, client: Client) -> None:
     batch = client.batch()
-    created = batch.create_aes_key(256, name="python-shortcut-batch", usage=ENCRYPT_DECRYPT)
+    created = batch.create_aes_key(256, KeyPurpose.ENCRYPT, name="python-shortcut-batch")
     got = batch.get(Id.placeholder())
     destroyed = batch.destroy(Id.placeholder())
     results = batch.send()
@@ -717,8 +724,10 @@ def test_the_shortcuts_of_the_asynchronous_pool(servers: Servers) -> None:
     async def run() -> None:
         async with await AsyncPool.connect(options(servers), 2) as pool:
             created = await asyncio.gather(
-                pool.create_aes_key(256, name="python-async-1", usage=ENCRYPT_DECRYPT),
-                pool.create_symmetric_key(CryptographicAlgorithm.AES, 192, name="python-async-2"),
+                pool.create_aes_key(256, KeyPurpose.ENCRYPT, name="python-async-1"),
+                pool.create_symmetric_key(
+                    CryptographicAlgorithm.AES, 192, KeyPurpose.ENCRYPT, name="python-async-2"
+                ),
                 pool.create(
                     ObjectType.SYMMETRIC_KEY,
                     attributes=Attributes().add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 128),
@@ -727,7 +736,11 @@ def test_the_shortcuts_of_the_asynchronous_pool(servers: Servers) -> None:
             got = await pool.get(created[1].unique_identifier)
             assert len(got.object.key_bytes(pool.version)) == 24
             # Validated and previewed as any request: the one of a batch.
-            request = pool.batch().create_aes_key(256, name="python-async-preview").request
+            request = (
+                pool.batch()
+                .create_aes_key(256, KeyPurpose.ENCRYPT, name="python-async-preview")
+                .request
+            )
             await pool.validate_request(request)
             assert "python-async-preview" in await pool.preview_request(request)
             for each in created:
@@ -791,10 +804,10 @@ def test_retire_revokes_only_an_active_object_then_destroys_it(
     servers: Servers, client: Client
 ) -> None:
     reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION).to_item()
-    active = str(client.create_aes_key(128).unique_identifier)
+    active = str(client.create_aes_key(128, KeyPurpose.ENCRYPT).unique_identifier)
     client.activate(active)
     assert client.retire(active, reason).unique_identifier == active
-    revoked = str(client.create_aes_key(128).unique_identifier)
+    revoked = str(client.create_aes_key(128, KeyPurpose.ENCRYPT).unique_identifier)
     client.activate(revoked)
     client.revoke(revoked, reason)
     # A state the program knows: Destroy only.
@@ -815,7 +828,7 @@ def test_retire_without_blocking(servers: Servers) -> None:
 
     async def run() -> None:
         async with await AsyncPool.connect(options(servers), 2) as pool:
-            active = str((await pool.create_aes_key(128)).unique_identifier)
+            active = str((await pool.create_aes_key(128, KeyPurpose.ENCRYPT)).unique_identifier)
             await pool.activate(active)
             assert (await pool.retire(active, reason)).unique_identifier == active
             # The first request that fails is the error: the object is gone.
@@ -839,17 +852,11 @@ def test_a_reference_the_server_gave_is_taken_back(servers: Servers) -> None:
             return (await pool.retire(key, reason)).unique_identifier
 
     with Pool(given, 2) as pool, pool.acquire() as client:
-        pair = client.create_key_pair(
-            CryptographicAlgorithm.EC,
-            256,
-            usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
-        )
+        pair = client.create_key_pair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
         private, public = pair.private_key_unique_identifier, pair.public_key_unique_identifier
         assert isinstance(private, Id) and private.kind == IdKind.REFERENCE
         client.activate(private)
-        key = client.create_aes_key(
-            256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
-        ).unique_identifier
+        key = client.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier
         client.activate(key)
         JwsKey(client, public).sign(client, private, b"a.b")
         signing: Any = private_key(pool, private, public)
@@ -1047,7 +1054,7 @@ def memory() -> Iterator[tuple[Memory, Client]]:
 def test_a_key_pair_has_no_name_for_both(memory: tuple[Memory, Client]) -> None:
     server, client = memory
     with pytest.raises(TypeError, match=r'name=\("signing", "verifying"\)'):
-        client.create_key_pair(CryptographicAlgorithm.RSA, 2048, name="pair")  # type: ignore[arg-type]
+        client.create_key_pair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN, name="pair")  # type: ignore[arg-type]
     assert not server.received
 
 
@@ -1056,8 +1063,8 @@ def test_a_key_pair_with_a_usage_for_each_key(memory: tuple[Memory, Client]) -> 
     pair = client.create_key_pair(
         CryptographicAlgorithm.RSA,
         2048,
+        KeyPurpose.SIGN,
         name=("python-signing", "python-verifying"),
-        usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
     )
     assert (pair.private_key_unique_identifier, pair.public_key_unique_identifier) == (
         "memory-1",

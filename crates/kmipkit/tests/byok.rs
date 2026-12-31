@@ -15,6 +15,7 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
 use kmipkit::protocol::message::{RequestBatchItem, ResponseBatchItem};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     CryptographicAlgorithm as Algorithm, CryptographicUsageMask, KeyFormatType, Operation,
     RecommendedCurve, ResultReason, State, Tag,
@@ -314,7 +315,8 @@ fn too_few_bytes_are_not_a_private_key() {
 fn a_key_that_may_not_leave_is_an_error_that_says_why() {
     let (mut client, shared) = connected(Version::V2_1);
     let id = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .usage(CryptographicUsageMask::ENCRYPT)
         .attribute(Attribute::CryptographicAlgorithm(Algorithm::Aes.into()))
         .attribute(Attribute::Extractable(false))

@@ -8,9 +8,8 @@ shortcuts, with the same names in Java's case
 
 ```java
 CreateResponse created = client
-    .createAesKey(256)                  // Create, Symmetric Key, AES, 256 bits
+    .createAesKey(256, KeyPurpose.ENCRYPT)                  // Create, Symmetric Key, AES, 256 bits
     .name("backups")                    // + Name
-    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
     .send();
 System.out.println("created " + created.uniqueIdentifier());
 ```
@@ -79,10 +78,9 @@ take it anyway. A variable that may be null has its type, and chooses:
 | Rust | Java | Returns, from a `Client` |
 |---|---|---|
 | `create(object_type)` | `client.create(objectType)` | `CreateCall<CreateResponse>` |
-| `create_symmetric_key(algorithm, length)` | `client.createSymmetricKey(algorithm, length)` | `CreateCall<CreateResponse>` |
-| `create_aes_key(length)` | `client.createAesKey(length)` | `CreateCall<CreateResponse>` |
-| `create_key_pair(algorithm, length)` | `client.createKeyPair(algorithm, length)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
-| `create_aes_key_for(length, purpose)` | `client.createAesKeyFor(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_symmetric_key(algorithm, length, purpose)` | `client.createSymmetricKey(algorithm, length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_aes_key(length, purpose)` | `client.createAesKey(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_key_pair(algorithm, length, purpose)` | `client.createKeyPair(algorithm, length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_hmac_key(hashing_algorithm, length)` | `client.createHmacKey(hashingAlgorithm, length)` | `CreateCall<CreateResponse>` |
 | `create_rsa_key_pair(length, purpose)` | `client.createRsaKeyPair(length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `create_ec_key_pair(curve, purpose)` | `client.createEcKeyPair(curve, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
@@ -221,7 +219,7 @@ it, and nowhere else.
 | `.first_part()`, `.next_part(value)`, `.last_part()` | `.firstPart()`, `.nextPart(correlationValue)`, `.lastPart()` | the six cryptographic calls |
 
 The attributes a refinement adds come after those the start fills, in the
-order given: `createAesKey(256).name("k").usage(...)` sends the algorithm,
+order given: `createAesKey(256, KeyPurpose.ENCRYPT).name("k").usage(...)` sends the algorithm,
 the length, the name and the mask, in that order.
 
 ## What every shortcut has
@@ -244,7 +242,7 @@ returns at once with a `CompletableFuture`:
 
 ```java
 static CompletableFuture<DestroyResponse> makeAndDestroy(AsyncPool pool) {
-    return pool.createAesKey(256)
+    return pool.createAesKey(256, KeyPurpose.ENCRYPT)
         .name("backups")
         .send()                                          // CompletableFuture<CreateResponse>
         .thenCompose(created -> pool.destroy(created.uniqueIdentifier()).send());
@@ -262,7 +260,7 @@ A batch takes requests: `.request()` gives the one a shortcut built.
 
 ```java
 try (Batch batch = client.batch()) {
-    Receipt<CreateResponse> created = batch.add(client.createAesKey(256).name("backups").request());
+    Receipt<CreateResponse> created = batch.add(client.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").request());
     Receipt<ActivateResponse> activated = batch.add(
         client.activate(Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)).request());
     BatchResults results = batch.send();
@@ -278,7 +276,7 @@ not in the request: a batch says those for its whole message
 ## Checking and previewing
 
 ```java
-CreateCall<CreateResponse> call = client.createAesKey(256).name("backups");
+CreateCall<CreateResponse> call = client.createAesKey(256, KeyPurpose.ENCRYPT).name("backups");
 call.validate();                    // can it be sent on this connection?
 System.out.println(call.preview()); // the message, without its secrets
 CreateResponse created = call.send();
@@ -323,7 +321,7 @@ Three ways, from the shortest:
 - **An operation of a vendor** is [`sendOperation`](requests.md#a-payload-you-write-yourself).
 
 ```java
-CreateResponse created = client.createAesKey(256)
+CreateResponse created = client.createAesKey(256, KeyPurpose.ENCRYPT)
     .name("backups")
     .attribute(Item.bool(Tag.SENSITIVE, true))
     .attribute(Item.text(Tag.OBJECT_GROUP, "finance"))
@@ -351,7 +349,7 @@ System.out.println(created.uniqueIdentifier() + " " + archived.uniqueIdentifiers
 | `OperationCall<Q, T>` | The operations with nothing to refine: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*. |
 
 A variable of a shortcut is written with its class, as above
-(`CreateCall<CreateResponse> call = client.createAesKey(256)`), or with
+(`CreateCall<CreateResponse> call = client.createAesKey(256, KeyPurpose.ENCRYPT)`), or with
 `var`. The Javadoc of each method names its Rust equivalent.
 
 ## What programs use most
@@ -412,14 +410,14 @@ Id ofPassword = client.deriveAesKeyPbkdf2(password, 256, KeyPurpose.ENCRYPT, sal
     .uniqueIdentifier();
 
 // A key to derive others from, and one of them.
-Id parent = client.createAesKey(256).usage(CryptographicUsageMask.DERIVE_KEY).active().send()
+Id parent = client.createAesKey(256, KeyPurpose.ENCRYPT).usage(CryptographicUsageMask.DERIVE_KEY).active().send()
     .uniqueIdentifier();
 byte[] info = "invoices".getBytes(StandardCharsets.UTF_8);
 Id forInvoices = client.deriveAesKeyHkdf(parent, 256, KeyPurpose.ENCRYPT, null, info, 0).active().send()
     .uniqueIdentifier();
 
 // A key to wrap others with; and one of them, read wrapped with it and stored again.
-Id wrapping = client.createAesKeyFor(256, KeyPurpose.WRAP).active().send().uniqueIdentifier();
+Id wrapping = client.createAesKey(256, KeyPurpose.WRAP).active().send().uniqueIdentifier();
 byte[] wrapped = client.getWrappedKey(forInvoices, wrapping, WrapMode.PADDED).send();
 Id copied = client.registerWrappedKey(CryptographicAlgorithm.AES, 256, wrapped, wrapping,
     CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT, WrapMode.PADDED).active().send()

@@ -78,9 +78,9 @@ internal static class JwtExample
     /// <summary>A new P-256 pair. A real program has the identifiers of its keys in its settings.</summary>
     private static KmsSigner NewSigner(Client client)
     {
-        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256, KeyPurpose.Sign)
             .WithAttribute(Structures.CryptographicDomainParameters(RecommendedCurve.P256))
-            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
+            .Send();
         Id privateKey = pair.PrivateKeyUniqueIdentifier!, publicKey = pair.PublicKeyUniqueIdentifier!;
         Created.Push(privateKey);
         Created.Push(publicKey);

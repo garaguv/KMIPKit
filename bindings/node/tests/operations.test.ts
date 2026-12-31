@@ -79,11 +79,10 @@ function call(on: k.Client | k.AsyncPool | k.Batch, operation: string, lines: Li
   // Those it takes on their own, by their names, before the others.
   const names = /^\w+\(([^)]*)\)/.exec(method.toString())![1]!.split(',');
   const alone = names.map((name) => name.trim()).filter((name) => /^(?!options)\w/.test(name));
-  if (alone.includes('algorithm')) {
-    const [algorithm, length, ...rest] = fields['commonAttributes'] as k.Attributes;
-    Object.assign(fields, { algorithm: algorithm!.value, length: length!.value });
-    fields['commonAttributes'] = new k.Attributes();
-    for (const each of rest) (fields['commonAttributes'] as k.Attributes).addItem(each);
+  // It says the usage of each key by itself, and these fields have their own.
+  if (alone.includes('purpose')) {
+    const request = requestOf(operation, lines);
+    return on instanceof k.Batch ? on.add(request) : on.send(request);
   }
   const given = alone.map((name) => {
     assert.ok(name in fields, `${operation}: ${name}`);

@@ -313,7 +313,7 @@ static kmip_status create_aes(kmip_client *client, int32_t length, kmip_error **
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    kmip_create_request_set_aes_key(&create, attributes, length, error);
+    kmip_create_request_set_aes_key(&create, attributes, length, KMIP_KEY_PURPOSE_ENCRYPT, error);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     kmip_status status = kmip_create(client, &create, &created, error);
     kmip_response_free(&created);

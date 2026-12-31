@@ -9,7 +9,7 @@
 //     node batch.ts
 
 import type { BatchResults, Client, Identifier, Receipt, Response } from 'kmipkit';
-import { BatchErrorContinuationOption, CryptographicUsageMask, Id } from 'kmipkit';
+import { BatchErrorContinuationOption, Id, KeyPurpose } from 'kmipkit';
 
 import { retire, run, uniqueName } from './_common.ts';
 
@@ -42,9 +42,8 @@ await run(async (client) => {
   //    shortcuts among them. The second names no object: it acts on the one the
   //    first made.
   const batch = client.batch();
-  const created = batch.createAesKey(256, {
+  const created = batch.createAesKey(256, KeyPurpose.ENCRYPT, {
     name: uniqueName('batch'),
-    usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
   const fetched = batch.get(Id.placeholder());
   const results = await batch.send();

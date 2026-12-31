@@ -235,7 +235,7 @@ func (o operations) FindByName(ctx context.Context, name string) (*Found, error)
 // If the server gives the key in clear, or wrapped with another or another way, it is a
 // StatusInvalidResponse error, and the key is not given.
 //
-// WrapModePadded is what a key made with CreateAESKeyFor(ctx, 256, KeyPurposeWrap) has. A
+// WrapModePadded is what a key made with CreateAESKey(ctx, 256, KeyPurposeWrap) has. A
 // server refuses a way that the wrapping key does not say in its Cryptographic Parameters.
 //
 // Rust: `client.get_wrapped_key(key, wrapping_key, how).send()`. From 2.0.0 on.
@@ -282,7 +282,7 @@ type WrapMode uint32
 // The ways.
 const (
 	// WrapModePadded is AES Key Wrap with padding (RFC 5649), which takes a key of any
-	// size, and is what CreateAESKeyFor gives a key to wrap.
+	// size, and is what CreateAESKey gives a key to wrap.
 	WrapModePadded WrapMode = C.KMIP_WRAP_MODE_PADDED
 	// WrapModeUnpadded is AES Key Wrap (RFC 3394), which takes a key of 16 bytes or more,
 	// in eights.

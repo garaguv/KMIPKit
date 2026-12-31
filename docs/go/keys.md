@@ -45,9 +45,8 @@ policy, not the client's identity, and the error's hint says both;
 func lifeOfAKey(ctx context.Context, client *kmipkit.Client, name string) error {
 	// 1. Create. The server makes the key; it never has to leave it. The
 	//    usage mask says what the key may do, and the server refuses the rest.
-	created, err := client.CreateAESKey(ctx, 256,
-		kmipkit.WithName(name),
-		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName(name))
 	if err != nil {
 		return err
 	}
@@ -107,9 +106,12 @@ In KMIP a name is of one object only, so each key has its own:
 
 ```go
 func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithKeyPairName("signer", "signer-public"),
-		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.KeyPurposeSign,
+		kmipkit.WithKeyPairName("signer", "signer-public"))
+	if err != nil {
+		return kmipkit.ID{}, kmipkit.ID{}, err
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
 	}
@@ -134,7 +136,7 @@ of a pair that signs only verifies. The purpose is a
 
 ```go
 func makeKeys(ctx context.Context, client *kmipkit.Client) error {
-	_, err := client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt,
+	_, err := client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt,
 		kmipkit.WithName("payments"), kmipkit.WithActive())
 	if err != nil {
 		return err
@@ -152,11 +154,13 @@ func makeKeys(ctx context.Context, client *kmipkit.Client) error {
 
 | | |
 |---|---|
-| `CreateAESKeyFor(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `CreateAESKey(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
 | `CreateHMACKey(hashingAlgorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
 | `CreateRSAKeyPair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
 | `CreateECKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `CreateKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+| `CreateSymmetricKey(ctx, algorithm, length, purpose, ...)` | A key of any other symmetric algorithm, to encrypt or to wrap |
+| `NewCreateKeyPairRequest(algorithm, length, purpose, ...)` | A pair of any other algorithm, each key with its part of the purpose |
 
 X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
 and 2.1 a pair of Curve25519 is a `CreateKeyPair` of *ECDH* and 256 bits, with
@@ -166,11 +170,10 @@ the *Recommended Curve* CURVE25519 in the *Cryptographic Domain Parameters*.
 
 What is not of the table is an error that is `StatusInvalidRequest`, and
 nothing is sent: an RSA pair of 1024 bits, an AES key to sign, a curve whose
-name does not say its length. `NewSymmetricKeyRequest` and
-`NewCreateKeyPairRequest` make any other key, with the usage that the program
-says.
+name does not say its length. The two general ones check neither the
+length nor the algorithm: the server says it.
 
-Each has a function that gives its request, for a batch: `NewAESKeyForRequest`,
+Each has a function that gives its request, for a batch: `NewAESKeyRequest`,
 `NewHMACKeyRequest`, `NewRSAKeyPairRequest`, `NewECKeyPairRequest`,
 `NewKeyPairOfRequest`.
 

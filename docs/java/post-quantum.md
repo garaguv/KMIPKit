@@ -8,7 +8,7 @@ nothing.
 ## A key pair
 
 The algorithm fixes the sizes, so the request has no length and
-`client.createKeyPair(algorithm, length)` is not used:
+`client.createKeyPair(algorithm, length, purpose)` is not used:
 
 ```java
 CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest()

@@ -42,6 +42,7 @@ import {
   Attributes,
   CryptographicUsageMask,
   Item,
+  KeyPurpose,
   ResultReason,
   ServerError,
   Tag,
@@ -54,7 +55,7 @@ const limits = Item.structure(
   Item.enumeration(Tag.USAGE_LIMITS_UNIT, UsageLimitsUnit.OBJECT),
 );
 const limited = (
-  await client.createAesKey(256, {
+  await client.createAesKey(256, KeyPurpose.ENCRYPT, {
     usage: CryptographicUsageMask.ENCRYPT,
     attributes: new Attributes(limits),
   })

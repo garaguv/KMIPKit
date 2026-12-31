@@ -36,7 +36,7 @@ public sealed class ConfigSecretTest
         Password(client, "binary", [.. "hidden"u8, 0xff]);
         Password(client, "two", "hidden"u8.ToArray());
         Password(client, "two", "hidden"u8.ToArray());
-        client.CreateAesKey(256).WithName(Named("key")).Send();
+        client.CreateAesKey(256, KeyPurpose.Encrypt).WithName(Named("key")).Send();
         string revoked = Password(client, "revoked", "hidden"u8.ToArray());
         client.Activate(revoked).Send();
         client.Revoke(revoked, Structures.RevocationReason(RevocationReasonCode.CessationOfOperation)).Send();

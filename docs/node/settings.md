@@ -223,10 +223,9 @@ What one request is sent with, in the field `call` of any operation:
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 
 ```ts
-import { CryptographicUsageMask, MaskNames } from 'kmipkit';
+import { KeyPurpose, MaskNames } from 'kmipkit';
 
-await client.createAesKey(256, {
-  usage: CryptographicUsageMask.ENCRYPT,
+await client.createAesKey(256, KeyPurpose.ENCRYPT, {
   call: { maskNames: MaskNames.NUMBER, clientCorrelationValue: 'order 4711' },
 });
 ```

@@ -121,7 +121,7 @@ int main() {
             auto opts = server.tls_options(server.other_identifier_port);
             auto client = Client::connect(opts);
 
-            auto created = client.create_aes_key(256).send();
+            auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send();
             const std::string id = created.unique_identifier.text;
 
             bool mismatch_caught = false;
@@ -179,9 +179,7 @@ int main() {
                 opts.username = "logs";
                 opts.password = Secret(password);
                 auto client = Client::connect(opts);
-                const Id key = client.create_aes_key(256)
-                                   .usage(spec::CryptographicUsageMask::Encrypt |
-                                          spec::CryptographicUsageMask::Decrypt)
+                const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                                    .send()
                                    .unique_identifier;
                 client.activate(key).send();

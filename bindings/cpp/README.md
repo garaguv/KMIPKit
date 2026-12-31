@@ -46,10 +46,8 @@ int main() {
     opts.key_file = "/etc/kmip/client.key";
 
     auto client = kmipkit::Client::connect(opts);
-    auto created = client.create_aes_key(256)
+    auto created = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
         .name("app-master-key")
-        .usage(kmipkit::spec::CryptographicUsageMask::Encrypt |
-               kmipkit::spec::CryptographicUsageMask::Decrypt)
         .send();
 
     std::cout << "Created key: " << created.unique_identifier.text << '\n';

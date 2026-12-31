@@ -92,6 +92,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use kmipkit::Error;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::telemetry::Telemetry;
 use opentelemetry_sdk::metrics::{InMemoryMetricExporter, PeriodicReader, SdkMeterProvider};
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
@@ -138,7 +139,7 @@ fn example(meters: &SdkMeterProvider) -> Result<(), Error> {
 
     let mut client = pool.acquire()?;
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)?
         .name(common::unique_name("telemetry"))
         .send()?;
     client.get(&created.unique_identifier).send()?;

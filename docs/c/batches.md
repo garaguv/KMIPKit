@@ -32,7 +32,7 @@ knowing its identifier yet.
 /* A request filled by a shortcut is batched as any other (shortcuts.md). */
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, &error);
+kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
 
 kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
 activate.unique_identifier.kind = KMIP_ID_PLACEHOLDER;   /* the object Create made */

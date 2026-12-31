@@ -6633,7 +6633,7 @@ static void test_what_was_refused_is_not_sent(void)
     OK(kmip_connect(&opts, &client, &error));
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
     OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &create, NULL, &error));
     CHECK(!kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9"));
     CHECK(kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "cafe"));
@@ -7590,26 +7590,26 @@ static void test_shortcuts(void)
     const uint32_t usage =
         KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT | KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT;
 
-    /* create_aes_key(256).name("k").usage(...): algorithm and length first, whatever the
+    /* create_aes_key(256, Encrypt).name("k"): algorithm, length and usage first, whatever the
      * list had already, then what the program adds. */
     kmip_attributes *attributes = kmip_attributes_new();
     CHECK(kmip_attributes_add_name(attributes, "abi-shortcut", 0));
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    CHECK(kmip_attributes_add_usage(attributes, usage));
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
     CHECK(create.object_type == KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
     CHECK(create.attributes == attributes);
     CHECK(kmip_attributes_count(attributes) == 4);
     CHECK(kmip_item_tag(kmip_attributes_at(attributes, 0)) == KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM);
     CHECK(kmip_item_tag(kmip_attributes_at(attributes, 1)) == KMIP_TAG_CRYPTOGRAPHIC_LENGTH);
-    CHECK(kmip_item_tag(kmip_attributes_at(attributes, 2)) == KMIP_TAG_NAME);
+    CHECK(kmip_item_tag(kmip_attributes_at(attributes, 2)) == KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK);
+    CHECK(kmip_item_tag(kmip_attributes_at(attributes, 3)) == KMIP_TAG_NAME);
 
     kmip_attributes *by_hand = kmip_attributes_new();
     CHECK(kmip_attributes_add_enumeration(by_hand, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
                                           KMIP_CRYPTOGRAPHIC_ALGORITHM_AES));
     CHECK(kmip_attributes_add_integer(by_hand, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256));
-    CHECK(kmip_attributes_add_name(by_hand, "abi-shortcut", 0));
     CHECK(kmip_attributes_add_mask(by_hand, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, usage));
+    CHECK(kmip_attributes_add_name(by_hand, "abi-shortcut", 0));
     kmip_create_request written = KMIP_CREATE_REQUEST_INIT;
     written.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     written.attributes = by_hand;
@@ -7628,43 +7628,36 @@ static void test_shortcuts(void)
     }
     kmip_response_free(&created);
 
-    /* create_symmetric_key: another algorithm. */
-    kmip_attributes *hmac = kmip_attributes_new();
-    kmip_create_request create_hmac = KMIP_CREATE_REQUEST_INIT;
-    OK(kmip_create_request_set_symmetric_key(&create_hmac, hmac,
-                                             KMIP_CRYPTOGRAPHIC_ALGORITHM_HMAC_SHA256, 256,
-                                             &error));
-    uint32_t algorithm = 0;
-    CHECK(kmip_item_get_enumeration(kmip_attributes_get(hmac, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM),
-                                    &algorithm) &&
-          algorithm == KMIP_CRYPTOGRAPHIC_ALGORITHM_HMAC_SHA256);
-    kmip_attributes_free(hmac);
+    /* The usage of the program, in the place of that of the call. */
+    CHECK(kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT));
+    CHECK(kmip_attributes_count(attributes) == 4);
 
     /* What is refused, before anything is sent. */
     kmip_create_request unsized = {0};
     kmip_error *refused = NULL;
-    CHECK(kmip_create_request_set_aes_key(&unsized, attributes, 256, &refused) ==
+    CHECK(kmip_create_request_set_aes_key(&unsized, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &refused) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(refused != NULL && strstr(kmip_error_message(refused), "_INIT") != NULL);
     kmip_error_free(refused);
-    CHECK(kmip_create_request_set_aes_key(&create, NULL, 256, NULL) ==
+    CHECK(kmip_create_request_set_aes_key(&create, NULL, 256, KMIP_KEY_PURPOSE_ENCRYPT, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_create_request_set_symmetric_key(&create, attributes, 0, 256, NULL) ==
+    CHECK(kmip_create_request_set_symmetric_key(&create, attributes, 0, 256, KMIP_KEY_PURPOSE_ENCRYPT, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     kmip_attributes_free(attributes);
     kmip_attributes_free(by_hand);
 
-    /* create_key_pair(RSA, 2048).usage(SIGN, VERIFY): the common attributes. */
+    /* create_key_pair(RSA, 2048, Sign): the common attributes, and the usage of each key. */
     kmip_attributes *common = kmip_attributes_new();
     kmip_attributes *for_private = kmip_attributes_new();
     kmip_attributes *for_public = kmip_attributes_new();
     kmip_create_key_pair_request pair = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
-    OK(kmip_create_key_pair_request_set_algorithm(&pair, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,
-                                                   2048, &error));
-    CHECK(kmip_attributes_add_usage(for_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN));
-    CHECK(kmip_attributes_add_usage(for_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY));
-    pair.private_key_attributes = for_private;
-    pair.public_key_attributes = for_public;
+    OK(kmip_create_key_pair_request_set_algorithm(&pair, common, for_private, for_public,
+                                                  KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048,
+                                                  KMIP_KEY_PURPOSE_SIGN, &error));
+    kmip_attributes *sign_by_hand = kmip_attributes_new();
+    kmip_attributes *verify_by_hand = kmip_attributes_new();
+    CHECK(kmip_attributes_add_usage(sign_by_hand, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN));
+    CHECK(kmip_attributes_add_usage(verify_by_hand, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY));
     CHECK(pair.common_attributes == common && kmip_attributes_count(common) == 2);
     kmip_attributes *common_by_hand = kmip_attributes_new();
     CHECK(kmip_attributes_add_enumeration(common_by_hand, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
@@ -7672,8 +7665,8 @@ static void test_shortcuts(void)
     CHECK(kmip_attributes_add_integer(common_by_hand, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 2048));
     kmip_create_key_pair_request pair_by_hand = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
     pair_by_hand.common_attributes = common_by_hand;
-    pair_by_hand.private_key_attributes = for_private;
-    pair_by_hand.public_key_attributes = for_public;
+    pair_by_hand.private_key_attributes = sign_by_hand;
+    pair_by_hand.public_key_attributes = verify_by_hand;
     shortcut_text = preview(client, KMIP_OPERATION_CREATE_KEY_PAIR, &pair);
     hand_text = preview(client, KMIP_OPERATION_CREATE_KEY_PAIR, &pair_by_hand);
     CHECK(strcmp(shortcut_text, hand_text) == 0);
@@ -7681,6 +7674,8 @@ static void test_shortcuts(void)
     kmip_string_free(hand_text);
     kmip_attributes_free(common);
     kmip_attributes_free(common_by_hand);
+    kmip_attributes_free(sign_by_hand);
+    kmip_attributes_free(verify_by_hand);
     kmip_attributes_free(for_private);
     kmip_attributes_free(for_public);
 

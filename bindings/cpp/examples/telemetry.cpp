@@ -47,7 +47,7 @@ int main() {
         auto client = pool.acquire();
         // A pool says how many of its connections are lent: a gauge.
         std::cout << "connections in use: " << pool.in_use() << " of " << pool.size() << '\n';
-        const Id key = client.create_aes_key(256).send().unique_identifier;
+        const Id key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier;
         // A failure is a call too, with its kind and the server's reason.
         try {
             (void)client.get("no such object").send();

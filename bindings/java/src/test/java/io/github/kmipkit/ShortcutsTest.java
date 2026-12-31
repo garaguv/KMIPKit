@@ -80,16 +80,18 @@ class ShortcutsTest {
     // ---- The list of docs/rust/shortcuts.md
 
     /** What the shortcuts of the keys of one kind take: they refuse what makes none. */
-    static final Map<String, Object[]> KINDS = Map.of(
-        "createAesKeyFor", new Object[] {256, KeyPurpose.WRAP},
-        "createHmacKey", new Object[] {HashingAlgorithm.SHA_256, 256},
-        "createRsaKeyPair", new Object[] {3072, KeyPurpose.SIGN},
-        "createEcKeyPair", new Object[] {RecommendedCurve.P_256, KeyPurpose.SIGN},
-        "createKeyPairOf", new Object[] {CryptographicAlgorithm.ED25519},
-        "registerSymmetricKey", new Object[] {CryptographicAlgorithm.AES, new byte[16], 4},
-        "registerPrivateKey", new Object[] {file("private_key"), 1, null},
-        "registerPublicKey", new Object[] {file("public_key"), 2},
-        "registerCertificate", new Object[] {file("certificate"), 2});
+    static final Map<String, Object[]> KINDS = Map.ofEntries(
+        Map.entry("createAesKey", new Object[] {256, KeyPurpose.WRAP}),
+        Map.entry("createSymmetricKey", new Object[] {CryptographicAlgorithm.CAMELLIA, 256, KeyPurpose.ENCRYPT}),
+        Map.entry("createKeyPair", new Object[] {CryptographicAlgorithm.DSA, 2048, KeyPurpose.SIGN}),
+        Map.entry("createHmacKey", new Object[] {HashingAlgorithm.SHA_256, 256}),
+        Map.entry("createRsaKeyPair", new Object[] {3072, KeyPurpose.SIGN}),
+        Map.entry("createEcKeyPair", new Object[] {RecommendedCurve.P_256, KeyPurpose.SIGN}),
+        Map.entry("createKeyPairOf", new Object[] {CryptographicAlgorithm.ED25519}),
+        Map.entry("registerSymmetricKey", new Object[] {CryptographicAlgorithm.AES, new byte[16], 4}),
+        Map.entry("registerPrivateKey", new Object[] {file("private_key"), 1, null}),
+        Map.entry("registerPublicKey", new Object[] {file("public_key"), 2}),
+        Map.entry("registerCertificate", new Object[] {file("certificate"), 2}));
 
     /** What the calls that programs use most take, in their longest form. */
     private static Object[] daily(String shortcut) {
@@ -148,10 +150,9 @@ class ShortcutsTest {
 
     static {
         STARTS.put("create", List.of(int.class));
-        STARTS.put("create_symmetric_key", List.of(int.class, int.class));
-        STARTS.put("create_aes_key", List.of(int.class));
-        STARTS.put("create_key_pair", List.of(int.class, int.class));
-        STARTS.put("create_aes_key_for", List.of(int.class, KeyPurpose.class));
+        STARTS.put("create_symmetric_key", List.of(int.class, int.class, KeyPurpose.class));
+        STARTS.put("create_key_pair", List.of(int.class, int.class, KeyPurpose.class));
+        STARTS.put("create_aes_key", List.of(int.class, KeyPurpose.class));
         STARTS.put("create_hmac_key", List.of(int.class, int.class));
         STARTS.put("create_rsa_key_pair", List.of(int.class, KeyPurpose.class));
         STARTS.put("create_ec_key_pair", List.of(int.class, KeyPurpose.class));
@@ -245,7 +246,7 @@ class ShortcutsTest {
 
     @Test
     void everyStartOfTheListIsHereUnderItsRustName() throws Exception {
-        assertEquals(33, STARTS.size());
+        assertEquals(32, STARTS.size());
         for (Map.Entry<String, List<Class<?>>> start : STARTS.entrySet()) {
             String name = camel(start.getKey());
             Class<?>[] arguments = start.getValue().toArray(Class<?>[]::new);
@@ -355,23 +356,23 @@ class ShortcutsTest {
             Attributes aes = new Attributes()
                 .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
                 .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
-                .addName("k")
                 .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, encryptDecrypt)
+                .addName("k")
                 .addItem(contact("c"));
             CreateRequest aesForm = new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(aes);
-            same(tls, echo, c -> c.createAesKey(256).name("k").usage(encryptDecrypt).attribute(contact("c")), aesForm);
-            same(tls, echo, c -> c.createSymmetricKey(CryptographicAlgorithm.AES, 256).name("k")
-                .usage(encryptDecrypt).attribute(contact("c")), aesForm);
-            same(tls, echo, c -> c.createSymmetricKey(CryptographicAlgorithm._3DES, 192),
+            same(tls, echo, c -> c.createAesKey(256, KeyPurpose.ENCRYPT).name("k").attribute(contact("c")), aesForm);
+            same(tls, echo, c -> c.createSymmetricKey(CryptographicAlgorithm.AES, 256, KeyPurpose.ENCRYPT).name("k")
+                .attribute(contact("c")), aesForm);
+            same(tls, echo, c -> c.createSymmetricKey(CryptographicAlgorithm._3DES, 192, KeyPurpose.ENCRYPT),
                 new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(new Attributes()
                     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm._3DES)
-                    .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 192)));
+                    .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 192)
+                    .addUsage(encryptDecrypt)));
 
             // Create Key Pair: attribute for both keys, the rest for one.
-            same(tls, echo, c -> c.createKeyPair(CryptographicAlgorithm.RSA, 2048)
+            same(tls, echo, c -> c.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN)
                     .name("signing", "verifying")
                     .attribute(contact("both"))
-                    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
                     .privateKeyAttribute(contact("private"))
                     .publicKeyAttribute(contact("public")),
                 new CreateKeyPairRequest()
@@ -380,12 +381,12 @@ class ShortcutsTest {
                         .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 2048)
                         .addItem(contact("both")))
                     .privateKeyAttributes(new Attributes()
-                        .addName("signing")
                         .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.SIGN)
+                        .addName("signing")
                         .addItem(contact("private")))
                     .publicKeyAttributes(new Attributes()
-                        .addName("verifying")
                         .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.VERIFY)
+                        .addName("verifying")
                         .addItem(contact("public"))));
 
             // Register: the type read from the object.
@@ -530,9 +531,10 @@ class ShortcutsTest {
         try (AsyncPool tls = AsyncPool.open(server.options(), 1);
              AsyncPool echo = AsyncPool.open(server.echoOptions(Encoding.JSON), 1)) {
             Map<Function<AsyncPool, Shortcut<?, ?, ?>>, Request<?>> cases = new LinkedHashMap<>();
-            cases.put(p -> p.createAesKey(128).name("k"), new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY)
+            cases.put(p -> p.createAesKey(128, KeyPurpose.ENCRYPT).name("k"), new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY)
                 .attributes(new Attributes().addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
-                    .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 128).addName("k")));
+                    .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 128)
+                    .addUsage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).addName("k")));
             cases.put(p -> p.encrypt("k", DATA).parameters(gcm()),
                 new EncryptRequest().uniqueIdentifier("k").data(DATA).cryptographicParameters(gcm()));
             OperationData output = OperationData.outputOf(Data.DECRYPT);
@@ -564,9 +566,8 @@ class ShortcutsTest {
     void aKeyMadeReadAndDestroyedWithShortcuts() {
         TestServer server = TestServer.get();
         try (Client client = Client.connect(server.options())) {
-            CreateResponse created = client.createAesKey(256)
+            CreateResponse created = client.createAesKey(256, KeyPurpose.ENCRYPT)
                 .name("java-shortcuts-key")
-                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
                 .send();
             assertEquals(ObjectType.SYMMETRIC_KEY, created.objectType());
             String id = created.uniqueIdentifier().text();
@@ -592,8 +593,7 @@ class ShortcutsTest {
 
             // What the test server does not do is sent, and refused by name.
             List<Shortcut<?, ?, ?>> notDone = List.of(
-                client.createKeyPair(CryptographicAlgorithm.RSA, 2048).usage(CryptographicUsageMask.SIGN,
-                    CryptographicUsageMask.VERIFY),
+                client.createKeyPair(CryptographicAlgorithm.RSA, 2048, KeyPurpose.SIGN),
                 client.certify(id),
                 client.sign(id, DATA),
                 client.signatureVerify(id, DATA, OTHER),
@@ -675,7 +675,7 @@ class ShortcutsTest {
 
             // retire of an Active key revokes it first; one already gone is the
             // server's refusal.
-            Id active = client.createAesKey(128).send().uniqueIdentifier();
+            Id active = client.createAesKey(128, KeyPurpose.ENCRYPT).send().uniqueIdentifier();
             client.activate(active).send();
             client.retire(active, reason).send();
             assertThrows(KmipException.class, () -> client.retire(active, reason).state(State.DEACTIVATED).send());
@@ -689,7 +689,7 @@ class ShortcutsTest {
     @Test
     void aClientOfAPoolHasThem() {
         try (Pool pool = Pool.open(TestServer.get().options(), 1); Client client = pool.acquire()) {
-            Id id = client.createAesKey(128).send().uniqueIdentifier();
+            Id id = client.createAesKey(128, KeyPurpose.ENCRYPT).send().uniqueIdentifier();
             client.destroy(id).send();
         }
     }
@@ -698,7 +698,7 @@ class ShortcutsTest {
     void withoutWaiting() throws Exception {
         TestServer server = TestServer.get();
         try (AsyncPool pool = AsyncPool.open(server.options(), 2)) {
-            CompletableFuture<DestroyResponse> done = pool.createAesKey(128)
+            CompletableFuture<DestroyResponse> done = pool.createAesKey(128, KeyPurpose.ENCRYPT)
                 .name("java-shortcuts-async")
                 .usage(CryptographicUsageMask.ENCRYPT)
                 .send()
@@ -714,7 +714,7 @@ class ShortcutsTest {
             // retire without waiting: an Active key is revoked, then destroyed;
             // one already gone fails the future with the server's refusal.
             Item reason = Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
-            Id active = pool.createAesKey(128).send().join().uniqueIdentifier();
+            Id active = pool.createAesKey(128, KeyPurpose.ENCRYPT).send().join().uniqueIdentifier();
             pool.activate(active).send().join();
             CompletableFuture<DestroyResponse> retired = pool.retire(active, reason).send();
             assertEquals(active.text(), retired.get(30, TimeUnit.SECONDS).uniqueIdentifier().text());
@@ -725,7 +725,7 @@ class ShortcutsTest {
                 () -> pool.retire(Id.placeholder(1), reason).send().join());
             assertEquals(ErrorKind.INVALID_REQUEST, KmipException.from(place).orElseThrow().kind());
 
-            CreateCall<CompletableFuture<CreateResponse>> call = pool.createAesKey(256).name("checked");
+            CreateCall<CompletableFuture<CreateResponse>> call = pool.createAesKey(256, KeyPurpose.ENCRYPT).name("checked");
             call.validate();
             assertTrue(call.preview().contains("checked"), call::preview);
             assertThrows(KmipException.class, () -> pool.get(Id.name("k")).validate());
@@ -735,7 +735,7 @@ class ShortcutsTest {
     @Test
     void aShortcutsRequestGoesInABatch() {
         try (Client client = Client.connect(TestServer.get().options()); Batch batch = client.batch()) {
-            Receipt<CreateResponse> created = batch.add(client.createAesKey(256).name("java-shortcuts-batch").request());
+            Receipt<CreateResponse> created = batch.add(client.createAesKey(256, KeyPurpose.ENCRYPT).name("java-shortcuts-batch").request());
             Receipt<DestroyResponse> destroyed = batch.add(
                 client.destroy(Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)).request());
             BatchResults results = batch.send();
@@ -749,7 +749,7 @@ class ShortcutsTest {
         try (Client client = Client.connect(server.options());
              Client echo = Client.connect(server.echoOptions(Encoding.JSON).vendor(Vendor.of(Cosmian.PRODUCT)))) {
             // request() is the request the shortcut fills, not a copy.
-            CreateCall<CreateResponse> call = client.createAesKey(256);
+            CreateCall<CreateResponse> call = client.createAesKey(256, KeyPurpose.ENCRYPT);
             assertSame(call.request(), call.request());
             call.request().attributes().addName("given-later");
             assertTrue(call.preview().contains("given-later"), call::preview);
@@ -778,12 +778,12 @@ class ShortcutsTest {
                 .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
                 .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.ENCRYPT));
             String asNumbers = echoed(() -> echo.send(form, new Call().maskNames(MaskNames.NUMBER)));
-            assertEquals(asNumbers, echoed(() -> echo.createAesKey(256).usage(CryptographicUsageMask.ENCRYPT)
+            assertEquals(asNumbers, echoed(() -> echo.createAesKey(256, KeyPurpose.ENCRYPT).usage(CryptographicUsageMask.ENCRYPT)
                 .call(numbers).send()));
             assertTrue(asNumbers.contains("\"CryptographicUsageMask\",\"type\":\"Integer\",\"value\":4}"), asNumbers);
             assertEquals(echoed(() -> echo.send(form, new Call().maskNames(MaskNames.NUMBER)
                     .asynchronous(AsynchronousIndicator.PROHIBITED))),
-                echoed(() -> echo.createAesKey(256).usage(CryptographicUsageMask.ENCRYPT)
+                echoed(() -> echo.createAesKey(256, KeyPurpose.ENCRYPT).usage(CryptographicUsageMask.ENCRYPT)
                     .call(new Call().maskNames(MaskNames.NUMBER)).asynchronous(AsynchronousIndicator.PROHIBITED).send()));
             // call(null): nothing more again.
             assertEquals(client.previewRequest(new GetRequest().uniqueIdentifier("k")),

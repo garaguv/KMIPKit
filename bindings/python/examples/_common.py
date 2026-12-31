@@ -39,7 +39,7 @@ from kmipkit import (
     RevocationReason,
     value_name,
 )
-from kmipkit.constants import Connection, RevocationReasonCode, Tag
+from kmipkit.constants import Connection, KeyPurpose, RevocationReasonCode, Tag
 
 
 def variable(name: str) -> str | None:
@@ -127,7 +127,7 @@ def create_aes_key(client: Client, name: str, usage: int) -> str | Id:
     """Creates an AES key of 256 bits called `name` that may do what `usage`
     says (`CryptographicUsageMask`), and gives its identifier: the shortcut
     `client.create_aes_key`, as key_lifecycle.py explains."""
-    created = client.create_aes_key(256, name=name, usage=usage)
+    created = client.create_aes_key(256, KeyPurpose.ENCRYPT, name=name, usage=usage)
     return created.unique_identifier
 
 

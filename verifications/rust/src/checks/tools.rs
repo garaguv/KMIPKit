@@ -14,6 +14,7 @@ use kmipkit::profiles::Profile;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, ObjectType, RecommendedCurve,
     SecretDataType, State, Tag,
@@ -780,9 +781,9 @@ fn probe(s: &mut Session) {
                     .connect()
                     .map_err(|error| Session::fail("connect with the profile", error))?;
                 let made = client
-                    .create_aes_key(256)
+                    .create_aes_key(256, KeyPurpose::Encrypt)
+                    .unwrap()
                     .name(&name)
-                    .usage(kit::cipher_usage())
                     .send();
                 let id = made
                     .map_err(|error| Session::fail("Create, with the profile", error))?

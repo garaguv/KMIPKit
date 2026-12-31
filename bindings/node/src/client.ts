@@ -293,13 +293,13 @@ export function closeTransport(transport: Transport): void {
  *
  *     const client = await Client.connect({ host: 'kms.example.com', caFile: 'ca.pem' });
  *     try {
- *       const { uniqueIdentifier } = await client.createAesKey(256);
+ *       const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT);
  *     } finally {
  *       await client.close();
  *     }
  *
  * Every operation is a method that takes the arguments of the Rust client's call first, for those it
- * has a shortcut for (`client.get(id)`, `client.createAesKey(256)`), and the other fields of its
+ * has a shortcut for (`client.get(id)`, `client.createAesKey(256, KeyPurpose.ENCRYPT)`), and the other fields of its
  * request in an object (`client.get(id, { keyFormatType })`); `send` sends any request object. Each
  * gives a promise of the response, or of a `KmipError`.
  *

@@ -301,7 +301,7 @@ const servers: Record<string, Options> = {
 for (const [name, settings] of Object.entries(servers)) {
   const client = await Client.connect(settings);
   try {
-    const created = await client.createAesKey(256);
+    const created = await client.createAesKey(256, KeyPurpose.ENCRYPT);
     await client.destroy(created.uniqueIdentifier);
     console.log(`${name}: a key made and destroyed, in KMIP ${versionName(client.version)}`);
   } finally {

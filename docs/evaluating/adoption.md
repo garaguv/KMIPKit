@@ -113,7 +113,7 @@ on the machine where it runs.
 ## What it costs to learn
 
 - **One shape.** Every operation is a call that takes what the operation
-  needs and is sent: in Rust, `client.create_aes_key(256).name("k").send()`.
+  needs and is sent: in Rust, `client.create_aes_key(256, KeyPurpose::Encrypt)?.name("k").send()`.
   The other languages have a request and a response per operation, with the
   same names.
 - **One page to start** in each language, from a program that runs, and a
@@ -136,6 +136,7 @@ Declare those in your own words and let one type be the only place that
 names KMIPKit:
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::{Client, Error};
 
 /// What this application needs from a key manager.
@@ -171,7 +172,7 @@ struct KmipKeys(Client);
 
 impl KeyService for KmipKeys {
     fn new_key(&mut self, name: &str) -> Result<String, ServiceError> {
-        let created = self.0.create_aes_key(256).name(name).send()?;
+        let created = self.0.create_aes_key(256, KeyPurpose::Encrypt)?.name(name).send()?;
         Ok(created.unique_identifier.to_string())
     }
 

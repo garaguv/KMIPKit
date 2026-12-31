@@ -22,6 +22,7 @@ use crate::protocol::operations::Operation;
 /// client for as long as it needs one:
 ///
 /// ```no_run
+/// use kmipkit::protocol::operations::KeyPurpose;
 /// use kmipkit::Client;
 ///
 /// let pool = Client::builder("kms.example.com").pool(4)?;
@@ -30,7 +31,7 @@ use crate::protocol::operations::Operation;
 ///         let pool = pool.clone();
 ///         std::thread::spawn(move || -> Result<(), kmipkit::Error> {
 ///             let mut client = pool.acquire()?; // waits if the four are in use
-///             client.create_aes_key(256).send()?;
+///             client.create_aes_key(256, KeyPurpose::Encrypt)?.send()?;
 ///             Ok(()) // the connection goes back to the pool here
 ///         })
 ///     })

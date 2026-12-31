@@ -13,7 +13,7 @@ arguments of Rust's call in its order (`client.encrypt(key, data)`) and fill
 what it fills (`name=`, `usage=`); `create_symmetric_key` and
 `create_aes_key` are two more (docs/python/shortcuts.md). Each of them is
 also a function of this module that returns the request without sending
-it: `encrypt_request(key, data)`, `create_aes_key_request(256, name="k")`.
+it: `encrypt_request(key, data)`, `create_aes_key_request(256, KeyPurpose.ENCRYPT)`.
 
 Generated from the C ABI, which is generated from the Rust declarations of
 the payloads (`kmipkit::protocol::operations`): the same fields, names and
@@ -3617,48 +3617,7 @@ class Operations:
         """
         return self.send(CreateRequest(object_type=object_type, attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
 
-    def create_symmetric_key(
-        self,
-        algorithm: int,
-        length: int,
-        *,
-        attributes: Attributes | None = None,
-        protection_storage_masks: Sequence[int] | None = None,
-        name: str | None = None,
-        usage: int | None = None,
-        active: bool = False,
-        call: Call | None = None,
-    ) -> CreateResponse:
-        """Sends the *Create* of Rust's `client.create_symmetric_key(algorithm, length)` and waits for the answer.
-
-        A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic
-        Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
-        `name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
-        and a *Cryptographic Usage Mask*, in that order, after them and before
-        the `attributes`. `active=True` is Rust's `.active()`.
-        """
-        return self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
-
     def create_aes_key(
-        self,
-        length: int,
-        *,
-        attributes: Attributes | None = None,
-        protection_storage_masks: Sequence[int] | None = None,
-        name: str | None = None,
-        usage: int | None = None,
-        active: bool = False,
-        call: Call | None = None,
-    ) -> CreateResponse:
-        """Sends the *Create* of Rust's `client.create_aes_key(length)` and waits for the answer.
-
-        `create_symmetric_key` with *AES*: `length` is 128, 192 or 256.
-        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`
-        and `.active()`.
-        """
-        return self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
-
-    def create_aes_key_for(
         self,
         length: int,
         purpose: int,
@@ -3666,20 +3625,48 @@ class Operations:
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
         name: str | None = None,
+        usage: int | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateResponse:
-        """Sends the *Create* of Rust's `client.create_aes_key_for(length, purpose)` and waits for the answer.
+        """Sends the *Create* of Rust's `client.create_aes_key(length, purpose)` and waits for the answer.
 
         An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
         `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
-        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key_for", (length, purpose), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+        return self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key", (length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    def create_symmetric_key(
+        self,
+        algorithm: int,
+        length: int,
+        purpose: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        usage: int | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> CreateResponse:
+        """Sends the *Create* of Rust's `client.create_symmetric_key(algorithm, length, purpose)` and waits for the answer.
+
+        A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or
+        to wrap, for what has no method of its own. The server says whether there is one.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        """
+        return self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("symmetric_key", (algorithm, length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
 
     def create_hmac_key(
         self,
@@ -3689,6 +3676,7 @@ class Operations:
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
         name: str | None = None,
+        usage: int | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateResponse:
@@ -3696,13 +3684,14 @@ class Operations:
 
         A key of `length` bits, 112 or more, to make and verify HMAC codes with a
         `HashingAlgorithm`. Another length is an `InvalidRequest`.
-        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+        return self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
 
     def create_credential(
         self,
@@ -3728,6 +3717,7 @@ class Operations:
         self,
         algorithm: int,
         length: int,
+        purpose: int,
         *,
         common_attributes: Attributes | None = None,
         private_key_attributes: Attributes | None = None,
@@ -3743,14 +3733,19 @@ class Operations:
     ) -> CreateKeyPairResponse:
         """Sends *Create Key Pair* and waits for the answer: `CreateKeyPairRequest` has its fields.
 
-        Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`.
-        `name=(private, public)` and `usage=(private, public)` are Rust's
-        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
-        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
-        one of each in the `public_key_attributes`. `active=True` is Rust's `.active()`.
+        Rust: `client.create_key_pair(algorithm, length, purpose)`.
+        A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can
+        only do its part of `purpose`, for what has no method of its own. The server says
+        whether there is one.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
+
+        The server decides whether the private key may leave it. As `private_key_attributes` give
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_rsa_key_pair(
         self,
@@ -3765,6 +3760,7 @@ class Operations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
@@ -3773,14 +3769,15 @@ class Operations:
         An RSA pair of 2048 bits or more, each of whose keys can only do its part of
         `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
         is an `InvalidRequest`.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_ec_key_pair(
         self,
@@ -3795,6 +3792,7 @@ class Operations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
@@ -3805,14 +3803,15 @@ class Operations:
         does not say is an `InvalidRequest`.
         KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
         bits, with the curve.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_key_pair_of(
         self,
@@ -3826,6 +3825,7 @@ class Operations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
@@ -3833,14 +3833,15 @@ class Operations:
 
         A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
         X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_split_key(
         self,
@@ -4928,48 +4929,7 @@ class AsyncOperations:
         """
         return await self.send(CreateRequest(object_type=object_type, attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
 
-    async def create_symmetric_key(
-        self,
-        algorithm: int,
-        length: int,
-        *,
-        attributes: Attributes | None = None,
-        protection_storage_masks: Sequence[int] | None = None,
-        name: str | None = None,
-        usage: int | None = None,
-        active: bool = False,
-        call: Call | None = None,
-    ) -> CreateResponse:
-        """Sends the *Create* of Rust's `client.create_symmetric_key(algorithm, length)` without blocking.
-
-        A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic
-        Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
-        `name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
-        and a *Cryptographic Usage Mask*, in that order, after them and before
-        the `attributes`. `active=True` is Rust's `.active()`.
-        """
-        return await self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
-
     async def create_aes_key(
-        self,
-        length: int,
-        *,
-        attributes: Attributes | None = None,
-        protection_storage_masks: Sequence[int] | None = None,
-        name: str | None = None,
-        usage: int | None = None,
-        active: bool = False,
-        call: Call | None = None,
-    ) -> CreateResponse:
-        """Sends the *Create* of Rust's `client.create_aes_key(length)` without blocking.
-
-        `create_symmetric_key` with *AES*: `length` is 128, 192 or 256.
-        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`
-        and `.active()`.
-        """
-        return await self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
-
-    async def create_aes_key_for(
         self,
         length: int,
         purpose: int,
@@ -4977,20 +4937,48 @@ class AsyncOperations:
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
         name: str | None = None,
+        usage: int | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateResponse:
-        """Sends the *Create* of Rust's `client.create_aes_key_for(length, purpose)` without blocking.
+        """Sends the *Create* of Rust's `client.create_aes_key(length, purpose)` without blocking.
 
         An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
         `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
-        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key_for", (length, purpose), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+        return await self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key", (length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
+
+    async def create_symmetric_key(
+        self,
+        algorithm: int,
+        length: int,
+        purpose: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        usage: int | None = None,
+        active: bool = False,
+        call: Call | None = None,
+    ) -> CreateResponse:
+        """Sends the *Create* of Rust's `client.create_symmetric_key(algorithm, length, purpose)` without blocking.
+
+        A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or
+        to wrap, for what has no method of its own. The server says whether there is one.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        """
+        return await self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("symmetric_key", (algorithm, length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
 
     async def create_hmac_key(
         self,
@@ -5000,6 +4988,7 @@ class AsyncOperations:
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
         name: str | None = None,
+        usage: int | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateResponse:
@@ -5007,13 +4996,14 @@ class AsyncOperations:
 
         A key of `length` bits, 112 or more, to make and verify HMAC codes with a
         `HashingAlgorithm`. Another length is an `InvalidRequest`.
-        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks), call)
+        return await self.send(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks), call)
 
     async def create_credential(
         self,
@@ -5039,6 +5029,7 @@ class AsyncOperations:
         self,
         algorithm: int,
         length: int,
+        purpose: int,
         *,
         common_attributes: Attributes | None = None,
         private_key_attributes: Attributes | None = None,
@@ -5054,14 +5045,19 @@ class AsyncOperations:
     ) -> CreateKeyPairResponse:
         """Sends *Create Key Pair* without blocking: `CreateKeyPairRequest` has its fields.
 
-        Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`.
-        `name=(private, public)` and `usage=(private, public)` are Rust's
-        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
-        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
-        one of each in the `public_key_attributes`. `active=True` is Rust's `.active()`.
+        Rust: `client.create_key_pair(algorithm, length, purpose)`.
+        A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can
+        only do its part of `purpose`, for what has no method of its own. The server says
+        whether there is one.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
+
+        The server decides whether the private key may leave it. As `private_key_attributes` give
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_rsa_key_pair(
         self,
@@ -5076,6 +5072,7 @@ class AsyncOperations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
@@ -5084,14 +5081,15 @@ class AsyncOperations:
         An RSA pair of 2048 bits or more, each of whose keys can only do its part of
         `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
         is an `InvalidRequest`.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_ec_key_pair(
         self,
@@ -5106,6 +5104,7 @@ class AsyncOperations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
@@ -5116,14 +5115,15 @@ class AsyncOperations:
         does not say is an `InvalidRequest`.
         KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
         bits, with the curve.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_key_pair_of(
         self,
@@ -5137,6 +5137,7 @@ class AsyncOperations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
@@ -5144,14 +5145,15 @@ class AsyncOperations:
 
         A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
         X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_split_key(
         self,
@@ -6229,46 +6231,7 @@ class BatchOperations:
         """
         return self.add(CreateRequest(object_type=object_type, attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks))
 
-    def create_symmetric_key(
-        self,
-        algorithm: int,
-        length: int,
-        *,
-        attributes: Attributes | None = None,
-        protection_storage_masks: Sequence[int] | None = None,
-        name: str | None = None,
-        usage: int | None = None,
-        active: bool = False,
-    ) -> Receipt[CreateResponse]:
-        """Adds to the batch the *Create* of Rust's `client.create_symmetric_key(algorithm, length)`.
-
-        A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic
-        Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
-        `name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
-        and a *Cryptographic Usage Mask*, in that order, after them and before
-        the `attributes`. `active=True` is Rust's `.active()`.
-        """
-        return self.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks))
-
     def create_aes_key(
-        self,
-        length: int,
-        *,
-        attributes: Attributes | None = None,
-        protection_storage_masks: Sequence[int] | None = None,
-        name: str | None = None,
-        usage: int | None = None,
-        active: bool = False,
-    ) -> Receipt[CreateResponse]:
-        """Adds to the batch the *Create* of Rust's `client.create_aes_key(length)`.
-
-        `create_symmetric_key` with *AES*: `length` is 128, 192 or 256.
-        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`
-        and `.active()`.
-        """
-        return self.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks))
-
-    def create_aes_key_for(
         self,
         length: int,
         purpose: int,
@@ -6276,19 +6239,46 @@ class BatchOperations:
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
         name: str | None = None,
+        usage: int | None = None,
         active: bool = False,
     ) -> Receipt[CreateResponse]:
-        """Adds to the batch the *Create* of Rust's `client.create_aes_key_for(length, purpose)`.
+        """Adds to the batch the *Create* of Rust's `client.create_aes_key(length, purpose)`.
 
         An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
         `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
-        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key_for", (length, purpose), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
+        return self.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key", (length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks))
+
+    def create_symmetric_key(
+        self,
+        algorithm: int,
+        length: int,
+        purpose: int,
+        *,
+        attributes: Attributes | None = None,
+        protection_storage_masks: Sequence[int] | None = None,
+        name: str | None = None,
+        usage: int | None = None,
+        active: bool = False,
+    ) -> Receipt[CreateResponse]:
+        """Adds to the batch the *Create* of Rust's `client.create_symmetric_key(algorithm, length, purpose)`.
+
+        A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or
+        to wrap, for what has no method of its own. The server says whether there is one.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
+
+        The server decides whether the key may be taken out of it. Give as `attributes`
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
+        """
+        return self.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("symmetric_key", (algorithm, length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks))
 
     def create_hmac_key(
         self,
@@ -6298,19 +6288,21 @@ class BatchOperations:
         attributes: Attributes | None = None,
         protection_storage_masks: Sequence[int] | None = None,
         name: str | None = None,
+        usage: int | None = None,
         active: bool = False,
     ) -> Receipt[CreateResponse]:
         """Adds to the batch the *Create* of Rust's `client.create_hmac_key(hashing_algorithm, length)`.
 
         A key of `length` bits, 112 or more, to make and verify HMAC codes with a
         `HashingAlgorithm`. Another length is an `InvalidRequest`.
-        `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+        `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+        takes the place of that of the call, and `.active()`.
 
         The server decides whether the key may be taken out of it. Give as `attributes`
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks))
+        return self.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks))
 
     def create_credential(
         self,
@@ -6334,6 +6326,7 @@ class BatchOperations:
         self,
         algorithm: int,
         length: int,
+        purpose: int,
         *,
         common_attributes: Attributes | None = None,
         private_key_attributes: Attributes | None = None,
@@ -6348,14 +6341,19 @@ class BatchOperations:
     ) -> Receipt[CreateKeyPairResponse]:
         """Adds *Create Key Pair* to the batch: `CreateKeyPairRequest` has its fields.
 
-        Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`.
-        `name=(private, public)` and `usage=(private, public)` are Rust's
-        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
-        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
-        one of each in the `public_key_attributes`. `active=True` is Rust's `.active()`.
+        Rust: `client.create_key_pair(algorithm, length, purpose)`.
+        A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can
+        only do its part of `purpose`, for what has no method of its own. The server says
+        whether there is one.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
+
+        The server decides whether the private key may leave it. As `private_key_attributes` give
+        `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+        `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_rsa_key_pair(
         self,
@@ -6370,6 +6368,7 @@ class BatchOperations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
     ) -> Receipt[CreateKeyPairResponse]:
         """Adds to the batch the *Create Key Pair* of Rust's `client.create_rsa_key_pair(length, purpose)`.
@@ -6377,14 +6376,15 @@ class BatchOperations:
         An RSA pair of 2048 bits or more, each of whose keys can only do its part of
         `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
         is an `InvalidRequest`.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_ec_key_pair(
         self,
@@ -6399,6 +6399,7 @@ class BatchOperations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
     ) -> Receipt[CreateKeyPairResponse]:
         """Adds to the batch the *Create Key Pair* of Rust's `client.create_ec_key_pair(curve, purpose)`.
@@ -6408,14 +6409,15 @@ class BatchOperations:
         does not say is an `InvalidRequest`.
         KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
         bits, with the curve.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_key_pair_of(
         self,
@@ -6429,20 +6431,22 @@ class BatchOperations:
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
         name: tuple[str, str] | None = None,
+        usage: tuple[int, int] | None = None,
         active: bool = False,
     ) -> Receipt[CreateKeyPairResponse]:
         """Adds to the batch the *Create Key Pair* of Rust's `client.create_key_pair_of(algorithm)`.
 
         A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
         X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
-        `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-        and `.active()`.
+        `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+        `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+        of the call, and `.active()`.
 
         The server decides whether the private key may leave it. As `private_key_attributes` give
         `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
         `add_boolean(Tag.EXTRACTABLE, False)`, never.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_split_key(
         self,
@@ -7429,34 +7433,9 @@ def create_request(
     return CreateRequest(object_type=object_type, attributes=_shortcuts.attributes(attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks)
 
 
-def create_symmetric_key_request(
-    algorithm: int,
-    length: int,
-    *,
-    attributes: Attributes | None = None,
-    protection_storage_masks: Sequence[int] | None = None,
-    name: str | None = None,
-    usage: int | None = None,
-    active: bool = False,
-) -> CreateRequest:
-    """The *Create* request of `client.create_symmetric_key`, without sending it.
-
-    Rust: `client.create_symmetric_key(algorithm, length).into_request()`. The arguments are those of
-    `client.create_symmetric_key`; send the request with `client.send`, check it
-    with `client.validate_request`, see it with `client.preview_request`,
-    or add it to a batch with `batch.add`.
-
-    A *Create* of a *Symmetric Key* whose attributes start with *Cryptographic
-    Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
-    `name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
-    and a *Cryptographic Usage Mask*, in that order, after them and before
-    the `attributes`. `active=True` is Rust's `.active()`.
-    """
-    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks)
-
-
 def create_aes_key_request(
     length: int,
+    purpose: int,
     *,
     attributes: Attributes | None = None,
     protection_storage_masks: Sequence[int] | None = None,
@@ -7466,43 +7445,51 @@ def create_aes_key_request(
 ) -> CreateRequest:
     """The *Create* request of `client.create_aes_key`, without sending it.
 
-    Rust: `client.create_aes_key(length).into_request()`. The arguments are those of
+    Rust: `client.create_aes_key(length, purpose).into_request()`. The arguments are those of
     `client.create_aes_key`; send the request with `client.send`, check it
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
 
-    `create_symmetric_key` with *AES*: `length` is 128, 192 or 256.
-    `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`
-    and `.active()`.
+    An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
+    `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
+    `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+    takes the place of that of the call, and `.active()`.
+
+    The server decides whether the key may be taken out of it. Give as `attributes`
+    `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+    `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks)
+    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key", (length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks)
 
 
-def create_aes_key_for_request(
+def create_symmetric_key_request(
+    algorithm: int,
     length: int,
     purpose: int,
     *,
     attributes: Attributes | None = None,
     protection_storage_masks: Sequence[int] | None = None,
     name: str | None = None,
+    usage: int | None = None,
     active: bool = False,
 ) -> CreateRequest:
-    """The *Create* request of `client.create_aes_key_for`, without sending it.
+    """The *Create* request of `client.create_symmetric_key`, without sending it.
 
-    Rust: `client.create_aes_key_for(length, purpose).into_request()`. The arguments are those of
-    `client.create_aes_key_for`; send the request with `client.send`, check it
+    Rust: `client.create_symmetric_key(algorithm, length, purpose).into_request()`. The arguments are those of
+    `client.create_symmetric_key`; send the request with `client.send`, check it
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
 
-    An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
-    `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
-    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+    A key of any symmetric `CryptographicAlgorithm`, `length` bits long, to encrypt or
+    to wrap, for what has no method of its own. The server says whether there is one.
+    `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+    takes the place of that of the call, and `.active()`.
 
     The server decides whether the key may be taken out of it. Give as `attributes`
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("aes_key_for", (length, purpose), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
+    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("symmetric_key", (algorithm, length, purpose), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks)
 
 
 def create_hmac_key_request(
@@ -7512,6 +7499,7 @@ def create_hmac_key_request(
     attributes: Attributes | None = None,
     protection_storage_masks: Sequence[int] | None = None,
     name: str | None = None,
+    usage: int | None = None,
     active: bool = False,
 ) -> CreateRequest:
     """The *Create* request of `client.create_hmac_key`, without sending it.
@@ -7523,44 +7511,14 @@ def create_hmac_key_request(
 
     A key of `length` bits, 112 or more, to make and verify HMAC codes with a
     `HashingAlgorithm`. Another length is an `InvalidRequest`.
-    `name=` and `active=True` are Rust's `.name(text)` and `.active()`.
+    `name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`, which
+    takes the place of that of the call, and `.active()`.
 
     The server decides whether the key may be taken out of it. Give as `attributes`
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, active=active), protection_storage_masks=protection_storage_masks)
-
-
-def create_key_pair_request(
-    algorithm: int,
-    length: int,
-    *,
-    common_attributes: Attributes | None = None,
-    private_key_attributes: Attributes | None = None,
-    public_key_attributes: Attributes | None = None,
-    common_protection_storage_masks: Sequence[int] | None = None,
-    private_protection_storage_masks: Sequence[int] | None = None,
-    public_protection_storage_masks: Sequence[int] | None = None,
-    seed: Bytes | None = None,
-    name: tuple[str, str] | None = None,
-    usage: tuple[int, int] | None = None,
-    active: bool = False,
-) -> CreateKeyPairRequest:
-    """The *Create Key Pair* request of `client.create_key_pair`, without sending it.
-
-    Rust: `client.create_key_pair(algorithm, length).into_request()`. The arguments are those of
-    `client.create_key_pair`; send the request with `client.send`, check it
-    with `client.validate_request`, see it with `client.preview_request`,
-    or add it to a batch with `batch.add`.
-
-    `algorithm` and `length` start the `common_attributes`.
-    `name=(private, public)` and `usage=(private, public)` are Rust's
-    `.name(private, public)` and `.usage(private, public)`: a *Name* and a
-    *Cryptographic Usage Mask* first in the `private_key_attributes`, and
-    one of each in the `public_key_attributes`. `active=True` is Rust's `.active()`.
-    """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=_shortcuts.key("hmac_key", (hashing_algorithm, length), attributes, name=name, usage=usage, active=active), protection_storage_masks=protection_storage_masks)
 
 
 def create_rsa_key_pair_request(
@@ -7575,6 +7533,7 @@ def create_rsa_key_pair_request(
     public_protection_storage_masks: Sequence[int] | None = None,
     seed: Bytes | None = None,
     name: tuple[str, str] | None = None,
+    usage: tuple[int, int] | None = None,
     active: bool = False,
 ) -> CreateKeyPairRequest:
     """The *Create Key Pair* request of `client.create_rsa_key_pair`, without sending it.
@@ -7587,14 +7546,15 @@ def create_rsa_key_pair_request(
     An RSA pair of 2048 bits or more, each of whose keys can only do its part of
     `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
     is an `InvalidRequest`.
-    `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-    and `.active()`.
+    `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+    `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+    of the call, and `.active()`.
 
     The server decides whether the private key may leave it. As `private_key_attributes` give
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("rsa", (length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("rsa", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("rsa", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def create_ec_key_pair_request(
@@ -7609,6 +7569,7 @@ def create_ec_key_pair_request(
     public_protection_storage_masks: Sequence[int] | None = None,
     seed: Bytes | None = None,
     name: tuple[str, str] | None = None,
+    usage: tuple[int, int] | None = None,
     active: bool = False,
 ) -> CreateKeyPairRequest:
     """The *Create Key Pair* request of `client.create_ec_key_pair`, without sending it.
@@ -7623,14 +7584,52 @@ def create_ec_key_pair_request(
     does not say is an `InvalidRequest`.
     KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
     bits, with the curve.
-    `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-    and `.active()`.
+    `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+    `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+    of the call, and `.active()`.
 
     The server decides whether the private key may leave it. As `private_key_attributes` give
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("ec", (curve, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("ec", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("ec", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+
+
+def create_key_pair_request(
+    algorithm: int,
+    length: int,
+    purpose: int,
+    *,
+    common_attributes: Attributes | None = None,
+    private_key_attributes: Attributes | None = None,
+    public_key_attributes: Attributes | None = None,
+    common_protection_storage_masks: Sequence[int] | None = None,
+    private_protection_storage_masks: Sequence[int] | None = None,
+    public_protection_storage_masks: Sequence[int] | None = None,
+    seed: Bytes | None = None,
+    name: tuple[str, str] | None = None,
+    usage: tuple[int, int] | None = None,
+    active: bool = False,
+) -> CreateKeyPairRequest:
+    """The *Create Key Pair* request of `client.create_key_pair`, without sending it.
+
+    Rust: `client.create_key_pair(algorithm, length, purpose).into_request()`. The arguments are those of
+    `client.create_key_pair`; send the request with `client.send`, check it
+    with `client.validate_request`, see it with `client.preview_request`,
+    or add it to a batch with `batch.add`.
+
+    A pair of any `CryptographicAlgorithm`, `length` bits long, each of whose keys can
+    only do its part of `purpose`, for what has no method of its own. The server says
+    whether there is one.
+    `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+    `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+    of the call, and `.active()`.
+
+    The server decides whether the private key may leave it. As `private_key_attributes` give
+    `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
+    `add_boolean(Tag.EXTRACTABLE, False)`, never.
+    """
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm", (algorithm, length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def create_key_pair_of_request(
@@ -7644,6 +7643,7 @@ def create_key_pair_of_request(
     public_protection_storage_masks: Sequence[int] | None = None,
     seed: Bytes | None = None,
     name: tuple[str, str] | None = None,
+    usage: tuple[int, int] | None = None,
     active: bool = False,
 ) -> CreateKeyPairRequest:
     """The *Create Key Pair* request of `client.create_key_pair_of`, without sending it.
@@ -7655,14 +7655,15 @@ def create_key_pair_of_request(
 
     A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
     X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
-    `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
-    and `.active()`.
+    `name=(private, public)`, `usage=(private, public)` and `active=True` are Rust's
+    `.name(private, public)`, `.usage(private, public)`, which takes the place of that
+    of the call, and `.active()`.
 
     The server decides whether the private key may leave it. As `private_key_attributes` give
     `Attributes().add_boolean(Tag.SENSITIVE, True)` to let it out only wrapped, or
     `add_boolean(Tag.EXTRACTABLE, False)`, never.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 0, common_attributes, active=active), private_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.pair("algorithm_of", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def decrypt_request(
@@ -8435,7 +8436,6 @@ __all__ = [
     "add_attribute_request",
     "certify_csr_request",
     "certify_request",
-    "create_aes_key_for_request",
     "create_aes_key_request",
     "create_ec_key_pair_request",
     "create_hmac_key_request",

@@ -62,9 +62,12 @@ func (s *kmsSigner) token(claims jwt.Claims) (string, error) {
 // newSigner makes a P-256 pair. A real program has the identifiers of its keys
 // in its settings.
 func newSigner(ctx context.Context, client *kmipkit.Client, made *[]kmipkit.ID) (*kmsSigner, error) {
-	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmEC, 256,
-		kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}),
-		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
+	request, err := kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmEC, 256, kmipkit.KeyPurposeSign,
+		kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}))
+	if err != nil {
+		return nil, err
+	}
+	pair, err := client.CreateKeyPair(ctx, request)
 	if err != nil {
 		return nil, err
 	}

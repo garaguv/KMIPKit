@@ -6,6 +6,7 @@ program uses it to have a server create, store, hand out and use keys,
 certificates and secrets, without writing the protocol.
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::Client;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
@@ -19,8 +20,7 @@ let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 
 // The server makes the key and keeps it.
 let key = client
-    .create_aes_key(256)
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .send()?
     .unique_identifier;
 client.activate(&key).send()?;
@@ -101,9 +101,11 @@ which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree`,
 `log`, the facade its logs are written to, and, on Linux and macOS, `nix`.
 
 ```rust
+use kmipkit::protocol::operations::KeyPurpose;
+
 // With the feature `tokio`: the same client, with `.await`.
 let mut client = Client::builder("kms.example.com").tls(tls).connect_async().await?;
-let created = client.create_aes_key(256).send().await?;
+let created = client.create_aes_key(256, KeyPurpose::Encrypt)?.send().await?;
 ```
 
 ## When it fails

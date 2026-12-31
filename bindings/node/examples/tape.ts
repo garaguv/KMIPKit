@@ -5,7 +5,7 @@
 //     node tape.ts
 
 import type { Client } from 'kmipkit';
-import { CryptographicUsageMask, ObjectType, Tag, tape, TapeFormat } from 'kmipkit';
+import { KeyPurpose, ObjectType, Tag, tape, TapeFormat } from 'kmipkit';
 
 import { retire, run, uniqueName } from './_common.ts';
 
@@ -31,8 +31,7 @@ await run(async (client) => {
   // unauthenticated KAD and 60 of authenticated in LTO-6.
   // This one is new for each process only: enough here, where its key is destroyed.
   const kad = Buffer.from(uniqueName('tape'));
-  const { uniqueIdentifier } = await client.createAesKey(256, {
-    usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
     attributes: tape.attributesToCreate(TapeFormat.LTO6, kad, NONE, 'XXA012L6'),
   });
   try {

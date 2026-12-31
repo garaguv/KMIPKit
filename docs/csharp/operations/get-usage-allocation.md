@@ -43,8 +43,7 @@ for each message. When the limit is spent, it needs another key.
 
 ```csharp
 static Id CreateLimitedKey(Client client) =>
-    client.CreateAesKey(256)
-        .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+    client.CreateAesKey(256, KeyPurpose.Encrypt)
         .WithAttribute(Item.Structure(Tag.UsageLimits,
             Item.LongInteger(Tag.UsageLimitsTotal, 10_000),
             Item.Enumeration(Tag.UsageLimitsUnit, UsageLimitsUnit.Object)))

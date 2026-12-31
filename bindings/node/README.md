@@ -20,6 +20,7 @@ import {
   Client,
   cryptographicParameters,
   CryptographicUsageMask,
+  KeyPurpose,
   Profile,
 } from 'kmipkit';
 
@@ -35,10 +36,9 @@ const client = await Client.connect({
 });
 try {
   // The calls of the Rust client, with their names and arguments:
-  // client.create_aes_key(256).name("backups").usage(ENCRYPT | DECRYPT)
-  const { uniqueIdentifier } = await client.createAesKey(256, {
+  // client.create_aes_key(256, KeyPurpose::Encrypt)?.name("backups")
+  const { uniqueIdentifier } = await client.createAesKey(256, KeyPurpose.ENCRYPT, {
     name: 'backups',
-    usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
   await client.activate(uniqueIdentifier);
   const gcm = cryptographicParameters({

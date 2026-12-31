@@ -24,6 +24,7 @@ from kmipkit.constants import (
     IdKind,
     JsonDateTimes,
     JsonNumbers,
+    KeyPurpose,
     Negotiation,
     StructureTypes,
     Tag,
@@ -192,7 +193,9 @@ def test_common_agility_renewal_of_a_reference(server: Server) -> None:
     with Client(links) as client:
         found = certificates(client, timedelta(0)).certificates
         web = next(one for one in found if one.names == ["web"])
-        key = client.create_key_pair(CryptographicAlgorithm.EC, 256).public_key_unique_identifier
+        key = client.create_key_pair(
+            CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN
+        ).public_key_unique_identifier
         client.activate(key)
         assert isinstance(key, Id) and key.kind == IdKind.REFERENCE
         with pytest.raises(KmipError, match="reference"):

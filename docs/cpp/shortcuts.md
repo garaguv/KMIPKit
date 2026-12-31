@@ -16,10 +16,8 @@ also if the client has moved since; if that was closed or destroyed, it throws
 `LibraryError` and sends nothing.
 
 ```cpp
-auto key = client.create_aes_key(256)
+auto key = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
     .name("billing")
-    .usage(kmipkit::spec::CryptographicUsageMask::Encrypt
-         | kmipkit::spec::CryptographicUsageMask::Decrypt)
     .send()
     .unique_identifier;
 
@@ -37,10 +35,9 @@ auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 | Shortcut | Operation | Example |
 |---|---|---|
 | `create(object_type)` | Create | `client.create(spec::ObjectType::SymmetricKey).send()` |
-| `create_symmetric_key(alg, bits)` | Create | `client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256).send()` |
-| `create_aes_key(bits)` | Create | `client.create_aes_key(256).name("k").send()` |
-| `create_key_pair(alg, bits)` | Create Key Pair | `client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048).send()` |
-| `create_aes_key_for(length, purpose)` | Create | `client.create_aes_key_for(length, purpose).send()` |
+| `create_symmetric_key(alg, bits, purpose)` | Create | `client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256, kmipkit::KeyPurpose::Encrypt).send()` |
+| `create_aes_key(bits, purpose)` | Create | `client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).name("k").send()` |
+| `create_key_pair(alg, bits, purpose)` | Create Key Pair | `client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign).send()` |
 | `create_hmac_key(hashing_algorithm, length)` | Create | `client.create_hmac_key(hashing_algorithm, length).send()` |
 | `create_rsa_key_pair(length, purpose)` | Create Key Pair | `client.create_rsa_key_pair(length, purpose).send()` |
 | `create_ec_key_pair(curve, purpose)` | Create Key Pair | `client.create_ec_key_pair(curve, purpose).send()` |
@@ -215,7 +212,7 @@ const auto of_password =
     client.derive_aes_key_pbkdf2(stored, 256, KeyPurpose::Encrypt, salt).active().send().unique_identifier;
 
 // A key to derive others from, and one of them.
-const auto parent = client.create_aes_key(256)
+const auto parent = client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
                         .usage(spec::CryptographicUsageMask::DeriveKey).active().send().unique_identifier;
 const Bytes info{'i', 'n', 'v', 'o', 'i', 'c', 'e', 's'};
 const auto for_invoices =
@@ -223,7 +220,7 @@ const auto for_invoices =
 
 // A key to wrap others with; and one of them, read wrapped with it and stored again.
 const auto wrapping_key =
-    client.create_aes_key_for(256, KeyPurpose::Wrap).active().send().unique_identifier;
+    client.create_aes_key(256, KeyPurpose::Wrap).active().send().unique_identifier;
 const Bytes wrapped = client.get_wrapped_key(for_invoices, wrapping_key).send();
 const auto usage = spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt;
 const auto copied =

@@ -59,8 +59,8 @@ from kmipkit._life import Life
 from kmipkit.constants import (
     Cloud,
     CryptographicAlgorithm,
-    CryptographicUsageMask,
     Encoding,
+    KeyPurpose,
     ObjectType,
     Operation,
     ResultReason,
@@ -1473,16 +1473,12 @@ def test_an_interruption_does_not_lose_what_1_3_0_gives(
         Client(target) as new,
         Envelope(kms_key(seals)) as envelope,
     ):
-        made = signs.create_key_pair(
-            CryptographicAlgorithm.EC,
-            256,
-            usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
-        )
+        made = signs.create_key_pair(CryptographicAlgorithm.EC, 256, KeyPurpose.SIGN)
         ids = str(made.private_key_unique_identifier), str(made.public_key_unique_identifier)
         signs.activate(ids[0])
         token, key = JwsKey(signs, ids[1]), private_key(pool, *ids)
         assert isinstance(key, ec.EllipticCurvePrivateKey)
-        wrapped = str(cloud.create_aes_key(256).unique_identifier)
+        wrapped = str(cloud.create_aes_key(256, KeyPurpose.ENCRYPT).unique_identifier)
         index = BlindIndex(
             envelope, seals, BlindIndex.new_key_for_any_column(envelope, seals), b"t.c"
         )
@@ -1756,7 +1752,7 @@ def test_an_order_to_stop_in_the_hook_of_an_async_pool_refuses(servers: Servers)
     async def main() -> None:
         async with AsyncPool(options(servers, request_hook=stops), 1) as pool:
             with pytest.raises(kmipkit.Refused):
-                await pool.create_aes_key(256)
+                await pool.create_aes_key(256, KeyPurpose.ENCRYPT)
 
     asyncio.run(main())
 

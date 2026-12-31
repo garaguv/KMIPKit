@@ -98,7 +98,7 @@ void show(Client& client, const Id& certificate) {
 
 void example(Client& client) {
     // The private key signs the certificate (CertificateSign); the public key is the one certified.
-    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
+    const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048, kmipkit::KeyPurpose::Sign)
                           .usage(Mask::Sign | Mask::CertificateSign, Mask::Verify)
                           .send();
     const Made public_key(client, pair.public_key_unique_identifier);

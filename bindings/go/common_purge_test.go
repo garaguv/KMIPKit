@@ -48,7 +48,7 @@ func (s *testServer) purgings(t *testing.T, script string) []purging {
 		options := s.scripted(t, script)
 		options.Version = kmipkit.Version30
 		client := s.connect(t, options)
-		key := must(client.CreateAESKey(t.Context(), 256, kmipkit.WithName("purged"))).UniqueIdentifier
+		key := must(client.CreateAESKey(t.Context(), 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithName("purged"))).UniqueIdentifier
 		must(client.Activate(t.Context(), new(kmipkit.ActivateRequest).WithUniqueIdentifier(key)))
 		one := purging{client, client, key}
 		switch way {

@@ -18,6 +18,7 @@ use kmipkit::profiles;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, RevocationReason};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, ObjectType, QueryFunction,
     RevocationReasonCode, State, Tag,
@@ -154,9 +155,9 @@ fn connect() -> Client {
 fn a_batch_creates_activates_and_reads_a_key() {
     let mut client = connect();
     let create = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name(format!("kmipkit-interop-batch-{}", std::process::id()))
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .into_request();
     let placeholder = kmipkit::protocol::Identifier::placeholder;
     let activate = client.activate(placeholder()).into_request();
@@ -233,9 +234,9 @@ fn a_symmetric_key_lives_and_dies() {
     let mut client = connect();
     let name = format!("kmipkit-interop-{}", std::process::id());
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name(&name)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()
         .expect("Create");
     let id = created.unique_identifier;
@@ -307,8 +308,8 @@ fn a_registered_key_comes_back_the_same() {
 fn the_server_encrypts_and_decrypts() {
     let mut client = connect();
     let created = client
-        .create_aes_key(256)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .send()
         .expect("Create");
     let id = created.unique_identifier;
@@ -357,7 +358,8 @@ fn cosmian_takes_and_gives_its_own_items() {
 
     // Certify: the server only reads the subject from its own structure.
     let pair = client
-        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048, KeyPurpose::Sign)
+        .unwrap()
         .usage(
             CryptographicUsageMask::SIGN | CryptographicUsageMask::CERTIFICATE_SIGN,
             CryptographicUsageMask::VERIFY,
@@ -385,8 +387,8 @@ fn cosmian_takes_and_gives_its_own_items() {
 
     // An Ed25519 key: the server says its curve with a value of its own.
     let edwards = client
-        .create_key_pair(CryptographicAlgorithm::Ed25519, 256)
-        .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
+        .create_key_pair(CryptographicAlgorithm::Ed25519, 256, KeyPurpose::Sign)
+        .unwrap()
         .send();
     let edwards_public = edwards.as_ref().ok().map(|pair| {
         client
@@ -449,9 +451,9 @@ async fn the_asynchronous_client_does_the_same() {
 
     let name = format!("kmipkit-interop-async-{}", std::process::id());
     let created = client
-        .create_aes_key(256)
+        .create_aes_key(256, KeyPurpose::Encrypt)
+        .unwrap()
         .name(&name)
-        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()
         .await
         .expect("Create");

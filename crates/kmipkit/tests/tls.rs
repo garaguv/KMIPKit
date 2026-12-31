@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 
 use certificates::Certificates;
 use fake::FakeServer;
+use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::transport::https::HttpsTransport;
 use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport, TlsVersion};
@@ -85,7 +86,12 @@ fn create_get_destroy_over_tls() {
             .connect()
             .unwrap();
         assert_eq!(client.version(), Version::V3_0);
-        let created = client.create_aes_key(256).name("over tls").send().unwrap();
+        let created = client
+            .create_aes_key(256, KeyPurpose::Encrypt)
+            .unwrap()
+            .name("over tls")
+            .send()
+            .unwrap();
         let key = client.get(&created.unique_identifier).send().unwrap();
         assert_eq!(key.object.key_bytes().map(<[u8]>::len), Some(32));
         client.destroy(&created.unique_identifier).send().unwrap();

@@ -143,7 +143,7 @@ static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request legacy = KMIP_CREATE_REQUEST_INIT;
     status = kmip_create_request_set_symmetric_key(&legacy, attributes,
-                                                   KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, error);
+                                                   KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, KMIP_KEY_PURPOSE_ENCRYPT, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_async_create(pool, &legacy, on_created, answer, error);
     }

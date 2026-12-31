@@ -165,7 +165,7 @@ use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::ProtectionLevel;
 
 let key = client
-    .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    .create_aes_key(256, KeyPurpose::Encrypt)?
     .protected_for(20, ProtectionLevel::High)?
     .active()
     .send()?

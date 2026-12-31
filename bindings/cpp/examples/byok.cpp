@@ -44,7 +44,7 @@ struct Key {
 
     explicit Key(Client& owner)
         : client(owner),
-          id(owner.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send().unique_identifier) {}
+          id(owner.create_aes_key(256, kmipkit::KeyPurpose::Encrypt).send().unique_identifier) {}
     Key(const Key&) = delete;
     Key& operator=(const Key&) = delete;
     ~Key() {

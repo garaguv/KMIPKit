@@ -633,7 +633,7 @@ for_both_clients! {
     /// use kmipkit::protocol::operations::KeyPurpose;
     ///
     /// let wrapping_key = client
-    ///     .create_aes_key_for(256, KeyPurpose::Wrap)?
+    ///     .create_aes_key(256, KeyPurpose::Wrap)?
     ///     .active()
     ///     .send()?
     ///     .unique_identifier;

@@ -107,7 +107,7 @@ internal static class RequestHookExample
             // 2. A key the rule refuses: nothing reaches the server.
             try
             {
-                Id? refused = client.CreateSymmetricKey(CryptographicAlgorithm.TripleDes, 192).Send().UniqueIdentifier;
+                Id? refused = client.CreateSymmetricKey(CryptographicAlgorithm.TripleDes, 192, KeyPurpose.Encrypt).Send().UniqueIdentifier;
                 Console.Error.WriteLine("the rule let a Triple DES key through");
                 Common.Remove(client, refused);
             }

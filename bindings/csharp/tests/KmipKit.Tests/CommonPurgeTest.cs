@@ -45,7 +45,7 @@ public sealed class CommonPurgeTest
             ClientOptions options = TestServer.Get().Options().WithPort(port).WithVersion(KmipVersion.V3_0);
             using Client client = Client.Connect(options);
             using AsyncPool? pool = asynchronous ? AsyncPool.Open(options, 1) : null;
-            Id key = client.CreateAesKey(256).WithName("purged").Send().UniqueIdentifier!;
+            Id key = client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("purged").Send().UniqueIdentifier!;
             client.Activate(key).Send();
             await test(new Way(client, pool, key));
         }
