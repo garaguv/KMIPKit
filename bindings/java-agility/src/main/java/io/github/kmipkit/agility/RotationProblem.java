@@ -63,6 +63,18 @@ public record RotationProblem(Kind kind, String message) {
          * replace. Do not install it. From 1.3.0 on.
          */
         NOT_AS_REPLACED,
+        /**
+         * Of a migration: the trial of the new pair could not be made, as when the
+         * program may not sign ({@link MigrateOptions#trial()}). The name was not
+         * moved. From 2.0.0 on.
+         */
+        NOT_TRIED,
+        /**
+         * Of a migration: in the trial, the server did not say <em>Valid</em> of what
+         * the new pair signed, or said it of another text. The name was not moved.
+         * From 2.0.0 on.
+         */
+        WRONG_ANSWER,
         /** A kind of a newer library that this package does not know. */
         OTHER;
 
@@ -78,6 +90,8 @@ public record RotationProblem(Kind kind, String message) {
                 case "not linked" -> NOT_LINKED;
                 case "other names" -> OTHER_NAMES;
                 case "not as replaced" -> NOT_AS_REPLACED;
+                case "not tried" -> NOT_TRIED;
+                case "wrong answer" -> WRONG_ANSWER;
                 default -> OTHER;
             };
         }

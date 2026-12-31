@@ -128,7 +128,19 @@ func answered(pending *kmipkit.Pending, err error) (*kmipkit.Pending, error) {
 // MigrateAsync is Migrate over the connections of pool: the goroutine
 // waits, and no thread does. ctx may be nil.
 func (g *Guard) MigrateAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string) (*Rotated, error) {
-	return g.migrateWith(ctx, byPool(pool), recipe, name)
+	return g.migrateWith(ctx, byPool(pool), recipe, name, nil)
+}
+
+// MigrateWithAsync is MigrateWith over the connections of pool: the goroutine
+// waits, and no thread does. ctx may be nil. From 2.0.0 on.
+func (g *Guard) MigrateWithAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string, options *MigrateOptions) (*Rotated, error) {
+	return g.migrateWith(ctx, byPool(pool), recipe, name, options)
+}
+
+// PlanMigrationAsync is PlanMigration over the connections of pool: the goroutine
+// waits, and no thread does. ctx may be nil. From 2.0.0 on.
+func (g *Guard) PlanMigrationAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string) (*MigrationPlan, error) {
+	return g.planWith(ctx, byPool(pool), recipe, name)
 }
 
 // ReencryptAsync is Reencrypt over the connections of pool: the goroutine

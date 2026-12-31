@@ -19,15 +19,16 @@ use kmipkit::protocol::operations::{
 use kmipkit::spec::{Enumeration, LinkType, ObjectType, Operation, State, Tag};
 use kmipkit::{Client, Error, Version};
 
+use crate::migration_plan::{COUNTED, is_counted, not_tried, tried, why_not_tried};
 use crate::names::one_line;
 use crate::rotation::{
-    AnyClient, Failed, Wanted, as_recipe, ends, find, is_pair, kind_of, left, linked, marked,
-    names_in, now, on_one_line, private_key, public_key, search_all, state, to_compare, today,
-    unread,
+    AnyClient, Failed, Wanted, as_recipe, ends, find, is_compared, is_pair, kind_of, left, linked,
+    marked, names_in, now, on_one_line, private_key, public_key, search_all, state, to_compare,
+    today, unread,
 };
 use crate::{
-    Created, Guard, KeyError, KeyRequest, LOG_TARGET, PUBLIC_SUFFIX, Recipe, Rotated,
-    RotationProblem, RotationProblemKind,
+    Created, Guard, KeyError, KeyRequest, LOG_TARGET, MigrateOptions, PUBLIC_SUFFIX, Recipe,
+    Rotated, RotationProblem, RotationProblemKind,
 };
 
 /// What is added to the name of a key to name the one a
@@ -103,6 +104,8 @@ pub(crate) struct Ready {
     pub(crate) names: Vec<String>,
     pub(crate) old_state: Option<State>,
     pub(crate) new_state: Option<State>,
+    /// The attributes of the new key.
+    pub(crate) new: Vec<Attribute>,
 }
 
 /// Why something stops, for [`Rotated::problems`].
@@ -181,9 +184,19 @@ fn once(ids: impl IntoIterator<Item = Identifier>) -> Vec<Identifier> {
         .collect()
 }
 
+/// A key, or the two of a pair, and what was read of each.
+pub(crate) struct Whole {
+    pub(crate) keys: Created,
+    pub(crate) read: GetAttributesResponse,
+    pub(crate) public_read: Option<GetAttributesResponse>,
+}
+
 /// A key whose migration is to be done, and the new one if an earlier call
 /// made it.
-type ToMigrate = (Created, Option<Created>);
+pub(crate) struct ToMigrate {
+    pub(crate) old: Whole,
+    pub(crate) new: Option<Whole>,
+}
 
 /// Why the pair `old` and `new` is not a key and its replacement, if it is
 /// not.
@@ -235,6 +248,23 @@ pub(crate) fn is_aside(name: &str, old: &Identifier) -> bool {
 impl Half {
     fn who(&self) -> String {
         format!("the new key {}", self.new)
+    }
+
+    /// Which key has the name now, in words.
+    async fn who_has_it(&self, client: &mut AnyClient<'_>) -> String {
+        let (old, new, name) = (&self.old, &self.new, &self.name);
+        let of_new = names_of(client, new).await;
+        let of_old = names_of(client, old).await;
+        match (of_new, of_old) {
+            (Ok(names), _) if names.contains(name) => {
+                format!("the new key {new} is named {name:?}")
+            }
+            (_, Ok(names)) if names.contains(name) => {
+                format!("the old key {old} is named {name:?}")
+            }
+            (Ok(_), Ok(_)) => format!("neither {old} nor {new} is named {name:?}"),
+            _ => format!("whether {old} or {new} is named {name:?} is not known"),
+        }
     }
 
     /// Links both keys and leaves the new one *Active*, then reads both
@@ -304,6 +334,7 @@ impl Half {
                     names: names_in(&new.attributes),
                     old_state: state(&old.attributes),
                     new_state,
+                    new: new.attributes,
                 });
             }
             if written {
@@ -602,12 +633,16 @@ async fn whole_both_ways(
     id: Identifier,
     read: &GetAttributesResponse,
     pair: bool,
-) -> Result<(Created, Option<GetAttributesResponse>), KeyError> {
-    let keys = whole(id, read, pair)?;
-    let Some(public) = &keys.public_key else {
-        return Ok((keys, None));
+) -> Result<Whole, KeyError> {
+    let mut found = Whole {
+        keys: whole(id, read, pair)?,
+        read: read.clone(),
+        public_read: None,
     };
-    let private = &keys.unique_identifier;
+    let Some(public) = &found.keys.public_key else {
+        return Ok(found);
+    };
+    let private = &found.keys.unique_identifier;
     let read = client.attributes(public, to_compare()).await?;
     let is_public = read.attributes.iter().any(|attribute| {
         matches!(attribute, Attribute::ObjectType(found) if *found == ObjectType::PublicKey)
@@ -618,7 +653,34 @@ async fn whole_both_ways(
             "{private} says that its public key is {public}, and the server does not say that {public} is a public key whose private key is {private}: they are not known to be one pair"
         )));
     }
-    Ok((keys, Some(read)))
+    found.public_read = Some(read);
+    Ok(found)
+}
+
+/// Fails if this version of KMIP cannot write what a key is compared with, as the
+/// algorithm of its recipe: no key would be as it says, and none could be made. Said
+/// before the server is asked for anything. What else it cannot write is said when a key
+/// has to be made.
+pub(crate) fn can_be_written(recipe: &Recipe, version: Version) -> Result<(), KeyError> {
+    let own = [
+        recipe.private_key_attributes(),
+        recipe.public_key_attributes(),
+    ];
+    let all = recipe.attributes().iter().chain(own.into_iter().flatten());
+    for item in all.filter(|item| is_compared(item)) {
+        let item = crate::attribute(item, version)?;
+        item.encode(version).map_err(Error::InvalidRequest)?;
+    }
+    Ok(())
+}
+
+fn encoded(request: &KeyRequest, version: Version) -> Result<RequestBatchItem, KeyError> {
+    let (operation, payload) = match request {
+        KeyRequest::Object(request) => (Operation::Create, request.encode(version)),
+        KeyRequest::Pair(request) => (Operation::CreateKeyPair, request.encode(version)),
+    };
+    let payload = payload.map_err(Error::InvalidRequest)?;
+    Ok(RequestBatchItem::new(operation, payload))
 }
 
 /// What a server did not take as a name of a key to make: the request of
@@ -682,6 +744,20 @@ impl Guard {
     /// linked to each other and the new one is what the recipe says,
     /// instead of making a third.
     ///
+    /// A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is **tried before it gets the
+    /// name** (from 2.0.0 on): it signs a text of the library's own, and the server has
+    /// to say that the signature is valid, and that it is not of another text. If not,
+    /// the migration stops with [`NotTried`](RotationProblemKind::NotTried) or
+    /// [`WrongAnswer`](RotationProblemKind::WrongAnswer). So the program needs to be
+    /// allowed to *Sign* and *Signature Verify*: one that is not turns it off
+    /// ([`migrate_with`](Guard::migrate_with)). A pair whose uses are counted (*Usage
+    /// Limits*) is not tried, nor one that an earlier call began to give the name to: a line
+    /// of the log says why a pair was not.
+    ///
+    /// An algorithm that this version of KMIP cannot write, as ML-DSA in KMIP 2.1, is
+    /// refused before anything is sent.
+    /// [`plan_migration`](Guard::plan_migration) says what this would do.
+    ///
     /// If the connection is lost while the key is being made, the server
     /// may have made it: the next call finds it and says so.
     pub fn migrate(
@@ -690,8 +766,20 @@ impl Guard {
         recipe: &str,
         name: &str,
     ) -> Result<Option<Rotated>, KeyError> {
+        self.migrate_with(client, recipe, name, MigrateOptions::default())
+    }
+
+    /// [`migrate`](Guard::migrate) with its options: without the
+    /// [trial](MigrateOptions::trial), for a program that may not sign. From 2.0.0 on.
+    pub fn migrate_with(
+        &self,
+        client: &mut Client,
+        recipe: &str,
+        name: &str,
+        options: MigrateOptions,
+    ) -> Result<Option<Rotated>, KeyError> {
         let client = &mut AnyClient::of(client);
-        let ended = now(self.migrated(client, recipe, name));
+        let ended = now(self.migrated(client, recipe, name, options));
         client.ended(ended)
     }
 
@@ -707,8 +795,22 @@ impl Guard {
         recipe: &str,
         name: &str,
     ) -> Result<Option<Rotated>, KeyError> {
+        self.migrate_with_async(client, recipe, name, MigrateOptions::default())
+            .await
+    }
+
+    /// [`migrate_with`](Guard::migrate_with), with the asynchronous client, as
+    /// [`migrate_async`](Guard::migrate_async). From 2.0.0 on.
+    #[cfg(feature = "tokio")]
+    pub async fn migrate_with_async(
+        &self,
+        client: &mut kmipkit::aio::Client,
+        recipe: &str,
+        name: &str,
+        options: MigrateOptions,
+    ) -> Result<Option<Rotated>, KeyError> {
         let client = &mut AnyClient::of_async(client);
-        let ended = self.migrated(client, recipe, name).await;
+        let ended = self.migrated(client, recipe, name, options).await;
         client.ended(ended)
     }
 
@@ -717,15 +819,17 @@ impl Guard {
         client: &mut AnyClient<'_>,
         recipe_name: &str,
         name: &str,
+        options: MigrateOptions,
     ) -> Result<Option<Rotated>, KeyError> {
         let (recipe, _) = self.recipe(recipe_name)?;
-        let Some((old, new)) = self.to_migrate(client, &recipe, name).await? else {
+        can_be_written(&recipe, client.version())?;
+        let Some(ToMigrate { old, new }) = self.to_migrate(client, &recipe, name).await? else {
             return Ok(None);
         };
         // Of the policies in force now, as what `next_key` makes.
         let (_, mark) = self.recipe(recipe_name)?;
         let new = match new {
-            Some(new) => new,
+            Some(new) => new.keys,
             None => {
                 let new = match self.next_key(&recipe, name, client.version())? {
                     KeyRequest::Object(request) => Created::object(client.send(&request).await?),
@@ -743,7 +847,7 @@ impl Guard {
             every: recipe.rotate_every(),
         };
         let mut rotated = self
-            .replace_with(client, &recipe, name, old, new, &wanted)
+            .replace_with(client, name, old.keys, new, &wanted, options)
             .await;
         on_one_line(&mut rotated.problems);
         Ok(Some(rotated))
@@ -751,7 +855,7 @@ impl Guard {
 
     /// The request that makes the new key. The rules are asked about the key
     /// as it will be, with its name, since one may be about that name only.
-    fn next_key(
+    pub(crate) fn next_key(
         &self,
         recipe: &Recipe,
         name: &str,
@@ -775,12 +879,7 @@ impl Guard {
         request: KeyRequest,
         version: Version,
     ) -> Result<KeyRequest, KeyError> {
-        let (operation, payload) = match &request {
-            KeyRequest::Object(request) => (Operation::Create, request.encode(version)),
-            KeyRequest::Pair(request) => (Operation::CreateKeyPair, request.encode(version)),
-        };
-        let payload = payload.map_err(Error::InvalidRequest)?;
-        let item = RequestBatchItem::new(operation, payload);
+        let item = encoded(&request, version)?;
         Ok(
             match self.decide(&RequestMessage::new(version, vec![item])) {
                 Verdict::Refuse(why) => return Err(Error::Refused(why).into()),
@@ -803,7 +902,7 @@ impl Guard {
 
     /// The key named `name`, if it is not what `recipe` says, and the one an
     /// earlier call made for it, if both are proved to belong together.
-    async fn to_migrate(
+    pub(crate) async fn to_migrate(
         &self,
         client: &mut AnyClient<'_>,
         recipe: &Recipe,
@@ -914,8 +1013,8 @@ impl Guard {
                         "{id} says that {replaced_by:?} replaces it already"
                     )));
                 }
-                let (old, read) = whole_both_ways(client, id.clone(), read, pair).await?;
-                if let (Some(public), Some(read)) = (&old.public_key, read) {
+                let old = whole_both_ways(client, id.clone(), read, pair).await?;
+                if let (Some(public), Some(read)) = (&old.keys.public_key, &old.public_read) {
                     let name = format!("{name}{PUBLIC_SUFFIX}");
                     if !names_in(&read.attributes).contains(&name) {
                         return Err(KeyError::NotFound(format!(
@@ -923,7 +1022,7 @@ impl Guard {
                         )));
                     }
                 }
-                return Ok(Some((old, None)));
+                return Ok(Some(ToMigrate { old, new: None }));
             }
             ([(next, read)], _) => (next.clone(), read),
             _ => {
@@ -963,14 +1062,14 @@ impl Guard {
         if nobody && taken(client, name).await? {
             return Err(KeyError::NotFound(none.unwrap_or_default()));
         }
-        let (old, public_read) = whole_both_ways(client, id, &read, pair).await?;
-        let (new, new_public) = whole_both_ways(client, next.clone(), next_read, pair).await?;
+        let old = whole_both_ways(client, id, &read, pair).await?;
+        let new = whole_both_ways(client, next.clone(), next_read, pair).await?;
         // The links of the public keys are written after those of the private ones.
-        if let (Some(id), Some(new_public)) = (&new.public_key, &new_public) {
+        if let (Some(id), Some(new_public)) = (&new.keys.public_key, &new.public_read) {
             let kind = ObjectType::PublicKey;
             as_recipe(new_public, recipe, kind, place, version, &id.to_string())
                 .map_err(|why| unfinished(why.to_string()))?;
-            if let (Some(old), Some(read)) = (&old.public_key, &public_read)
+            if let (Some(old), Some(read)) = (&old.keys.public_key, &old.public_read)
                 && let Some(why) = wrongly_linked((old, read), (id, new_public), true)
             {
                 return Err(unfinished(why));
@@ -978,9 +1077,9 @@ impl Guard {
         }
         if nobody {
             // Found by a link, and not by its name: the same is asked of it.
-            let public = old.public_key.iter().zip(&public_read);
+            let public = old.keys.public_key.iter().zip(&old.public_read);
             let public = public.map(|(id, read)| (ObjectType::PublicKey, id, read));
-            let private = (kind, &old.unique_identifier, &read);
+            let private = (kind, &old.keys.unique_identifier, &read);
             for (kind, id, read) in std::iter::once(private).chain(public) {
                 match as_recipe(read, recipe, kind, place, version, &id.to_string()) {
                     Err(KeyError::NotAsRecipe(why)) => another(read, kind, why).map_err(|why| {
@@ -993,7 +1092,10 @@ impl Guard {
         // The rules on the name it gets may have changed since it was made.
         self.next_key(recipe, name, version)
             .map_err(|why| unfinished(why.to_string()))?;
-        Ok(Some((old, Some(new))))
+        Ok(Some(ToMigrate {
+            old,
+            new: Some(new),
+        }))
     }
 
     /// Fails if the name of the public key of `private`, the key in use named
@@ -1036,12 +1138,13 @@ impl Guard {
     async fn replace_with(
         &self,
         client: &mut AnyClient<'_>,
-        recipe: &Recipe,
         name: &str,
         old: Created,
         new: Created,
         wanted: &Wanted<'_>,
+        options: MigrateOptions,
     ) -> Rotated {
+        let recipe = wanted.recipe;
         let waiting = format!("{name}{MIGRATING_SUFFIX}");
         let mut halves = Vec::new();
         if let (Some(old), Some(new)) = (&old.public_key, &new.public_key) {
@@ -1091,6 +1194,22 @@ impl Guard {
                 }
             }
         }
+        if options.trial
+            && let Err((kind, message)) = try_new(client, &rotated.created, &halves, &ready).await
+        {
+            rotated.problem(kind, message);
+            // Another program may have gone on meanwhile.
+            let mut names = Vec::new();
+            for half in &halves {
+                names.push(half.who_has_it(client).await);
+            }
+            let names = names.join("; ");
+            rotated.problem(
+                RotationProblemKind::NameNotMoved,
+                format!("the migration stopped before it moved a name: {names}. Migrate again, and it goes on with the same key"),
+            );
+            return rotated;
+        }
         for (half, read) in halves.iter().zip(ready.iter().rev()) {
             if let Err(why) = half.move_name(client, read).await {
                 rotated.problem(RotationProblemKind::NameNotMoved, why);
@@ -1134,6 +1253,38 @@ impl Guard {
         }
         rotated
     }
+}
+
+/// [`tried`], if it is a pair that can be, and no name of it moved: to stop then
+/// would leave each name on a different pair.
+async fn try_new(
+    client: &mut AnyClient<'_>,
+    new: &Created,
+    halves: &[Half],
+    ready: &[Ready],
+) -> Result<(), Stopped> {
+    let (Some(public), [private_read, public_read]) = (&new.public_key, ready) else {
+        return Ok(());
+    };
+    let private = &new.unique_identifier;
+    let moved = halves
+        .iter()
+        .zip(ready.iter().rev())
+        .any(|(half, read)| !read.old_has || read.names.contains(&half.name));
+    let why = match why_not_tried(&private_read.new, &public_read.new) {
+        _ if moved => "a name of the pair had moved already",
+        Some(why) => why,
+        None => match is_counted(client, private).await {
+            Ok(false) => return tried(client, private, public).await,
+            Ok(true) => COUNTED,
+            Err(why) => return Err(not_tried(private, &why)),
+        },
+    };
+    let line = one_line(&format!(
+        "the new key {private} gets its name without a trial: {why}"
+    ));
+    log::info!(target: LOG_TARGET, "{line}");
+    Ok(())
 }
 
 impl Rotated {

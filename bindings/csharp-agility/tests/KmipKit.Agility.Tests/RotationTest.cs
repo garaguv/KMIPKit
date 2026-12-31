@@ -340,6 +340,9 @@ public sealed class RotationTest
     [InlineData("not as recipe", RotationProblemKind.NotAsRecipe)]
     [InlineData("not linked", RotationProblemKind.NotLinked)]
     [InlineData("other names", RotationProblemKind.OtherNames)]
+    [InlineData("not as replaced", RotationProblemKind.NotAsReplaced)]
+    [InlineData("not tried", RotationProblemKind.NotTried)]
+    [InlineData("wrong answer", RotationProblemKind.WrongAnswer)]
     public void EveryProblemOfTheLibraryIsKnown(string word, RotationProblemKind kind) =>
         Assert.Equal(
             new RotationProblem(kind, "m"),

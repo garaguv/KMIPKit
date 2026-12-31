@@ -14,9 +14,9 @@ use kmipkit::spec::{Enumeration, LinkType, ObjectType, State, Tag};
 use kmipkit::{Client, Version};
 use kmipkit_agility::{
     Capability, Guard, Inventory, InventoryKey, KeyError, KeySignature, MIGRATING_SUFFIX,
-    MadeUnder, Mode, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError, Recipe, RotateOptions,
-    RotationProblemKind, RulesToday, SignWith, SignatureCheck, SigningKey, TrustedKey,
-    VerifyOptions, certificates,
+    MadeUnder, MigrateOptions, Mode, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError, Recipe,
+    RotateOptions, RotationProblemKind, RulesToday, SignWith, SignatureCheck, SigningKey,
+    TrustedKey, VerifyOptions, certificates,
 };
 use serde_json::{Value, json};
 
@@ -94,6 +94,11 @@ const ONE_IS_ENOUGH: Flag = flag(
     "",
     "One good signature is enough, for a verifier that knows one of the two algorithms: whoever forges one forges both.",
 );
+const NO_TRIAL: Flag = flag(
+    "no-trial",
+    "",
+    "Do not try a new pair that signs before it gets the name: for who may not sign.",
+);
 const WITHOUT_PRIVATE_KEY: Flag = flag(
     "without-private-key",
     "",
@@ -169,7 +174,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy migrate",
         "PATH",
-        &[KEY_NAME, RECIPE, YES, DRY_RUN, TIME_LIMIT],
+        &[KEY_NAME, RECIPE, YES, DRY_RUN, NO_TRIAL, TIME_LIMIT],
         "Replaces with a new key every key that is not what its recipe says now: another algorithm, length or usage. It asks first. The old keys stay, for their data.",
         "kmipkit policy migrate policies/ --dry-run",
         Run::Client(migrate),
@@ -953,25 +958,43 @@ fn migrate(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Do
     let inventory = guard.inventory(client, listing(args)?)?;
     let found = to_migrate(client, guard, &inventory.keys, only, until)?;
     let one_line = |text: String| one_line(&text) + "\n";
-    let mut text: String = found
-        .iter()
-        .map(|(id, name, recipe, why)| {
-            one_line(format!("to migrate: {name} ({id}), recipe {recipe}: {why}"))
-        })
-        .collect();
+    let dry = args.on("dry-run");
+    let options = MigrateOptions::default().trial(!args.on(NO_TRIAL.name));
+    let (mut text, mut listed) = (String::new(), Vec::new());
+    let mut code = if inventory.complete { OK } else { FAILED };
+    for (id, name, recipe, why) in &found {
+        text.push_str(&one_line(format!(
+            "to migrate: {name} ({id}), recipe {recipe}: {why}"
+        )));
+        let mut key = json!({"id": id, "name": name, "recipe": recipe, "why": why});
+        if dry {
+            let (plan, error) = match guard.plan_migration(client, recipe, name) {
+                Ok(mut plan) => {
+                    if let Some(plan) = plan.as_mut().filter(|_| !options.trial) {
+                        plan.trial = Some(false);
+                    }
+                    (plan.map(|plan| plan.to_string()), None)
+                }
+                Err(why) => {
+                    code = FAILED;
+                    text.push_str(&one_line(format!("  it would not be migrated: {why}")));
+                    (None, Some(why.to_string()))
+                }
+            };
+            for line in plan.iter().flat_map(|plan| plan.lines()) {
+                text.push_str(&format!("  {}", one_line(line.to_string())));
+            }
+            (key["plan"], key["error"]) = (json!(plan), json!(error));
+        }
+        listed.push(key);
+    }
     if !inventory.complete {
         text.push_str(&format!("{NOT_COMPLETE}\n"));
     }
-    let listed: Vec<Value> = found
-        .iter()
-        .map(
-            |(id, name, recipe, why)| json!({"id": id, "name": name, "recipe": recipe, "why": why}),
-        )
-        .collect();
-    let (mut migrated, mut code) = (Vec::new(), if inventory.complete { OK } else { FAILED });
+    let mut migrated = Vec::new();
     if found.is_empty() && inventory.complete {
         text.push_str("every key is what its recipe says\n");
-    } else if !found.is_empty() && !args.on("dry-run") {
+    } else if !found.is_empty() && !dry {
         confirm(
             args,
             &format!(
@@ -981,7 +1004,7 @@ fn migrate(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Do
         )?;
         for (_, name, recipe, _) in &found {
             let (mut replaced, mut id, mut problems, mut error) = (None, None, Vec::new(), None);
-            match guard.migrate(client, recipe, name) {
+            match guard.migrate_with(client, recipe, name, options) {
                 Ok(Some(done)) => {
                     let (old, new) = (done.replaced, done.created);
                     let (old, new) = (old.unique_identifier, new.unique_identifier);

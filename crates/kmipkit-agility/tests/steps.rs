@@ -13,9 +13,10 @@ use kmipkit::spec::{BlockCipherMode, LinkType, Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
-    Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, KeySignature, Mode, Next,
-    OldKey, Policy, ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SendFailure,
-    SignWith, SignatureCheck, Step, Steps, StepsError, VerifyOptions, certificates, inventory,
+    Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, KeySignature,
+    MigrateOptions, Mode, Next, OldKey, Policy, ReencryptOptions, RenewOptions, RotateOptions,
+    RotationProblemKind, SendAnswer, SendFailure, SignWith, SignatureCheck, Step, Steps,
+    StepsError, VerifyOptions, certificates, inventory,
 };
 
 const POLICY: &str = "format: 1
@@ -214,6 +215,136 @@ fn common_agility_step_that_is_sent_once() {
         next = steps.next(Some(SendAnswer::Payload(&answer))).unwrap();
     }
     assert_eq!(rekeys, 1);
+}
+
+#[test]
+fn common_agility_migration_plan_changes_nothing() {
+    let (mut client, _, guard) = keys::connected(Version::V2_1);
+    let old = keys::active(&mut client, &guard, "signing", "k");
+    guard.set_policy(keys::after());
+    let asked = Asked::PlanMigration {
+        recipe: "signing".into(),
+        name: "k".into(),
+    };
+    let (done, sent) = run(&guard, &mut client, asked.clone(), usize::MAX);
+    let reads = [Operation::Locate, Operation::GetAttributes];
+    assert!(sent.iter().all(|sent| reads.contains(sent)), "{sent:?}");
+    let read = |json: Option<String>| -> serde_json::Value {
+        serde_json::from_str(&json.unwrap()).unwrap()
+    };
+    let plan = read(done.unwrap().json);
+    let mut steps = guard.steps(asked, Version::V2_1);
+    let (mut next, mut number) = (steps.next(None).unwrap(), 0);
+    let without = loop {
+        let step = match next {
+            Next::Send(step) => step,
+            Next::Done(done) => break read(done.json),
+            other => panic!("{other:?}"),
+        };
+        number += 1;
+        next = match number == sent.len() {
+            true => {
+                let why = SendFailure::new("no object");
+                steps.next(Some(SendAnswer::Failed(&why))).unwrap()
+            }
+            false => {
+                let answer = send(&mut client, &step).unwrap();
+                steps.next(Some(SendAnswer::Payload(&answer))).unwrap()
+            }
+        };
+    };
+    assert_eq!(without["certificates"], serde_json::Value::Null);
+    assert_eq!(without["replaced"], plan["replaced"]);
+    assert_eq!(without["trial"], true);
+    let id = old.unique_identifier.to_string();
+    assert_eq!(plan["replaced"]["unique_identifier"], id);
+    assert_eq!(plan["replaced"]["state"], 2);
+    assert_eq!(plan["replaced"]["algorithm"], 6);
+    assert_eq!(plan["replaced"]["length"], 256);
+    assert!(plan["replaced_public"].is_object());
+    assert!(plan["replacement"]["unique_identifier"].is_null());
+    assert_eq!(plan["replacement"]["algorithm"], 0x37);
+    assert_eq!(plan["replacement"]["length"], 256);
+    assert_eq!(plan["replacement"]["usage"], 1);
+    assert_eq!(plan["goes_on"], false);
+    assert_eq!(plan["certificates"], serde_json::json!([]));
+    assert_eq!(plan["other_operation"], 0);
+    assert_eq!(plan["trial"], true);
+    assert!(plan["text"].as_str().unwrap().contains("\"k\""));
+    assert_eq!(guard.key(&mut client, "k").unwrap(), old.unique_identifier);
+    assert!(
+        guard
+            .migrate(&mut client, "signing", "k")
+            .unwrap()
+            .is_some()
+    );
+    let plan = guard.plan_migration(&mut client, "signing", "k").unwrap();
+    assert_eq!(plan, None);
+}
+
+#[test]
+fn common_agility_migration_tries_the_new_pair() {
+    let case = "agility_migration_tries_the_new_pair";
+    let list = include_str!("../../../tests/common/cases.txt");
+    let case = list
+        .split("\ncase ")
+        .find(|text| text.lines().next() == Some(case))
+        .unwrap();
+    let rows = case.lines().filter_map(|line| line.strip_prefix("data "));
+    let mut seen = 0;
+    for row in rows {
+        seen += 1;
+        let [how, kind, count] = row.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("{row}")
+        };
+        let version = Version::V2_1;
+        let (mut client, _, guard) = keys::connected(version);
+        let old = keys::active(&mut client, &guard, "signing", "k");
+        guard.set_policy(keys::after());
+        let asked = Asked::Migrate {
+            recipe: "signing".into(),
+            name: "k".into(),
+            options: MigrateOptions::default().trial(how != "off"),
+        };
+        let mut steps = guard.steps(asked, version);
+        let (mut next, mut tried, mut first) = (steps.next(None).unwrap(), 0, None);
+        let done = loop {
+            let step = match next {
+                Next::Send(step) => step,
+                Next::Done(done) => break done,
+                other => panic!("{other:?}"),
+            };
+            let verifies = step.operation == Operation::SignatureVerify;
+            tried += usize::from(verifies || step.operation == Operation::Sign);
+            if how == "fails" && step.operation == Operation::Sign {
+                let why = SendFailure::new("not today");
+                next = steps.next(Some(SendAnswer::Failed(&why))).unwrap();
+                continue;
+            }
+            let answer = match &first {
+                Some(first) if verifies && how == "same" => Vec::clone(first),
+                _ => send(&mut client, &step).unwrap(),
+            };
+            if verifies {
+                first.get_or_insert_with(|| answer.clone());
+            }
+            next = steps.next(Some(SendAnswer::Payload(&answer))).unwrap();
+        };
+        assert_eq!(tried.to_string(), count, "{row}");
+        let in_use = guard.key(&mut client, "k").unwrap();
+        let expected = match kind {
+            "none" => None,
+            "wrong-answer" => Some(RotationProblemKind::WrongAnswer),
+            "not-tried" => Some(RotationProblemKind::NotTried),
+            other => panic!("{other}"),
+        };
+        assert_eq!(done.problems.first(), expected.as_ref(), "{row}");
+        assert_eq!(in_use == old.unique_identifier, expected.is_some(), "{row}");
+        if expected.is_some() {
+            assert_eq!(done.problems[1..], [RotationProblemKind::NameNotMoved]);
+        }
+    }
+    assert_eq!(seen, 4);
 }
 
 #[test]
@@ -546,13 +677,22 @@ fn a_migration_its_data_and_two_signatures_are_run_a_request_at_a_time() {
             let migrate = || Asked::Migrate {
                 recipe: recipe.into(),
                 name: name.into(),
+                options: MigrateOptions::default(),
             };
+            let plan = || Asked::PlanMigration {
+                recipe: recipe.into(),
+                name: name.into(),
+            };
+            let planned = done(plan());
+            assert!(planned.json.unwrap().contains("\"replacement\""));
+            assert_eq!(planned.key, None);
             let migrated = done(migrate());
             assert_eq!(migrated.problems, []);
             assert!(migrated.json.unwrap().contains("replaced"));
             assert_ne!(migrated.key.unwrap(), old);
             let again = done(migrate());
             assert_eq!((again.key, again.json), (None, None));
+            assert_eq!(done(plan()).json, None);
         }
         for through in [false, true] {
             shared.0.lock().unwrap().received.clear();

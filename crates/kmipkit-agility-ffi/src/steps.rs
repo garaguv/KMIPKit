@@ -18,9 +18,9 @@ use kmipkit::spec::{Enumeration, Tag};
 use kmipkit::ttlv::{self, Ttlv};
 use kmipkit::{Secret, Version};
 use kmipkit_agility::{
-    Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, OldKey, ReencryptOptions,
-    RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SendFailure, SignWith,
-    SignatureCheck, Step, Steps, StepsError, VerifyOptions, identifier_kind,
+    Asked, Encrypted, InventoryOptions, KeyError, KeySignature, MigrateOptions, Next, OldKey,
+    ReencryptOptions, RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SendFailure,
+    SignWith, SignatureCheck, Step, Steps, StepsError, VerifyOptions, identifier_kind,
 };
 use zeroize::Zeroizing;
 
@@ -46,6 +46,7 @@ const THROUGH_THE_CLIENT: u32 = 1;
 const ONE_IS_ENOUGH: u32 = 2;
 const ACCEPT_DENIED: u32 = 4;
 const WITHOUT_PRIVATE_KEY: u32 = 8;
+const WITHOUT_TRIAL: u32 = 16;
 
 /// The core's `kmip_bytes`: bytes that are lent, null for none.
 #[repr(C)]
@@ -926,10 +927,14 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
                 }
             }
             4 => Asked::Inventory(pages_of(task.page_size)),
-            5 => Asked::Migrate {
-                recipe: recipe()?,
-                name: name()?,
-            },
+            5 => {
+                let asked = options_of(task.options, WITHOUT_TRIAL)?;
+                Asked::Migrate {
+                    recipe: recipe()?,
+                    name: name()?,
+                    options: MigrateOptions::default().trial(asked & WITHOUT_TRIAL == 0),
+                }
+            }
             6 => {
                 let asked = options_of(task.options, THROUGH_THE_CLIENT)?;
                 let mut options = ReencryptOptions::default();
@@ -975,6 +980,10 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
                 }
             }
             9 => Asked::KeyOrCreate {
+                recipe: recipe()?,
+                name: name()?,
+            },
+            10 => Asked::PlanMigration {
                 recipe: recipe()?,
                 name: name()?,
             },
@@ -1348,6 +1357,8 @@ fn bit(kind: RotationProblemKind) -> u32 {
         RotationProblemKind::NotLinked => 1 << 7,
         RotationProblemKind::OtherNames => 1 << 8,
         RotationProblemKind::NotAsReplaced => 1 << 9,
+        RotationProblemKind::NotTried => 1 << 10,
+        RotationProblemKind::WrongAnswer => 1 << 11,
         // Of a later kmipkit-agility: there is a problem, whatever it is.
         _ => 1 << 31,
     }
@@ -1475,6 +1486,7 @@ mod tests {
             ("ONE_IS_ENOUGH", ONE_IS_ENOUGH),
             ("ACCEPT_DENIED", ACCEPT_DENIED),
             ("WITHOUT_PRIVATE_KEY", WITHOUT_PRIVATE_KEY),
+            ("WITHOUT_TRIAL", WITHOUT_TRIAL),
         ] {
             defines(&format!("OPTION_{name}"), option);
         }
@@ -1500,6 +1512,8 @@ mod tests {
             (RotationProblemKind::NotLinked, "NOT_LINKED"),
             (RotationProblemKind::OtherNames, "OTHER_NAMES"),
             (RotationProblemKind::NotAsReplaced, "NOT_AS_REPLACED"),
+            (RotationProblemKind::NotTried, "NOT_TRIED"),
+            (RotationProblemKind::WrongAnswer, "WRONG_ANSWER"),
         ] {
             defines(&format!("PROBLEM_{name}"), bit(kind));
         }

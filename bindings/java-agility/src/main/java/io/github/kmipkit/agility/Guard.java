@@ -780,6 +780,13 @@ public final class Guard extends Owned {
      * stopped before its end: call it again, and it goes on with the same
      * key. While the name moves, for a moment no key has it.
      *
+     * <p>A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is tried before it gets the name (from 2.0.0 on):
+     * it signs a text of the library's own, and the server has to say that the signature is valid, and that
+     * it is not of another text. So this program needs to be allowed to <em>Sign</em> and
+     * <em>Signature Verify</em>, or to turn the trial off
+     * ({@link #migrate(Client, String, String, MigrateOptions)}). {@link #planMigration} says what this
+     * would do.
+     *
      * <p>If the request that makes the key fails without an answer, the
      * server may have made it: the next call finds it and says so.
      *
@@ -793,7 +800,20 @@ public final class Guard extends Owned {
      *     ({@link AgilityException#unfinished()})
      */
     public Rotated migrate(Client client, String recipe, String name) {
-        return Steps.now(rotated(Sender.of(client), Steps.MIGRATE, recipe, name, null));
+        return migrate(client, recipe, name, new MigrateOptions());
+    }
+
+    /**
+     * {@link #migrate(Client, String, String)} with its options. From 2.0.0 on.
+     *
+     * @param client the client
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @param options the options
+     * @return what was done; null if the key is what the recipe says
+     */
+    public Rotated migrate(Client client, String recipe, String name, MigrateOptions options) {
+        return Steps.now(migrated(Sender.of(client), recipe, name, options));
     }
 
     /**
@@ -806,7 +826,21 @@ public final class Guard extends Owned {
      * @return what was done; null if the key is what the recipe says
      */
     public CompletableFuture<Rotated> migrateAsync(AsyncPool pool, String recipe, String name) {
-        return rotated(Sender.of(pool), Steps.MIGRATE, recipe, name, null);
+        return migrateAsync(pool, recipe, name, new MigrateOptions());
+    }
+
+    /**
+     * {@link #migrateAsync(AsyncPool, String, String)} with its options. From 2.0.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @param options the options
+     * @return what was done; null if the key is what the recipe says
+     */
+    public CompletableFuture<Rotated> migrateAsync(AsyncPool pool, String recipe, String name,
+            MigrateOptions options) {
+        return migrated(Sender.of(pool), recipe, name, options);
     }
 
     /**
@@ -818,7 +852,72 @@ public final class Guard extends Owned {
      * @return the task, with nothing sent yet
      */
     public Steps<Rotated> migrateSteps(KmipVersion version, String recipe, String name) {
-        return Steps.of(version, sender -> rotated(sender, Steps.MIGRATE, recipe, name, null));
+        return migrateSteps(version, recipe, name, new MigrateOptions());
+    }
+
+    /**
+     * {@link #migrateSteps(KmipVersion, String, String)} with its options. From 2.0.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param recipe the recipe of the new key
+     * @param name the key's name
+     * @param options the options
+     * @return the task, with nothing sent yet
+     */
+    public Steps<Rotated> migrateSteps(KmipVersion version, String recipe, String name, MigrateOptions options) {
+        return Steps.of(version, sender -> migrated(sender, recipe, name, options));
+    }
+
+    private CompletableFuture<Rotated> migrated(Sender sender, String recipe, String name, MigrateOptions options) {
+        int without = options.trial() ? 0 : 16;
+        return Steps.start(this, sender, Steps.MIGRATE, recipe, name,
+                (arena, task) -> task.set(JAVA_INT, Native.offset(Native.TASK, "options"), without))
+            .then(done -> done.json() == null ? null : Rotated.of(done.json()));
+    }
+
+    /**
+     * What {@link #migrate} would do to the key named {@code name}, or null if there is nothing to do. It
+     * changes nothing: it only looks for the keys and reads their attributes, and it fails where
+     * {@code migrate} would before it makes a key. It is advice: {@code migrate} looks at everything again.
+     * From 2.0.0 on.
+     *
+     * @param client the client
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @return the plan, or null
+     * @throws AgilityException as {@link #migrate}
+     */
+    public MigrationPlan planMigration(Client client, String recipe, String name) {
+        return Steps.now(planned(Sender.of(client), recipe, name));
+    }
+
+    /**
+     * {@link #planMigration} over the connections of {@code pool}: no thread waits. From 2.0.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @return the plan, or null
+     */
+    public CompletableFuture<MigrationPlan> planMigrationAsync(AsyncPool pool, String recipe, String name) {
+        return planned(Sender.of(pool), recipe, name);
+    }
+
+    /**
+     * {@link #planMigration} a request at a time, that the program sends. From 2.0.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @return the task, with nothing sent yet
+     */
+    public Steps<MigrationPlan> planMigrationSteps(KmipVersion version, String recipe, String name) {
+        return Steps.of(version, sender -> planned(sender, recipe, name));
+    }
+
+    private CompletableFuture<MigrationPlan> planned(Sender sender, String recipe, String name) {
+        return Steps.start(this, sender, Steps.PLAN_MIGRATION, recipe, name, null)
+            .then(done -> done.json() == null ? null : MigrationPlan.of(done.json()));
     }
 
     /**

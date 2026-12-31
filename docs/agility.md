@@ -555,8 +555,8 @@ recipe changes, a migration replaces the key:
 
 1. It makes a new key by the recipe, with the name of the key and
    `-migrating`, links it to the old one both ways and activates it.
-2. It reads both keys again. If anything is not as it should be, it stops,
-   and the old key is still the one in use.
+2. It reads both keys again, and [tries a new pair that signs](#the-trial-of-a-new-pair). If
+   anything is not as it should be, it stops, and the old key is still the one in use.
 3. It takes the name from the old key and gives it to the new one.
 
 > [!WARNING]
@@ -571,7 +571,7 @@ another recipe in force, is refused.
 
 **Look at the problems of the answer**, as after a rotation. Once there is a
 new key, the migration does not fail: it says here what went wrong. The kinds
-are the same, and two more, the last ones:
+are the same, and four more, the last ones:
 
 | The problem | What the program does |
 |---|---|
@@ -579,6 +579,8 @@ are the same, and two more, the last ones:
 | A new key is not as the recipe says | The server made another key than it was asked for. Nothing uses it. |
 | The keys are not linked | The server did not keep the link, or another program rotated or migrated the key. Ask for the key by name. |
 | The replaced key has other names | They still lead to the old key. Move them if a program asks by them. |
+| The new pair was not tried (from 2.0.0 on) | A request of the trial failed: the text says which and why. If the program may not sign, turn the trial off. Otherwise migrate again. |
+| The trial had a wrong answer (from 2.0.0 on) | The server does not verify what the new pair signs, or takes any signature for good. Do not use the pair on that server. |
 
 Things to know:
 
@@ -614,6 +616,45 @@ Things to know:
 - **Migrate from one place**, as with a rotation. Two programs at once do not
   lose the key, but one of them is told to stop, or both: then the old key
   is still in use, and the next call says which keys there are.
+
+#### What it would do
+
+From 2.0.0 on, `plan_migration` (`planMigration`, `PlanMigration`) says what the migration of a key would do, or that
+there is nothing to do. It only looks for the keys and reads them: it changes nothing. It has:
+
+- both keys, or both pairs: the algorithm, the length, the usage and the state of each;
+- whether an earlier migration is gone on with, and with which key;
+- the certificate of the old public key, by its *Certificate Link*. It is not of the new one: ask for
+  another;
+- the usages of the old key that the new one does not have. An RSA pair that signs and encrypts,
+  replaced by one of ML-DSA, no longer encrypts, and one that signs certificates may no longer do it;
+- whether the new pair will be tried.
+
+What the server does not say is not known. It is advice: the migration looks at everything again. It
+fails where the migration would before it makes a key, also if the policies refuse the new one. It does not
+know what the server cannot make, nor what the program may not do: the server says that when it is asked for the
+new key, and then nothing is left there.
+
+#### The trial of a new pair
+
+From 2.0.0 on, a new pair signs before it gets the name: a text of the library's own and 32 random bytes. The
+server has to say that the signature is valid, and that it is not once one bit of the text changes. If not, the
+migration stops there, and the old pair is still the one in use.
+
+- **Only pairs of Ed25519, Ed448, ML-DSA and SLH-DSA**, which sign without parameters to choose, and whose
+  usage is to sign and to verify. RSA and ECDSA are not tried.
+- **The program needs to be allowed to *Sign* and *Signature Verify*.** One that is not turns the trial off:
+  `trial(false)`, or its like in each language.
+- A key with *Usage Limits* is not tried: it would spend one use.
+- Nor is a pair that an earlier call began to give the name to. To stop there would leave
+  the name of the public key on one pair and that of the private key on the other.
+- A new pair that is not tried has a line in the log (*info*) that says why.
+
+#### Only in a later version of KMIP
+
+A recipe with an algorithm that the version of the connection does not have, as ML-DSA in KMIP 2.1, is
+refused before anything is sent (from 2.0.0 on). Another attribute that it does not have is refused before
+the key is made, and only if there is one to make.
 
 ### Re-encrypting what the old key encrypted
 

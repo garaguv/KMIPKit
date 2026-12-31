@@ -329,7 +329,12 @@ fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
     let found = dry["to_migrate"].as_array().unwrap();
     assert_eq!(
         (found.len(), names(&found[0])),
-        (1, vec!["id", "name", "recipe", "why"])
+        (1, vec!["error", "id", "name", "plan", "recipe", "why"])
+    );
+    let plan = found[0]["plan"].as_str().unwrap();
+    assert!(
+        plan.contains("replacement: to be made: algorithm AES, 256 bits"),
+        "{plan}"
     );
     assert_eq!(
         (&found[0]["id"], &found[0]["name"]),
@@ -354,7 +359,7 @@ fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
         "data"
     );
 
-    let done = lab.ok(&["policy", "migrate", &new, "--yes", "--json"]);
+    let done = lab.ok(&["policy", "migrate", &new, "--no-trial", "--yes", "--json"]);
     let one = &done["migrated"][0];
     assert_eq!(names(one), ["error", "id", "name", "problems", "replaced"]);
     assert_eq!(one["replaced"], first.as_str());
@@ -411,6 +416,65 @@ fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
         "policy", "migrate", &new, "--name", "nobody", "--recipe", "dek",
     ];
     assert_eq!(lab.run(&gone).code, 1);
+}
+
+/// What it would do with a pair that signs, with the trial and without, and with one that
+/// the policies would refuse.
+#[test]
+fn a_dry_run_says_what_it_would_do_and_what_it_could_not() {
+    let lab = Lab::new("policy-migrate-plan");
+    let pair = |algorithm: &str, rules: &str| {
+        format!(
+            "format: 1
+name: payments
+recipes:
+  signing:
+    object_type: Key Pair
+    attributes: {{Cryptographic Algorithm: {algorithm}, Cryptographic Length: 256}}
+    private_key_attributes: {{Cryptographic Usage Mask: [Sign]}}
+    public_key_attributes: {{Cryptographic Usage Mask: [Verify]}}
+{rules}"
+        )
+    };
+    let refuses = "rules:
+  - rule: none
+    operations: [Create Key Pair]
+    names: [docs]
+    field: Cryptographic Algorithm
+    deny: Ed25519
+";
+    let old = write(&lab, "old.yaml", &pair("ECDSA", ""));
+    let new = write(&lab, "new.yaml", &pair("Ed25519", ""));
+    let strict = write(&lab, "strict.yaml", &pair("Ed25519", refuses));
+    lab.ok(&[
+        "key",
+        "create",
+        "--policy",
+        &old,
+        "--recipe",
+        "signing",
+        "--name",
+        "docs",
+        "--activate",
+        "--json",
+    ]);
+    let trial = "signs a trial";
+    let dry = ["policy", "migrate", &new, "--dry-run"];
+    let ran = lab.run(&dry);
+    assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains(trial), "{}", ran.out);
+    let ran = lab.run(&[&dry[..], &["--no-trial"]].concat());
+    assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains("replacement: to be made"), "{}", ran.out);
+    assert!(!ran.out.contains(trial), "{}", ran.out);
+
+    let ran = lab.run(&["policy", "migrate", &strict, "--dry-run", "--json"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    let said: Value = serde_json::from_str(&ran.out).unwrap();
+    let key = &said["to_migrate"][0];
+    assert_eq!(key["plan"], Value::Null);
+    assert!(key["error"].as_str().unwrap().contains("none"), "{key}");
+    assert_eq!(said["migrated"], serde_json::json!([]));
 }
 
 /// Its time is also for what it asks of each key after the list.

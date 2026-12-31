@@ -117,6 +117,10 @@ export interface KeyInUse {
  * - `other names`: of a migration: the replaced key has other names, which lead to it.
  * - `not as replaced`: of a renewal: the new certificate is not for the subject, the names or the key it
  *   had to be, or the server answered with the one to replace. Do not install it.
+ * - `not tried`: of a migration (from 2.0.0 on): the trial of the new pair could not be made, as when
+ *   the program may not sign (`MigrateOptions.trial`). The name was not moved.
+ * - `wrong answer`: of a migration (from 2.0.0 on): in the trial, the server did not say *Valid* of what
+ *   the new pair signed, or said it of another text. The name was not moved.
  * - `other`: a kind of a newer library that this package does not know.
  */
 export type RotationProblemKind = (typeof PROBLEMS)[number] | 'other';
@@ -132,6 +136,8 @@ const PROBLEMS = [
   'not linked',
   'other names',
   'not as replaced',
+  'not tried',
+  'wrong answer',
 ] as const;
 
 /** Something that is not as it should be although the new key, or the new certificate, was made. */
@@ -153,6 +159,50 @@ export interface Rotated {
   readonly replacedPublicState: State | null;
   /** Empty if all is as it should be. */
   readonly problems: readonly RotationProblem[];
+}
+
+/** A key of a `MigrationPlan`. What is null, the server or the recipe did not say. From 2.0.0 on. */
+export interface PlannedKey {
+  /** The key; null if it is still to be made. */
+  readonly uniqueIdentifier: Identifier | null;
+  readonly algorithm: CryptographicAlgorithm | null;
+  /** In bits. */
+  readonly length: number | null;
+  /** The bits of `CryptographicUsageMask`. */
+  readonly usage: number | null;
+  /** Null too if it is still to be made. */
+  readonly state: State | null;
+}
+
+/** What `Guard.migrate` would do, as the server was when it was asked. It is advice: `migrate` looks at
+ * everything again. From 2.0.0 on. */
+export interface MigrationPlan {
+  /** The recipe of the new key. */
+  readonly recipe: string;
+  /** The name that moves. */
+  readonly name: string;
+  /** The key that loses the name, which stays in the server (of a pair, the private one). */
+  readonly replaced: PlannedKey;
+  /** Of a pair, its public key. */
+  readonly replacedPublic: PlannedKey | null;
+  /** The key that gets the name. */
+  readonly replacement: PlannedKey;
+  /** Of a pair, its public key. */
+  readonly replacementPublic: PlannedKey | null;
+  /** Whether an earlier migration made the new key and did not end: `migrate` goes on with it, and
+   * makes no other. */
+  readonly goesOn: boolean;
+  /** The certificates of the replaced public key, as its *Certificate Link* says: they are not of the
+   * new one, which needs its own. Null if the server did not let it be read. */
+  readonly certificates: readonly Identifier[] | null;
+  /** The usages of the replaced key, or of its public key, that neither new one has: the bits of
+   * `CryptographicUsageMask`, 0 if none, null if a usage is not known. */
+  readonly otherOperation: number | null;
+  /** Whether the new pair is tried before it gets the name, unless `MigrateOptions.trial` turns it
+   * off; null if the server did not say whether its uses are counted. */
+  readonly trial: boolean | null;
+  /** All of it in words, a line for each thing. */
+  readonly text: string;
 }
 
 /** Which policies a key was made under, as its mark says: those in force; another version, or
@@ -709,6 +759,55 @@ export function rotatedOf(json: string): Rotated {
     replacedState: replaced.state,
     replacedPublicState: replaced.public_state,
     problems: problemsOf(problems),
+  };
+}
+
+interface PlannedJson {
+  unique_identifier: string | null;
+  unique_identifier_kind: number | null;
+  algorithm: number | null;
+  length: number | null;
+  usage: number | null;
+  state: number | null;
+}
+
+/** The plan the library's JSON says. */
+export function planOf(json: string): MigrationPlan {
+  const said = JSON.parse(json) as {
+    recipe: string;
+    name: string;
+    replaced: PlannedJson;
+    replaced_public: PlannedJson | null;
+    replacement: PlannedJson;
+    replacement_public: PlannedJson | null;
+    goes_on: boolean;
+    certificates: { unique_identifier: string; unique_identifier_kind: number }[] | null;
+    other_operation: number | null;
+    trial: boolean | null;
+    text: string;
+  };
+  const key = (its: PlannedJson): PlannedKey => ({
+    uniqueIdentifier: identifierIn(its.unique_identifier, its.unique_identifier_kind),
+    algorithm: its.algorithm,
+    length: its.length,
+    usage: its.usage,
+    state: its.state,
+  });
+  return {
+    recipe: said.recipe,
+    name: said.name,
+    replaced: key(said.replaced),
+    replacedPublic: said.replaced_public && key(said.replaced_public),
+    replacement: key(said.replacement),
+    replacementPublic: said.replacement_public && key(said.replacement_public),
+    goesOn: said.goes_on,
+    certificates:
+      said.certificates?.map((one) =>
+        identifierFromC(one.unique_identifier, one.unique_identifier_kind),
+      ) ?? null,
+    otherOperation: said.other_operation,
+    trial: said.trial,
+    text: said.text,
   };
 }
 

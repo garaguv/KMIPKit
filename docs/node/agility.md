@@ -284,6 +284,7 @@ client and gives a `Steps`. It sends nothing: the program does, [its own way](..
 |---|---|
 | `guard.key`, `guard.rotate`, `guard.rotateIfDue` | `guard.keySteps`, `guard.rotateSteps`, `guard.rotateIfDueSteps` |
 | `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventorySteps`, `guard.migrateSteps`, `guard.reencryptSteps` |
+| `guard.planMigration` | `guard.planMigrationSteps` |
 | `guard.signDual`, `guard.verifyDual` | `guard.signDualSteps`, `guard.verifyDualSteps` |
 | `inventory`, `certificates`, `renewCertificate` | `inventorySteps`, `certificatesSteps`, `renewCertificateSteps` |
 
@@ -413,6 +414,8 @@ What each does, and what to be careful with, in every language:
 | Item | What it is |
 |---|---|
 | `guard.migrate(client, recipe, name)` | Replaces the key `name` if it is not what the recipe says now: a `Rotated`, or `null` if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name. |
+| `guard.migrate(client, recipe, name, { trial: false })` | The same, with `MigrateOptions`: without the [trial of a new pair](../agility.md#the-trial-of-a-new-pair), for a program that may not sign. From 2.0.0 on. |
+| `guard.planMigration(client, recipe, name)` | [what it would do](../agility.md#what-it-would-do), without doing it: a `MigrationPlan`, with a `PlannedKey` for each key, whose `text` says it all, or `null` if there is nothing to do. From 2.0.0 on. |
 | `guard.reencrypt(client, recipe, name, data, options?)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*), `throughTheClient`, and `oldKeys`. |
 | `guard.signDual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. |
 | `guard.verifyDual(client, data, signatures, options?)` | Gives what each is, two `SignatureCheck`, only if the two are what was asked for. `VerifyDualOptions`: `oneIsEnough`, `acceptDenied`, `withoutPrivateKey`. |
@@ -439,8 +442,8 @@ They fail as a rotation does, and with four statuses more:
 | `NOT_VERIFIED` | The signatures are not what was asked for. `error.checks` is what each is; `null` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
 | `INTERRUPTED` | `keyOrCreate` stopped after its *Create*, which was done or may have been. `error.left` is what is in the server, `error.during` what did not go well, `error.mayRepeat` whether to call again, and `error.cause` the error of the request. From 2.0.0 on. |
 
-A migration may have two more kinds of problem, `'not linked'` and
-`'other names'`
+A migration may have four more kinds of problem, `'not linked'`,
+`'other names'` and, from 2.0.0 on, `'not tried'` and `'wrong answer'`
 ([what to do with each](../agility.md#replacing-a-key)). With
 `'name not moved'` it stopped before its end: call it again. If the request
 that makes the key fails without an answer, the server may have made it: the

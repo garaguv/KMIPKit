@@ -401,6 +401,8 @@ void every_word_of_the_library_is_known() {
           std::tuple{"not linked", Kind::NotLinked, "NOT_LINKED"},
           std::tuple{"other names", Kind::OtherNames, "OTHER_NAMES"},
           std::tuple{"not as replaced", Kind::NotAsReplaced, "NOT_AS_REPLACED"},
+          std::tuple{"not tried", Kind::NotTried, "NOT_TRIED"},
+          std::tuple{"wrong answer", Kind::WrongAnswer, "WRONG_ANSWER"},
           std::tuple{"new", Kind::Other, "OTHER"}}) {
         const std::string half =
             R"({"unique_identifier":"a","public_key":null,"state":null,"public_state":null})";

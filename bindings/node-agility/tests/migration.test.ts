@@ -6,19 +6,26 @@ import { after, before, test } from 'node:test';
 import type { Client, Identifier } from 'kmipkit';
 import {
   BlockCipherMode,
+  CryptographicAlgorithm,
   cryptographicParameters,
+  CryptographicUsageMask,
   EncryptResponse,
+  GetAttributesRequest,
   HashingAlgorithm,
   Id,
   Item,
   KmipError,
+  LocateRequest,
   Operation,
   revocationReason,
   RevocationReasonCode,
+  SignatureVerifyRequest,
+  SignRequest,
   State,
   StateError,
 } from 'kmipkit';
 
+import { rows } from '../../node/tests/cases.ts';
 import { checksOf } from '../src/errors.ts';
 import type { Encrypted, Guard, KeySignature, SignatureCheck } from '../src/index.ts';
 import { AgilityError, AgilityStatus, encryptedOf, Policy, SignatureState } from '../src/index.ts';
@@ -70,6 +77,86 @@ async function oldKey(
   guard.setPolicy(Policy.fromYaml(policy()));
   return key;
 }
+
+test('common_agility_migration_plan_changes_nothing', async () => {
+  const name = 'node-common-plan';
+  const { guard, client } = await pairs();
+  const old = await oldKey(guard, client, 'signing', name);
+  let requests = 0;
+  const planned = async (fails: number) => {
+    const steps = guard.planMigrationSteps(client.version, 'signing', name);
+    requests = 0;
+    for (let asked; (asked = (await steps.next())[0]) !== undefined;) {
+      const { request } = asked;
+      assert.ok(request instanceof LocateRequest || request instanceof GetAttributesRequest);
+      requests++;
+      try {
+        if (requests === fails) await client.getAttributes('nobody');
+        steps.answer(await client.sendRaw(request));
+      } catch (why) {
+        steps.fail(why);
+      }
+    }
+    return steps.result();
+  };
+  const plan = await planned(0);
+  const without = await planned(requests);
+  assert.deepEqual(without, { ...plan, certificates: null, text: without?.text });
+  assert.ok(plan?.replacedPublic && plan.replacementPublic);
+  assert.deepEqual(plan.replaced, {
+    uniqueIdentifier: old,
+    algorithm: CryptographicAlgorithm.ECDSA,
+    length: 256,
+    usage: CryptographicUsageMask.SIGN,
+    state: State.ACTIVE,
+  });
+  assert.deepEqual(plan.replacement, {
+    uniqueIdentifier: null,
+    algorithm: CryptographicAlgorithm.ED25519,
+    length: 256,
+    usage: CryptographicUsageMask.SIGN,
+    state: null,
+  });
+  assert.deepEqual(
+    [plan.recipe, plan.name, plan.goesOn, plan.certificates, plan.otherOperation, plan.trial],
+    ['signing', name, false, [], 0, true],
+  );
+  assert.ok(plan.text.includes(name));
+  assert.deepEqual(await guard.key(client, name), old);
+  assert.ok(await guard.migrate(client, 'signing', name));
+  assert.equal(await guard.planMigration(client, 'signing', name), null);
+});
+
+test('common_agility_migration_tries_the_new_pair', async () => {
+  const { guard, client } = await pairs();
+  for (const [how, kind, count] of rows('agility_migration_tries_the_new_pair')) {
+    const name = `node-common-trial-${how!}`;
+    const old = await oldKey(guard, client, 'signing', name);
+    const steps = guard.migrateSteps(client.version, 'signing', name, { trial: how !== 'off' });
+    let tried = 0;
+    let first: Item | undefined;
+    for (let asked; (asked = (await steps.next())[0]) !== undefined;) {
+      const { request } = asked;
+      const signs = request instanceof SignRequest;
+      const verifies = request instanceof SignatureVerifyRequest;
+      if (signs || verifies) tried++;
+      if (signs && how === 'fails') {
+        steps.fail(new Error('not today'));
+        continue;
+      }
+      const again = verifies && how === 'same' ? first : undefined;
+      const answer = again ?? (await client.sendRaw(request));
+      if (verifies) first = answer;
+      steps.answer(answer);
+    }
+    const kinds = (await steps.result())?.problems.map((problem) => problem.kind);
+    const well = kind === 'none';
+    assert.deepEqual(kinds, well ? [] : [kind!.replace('-', ' '), 'name not moved'], how);
+    assert.equal(String(tried), count);
+    const same = String(await guard.key(client, name)) === String(old);
+    assert.equal(same, !well);
+  }
+});
 
 test('a key is replaced, and found by its name', async () => {
   const { guard, client } = await pairs();

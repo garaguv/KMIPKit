@@ -54,20 +54,24 @@ from .rotation import (
     KEY,
     KEY_OR_CREATE,
     MIGRATE,
+    PLAN_MIGRATION,
     REENCRYPT,
     ROTATE,
     ROTATE_IF_DUE,
     SIGN_DUAL,
     VERIFY_DUAL,
+    WITHOUT_TRIAL,
     Created,
     Done,
     Inventory,
     KeyInUse,
+    MigrationPlan,
     Now,
     Rotated,
     Sender,
     answered,
     now,
+    plan_of,
     read_inventory,
     rotated_of,
     run,
@@ -493,7 +497,9 @@ class Guard(Owned):
         done = await run(self, client, ROTATE_IF_DUE, recipe=recipe, name=name, offset=offset)
         return None if done.answer is None else rotated_of(done.answer)
 
-    def migrate(self, client: Client, recipe: str, name: str) -> Rotated | None:
+    def migrate(
+        self, client: Client, recipe: str, name: str, *, trial: bool = True
+    ) -> Rotated | None:
         """Replaces the *Active* key named `name` with a new one, made as the
         recipe `recipe` says now, if it is not what the recipe says (its
         algorithm, length or usage mask, of either key of a pair); None if it
@@ -511,25 +517,61 @@ class Guard(Owned):
         without an answer, the server may have made it: the next call finds
         it and says so. What a signal raises is as in `rotate`: its attribute
         `rotated` has the new key, if it was made, and no key may have the
-        name until this is called again."""
-        return now(self._migrate(Now(client), recipe, name))
+        name until this is called again.
 
-    async def migrate_async(self, pool: AsyncPool, recipe: str, name: str) -> Rotated | None:
+        A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is tried before it gets
+        the name (from 2.0.0 on): it signs a text of the library's own, and the
+        server has to say that the signature is valid, and that it is not of another
+        text. So this program needs to be allowed to *Sign* and *Signature Verify*, or
+        to say `trial=False`. `plan_migration` says what this would do."""
+        return now(self._migrate(Now(client), recipe, name, trial))
+
+    async def migrate_async(
+        self, pool: AsyncPool, recipe: str, name: str, *, trial: bool = True
+    ) -> Rotated | None:
         """`migrate` over the connections of `pool`, without blocking the
         event loop. A task cancelled meanwhile ends once the request under
         way has its answer, and sends nothing after it: if the server had
         made the new key, its `CancelledError` has the attribute `rotated`,
         as what a signal raises in `migrate`."""
-        return await self._migrate(pool, recipe, name)
+        return await self._migrate(pool, recipe, name, trial)
 
-    def migrate_steps(self, version: Version, recipe: str, name: str) -> Steps[Rotated | None]:
+    def migrate_steps(
+        self, version: Version, recipe: str, name: str, *, trial: bool = True
+    ) -> Steps[Rotated | None]:
         """`migrate` a request at a time, which the program sends with a client of
         KMIP `version`. From 1.6.0 on."""
-        return Steps(version, lambda by: self._migrate(by, recipe, name))
+        return Steps(version, lambda by: self._migrate(by, recipe, name, trial))
 
-    async def _migrate(self, client: Sender, recipe: str, name: str) -> Rotated | None:
-        done = await run(self, client, MIGRATE, recipe=recipe, name=name)
+    async def _migrate(self, client: Sender, recipe: str, name: str, trial: bool) -> Rotated | None:
+        options = 0 if flag(trial, "trial") else WITHOUT_TRIAL
+        done = await run(self, client, MIGRATE, recipe=recipe, name=name, options=options)
         return None if done.answer is None else rotated_of(done.answer)
+
+    def plan_migration(self, client: Client, recipe: str, name: str) -> MigrationPlan | None:
+        """What `migrate` would do to the key named `name`; None if there is
+        nothing to do. It changes nothing: it only looks for the keys and reads
+        their attributes, and it fails where `migrate` would before it makes a
+        key. It is advice: `migrate` looks at everything again. From 2.0.0 on."""
+        return now(self._plan_migration(Now(client), recipe, name))
+
+    async def plan_migration_async(
+        self, pool: AsyncPool, recipe: str, name: str
+    ) -> MigrationPlan | None:
+        """`plan_migration` over the connections of `pool`, without blocking the
+        event loop. From 2.0.0 on."""
+        return await self._plan_migration(pool, recipe, name)
+
+    def plan_migration_steps(
+        self, version: Version, recipe: str, name: str
+    ) -> Steps[MigrationPlan | None]:
+        """`plan_migration` a request at a time, which the program sends with a
+        client of KMIP `version`. From 2.0.0 on."""
+        return Steps(version, lambda by: self._plan_migration(by, recipe, name))
+
+    async def _plan_migration(self, client: Sender, recipe: str, name: str) -> MigrationPlan | None:
+        done = await run(self, client, PLAN_MIGRATION, recipe=recipe, name=name)
+        return None if done.answer is None else plan_of(done.answer)
 
     def reencrypt(
         self,

@@ -274,6 +274,16 @@ uint32_t kmip_agility_log_level(void);
  * on.
  */
 #define KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED 512u
+/**
+ * Of a migration: the trial of the new pair could not be made, as when the program may
+ * not sign (KMIP_AGILITY_OPTION_WITHOUT_TRIAL). The name was not moved. From 2.0.0 on.
+ */
+#define KMIP_AGILITY_PROBLEM_NOT_TRIED 1024u
+/**
+ * Of a migration: in the trial, the server did not say Valid of what the new pair
+ * signed, or said it of another text. The name was not moved. From 2.0.0 on.
+ */
+#define KMIP_AGILITY_PROBLEM_WRONG_ANSWER 2048u
 /* Any other bit: a kind of a later library. */
 
 /*
@@ -322,6 +332,11 @@ uint32_t kmip_agility_log_level(void);
  * were imported alone. Then nobody says that the private key is Compromised.
  */
 #define KMIP_AGILITY_OPTION_WITHOUT_PRIVATE_KEY 8u
+/**
+ * kmip_agility_migrate_with: the new pair is not tried before it gets the name, for a
+ * program that may not sign. From 2.0.0 on.
+ */
+#define KMIP_AGILITY_OPTION_WITHOUT_TRIAL 16u
 
 /* ---- errors ---- */
 
@@ -959,8 +974,33 @@ static inline kmip_status kmip_agility_create_key(
  *                             it, empty if all is well: {"kind": "name not
  *                             moved", "not active", "dates", "replaced not
  *                             active", "not marked", "unread", "not as
- *                             recipe", "not linked", "other names" or, of
- *                             a renewal, "not as replaced", "message": text}
+ *                             recipe", "not linked", "other names", "not
+ *                             tried", "wrong answer" or, of a renewal, "not
+ *                             as replaced", "message": text}
+ *
+ * The plan of a migration (kmip_agility_plan_migration, from 2.0.0 on) is an object:
+ *
+ *     "recipe", "name"        texts
+ *     "replaced"              the key that loses the name (of a pair, the
+ *                             private one): {"unique_identifier": text,
+ *                             "algorithm", "length", "usage" (the KMIP_CRYPTOGRAPHIC_USAGE_MASK_*
+ *                             added), "state": number or null}
+ *     "replaced_public"       the same of its public key, or null
+ *     "replacement",
+ *     "replacement_public"    the same of the keys that get it; their
+ *                             "unique_identifier" and their "state" are null
+ *                             if they are still to be made
+ *     "goes_on"               whether an earlier migration made them and did
+ *                             not end
+ *     "certificates"          those of the replaced public key: an array of
+ *                             {"unique_identifier": text}; null: not known
+ *     "other_operation"       the usages of the replaced keys that the new
+ *                             ones do not have, added; 0 if none; null: not
+ *                             known
+ *     "trial"                 whether the new pair is tried before it gets
+ *                             the name, unless that is turned off; null: not
+ *                             known
+ *     "text"                  all of it in words, a line for each thing
  *
  * An inventory is an object:
  *
@@ -1048,6 +1088,8 @@ static inline kmip_status kmip_agility_create_key(
 #define KMIP_AGILITY_TASK_VERIFY_DUAL 8u
 /** kmip_agility_key_or_create. From 2.0.0 on. */
 #define KMIP_AGILITY_TASK_KEY_OR_CREATE 9u
+/** Say what KMIP_AGILITY_TASK_MIGRATE would do. From 2.0.0 on. */
+#define KMIP_AGILITY_TASK_PLAN_MIGRATION 10u
 
 /**
  * Data a key encrypted, and all that Decrypt needs: what a program keeps,
@@ -1298,8 +1340,8 @@ typedef struct kmip_agility_step {
      */
     uint8_t *items;
     size_t items_len;
-    /** Done: the rotation, the inventory, the certificates or the renewal
-     *  (above); null otherwise. */
+    /** Done: the rotation, the plan of a migration, the inventory, the
+     *  certificates or the renewal (above); null otherwise. */
     char *json;
     /**
      * A Request Payload structure in TTLV with the other fields of the
@@ -2827,6 +2869,28 @@ kmip_status kmip_agility_inventory_cbom(
     kmip_agility_error **error);
 
 /**
+ * kmip_agility_migrate with its `options`: 0, or KMIP_AGILITY_OPTION_WITHOUT_TRIAL. From
+ * 2.0.0 on.
+ */
+static inline kmip_status kmip_agility_migrate_with(
+    kmip_client *client,
+    const kmip_agility_guard *guard,
+    const char *recipe,
+    const char *name,
+    uint32_t options,
+    kmip_agility_step *migrated,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_MIGRATE;
+    task.recipe = recipe;
+    task.name = name;
+    task.options = options;
+    return kmip_agility_run(client, guard, &task, migrated, agility_error, error);
+}
+
+/**
  * Replaces the Active key named `name` with one made as the recipe `recipe`
  * says now, if it is not what the recipe says (its algorithm, length or
  * usage mask, of either key of a pair). `migrated` starts as
@@ -2839,6 +2903,12 @@ kmip_status kmip_agility_inventory_cbom(
  * (kmip_agility_reencrypt); nothing here revokes or destroys a key. While
  * the name moves, for a moment no key has it. Fails as kmip_agility_run,
  * and with KMIP_AGILITY_STATUS_UNFINISHED.
+ *
+ * A new pair of Ed25519, Ed448, ML-DSA or SLH-DSA is tried before it gets the
+ * name (from 2.0.0 on): it signs a text of the library's own, and the server has to say
+ * that the signature is valid, and that it is not of another text. So the program needs to
+ * be allowed to Sign and Signature Verify; one that is not calls
+ * kmip_agility_migrate_with.
  */
 static inline kmip_status kmip_agility_migrate(
     kmip_client *client,
@@ -2849,11 +2919,31 @@ static inline kmip_status kmip_agility_migrate(
     kmip_agility_error **agility_error,
     kmip_error **error)
 {
+    return kmip_agility_migrate_with(client, guard, recipe, name, 0, migrated, agility_error, error);
+}
+
+/**
+ * What kmip_agility_migrate would do, in the `json` of `plan` (above; "text" has
+ * it for a person), or a null `json` if there is nothing to do. It changes nothing: it
+ * only looks for the keys and reads their attributes, and it fails where
+ * kmip_agility_migrate would before it makes a key. It is advice:
+ * kmip_agility_migrate looks at everything again. `plan` starts as KMIP_AGILITY_STEP_INIT
+ * and is freed with kmip_agility_step_free. From 2.0.0 on.
+ */
+static inline kmip_status kmip_agility_plan_migration(
+    kmip_client *client,
+    const kmip_agility_guard *guard,
+    const char *recipe,
+    const char *name,
+    kmip_agility_step *plan,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
-    task.kind = KMIP_AGILITY_TASK_MIGRATE;
+    task.kind = KMIP_AGILITY_TASK_PLAN_MIGRATION;
     task.recipe = recipe;
     task.name = name;
-    return kmip_agility_run(client, guard, &task, migrated, agility_error, error);
+    return kmip_agility_run(client, guard, &task, plan, agility_error, error);
 }
 
 /**

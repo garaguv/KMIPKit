@@ -59,6 +59,14 @@ const (
 	// subject, the names or the key it had to be, or the server answered with
 	// the one to replace. Do not install it. From 1.2.0 on.
 	ProblemNotAsReplaced RotationProblemKind = "not as replaced"
+	// ProblemNotTried, of a migration: the trial of the new pair could not be
+	// made, as when the program may not sign (MigrateOptions.WithoutTrial). The
+	// name was not moved. From 2.0.0 on.
+	ProblemNotTried RotationProblemKind = "not tried"
+	// ProblemWrongAnswer, of a migration: in the trial, the server did not say
+	// Valid of what the new pair signed, or said it of another text. The name was
+	// not moved. From 2.0.0 on.
+	ProblemWrongAnswer RotationProblemKind = "wrong answer"
 	// ProblemOther: a kind of a newer library that this package does not
 	// know.
 	ProblemOther RotationProblemKind = "other"
@@ -69,7 +77,8 @@ func (k *RotationProblemKind) UnmarshalText(text []byte) error {
 	switch read := RotationProblemKind(text); read {
 	case ProblemNameNotMoved, ProblemNotActive, ProblemDates,
 		ProblemReplacedNotActive, ProblemNotMarked, ProblemUnread,
-		ProblemNotAsRecipe, ProblemNotLinked, ProblemOtherNames, ProblemNotAsReplaced:
+		ProblemNotAsRecipe, ProblemNotLinked, ProblemOtherNames, ProblemNotAsReplaced,
+		ProblemNotTried, ProblemWrongAnswer:
 		*k = read
 	default:
 		*k = ProblemOther

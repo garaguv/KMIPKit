@@ -91,6 +91,7 @@ public final class Steps<T> implements AutoCloseable {
     static final int SIGN_DUAL = 7;
     static final int VERIFY_DUAL = 8;
     static final int KEY_OR_CREATE = 9;
+    static final int PLAN_MIGRATION = 10;
 
     /** Where the task leaves its requests, and finds the answers. */
     private final Mail mail;
@@ -247,7 +248,7 @@ public final class Steps<T> implements AutoCloseable {
      * What a task gave: each field, of the tasks that have it.
      *
      * @param key the identifier of the key, or null
-     * @param json the rotation, the migration or the inventory, or null
+     * @param json the rotation, the migration, its plan or the inventory, or null
      * @param encrypted the data encrypted again, or null
      * @param signatures the two signatures, or null
      * @param checks what each signature is

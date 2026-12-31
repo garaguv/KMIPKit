@@ -358,6 +358,8 @@ test('every word of the library is known', () => {
     'not linked',
     'other names',
     'not as replaced',
+    'not tried',
+    'wrong answer',
   ];
   const { problems } = rotatedOf(
     JSON.stringify({
