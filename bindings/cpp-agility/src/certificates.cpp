@@ -85,7 +85,7 @@ auto certificates_by(
     return by(
         false,
         [&](std::uint32_t version, auto** out, auto** error) {
-            return kmip_agility_certificates_start_with(
+            return kmip_agility_certificates_start(
                 static_cast<std::uint64_t>(within.count()), &options, version, out, error);
         },
         certificates_in);

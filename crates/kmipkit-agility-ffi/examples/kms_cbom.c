@@ -21,7 +21,7 @@ static kmip_status cbom(kmip_client *client, kmip_agility_error **refused, kmip_
         kmip_agility_inventory_without_policies(client, 0, &keys, refused, error);
     if (status == KMIP_STATUS_OK) {
         /* The time is for "expiring", which a CBOM does not say. */
-        status = kmip_agility_certificates(client, 0, 0, &certificates, refused, error);
+        status = kmip_agility_certificates(client, 0, NULL, &certificates, refused, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kmip_agility_inventory_cbom(keys, certificates, &written, refused);

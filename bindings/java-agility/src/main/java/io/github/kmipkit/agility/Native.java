@@ -657,9 +657,9 @@ final class Native {
     static final MethodHandle GUARD_START = function(
         "kmip_agility_guard_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle CERTIFICATES_START = function(
-        "kmip_agility_certificates_start_with", of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_certificates_start", of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle INVENTORY_START = function(
-        "kmip_agility_inventory_start_with", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_inventory_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle RENEWAL_START = function(
         "kmip_agility_renewal_start", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_NEXT = function("kmip_agility_steps_next",

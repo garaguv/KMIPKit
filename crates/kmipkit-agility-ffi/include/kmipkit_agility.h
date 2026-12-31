@@ -1421,42 +1421,23 @@ kmip_status kmip_agility_guard_start(
     kmip_agility_error **error);
 
 /**
- * The same, to read the keys of a server without policies; `page_size` is that
- * of kmip_agility_inventory_without_policies. It needs no guard. From 1.3.0 on.
+ * The same, to read the keys of a server, with the `options` of
+ * kmip_agility_inventory (null: the defaults). `guard`: the one whose policies
+ * the keys are compared with; null: without policies. It may be freed before
+ * `out`.
  */
 kmip_status kmip_agility_inventory_start(
-    uint32_t page_size,
-    uint32_t version,
-    kmip_agility_steps **out,
-    kmip_agility_error **error);
-
-/**
- * The same, to read the certificates of a server; `within_seconds` and
- * `page_size` are those of kmip_agility_certificates. It needs no guard.
- * From 1.2.0 on.
- */
-kmip_status kmip_agility_certificates_start(
-    uint64_t within_seconds,
-    uint32_t page_size,
-    uint32_t version,
-    kmip_agility_steps **out,
-    kmip_agility_error **error);
-
-/**
- * An inventory with its `options` (null: the defaults), as
- * kmip_agility_inventory_with. `guard`: the one whose policies the keys are
- * compared with; null: without policies. It may be freed before `out`. From
- * 1.6.0 on.
- */
-kmip_status kmip_agility_inventory_start_with(
     const kmip_agility_guard *guard,
     const kmip_agility_inventory_options *options,
     uint32_t version,
     kmip_agility_steps **out,
     kmip_agility_error **error);
 
-/** kmip_agility_certificates_start with its `options`, as above. From 1.6.0 on. */
-kmip_status kmip_agility_certificates_start_with(
+/**
+ * The same, to read the certificates of a server; `within_seconds` and
+ * `options` are those of kmip_agility_certificates. It needs no guard.
+ */
+kmip_status kmip_agility_certificates_start(
     uint64_t within_seconds,
     const kmip_agility_inventory_options *options,
     uint32_t version,
@@ -2329,41 +2310,10 @@ static inline kmip_status kmip_agility_rotate_if_due(
 }
 
 /**
- * The keys of the server this client sees, compared with the policies in
- * force: `json` receives an inventory (above), to be freed with
- * kmip_agility_string_free. `page_size` is how many keys each Locate asks
- * for; 0: 500. It may take an hour; kmip_agility_inventory_with takes another
- * limit. Nothing is changed on the server. Fails as kmip_agility_run,
- * and only if the keys cannot be listed: a key that cannot be read has its
- * "error". A null `json` is KMIP_STATUS_INVALID_ARGUMENT, with neither error
- * set.
- */
-static inline kmip_status kmip_agility_inventory(
-    kmip_client *client,
-    const kmip_agility_guard *guard,
-    uint32_t page_size,
-    char **json,
-    kmip_agility_error **agility_error,
-    kmip_error **error)
-{
-    if (json == NULL) {
-        return KMIP_STATUS_INVALID_ARGUMENT;
-    }
-    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
-    task.kind = KMIP_AGILITY_TASK_INVENTORY;
-    task.page_size = page_size;
-    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
-    kmip_status status = kmip_agility_run(client, guard, &task, &done, agility_error, error);
-    *json = done.json;
-    done.json = NULL;
-    kmip_agility_step_free(&done);
-    return status;
-}
-
-/**
  * The keys of the server this client sees, compared with nothing, for a program
  * without policies: `json` receives an inventory (above) that says nothing of
- * them. No guard is needed; the rest is as in kmip_agility_inventory. From
+ * them. `page_size` is how many keys each Locate asks for; 0: 500. The rest is
+ * as in kmip_agility_inventory, which does the same with a null guard. From
  * 1.3.0 on.
  */
 static inline kmip_status kmip_agility_inventory_without_policies(
@@ -2376,10 +2326,12 @@ static inline kmip_status kmip_agility_inventory_without_policies(
     if (json == NULL) {
         return KMIP_STATUS_INVALID_ARGUMENT;
     }
+    kmip_agility_inventory_options options = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;
+    options.page_size = page_size;
     kmip_agility_steps *steps = NULL;
     kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
     kmip_status status = kmip_agility_inventory_start(
-        page_size, kmip_client_version(client), &steps, agility_error);
+        NULL, &options, kmip_client_version(client), &steps, agility_error);
     status = kmip_agility_finish_(client, status, steps, &done, agility_error, error);
     *json = done.json;
     done.json = NULL;
@@ -2405,11 +2357,16 @@ static inline kmip_status kmip_agility_list_(
 }
 
 /**
- * kmip_agility_inventory with its `options`, which have how long it may take;
- * null: the defaults. With a null `guard` it is
- * kmip_agility_inventory_without_policies. From 1.6.0 on.
+ * The keys of the server this client sees, compared with the policies in
+ * force: `json` receives an inventory (above), to be freed with
+ * kmip_agility_string_free. `options` say how many keys each Locate asks for
+ * and how long it may take; null: 500, and an hour. With a null `guard` it is
+ * kmip_agility_inventory_without_policies. Nothing is changed on the server.
+ * Fails as kmip_agility_run, and only if the keys cannot be listed: a key that
+ * cannot be read has its "error". A null `json` is
+ * KMIP_STATUS_INVALID_ARGUMENT, with neither error set.
  */
-static inline kmip_status kmip_agility_inventory_with(
+static inline kmip_status kmip_agility_inventory(
     kmip_client *client,
     const kmip_agility_guard *guard,
     const kmip_agility_inventory_options *options,
@@ -2421,7 +2378,7 @@ static inline kmip_status kmip_agility_inventory_with(
         return KMIP_STATUS_INVALID_ARGUMENT;
     }
     kmip_agility_steps *steps = NULL;
-    const kmip_status status = kmip_agility_inventory_start_with(
+    const kmip_status status = kmip_agility_inventory_start(
         guard, options, kmip_client_version(client), &steps, agility_error);
     return kmip_agility_list_(client, status, steps, json, agility_error, error);
 }
@@ -2429,39 +2386,13 @@ static inline kmip_status kmip_agility_inventory_with(
 /**
  * The certificates of the server this client sees: `json` receives them
  * (above), to be freed with kmip_agility_string_free. "expiring" is true for
- * those that end within `within_seconds`, or have ended. `page_size` is as in
- * kmip_agility_inventory. Nothing is changed on the server, and no guard is
+ * those that end within `within_seconds`, or have ended. `options` are
+ * those of kmip_agility_inventory. Nothing is changed on the server, and no guard is
  * needed (docs/certificates.md). Fails as kmip_agility_inventory, and only if
  * the certificates cannot be listed: one that cannot be read has its "error"
  * and an "expiring" of null, of which a monitor has to warn too. From 1.2.0 on.
  */
 static inline kmip_status kmip_agility_certificates(
-    kmip_client *client,
-    uint64_t within_seconds,
-    uint32_t page_size,
-    char **json,
-    kmip_agility_error **agility_error,
-    kmip_error **error)
-{
-    if (json == NULL) {
-        return KMIP_STATUS_INVALID_ARGUMENT;
-    }
-    kmip_agility_steps *steps = NULL;
-    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
-    kmip_status status = kmip_agility_certificates_start(
-        within_seconds, page_size, kmip_client_version(client), &steps, agility_error);
-    status = kmip_agility_finish_(client, status, steps, &done, agility_error, error);
-    *json = done.json;
-    done.json = NULL;
-    kmip_agility_step_free(&done);
-    return status;
-}
-
-/**
- * kmip_agility_certificates with its `options`, which have how long it may
- * take; null: the defaults. From 1.6.0 on.
- */
-static inline kmip_status kmip_agility_certificates_with(
     kmip_client *client,
     uint64_t within_seconds,
     const kmip_agility_inventory_options *options,
@@ -2473,7 +2404,7 @@ static inline kmip_status kmip_agility_certificates_with(
         return KMIP_STATUS_INVALID_ARGUMENT;
     }
     kmip_agility_steps *steps = NULL;
-    const kmip_status status = kmip_agility_certificates_start_with(
+    const kmip_status status = kmip_agility_certificates_start(
         within_seconds, options, kmip_client_version(client), &steps, agility_error);
     return kmip_agility_list_(client, status, steps, json, agility_error, error);
 }
@@ -2778,7 +2709,7 @@ static inline kmip_status kmip_agility_run_async(
 }
 
 /**
- * kmip_agility_inventory_with over `pool`, as kmip_agility_run_async: the `json`
+ * kmip_agility_inventory over `pool`, as kmip_agility_run_async: the `json`
  * of `done` is the inventory. With a null `guard`, without policies.
  */
 static inline kmip_status kmip_agility_inventory_async(
@@ -2792,13 +2723,13 @@ static inline kmip_status kmip_agility_inventory_async(
         return KMIP_STATUS_INVALID_ARGUMENT;
     }
     kmip_agility_steps *steps = NULL;
-    const kmip_status status = kmip_agility_inventory_start_with(
+    const kmip_status status = kmip_agility_inventory_start(
         guard, options, kmip_async_pool_version(pool), &steps, agility_error);
     return kmip_agility_begun_(pool, status, steps, false, async);
 }
 
 /**
- * kmip_agility_certificates_with over `pool`, as kmip_agility_run_async: the
+ * kmip_agility_certificates over `pool`, as kmip_agility_run_async: the
  * `json` of `done` has them.
  */
 static inline kmip_status kmip_agility_certificates_async(
@@ -2812,7 +2743,7 @@ static inline kmip_status kmip_agility_certificates_async(
         return KMIP_STATUS_INVALID_ARGUMENT;
     }
     kmip_agility_steps *steps = NULL;
-    const kmip_status status = kmip_agility_certificates_start_with(
+    const kmip_status status = kmip_agility_certificates_start(
         within_seconds, options, kmip_async_pool_version(pool), &steps, agility_error);
     return kmip_agility_begun_(pool, status, steps, false, async);
 }

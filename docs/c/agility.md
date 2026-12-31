@@ -240,8 +240,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `kmip_agility_key_or_create(client, guard, recipe, name, &found, &agility_error, &error)` | The *Active* key named `name`, compared with the recipe (its type, algorithm, length, usage mask, *Sensitive*, *Extractable*, *Protection Storage Mask*, *NIST Key Type* and the mark; nothing else, as its *Object Group*), or a new one if nobody has the name: *Active* too, unlike that of `kmip_agility_create_key`. `created` of `found` says whether this call made it, and `left`, what else it may have made. Symmetric keys. On a server that repeats names (Eviden KMS does), two programs at once may make two: make its keys from one place. From 2.0.0 on. |
 | `kmip_agility_rotate(client, guard, recipe, name, offset, &rotated, &agility_error, &error)` | Gives it new material. `offset` is null, or the seconds until the new key is *Active*. `rotated` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new key and, for a pair, its `public_key`, each a `kmip_id`; the `problems`; and the `json`, with the key replaced and the states. |
 | `kmip_agility_rotate_if_due(...)`, with the same arguments | The same if the key is older than the `rotate_every` of its recipe. If not, `KMIP_STATUS_OK` and `rotated.unique_identifier.text` is null. |
-| `kmip_agility_inventory(client, guard, page_size, &json, &agility_error, &error)` | Every key the client sees, as JSON, freed with `kmip_agility_string_free`. Next to each identifier the JSON has its kind, `unique_identifier_kind` for example, as a number of `KMIP_ID_*` (from 1.5.0 on); so has that of a rotation, a migration, the certificates and a renewal. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
-| `kmip_agility_inventory_with(client, guard, &options, &json, &agility_error, &error)` | The same with a `kmip_agility_inventory_options` (from `KMIP_AGILITY_INVENTORY_OPTIONS_INIT`; null is the defaults): `page_size`, and `time_limit_ms`, how long it may take in all ([how long it may take](../agility.md#the-inventory)): 0, an hour; negative, for as long as it takes. With a null `guard` it is [the one without policies](#what-is-in-the-kms-without-policies). From 1.6.0 on. |
+| `kmip_agility_inventory(client, guard, &options, &json, &agility_error, &error)` | Every key the client sees, as JSON, freed with `kmip_agility_string_free`. Next to each identifier the JSON has its kind, `unique_identifier_kind` for example, as a number of `KMIP_ID_*` (from 1.5.0 on); so has that of a rotation, a migration, the certificates and a renewal. `options` is a `kmip_agility_inventory_options` (from `KMIP_AGILITY_INVENTORY_OPTIONS_INIT`; null is the defaults): `page_size`, the *Maximum Items* of each *Locate* (0 is 500), and `time_limit_ms`, how long it may take in all ([how long it may take](../agility.md#the-inventory)): 0, an hour; negative, for as long as it takes. With a null `guard` it is [the one without policies](#what-is-in-the-kms-without-policies). |
 | `kmip_agility_inventory_export(json, format, &out, &agility_error)` | That JSON written as CSV (`KMIP_AGILITY_EXPORT_CSV`) or as a CycloneDX 1.6 CBOM (`KMIP_AGILITY_EXPORT_CBOM`), freed with `kmip_agility_string_free` ([the formats](../agility.md#the-inventory)). No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not JSON or `format` is another number. The JSON is the program's: what it takes out of `keys`, or changes, is what is written. From 1.1.0 on. |
 
 They send with the program's client, so each request goes through its hook
@@ -356,7 +355,7 @@ The inventory:
  * library. */
 char *inventory = NULL;
 if (status == KMIP_STATUS_OK) {
-    status = kmip_agility_inventory(client, guard, 0, &inventory, refused, error);
+    status = kmip_agility_inventory(client, guard, NULL, &inventory, refused, error);
 }
 if (status == KMIP_STATUS_OK) {
     printf("every page was read: %s\n",
@@ -423,8 +422,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `kmip_agility_certificates(client, within_seconds, page_size, &json, &agility_error, &error)` | The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
-| `kmip_agility_certificates_with(client, within_seconds, &options, &json, &agility_error, &error)` | The same with the options of [`kmip_agility_inventory_with`](#keys-by-name-rotation-and-the-inventory): the size of the pages, and how long it may take in all. From 1.6.0 on. |
+| `kmip_agility_certificates(client, within_seconds, &options, &json, &agility_error, &error)` | The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `options` are those of [`kmip_agility_inventory`](#keys-by-name-rotation-and-the-inventory): the size of the pages, and how long it may take in all. |
 | `kmip_agility_renew_certificate(client, &renewal, &renewed, &agility_error, &error)` | Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. A new certificate made by a *Certify* is named with `KMIP_AGILITY_RENEWING_SUFFIX` until it takes the name. |
 | `kmip_agility_renewal` | From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server (both a `kmip_id`, a text or a *Reference* of KMIP 3.0); the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV. |
 | `kmip_agility_certificates_start`, `kmip_agility_renewal_start` | The same a request at a time, for another client: go on with `kmip_agility_steps_next`. |
@@ -450,7 +448,7 @@ static kmip_status expiring(kmip_client *client, kmip_agility_error **refused, k
 {
     const uint64_t within = 30 * 86400;
     char *json = NULL;
-    kmip_status status = kmip_agility_certificates(client, within, 0, &json, refused, error);
+    kmip_status status = kmip_agility_certificates(client, within, NULL, &json, refused, error);
     if (status == KMIP_STATUS_OK) {
         /* "expiring":true, or null: not known, which is not a no. */
         puts(json);
@@ -511,7 +509,7 @@ static kmip_status cbom(kmip_client *client, kmip_agility_error **refused, kmip_
         kmip_agility_inventory_without_policies(client, 0, &keys, refused, error);
     if (status == KMIP_STATUS_OK) {
         /* The time is for "expiring", which a CBOM does not say. */
-        status = kmip_agility_certificates(client, 0, 0, &certificates, refused, error);
+        status = kmip_agility_certificates(client, 0, NULL, &certificates, refused, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kmip_agility_inventory_cbom(keys, certificates, &written, refused);
@@ -1970,8 +1968,8 @@ status = wait_for(answer, status, &newer, error);
 | Function | What it does |
 |---|---|
 | `kmip_agility_run_async(pool, guard, &task, &async, &agility_error)` | Any task of a `kmip_agility_task`, by its `kind`: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_PLAN_MIGRATION`, `_REENCRYPT`, `_SIGN_DUAL` and `_VERIFY_DUAL` |
-| `kmip_agility_inventory_async(pool, guard, &options, &async, &agility_error)` | `kmip_agility_inventory_with`; with a null `guard`, without policies |
-| `kmip_agility_certificates_async(pool, within_seconds, &options, &async, &agility_error)` | `kmip_agility_certificates_with` |
+| `kmip_agility_inventory_async(pool, guard, &options, &async, &agility_error)` | `kmip_agility_inventory`; with a null `guard`, without policies |
+| `kmip_agility_certificates_async(pool, within_seconds, &options, &async, &agility_error)` | `kmip_agility_certificates` |
 | `kmip_agility_renew_certificate_async(pool, &renewal, &async, &agility_error)` | `kmip_agility_renew_certificate` |
 
 `async` is a `kmip_agility_async`, zeroed, with these three fields set. The program keeps it where

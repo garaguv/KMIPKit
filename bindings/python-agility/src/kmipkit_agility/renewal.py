@@ -152,7 +152,7 @@ async def _certificates(
 ) -> CertificateInventory:
     seconds = whole(within // timedelta(seconds=1), "within", 64)
     options = inventory_options(page_size, time_limit)
-    start = lib().kmip_agility_certificates_start_with
+    start = lib().kmip_agility_certificates_start
     done = await run_steps(
         client, lambda _, version: made(start, seconds, byref(options), version), None
     )

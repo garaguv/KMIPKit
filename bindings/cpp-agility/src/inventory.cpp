@@ -24,7 +24,7 @@ auto inventory_by(
     return by(
         false,
         [&](std::uint32_t version, auto** out, auto** error) {
-            return kmip_agility_inventory_start_with(nullptr, &options, version, out, error);
+            return kmip_agility_inventory_start(nullptr, &options, version, out, error);
         },
         detail::inventory_in);
 }

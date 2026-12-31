@@ -18,7 +18,7 @@ static kmip_status expiring(kmip_client *client, kmip_agility_error **refused, k
 {
     const uint64_t within = 30 * 86400;
     char *json = NULL;
-    kmip_status status = kmip_agility_certificates(client, within, 0, &json, refused, error);
+    kmip_status status = kmip_agility_certificates(client, within, NULL, &json, refused, error);
     if (status == KMIP_STATUS_OK) {
         /* "expiring":true, or null: not known, which is not a no. */
         puts(json);

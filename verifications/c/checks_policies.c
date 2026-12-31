@@ -730,7 +730,7 @@ static bool with_inventory(session *s, kmip_agility_guard *guard, const void *ar
     kmip_agility_error *said = NULL;
     char *inventory = NULL;
     const kmip_status status =
-        kmip_agility_inventory(s->client, guard, 0, &inventory, &said, &s->error);
+        kmip_agility_inventory(s->client, guard, NULL, &inventory, &said, &s->error);
     if (!agility_settle(s, "the inventory", status, said)) {
         return false;
     }
@@ -1325,7 +1325,7 @@ static bool certificate_ends_soon(session *s, const void *argument)
     char *list = NULL;
     kmip_agility_error *said = NULL;
     const kmip_status status =
-        kmip_agility_certificates(s->client, 60 * 24 * 3600, 0, &list, &said, &s->error);
+        kmip_agility_certificates(s->client, 60 * 24 * 3600, NULL, &list, &said, &s->error);
     if (!agility_settle(s, "the certificates", status, said)) {
         return false;
     }
@@ -1460,7 +1460,7 @@ static bool inventory_without_policies(session *s, const void *argument)
     }
     keep_agility_string(s, keys);
     status =
-        kmip_agility_certificates(s->client, 60 * 24 * 3600, 0, &certificates, &said, &s->error);
+        kmip_agility_certificates(s->client, 60 * 24 * 3600, NULL, &certificates, &said, &s->error);
     if (!agility_settle(s, "the certificates", status, said)) {
         return false;
     }

@@ -608,7 +608,7 @@ func (g *Guard) inventoryWith(ctx context.Context, client sender, options *Inven
 	defer runtime.KeepAlive(g)
 	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
 		defer g.done()
-		return C.kmip_agility_inventory_start_with(pointer, &given, version, steps, e)
+		return C.kmip_agility_inventory_start(pointer, &given, version, steps, e)
 	})
 	if err != nil {
 		return nil, err
@@ -634,7 +634,7 @@ func readInventoryWith(ctx context.Context, client sender, options *InventoryOpt
 		return nil, err
 	}
 	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_inventory_start_with(nil, &given, version, steps, e)
+		return C.kmip_agility_inventory_start(nil, &given, version, steps, e)
 	})
 	if err != nil {
 		return nil, err

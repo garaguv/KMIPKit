@@ -456,7 +456,7 @@ async def read_inventory(
 ) -> Inventory:
     """The inventory of `guard`, or one without policies."""
     options = inventory_options(page_size, time_limit)
-    start = lib().kmip_agility_inventory_start_with
+    start = lib().kmip_agility_inventory_start
     done = await run_steps(
         client,
         lambda handle, version: made(start, handle or None, byref(options), version),

@@ -272,7 +272,7 @@ public static unsafe class Certificates
         {
             KmipAgilityInventoryOptions given = options;
             AgilityException.Check(
-                AgilityNative.kmip_agility_certificates_start_with(
+                AgilityNative.kmip_agility_certificates_start(
                     (ulong)(within.Ticks / TimeSpan.TicksPerSecond),
                     (nint)(&given),
                     (uint)sender.Version,

@@ -107,7 +107,7 @@ export async function certificates(
     client,
     (arena, out, error) => {
       const { version } = client;
-      return lib().kmip_agility_certificates_start_with(within, how(arena), version, out, error);
+      return lib().kmip_agility_certificates_start(within, how(arena), version, out, error);
     },
     signal,
   );

@@ -855,7 +855,7 @@ export async function readInventory(
       const { version } = client;
       const given = how(arena);
       const handle = guard === null ? null : guard.handle;
-      return lib().kmip_agility_inventory_start_with(handle, given, version, out, error);
+      return lib().kmip_agility_inventory_start(handle, given, version, out, error);
     },
     signal,
   );

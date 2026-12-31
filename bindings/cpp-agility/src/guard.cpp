@@ -433,7 +433,7 @@ auto inventory_by(
     return by(
         false,
         [&](std::uint32_t version, auto** out, auto** error) {
-            return kmip_agility_inventory_start_with(guard.get(), &options, version, out, error);
+            return kmip_agility_inventory_start(guard.get(), &options, version, out, error);
         },
         [guard](detail::Done done) { return detail::inventory_in(std::move(done)); });
 }

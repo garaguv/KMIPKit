@@ -111,7 +111,7 @@ internal static unsafe partial class Steps
         {
             KmipAgilityInventoryOptions given = options;
             AgilityException.Check(
-                AgilityNative.kmip_agility_inventory_start_with(
+                AgilityNative.kmip_agility_inventory_start(
                     its, (nint)(&given), (uint)sender.Version, out nint steps, out nint error),
                 error);
             return steps;
