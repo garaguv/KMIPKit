@@ -263,7 +263,8 @@ test('common_parts_closed_by_a_cancellation', async () => {
     const lost = parts.add(Buffer.from('LOST'));
     await sleep(50);
     stop.abort();
-    await assert.rejects(lost, CancelledError);
+    const error: unknown = await lost.catch((thrown: unknown) => thrown);
+    assert.ok(error instanceof CancelledError && error.values?.interrupted);
     await asked;
     await areClosed(parts);
     await client.close();

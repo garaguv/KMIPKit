@@ -327,7 +327,13 @@ class OriginAndLogsTest {
                 Kmip.disableLogging();
             });
             Kmip.enableLogging(System.Logger.Level.TRACE);
-            Thread working = Thread.ofPlatform().start(OriginAndLogsTest::connect);
+            Thread working = Thread.ofPlatform().start(() -> {
+                try {
+                    connect();
+                } finally {
+                    entered.countDown();
+                }
+            });
             entered.await();
             Kmip.disableLogging();
             working.join();

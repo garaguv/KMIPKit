@@ -142,12 +142,18 @@ class TransferTest {
                 }
                 done.countDown();
             };
-            Thread other = new Thread(() -> clients[1 - in].send(new QueryRequest()));
+            Thread other = new Thread(() -> {
+                try {
+                    clients[1 - in].send(new QueryRequest());
+                } finally {
+                    held.countDown();
+                }
+            });
             other.start();
             held.await();
             clients[in].send(new QueryRequest());
             other.join();
-            assertTrue(inTime.get());
+            assertTrue(inTime.getNow(false));
             assertEquals(2, refused.size());
             refused.forEach(one -> assertEquals(IllegalStateException.class, one.getClass()));
         }

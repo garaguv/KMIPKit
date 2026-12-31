@@ -174,8 +174,11 @@ public sealed class CommonWaitingTest
                 Assert.True(error.Values!.Interrupted);
             }
             using var cancel = new CancellationTokenSource(soon);
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            var cancelled = await Assert.ThrowsAnyAsync<OperationCanceledException>(
                 () => later.WaitForAsync(value, Timeout.InfiniteTimeSpan, cancel.Token, often));
+            var inside = Assert.IsAssignableFrom<KmipException>(cancelled.InnerException);
+            Assert.Equal(Unhex(row[1]), inside.CorrelationValue);
+            Assert.True(inside.Values!.Interrupted);
             Assert.Equal(ErrorKind.Pending,
                 Assert.ThrowsAny<KmipException>(() => pool.WaitFor(value, TimeSpan.Zero)).Kind);
         }

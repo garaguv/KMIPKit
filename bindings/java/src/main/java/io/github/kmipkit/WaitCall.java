@@ -21,8 +21,9 @@ import java.util.function.BooleanSupplier;
  * <ul>
  * <li>{@link ErrorKind#PENDING}: the time ended, and the server had not done it;</li>
  * <li>{@link ErrorKind#CANCELLED}: the thread was interrupted, and stays so, or
- *     its pool was closed. The future of an {@link AsyncPool} that is cancelled
- *     ends as any other does, and nothing more is sent;</li>
+ *     its pool was closed. The future of an {@link AsyncPool} that is cancelled ends
+ *     with a {@link java.util.concurrent.CancellationException} that has it among its
+ *     causes ({@link AsyncPool#waitFor}), and nothing more is sent;</li>
  * <li>any other says in {@link KmipException#values()} that it was interrupted: if
  *     {@link ErrorValues#done()} has a <em>Poll</em>, the answer may have been lost
  *     with it.</li>

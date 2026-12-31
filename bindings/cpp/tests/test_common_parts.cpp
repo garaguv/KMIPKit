@@ -310,7 +310,9 @@ int main() {
                 auto lost = parts.add(Bytes{3}, stop.get_token());
                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
                 stop.request_stop();
-                KMIP_CHECK(failure([&] { lost.get(); }).kind() == ErrorKind::Cancelled);
+                const Error error = failure([&] { lost.get(); });
+                KMIP_CHECK(error.kind() == ErrorKind::Cancelled);
+                KMIP_CHECK(error.values() && error.values()->interrupted);
                 (void)asked.get();
                 are_closed(std::move(parts));
                 // One that is stopped before it begins.

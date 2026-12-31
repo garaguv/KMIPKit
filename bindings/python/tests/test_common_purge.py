@@ -11,6 +11,7 @@ import pytest
 from kmipkit import (
     AsyncPool,
     Client,
+    Done,
     Id,
     InvalidRequest,
     KmipError,
@@ -79,6 +80,10 @@ def numbers(steps: tuple[int, ...]) -> str:
     return ",".join(str(int(step)) for step in steps)
 
 
+def said(done: tuple[Done, ...]) -> str:
+    return ",".join(f"{int(one.operation)}:{'yes' if one.sure else 'no'}" for one in done)
+
+
 def test_common_purge_does_what_the_plan_says(servers: Servers) -> None:
     for script, steps in rows("purge_does_what_the_plan_says"):
         for way in ways(servers, script):
@@ -129,30 +134,33 @@ def test_common_purge_says_what_was_done(servers: Servers) -> None:
             values = raised.value.values
             assert values is not None and values.interrupted
             assert (values.during, values.may_repeat, values.left) == (int(during), False, ())
-            said = [f"{int(one.operation)}:{'yes' if one.sure else 'no'}" for one in values.done]
-            assert (",".join(said) or "-") == done, script
+            assert (said(values.done) or "-") == done, script
             begins = (values.step or "").startswith("the object is destroyed; its record stays")
             assert begins == ("Obliterate:Refuses" in script)
 
 
 def test_common_purge_cancelled_says_what_was_done(servers: Servers) -> None:
-    for script, _, steps in rows("purge_cancelled_says_what_was_done"):
+    for script, done, steps in rows("purge_cancelled_says_what_was_done"):
         for way in ways(servers, script):
             if way.pool is None:
                 continue
             plan, pool = way.plan(), way.pool
 
-            async def cancelled(way: Way, pool: AsyncPool, plan: PurgePlan) -> None:
+            async def cancelled(way: Way, pool: AsyncPool, plan: PurgePlan, done: str) -> None:
                 purged = asyncio.ensure_future(pool.purge(plan))
                 for _ in range(1000):
                     await asyncio.sleep(0.005)
                     if way.state() == State.DESTROYED:
                         break
                 purged.cancel()
-                with pytest.raises(asyncio.CancelledError):
+                with pytest.raises(asyncio.CancelledError) as raised:
                     await purged
+                error = raised.value.__cause__
+                assert isinstance(error, KmipError) and error.values is not None
+                assert said(error.values.done) == done
+                assert "before it was sent" not in str(error)
 
-            way.run(cancelled(way, pool, plan))
+            way.run(cancelled(way, pool, plan, done))
             left = way.plan()
             assert (left.state, numbers(left.steps)) == (State.DESTROYED, steps)
 

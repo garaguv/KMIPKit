@@ -128,6 +128,7 @@ struct told {
     struct bytes tag;
     uint32_t validity;
     char text[512];
+    bool interrupted;
     bool may_be_done; /* its one step, not sure */
 };
 
@@ -156,6 +157,7 @@ static void piece(void *user, kmip_status status, const void *response, const km
     if (error != NULL) {
         snprintf(told->text, sizeof told->text, "%s", kmip_error_message(error));
         const kmip_error_values *values = kmip_error_get_values(error);
+        told->interrupted = values != NULL && values->interrupted;
         told->may_be_done =
             values != NULL && values->done.count == 1 && !values->done.items[0].sure;
     }
@@ -632,7 +634,7 @@ static void cancelled(const row *row)
     OK(kmip_async_parts_add(parts, (const uint8_t *)"LOST", 4, piece, &lost, NULL));
     kmip_async_pool_cancel(pool, &lost);
     CHECK(wait_for_it(&lost) == KMIP_STATUS_CANCELLED);
-    CHECK(strstr(lost.text, "before it was sent") == NULL);
+    CHECK(lost.interrupted && strstr(lost.text, "before it was sent") == NULL);
     OK(wait_for_it(&asked));
     are_closed(parts, &told);
     kmip_async_client_free(taken.client);

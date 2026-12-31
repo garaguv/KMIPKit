@@ -164,6 +164,7 @@ int main() {
                     const auto error = error_of<Error>([&] { (void)wait(stop.get_token()); }, ErrorKind::Cancelled);
                     KMIP_CHECK(std::chrono::steady_clock::now() - began < std::chrono::seconds(5));
                     KMIP_CHECK(error.correlation_value() == unhex_bytes(row[1]));
+                    KMIP_CHECK(error.values() && error.values()->interrupted);
                 };
                 stopped([&](std::stop_token stop) { return client.wait_for(value, std::nullopt, how, stop); });
                 stopped([&](std::stop_token stop) { return pool.wait_for(value, std::nullopt, how, stop); });

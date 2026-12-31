@@ -614,7 +614,9 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
     /// <param name="plan">What <see cref="PlanPurgeAsync"/> gave.</param>
     /// <param name="call">What each request is sent with: settings, a time limit and fields of the header.</param>
     /// <param name="cancellationToken">
-    /// Cancels it: no other step is sent, and what was done stays done. Make another plan, which says it.
+    /// Cancels it: no other step is sent, and what was done stays done. The <see cref="Exception.InnerException"/> of
+    /// the <see cref="TaskCanceledException"/> is the <see cref="KmipException"/> that says it, in
+    /// <see cref="ErrorValues.Done"/>.
     /// </param>
     public Task<Purged> PurgeAsync(PurgePlan plan, Call? call = null, CancellationToken cancellationToken = default)
     {
@@ -712,7 +714,7 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
     /// <remarks>
     /// Every error has the value, to wait again with. <see cref="ErrorKind.Pending"/>: the time ended, and the server
     /// had not done it. <paramref name="cancellationToken"/>
-    /// cancels the task, as in any request. Any other has
+    /// cancels the task, as in any request, whose inner exception has what was done. Any other has
     /// <see cref="ErrorValues.Interrupted"/>: if <see cref="ErrorValues.Done"/> has a <em>Poll</em>, the answer may have
     /// been lost with it. A <em>Poll</em> is never sent again by <see cref="Retry"/>.
     /// </remarks>

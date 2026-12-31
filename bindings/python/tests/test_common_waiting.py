@@ -168,8 +168,14 @@ def test_common_wait_stopped_keeps_the_value(servers: Servers) -> None:
 
         async def cancelled(given: Options, told: bytes) -> None:
             async with AsyncPool(given, 1) as pool:
-                with pytest.raises(asyncio.TimeoutError):
-                    await asyncio.wait_for(pool.wait_for(told, seconds=None, every=0.01), 0.03)
+                waiting = asyncio.ensure_future(pool.wait_for(told, seconds=None, every=0.01))
+                await asyncio.sleep(0.03)
+                waiting.cancel()
+                with pytest.raises(asyncio.CancelledError) as raised:
+                    await waiting
+                error = raised.value.__cause__
+                assert isinstance(error, KmipError) and error.values is not None
+                assert error.values.interrupted and error.correlation_value == told
                 with pytest.raises(Pending):
                     await pool.wait_for(told, seconds=0)
 

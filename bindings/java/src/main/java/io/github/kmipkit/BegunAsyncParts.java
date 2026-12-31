@@ -80,7 +80,7 @@ abstract sealed class BegunAsyncParts<R extends Response> implements AutoCloseab
     public synchronized CompletableFuture<R> finish() {
         MemorySegment parts = handle.get("data in parts");
         return client.answered(request.responseLayout(), request::read, user -> (pool, marshal, error) ->
-            Native.kmip_async_parts_finish(parts, Upcalls.Completions.FUNCTION, user, error));
+            Native.kmip_async_parts_finish(parts, Upcalls.Completions.FUNCTION, user, error)).tellsWhatWasDone();
     }
 
     /**

@@ -157,6 +157,8 @@ func TestCommonWaitStoppedKeepsTheValue(t *testing.T) {
 			_, before := waiter.WaitFor(ctx, value, kmipkit.NoLimit)
 			cancel()
 			expect(t, time.Since(began) < 5*time.Second, "it stops")
+			var stopped *kmipkit.Error
+			expect(t, errors.As(err, &stopped) && stopped.Values != nil && stopped.Values.Interrupted, fmt.Sprint(err))
 			for _, err := range []error{err, before} {
 				var failed *kmipkit.Error
 				expect(t, errors.As(err, &failed) && failed.Kind == kmipkit.StatusCancelled &&

@@ -1,5 +1,8 @@
 package io.github.kmipkit;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.ParameterizedType;
@@ -10,10 +13,22 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 /** The data of the common tests ({@code tests/common/cases.txt}). */
 final class Cases {
+    /** The error of the library among the causes of a cancellation: {@code join} wraps it in some versions of Java. */
+    static KmipException cancelled(CompletableFuture<?> future) {
+        Throwable cause = assertThrows(CancellationException.class, future::join);
+        while (cause != null && !(cause instanceof KmipException)) {
+            cause = cause.getCause();
+        }
+        assertNotNull(cause, "nothing says what was done");
+        return (KmipException) cause;
+    }
+
     private Cases() {}
 
     /** The bytes that a line has in hexadecimal; {@code -} is none. */
