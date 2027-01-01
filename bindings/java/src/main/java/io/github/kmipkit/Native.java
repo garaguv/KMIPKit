@@ -5963,9 +5963,7 @@ final class Native {
     /**
      * The bytes of the {@code kmip_handler} that this library knows: less than those of
      * the header, and it does not know the last functions. For a program that may
-     * run with a library older than its header, before it sets {@code on_discover_versions}
-     * or {@code on_set_endpoint_role}: kmipkit_c 1.6.1 and before do not have this function,
-     * and leave those two without a word. From 2.0.0 on the library refuses a
+     * run with a library older than its header: one refuses a {@code kmip_handler} that sets a
      * function that it does not know. From 2.0.0 on.
      */
     static long kmip_handler_size() {
@@ -8059,8 +8057,7 @@ final class Native {
         Library.function("kmip_blind_index_new_key_for_any_column", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * A new random key for the fingerprints that opens for any column, as those
-     * of 1.5, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client} (none if a data
+     * A new random key for the fingerprints that opens for any column, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client} (none if a data
      * key is reused): {@code sealed_key}
      * receives it. For one that several columns share, or that a program older
      * than 1.6.0 reads; for any other, {@code kmip_blind_index_new_key}. The program
@@ -9460,7 +9457,7 @@ final class Native {
      * {@code kmip_tls_details_set}: called each time {@code kmip_client_copy_tls_detail}
      * asks, on its thread. The three texts above are then not looked at.
      * Null: they are what is said. From 1.5.0 on, as every field that
-     * follows: an earlier library does not look at them.
+     * follows.
      */
     static final FunctionDescriptor KMIP_TRANSPORT_TLS_DETAILS =
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS);
@@ -9515,7 +9512,7 @@ final class Native {
      * {@code kmip_async_pool_copy_tls_details} asks while no request is under way, on
      * its thread, and once when the pool is made. As {@code close}, it must not wait for a
      * lock that the thread in {@code kmip_async_pool_free} holds. From 1.5.0 on, as the field
-     * that follows: an earlier library does not look at them.
+     * that follows.
      */
     static final FunctionDescriptor KMIP_ASYNC_TRANSPORT_TLS_DETAILS =
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS);

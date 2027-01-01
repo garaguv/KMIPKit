@@ -59,7 +59,7 @@ func TestCommonKemKeyOfFixedBytes(t *testing.T) {
 	for _, row := range commonRows(t, "kem_key_of_fixed_bytes") {
 		client := s.connect(t, s.kemScript(t, row[0]))
 		_, private := kemPair(t, client)
-		got := must(client.DecapsulateAESKey(ctx, private, bytes.Repeat([]byte{7}, 1088), must(strconv.Atoi(row[1])), kemBytes(row[2]), nil))
+		got := must(client.DecapsulateAESKey(ctx, private, bytes.Repeat([]byte{7}, 1088), must(strconv.Atoi(row[1])), kemBytes(row[2]), &kmipkit.SharedKeyOptions{}))
 		said := must(client.Encrypt(ctx, &kmipkit.EncryptRequest{UniqueIdentifier: got.Key, CryptographicParameters: kemGCM,
 			IVCounterNonce: partsIV, Data: kmipkit.DataBytes([]byte("an order"))}))
 		if !bytes.Equal(append(said.Data, said.AuthenticatedEncryptionTag...), kemBytes(row[3])) {

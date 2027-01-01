@@ -64,7 +64,7 @@ export class BlindIndex {
     });
   }
 
-  /** A new random key that opens for any column, as those of 1.5: for one that several columns share,
+  /** A new random key that opens for any column: for one that several columns share,
    * or that a program older than 1.6.0 reads. For any other, `newKey`. From 2.0.0 on. */
   static async newKeyForAnyColumn(envelope: Envelope, client: Client): Promise<Buffer> {
     return await Envelope.within(envelope, client, (keep) => {

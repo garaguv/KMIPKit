@@ -378,7 +378,7 @@ public final class CentralServer extends Owned {
 
         /**
          * The largest message accepted, in bytes: 2 MiB by default, and
-         * with 0 (16 MiB before 1.6.0).
+         * with 0.
          *
          * @param bytes the size
          * @return this

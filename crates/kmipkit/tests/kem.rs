@@ -930,6 +930,11 @@ fn common_kem_key_refused_before_sending() {
         if row[4] == "both" {
             assert!(sends.unwrap_err().nothing_was_sent(), "{row:?}");
         }
+        let for_nothing = client
+            .encapsulate_aes_key("key", 256, b"orders")
+            .usage(CryptographicUsageMask::empty())
+            .send();
+        assert!(for_nothing.unwrap_err().nothing_was_sent());
         let receives = client.decapsulate_aes_key("key", encapsulated, bits, information);
         assert!(receives.send().unwrap_err().nothing_was_sent(), "{row:?}");
         assert_eq!(line.sent(Operation::Decapsulate), 0);

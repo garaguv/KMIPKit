@@ -429,8 +429,8 @@ export function waitToC(
     if (typeof said !== 'number' || !(said >= 0) || (said === 0 && zero === null)) {
       throw new RangeError(`${field} is a number of milliseconds above 0, not ${String(said)}`);
     }
-    // At least one, for 0 is one not given; and an infinite one is the longest.
-    return said === 0 ? zero! : BigInt(Math.trunc(Math.min(Math.max(said, 1), 2 ** 62)));
+    // Up, for 0 is one not given; and an infinite one is the longest.
+    return said === 0 ? zero! : BigInt(Math.ceil(Math.min(said, 2 ** 62)));
   };
   const wait = keep.struct(ffi.kmip_wait);
   // KMIP_NO_WAIT

@@ -146,5 +146,7 @@ def test_common_kem_key_refused_before_sending(servers: Servers) -> None:
                 with pytest.raises(KmipError) as refused:
                     client.encapsulate_aes_key("key", int(long), unhex(told))
                 assert refused.value.nothing_was_sent
+            with pytest.raises(ValueError, match="usage"):
+                client.encapsulate_aes_key("key", 256, b"orders", usage=0)
         for operation in ("Encapsulate", "Decapsulate"):
             assert servers.sent(given.port or 0, operation) == 0

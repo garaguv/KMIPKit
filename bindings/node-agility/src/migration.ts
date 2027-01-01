@@ -83,7 +83,7 @@ export function identifierFromC(text: string, kind: number | undefined): Identif
   return kind === IdKind.REFERENCE ? Id.reference(text) : text;
 }
 
-/** That of the library's JSON, with the kind next to it, which one before 1.5.0 does not say. */
+/** That of the library's JSON, with the kind next to it, if it says one. */
 export function identifierIn(text: string | null, kind?: number | null): Identifier | null {
   return text === null ? null : identifierFromC(text, kind ?? undefined);
 }

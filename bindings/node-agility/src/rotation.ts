@@ -846,7 +846,7 @@ export async function readInventory(
   pageSize: number,
   options: InventoryOptions,
 ): Promise<Inventory> {
-  // Another field is let be, as before 1.6.0: a program may give the options of its other calls.
+  // Another field is let be: a program may give the options of its other calls.
   const { timeLimitMs, signal } = options;
   const how = listing(pageSize, timeLimitMs);
   const { json } = await runSteps(

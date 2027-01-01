@@ -3190,8 +3190,7 @@ pub struct kmip_transport {
     /// JSON or XML, `exchange` and `reply` are given the message as that
     /// text, and what `exchange` and `receive` give is read as it: the
     /// library translates, with the names and settings of the client. From
-    /// 1.4.0 on, as every field that follows: an earlier library does not
-    /// look at them, and gives TTLV.
+    /// 1.4.0 on, as every field that follows.
     pub encoding: u32,
     /// The version of TLS of the connection the messages travel on, for
     /// `kmip_client_copy_tls_detail` (`KMIP_TLS_DETAIL_VERSION`), if the
@@ -3225,7 +3224,7 @@ pub struct kmip_transport {
     /// `kmip_tls_details_set`: called each time `kmip_client_copy_tls_detail`
     /// asks, on its thread. The three texts above are then not looked at.
     /// Null: they are what is said. From 1.5.0 on, as every field that
-    /// follows: an earlier library does not look at them.
+    /// follows.
     pub tls_details: Option<unsafe extern "C" fn(*mut c_void, *mut kmip_tls_details)>,
     /// The largest message `receive` may give, in bytes. 0: the default, 16
     /// MiB.
@@ -3235,8 +3234,7 @@ pub struct kmip_transport {
     pub max_depth: usize,
     /// The most items of such a message, counting each structure and each
     /// field. 0: the default, 262,144, or one for each 64 bytes of
-    /// `max_message_size` if that is more. From 1.6.0 on: an earlier library
-    /// does not look at it.
+    /// `max_message_size` if that is more. From 1.6.0 on.
     pub max_message_items: usize,
 }
 

@@ -2013,7 +2013,7 @@ data KEM,DeriveKey:Refuses:PermissionDenied error -
 case kem_key_refused_before_sending
 row An AES key that two sides have from a KEM
 server test
-do With the key "key", decapsulates as many zeros as the line says, for the bits and the information of the line; and encapsulates for the same, if it says "both". The first is with KMIP 2.1, which has no KEM; the others with 3.0.
+do With the key "key", decapsulates as many zeros as the line says, for the bits and the information of the line; and encapsulates for the same, if it says "both". Then encapsulates for 256 bits and the information `orders` with a usage that is empty, but for C and Go, where 0 is one not given. The first is with KMIP 2.1, which has no KEM; the others with 3.0.
 then Each is an error, and nothing is sent.
 data Streams 256 6f7264657273 1088 both
 data KEM 100 6f7264657273 1088 both

@@ -144,6 +144,8 @@ class CommonKemTest {
                     assertTrue(assertThrows(KmipException.class,
                         () -> client.encapsulateAesKey("key", bits, information).send()).nothingWasSent());
                 }
+                assertThrows(IllegalArgumentException.class,
+                    () -> client.encapsulateAesKey("key", 256, unhex("6f7264657273")).usage(0));
             }
             assertEquals(0, sent(port, "Encapsulate") + sent(port, "Decapsulate"));
         }

@@ -934,9 +934,9 @@ impl<'c, O: InParts, C> Call<'c, O, C> {
 
 impl<O: InParts, C> Parts<'_, O, C> {
     /// How many bytes of a file go in each part: 64 KiB unless this says another,
-    /// from 16 bytes to 16 MiB. More may be over what the server takes in a message.
+    /// from 16 bytes to 16 MiB; 0 is 64 KiB too. More may be over what the server takes in a message.
     pub fn part_size(mut self, bytes: usize) -> Self {
-        self.part_size = bytes;
+        self.part_size = if bytes == 0 { PART_SIZE } else { bytes };
         self
     }
 }

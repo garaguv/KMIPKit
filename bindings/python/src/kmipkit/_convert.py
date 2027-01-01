@@ -543,8 +543,8 @@ class Structure:
                 object.__setattr__(self, name, tuple(value or ()))
 
     def __repr__(self) -> str:
-        # As a data class writes it. The fields given only by name of a class
-        # that takes others by position came after 1.3.0: shown if set.
+        # As a data class writes it. In a class that takes fields by position, those
+        # that are given only by name are shown if set.
         shown = [each for each in fields(self) if each.repr]  # type: ignore[arg-type]
         later = any(not each.kw_only for each in shown)
         text = ", ".join(
@@ -605,8 +605,7 @@ def _structure_to_c(value: Structure, keep: Keep) -> Any:
     return c
 
 
-#: How the classes of 1.3.0 are made by a library that has no `kmip_type_to_item`:
-#: the function, and the fields it takes. The others need 1.4.0.
+#: The structure of C of a field that is a structure: of the class that `kind` names, and no other.
 def _nested_to_c(value: Any, kind: str, keep: Keep, what: str) -> Any:
     name = kind.split(":", 1)[1]
     if not isinstance(value, _STRUCTURES[name]):

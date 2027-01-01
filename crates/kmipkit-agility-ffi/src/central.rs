@@ -280,9 +280,7 @@ pub struct kmip_agility_central_options {
     ///
     pub message_timeout_ms: u64,
     /// The certificate (and its chain), PEM in memory, with `key_pem`: in
-    /// place of `certificate_file` and `key_file`. A library from 1.1.0 to
-    /// 1.2.x does not know this field nor those after it, and refuses them;
-    /// 1.0.x ignores them, and says nothing.
+    /// place of `certificate_file` and `key_file`.
     pub certificate_pem: kmip_bytes,
     /// Its key, PEM in memory.
     pub key_pem: kmip_bytes,
@@ -500,7 +498,7 @@ pub unsafe extern "C" fn kmip_agility_central_start(
                 ));
             }
         };
-        // A negative number, in the unsigned field of 1.1.0, is one past the
+        // A negative number, in this unsigned field, is one past the
         // largest of an `int64_t`.
         if let Some(whole) = wait(options.message_timeout_ms.cast_signed()) {
             listener = listener.message_timeout(whole);

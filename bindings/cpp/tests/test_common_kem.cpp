@@ -152,6 +152,11 @@ int main() {
                     KMIP_CHECK(nothing_sent(
                         [&] { (void)client.encapsulate_aes_key(Id::of("key"), bits, information); }));
                 }
+                const SharedKeyOptions for_nothing{.usage = spec::CryptographicUsageMask{}};
+                KMIP_CHECK(nothing_sent([&] {
+                    (void)client.encapsulate_aes_key(
+                        Id::of("key"), 256, unhex_bytes("6f7264657273"), for_nothing);
+                }));
                 KMIP_CHECK_EQ(sent(options, "Encapsulate"), "0");
                 KMIP_CHECK_EQ(sent(options, "Decapsulate"), "0");
             }

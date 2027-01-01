@@ -113,7 +113,7 @@ export class Batch extends Operations<'batch'> {
   readonly #ephemeral = new Set<number>();
 
   /** Not for a program: `Client.batch` and `AsyncPool.batch` make one. It is declared so that
-   * TypeScript refuses the `new Batch()` of 1.4.0. */
+   * TypeScript refuses `new Batch()`. */
   constructor(handle: Pointer, send: Sender, options: BatchOptions = {}) {
     super();
     if (typeof handle !== 'bigint') {

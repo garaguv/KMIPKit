@@ -141,7 +141,7 @@ internal static class Library
 
     private static unsafe void Give(nint core, IEnumerable<nint> others)
     {
-        // A library before 1.6.0, which the program named, has no such function, and gives nothing.
+        // Without that function it gives nothing.
         if (NativeLibrary.TryGetExport(core, "kmip_loaded_also", out nint also))
         {
             foreach (nint function in others)
@@ -360,7 +360,7 @@ internal static class Library
     /// where the build of the program puts it. 0 if none loads; <paramref name="problems"/> says why.
     /// </summary>
     internal static nint LoadInside(string name, string? forced, List<string> problems) =>
-        LoadInside(name, forced, problems, out _); // KmipKit.Agility 1.2.0 calls this one
+        LoadInside(name, forced, problems, out _); // for KmipKit.Agility
 
     /// <summary>The same, and in <paramref name="from"/> its file.</summary>
     private static nint LoadInside(string name, string? forced, List<string> problems, out string from)
