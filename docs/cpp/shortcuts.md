@@ -258,7 +258,8 @@ may be a *Reference* of KMIP 3.0. A key that was exposed needs its own reason
 
 ## Destroying an object and all trace of it
 
-From 2.0.0 on, over KMIP 3.0. `client.plan_purge(id)` only reads, and says what would be done; `client.purge(plan)` does it if nothing changed.
+From 2.0.0 on, over KMIP 3.0. `client.plan_purge(id)` only reads, and says what would be done; `client.purge(plan)` does it if the server and the object are still those of the plan
+([what it compares](../shortcuts.md#destroying-an-object-and-all-trace-of-it)).
 
 > [!WARNING]
 > **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and

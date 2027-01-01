@@ -7,5 +7,3 @@ Added: rust, c, java, csharp, cpp, python, go, node
   ([shortcuts](../../docs/shortcuts.md#what-the-shortcuts-fill)).
 - `active` in *Create*, *Create Key Pair* and *Register*: the object is *Active* in that
   one request, without an *Activate*. A server may refuse the date it sends.
-- A usage or an *Activation Date* said twice of a new object is sent once: the last one
-  takes the place of the one there was.

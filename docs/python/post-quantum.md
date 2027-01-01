@@ -77,16 +77,20 @@ error: use the key with AES-GCM or a MAC, which notice.
 ### An AES key in one call
 
 `client.encapsulate_aes_key` and `client.decapsulate_aes_key` do all of that in one call:
-*Encapsulate* or *Decapsulate*, and *Derive Key* with HKDF. Then they destroy the secret, and only
-the key stays in the server. From 2.0.0 on.
+*Encapsulate* or *Decapsulate*, and *Derive Key* with HKDF. Then they ask the server to destroy
+the secret, so that only the key stays. From 2.0.0 on.
 
 > [!WARNING]
 > **Nobody is authenticated, and altered bytes are not noticed.** Anyone with the public key can
 > make a key for its owner: say who sends it in another way, for example with a signature of what is
 > sent. If those bytes were altered on the way, each side has another key and there is no error: it
 > is seen when the first message does not open.
+>
+> **The secret may stay in the server, also when the call ends well.** Look at `left` each time, and destroy
+> what it has: whoever may use the secret can make the key again.
 
 - **The pair needs the usage *Key Agreement***, as that of [a key pair](#a-key-pair), and KMIP 3.0.
+- **The key is to *Encrypt* and *Decrypt***: the argument `usage` says another, and 0 is an error.
 - **It was only tried on test servers.**
 
 ```python

@@ -117,10 +117,16 @@ is what goes with ML-KEM. The method is one constant at the top of each. Servers
 have the same ones: keytend 0.10.0-rc.1 derives from this secret with HKDF, and
 PQCToday KMIP 0.17.0 with HMAC and NIST800-108-C. Both sides use the same.
 
-From 2.0.0 on one call does the three steps and destroys the secret: `encapsulate_aes_key` on one
+From 2.0.0 on one call does the three steps, and then asks the server to destroy the secret: `encapsulate_aes_key` on one
 side and `decapsulate_aes_key` on the other, in the page of each language (*An AES key in one
 call*). It derives with HKDF (SHA-256), with no *Salt* and the information as *Derivation Data*,
 as the examples do: one side may use the call and the other the steps, with the same information.
+
+> [!WARNING]
+> **The secret may stay in the server, also when the call ends well.** If it could not be destroyed, the key is given
+> and its `left` says what stayed. Whoever may use that secret can make the key again: look at `left` each time, and
+> destroy what it has. A call that is cancelled, or whose future is dropped in Rust, may leave the secret and the key:
+> the log says their names, which begin with `kmipkit-kem-`.
 
 ## The seed of a private key
 
@@ -233,6 +239,8 @@ with the signature. Then `migrate` does it:
 2. Look at the plan: `plan_migration` says what would change, and changes nothing
    ([what it has](agility.md#what-it-would-do)). If the old public key has a certificate, the new one needs its own.
 3. `migrate` makes the new pair, tries it, and gives it the name ([replacing a key](agility.md#replacing-a-key)).
+   One with *Usage Limits*, or that an earlier call began to give the name to, gets it without a trial: the `trial`
+   of the plan says so.
    Programs that ask for the key by its name sign with it from that moment: every verifier has to know ML-DSA
    before. Look at the problems of its answer.
 

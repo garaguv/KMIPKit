@@ -284,9 +284,19 @@ It starts from the client, or the asynchronous pool, that sends it.
 | C# | `client.Batch()` | `batch.Add(call.Request)` | `batch.Send()` | `results.Get(receipt)` |
 | C++ | `client.batch()` | `batch.add(request)`, or `batch.add_<operation>(request)` | `batch.send()` | `results.get(receipt)` |
 | Python | `client.batch()` | `batch.create_aes_key(...)`, one method per operation | `batch.send()` | `results.get(receipt)` |
-| Go | `client.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `batch.Send(ctx)` | `results.Err(receipt)`, the response already filled |
+| Go | `client.NewBatch()` | `batch.Add(request, &response)`, with the request of a function such as `kmipkit.NewGetRequest(id)` | `batch.Send(ctx)` | `results.Err(receipt)`, the response already filled |
 | Node.js | `client.batch()` | `batch.createAesKey(...)`, one method per operation | `await batch.send()` | `results.get(receipt)` |
 | C | `kmip_batch_new(client)` | `kmip_batch_add_<operation>(batch, &request, &receipt, &error)` | `kmip_batch_send(batch, &results, &error)` | `kmip_batch_get_<operation>(results, receipt, &response, &error)` |
+
+In Go the functions that make a key, or read one, give an error too, and it is looked at before:
+
+```go
+request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)
+if err != nil {
+	return err
+}
+receipt, err := batch.Add(request, &response)
+```
 
 Each guide's batches page has the whole of it:
 [Rust](rust/batches.md), [Java](java/batches.md), [C#](csharp/batches.md), [C++](cpp/batches.md),
@@ -403,7 +413,7 @@ takes the same three forms:
 
 *Destroy* leaves a record of the object: its names, its dates, its links. In KMIP 3.0 *Obliterate* erases it too.
 From 2.0.0 on two calls do both, on purpose: a **plan**, which only reads and says what would be done, for a
-person or a program to look at; and a **purge**, which does what the plan says if everything is still so.
+person or a program to look at; and a **purge**, which does what the plan says if the server and the object are still those of the plan.
 
 > [!WARNING]
 > **A purge destroys the object for ever.** What only that key opens is lost: data, and every key that was
@@ -416,6 +426,11 @@ person or a program to look at; and a **purge**, which does what the plan says i
 > put another object in its place with the same identifier, and then that one is destroyed. While a purge runs
 > nobody else should change the object; and where keys are imported with their identifiers, stop that first. The
 > library cannot check either.
+>
+> **Not all that the plan shows is compared.** The purge looks at the server and its version of KMIP, and of the object at
+> its type, its *Initial Date*, its state and its names. The algorithm, the length and the **links** of the plan are only for you to
+> read: a link that is new since then, such as that of a key derived from it, stops nothing. Look at the plan just
+> before.
 >
 > **A server restored from a copy passes the check.** It says that it is the same server, and has the same
 > objects with the same dates. So does another server of the same product that has neither a name nor a serial
@@ -447,9 +462,10 @@ time limit and fields of the header.
 the steps. An *Active* object is deactivated first, or revoked if the reason is a compromise; one that is destroyed
 already is only erased. No link is followed: the other key of a pair needs a plan of its own.
 
-**The purge** asks again who the server is and what the object is. If anything is not as in the plan (another
-server or version, another state, a name that it did not have, no such object), the error is of the kind
-`PlanChanged` and nothing was touched. A name less is no change. Then it sends each step once, and if one is
+**The purge** asks again who the server is and what the object is. If one of these is not as in the plan (another
+server or version, another type, *Initial Date* or state, a name that it did not have, no such object), the error is of the kind
+`PlanChanged` and nothing was touched. A name less is no change, and the algorithm, the length and the links are not
+looked at again. Then it sends each step once, and if one is
 refused or has no answer it sends no other: the error says what was done, each with whether it is sure. After
 either, make another plan. **A plan is for now**: purge with it at once, and do not keep it for another day. That a
 key is in use does not show in KMIP, and one that was not when it was planned may be now.

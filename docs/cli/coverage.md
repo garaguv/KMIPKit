@@ -125,7 +125,7 @@ that is not in these pages, is an error.
 | A key that says for how many years it has to protect, and what the server keeps of it (from 2.0.0 on) | `--attribute` of `kmipkit key create`, for each of the three attributes; `kmipkit attribute get` reads them |
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | Its message says it |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | *To come*. `kmipkit send` sends each part, one request at a time; for a file, `kmipkit encrypt` |
-| Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) | Not yet. `kmipkit key destroy` and `kmipkit key obliterate` do each step, without comparing anything |
+| Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if the server and the object are still those of the plan (from 2.0.0 on) | Not yet. `kmipkit key destroy` and `kmipkit key obliterate` do each step, without comparing anything |
 | An AES key that two sides have from a KEM (*Encapsulate*, *Decapsulate* and *Derive Key* in one call), with a client and without blocking; only tried on test servers (from 2.0.0 on) | *To come*. `kmipkit send` sends each request |
 | The answer of *Poll* as the response of the operation polled | `kmipkit async poll` |
 | The same, read in the version of the connection, which the program gives | `kmipkit async poll` |
@@ -320,7 +320,7 @@ that is not in these pages, is an error.
 | Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | `kmipkit crypto reencrypt`, with `--old-key` |
 | A new key is asked for once, whatever is said of what is sent again: the mark of a request, and of a batch | `kmipkit policy rotate`, `kmipkit policy migrate`, `kmipkit crypto reencrypt`: `--retry` repeats only what reads |
 | The key in use, or a new one if there is none: also when two programs, a migration or a lost answer are in the way | Not for a command line: it is for a program that starts and wants its key. `kmipkit key create` with `--recipe` makes one, and `kmipkit policy rotate` uses the one there is |
-| What a migration would do, and the trial of the new pair before it gets the name | `kmipkit policy migrate` with `--dry-run`; the trial is made, or not with `--no-trial` |
+| What a migration would do, and the trial of the new pair before it gets the name, for those that are tried | `kmipkit policy migrate` with `--dry-run`; the trial is made, or not with `--no-trial` |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | `kmipkit inventory`, `kmipkit policy inventory` |
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |
 | The certificates that end soon, and renewing them | `kmipkit certificate expiring`, `kmipkit certificate renew` |

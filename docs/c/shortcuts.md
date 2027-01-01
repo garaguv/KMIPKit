@@ -248,8 +248,8 @@ cannot be added to a batch ([where retire is](../shortcuts.md#where-retire-is)).
 
 ## Destroying an object and all trace of it: `kmip_plan_purge`, `kmip_purge`
 
-From 2.0.0 on, over KMIP 3.0. `kmip_plan_purge` only reads, and says what would be done; `kmip_purge` does it if
-nothing changed.
+From 2.0.0 on, over KMIP 3.0. `kmip_plan_purge` only reads, and says what would be done; `kmip_purge` does it if the server and the object are still those of the plan
+([what it compares](../shortcuts.md#destroying-an-object-and-all-trace-of-it)).
 
 > [!WARNING]
 > **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and
