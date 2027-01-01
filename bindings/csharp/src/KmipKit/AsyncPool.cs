@@ -625,6 +625,28 @@ public partial class AsyncPool : IAsyncOperations, IDisposable, IAsyncDisposable
             h, plan.Write(arena), arena.WriteCall(call), Upcalls.CompletionPtr, user, errPtr), cancellationToken);
     }
 
+    /// <summary>
+    /// Replaces a key with a new one of the same kind, which takes its name: a symmetric key with <em>Re-key</em>, and a
+    /// pair, by its private key, with <em>Re-key Key Pair</em>, on a pooled connection. From 2.0.0 on.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="Client.RotateKey"/> says what it reads before, what it gives and when it fails.
+    /// </remarks>
+    /// <param name="key">The key, or an <see cref="Id.Name"/>; of a pair, the private one.</param>
+    /// <param name="call">What each request is sent with: settings, a time limit and fields of the header.</param>
+    /// <param name="cancellationToken">
+    /// Cancels it: no other request is sent. If the <em>Re-key</em> had been sent, the <see cref="Exception.InnerException"/>
+    /// of the <see cref="TaskCanceledException"/> is the <see cref="KmipException"/> that says how to know whether there is a
+    /// new key.
+    /// </param>
+    public Task<RotatedKey> RotateKeyAsync(Id key, Call? call = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return Start(RotatedKey.Read, (h, arena, user, errPtr) => Native.kmip_async_rotate_key(
+            h, arena.IdPointer(key, nameof(key)), arena.WriteCall(call), Upcalls.CompletionPtr, user, errPtr),
+            cancellationToken);
+    }
+
     private Task<DestroyResponse> SendRetireAsync(Id id, Item reason, uint state, CancellationToken cancellationToken) =>
         Start(new DestroyRequest().ReadResponse, (h, arena, user, errPtr) => Native.kmip_async_retire(
             h,

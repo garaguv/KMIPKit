@@ -496,6 +496,50 @@ It was tried on 2026-12-31 on keytend 0.10.0-rc.1, over TTLV, JSON and XML, from
 tests, in one node. There a reason that is not a compromise is refused, and the purge stops at *Deactivate* with the
 object untouched: give none. No product of a manufacturer has been tried.
 
+## Rotating a key or a pair in one call
+
+From 2.0.0 on one call replaces a key with a new one of the same kind, which takes its name: a symmetric key
+with *Re-key*, and a pair, by its private key, with *Re-key Key Pair*. It follows the rules of
+[rotating a key](agility.md#rotating-a-key) of crypto-agility, without a policy and without a mark.
+
+> [!WARNING]
+> **Keep with the data the identifier of the key that encrypted it**, which *Encrypt* answers with. After this
+> call the name leads to the new key, which does not decrypt what the old one encrypted.
+>
+> **Look at the problems of the answer.** Once the new key is made the call does not fail: it can say that the
+> new key is not *Active*, or that the name did not move, and then a program that looks for the key by its name
+> goes on with the old one.
+
+| Language | The call | Through an asynchronous pool |
+|---|---|---|
+| Rust | `client.rotate_key(id).send()?` | The same of an `aio::Client`, awaited |
+| Java | `client.rotateKey(id)` | `pool.rotateKey(id)` |
+| C# | `client.RotateKey(id)` | `pool.RotateKeyAsync(id)` |
+| C++ | `client.rotate_key(id)` | `pool.rotate_key(id)` |
+| Python | `client.rotate_key(id)` | `await pool.rotate_key(id)` |
+| Go | `client.RotateKey(ctx, id, nil)` | `pool.RotateKey(ctx, id, nil)` |
+| Node.js | `await client.rotateKey(id)` | `await pool.rotateKey(id)` |
+| C | `kmip_rotate_key` | `kmip_async_rotate_key` |
+
+The key is given by its identifier, or as an identifier that is a name: then the library looks for the one
+*Active* key that has it, in every version of KMIP, and none or several is an error. Of a pair whose two keys have
+the same name, give the identifier of the private key.
+
+- **Before**, it reads the key. One that is not *Active*, that was replaced already (the error says by which key: rotate
+  that one), whose dates would leave the new one without protecting
+  data, or that is neither a symmetric key nor the private key of a pair is refused (the kind `Refused`), and nothing
+  has changed. To replace again a key that was replaced is *Re-key* itself.
+- **The *Re-key* is sent once.** If it has no clear answer the error is that of a call of several requests that
+  stopped: it says what may have been done, the new key if the server tells it, and that it is not to be
+  repeated without looking.
+- **After**, the new key is activated if the server did not, unless its algorithm, its length or its usage are not
+  those of the old one. The answer has both keys, or both pairs, with the state of each as it was read, and the
+  problems, each with a kind and a text.
+- **The old key stays** as the server leaves it: it is neither revoked nor destroyed. Some servers deactivate it.
+
+Two programs that rotate the same key at once may replace it twice: rotate it from one place. The *Offset*, and
+other attributes for the new key, are of *Re-key* itself.
+
 ## Where the shortcuts are tested
 
 Each binding but that of Node.js checks that the request every shortcut

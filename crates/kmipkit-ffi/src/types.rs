@@ -81,7 +81,19 @@ impl TypeVisitor for ToItem {
                 .find(|tag| TagId::from(**tag).raw() == *number)
                 .ok_or_else(|| Failure::argument("is not one its item may have").at("tag"))?,
         };
-        in_any_version(|version| rust.encode(tag, version)).or_else(|error| {
+        // A header and a message are written in the version they say, or not at all.
+        if matches!(
+            tag,
+            Tag::RequestHeader | Tag::ResponseHeader | Tag::RequestMessage | Tag::ResponseMessage
+        ) {
+            return Ok(rust.encode(tag, Version::V2_1)?);
+        }
+        let encoded = in_any_version(|version| rust.encode(tag, version));
+        // No request takes a batch item and checks it later: it is right here or refused.
+        if tag == Tag::BatchItem {
+            return encoded.map_err(Failure::from);
+        }
+        encoded.or_else(|error| {
             // A value of an enumeration that the version with the rest of
             // the fields does not have is a number all the same: it is
             // checked when it is sent, against the connection's version.
@@ -151,10 +163,10 @@ impl TypeVisitor for Free {
 /// and needed no more. The typed `kmip_<structure>_to_item` functions call
 /// this.
 ///
-/// No version of KMIP is asked for. The item is written as KMIP 2.1 writes
-/// it, or as the first of 2.0 and 3.0 that has all it says; a request
-/// accepts it in any of these forms, and sends it as the version of its
-/// connection writes it, or fails if that version cannot say it. A field
+/// Messages and headers use the version in the header.
+/// Another structure is written as KMIP 2.1 writes it, or as the first of
+/// 2.0 and 3.0 that has all its fields. A request accepts it in any of these
+/// forms and sends it in the version of its connection. A field
 /// that is required and absent is an error that names it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_type_to_item(

@@ -13,13 +13,13 @@ use kmipkit::spec::{
 };
 use kmipkit::ttlv::{self, Ttlv};
 use kmipkit::{Client, Version};
-use kmipkit_agility::Guard;
+use kmipkit_agility::{Guard, RotationProblem, RotationProblemKind};
 use serde_json::{Value, json};
 
 use super::{ALGORITHM, DRY_RUN, GROUP, NAME, YES, describe, line, located, named, number, usage};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::Settings;
-use crate::{Done, FINDINGS, Failure, OK, items, one_line};
+use crate::{Done, FAILED, FINDINGS, Failure, OK, items, one_line};
 
 const STATE: Flag = flag(
     "state",
@@ -126,7 +126,7 @@ pub const COMMANDS: &[Command] = &[
         "key rotate",
         "ID|-",
         &[DRY_RUN],
-        "Replaces a key with a new one of the same kind: Re-key, or Re-key Key Pair for the private key of a pair. The old one is kept.",
+        "Replaces an Active key with a new one of the same kind, which takes its name: Re-key, or Re-key Key Pair for the private key of a pair. The old one is kept.",
         "kmipkit key rotate 1f0c2a",
         Run::Client(rotate),
     ),
@@ -550,33 +550,55 @@ fn allocate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done,
     ))
 }
 
+/// Whether the name leads to no new key that can be used, or nobody knows it, by what a
+/// rotation said of it and of the states of the new key and, of a pair, of its public key:
+/// who runs it alone has to know it, by the exit status.
+pub fn unusable(
+    problems: impl IntoIterator<Item = RotationProblem>,
+    state: Option<State>,
+    public_state: Option<Option<State>>,
+) -> bool {
+    use RotationProblemKind::{Dates, NameNotMoved, NotActive, NotAsRecipe};
+    let is_active = |state| state == Some(State::Active);
+    let mut kinds = problems.into_iter().map(|problem| problem.kind);
+    !is_active(state)
+        || public_state.is_some_and(|state| !is_active(state))
+        || kinds.any(|kind| matches!(kind, NameNotMoved | NotActive | NotAsRecipe | Dates))
+}
+
 fn rotate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let id = Identifier::from(args.operand()?);
-    let kind = describe(client, &id)?["type"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string();
-    if kind == "Private Key" {
-        let made = client.re_key_key_pair(&id).send()?;
-        let (private, public) = (
-            made.private_key_unique_identifier,
-            made.public_key_unique_identifier,
-        );
-        Ok(Done::ok(
-            json!({"replaced": id.to_string(), "private_key": private.to_string(), "public_key": public.to_string()}),
-            one_line(&format!(
-                "{id} is replaced by the private key {private} and the public key {public}"
-            )) + "\n",
-        ))
-    } else if kind == "Public Key" {
-        Err(Failure::Usage(format!(
+    if describe(client, &id)?["type"] == "Public Key" {
+        return Err(Failure::Usage(format!(
             "{id} is a public key: rotate the private key of its pair"
-        )))
-    } else {
-        let new = client.re_key(&id).send()?.unique_identifier;
-        Ok(Done::ok(
-            json!({"replaced": id.to_string(), "id": new.to_string()}),
-            one_line(&format!("{id} is replaced by {new}")) + "\n",
-        ))
+        )));
     }
+    let made = client.rotate_key(id.clone()).send()?;
+    let problems: Vec<String> = made.problems.iter().map(ToString::to_string).collect();
+    let (id, new) = (id.to_string(), made.unique_identifier.to_string());
+    let public_state = made.public_key.is_some().then_some(made.public_state);
+    let made_problems = made.problems.into_iter().map(Into::into);
+    let unusable = unusable(made_problems, made.state, public_state);
+    let (json, text) = match made.public_key {
+        Some(public) => {
+            let public = public.to_string();
+            (
+                json!({"replaced": id, "private_key": new, "public_key": public, "problems": problems}),
+                format!("{id} is replaced by the private key {new} and the public key {public}"),
+            )
+        }
+        None => (
+            json!({"replaced": id, "id": new, "problems": problems}),
+            format!("{id} is replaced by {new}"),
+        ),
+    };
+    let mut text = one_line(&text) + "\n";
+    for problem in &problems {
+        text.push_str(&format!("  problem: {}\n", one_line(problem)));
+    }
+    Ok(Done {
+        json,
+        text,
+        code: if unusable { FAILED } else { OK },
+    })
 }

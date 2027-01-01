@@ -670,8 +670,16 @@ kmip_item_free(specification);
 What to know of them
 ([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 
-- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
-  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+- **A whole message.** `kmip_request_message` and `kmip_response_message` are written in the version of their header.
+  The library writes the *Batch Count* of KMIP 2.x, and a header on its own has none.
+  Messages, headers and batch items each have `_to_item`, `_from_item` and `_free`.
+  The message that a request hook is given is read with
+  `kmip_request_message_from_item(message, &request, &error)`, and one that arrived (`raw_ttlv`), once decoded
+  (`kmip_item_decode`), with `kmip_response_message_from_item`.
+  A payload is written as it is given: make it with the version of the header.
+  A field that is not given is 0: a result says *Success*, and a response header the year 1970, until you say them.
+- **Other structures** are written as KMIP 2.1 writes them,
+  or as 3.0 if they have fields only 3.0 has. A request sends each as its
   connection's version does, or fails if that version cannot say it. One of a
   response is read whatever its version.
 - **Nothing is lost without a word.** A value of an enumeration the library
@@ -835,5 +843,5 @@ static kmip_status get_by_hand(kmip_client *client, const char *id, kmip_get_res
 ```
 
 They are for every operation (`KMIP_OPERATION_*`). An item that is not the payload of that operation is a
-`KMIP_STATUS_INVALID_ARGUMENT` that names the field. The rest of the message, its header and its batch
-items, is reached [by its tags](#reading-an-item).
+`KMIP_STATUS_INVALID_ARGUMENT` that names the field. The whole message, with its
+header and its batch items, [has its types too](#every-structure-as-a-structure-of-c): `kmip_request_message` and `kmip_response_message`.

@@ -67,7 +67,7 @@ static Id moveWrapped(Client source, Client target, String key, String wrappingK
 }
 ```
 
-Without *Key Wrap Type* in the *Import*, the target stores the key wrapped,
+With `KeyWrapType.AS_REGISTERED` in the *Import*, the target stores the key wrapped,
 as it arrived.
 
 <!-- generated: reference -->

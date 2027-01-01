@@ -2548,7 +2548,10 @@ fn type_java(field: &ffi::Field) -> Result<(String, &'static str), String> {
     use ffi::Kind;
     let nested = ffi::element(&field.rust_type);
     let (java, kind) = match field.kind()? {
+        Kind::Unsigned if field.rust_type == "Version" => ("KmipVersion", "VERSION"),
         Kind::Int | Kind::Unsigned => ("int", "INT"),
+        Kind::Enumeration if field.is_said() => ("Integer", "SAID_INT"),
+        Kind::Long if field.is_said() => ("Long", "SAID_LONG"),
         Kind::Enumeration => ("int", "ENUMERATION"),
         Kind::Long => ("long", "LONG"),
         Kind::Bool => ("boolean", "BOOL"),
@@ -2565,6 +2568,7 @@ fn type_java(field: &ffi::Field) -> Result<(String, &'static str), String> {
         Kind::Texts => ("List<String>", "TEXTS"),
         Kind::Attributes => ("Attributes", "ATTRIBUTES"),
         Kind::Item => ("Item", "ITEM"),
+        Kind::Items if field.is_secret() => ("List<Item>", "SECRET_ITEMS"),
         Kind::Items => ("List<Item>", "ITEMS"),
         Kind::Nested => return Ok((nested.to_string(), "NESTED")),
         Kind::NestedList => return Ok((format!("List<{nested}>"), "NESTED_LIST")),
@@ -2604,6 +2608,9 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
             }
         }
         imports.extend([root("Item"), root("KmipStructure")]);
+        if uses("KmipVersion") {
+            imports.push(root("KmipVersion"));
+        }
     }
     if uses("List<") {
         imports.push("java.util.List".to_string());

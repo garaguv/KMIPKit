@@ -246,6 +246,28 @@ kmip_destroy_response *` when *Destroy* is answered, or with the error of
 the first request that failed. Retire has no request of its own, so it
 cannot be added to a batch ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Rotating a key or a pair in one call: `kmip_rotate_key`
+
+From 2.0.0 on. It replaces a key, or a pair by its private key, with a new one that takes its name, and fills a
+`kmip_rotated_key`, freed with `kmip_response_free`. Without blocking, `kmip_async_rotate_key`. Read first
+[what it does and what it does not](../shortcuts.md#rotating-a-key-or-a-pair-in-one-call).
+
+| Field of `kmip_rotated_key` | What it is |
+|---|---|
+| `unique_identifier`, `state` | The new key, and its state (0 if it could not be read, as the other states). |
+| `is_pair`, `public_key`, `public_state` | Whether it is a pair, and then the new public key and its state. |
+| `replaced`, `replaced_state` | The old key, and the state that the server left it in. |
+| `replaced_public_key`, `replaced_public_state` | The same of the old public key. |
+| `problems` | What is not as it should be: a `kmip_key_problem` each, with its `kind` and its `message`. |
+
+| `kind` of a problem | What it says |
+|---|---|
+| `KMIP_KEY_PROBLEM_NAME_NOT_MOVED` | The new key has not a name of the old one. |
+| `KMIP_KEY_PROBLEM_NOT_ACTIVE` | The new key is not *Active*. |
+| `KMIP_KEY_PROBLEM_DATES` | A date of the new key that stops it from protecting data has passed. |
+| `KMIP_KEY_PROBLEM_UNREAD` | Something could not be read. |
+| `KMIP_KEY_PROBLEM_NOT_AS_REPLACED` | The new key is not as the old one, or is the old one. It was not activated. |
+
 ## Destroying an object and all trace of it: `kmip_plan_purge`, `kmip_purge`
 
 From 2.0.0 on, over KMIP 3.0. `kmip_plan_purge` only reads, and says what would be done; `kmip_purge` does it if the server and the object are still those of the plan

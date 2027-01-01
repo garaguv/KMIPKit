@@ -434,6 +434,59 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityKeyOrCreateAtOnce()
+    {
+        const string Name = "csharp-common-at-once";
+        foreach (string[] row in Rows("agility_key_or_create_at_once"))
+        {
+            using Connected on = MigrationTest.On(row[0] == "once" ? TestServer.Get().Port : TestServer.Get().Forgets);
+            using Steps<KeyInUse> first = on.Guard.KeyOrCreateSteps(on.Client.Version, "dek", Name);
+            using Steps<KeyInUse> second = on.Guard.KeyOrCreateSteps(on.Client.Version, "dek", Name);
+            var going = new List<Steps<KeyInUse>> { first, second };
+            while (going.Count > 0)
+            {
+                going.RemoveAll(steps =>
+                {
+                    IReadOnlyList<Step> asked = steps.Next();
+                    if (asked.Count == 0)
+                    {
+                        return true;
+                    }
+                    try
+                    {
+                        steps.Answer(on.Client.SendRaw(asked[0].Request));
+                    }
+                    catch (KmipException why)
+                    {
+                        steps.Fail(why); // The name that the other gave first.
+                    }
+                    return false;
+                });
+            }
+            if (row[0] == "once")
+            {
+                KeyInUse one = first.Result();
+                IsKey(second.Result(), one.Key, !one.Created);
+                Assert.Empty(one.Left);
+                continue;
+            }
+            AgilityException[] failures =
+            [
+                Assert.Throws<AgilityException>(() => first.Result()),
+                Assert.Throws<AgilityException>(() => second.Result()),
+            ];
+            string?[] made = [.. failures.Select(why => Assert.Single(why.Left).Object!.Text).Order()];
+            Assert.NotEqual(made[0], made[1]);
+            foreach (AgilityException why in failures)
+            {
+                Assert.Equal(AgilityStatus.Several, why.Status);
+                Assert.Equal(made, why.Several.Select(key => key.Text).Order());
+                Assert.True(why.Left[0].Sure);
+            }
+        }
+    }
+
+    [Fact]
     public async Task CommonAgilityKeyOrCreateAfterALostAnswer()
     {
         const string Name = "csharp-common-lost";

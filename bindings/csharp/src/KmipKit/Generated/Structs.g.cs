@@ -566,6 +566,38 @@ internal unsafe struct KmipSharedKey
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipKeyProblem
+{
+    public nuint Size;
+    public uint Kind;
+    public nint Message;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipKeyProblemList
+{
+    public nint Items;
+    public nuint Count;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipRotatedKey
+{
+    public nuint Size;
+    public nint Owner;
+    public KmipId UniqueIdentifier;
+    public byte IsPair;
+    public KmipId PublicKey;
+    public uint State;
+    public uint PublicState;
+    public KmipId Replaced;
+    public KmipId ReplacedPublicKey;
+    public uint ReplacedState;
+    public uint ReplacedPublicState;
+    public KmipKeyProblemList Problems;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipAsyncTransport
 {
     public nuint Size;

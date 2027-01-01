@@ -192,6 +192,10 @@ kmip_status kmipkit_go_async_plan_purge(const kmip_async_pool *pool,
                                         const kmip_id *unique_identifier, const kmip_item *reason,
                                         const kmip_call *call, uintptr_t handle,
                                         kmip_error **error);
+kmip_status kmipkit_go_async_rotate_key(const kmip_async_pool *pool, const kmip_id *key,
+                                        const kmip_call *call, uintptr_t handle,
+                                        kmip_error **error);
+
 kmip_status kmipkit_go_async_purge(const kmip_async_pool *pool, const kmip_purge_plan *plan,
                                    const kmip_call *call, uintptr_t handle, kmip_error **error);
 kmip_status kmipkit_go_async_detect_profile(const kmip_async_pool *pool, uintptr_t handle,

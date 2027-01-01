@@ -437,6 +437,24 @@ sends one after the other on one of its connections. `Batch` has no
 `retire`: it has no request to put in a batch
 ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Rotating a key or a pair in one call
+
+From 2.0.0 on. `client.rotate_key(key)` replaces a key, or a pair by its private key, with a new one that takes its name
+([what it does and what it does not](../shortcuts.md#rotating-a-key-or-a-pair-in-one-call)).
+
+> [!WARNING]
+> **Keep with the data the identifier of the key that encrypted it**: after this the name leads to the new key. And
+> **look at the problems**: once the new key is made the call does not fail.
+
+```python
+rotated = client.rotate_key(key)
+print(rotated.unique_identifier, "takes the place of", rotated.replaced)
+for problem in rotated.problems:
+    print(problem)
+```
+
+`key` may be a name too: `Id.name("payments")`. `RotatedKey` has `unique_identifier`, `public_key`, `state`, `public_state`, `replaced`, `replaced_public_key`, `replaced_state`, `replaced_public_state` (None for what is not of a pair, or could not be read) and `problems`, a `KeyProblem` each: its `message`, and its `kind`, a `KeyProblemKind`. `AsyncPool` has it, awaited. Cancelled, the `__cause__` of its `CancelledError` is the `KmipError` that says what may have been done.
+
 ## Destroying an object and all trace of it
 
 From 2.0.0 on, over KMIP 3.0. `client.plan_purge(id)` only reads, and says what would be done; `client.purge(plan)` does it if the server and the object are still those of the plan

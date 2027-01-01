@@ -47,6 +47,8 @@ import type { PostQuantumReadiness } from './daily.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
+import type { RotatedKey } from './rotate.ts';
+import { rotatedFromC } from './rotate.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
 import type { Given } from './structure.ts';
@@ -914,6 +916,46 @@ export class Client extends inParts(Daily) {
         return (handle, answer, error) => off().kmip_purge(handle, told, sent, answer, error);
       },
       purgedFromC,
+    );
+  }
+
+  /** Replaces a key with a new one of the same kind, which takes its name: a symmetric key with
+   * *Re-key*, and a pair, by its private key, with *Re-key Key Pair* (Rust: `client.rotate_key(key)`).
+   *
+   *     const rotated = await client.rotateKey(Id.byName('payments'));
+   *     for (const problem of rotated.problems) console.warn(problem.message);
+   *
+   * `key` is an identifier, or an `Id.byName`: then the library looks for the one *Active* key with that
+   * name, in every version of KMIP, and it is an error if there is none or more than one. `call` says what
+   * each request is sent with: settings, a time limit and fields of the header.
+   *
+   * Before anything changes it reads the key. It is a `Refused`, and nothing was done, if it is not
+   * *Active*; if it was replaced already, and then the error says by which key; if it is neither a
+   * symmetric key nor the private key of a pair; or if the new key could not protect data, since *Re-key*
+   * gives it the *Protect Stop Date* and the *Deactivation Date* of the old one. What the server does not
+   * say and has to be known is an `InvalidResponse`.
+   *
+   * **Once the new key is made it does not fail**: what goes wrong then is in `problems`. Look at them:
+   * with `KeyProblemKind.NAME_NOT_MOVED`, say, the new key is not the one that the name leads to. The new
+   * key is activated if the server did not, but not if its algorithm, its length or its usage are others.
+   *
+   * **The old key stays** as the server leaves it, neither revoked nor destroyed: what was encrypted with
+   * it needs it. Keep with the data the identifier of the key that encrypted it, which *Encrypt* answers
+   * with: the name leads to another key now.
+   *
+   * The *Re-key* is sent once, on the connection on which the key was read. If it has no clear answer, the
+   * error has `values.interrupted`, and its text says how to know whether there is a new key. Rotate a key
+   * from one place: two programs that do it at once may replace it twice. This looks at no policy. From
+   * 2.0.0 on. */
+  async rotateKey(key: string | Id, call?: Call | null): Promise<RotatedKey> {
+    return await this.#filled(
+      ffi.kmip_rotated_key,
+      (keep) => {
+        const old = idPointer(identifier(key, 'key'), keep, 'key');
+        const sent = callToC(call, keep);
+        return (handle, answer, error) => off().kmip_rotate_key(handle, old, sent, answer, error);
+      },
+      rotatedFromC,
     );
   }
 

@@ -9,7 +9,7 @@ import { inspect } from 'node:util';
 import type { Attributes } from './attributes.ts';
 import type { Id } from './core.ts';
 import { fieldFromC, fieldToC, type Keep, keepingNow, loose } from './convert.ts';
-import { attempt } from './errors.ts';
+import { attempt, InvalidArgument } from './errors.ts';
 import { Item } from './item.ts';
 import type { Layout, Pointer, Struct } from './native.ts';
 import { lib, readStruct } from './native.ts';
@@ -103,8 +103,12 @@ export class Described {
     const c = loose(keep.struct(this.#layout));
     for (const [name, field, kind, , inside] of this.#fields) {
       const value = of[name];
-      if (value === undefined || value === null) continue;
       const where = `${what}.${name}`;
+      if (value === undefined || value === null) {
+        // A number that is always there, and 0 would say something nobody said.
+        if (kind.startsWith('value:')) throw new InvalidArgument(`${where}: is required`);
+        continue;
+      }
       if (kind === 'nested') {
         c.set(field, inside!.#toC(value, keep, where));
       } else if (kind === 'nested_list') {

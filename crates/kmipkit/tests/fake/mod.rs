@@ -165,6 +165,15 @@ pub fn limits() -> ttlv::Limits {
     limits
 }
 
+/// What a server that does not make a new key like the old one does with a *Re-key*.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rekeys {
+    /// It makes none, and answers with the old one.
+    None,
+    /// The new one is half as long.
+    Shorter,
+}
+
 /// The server's state.
 pub struct FakeServer {
     /// The versions it accepts messages in, the preferred one first.
@@ -324,6 +333,8 @@ pub struct FakeServer {
     pub rekeyed_state: Option<State>,
     /// Whether Re-key leaves the names on the old key, against KMIP.
     pub keeps_names: bool,
+    /// The key that Re-key of a symmetric key gives, if not a new one like the old.
+    pub rekeys: Option<Rekeys>,
     /// Attributes it has and never says.
     pub hides: Vec<Tag>,
     /// Attributes it says with a value of a type they do not have.
@@ -627,6 +638,7 @@ impl FakeServer {
             deactivates_rekeyed: false,
             rekeyed_state: None,
             keeps_names: false,
+            rekeys: None,
             hides: Vec::new(),
             garbles: Vec::new(),
             refers: false,
@@ -1146,6 +1158,11 @@ impl FakeServer {
         from.attributes.push(link);
     }
 
+    /// How many objects it has, whatever their state.
+    pub fn count(&self) -> usize {
+        self.objects.len()
+    }
+
     /// Replaces the object `old` by one with `object` inside: its identifier.
     fn replace(
         &mut self,
@@ -1218,6 +1235,9 @@ impl FakeServer {
     fn re_key(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = ReKeyRequest::decode(fields, version).map_err(invalid)?;
         let old = self.target(request.unique_identifier)?;
+        if self.rekeys == Some(Rekeys::None) {
+            return ReKeyResponse::new(old).encode(version).map_err(invalid);
+        }
         let length = match &self.object(&old)?.object {
             ManagedObject::SymmetricKey(_) => self.object(&old)?.object.key_bytes(),
             _ => None,
@@ -1228,6 +1248,10 @@ impl FakeServer {
                 ResultReason::InvalidObjectType,
                 format!("{old} is not a symmetric key"),
             ));
+        };
+        let length = match self.rekeys {
+            Some(Rekeys::Shorter) => length / 2,
+            _ => length,
         };
         let key = vec![(self.created + 1).to_le_bytes()[0]; length];
         let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, length as i32 * 8);

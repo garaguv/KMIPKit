@@ -383,6 +383,7 @@ fn the_life_of_a_key() {
     let rotated = lab.ok(&["key", "rotate", &id, "--json"]);
     assert_eq!(rotated["replaced"], id.as_str());
     assert!(rotated["id"].is_string());
+    assert_eq!(rotated["problems"], serde_json::json!([]));
 
     // Revoke and destroy ask first: without a terminal, only with --yes.
     let asked = lab.run(&["key", "revoke", &id, "--reason", "superseded"]);

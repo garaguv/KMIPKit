@@ -803,6 +803,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_decapsulate_aes_key(nint client, nint privateKey, nint encapsulated, nuint encapsulatedLen, int bits, nint information, nuint informationLen, uint usage, nint call, nint shared, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_rotate_key(nint client, nint key, nint call, nint rotated, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_batch_new(nint client);
 
     [LibraryImport(LibraryName)]
@@ -1004,6 +1007,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_purge(nint poolPointer, nint plan, nint call, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_rotate_key(nint poolPointer, nint key, nint call, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_detect_profile(nint poolPointer, nint completion, nint user, nint error);
@@ -1805,6 +1811,7 @@ internal static unsafe partial class Native
         "kmip_purge",
         "kmip_encapsulate_aes_key",
         "kmip_decapsulate_aes_key",
+        "kmip_rotate_key",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -1872,6 +1879,7 @@ internal static unsafe partial class Native
         "kmip_async_parts_free",
         "kmip_async_plan_purge",
         "kmip_async_purge",
+        "kmip_async_rotate_key",
         "kmip_async_detect_profile",
         "kmip_async_post_quantum_readiness",
         "kmip_async_batch_new",
@@ -2106,6 +2114,7 @@ internal static unsafe partial class Native
         ("kmip_async_parts_free", "async"),
         ("kmip_async_plan_purge", "async"),
         ("kmip_async_purge", "async"),
+        ("kmip_async_rotate_key", "async"),
         ("kmip_async_detect_profile", "async"),
         ("kmip_async_post_quantum_readiness", "async"),
         ("kmip_async_batch_new", "async"),

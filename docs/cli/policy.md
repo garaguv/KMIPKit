@@ -182,7 +182,8 @@ is [`kmipkit inventory`](#kmipkit-inventory).
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
 has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for
 finding them, as [`inventory`](#kmipkit-inventory), and not for rotating them. If the server does not give all its
-keys, those it gives are rotated, it says so, and the exit status is 1 (from 1.6.0 on).
+keys, those it gives are rotated, it says so, and the exit status is 1 (from 1.6.0 on). It is 1 too if a new key cannot be
+used as it is, which its `problem:` lines say ([when](#json)): from 2.0.0 on.
 
 > [!WARNING]
 > **It may touch many keys.** Look at `--dry-run` first. What was encrypted with a key that is replaced
@@ -288,7 +289,7 @@ of `policy sign-dual` and for the key of a `crypto reencrypt`, whose `message` s
 | `policy fetch` | `{"policies": [{"id", "policy", "version", "serial", "deprecated", "problem"}], "others", "folder"}`; `others` is how many objects do not say that they are policies, and `folder` is null if nothing was written |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
-| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "complete" (from 1.6.0 on; false: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
+| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "complete" (from 1.6.0 on; false: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **1** from 2.0.0 on if the new key is not *Active* or is not known to be (of a pair, either of the two), has not the name, is not as its recipe says, or has a date that has passed or comes before its next rotation: **there is a new key all the same**. With other problems alone it is 0: look at them too |
 | `policy migrate` | `{"to_migrate": [{"id", "name", "recipe", "why", "plan", "error" (with `--dry-run` alone, from 2.0.0 on: what it would do, in words, or why it would fail, and then exit status 1)}], "complete", "migrated": [{"name", "replaced", "id", "problems", "error"}]}`; `replaced` and `id` are the old key and the new one, null with an `error` |
 | `policy sign-dual` | `{"signatures": [{"recipe", "name", "public_key", "signature"}], "file"}`; `signature` in hexadecimal. The file has the same without `file` |
 | `policy verify-dual` | `{"verified", "message", "signatures": [{"public_key", "check": "valid"/"invalid"/"denied"/"unknown", "why"}]}`; `message` is null if they are verified, and `check` if they were not looked at, being of one kind of key |

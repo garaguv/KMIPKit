@@ -75,7 +75,7 @@ static Id MoveWrapped(Client source, Client target, string key, string wrappingK
 }
 ```
 
-Without *Key Wrap Type* in the *Import*, the target stores the key wrapped,
+With `KeyWrapType.AsRegistered` in the *Import*, the target stores the key wrapped,
 as it arrived.
 
 <!-- generated: reference -->

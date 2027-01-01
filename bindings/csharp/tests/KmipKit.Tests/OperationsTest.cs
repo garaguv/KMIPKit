@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using KmipKit.Spec;
 using Xunit;
 using Line = KmipKit.Tests.TypesTest.Line;
 
@@ -278,6 +279,48 @@ public sealed class OperationsTest
             }
         }
         Assert.True(refused > 20, $"{refused} refused");
+    }
+
+    private sealed class Keeps : ITransport
+    {
+        public List<Item> Sent { get; } = new();
+
+        public byte[] Exchange(byte[] request)
+        {
+            Sent.Add(Item.Decode(Encoding.Ttlv, request));
+            return Kmip.Respond(new Handler(), request).Bytes;
+        }
+    }
+
+    [Fact]
+    public void CommonOperationsWithoutAnIdentifier()
+    {
+        foreach (KmipVersion version in Enum.GetValues<KmipVersion>())
+        {
+            Dictionary<string, Sample> samples = Samples(version);
+            foreach (string[] row in Cases.Rows("operations_without_an_identifier"))
+            {
+                List<Line> all = samples[$"{row[0]} request"].Lines;
+                List<Line> lines = all.Where(line => line.Field != "unique_identifier").ToList();
+                Assert.Equal(all.Count - 1, lines.Count);
+                var transport = new Keeps();
+                using Client client = Client.Over(transport, version);
+                var error = Assert.ThrowsAny<KmipException>(() => Call(client, Build(row[0], lines)));
+                if (version == KmipVersion.V3_0)
+                {
+                    Assert.Equal(ErrorKind.InvalidRequest, error.Kind);
+                    Assert.Contains("Unique Identifier", error.Message);
+                    Assert.Empty(transport.Sent);
+                }
+                else
+                {
+                    // The server in memory has none of them.
+                    Assert.Equal(ErrorKind.Server, error.Kind);
+                    Item payload = transport.Sent[0].Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!;
+                    Assert.Null(payload.Child(Tag.UniqueIdentifier));
+                }
+            }
+        }
     }
 
     [Fact]

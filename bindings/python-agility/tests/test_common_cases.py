@@ -411,6 +411,39 @@ def test_common_agility_key_or_create_stopped(server: Server) -> None:
         assert guard.key_or_create(client, "dek", name) == KeyInUse(left.object or "", False)
 
 
+def test_common_agility_key_or_create_at_once(server: Server) -> None:
+    name = "python-common-at-once"
+
+    def asks(steps: agility.Steps[KeyInUse], client: Client) -> bool:
+        """Does one request, if there is one left."""
+        asked = steps.next()
+        if asked:
+            try:
+                steps.answer(client.send_raw(asked[0].request))
+            except KmipError as why:
+                steps.fail(why)  # The name that the other gave first.
+        return bool(asked)
+
+    for (names,) in rows("agility_key_or_create_at_once"):
+        port = server.port if names == "once" else server.forgets
+        with connected(server, port) as (guard, client):
+            both = [guard.key_or_create_steps(client.version, "dek", name) for _ in range(2)]
+            going = both
+            while going:
+                going = [steps for steps in going if asks(steps, client)]
+            if names == "once":
+                one, other = (steps.result() for steps in both)
+                assert one == replace(other, created=not other.created)
+                assert one.left == ()
+                continue
+            failures = [failed(steps.result, agility.SEVERAL) for steps in both]
+            made = {why.left[0].object for why in failures}
+            assert len(made) == 2
+            for why in failures:
+                assert (len(why.several), set(why.several), len(why.left)) == (2, made, 1)
+                assert why.left[0].sure
+
+
 def test_common_agility_key_or_create_after_a_lost_answer(server: Server) -> None:
     name = "python-common-lost"
 

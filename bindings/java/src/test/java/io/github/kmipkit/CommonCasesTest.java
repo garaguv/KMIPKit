@@ -46,6 +46,12 @@ import io.github.kmipkit.types.KeyWrappingSpecification;
 import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.types.Name;
 import io.github.kmipkit.types.Nonce;
+import io.github.kmipkit.types.RequestBatchItem;
+import io.github.kmipkit.types.RequestHeader;
+import io.github.kmipkit.types.RequestMessage;
+import io.github.kmipkit.types.ResponseBatchItem;
+import io.github.kmipkit.types.ResponseHeader;
+import io.github.kmipkit.types.ResponseMessage;
 import io.github.kmipkit.types.RevocationReason;
 import io.github.kmipkit.types.SymmetricKey;
 import java.io.IOException;
@@ -83,6 +89,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
@@ -396,44 +403,66 @@ class CommonCasesTest {
     @Test
     void commonMessageWithItsHeader() {
         List<String[]> lines = rows("message_with_its_header");
-        Item header = Item.structure(Tag.REQUEST_HEADER,
-            Item.structure(Tag.PROTOCOL_VERSION,
-                Item.integer(Tag.PROTOCOL_VERSION_MAJOR, 2), Item.integer(Tag.PROTOCOL_VERSION_MINOR, 1)),
-            Item.integer(Tag.MAXIMUM_RESPONSE_SIZE, 4096),
-            Item.text(Tag.CLIENT_CORRELATION_VALUE, "a-call"),
-            Item.text(Tag.SERVER_CORRELATION_VALUE, "a-log"),
-            Item.enumeration(Tag.ASYNCHRONOUS_INDICATOR, AsynchronousIndicator.OPTIONAL),
-            Item.bool(Tag.ATTESTATION_CAPABLE_INDICATOR, true),
-            Item.enumeration(Tag.ATTESTATION_TYPE, AttestationType.TPM_QUOTE),
-            Item.structure(Tag.AUTHENTICATION,
-                new CredentialUsernameAndPassword().username("ana").password("a-word").item()),
-            Item.enumeration(Tag.BATCH_ERROR_CONTINUATION_OPTION, BatchErrorContinuationOption.CONTINUE),
-            Item.bool(Tag.BATCH_ORDER_OPTION, true),
-            Item.dateTime(Tag.TIME_STAMP, 1_700_000_000L),
-            Item.integer(Tag.BATCH_COUNT, 1));
-        Item batchItem = Item.structure(Tag.BATCH_ITEM,
-            Item.enumeration(Tag.OPERATION, Operation.DESTROY),
-            Item.bytes(Tag.UNIQUE_BATCH_ITEM_ID, new byte[] {1}),
-            new DestroyRequest().uniqueIdentifier("a-key").item(KmipVersion.V2_1));
-        assertEquals(lines.get(0)[0], hex(Item.structure(Tag.REQUEST_MESSAGE, header, batchItem)));
+        RequestHeader header = new RequestHeader().version(KmipVersion.V2_1)
+            .maximumResponseSize(4096).clientCorrelationValue("a-call").serverCorrelationValue("a-log")
+            .asynchronousIndicator(AsynchronousIndicator.OPTIONAL).attestationCapableIndicator(true)
+            .attestationTypes(List.of(AttestationType.TPM_QUOTE))
+            .credentials(List.of(new CredentialUsernameAndPassword().username("ana").password("a-word").item()))
+            .batchErrorContinuationOption(BatchErrorContinuationOption.CONTINUE)
+            .batchOrderOption(true).timeStamp(1_700_000_000L);
+        RequestBatchItem batch = new RequestBatchItem().operation(Operation.DESTROY)
+            .uniqueBatchItemId(new byte[] {1})
+            .payload(new DestroyRequest().uniqueIdentifier("a-key").item(KmipVersion.V2_1).children());
+        RequestMessage request = new RequestMessage().header(header).batchItems(List.of(batch));
+        assertEquals(lines.get(0)[0], hex(request.item()));
+        assertFalse(request.toString().contains("a-word"));
 
-        Item answer = Item.decode(Encoding.TTLV, unhex(lines.get(1)[0]));
-        Item said = answer.child(Tag.RESPONSE_HEADER);
-        Item version = said.child(Tag.PROTOCOL_VERSION);
-        assertEquals(2, version.child(Tag.PROTOCOL_VERSION_MAJOR).integerValue());
-        assertEquals(1, version.child(Tag.PROTOCOL_VERSION_MINOR).integerValue());
-        assertEquals(1_700_000_000L, said.child(Tag.TIME_STAMP).dateTimeValue());
-        assertEquals(new Nonce().id(new byte[] {10}).value(new byte[] {11}), Nonce.of(said.child(Tag.NONCE)));
-        assertArrayEquals(new byte[] {12}, said.child(Tag.SERVER_HASHED_PASSWORD).bytesValue());
-        assertEquals(AttestationType.TPM_QUOTE, said.child(Tag.ATTESTATION_TYPE).enumerationValue());
-        assertEquals("a-call", said.child(Tag.CLIENT_CORRELATION_VALUE).textValue());
-        assertEquals("a-log", said.child(Tag.SERVER_CORRELATION_VALUE).textValue());
-        Item result = answer.child(Tag.BATCH_ITEM);
-        assertEquals(Operation.DESTROY, result.child(Tag.OPERATION).enumerationValue());
-        assertArrayEquals(new byte[] {1}, result.child(Tag.UNIQUE_BATCH_ITEM_ID).bytesValue());
-        assertEquals(ResultStatus.SUCCESS, result.child(Tag.RESULT_STATUS).enumerationValue());
+        ResponseMessage answer = ResponseMessage.of(Item.decode(Encoding.TTLV, unhex(lines.get(1)[0])));
+        ResponseHeader said = answer.header();
+        assertEquals(KmipVersion.V2_1, said.version());
+        assertEquals(1_700_000_000L, said.timeStamp());
+        assertEquals(new Nonce().id(new byte[] {10}).value(new byte[] {11}), said.nonce());
+        assertArrayEquals(new byte[] {12}, said.serverHashedPassword());
+        assertEquals(List.of(AttestationType.TPM_QUOTE), said.attestationTypes());
+        assertEquals("a-call", said.clientCorrelationValue());
+        assertEquals("a-log", said.serverCorrelationValue());
+        assertEquals(1, answer.batchItems().size());
+        ResponseBatchItem result = answer.batchItems().getFirst();
+        assertEquals(Operation.DESTROY, result.operation());
+        assertArrayEquals(new byte[] {1}, result.uniqueBatchItemId());
+        assertEquals(ResultStatus.SUCCESS, result.resultStatus());
         assertEquals(Id.of("a-key"),
-            DestroyResponse.of(result.child(Tag.RESPONSE_PAYLOAD), KmipVersion.V2_1).uniqueIdentifier());
+            DestroyResponse.of(result.payload(), said.version()).uniqueIdentifier());
+    }
+
+    @Test
+    void commonMessageAsItsType() {
+        Map<String, UnaryOperator<Item>> types = Map.of(
+            "request", item -> RequestMessage.of(item).item(),
+            "response", item -> ResponseMessage.of(item).item(),
+            "request_header", item -> RequestHeader.of(item).item(),
+            "response_header", item -> ResponseHeader.of(item).item());
+        for (String[] row : rows("message_as_its_type")) {
+            UnaryOperator<Item> again = types.get(row[0]);
+            Item item = Item.decode(Encoding.TTLV, unhex(row[1]));
+            if (row[2].equals("refused")) {
+                assertThrows(KmipException.class, () -> again.apply(item), row[1]);
+                continue;
+            }
+            Item made = again.apply(item);
+            String expected = row[2].equals("same") ? row[1] : row[2];
+            assertEquals(expected, hex(made));
+            for (Encoding encoding : List.of(Encoding.JSON, Encoding.XML)) {
+                assertEquals(expected, hex(again.apply(Item.decode(encoding, made.encode(encoding)))));
+            }
+        }
+        ResponseBatchItem result = new ResponseBatchItem().operation(Operation.DESTROY);
+        ResponseHeader header = new ResponseHeader().version(KmipVersion.V2_1);
+        RequestBatchItem wrapped = new RequestBatchItem().operation(Operation.DESTROY)
+            .payload(List.of(new DestroyRequest().uniqueIdentifier("a-key").item(KmipVersion.V2_1)));
+        assertTrue(assertThrows(KmipException.class, result::item).getMessage().contains("resultStatus"));
+        assertTrue(assertThrows(KmipException.class, header::item).getMessage().contains("timeStamp"));
+        assertThrows(KmipException.class, wrapped::item);
     }
 
     @Test

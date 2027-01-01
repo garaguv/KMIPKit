@@ -339,4 +339,13 @@ std::function<void(const void*)> parsed(
     };
 }
 
+/// A field whose 0 says something. Throws `InvalidArgumentError`, naming it, if it is not given.
+template <typename T>
+T said(const std::optional<T>& value, const char* field) {
+    if (!value.has_value()) {
+        throw InvalidArgumentError(std::string(field) + ": is required");
+    }
+    return *value;
+}
+
 } // namespace kmipkit::detail

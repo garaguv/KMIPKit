@@ -2369,10 +2369,10 @@ kmip_item *kmip_item_cosmian_certificate_attributes(
  * and needed no more. The typed `kmip_<structure>_to_item` functions call
  * this.
  *
- * No version of KMIP is asked for. The item is written as KMIP 2.1 writes
- * it, or as the first of 2.0 and 3.0 that has all it says; a request
- * accepts it in any of these forms, and sends it as the version of its
- * connection writes it, or fails if that version cannot say it. A field
+ * Messages and headers use the version in the header.
+ * Another structure is written as KMIP 2.1 writes it, or as the first of
+ * 2.0 and 3.0 that has all its fields. A request accepts it in any of these
+ * forms and sends it in the version of its connection. A field
  * that is required and absent is an error that names it.
  */
 kmip_status kmip_type_to_item(
@@ -5684,6 +5684,178 @@ kmip_status kmip_decapsulate_aes_key(
     kmip_shared_key *shared,
     kmip_error **error);
 
+/* ---- rotate ---- */
+
+/**
+ * The new key has not a name of the one it replaces, or not alone: another program
+ * rotated that one first, or the server does not move names. From 2.0.0 on.
+ */
+#define KMIP_KEY_PROBLEM_NAME_NOT_MOVED 1u
+
+/**
+ * The new key is not *Active*. From 2.0.0 on.
+ */
+#define KMIP_KEY_PROBLEM_NOT_ACTIVE 2u
+
+/**
+ * The *Protect Stop Date* or the *Deactivation Date* of the new key has passed. From
+ * 2.0.0 on.
+ */
+#define KMIP_KEY_PROBLEM_DATES 3u
+
+/**
+ * Something could not be read, so it is not known to be right. From 2.0.0 on.
+ */
+#define KMIP_KEY_PROBLEM_UNREAD 4u
+
+/**
+ * The new key is not of the type, the algorithm, the length or the usage of the one it
+ * replaces; or it may leave the server, and that one could not; or the server answered
+ * with the one to replace. It was not activated. From 2.0.0 on.
+ */
+#define KMIP_KEY_PROBLEM_NOT_AS_REPLACED 5u
+
+/**
+ * Something that is not as it should be although the new key was made
+ * (`kmip_rotated_key.problems`). From 2.0.0 on.
+ */
+typedef struct kmip_key_problem {
+    /**
+     * `sizeof(kmip_key_problem)` of the library that made it.
+     */
+    size_t size;
+    /**
+     * What it is (`KMIP_KEY_PROBLEM_*`), for a program to decide by.
+     */
+    uint32_t kind;
+    /**
+     * The same in words, with the identifier of the key.
+     */
+    const char *message;
+} kmip_key_problem;
+
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
+typedef struct kmip_key_problem_list {
+    const kmip_key_problem *items;
+    size_t count;
+} kmip_key_problem_list;
+
+/**
+ * What `kmip_rotate_key` did: the server has the new key, whatever `problems` says. It
+ * comes from `KMIP_ROTATED_KEY_INIT` and is freed with `kmip_response_free`. From 2.0.0
+ * on.
+ */
+typedef struct kmip_rotated_key {
+    /**
+     * `sizeof(kmip_rotated_key)`: set by `KMIP_ROTATED_KEY_INIT`.
+     */
+    size_t size;
+    /**
+     * What the other fields point to.
+     */
+    kmip_owner *owner;
+    /**
+     * The new key; of a pair, the private one.
+     */
+    kmip_id unique_identifier;
+    /**
+     * Whether it is a pair, and so `public_key` and `replaced_public_key` are there.
+     */
+    bool is_pair;
+    /**
+     * Of a pair, the new public key.
+     */
+    kmip_id public_key;
+    /**
+     * The state of the new key (`KMIP_STATE_*`); 0 if it could not be read.
+     */
+    uint32_t state;
+    /**
+     * Of a pair, the state of the new public key; 0 if it could not be read.
+     */
+    uint32_t public_state;
+    /**
+     * The key it replaces, which the server keeps: what decrypts the data that was
+     * encrypted before.
+     */
+    kmip_id replaced;
+    /**
+     * Of a pair, the public key that was replaced.
+     */
+    kmip_id replaced_public_key;
+    /**
+     * The state the server left the replaced key in; 0 if it could not be read.
+     */
+    uint32_t replaced_state;
+    /**
+     * Of a pair, the state of the replaced public key; 0 if it could not be read.
+     */
+    uint32_t replaced_public_state;
+    /**
+     * What is not as it should be although the new key was made. Empty if nothing is.
+     */
+    kmip_key_problem_list problems;
+} kmip_rotated_key;
+
+/** A `kmip_rotated_key` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_ROTATED_KEY_INIT \
+    ([] { kmip_rotated_key value = kmip_rotated_key(); value.size = sizeof(kmip_rotated_key); return value; }())
+#else
+#define KMIP_ROTATED_KEY_INIT { .size = sizeof(kmip_rotated_key) }
+#endif
+
+/**
+ * Replaces `key` with a new key of the same kind, which takes its name: a symmetric key with
+ * *Re-key*, and a pair, by its private key, with *Re-key Key Pair*. It fills `rotated`, from
+ * `KMIP_ROTATED_KEY_INIT` and freed with `kmip_response_free`. A convenience of this library
+ * over those operations of KMIP.
+ *
+ * `key` is an identifier, or a name (`KMIP_ID_NAME`): then the library looks for the one
+ * *Active* key with that name, in every version of KMIP, and it is an error if there is none
+ * or more than one. `call` says what each request is sent with, or null; what is of one
+ * request alone is refused.
+ *
+ * ```c
+ * kmip_rotated_key rotated = KMIP_ROTATED_KEY_INIT;
+ * const kmip_id key = {.kind = KMIP_ID_NAME, .text = "payments"};
+ * if (kmip_rotate_key(client, &key, NULL, &rotated, &error) == KMIP_STATUS_OK) {
+ *     printf("%s takes the place of %s\n", rotated.unique_identifier.text, rotated.replaced.text);
+ *     for (size_t each = 0; each < rotated.problems.count; each++)
+ *         fprintf(stderr, "%s\n", rotated.problems.items[each].message);
+ * }
+ * kmip_response_free(&rotated);
+ * ```
+ *
+ * Before anything changes it reads the key. It fails with `KMIP_STATUS_REFUSED`, and nothing
+ * was done, if it is not *Active*; if it was replaced already, and then the error says by
+ * which key; if it is neither a symmetric key nor the private key of a pair; or if the new key
+ * could not protect data, since *Re-key* gives it the *Protect Stop Date* and the
+ * *Deactivation Date* of the old one. What the server does not say and has to be known is
+ * `KMIP_STATUS_INVALID_RESPONSE`.
+ *
+ * **Once the new key is made it does not fail**: what goes wrong then is in
+ * `rotated->problems`. Look at them: with `KMIP_KEY_PROBLEM_NAME_NOT_MOVED`, say, the new key
+ * is not the one that the name leads to. The new key is activated if the server did not, but
+ * not if its algorithm, its length or its usage are others.
+ *
+ * **The old key stays** as the server leaves it, neither revoked nor destroyed: what was
+ * encrypted with it needs it. Keep with the data the identifier of the key that encrypted it,
+ * which *Encrypt* answers with: the name leads to another key now.
+ *
+ * The *Re-key* is sent once, on the connection on which the key was read. If it has no clear
+ * answer, the error has `interrupted` in `kmip_error_get_values`, and its text says how to know
+ * whether there is a new key. Rotate a key from one place: two programs that do it at once may
+ * replace it twice. This looks at no policy. From 2.0.0 on.
+ */
+kmip_status kmip_rotate_key(
+    kmip_client *client,
+    const kmip_id *key,
+    const kmip_call *call,
+    kmip_rotated_key *rotated,
+    kmip_error **error);
+
 /* ---- batch ---- */
 
 /**
@@ -6716,6 +6888,24 @@ kmip_status kmip_async_plan_purge(
 kmip_status kmip_async_purge(
     const kmip_async_pool *pool_pointer,
     const kmip_purge_plan *plan,
+    const kmip_call *call,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_rotate_key` without waiting: `key` and `call` are its own, and are read before
+ * this returns. Its requests go one after the other on one connection. `completion` is
+ * called with `user` on the thread of the pool: if it went well, its `response` is a
+ * `const kmip_rotated_key *`, lent for the call.
+ *
+ * `kmip_async_pool_cancel` stops it: no other request is sent, and it ends with
+ * `KMIP_STATUS_CANCELLED`. If the *Re-key* had been sent the error has `interrupted`, and
+ * its text says how to know whether there is a new key. From 2.0.0 on.
+ */
+kmip_status kmip_async_rotate_key(
+    const kmip_async_pool *pool_pointer,
+    const kmip_id *key,
     const kmip_call *call,
     kmip_completion completion,
     void *user,

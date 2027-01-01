@@ -149,12 +149,6 @@ pub struct Step {
     pub send_once: bool,
 }
 
-/// Whether a request of a procedure goes only once: all but the reads.
-pub(crate) fn only_once(operation: spec::Operation) -> bool {
-    use spec::Operation as O;
-    !matches!(operation, O::Locate | O::Get | O::GetAttributes | O::Query)
-}
-
 /// Without the values, which may be a plaintext.
 impl fmt::Debug for Step {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -184,7 +178,7 @@ impl Step {
             items: Vec::new(),
             fields: Vec::new(),
             ephemeral: false,
-            send_once: only_once(operation),
+            send_once: kmipkit::client::rotation::only_once(operation),
         };
         // Of any other request, attributes go in `fields`: a program built
         // before the library sent them refuses what it finds there.

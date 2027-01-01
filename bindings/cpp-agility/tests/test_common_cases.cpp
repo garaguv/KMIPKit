@@ -462,6 +462,58 @@ void common_agility_key_or_create_stopped() {
     }
 }
 
+void common_agility_key_or_create_at_once() {
+    const std::string name = "cpp-common-at-once";
+    for (const auto& row : rows("agility_key_or_create_at_once")) {
+        const bool once = row[0] == "once";
+        Connected on(once ? server().port : server().forgets_output_port, orders("90"));
+        std::vector<Steps<KeyInUse>> both;
+        both.push_back(on.guard.key_or_create_steps(on.client.version(), "dek", name));
+        both.push_back(on.guard.key_or_create_steps(on.client.version(), "dek", name));
+        // Does one request, if there is one left.
+        const auto asks = [&](Steps<KeyInUse>& steps) {
+            const std::vector<Step> asked = steps.next();
+            if (asked.empty()) {
+                return false;
+            }
+            try {
+                steps.answer(std::visit(
+                    [&](const auto& one) { return on.client.send_raw(one); }, asked[0].request));
+            } catch (const Error&) {
+                steps.fail(); // The name that the other gave first.
+            }
+            return true;
+        };
+        for (bool first = true, second = true; first || second;) {
+            first = first && asks(both[0]);
+            second = second && asks(both[1]);
+        }
+        if (once) {
+            const KeyInUse one = both[0].result();
+            is_key(both[1].result(), one.key, !one.created);
+            KMIP_CHECK(one.left.empty());
+            continue;
+        }
+        std::vector<Id> made;
+        std::vector<std::vector<Id>> several;
+        for (auto& steps : both) {
+            try {
+                (void)steps.result();
+                KMIP_CHECK(false);
+            } catch (const AgilityError& why) {
+                KMIP_CHECK(why.status() == Status::Several && why.several().size() == 2);
+                KMIP_CHECK(why.left().size() == 1 && why.left()[0].sure);
+                made.push_back(why.left()[0].object.value());
+                several.push_back(why.several());
+            }
+        }
+        KMIP_CHECK(made.at(0) != made.at(1));
+        for (const auto& each : several) {
+            KMIP_CHECK(std::is_permutation(each.begin(), each.end(), made.begin(), made.end()));
+        }
+    }
+}
+
 void common_agility_key_or_create_after_a_lost_answer() {
     const std::string name = "cpp-common-lost";
     for (const auto& row : rows("agility_key_or_create_after_a_lost_answer")) {
@@ -671,6 +723,7 @@ int main() {
         {"common_agility_key_or_create_several", common_agility_key_or_create_several},
         {"common_agility_key_or_create_during_a_migration", common_agility_key_or_create_during_a_migration},
         {"common_agility_key_or_create_stopped", common_agility_key_or_create_stopped},
+        {"common_agility_key_or_create_at_once", common_agility_key_or_create_at_once},
         {"common_agility_key_or_create_after_a_lost_answer",
          common_agility_key_or_create_after_a_lost_answer},
         {"common_agility_new_key_is_asked_for_once", common_agility_new_key_is_asked_for_once},

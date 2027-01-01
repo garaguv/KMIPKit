@@ -6714,6 +6714,784 @@ func (r *MessageExtension) Wipe() {
 	wipeItems(r.VendorExtension)
 }
 
+// RequestHeader is the header of a request.
+type RequestHeader struct {
+	_ struct{}
+
+	// *Protocol Version*: the version the whole message is written in.
+	// The header on its own is written in it too, without the
+	// *Batch Count* of KMIP 2.x, which the message writes.
+	Version Version
+
+	// *Maximum Response Size*, in bytes of TTLV.
+	// Nil if absent.
+	MaximumResponseSize *int32
+
+	// *Client Correlation Value*: free text for the logs of both sides.
+	// Nil if absent.
+	ClientCorrelationValue *string
+
+	// *Server Correlation Value*.
+	// Nil if absent.
+	ServerCorrelationValue *string
+
+	// *Asynchronous Indicator*: whether the server may answer later.
+	// 0 if absent.
+	AsynchronousIndicator AsynchronousIndicator
+
+	// *Attestation Capable Indicator*.
+	// Nil if absent.
+	AttestationCapableIndicator *bool
+
+	// *Attestation Type*: the attestation types the client supports.
+	AttestationTypes []AttestationType
+
+	// The credentials of the *Authentication* structure; it is omitted when
+	// there are none.
+	// One Credential item per credential.
+	Credentials []*Item
+
+	// *Batch Error Continuation Option*; *Stop* if absent.
+	// 0 if absent.
+	BatchErrorContinuationOption BatchErrorContinuationOption
+
+	// *Batch Order Option*; true if absent. KMIP 2.0 and 2.1 only.
+	// Nil if absent.
+	BatchOrderOption *bool
+
+	// *Time Stamp*, in seconds since the Unix epoch.
+	// Nil if absent.
+	TimeStamp *int64
+}
+
+// GetMaximumResponseSize is MaximumResponseSize, or the zero int32 if it is absent.
+func (r *RequestHeader) GetMaximumResponseSize() int32 {
+	if r == nil || r.MaximumResponseSize == nil {
+		var zero int32
+		return zero
+	}
+	return *r.MaximumResponseSize
+}
+
+// GetClientCorrelationValue is ClientCorrelationValue, or the zero string if it is absent.
+func (r *RequestHeader) GetClientCorrelationValue() string {
+	if r == nil || r.ClientCorrelationValue == nil {
+		var zero string
+		return zero
+	}
+	return *r.ClientCorrelationValue
+}
+
+// GetServerCorrelationValue is ServerCorrelationValue, or the zero string if it is absent.
+func (r *RequestHeader) GetServerCorrelationValue() string {
+	if r == nil || r.ServerCorrelationValue == nil {
+		var zero string
+		return zero
+	}
+	return *r.ServerCorrelationValue
+}
+
+// GetAttestationCapableIndicator is AttestationCapableIndicator, or the zero bool if it is absent.
+func (r *RequestHeader) GetAttestationCapableIndicator() bool {
+	if r == nil || r.AttestationCapableIndicator == nil {
+		var zero bool
+		return zero
+	}
+	return *r.AttestationCapableIndicator
+}
+
+// GetBatchOrderOption is BatchOrderOption, or the zero bool if it is absent.
+func (r *RequestHeader) GetBatchOrderOption() bool {
+	if r == nil || r.BatchOrderOption == nil {
+		var zero bool
+		return zero
+	}
+	return *r.BatchOrderOption
+}
+
+// GetTimeStamp is TimeStamp, or the zero int64 if it is absent.
+func (r *RequestHeader) GetTimeStamp() int64 {
+	if r == nil || r.TimeStamp == nil {
+		var zero int64
+		return zero
+	}
+	return *r.TimeStamp
+}
+
+// WithVersion gives Version, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithVersion(value Version) *RequestHeader {
+	r.Version = value
+	return r
+}
+
+// WithMaximumResponseSize gives MaximumResponseSize, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithMaximumResponseSize(value *int32) *RequestHeader {
+	r.MaximumResponseSize = value
+	return r
+}
+
+// WithClientCorrelationValue gives ClientCorrelationValue, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithClientCorrelationValue(value *string) *RequestHeader {
+	r.ClientCorrelationValue = value
+	return r
+}
+
+// WithServerCorrelationValue gives ServerCorrelationValue, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithServerCorrelationValue(value *string) *RequestHeader {
+	r.ServerCorrelationValue = value
+	return r
+}
+
+// WithAsynchronousIndicator gives AsynchronousIndicator, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithAsynchronousIndicator(value AsynchronousIndicator) *RequestHeader {
+	r.AsynchronousIndicator = value
+	return r
+}
+
+// WithAttestationCapableIndicator gives AttestationCapableIndicator, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithAttestationCapableIndicator(value *bool) *RequestHeader {
+	r.AttestationCapableIndicator = value
+	return r
+}
+
+// WithAttestationTypes gives AttestationTypes, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithAttestationTypes(value []AttestationType) *RequestHeader {
+	r.AttestationTypes = value
+	return r
+}
+
+// WithCredentials gives Credentials, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithCredentials(values ...ItemSource) *RequestHeader {
+	r.Credentials = itemsOf(values)
+	return r
+}
+
+// WithBatchErrorContinuationOption gives BatchErrorContinuationOption, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithBatchErrorContinuationOption(value BatchErrorContinuationOption) *RequestHeader {
+	r.BatchErrorContinuationOption = value
+	return r
+}
+
+// WithBatchOrderOption gives BatchOrderOption, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithBatchOrderOption(value *bool) *RequestHeader {
+	r.BatchOrderOption = value
+	return r
+}
+
+// WithTimeStamp gives TimeStamp, and returns the structure. From 2.0.0 on.
+func (r *RequestHeader) WithTimeStamp(value *int64) *RequestHeader {
+	r.TimeStamp = value
+	return r
+}
+
+// ToItem is its item. It fails if a required field is not set, or if the
+// fields cannot go together.
+func (r RequestHeader) ToItem() (*Item, error) {
+	a := newArena()
+	defer a.free()
+	return typeToItem(a, C.KMIP_TYPE_REQUEST_HEADER, unsafe.Pointer(r.toC(a)))
+}
+
+// FromItem reads what an item says. It fails, naming it, if the item is
+// another structure, lacks a required field or has one this one has no place
+// for; then nothing is changed.
+func (r *RequestHeader) FromItem(item *Item) error {
+	var c C.kmip_request_header
+	c.size = C.sizeof_kmip_request_header
+	return typeFromItem(C.KMIP_TYPE_REQUEST_HEADER, item, &c, r)
+}
+
+func (r *RequestHeader) toC(a *arena) *C.kmip_request_header {
+	if r == nil {
+		return nil
+	}
+	c := (*C.kmip_request_header)(a.alloc(C.sizeof_kmip_request_header))
+	c.size = C.sizeof_kmip_request_header
+	c.version = C.uint32_t(r.Version)
+	c.maximum_response_size = a.optionalInt32(r.MaximumResponseSize)
+	c.client_correlation_value = a.optionalText(r.ClientCorrelationValue)
+	c.server_correlation_value = a.optionalText(r.ServerCorrelationValue)
+	c.asynchronous_indicator = C.uint32_t(r.AsynchronousIndicator)
+	c.attestation_capable_indicator = a.optionalBool(r.AttestationCapableIndicator)
+	c.attestation_types = u32List(a, r.AttestationTypes)
+	c.credentials = a.items(r.Credentials)
+	c.batch_error_continuation_option = C.uint32_t(r.BatchErrorContinuationOption)
+	c.batch_order_option = a.optionalBool(r.BatchOrderOption)
+	c.time_stamp = a.optionalInt64(r.TimeStamp)
+	return c
+}
+
+func (r *RequestHeader) fromC(c *C.kmip_request_header) {
+	r.Version = Version(c.version)
+	r.MaximumResponseSize = getOptionalInt32(c.maximum_response_size)
+	r.ClientCorrelationValue = getOptionalText(c.client_correlation_value)
+	r.ServerCorrelationValue = getOptionalText(c.server_correlation_value)
+	r.AsynchronousIndicator = AsynchronousIndicator(c.asynchronous_indicator)
+	r.AttestationCapableIndicator = getOptionalBool(c.attestation_capable_indicator)
+	r.AttestationTypes = getU32List[AttestationType](c.attestation_types)
+	r.Credentials = getItems(c.credentials)
+	r.BatchErrorContinuationOption = BatchErrorContinuationOption(c.batch_error_continuation_option)
+	r.BatchOrderOption = getOptionalBool(c.batch_order_option)
+	r.TimeStamp = getOptionalInt64(c.time_stamp)
+}
+
+// Wipe overwrites with zeros what it holds that may be secret. A text cannot be
+// overwritten in Go: it is let go.
+func (r *RequestHeader) Wipe() {
+	if r == nil {
+		return
+	}
+	wipeItems(r.Credentials)
+}
+
+// ResponseHeader is the header of a response.
+type ResponseHeader struct {
+	_ struct{}
+
+	// *Protocol Version*: the version the whole message is written in.
+	// The header on its own is written in it too, without the
+	// *Batch Count* of KMIP 2.x, which the message writes.
+	Version Version
+
+	// *Time Stamp*, in seconds since the Unix epoch.
+	TimeStamp int64
+
+	// *Nonce*, for attestation.
+	// Nil if absent.
+	Nonce *Nonce
+
+	// *Server Hashed Password*: present if the request used a hashed
+	// password credential; the client must verify it.
+	// Nil if absent.
+	ServerHashedPassword Secret
+
+	// *Attestation Type*: the attestation types the server accepts.
+	AttestationTypes []AttestationType
+
+	// *Client Correlation Value*.
+	// Nil if absent.
+	ClientCorrelationValue *string
+
+	// *Server Correlation Value*.
+	// Nil if absent.
+	ServerCorrelationValue *string
+}
+
+// GetClientCorrelationValue is ClientCorrelationValue, or the zero string if it is absent.
+func (r *ResponseHeader) GetClientCorrelationValue() string {
+	if r == nil || r.ClientCorrelationValue == nil {
+		var zero string
+		return zero
+	}
+	return *r.ClientCorrelationValue
+}
+
+// GetServerCorrelationValue is ServerCorrelationValue, or the zero string if it is absent.
+func (r *ResponseHeader) GetServerCorrelationValue() string {
+	if r == nil || r.ServerCorrelationValue == nil {
+		var zero string
+		return zero
+	}
+	return *r.ServerCorrelationValue
+}
+
+// WithVersion gives Version, and returns the structure. From 2.0.0 on.
+func (r *ResponseHeader) WithVersion(value Version) *ResponseHeader {
+	r.Version = value
+	return r
+}
+
+// WithTimeStamp gives TimeStamp, and returns the structure. From 2.0.0 on.
+func (r *ResponseHeader) WithTimeStamp(value int64) *ResponseHeader {
+	r.TimeStamp = value
+	return r
+}
+
+// WithNonce gives Nonce, and returns the structure. From 2.0.0 on.
+func (r *ResponseHeader) WithNonce(value *Nonce) *ResponseHeader {
+	r.Nonce = value
+	return r
+}
+
+// WithServerHashedPassword gives ServerHashedPassword, and returns the structure. From 2.0.0 on.
+func (r *ResponseHeader) WithServerHashedPassword(value Secret) *ResponseHeader {
+	r.ServerHashedPassword = value
+	return r
+}
+
+// WithAttestationTypes gives AttestationTypes, and returns the structure. From 2.0.0 on.
+func (r *ResponseHeader) WithAttestationTypes(value []AttestationType) *ResponseHeader {
+	r.AttestationTypes = value
+	return r
+}
+
+// WithClientCorrelationValue gives ClientCorrelationValue, and returns the structure. From 2.0.0 on.
+func (r *ResponseHeader) WithClientCorrelationValue(value *string) *ResponseHeader {
+	r.ClientCorrelationValue = value
+	return r
+}
+
+// WithServerCorrelationValue gives ServerCorrelationValue, and returns the structure. From 2.0.0 on.
+func (r *ResponseHeader) WithServerCorrelationValue(value *string) *ResponseHeader {
+	r.ServerCorrelationValue = value
+	return r
+}
+
+// ToItem is its item. It fails if a required field is not set, or if the
+// fields cannot go together.
+func (r ResponseHeader) ToItem() (*Item, error) {
+	a := newArena()
+	defer a.free()
+	return typeToItem(a, C.KMIP_TYPE_RESPONSE_HEADER, unsafe.Pointer(r.toC(a)))
+}
+
+// FromItem reads what an item says. It fails, naming it, if the item is
+// another structure, lacks a required field or has one this one has no place
+// for; then nothing is changed.
+func (r *ResponseHeader) FromItem(item *Item) error {
+	var c C.kmip_response_header
+	c.size = C.sizeof_kmip_response_header
+	return typeFromItem(C.KMIP_TYPE_RESPONSE_HEADER, item, &c, r)
+}
+
+func (r *ResponseHeader) toC(a *arena) *C.kmip_response_header {
+	if r == nil {
+		return nil
+	}
+	c := (*C.kmip_response_header)(a.alloc(C.sizeof_kmip_response_header))
+	c.size = C.sizeof_kmip_response_header
+	c.version = C.uint32_t(r.Version)
+	c.time_stamp = C.int64_t(r.TimeStamp)
+	c.nonce = r.Nonce.toC(a)
+	c.server_hashed_password = a.bytes(r.ServerHashedPassword)
+	c.attestation_types = u32List(a, r.AttestationTypes)
+	c.client_correlation_value = a.optionalText(r.ClientCorrelationValue)
+	c.server_correlation_value = a.optionalText(r.ServerCorrelationValue)
+	return c
+}
+
+func (r *ResponseHeader) fromC(c *C.kmip_response_header) {
+	r.Version = Version(c.version)
+	r.TimeStamp = int64(c.time_stamp)
+	r.Nonce = getStructure[Nonce](c.nonce)
+	r.ServerHashedPassword = Secret(getBytes(c.server_hashed_password))
+	r.AttestationTypes = getU32List[AttestationType](c.attestation_types)
+	r.ClientCorrelationValue = getOptionalText(c.client_correlation_value)
+	r.ServerCorrelationValue = getOptionalText(c.server_correlation_value)
+}
+
+// Wipe overwrites with zeros what it holds that may be secret. A text cannot be
+// overwritten in Go: it is let go.
+func (r *ResponseHeader) Wipe() {
+	if r == nil {
+		return
+	}
+	r.Nonce.Wipe()
+	r.ServerHashedPassword.Wipe()
+}
+
+// RequestBatchItem is one operation of a request.
+type RequestBatchItem struct {
+	_ struct{}
+
+	// *Operation*.
+	Operation Operation
+
+	// *Ephemeral*.
+	// An Ephemeral item holding a Boolean in KMIP 2.x or an
+	// Ephemeral enumeration in KMIP 3.0.
+	// Nil if absent.
+	Ephemeral *Item
+
+	// *Unique Batch Item ID*: required when the message has several items.
+	// KMIP 2.0 and 2.1 only.
+	// Nil if absent.
+	UniqueBatchItemID []byte
+
+	// The fields of the *Request Payload*.
+	// Give the items in order, without the Request Payload wrapper.
+	// An empty list writes an empty payload.
+	Payload []*Item
+
+	// *Message Extension*.
+	MessageExtensions []MessageExtension
+}
+
+// WithOperation gives Operation, and returns the structure. From 2.0.0 on.
+func (r *RequestBatchItem) WithOperation(value Operation) *RequestBatchItem {
+	r.Operation = value
+	return r
+}
+
+// WithEphemeral gives Ephemeral, and returns the structure. From 2.0.0 on.
+func (r *RequestBatchItem) WithEphemeral(value ItemSource) *RequestBatchItem {
+	r.Ephemeral = itemOf(value)
+	return r
+}
+
+// WithUniqueBatchItemID gives UniqueBatchItemID, and returns the structure. From 2.0.0 on.
+func (r *RequestBatchItem) WithUniqueBatchItemID(value []byte) *RequestBatchItem {
+	r.UniqueBatchItemID = value
+	return r
+}
+
+// WithPayload gives Payload, and returns the structure. From 2.0.0 on.
+func (r *RequestBatchItem) WithPayload(values ...ItemSource) *RequestBatchItem {
+	r.Payload = itemsOf(values)
+	return r
+}
+
+// WithMessageExtensions gives MessageExtensions, and returns the structure. From 2.0.0 on.
+func (r *RequestBatchItem) WithMessageExtensions(value []MessageExtension) *RequestBatchItem {
+	r.MessageExtensions = value
+	return r
+}
+
+// ToItem is its item. It fails if a required field is not set, or if the
+// fields cannot go together.
+func (r RequestBatchItem) ToItem() (*Item, error) {
+	a := newArena()
+	defer a.free()
+	return typeToItem(a, C.KMIP_TYPE_REQUEST_BATCH_ITEM, unsafe.Pointer(r.toC(a)))
+}
+
+// FromItem reads what an item says. It fails, naming it, if the item is
+// another structure, lacks a required field or has one this one has no place
+// for; then nothing is changed.
+func (r *RequestBatchItem) FromItem(item *Item) error {
+	var c C.kmip_request_batch_item
+	c.size = C.sizeof_kmip_request_batch_item
+	return typeFromItem(C.KMIP_TYPE_REQUEST_BATCH_ITEM, item, &c, r)
+}
+
+func (r *RequestBatchItem) toC(a *arena) *C.kmip_request_batch_item {
+	if r == nil {
+		return nil
+	}
+	c := (*C.kmip_request_batch_item)(a.alloc(C.sizeof_kmip_request_batch_item))
+	c.size = C.sizeof_kmip_request_batch_item
+	c.operation = C.uint32_t(r.Operation)
+	c.ephemeral = a.item(r.Ephemeral)
+	c.unique_batch_item_id = a.bytes(r.UniqueBatchItemID)
+	c.payload = a.items(r.Payload)
+	c.message_extensions = listOfMessageExtension(a, r.MessageExtensions)
+	return c
+}
+
+func (r *RequestBatchItem) fromC(c *C.kmip_request_batch_item) {
+	r.Operation = Operation(c.operation)
+	r.Ephemeral = getItem(c.ephemeral)
+	r.UniqueBatchItemID = getBytes(c.unique_batch_item_id)
+	r.Payload = getItems(c.payload)
+	r.MessageExtensions = getStructures[MessageExtension](c.message_extensions.items, c.message_extensions.count)
+}
+
+// Wipe overwrites with zeros what it holds that may be secret. A text cannot be
+// overwritten in Go: it is let go.
+func (r *RequestBatchItem) Wipe() {
+	if r == nil {
+		return
+	}
+	r.Ephemeral.Wipe()
+	wipeItems(r.Payload)
+	for i := range r.MessageExtensions {
+		r.MessageExtensions[i].Wipe()
+	}
+}
+
+// ResponseBatchItem is the result of one operation.
+type ResponseBatchItem struct {
+	_ struct{}
+
+	// *Operation*: present if the request batch item had one.
+	// 0 if absent.
+	Operation Operation
+
+	// *Unique Batch Item ID*: the one of the request batch item. KMIP 2.0
+	// and 2.1 only.
+	// Nil if absent.
+	UniqueBatchItemID []byte
+
+	// *Result Status*.
+	ResultStatus ResultStatus
+
+	// *Result Reason*: required when the operation failed.
+	// 0 if absent.
+	ResultReason ResultReason
+
+	// *Result Message*: text for people, not for programs.
+	// Nil if absent.
+	ResultMessage *string
+
+	// *Asynchronous Correlation Value*: present when the status is pending.
+	// Nil if absent.
+	AsynchronousCorrelationValue []byte
+
+	// The fields of the *Response Payload*, absent on failure.
+	// One Response Payload structure item with all its fields in order.
+	// An empty structure differs from an absent payload.
+	// Nil if absent.
+	Payload *Item
+
+	// *Message Extension*.
+	MessageExtensions []MessageExtension
+}
+
+// GetResultMessage is ResultMessage, or the zero string if it is absent.
+func (r *ResponseBatchItem) GetResultMessage() string {
+	if r == nil || r.ResultMessage == nil {
+		var zero string
+		return zero
+	}
+	return *r.ResultMessage
+}
+
+// WithOperation gives Operation, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithOperation(value Operation) *ResponseBatchItem {
+	r.Operation = value
+	return r
+}
+
+// WithUniqueBatchItemID gives UniqueBatchItemID, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithUniqueBatchItemID(value []byte) *ResponseBatchItem {
+	r.UniqueBatchItemID = value
+	return r
+}
+
+// WithResultStatus gives ResultStatus, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithResultStatus(value ResultStatus) *ResponseBatchItem {
+	r.ResultStatus = value
+	return r
+}
+
+// WithResultReason gives ResultReason, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithResultReason(value ResultReason) *ResponseBatchItem {
+	r.ResultReason = value
+	return r
+}
+
+// WithResultMessage gives ResultMessage, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithResultMessage(value *string) *ResponseBatchItem {
+	r.ResultMessage = value
+	return r
+}
+
+// WithAsynchronousCorrelationValue gives AsynchronousCorrelationValue, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithAsynchronousCorrelationValue(value []byte) *ResponseBatchItem {
+	r.AsynchronousCorrelationValue = value
+	return r
+}
+
+// WithPayload gives Payload, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithPayload(value ItemSource) *ResponseBatchItem {
+	r.Payload = itemOf(value)
+	return r
+}
+
+// WithMessageExtensions gives MessageExtensions, and returns the structure. From 2.0.0 on.
+func (r *ResponseBatchItem) WithMessageExtensions(value []MessageExtension) *ResponseBatchItem {
+	r.MessageExtensions = value
+	return r
+}
+
+// ToItem is its item. It fails if a required field is not set, or if the
+// fields cannot go together.
+func (r ResponseBatchItem) ToItem() (*Item, error) {
+	a := newArena()
+	defer a.free()
+	return typeToItem(a, C.KMIP_TYPE_RESPONSE_BATCH_ITEM, unsafe.Pointer(r.toC(a)))
+}
+
+// FromItem reads what an item says. It fails, naming it, if the item is
+// another structure, lacks a required field or has one this one has no place
+// for; then nothing is changed.
+func (r *ResponseBatchItem) FromItem(item *Item) error {
+	var c C.kmip_response_batch_item
+	c.size = C.sizeof_kmip_response_batch_item
+	return typeFromItem(C.KMIP_TYPE_RESPONSE_BATCH_ITEM, item, &c, r)
+}
+
+func (r *ResponseBatchItem) toC(a *arena) *C.kmip_response_batch_item {
+	if r == nil {
+		return nil
+	}
+	c := (*C.kmip_response_batch_item)(a.alloc(C.sizeof_kmip_response_batch_item))
+	c.size = C.sizeof_kmip_response_batch_item
+	c.operation = C.uint32_t(r.Operation)
+	c.unique_batch_item_id = a.bytes(r.UniqueBatchItemID)
+	c.result_status = C.uint32_t(r.ResultStatus)
+	c.result_reason = C.uint32_t(r.ResultReason)
+	c.result_message = a.optionalText(r.ResultMessage)
+	c.asynchronous_correlation_value = a.bytes(r.AsynchronousCorrelationValue)
+	c.payload = a.item(r.Payload)
+	c.message_extensions = listOfMessageExtension(a, r.MessageExtensions)
+	return c
+}
+
+func (r *ResponseBatchItem) fromC(c *C.kmip_response_batch_item) {
+	r.Operation = Operation(c.operation)
+	r.UniqueBatchItemID = getBytes(c.unique_batch_item_id)
+	r.ResultStatus = ResultStatus(c.result_status)
+	r.ResultReason = ResultReason(c.result_reason)
+	r.ResultMessage = getOptionalText(c.result_message)
+	r.AsynchronousCorrelationValue = getBytes(c.asynchronous_correlation_value)
+	r.Payload = getItem(c.payload)
+	r.MessageExtensions = getStructures[MessageExtension](c.message_extensions.items, c.message_extensions.count)
+}
+
+// Wipe overwrites with zeros what it holds that may be secret. A text cannot be
+// overwritten in Go: it is let go.
+func (r *ResponseBatchItem) Wipe() {
+	if r == nil {
+		return
+	}
+	r.Payload.Wipe()
+	for i := range r.MessageExtensions {
+		r.MessageExtensions[i].Wipe()
+	}
+}
+
+// RequestMessage is a request: what a client sends to a server (or, for server-to-client
+// operations, a server to a client).
+type RequestMessage struct {
+	_ struct{}
+
+	// *Request Header*.
+	Header RequestHeader
+
+	// The operations, in order. At least one.
+	// The library writes Batch Count from this list in KMIP 2.x
+	// and checks it on reading. KMIP 3.0 has no Batch Count.
+	BatchItems []RequestBatchItem
+}
+
+// WithHeader gives Header, and returns the structure. From 2.0.0 on.
+func (r *RequestMessage) WithHeader(value RequestHeader) *RequestMessage {
+	r.Header = value
+	return r
+}
+
+// WithBatchItems gives BatchItems, and returns the structure. From 2.0.0 on.
+func (r *RequestMessage) WithBatchItems(value []RequestBatchItem) *RequestMessage {
+	r.BatchItems = value
+	return r
+}
+
+// ToItem is its item. It fails if a required field is not set, or if the
+// fields cannot go together.
+func (r RequestMessage) ToItem() (*Item, error) {
+	a := newArena()
+	defer a.free()
+	return typeToItem(a, C.KMIP_TYPE_REQUEST_MESSAGE, unsafe.Pointer(r.toC(a)))
+}
+
+// FromItem reads what an item says. It fails, naming it, if the item is
+// another structure, lacks a required field or has one this one has no place
+// for; then nothing is changed.
+func (r *RequestMessage) FromItem(item *Item) error {
+	var c C.kmip_request_message
+	c.size = C.sizeof_kmip_request_message
+	return typeFromItem(C.KMIP_TYPE_REQUEST_MESSAGE, item, &c, r)
+}
+
+func (r *RequestMessage) toC(a *arena) *C.kmip_request_message {
+	if r == nil {
+		return nil
+	}
+	c := (*C.kmip_request_message)(a.alloc(C.sizeof_kmip_request_message))
+	c.size = C.sizeof_kmip_request_message
+	c.header = r.Header.toC(a)
+	c.batch_items = listOfRequestBatchItem(a, r.BatchItems)
+	return c
+}
+
+func (r *RequestMessage) fromC(c *C.kmip_request_message) {
+	r.Header = *getStructure[RequestHeader](c.header)
+	r.BatchItems = getStructures[RequestBatchItem](c.batch_items.items, c.batch_items.count)
+}
+
+// Wipe overwrites with zeros what it holds that may be secret. A text cannot be
+// overwritten in Go: it is let go.
+func (r *RequestMessage) Wipe() {
+	if r == nil {
+		return
+	}
+	r.Header.Wipe()
+	for i := range r.BatchItems {
+		r.BatchItems[i].Wipe()
+	}
+}
+
+// ResponseMessage is a response: the results of the batch items of a request.
+type ResponseMessage struct {
+	_ struct{}
+
+	// *Response Header*.
+	Header ResponseHeader
+
+	// The results, in order. At least one.
+	// The library writes Batch Count from this list in KMIP 2.x
+	// and checks it on reading. KMIP 3.0 has no Batch Count.
+	BatchItems []ResponseBatchItem
+}
+
+// WithHeader gives Header, and returns the structure. From 2.0.0 on.
+func (r *ResponseMessage) WithHeader(value ResponseHeader) *ResponseMessage {
+	r.Header = value
+	return r
+}
+
+// WithBatchItems gives BatchItems, and returns the structure. From 2.0.0 on.
+func (r *ResponseMessage) WithBatchItems(value []ResponseBatchItem) *ResponseMessage {
+	r.BatchItems = value
+	return r
+}
+
+// ToItem is its item. It fails if a required field is not set, or if the
+// fields cannot go together.
+func (r ResponseMessage) ToItem() (*Item, error) {
+	a := newArena()
+	defer a.free()
+	return typeToItem(a, C.KMIP_TYPE_RESPONSE_MESSAGE, unsafe.Pointer(r.toC(a)))
+}
+
+// FromItem reads what an item says. It fails, naming it, if the item is
+// another structure, lacks a required field or has one this one has no place
+// for; then nothing is changed.
+func (r *ResponseMessage) FromItem(item *Item) error {
+	var c C.kmip_response_message
+	c.size = C.sizeof_kmip_response_message
+	return typeFromItem(C.KMIP_TYPE_RESPONSE_MESSAGE, item, &c, r)
+}
+
+func (r *ResponseMessage) toC(a *arena) *C.kmip_response_message {
+	if r == nil {
+		return nil
+	}
+	c := (*C.kmip_response_message)(a.alloc(C.sizeof_kmip_response_message))
+	c.size = C.sizeof_kmip_response_message
+	c.header = r.Header.toC(a)
+	c.batch_items = listOfResponseBatchItem(a, r.BatchItems)
+	return c
+}
+
+func (r *ResponseMessage) fromC(c *C.kmip_response_message) {
+	r.Header = *getStructure[ResponseHeader](c.header)
+	r.BatchItems = getStructures[ResponseBatchItem](c.batch_items.items, c.batch_items.count)
+}
+
+// Wipe overwrites with zeros what it holds that may be secret. A text cannot be
+// overwritten in Go: it is let go.
+func (r *ResponseMessage) Wipe() {
+	if r == nil {
+		return
+	}
+	r.Header.Wipe()
+	for i := range r.BatchItems {
+		r.BatchItems[i].Wipe()
+	}
+}
+
 func listOfObjectDefaults(a *arena, list []ObjectDefaults) C.kmip_object_defaults_list {
 	first, array := cArray[*C.kmip_object_defaults](a, len(list))
 	for i := range list {
@@ -6736,4 +7514,28 @@ func listOfRight(a *arena, list []Right) C.kmip_right_list {
 		array[i] = list[i].toC(a)
 	}
 	return C.kmip_right_list{items: first, count: C.size_t(len(list))}
+}
+
+func listOfMessageExtension(a *arena, list []MessageExtension) C.kmip_message_extension_list {
+	first, array := cArray[*C.kmip_message_extension](a, len(list))
+	for i := range list {
+		array[i] = list[i].toC(a)
+	}
+	return C.kmip_message_extension_list{items: first, count: C.size_t(len(list))}
+}
+
+func listOfRequestBatchItem(a *arena, list []RequestBatchItem) C.kmip_request_batch_item_list {
+	first, array := cArray[*C.kmip_request_batch_item](a, len(list))
+	for i := range list {
+		array[i] = list[i].toC(a)
+	}
+	return C.kmip_request_batch_item_list{items: first, count: C.size_t(len(list))}
+}
+
+func listOfResponseBatchItem(a *arena, list []ResponseBatchItem) C.kmip_response_batch_item_list {
+	first, array := cArray[*C.kmip_response_batch_item](a, len(list))
+	for i := range list {
+		array[i] = list[i].toC(a)
+	}
+	return C.kmip_response_batch_item_list{items: first, count: C.size_t(len(list))}
 }

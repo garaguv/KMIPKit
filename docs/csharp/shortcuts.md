@@ -399,6 +399,26 @@ runs the sequence asynchronously on one pooled connection. Because retire is
 multi-message, it has no `.Request` for a batch
 ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Rotating a key or a pair in one call
+
+From 2.0.0 on. `client.RotateKey(key)` replaces a key, or a pair by its private key, with a new one that takes its name
+([what it does and what it does not](../shortcuts.md#rotating-a-key-or-a-pair-in-one-call)).
+
+> [!WARNING]
+> **Keep with the data the identifier of the key that encrypted it**: after this the name leads to the new key. And
+> **look at the problems**: once the new key is made the call does not fail.
+
+```csharp
+RotatedKey rotated = client.RotateKey(key);
+Console.WriteLine($"{rotated.UniqueIdentifier} takes the place of {rotated.Replaced}");
+foreach (KeyProblem problem in rotated.Problems)
+{
+    Console.Error.WriteLine(problem.Message);
+}
+```
+
+The key may be a name too: `Id.Name("payments")`. `RotatedKey` has `UniqueIdentifier`, `PublicKey`, `State`, `PublicState`, `Replaced`, `ReplacedPublicKey`, `ReplacedState`, `ReplacedPublicState` (null for what is not of a pair, or could not be read) and `Problems`, a `KeyProblem` each: its `Message`, and its `Kind`, a `KeyProblemKind`. It takes a `Call` too. On an `AsyncPool` it is `RotateKeyAsync`; cancelled, the inner exception is the `KmipException` that says what may have been done.
+
 ## Destroying an object and all trace of it
 
 From 2.0.0 on, over KMIP 3.0. `client.PlanPurge(id)` only reads, and says what would be done; `client.Purge(plan)` does it if the server and the object are still those of the plan

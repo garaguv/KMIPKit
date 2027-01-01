@@ -545,6 +545,31 @@ func softwareProtectedKey(ctx context.Context, client *kmipkit.Client) (*kmipkit
 }
 ```
 
+## Rotating a key or a pair in one call
+
+From 2.0.0 on. `Client.RotateKey` replaces a key, or a pair by its private key, with a new one that takes its name
+([what it does and what it does not](../shortcuts.md#rotating-a-key-or-a-pair-in-one-call)).
+
+> [!WARNING]
+> **Keep with the data the identifier of the key that encrypted it**: after this the name leads to the new key. And
+> **look at the problems**: once the new key is made the call does not fail.
+
+```go
+func rotate(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) error {
+	rotated, err := client.RotateKey(ctx, key, nil)
+	if err != nil {
+		return err
+	}
+	fmt.Println(rotated.UniqueIdentifier, "takes the place of", rotated.Replaced)
+	for _, problem := range rotated.Problems {
+		fmt.Println(problem)
+	}
+	return nil
+}
+```
+
+The key may be a name too: `kmipkit.NameID("payments")`. `RotatedKey` has `UniqueIdentifier`, `PublicKey`, `State`, `PublicState`, `Replaced`, `ReplacedPublicKey`, `ReplacedState`, `ReplacedPublicState` (nil or 0 for what is not of a pair, or could not be read) and `Problems`, a `KeyProblem` each: its `Message`, and its `Kind`, a `KeyProblemKind`: `KeyProblemNameNotMoved`, `KeyProblemNotActive`, `KeyProblemDates`, `KeyProblemUnread` or `KeyProblemNotAsReplaced`. The last argument is a `*CallOptions`, or nil. `Pool.RotateKey` and `AsyncPool.RotateKey` are the same.
+
 ## Destroying an object and all trace of it
 
 From 2.0.0 on, over KMIP 3.0. `Client.PlanPurge` only reads, and says what would be done; `Client.Purge` does it if the server and the object are still those of the plan

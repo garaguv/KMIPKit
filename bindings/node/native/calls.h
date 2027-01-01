@@ -1410,6 +1410,30 @@ static void call_kmip_decapsulate_aes_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, (int32_t)a[4].i, a[5].p, (size_t)a[6].u, (uint32_t)a[7].u, a[8].p, a[9].p, a[10].p);
 }
+_Static_assert(sizeof(kmip_key_problem) == 24, "kmip_key_problem");
+_Static_assert(offsetof(kmip_key_problem, size) == 0, "kmip_key_problem.size");
+_Static_assert(offsetof(kmip_key_problem, kind) == 8, "kmip_key_problem.kind");
+_Static_assert(offsetof(kmip_key_problem, message) == 16, "kmip_key_problem.message");
+_Static_assert(sizeof(kmip_key_problem_list) == 16, "kmip_key_problem_list");
+_Static_assert(offsetof(kmip_key_problem_list, items) == 0, "kmip_key_problem_list.items");
+_Static_assert(offsetof(kmip_key_problem_list, count) == 8, "kmip_key_problem_list.count");
+_Static_assert(sizeof(kmip_rotated_key) == 120, "kmip_rotated_key");
+_Static_assert(offsetof(kmip_rotated_key, size) == 0, "kmip_rotated_key.size");
+_Static_assert(offsetof(kmip_rotated_key, owner) == 8, "kmip_rotated_key.owner");
+_Static_assert(offsetof(kmip_rotated_key, unique_identifier) == 16, "kmip_rotated_key.unique_identifier");
+_Static_assert(offsetof(kmip_rotated_key, is_pair) == 32, "kmip_rotated_key.is_pair");
+_Static_assert(offsetof(kmip_rotated_key, public_key) == 40, "kmip_rotated_key.public_key");
+_Static_assert(offsetof(kmip_rotated_key, state) == 56, "kmip_rotated_key.state");
+_Static_assert(offsetof(kmip_rotated_key, public_state) == 60, "kmip_rotated_key.public_state");
+_Static_assert(offsetof(kmip_rotated_key, replaced) == 64, "kmip_rotated_key.replaced");
+_Static_assert(offsetof(kmip_rotated_key, replaced_public_key) == 80, "kmip_rotated_key.replaced_public_key");
+_Static_assert(offsetof(kmip_rotated_key, replaced_state) == 96, "kmip_rotated_key.replaced_state");
+_Static_assert(offsetof(kmip_rotated_key, replaced_public_state) == 100, "kmip_rotated_key.replaced_public_state");
+_Static_assert(offsetof(kmip_rotated_key, problems) == 104, "kmip_rotated_key.problems");
+static void call_kmip_rotate_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const kmip_call *, kmip_rotated_key *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
+}
 static void call_kmip_batch_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_batch * (*)(kmip_client *))f)(a[0].p);
@@ -1690,6 +1714,10 @@ static void call_kmip_async_plan_purge(void *f, const value *a, value *r) {
 static void call_kmip_async_purge(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_purge_plan *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (kmip_completion)a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_async_rotate_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_id *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (kmip_completion)a[3].p, a[4].p, a[5].p);
 }
 static void call_kmip_async_detect_profile(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -2189,6 +2217,68 @@ _Static_assert(offsetof(kmip_message_extension, owner) == 8, "kmip_message_exten
 _Static_assert(offsetof(kmip_message_extension, vendor_identification) == 16, "kmip_message_extension.vendor_identification");
 _Static_assert(offsetof(kmip_message_extension, criticality_indicator) == 24, "kmip_message_extension.criticality_indicator");
 _Static_assert(offsetof(kmip_message_extension, vendor_extension) == 32, "kmip_message_extension.vendor_extension");
+_Static_assert(sizeof(kmip_message_extension_list) == 16, "kmip_message_extension_list");
+_Static_assert(offsetof(kmip_message_extension_list, items) == 0, "kmip_message_extension_list.items");
+_Static_assert(offsetof(kmip_message_extension_list, count) == 8, "kmip_message_extension_list.count");
+_Static_assert(sizeof(kmip_request_header) == 120, "kmip_request_header");
+_Static_assert(offsetof(kmip_request_header, size) == 0, "kmip_request_header.size");
+_Static_assert(offsetof(kmip_request_header, owner) == 8, "kmip_request_header.owner");
+_Static_assert(offsetof(kmip_request_header, version) == 16, "kmip_request_header.version");
+_Static_assert(offsetof(kmip_request_header, maximum_response_size) == 24, "kmip_request_header.maximum_response_size");
+_Static_assert(offsetof(kmip_request_header, client_correlation_value) == 32, "kmip_request_header.client_correlation_value");
+_Static_assert(offsetof(kmip_request_header, server_correlation_value) == 40, "kmip_request_header.server_correlation_value");
+_Static_assert(offsetof(kmip_request_header, asynchronous_indicator) == 48, "kmip_request_header.asynchronous_indicator");
+_Static_assert(offsetof(kmip_request_header, attestation_capable_indicator) == 56, "kmip_request_header.attestation_capable_indicator");
+_Static_assert(offsetof(kmip_request_header, attestation_types) == 64, "kmip_request_header.attestation_types");
+_Static_assert(offsetof(kmip_request_header, credentials) == 80, "kmip_request_header.credentials");
+_Static_assert(offsetof(kmip_request_header, batch_error_continuation_option) == 96, "kmip_request_header.batch_error_continuation_option");
+_Static_assert(offsetof(kmip_request_header, batch_order_option) == 104, "kmip_request_header.batch_order_option");
+_Static_assert(offsetof(kmip_request_header, time_stamp) == 112, "kmip_request_header.time_stamp");
+_Static_assert(sizeof(kmip_response_header) == 88, "kmip_response_header");
+_Static_assert(offsetof(kmip_response_header, size) == 0, "kmip_response_header.size");
+_Static_assert(offsetof(kmip_response_header, owner) == 8, "kmip_response_header.owner");
+_Static_assert(offsetof(kmip_response_header, version) == 16, "kmip_response_header.version");
+_Static_assert(offsetof(kmip_response_header, time_stamp) == 24, "kmip_response_header.time_stamp");
+_Static_assert(offsetof(kmip_response_header, nonce) == 32, "kmip_response_header.nonce");
+_Static_assert(offsetof(kmip_response_header, server_hashed_password) == 40, "kmip_response_header.server_hashed_password");
+_Static_assert(offsetof(kmip_response_header, attestation_types) == 56, "kmip_response_header.attestation_types");
+_Static_assert(offsetof(kmip_response_header, client_correlation_value) == 72, "kmip_response_header.client_correlation_value");
+_Static_assert(offsetof(kmip_response_header, server_correlation_value) == 80, "kmip_response_header.server_correlation_value");
+_Static_assert(sizeof(kmip_request_batch_item) == 80, "kmip_request_batch_item");
+_Static_assert(offsetof(kmip_request_batch_item, size) == 0, "kmip_request_batch_item.size");
+_Static_assert(offsetof(kmip_request_batch_item, owner) == 8, "kmip_request_batch_item.owner");
+_Static_assert(offsetof(kmip_request_batch_item, operation) == 16, "kmip_request_batch_item.operation");
+_Static_assert(offsetof(kmip_request_batch_item, ephemeral) == 24, "kmip_request_batch_item.ephemeral");
+_Static_assert(offsetof(kmip_request_batch_item, unique_batch_item_id) == 32, "kmip_request_batch_item.unique_batch_item_id");
+_Static_assert(offsetof(kmip_request_batch_item, payload) == 48, "kmip_request_batch_item.payload");
+_Static_assert(offsetof(kmip_request_batch_item, message_extensions) == 64, "kmip_request_batch_item.message_extensions");
+_Static_assert(sizeof(kmip_request_batch_item_list) == 16, "kmip_request_batch_item_list");
+_Static_assert(offsetof(kmip_request_batch_item_list, items) == 0, "kmip_request_batch_item_list.items");
+_Static_assert(offsetof(kmip_request_batch_item_list, count) == 8, "kmip_request_batch_item_list.count");
+_Static_assert(sizeof(kmip_response_batch_item) == 96, "kmip_response_batch_item");
+_Static_assert(offsetof(kmip_response_batch_item, size) == 0, "kmip_response_batch_item.size");
+_Static_assert(offsetof(kmip_response_batch_item, owner) == 8, "kmip_response_batch_item.owner");
+_Static_assert(offsetof(kmip_response_batch_item, operation) == 16, "kmip_response_batch_item.operation");
+_Static_assert(offsetof(kmip_response_batch_item, unique_batch_item_id) == 24, "kmip_response_batch_item.unique_batch_item_id");
+_Static_assert(offsetof(kmip_response_batch_item, result_status) == 40, "kmip_response_batch_item.result_status");
+_Static_assert(offsetof(kmip_response_batch_item, result_reason) == 44, "kmip_response_batch_item.result_reason");
+_Static_assert(offsetof(kmip_response_batch_item, result_message) == 48, "kmip_response_batch_item.result_message");
+_Static_assert(offsetof(kmip_response_batch_item, asynchronous_correlation_value) == 56, "kmip_response_batch_item.asynchronous_correlation_value");
+_Static_assert(offsetof(kmip_response_batch_item, payload) == 72, "kmip_response_batch_item.payload");
+_Static_assert(offsetof(kmip_response_batch_item, message_extensions) == 80, "kmip_response_batch_item.message_extensions");
+_Static_assert(sizeof(kmip_response_batch_item_list) == 16, "kmip_response_batch_item_list");
+_Static_assert(offsetof(kmip_response_batch_item_list, items) == 0, "kmip_response_batch_item_list.items");
+_Static_assert(offsetof(kmip_response_batch_item_list, count) == 8, "kmip_response_batch_item_list.count");
+_Static_assert(sizeof(kmip_request_message) == 40, "kmip_request_message");
+_Static_assert(offsetof(kmip_request_message, size) == 0, "kmip_request_message.size");
+_Static_assert(offsetof(kmip_request_message, owner) == 8, "kmip_request_message.owner");
+_Static_assert(offsetof(kmip_request_message, header) == 16, "kmip_request_message.header");
+_Static_assert(offsetof(kmip_request_message, batch_items) == 24, "kmip_request_message.batch_items");
+_Static_assert(sizeof(kmip_response_message) == 40, "kmip_response_message");
+_Static_assert(offsetof(kmip_response_message, size) == 0, "kmip_response_message.size");
+_Static_assert(offsetof(kmip_response_message, owner) == 8, "kmip_response_message.owner");
+_Static_assert(offsetof(kmip_response_message, header) == 16, "kmip_response_message.header");
+_Static_assert(offsetof(kmip_response_message, batch_items) == 24, "kmip_response_message.batch_items");
 _Static_assert(sizeof(kmip_activate_request) == 24, "kmip_activate_request");
 _Static_assert(offsetof(kmip_activate_request, size) == 0, "kmip_activate_request.size");
 _Static_assert(offsetof(kmip_activate_request, unique_identifier) == 8, "kmip_activate_request.unique_identifier");
@@ -4971,6 +5061,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_purge", call_kmip_purge, "ppppp", 'u'},
     {"kmip_encapsulate_aes_key", call_kmip_encapsulate_aes_key, "ppipzuppp", 'u'},
     {"kmip_decapsulate_aes_key", call_kmip_decapsulate_aes_key, "pppzipzuppp", 'u'},
+    {"kmip_rotate_key", call_kmip_rotate_key, "ppppp", 'u'},
     {"kmip_batch_new", call_kmip_batch_new, "p", 'p'},
     {"kmip_batch_free", call_kmip_batch_free, "p", 'v'},
     {"kmip_batch_set_error_continuation", call_kmip_batch_set_error_continuation, "pup", 'u'},
@@ -5038,6 +5129,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_parts_free", call_kmip_async_parts_free, "p", 'v'},
     {"kmip_async_plan_purge", call_kmip_async_plan_purge, "ppppppp", 'u'},
     {"kmip_async_purge", call_kmip_async_purge, "pppppp", 'u'},
+    {"kmip_async_rotate_key", call_kmip_async_rotate_key, "pppppp", 'u'},
     {"kmip_async_detect_profile", call_kmip_async_detect_profile, "pppp", 'u'},
     {"kmip_async_post_quantum_readiness", call_kmip_async_post_quantum_readiness, "pppp", 'u'},
     {"kmip_async_batch_new", call_kmip_async_batch_new, "p", 'p'},

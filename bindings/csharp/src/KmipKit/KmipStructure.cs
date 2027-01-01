@@ -12,9 +12,9 @@ namespace KmipKit;
 /// from the one of a response (<c>Of</c>).
 /// </summary>
 /// <remarks>
-/// <para>The library writes and reads the items, as it does in Rust. No version of KMIP is asked for: a
-/// request sends the structure as the version of its connection writes it, and fails, before anything
-/// leaves, if that version does not have something it says. A value of an enumeration the library does not
+/// <para>The library writes and reads the items, as it does in Rust. Messages and headers use the version
+/// in the header. A request sends other structures in its connection's version and fails before anything
+/// leaves if that version lacks a field it uses. A value of an enumeration the library does not
 /// know is its number, read and written. A field the class has no place for, or a required one that is
 /// absent, is a <see cref="KmipException"/> that names it: nothing an item says is lost without a word, and
 /// the item can still be read by tag.</para>
@@ -96,8 +96,12 @@ public abstract class KmipStructure
     /// <summary>An enumeration as it is shown: none if it is 0.</summary>
     private protected static object? Number(uint value) => value == 0 ? null : value;
 
-    /// <summary>A password as it is shown.</summary>
-    private protected static object? Secret(string? value) => value is null ? null : Hidden.Instance;
+    /// <summary>A number whose 0 says something: one that is not given is refused.</summary>
+    private protected static T Said<T>(T? value, string field) where T : struct =>
+        value ?? throw KmipException.OfBinding(ErrorKind.InvalidArgument, $"{field}: is required");
+
+    /// <summary>A secret as it is shown.</summary>
+    private protected static object? Secret(object? value) => value is null ? null : Hidden.Instance;
 
     /// <summary>The properties that are set: of bytes, how many; of a password, that there is one.</summary>
     public override string ToString() => Show.Structure(

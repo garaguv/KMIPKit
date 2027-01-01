@@ -92,7 +92,7 @@ pub(crate) struct Crossing {
 /// of `kmipkit` (or of `mirror.rs`) and the tags its item may have. The
 /// number of each is its place here, from 1, and is part of the ABI: a new
 /// one goes at the end. One that has another inside comes after it.
-const TYPES: [(&str, &[&str]); 76] = [
+const TYPES: [(&str, &[&str]); 82] = [
     ("ProtocolVersion", &["ProtocolVersion"]),
     ("Name", &["Name"]),
     ("RotateName", &["RotateName"]),
@@ -181,6 +181,12 @@ const TYPES: [(&str, &[&str]); 76] = [
     ),
     ("AsynchronousRequest", &["AsynchronousRequest"]),
     ("MessageExtension", &["MessageExtension"]),
+    ("RequestHeader", &["RequestHeader"]),
+    ("ResponseHeader", &["ResponseHeader"]),
+    ("RequestBatchItem", &["BatchItem"]),
+    ("ResponseBatchItem", &["BatchItem"]),
+    ("RequestMessage", &["RequestMessage"]),
+    ("ResponseMessage", &["ResponseMessage"]),
 ];
 
 /// The structure of C written by hand in `structures.rs`, released before
@@ -382,6 +388,37 @@ pub(crate) fn load_types(root: &Path) -> Result<Vec<Type>, String> {
         let found = declared.iter().position(|(_, found)| found.name == *name);
         let found = found.ok_or_else(|| format!("no file of TYPE_SOURCES declares `{name}`"))?;
         let (path, mut payload) = declared.swap_remove(found);
+        if *name == "RequestMessage" {
+            // Its constructor takes the version of the header.
+            payload.new = vec!["header".into(), "batch_items".into()];
+        }
+        for field in &mut payload.fields {
+            let notes: &[&str] = match (*name, field.name.as_str()) {
+                (_, "version") if field.rust_type == "Version" => &[
+                    "The header on its own is written in it too, without the",
+                    "*Batch Count* of KMIP 2.x, which the message writes.",
+                ],
+                ("RequestMessage" | "ResponseMessage", "batch_items") => &[
+                    "The library writes Batch Count from this list in KMIP 2.x",
+                    "and checks it on reading. KMIP 3.0 has no Batch Count.",
+                ],
+                ("RequestHeader", "credentials") => &["One Credential item per credential."],
+                ("RequestBatchItem", "ephemeral") => &[
+                    "An Ephemeral item holding a Boolean in KMIP 2.x or an",
+                    "Ephemeral enumeration in KMIP 3.0.",
+                ],
+                ("RequestBatchItem", "payload") => &[
+                    "Give the items in order, without the Request Payload wrapper.",
+                    "An empty list writes an empty payload.",
+                ],
+                ("ResponseBatchItem", "payload") => &[
+                    "One Response Payload structure item with all its fields in order.",
+                    "An empty structure differs from an absent payload.",
+                ],
+                _ => continue,
+            };
+            field.docs.extend(notes.iter().map(|line| line.to_string()));
+        }
         // A link is of rustdoc alone.
         let fields = payload.fields.iter_mut().flat_map(|field| &mut field.docs);
         for line in payload.docs.iter_mut().chain(fields) {
@@ -477,6 +514,14 @@ pub(crate) fn type_crossing(rust_type: &str) -> Crossing {
     let (text, item) = ("*const c_char", "*const kmip_item");
     let name = element(rust_type);
     match rust_type {
+        "Version" => return plain("u32", "uint32_t", "version"),
+        "Vec<Credential>" => {
+            let mut list = crossing("Vec<Ttlv>");
+            list.function = "credentials";
+            return list;
+        }
+        "Option<EphemeralSetting>" => return plain(item, "const kmip_item *", "ephemeral"),
+        "Option<Vec<Ttlv>>" => return plain(item, "const kmip_item *", "response_payload"),
         "Secret<String>" => return plain(text, "const char *", "secret_text"),
         "Option<Secret<String>>" => return plain(text, "const char *", "optional_secret_text"),
         "Option<Ttlv>" => return plain(item, "const kmip_item *", "optional_item"),
@@ -540,7 +585,7 @@ impl Field {
             ) {
                 ("value", "i32") => Kind::Int,
                 ("value", "i64") => Kind::Long,
-                ("value", "u32") => Kind::Unsigned,
+                ("value", "u32") | ("version", _) => Kind::Unsigned,
                 ("value", "bool") => Kind::Bool,
                 ("optional", "i32") => Kind::OptionalInt,
                 ("optional", "i64") => Kind::OptionalLong,
@@ -557,8 +602,8 @@ impl Field {
                 }
                 ("texts", _) => Kind::Texts,
                 ("attributes_if_any" | "optional_attributes", _) => Kind::Attributes,
-                ("optional_item", _) => Kind::Item,
-                ("items", _) => Kind::Items,
+                ("optional_item" | "ephemeral" | "response_payload", _) => Kind::Item,
+                ("items" | "credentials", _) => Kind::Items,
                 ("nested" | "optional_nested", _) => Kind::Nested,
                 ("nested_list", _) => Kind::NestedList,
                 (function, _) => {
@@ -571,9 +616,18 @@ impl Field {
         )
     }
 
+    /// Whether it is required and 0 says something, *Success* or the year 1970: where a
+    /// language can tell, one that is not given is refused.
+    pub(crate) fn is_said(&self) -> bool {
+        matches!(
+            (self.name.as_str(), self.rust_type.as_str()),
+            ("result_status", "Enumerated<ResultStatus>") | ("time_stamp", "i64")
+        )
+    }
+
     /// Whether what it has must not be shown.
     pub(crate) fn is_secret(&self) -> bool {
-        self.rust_type.contains("Secret<")
+        self.rust_type.contains("Secret<") || self.rust_type == "Vec<Credential>"
     }
 
     /// Whether it must be given: a list may always be empty, and a number is
@@ -660,8 +714,8 @@ fn payloads(source: &str) -> Vec<Payload> {
             });
         } else if inside && line.starts_with("pub ") && line.ends_with(',') {
             let declaration = &line["pub ".len()..line.len() - 1];
-            if let Some(field) = field(declaration, std::mem::take(&mut docs)) {
-                let of = found.last_mut().expect("inside a struct");
+            let of = found.last_mut().expect("inside a struct");
+            if let Some(field) = field(declaration, std::mem::take(&mut docs), &of.name) {
                 // As `made_of!` of the library does.
                 if declaration.contains(" = Required<") && field.rust_type != "Vec<Attribute>" {
                     of.new.push(field.name.clone());
@@ -726,6 +780,9 @@ pub(crate) fn made(path: &str, payload: &Payload, values: &[(String, String)]) -
     }
     let start = match payload.new.is_empty() {
         true => "default()".to_string(),
+        false if payload.name == "RequestMessage" => {
+            "new(header.version, batch_items).with(|message| message.header = header)".into()
+        }
         false => format!("new({})", payload.new.join(", ")),
     };
     if values.iter().all(|(name, _)| needed(name)) {
@@ -751,6 +808,9 @@ fn from_outside(rust_type: &str) -> String {
         };
     }
     let module = match rust_type {
+        "Version" => return "kmipkit::Version".into(),
+        "Ttlv" => return "kmipkit::ttlv::Ttlv".into(),
+        "RequestHeader" | "ResponseHeader" | "RequestBatchItem" => "message::",
         "Identifier" => "",
         "Attribute" | "CryptographicParameters" => "attributes::",
         "KeyBlock" | "ManagedObject" => "objects::",
@@ -762,7 +822,7 @@ fn from_outside(rust_type: &str) -> String {
 }
 
 /// `name: Type` or, in a payload table, `name: Type = Layout[Tag]`.
-fn field(declaration: &str, docs: Vec<String>) -> Option<Field> {
+fn field(declaration: &str, docs: Vec<String>, owner: &str) -> Option<Field> {
     let (name, rest) = declaration.split_once(": ")?;
     let (rust_type, tag) = match rest.split_once(" = ") {
         Some((rust_type, layout)) => {
@@ -780,7 +840,7 @@ fn field(declaration: &str, docs: Vec<String>) -> Option<Field> {
         "unread_attributes",
         "message_extensions",
     ];
-    (!COMMON.contains(&name)).then(|| Field {
+    (!COMMON.contains(&name) || !owner.ends_with("Response")).then(|| Field {
         docs,
         name: name.to_string(),
         rust_type: rust_type.to_string(),
@@ -1182,7 +1242,11 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
             (_, "optional_nested") if other.is_some() => "optional_nested_as",
             (_, function) => function,
         };
-        let read = tagged(crossing.function, tag);
+        let read = if field.rust_type == "Enumerated<ResultStatus>" {
+            "result_status".into()
+        } else {
+            tagged(crossing.function, tag)
+        };
         let written = tagged(written, other.or(tag));
         // The usage of one key of a pair may be that of its purpose, which gives
         // way to one that is said for both.

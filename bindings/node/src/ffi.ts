@@ -603,6 +603,41 @@ export const kmip_shared_key = {
   },
 } as const;
 
+export const kmip_key_problem = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    kind: [8, 'u'],
+    message: [16, 'p'],
+  },
+} as const;
+
+export const kmip_key_problem_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_rotated_key = {
+  size: 120,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    unique_identifier: [16, kmip_id],
+    is_pair: [32, 'b'],
+    public_key: [40, kmip_id],
+    state: [56, 'u'],
+    public_state: [60, 'u'],
+    replaced: [64, kmip_id],
+    replaced_public_key: [80, kmip_id],
+    replaced_state: [96, 'u'],
+    replaced_public_state: [100, 'u'],
+    problems: [104, kmip_key_problem_list],
+  },
+} as const;
+
 export const kmip_async_transport = {
   size: 96,
   fields: {
@@ -1490,6 +1525,113 @@ export const kmip_message_extension = {
     vendor_identification: [16, 'p'],
     criticality_indicator: [24, 'b'],
     vendor_extension: [32, kmip_item_list],
+  },
+} as const;
+
+export const kmip_message_extension_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_request_header = {
+  size: 120,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    version: [16, 'u'],
+    maximum_response_size: [24, 'p'],
+    client_correlation_value: [32, 'p'],
+    server_correlation_value: [40, 'p'],
+    asynchronous_indicator: [48, 'u'],
+    attestation_capable_indicator: [56, 'p'],
+    attestation_types: [64, kmip_u32_list],
+    credentials: [80, kmip_item_list],
+    batch_error_continuation_option: [96, 'u'],
+    batch_order_option: [104, 'p'],
+    time_stamp: [112, 'p'],
+  },
+} as const;
+
+export const kmip_response_header = {
+  size: 88,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    version: [16, 'u'],
+    time_stamp: [24, 'l'],
+    nonce: [32, 'p'],
+    server_hashed_password: [40, kmip_bytes],
+    attestation_types: [56, kmip_u32_list],
+    client_correlation_value: [72, 'p'],
+    server_correlation_value: [80, 'p'],
+  },
+} as const;
+
+export const kmip_request_batch_item = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    operation: [16, 'u'],
+    ephemeral: [24, 'p'],
+    unique_batch_item_id: [32, kmip_bytes],
+    payload: [48, kmip_item_list],
+    message_extensions: [64, kmip_message_extension_list],
+  },
+} as const;
+
+export const kmip_request_batch_item_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_response_batch_item = {
+  size: 96,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    operation: [16, 'u'],
+    unique_batch_item_id: [24, kmip_bytes],
+    result_status: [40, 'u'],
+    result_reason: [44, 'u'],
+    result_message: [48, 'p'],
+    asynchronous_correlation_value: [56, kmip_bytes],
+    payload: [72, 'p'],
+    message_extensions: [80, kmip_message_extension_list],
+  },
+} as const;
+
+export const kmip_response_batch_item_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_request_message = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    header: [16, 'p'],
+    batch_items: [24, kmip_request_batch_item_list],
+  },
+} as const;
+
+export const kmip_response_message = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    header: [16, 'p'],
+    batch_items: [24, kmip_response_batch_item_list],
   },
 } as const;
 
@@ -3657,6 +3799,7 @@ export interface Functions {
   kmip_purge(client: Memory, plan: Memory, call: Memory, purged: Memory, error: Memory): number;
   kmip_encapsulate_aes_key(client: Memory, publicKey: Memory, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, shared: Memory, error: Memory): number;
   kmip_decapsulate_aes_key(client: Memory, privateKey: Memory, encapsulated: Memory, encapsulatedLen: number | bigint, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, shared: Memory, error: Memory): number;
+  kmip_rotate_key(client: Memory, key: Memory, call: Memory, rotated: Memory, error: Memory): number;
   kmip_batch_new(client: Memory): Pointer | null;
   kmip_batch_free(batch: Memory): undefined;
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
@@ -3724,6 +3867,7 @@ export interface Functions {
   kmip_async_parts_free(parts: Memory): undefined;
   kmip_async_plan_purge(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_purge(poolPointer: Memory, plan: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_rotate_key(poolPointer: Memory, key: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_post_quantum_readiness(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
@@ -3959,6 +4103,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_parts_free: 'async',
   kmip_async_plan_purge: 'async',
   kmip_async_purge: 'async',
+  kmip_async_rotate_key: 'async',
   kmip_async_detect_profile: 'async',
   kmip_async_post_quantum_readiness: 'async',
   kmip_async_batch_new: 'async',

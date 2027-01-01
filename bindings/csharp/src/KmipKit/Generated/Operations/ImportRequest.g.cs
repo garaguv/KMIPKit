@@ -86,14 +86,16 @@ public sealed class ImportRequest : Request<ImportResponse>
 
     /// <summary>
     /// *Key Wrap Type*: if the key is wrapped, whether the server stores it
-    /// as it is or unwraps it first.
+    /// as it is or unwraps it first. Required then, and refused with any other
+    /// object, before anything is sent.
     /// Values of <c>KmipKit.Spec.KeyWrapType</c>; 0 if absent.
     /// </summary>
     public uint KeyWrapType { get; set; }
 
     /// <summary>
     /// *Key Wrap Type*: if the key is wrapped, whether the server stores it
-    /// as it is or unwraps it first.
+    /// as it is or unwraps it first. Required then, and refused with any other
+    /// object, before anything is sent.
     /// Values of <c>KmipKit.Spec.KeyWrapType</c>; 0 if absent.
     /// </summary>
     public ImportRequest WithKeyWrapType(uint value)

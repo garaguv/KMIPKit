@@ -4753,6 +4753,12 @@ typedef struct kmip_message_extension {
 #define KMIP_MESSAGE_EXTENSION_INIT { .size = sizeof(kmip_message_extension) }
 #endif
 
+/** Several in a row, each by its address. */
+typedef struct kmip_message_extension_list {
+    const kmip_message_extension *const *items;
+    size_t count;
+} kmip_message_extension_list;
+
 /** The item `value` says, for the caller to free with `kmip_item_free`
  * (`kmip_type_to_item`). */
 static inline kmip_status kmip_message_extension_to_item(
@@ -4773,6 +4779,478 @@ static inline kmip_status kmip_message_extension_from_item(
 static inline void kmip_message_extension_free(kmip_message_extension *value)
 {
     kmip_type_free(KMIP_TYPE_MESSAGE_EXTENSION, value);
+}
+
+/* ---- RequestHeader --------------------------------------------------------- */
+
+/** The number of `kmip_request_header` for `kmip_type_to_item` and the others. */
+#define KMIP_TYPE_REQUEST_HEADER 77u
+
+/**
+ * The header of a request.
+ */
+typedef struct kmip_request_header {
+    /** sizeof this structure: set by the _INIT macro. */
+    size_t size;
+    /** What the fields point into, if the library filled it; null if the
+     * program did. */
+    kmip_owner *owner;
+    /**
+     * *Protocol Version*: the version the whole message is written in.
+     * The header on its own is written in it too, without the
+     * *Batch Count* of KMIP 2.x, which the message writes.
+     */
+    uint32_t version;
+    /**
+     * *Maximum Response Size*, in bytes of TTLV.
+     * Null if absent.
+     */
+    const int32_t *maximum_response_size;
+    /**
+     * *Client Correlation Value*: free text for the logs of both sides.
+     * Null if absent.
+     */
+    const char *client_correlation_value;
+    /**
+     * *Server Correlation Value*.
+     * Null if absent.
+     */
+    const char *server_correlation_value;
+    /**
+     * *Asynchronous Indicator*: whether the server may answer later.
+     * Values of `AsynchronousIndicator`; 0 if absent.
+     */
+    uint32_t asynchronous_indicator;
+    /**
+     * *Attestation Capable Indicator*.
+     * Null if absent.
+     */
+    const bool *attestation_capable_indicator;
+    /**
+     * *Attestation Type*: the attestation types the client supports.
+     * Values of `AttestationType`.
+     */
+    kmip_u32_list attestation_types;
+    /**
+     * The credentials of the *Authentication* structure; it is omitted when
+     * there are none.
+     * One Credential item per credential.
+     */
+    kmip_item_list credentials;
+    /**
+     * *Batch Error Continuation Option*; *Stop* if absent.
+     * Values of `BatchErrorContinuationOption`; 0 if absent.
+     */
+    uint32_t batch_error_continuation_option;
+    /**
+     * *Batch Order Option*; true if absent. KMIP 2.0 and 2.1 only.
+     * Null if absent.
+     */
+    const bool *batch_order_option;
+    /**
+     * *Time Stamp*, in seconds since the Unix epoch.
+     * Null if absent.
+     */
+    const int64_t *time_stamp;
+} kmip_request_header;
+
+/** A `kmip_request_header` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_REQUEST_HEADER_INIT \
+    ([] { kmip_request_header value = kmip_request_header(); value.size = sizeof(kmip_request_header); return value; }())
+#else
+#define KMIP_REQUEST_HEADER_INIT { .size = sizeof(kmip_request_header) }
+#endif
+
+/** The item `value` says, for the caller to free with `kmip_item_free`
+ * (`kmip_type_to_item`). */
+static inline kmip_status kmip_request_header_to_item(
+    const kmip_request_header *value, kmip_item **item, kmip_error **error)
+{
+    return kmip_type_to_item(KMIP_TYPE_REQUEST_HEADER, value, item, error);
+}
+
+/** Fills `value` with what `item` says, until `kmip_request_header_free`
+ * (`kmip_type_from_item`). */
+static inline kmip_status kmip_request_header_from_item(
+    const kmip_item *item, kmip_request_header *value, kmip_error **error)
+{
+    return kmip_type_from_item(KMIP_TYPE_REQUEST_HEADER, item, value, error);
+}
+
+/** Frees what `kmip_request_header_from_item` gave `value`, and erases its secrets. */
+static inline void kmip_request_header_free(kmip_request_header *value)
+{
+    kmip_type_free(KMIP_TYPE_REQUEST_HEADER, value);
+}
+
+/* ---- ResponseHeader -------------------------------------------------------- */
+
+/** The number of `kmip_response_header` for `kmip_type_to_item` and the others. */
+#define KMIP_TYPE_RESPONSE_HEADER 78u
+
+/**
+ * The header of a response.
+ */
+typedef struct kmip_response_header {
+    /** sizeof this structure: set by the _INIT macro. */
+    size_t size;
+    /** What the fields point into, if the library filled it; null if the
+     * program did. */
+    kmip_owner *owner;
+    /**
+     * *Protocol Version*: the version the whole message is written in.
+     * The header on its own is written in it too, without the
+     * *Batch Count* of KMIP 2.x, which the message writes.
+     */
+    uint32_t version;
+    /**
+     * *Time Stamp*, in seconds since the Unix epoch.
+     */
+    int64_t time_stamp;
+    /**
+     * *Nonce*, for attestation.
+     * Null if absent.
+     */
+    const kmip_nonce *nonce;
+    /**
+     * *Server Hashed Password*: present if the request used a hashed
+     * password credential; the client must verify it.
+     * `data` null if absent.
+     */
+    kmip_bytes server_hashed_password;
+    /**
+     * *Attestation Type*: the attestation types the server accepts.
+     * Values of `AttestationType`.
+     */
+    kmip_u32_list attestation_types;
+    /**
+     * *Client Correlation Value*.
+     * Null if absent.
+     */
+    const char *client_correlation_value;
+    /**
+     * *Server Correlation Value*.
+     * Null if absent.
+     */
+    const char *server_correlation_value;
+} kmip_response_header;
+
+/** A `kmip_response_header` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_RESPONSE_HEADER_INIT \
+    ([] { kmip_response_header value = kmip_response_header(); value.size = sizeof(kmip_response_header); return value; }())
+#else
+#define KMIP_RESPONSE_HEADER_INIT { .size = sizeof(kmip_response_header) }
+#endif
+
+/** The item `value` says, for the caller to free with `kmip_item_free`
+ * (`kmip_type_to_item`). */
+static inline kmip_status kmip_response_header_to_item(
+    const kmip_response_header *value, kmip_item **item, kmip_error **error)
+{
+    return kmip_type_to_item(KMIP_TYPE_RESPONSE_HEADER, value, item, error);
+}
+
+/** Fills `value` with what `item` says, until `kmip_response_header_free`
+ * (`kmip_type_from_item`). */
+static inline kmip_status kmip_response_header_from_item(
+    const kmip_item *item, kmip_response_header *value, kmip_error **error)
+{
+    return kmip_type_from_item(KMIP_TYPE_RESPONSE_HEADER, item, value, error);
+}
+
+/** Frees what `kmip_response_header_from_item` gave `value`, and erases its secrets. */
+static inline void kmip_response_header_free(kmip_response_header *value)
+{
+    kmip_type_free(KMIP_TYPE_RESPONSE_HEADER, value);
+}
+
+/* ---- RequestBatchItem ------------------------------------------------------ */
+
+/** The number of `kmip_request_batch_item` for `kmip_type_to_item` and the others. */
+#define KMIP_TYPE_REQUEST_BATCH_ITEM 79u
+
+/**
+ * One operation of a request.
+ */
+typedef struct kmip_request_batch_item {
+    /** sizeof this structure: set by the _INIT macro. */
+    size_t size;
+    /** What the fields point into, if the library filled it; null if the
+     * program did. */
+    kmip_owner *owner;
+    /**
+     * *Operation*.
+     * Values of `Operation`.
+     */
+    uint32_t operation;
+    /**
+     * *Ephemeral*.
+     * An Ephemeral item holding a Boolean in KMIP 2.x or an
+     * Ephemeral enumeration in KMIP 3.0.
+     */
+    const kmip_item *ephemeral;
+    /**
+     * *Unique Batch Item ID*: required when the message has several items.
+     * KMIP 2.0 and 2.1 only.
+     * `data` null if absent.
+     */
+    kmip_bytes unique_batch_item_id;
+    /**
+     * The fields of the *Request Payload*.
+     * Give the items in order, without the Request Payload wrapper.
+     * An empty list writes an empty payload.
+     */
+    kmip_item_list payload;
+    /**
+     * *Message Extension*.
+     */
+    kmip_message_extension_list message_extensions;
+} kmip_request_batch_item;
+
+/** A `kmip_request_batch_item` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_REQUEST_BATCH_ITEM_INIT \
+    ([] { kmip_request_batch_item value = kmip_request_batch_item(); value.size = sizeof(kmip_request_batch_item); return value; }())
+#else
+#define KMIP_REQUEST_BATCH_ITEM_INIT { .size = sizeof(kmip_request_batch_item) }
+#endif
+
+/** Several in a row, each by its address. */
+typedef struct kmip_request_batch_item_list {
+    const kmip_request_batch_item *const *items;
+    size_t count;
+} kmip_request_batch_item_list;
+
+/** The item `value` says, for the caller to free with `kmip_item_free`
+ * (`kmip_type_to_item`). */
+static inline kmip_status kmip_request_batch_item_to_item(
+    const kmip_request_batch_item *value, kmip_item **item, kmip_error **error)
+{
+    return kmip_type_to_item(KMIP_TYPE_REQUEST_BATCH_ITEM, value, item, error);
+}
+
+/** Fills `value` with what `item` says, until `kmip_request_batch_item_free`
+ * (`kmip_type_from_item`). */
+static inline kmip_status kmip_request_batch_item_from_item(
+    const kmip_item *item, kmip_request_batch_item *value, kmip_error **error)
+{
+    return kmip_type_from_item(KMIP_TYPE_REQUEST_BATCH_ITEM, item, value, error);
+}
+
+/** Frees what `kmip_request_batch_item_from_item` gave `value`, and erases its secrets. */
+static inline void kmip_request_batch_item_free(kmip_request_batch_item *value)
+{
+    kmip_type_free(KMIP_TYPE_REQUEST_BATCH_ITEM, value);
+}
+
+/* ---- ResponseBatchItem ----------------------------------------------------- */
+
+/** The number of `kmip_response_batch_item` for `kmip_type_to_item` and the others. */
+#define KMIP_TYPE_RESPONSE_BATCH_ITEM 80u
+
+/**
+ * The result of one operation.
+ */
+typedef struct kmip_response_batch_item {
+    /** sizeof this structure: set by the _INIT macro. */
+    size_t size;
+    /** What the fields point into, if the library filled it; null if the
+     * program did. */
+    kmip_owner *owner;
+    /**
+     * *Operation*: present if the request batch item had one.
+     * Values of `Operation`; 0 if absent.
+     */
+    uint32_t operation;
+    /**
+     * *Unique Batch Item ID*: the one of the request batch item. KMIP 2.0
+     * and 2.1 only.
+     * `data` null if absent.
+     */
+    kmip_bytes unique_batch_item_id;
+    /**
+     * *Result Status*.
+     * Values of `ResultStatus`.
+     */
+    uint32_t result_status;
+    /**
+     * *Result Reason*: required when the operation failed.
+     * Values of `ResultReason`; 0 if absent.
+     */
+    uint32_t result_reason;
+    /**
+     * *Result Message*: text for people, not for programs.
+     * Null if absent.
+     */
+    const char *result_message;
+    /**
+     * *Asynchronous Correlation Value*: present when the status is pending.
+     * `data` null if absent.
+     */
+    kmip_bytes asynchronous_correlation_value;
+    /**
+     * The fields of the *Response Payload*, absent on failure.
+     * One Response Payload structure item with all its fields in order.
+     * An empty structure differs from an absent payload.
+     */
+    const kmip_item *payload;
+    /**
+     * *Message Extension*.
+     */
+    kmip_message_extension_list message_extensions;
+} kmip_response_batch_item;
+
+/** A `kmip_response_batch_item` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_RESPONSE_BATCH_ITEM_INIT \
+    ([] { kmip_response_batch_item value = kmip_response_batch_item(); value.size = sizeof(kmip_response_batch_item); return value; }())
+#else
+#define KMIP_RESPONSE_BATCH_ITEM_INIT { .size = sizeof(kmip_response_batch_item) }
+#endif
+
+/** Several in a row, each by its address. */
+typedef struct kmip_response_batch_item_list {
+    const kmip_response_batch_item *const *items;
+    size_t count;
+} kmip_response_batch_item_list;
+
+/** The item `value` says, for the caller to free with `kmip_item_free`
+ * (`kmip_type_to_item`). */
+static inline kmip_status kmip_response_batch_item_to_item(
+    const kmip_response_batch_item *value, kmip_item **item, kmip_error **error)
+{
+    return kmip_type_to_item(KMIP_TYPE_RESPONSE_BATCH_ITEM, value, item, error);
+}
+
+/** Fills `value` with what `item` says, until `kmip_response_batch_item_free`
+ * (`kmip_type_from_item`). */
+static inline kmip_status kmip_response_batch_item_from_item(
+    const kmip_item *item, kmip_response_batch_item *value, kmip_error **error)
+{
+    return kmip_type_from_item(KMIP_TYPE_RESPONSE_BATCH_ITEM, item, value, error);
+}
+
+/** Frees what `kmip_response_batch_item_from_item` gave `value`, and erases its secrets. */
+static inline void kmip_response_batch_item_free(kmip_response_batch_item *value)
+{
+    kmip_type_free(KMIP_TYPE_RESPONSE_BATCH_ITEM, value);
+}
+
+/* ---- RequestMessage -------------------------------------------------------- */
+
+/** The number of `kmip_request_message` for `kmip_type_to_item` and the others. */
+#define KMIP_TYPE_REQUEST_MESSAGE 81u
+
+/**
+ * A request: what a client sends to a server (or, for server-to-client
+ * operations, a server to a client).
+ */
+typedef struct kmip_request_message {
+    /** sizeof this structure: set by the _INIT macro. */
+    size_t size;
+    /** What the fields point into, if the library filled it; null if the
+     * program did. */
+    kmip_owner *owner;
+    /**
+     * *Request Header*.
+     * Required.
+     */
+    const kmip_request_header *header;
+    /**
+     * The operations, in order. At least one.
+     * The library writes Batch Count from this list in KMIP 2.x
+     * and checks it on reading. KMIP 3.0 has no Batch Count.
+     */
+    kmip_request_batch_item_list batch_items;
+} kmip_request_message;
+
+/** A `kmip_request_message` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_REQUEST_MESSAGE_INIT \
+    ([] { kmip_request_message value = kmip_request_message(); value.size = sizeof(kmip_request_message); return value; }())
+#else
+#define KMIP_REQUEST_MESSAGE_INIT { .size = sizeof(kmip_request_message) }
+#endif
+
+/** The item `value` says, for the caller to free with `kmip_item_free`
+ * (`kmip_type_to_item`). */
+static inline kmip_status kmip_request_message_to_item(
+    const kmip_request_message *value, kmip_item **item, kmip_error **error)
+{
+    return kmip_type_to_item(KMIP_TYPE_REQUEST_MESSAGE, value, item, error);
+}
+
+/** Fills `value` with what `item` says, until `kmip_request_message_free`
+ * (`kmip_type_from_item`). */
+static inline kmip_status kmip_request_message_from_item(
+    const kmip_item *item, kmip_request_message *value, kmip_error **error)
+{
+    return kmip_type_from_item(KMIP_TYPE_REQUEST_MESSAGE, item, value, error);
+}
+
+/** Frees what `kmip_request_message_from_item` gave `value`, and erases its secrets. */
+static inline void kmip_request_message_free(kmip_request_message *value)
+{
+    kmip_type_free(KMIP_TYPE_REQUEST_MESSAGE, value);
+}
+
+/* ---- ResponseMessage ------------------------------------------------------- */
+
+/** The number of `kmip_response_message` for `kmip_type_to_item` and the others. */
+#define KMIP_TYPE_RESPONSE_MESSAGE 82u
+
+/**
+ * A response: the results of the batch items of a request.
+ */
+typedef struct kmip_response_message {
+    /** sizeof this structure: set by the _INIT macro. */
+    size_t size;
+    /** What the fields point into, if the library filled it; null if the
+     * program did. */
+    kmip_owner *owner;
+    /**
+     * *Response Header*.
+     * Required.
+     */
+    const kmip_response_header *header;
+    /**
+     * The results, in order. At least one.
+     * The library writes Batch Count from this list in KMIP 2.x
+     * and checks it on reading. KMIP 3.0 has no Batch Count.
+     */
+    kmip_response_batch_item_list batch_items;
+} kmip_response_message;
+
+/** A `kmip_response_message` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_RESPONSE_MESSAGE_INIT \
+    ([] { kmip_response_message value = kmip_response_message(); value.size = sizeof(kmip_response_message); return value; }())
+#else
+#define KMIP_RESPONSE_MESSAGE_INIT { .size = sizeof(kmip_response_message) }
+#endif
+
+/** The item `value` says, for the caller to free with `kmip_item_free`
+ * (`kmip_type_to_item`). */
+static inline kmip_status kmip_response_message_to_item(
+    const kmip_response_message *value, kmip_item **item, kmip_error **error)
+{
+    return kmip_type_to_item(KMIP_TYPE_RESPONSE_MESSAGE, value, item, error);
+}
+
+/** Fills `value` with what `item` says, until `kmip_response_message_free`
+ * (`kmip_type_from_item`). */
+static inline kmip_status kmip_response_message_from_item(
+    const kmip_item *item, kmip_response_message *value, kmip_error **error)
+{
+    return kmip_type_from_item(KMIP_TYPE_RESPONSE_MESSAGE, item, value, error);
+}
+
+/** Frees what `kmip_response_message_from_item` gave `value`, and erases its secrets. */
+static inline void kmip_response_message_free(kmip_response_message *value)
+{
+    kmip_type_free(KMIP_TYPE_RESPONSE_MESSAGE, value);
 }
 
 /* ---- the attributes ------------------------------------------------------ */
@@ -10835,7 +11313,8 @@ typedef struct kmip_import_request {
     const bool *replace_existing;
     /**
      * *Key Wrap Type*: if the key is wrapped, whether the server stores it
-     * as it is or unwraps it first.
+     * as it is or unwraps it first. Required then, and refused with any other
+     * object, before anything is sent.
      * Values of `KeyWrapType`; 0 if absent.
      */
     uint32_t key_wrap_type;

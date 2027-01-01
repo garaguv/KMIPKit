@@ -664,6 +664,38 @@ class kmip_shared_key(Structure):
         ("left", kmip_left_list),
     ]
 
+
+class kmip_key_problem(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("kind", c_uint32),
+        ("message", c_char_p),
+    ]
+
+
+class kmip_key_problem_list(Structure):
+    _fields_ = [
+        ("items", POINTER(kmip_key_problem)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_rotated_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("unique_identifier", kmip_id),
+        ("is_pair", c_bool),
+        ("public_key", kmip_id),
+        ("state", c_uint32),
+        ("public_state", c_uint32),
+        ("replaced", kmip_id),
+        ("replaced_public_key", kmip_id),
+        ("replaced_state", c_uint32),
+        ("replaced_public_state", c_uint32),
+        ("problems", kmip_key_problem_list),
+    ]
+
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
 
 kmip_batch_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
@@ -1479,6 +1511,104 @@ class kmip_message_extension(Structure):
         ("vendor_identification", c_char_p),
         ("criticality_indicator", c_bool),
         ("vendor_extension", kmip_item_list),
+    ]
+
+
+class kmip_message_extension_list(Structure):
+    _fields_ = [
+        ("items", POINTER(c_void_p)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_request_header(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("version", c_uint32),
+        ("maximum_response_size", POINTER(c_int32)),
+        ("client_correlation_value", c_char_p),
+        ("server_correlation_value", c_char_p),
+        ("asynchronous_indicator", c_uint32),
+        ("attestation_capable_indicator", POINTER(c_bool)),
+        ("attestation_types", kmip_u32_list),
+        ("credentials", kmip_item_list),
+        ("batch_error_continuation_option", c_uint32),
+        ("batch_order_option", POINTER(c_bool)),
+        ("time_stamp", POINTER(c_int64)),
+    ]
+
+
+class kmip_response_header(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("version", c_uint32),
+        ("time_stamp", c_int64),
+        ("nonce", POINTER(kmip_nonce)),
+        ("server_hashed_password", kmip_bytes),
+        ("attestation_types", kmip_u32_list),
+        ("client_correlation_value", c_char_p),
+        ("server_correlation_value", c_char_p),
+    ]
+
+
+class kmip_request_batch_item(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("operation", c_uint32),
+        ("ephemeral", c_void_p),
+        ("unique_batch_item_id", kmip_bytes),
+        ("payload", kmip_item_list),
+        ("message_extensions", kmip_message_extension_list),
+    ]
+
+
+class kmip_request_batch_item_list(Structure):
+    _fields_ = [
+        ("items", POINTER(c_void_p)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_response_batch_item(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("operation", c_uint32),
+        ("unique_batch_item_id", kmip_bytes),
+        ("result_status", c_uint32),
+        ("result_reason", c_uint32),
+        ("result_message", c_char_p),
+        ("asynchronous_correlation_value", kmip_bytes),
+        ("payload", c_void_p),
+        ("message_extensions", kmip_message_extension_list),
+    ]
+
+
+class kmip_response_batch_item_list(Structure):
+    _fields_ = [
+        ("items", POINTER(c_void_p)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_request_message(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("header", POINTER(kmip_request_header)),
+        ("batch_items", kmip_request_batch_item_list),
+    ]
+
+
+class kmip_response_message(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("header", POINTER(kmip_response_header)),
+        ("batch_items", kmip_response_batch_item_list),
     ]
 
 
@@ -3512,6 +3642,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_purge": (c_uint32, (c_void_p, POINTER(kmip_purge_plan), POINTER(kmip_call), POINTER(kmip_purged), POINTER(c_void_p))),
     "kmip_encapsulate_aes_key": (c_uint32, (c_void_p, POINTER(kmip_id), c_int32, c_void_p, c_size_t, c_uint32, POINTER(kmip_call), POINTER(kmip_shared_key), POINTER(c_void_p))),
     "kmip_decapsulate_aes_key": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, c_size_t, c_int32, c_void_p, c_size_t, c_uint32, POINTER(kmip_call), POINTER(kmip_shared_key), POINTER(c_void_p))),
+    "kmip_rotate_key": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(kmip_call), POINTER(kmip_rotated_key), POINTER(c_void_p))),
     "kmip_batch_new": (c_void_p, (c_void_p,)),
     "kmip_batch_free": (None, (c_void_p,)),
     "kmip_batch_set_error_continuation": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
@@ -3579,6 +3710,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_parts_free": (None, (c_void_p,)),
     "kmip_async_plan_purge": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_purge": (c_uint32, (c_void_p, POINTER(kmip_purge_plan), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_rotate_key": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_post_quantum_readiness": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
@@ -3814,6 +3946,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_parts_free": "async",
     "kmip_async_plan_purge": "async",
     "kmip_async_purge": "async",
+    "kmip_async_rotate_key": "async",
     "kmip_async_detect_profile": "async",
     "kmip_async_post_quantum_readiness": "async",
     "kmip_async_batch_new": "async",
@@ -3948,6 +4081,11 @@ KMIP_VERSION_FROM_SERVER_VERSION = 0x1
 KMIP_TLS_DETAIL_VERSION = 0x1
 KMIP_TLS_DETAIL_CIPHER_SUITE = 0x2
 KMIP_TLS_DETAIL_GROUP = 0x3
+KMIP_KEY_PROBLEM_NAME_NOT_MOVED = 0x1
+KMIP_KEY_PROBLEM_NOT_ACTIVE = 0x2
+KMIP_KEY_PROBLEM_DATES = 0x3
+KMIP_KEY_PROBLEM_UNREAD = 0x4
+KMIP_KEY_PROBLEM_NOT_AS_REPLACED = 0x5
 KMIP_TYPE_PROTOCOL_VERSION = 0x1
 KMIP_TYPE_NAME = 0x2
 KMIP_TYPE_ROTATE_NAME = 0x3
@@ -4024,6 +4162,12 @@ KMIP_TYPE_CREDENTIAL_INFORMATION = 0x49
 KMIP_TYPE_ASYNCHRONOUS_CORRELATION_VALUES = 0x4a
 KMIP_TYPE_ASYNCHRONOUS_REQUEST = 0x4b
 KMIP_TYPE_MESSAGE_EXTENSION = 0x4c
+KMIP_TYPE_REQUEST_HEADER = 0x4d
+KMIP_TYPE_RESPONSE_HEADER = 0x4e
+KMIP_TYPE_REQUEST_BATCH_ITEM = 0x4f
+KMIP_TYPE_RESPONSE_BATCH_ITEM = 0x50
+KMIP_TYPE_REQUEST_MESSAGE = 0x51
+KMIP_TYPE_RESPONSE_MESSAGE = 0x52
 KMIP_SERVE_END_CLOSED = 0x1
 KMIP_SERVE_END_ROLES_RESTORED = 0x2
 KMIP_KEY_PURPOSE_ENCRYPT = 0x1

@@ -1378,6 +1378,73 @@ static void common_agility_key_or_create_stopped(struct connected on)
     kmip_agility_step_free(&found);
 }
 
+static void at_once(const row *row)
+{
+    const bool once = strcmp(row->field[0], "once") == 0;
+    struct connected on = connected(once ? "KMIP_TEST_PORT" : "KMIP_TEST_REPEATS_PORT",
+                                    KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_KEY_OR_CREATE;
+    task.recipe = "dek";
+    task.name = "c-common-at-once";
+    kmip_agility_steps *steps[2] = {NULL, NULL};
+    kmip_agility_step step[2] = {KMIP_AGILITY_STEP_INIT, KMIP_AGILITY_STEP_INIT};
+    kmip_agility_error *why[2] = {NULL, NULL};
+    kmip_status status[2];
+    for (int at = 0; at < 2; at++) {
+        CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps[at], NULL)
+              == KMIP_STATUS_OK);
+        status[at] = kmip_agility_steps_next(steps[at], &step[at], &why[at]);
+    }
+    for (bool going = true; going;) {
+        going = false;
+        for (int at = 0; at < 2; at++) {
+            if (status[at] != KMIP_STATUS_OK || step[at].operation == 0) {
+                continue;
+            }
+            kmip_error *error = NULL; /* the name that the other gave first */
+            kmip_agility_exchange_(on.client, steps[at], &step[at], &error);
+            kmip_error_free(error);
+            kmip_agility_step_free(&step[at]);
+            status[at] = kmip_agility_steps_next(steps[at], &step[at], &why[at]);
+            going = true;
+        }
+    }
+    if (once) {
+        CHECK(status[0] == KMIP_STATUS_OK && status[1] == KMIP_STATUS_OK);
+        is_key(&step[0], step[1].unique_identifier, !step[1].created);
+        is_key(&step[1], step[0].unique_identifier, step[1].created);
+    } else {
+        const kmip_left *const one = kmip_agility_error_left(why[0], 0);
+        const kmip_left *const other = kmip_agility_error_left(why[1], 0);
+        CHECK(one != NULL && one->sure && other != NULL && other->sure);
+        for (int at = 0; one != NULL && other != NULL && at < 2; at++) {
+            CHECK(status[at] == KMIP_AGILITY_STATUS_SEVERAL);
+            const kmip_id *const first = kmip_agility_error_several(why[at], 0);
+            const kmip_id *const second = kmip_agility_error_several(why[at], 1);
+            CHECK(first != NULL && second != NULL && kmip_agility_error_several(why[at], 2) == NULL);
+            CHECK(kmip_agility_error_left(why[at], 1) == NULL);
+            if (first != NULL && second != NULL) {
+                const bool in_order = strcmp(first->text, one->object.text) == 0;
+                CHECK(strcmp(first->text, (in_order ? one : other)->object.text) == 0);
+                CHECK(strcmp(second->text, (in_order ? other : one)->object.text) == 0);
+                CHECK(strcmp(first->text, second->text) != 0);
+            }
+        }
+    }
+    for (int at = 0; at < 2; at++) {
+        kmip_agility_error_free(why[at]);
+        kmip_agility_step_free(&step[at]);
+        kmip_agility_steps_free(steps[at]);
+    }
+    disconnect(on);
+}
+
+static void common_agility_key_or_create_at_once(void)
+{
+    rows("agility_key_or_create_at_once", at_once);
+}
+
 /* Whether it is done with the client, and not over the pool. */
 static bool with_the_client;
 
@@ -1682,6 +1749,7 @@ int main(void)
     common_agility_cancelled_check_ends_its_request();
     common_agility_new_key_is_asked_for_once();
     common_agility_key_or_create_several();
+    common_agility_key_or_create_at_once();
     common_agility_key_or_create_after_a_lost_answer();
     common_agility_inventory_ends_in_time();
     common_agility_status_that_needs_a_person();

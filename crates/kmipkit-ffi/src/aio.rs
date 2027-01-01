@@ -31,7 +31,7 @@ use crate::client::{
     self, Carried, kmip_options, kmip_request_hook, kmip_settings, kmip_tls_details,
     kmip_trace_function, kmip_vendor,
 };
-use crate::convert::{Context, kmip_id};
+use crate::convert::{Context, get, kmip_id};
 use crate::item::kmip_item;
 use crate::memory::{self, kmip_bytes, kmip_owner};
 use crate::operations::{self, Asked, Structure, Visitor, kmip_call, kmip_wait};
@@ -237,6 +237,12 @@ async fn until<T>(work: impl Future<Output = T>, mut cancelled: impl Future + Un
         Poll::Pending => work.as_mut().poll(context).map(Some),
     })
     .await
+}
+
+/// The end of a call of several requests that was cancelled: what it `did`, if it changed
+/// something, or else whether it had `sent` any.
+fn half_way(did: Option<Error>, sent: bool) -> Failure {
+    did.map_or(Failure::Cancelled { sent }, Failure::Stopped)
 }
 
 impl kmip_async_pool {
@@ -2357,19 +2363,64 @@ pub unsafe extern "C" fn kmip_async_purge(
                 };
                 let sent = client.watch_sent();
                 let purging = kmipkit::client::Purging::default();
-                let purge = client.purge_told(&plan, &options, &purging);
-                match until(purge, &mut cancelled).await {
-                    Some(purged) => purged.map_err(Failure::from),
-                    None => Err(match purging.cancelled(&plan) {
-                        Some(error) => Failure::Stopped(error),
-                        None => Failure::Cancelled {
-                            sent: sent.load(Ordering::Relaxed),
-                        },
-                    }),
+                match until(client.purge_told(&plan, &options, &purging), &mut cancelled).await {
+                    Some(done) => done.map_err(Failure::from),
+                    None => Err(half_way(
+                        purging.cancelled(&plan),
+                        sent.load(Ordering::Relaxed),
+                    )),
                 }
             },
             move |completion, result| {
                 completion.complete::<kmip_purged>(result, context);
+            },
+        );
+        Ok(())
+    })
+}
+
+/// `kmip_rotate_key` without waiting: `key` and `call` are its own, and are read before
+/// this returns. Its requests go one after the other on one connection. `completion` is
+/// called with `user` on the thread of the pool: if it went well, its `response` is a
+/// `const kmip_rotated_key *`, lent for the call.
+///
+/// `kmip_async_pool_cancel` stops it: no other request is sent, and it ends with
+/// `KMIP_STATUS_CANCELLED`. If the *Re-key* had been sent the error has `interrupted`, and
+/// its text says how to know whether there is a new key. From 2.0.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_rotate_key(
+    pool_pointer: *const kmip_async_pool,
+    key: *const kmip_id,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let pool = pool(pool_pointer)?;
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        let context = pool.context;
+        let key = get::given_id(key, "key")?;
+        // SAFETY: the caller's promise (kmipkit.h).
+        let options = unsafe { kmip_call::read(call, context) }?;
+        pool.spawn_request(
+            Completion::new(function, user),
+            async move |connections, mut cancelled| {
+                let mut client = match until(connections.acquire(), &mut cancelled).await {
+                    Some(client) => client?,
+                    None => return Err(Failure::Cancelled { sent: false }),
+                };
+                let sent = client.watch_sent();
+                let rotating = kmipkit::client::Rotating::default();
+                let call = client.rotate_key(key).options(options).told(&rotating);
+                match until(call.send(), &mut cancelled).await {
+                    Some(done) => done.map_err(Failure::from),
+                    None => Err(half_way(rotating.cancelled(), sent.load(Ordering::Relaxed))),
+                }
+            },
+            move |completion, result| {
+                completion.complete::<crate::rotate::kmip_rotated_key>(result, context);
             },
         );
         Ok(())

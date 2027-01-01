@@ -131,6 +131,7 @@ export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export { PurgePlan } from './purge.ts';
 export type { Purged, PurgeLink } from './purge.ts';
+export type { KeyProblem, RotatedKey } from './rotate.ts';
 export * from './operations.ts';
 export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
 export type { Level, LogLine } from './logs.ts';

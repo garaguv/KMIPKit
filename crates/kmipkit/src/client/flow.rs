@@ -111,7 +111,7 @@ pub(crate) fn now<F: Future>(call: F) -> F::Output {
 }
 
 /// How many times a call looks again because the connection it looked at is lost.
-const LOOKS: usize = 2;
+pub(crate) const LOOKS: usize = 2;
 
 /// Which connections the request that follows a look may open: none, so that it goes
 /// only where the look was; or one, if each request has its own or `looked` too many

@@ -2435,7 +2435,8 @@ struct ImportRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> replace_existing{};
     /// *Key Wrap Type*: if the key is wrapped, whether the server stores it
-    /// as it is or unwraps it first.
+    /// as it is or unwraps it first. Required then, and refused with any other
+    /// object, before anything is sent.
     /// `std::nullopt` if absent.
     std::optional<spec::KeyWrapType> key_wrap_type{};
     /// *Attributes* of the object: all of them, as exported.

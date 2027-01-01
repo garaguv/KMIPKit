@@ -1154,17 +1154,34 @@ fn the_rest_of_the_common_tests_pass_from_c() {
     assert_eq!(printed, "ok\n");
 }
 
-/// Those of destroying an object and all trace of it (`tests/c/common_purge.c`), with a
-/// server for each way of each line of the list.
+/// Those of a purge (`tests/c/common_purge.c`), with two servers of each of its scripts.
 #[test]
 fn the_common_tests_of_a_purge_pass_from_c() {
-    let ground = Ground::new("c-common-purge");
+    scripts_from_c("common_purge", &["3.0"; 1], |script| {
+        script == "3.0" || script.starts_with("3.0,")
+    });
+}
+
+/// Those of rotating a key (`tests/c/common_rotate.c`), with two servers of each of its
+/// scripts.
+#[test]
+fn the_common_tests_of_a_rotation_pass_from_c() {
+    // One more for each of what is refused, and of what is wrong.
+    scripts_from_c("common_rotate", &["rotates"; 7], |script| {
+        script.starts_with("rotates")
+    });
+}
+
+/// Runs `program` with two servers of each script of the common tests that is `its`, and of
+/// each of `more`.
+fn scripts_from_c(program: &str, more: &[&str], its: impl Fn(&str) -> bool) {
+    let ground = Ground::new(&format!("c-{}", program.replace('_', "-")));
     let list = root().join("tests/common/cases.txt");
     let text = fs::read_to_string(&list).unwrap();
     let scripts: Vec<String> = (text.lines())
         .filter_map(|line| line.strip_prefix("data ")?.split(' ').next())
-        .filter(|script| *script == "3.0" || script.starts_with("3.0,"))
-        .chain(["3.0"])
+        .filter(|script| its(script))
+        .chain(more.iter().copied())
         .flat_map(|script| [script; 2])
         .map(|script| {
             let line = fake::line::Line::script(script);
@@ -1173,7 +1190,7 @@ fn the_common_tests_of_a_purge_pass_from_c() {
         })
         .collect();
     let printed = ground.run_test_program_with(
-        "common_purge",
+        program,
         &[
             ("KMIP_TEST_CASES", list.display().to_string()),
             ("KMIP_TEST_SCRIPTS", scripts.join(" ")),
@@ -1459,6 +1476,13 @@ fn every_operation_is_written_and_read_from_c() {
         &[
             ("KMIP_TEST_PORT", port.to_string()),
             ("KMIP_TEST_LISTS", lists.display().to_string()),
+            (
+                "KMIP_TEST_CASES",
+                lists
+                    .join("../../../tests/common/cases.txt")
+                    .display()
+                    .to_string(),
+            ),
         ],
     );
     assert_eq!(printed, "ok\n");

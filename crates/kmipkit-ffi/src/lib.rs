@@ -56,6 +56,7 @@ pub mod parts;
 pub mod probe;
 pub mod purge;
 pub mod relay;
+pub mod rotate;
 #[cfg(test)]
 #[rustfmt::skip]
 mod samples;

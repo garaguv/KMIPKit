@@ -10,7 +10,7 @@ use crate::protocol::attributes::Attribute;
 use crate::protocol::fields::{Reader, Result, Writer};
 use crate::protocol::layout::{Attributes, Boolean, Enumerate, Field, Optional, Required, Typed};
 use crate::protocol::objects::ManagedObject;
-use crate::protocol::{Enumerated, Identifier};
+use crate::protocol::{Enumerated, Error, Identifier};
 use crate::spec::{KeyWrapType, ObjectType, Tag};
 use crate::ttlv::Ttlv;
 
@@ -26,7 +26,8 @@ pub struct ImportRequest {
     /// there is one, instead of failing.
     pub replace_existing: Option<bool>,
     /// *Key Wrap Type*: if the key is wrapped, whether the server stores it
-    /// as it is or unwraps it first.
+    /// as it is or unwraps it first. Required then, and refused with any other
+    /// object, before anything is sent.
     pub key_wrap_type: Option<Enumerated<KeyWrapType>>,
     /// *Attributes* of the object: all of them, as exported.
     pub attributes: Vec<Attribute>,
@@ -38,10 +39,28 @@ made! { ImportRequest { unique_identifier: Identifier, object_type: Enumerated<O
 
 operation!(ImportRequest, Import, ImportResponse);
 
+impl ImportRequest {
+    /// The *Key Wrap Type* is required "if and only if the key object is wrapped".
+    fn check_wrapped(&self) -> Result<()> {
+        let key = self.object.key_block();
+        let is_wrapped = key.is_some_and(|key| key.key_wrapping_data.is_some());
+        let reason = match (is_wrapped, self.key_wrap_type) {
+            (true, None) => "is required, since the key is wrapped",
+            (false, Some(_)) => "goes only with a wrapped key, and the object is not one",
+            _ => return Ok(()),
+        };
+        Err(Error::Invalid {
+            tag: Tag::KeyWrapType.into(),
+            reason: reason.into(),
+        })
+    }
+}
+
 // Written by hand: the object is a field whose tag depends on its type.
 impl Payload for ImportRequest {
     fn encode(&self, version: Version) -> Result<Vec<Ttlv>> {
         super::check_object_type(self.object_type, &self.object)?;
+        self.check_wrapped()?;
         let mut request = Writer::new(Tag::RequestPayload, version)?;
         <Required<Typed<Identifier>>>::put(
             &mut request,

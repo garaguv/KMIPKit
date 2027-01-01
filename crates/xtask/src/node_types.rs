@@ -19,6 +19,7 @@ fn field_type(field: &Field) -> Result<(String, String), String> {
     let element = ffi::element(&field.rust_type);
     let (kind, crossing) = match field.kind()? {
         Kind::Int => (of("number"), "value:int32_t".into()),
+        Kind::Unsigned if element == "Version" => ("Version".into(), "value:uint32_t".into()),
         Kind::Unsigned => (of("number"), "value:uint32_t".into()),
         Kind::Long => ("bigint".into(), "value:int64_t".into()),
         Kind::Bool => ("boolean".into(), "value:bool".into()),
@@ -26,6 +27,7 @@ fn field_type(field: &Field) -> Result<(String, String), String> {
         Kind::OptionalUnsigned => (of("number"), "optional:uint32_t".into()),
         Kind::OptionalLong => ("bigint".into(), "optional:int64_t".into()),
         Kind::OptionalBool => ("boolean".into(), "optional:bool".into()),
+        Kind::Enumeration if field.is_said() => (of("number"), "value:uint32_t".into()),
         Kind::Enumeration => (of("number"), or("enumeration")),
         Kind::Id => ("Identifier".into(), or("id")),
         Kind::Bytes => ("Buffer".into(), or("bytes")),
@@ -62,6 +64,9 @@ pub(super) fn module(types: &[Type]) -> Result<String, String> {
         for field in &each.payload.fields {
             let (kind, crossing) = field_type(field).map_err(|e| format!("{name}: {e}"))?;
             tables.extend(field.enumeration());
+            if field.rust_type == "Version" {
+                tables.insert("Version");
+            }
             comment(&mut body, "  ", &field.plain_docs());
             let (js, c) = (camel(&field.name), field.c_name());
             let _ = writeln!(body, "  {js}: {kind};");

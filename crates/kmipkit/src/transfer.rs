@@ -1811,6 +1811,17 @@ impl Run<'_> {
             _ => None,
         };
         let Some(how) = how else {
+            // Signed or with a MAC, by a key that the target does not have, and over the
+            // attributes that were taken out.
+            let signed = (object.key_block()).is_some_and(|key| key.key_wrapping_data.is_some());
+            let in_clear = |object, material| match signed {
+                true => Err(Why::No(
+                    "the source gave it signed, or with a MAC, by a key of its own, and not \
+                     encrypted: the target could not check it, so that it is not sent"
+                        .into(),
+                )),
+                false => Ok((object, None, material)),
+            };
             // It is erased when it is dropped, here. What the source did with one
             // it does with all, and they are not asked for.
             return match material {
@@ -1829,7 +1840,7 @@ impl Run<'_> {
                         Ok(TransferMaterial::Wrapped) => {
                             self.fetch(id, its, TransferMaterial::Wrapped)
                         }
-                        Ok(material) => Ok((object, None, material)),
+                        Ok(material) => in_clear(object, material),
                         Err(Why::No(why)) if self.options.allow_clear_material => {
                             Err(Why::No(format!("{came}: {why}")))
                         }
@@ -1838,7 +1849,7 @@ impl Run<'_> {
                         ))),
                     }
                 }
-                _ => Ok((object, None, material)),
+                _ => in_clear(object, material),
             };
         };
         if let Some((in_source, in_target)) = wrapping {

@@ -1732,6 +1732,22 @@ fn type_field(class: &str, field: &ffi::Field) -> Result<TypeField, String> {
     let kind = field.kind()?;
     let ((csharp, native, function), takes_label) = match kind {
         Kind::Int => return Ok(value("int")),
+        Kind::Unsigned if field.rust_type == "Version" => {
+            return Ok(TypeField {
+                csharp: "KmipVersion".into(),
+                write: format!("(uint){property}"),
+                read: format!("(KmipVersion)native->{member}"),
+                ..value("uint")
+            });
+        }
+        Kind::Enumeration | Kind::Long if field.is_said() => {
+            let plain = value(if kind == Kind::Long { "long" } else { "uint" });
+            return Ok(TypeField {
+                csharp: format!("{}?", plain.csharp),
+                write: format!("Said({property}{label})"),
+                ..plain
+            });
+        }
         Kind::Unsigned | Kind::Enumeration => return Ok(value("uint")),
         Kind::Long => return Ok(value("long")),
         Kind::Bool => return Ok(value("bool")),
@@ -1893,7 +1909,9 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
         let property = &field.property;
         let shown = match rust.enumeration() {
             Some(_) if field.csharp == "uint" => format!("Number({property})"),
-            _ if rust.is_secret() && field.native == "nint" => format!("Secret({property})"),
+            _ if rust.is_secret() && matches!(field.native, "nint" | "KmipItemList") => {
+                format!("Secret({property})")
+            }
             _ => property.clone(),
         };
         let _ = writeln!(out, "        (nameof({property}), {property}, {shown}),");

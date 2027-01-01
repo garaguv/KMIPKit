@@ -105,6 +105,7 @@ that is not in these pages, is an error.
 | The settings of a batch taken back after an attempt that sent nothing | Not for a command line: each command sends its message once, with the options it was given |
 | A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others | `kmipkit send`: it is refused, and nothing is sent |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* | `kmipkit send` |
+| An identifier that KMIP 3.0 requires and is not given is an error before anything is sent; in 2.0 and 2.1 it is the *ID Placeholder* | The commands of an object ask for its identifier, `kmipkit key show` for one. `kmipkit send` sends the fields that it is given |
 | An optional text that is given and empty is sent empty | `kmipkit send` |
 | A *Maximum Response Size* of zero, which no answer has, is never sent | Not for a command line: the header of the connection has none, and one that a file has is sent as it is |
 | A time limit of zero for one call never sends a request that has no time for its answer | `--timeout`, `--exchange-timeout`: a zero is refused |
@@ -126,6 +127,7 @@ that is not in these pages, is an error.
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | Its message says it |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | *To come*. `kmipkit send` sends each part, one request at a time; for a file, `kmipkit encrypt` |
 | Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if the server and the object are still those of the plan (from 2.0.0 on) | Not yet. `kmipkit key destroy` and `kmipkit key obliterate` do each step, without comparing anything |
+| Rotating a key or a pair in one call: what would stop it is read before, and the new key after, without a policy (from 2.0.0 on) | `kmipkit key rotate` |
 | An AES key that two sides have from a KEM (*Encapsulate*, *Decapsulate* and *Derive Key* in one call), with a client and without blocking; only tried on test servers (from 2.0.0 on) | *To come*. `kmipkit send` sends each request |
 | The answer of *Poll* as the response of the operation polled | `kmipkit async poll` |
 | The same, read in the version of the connection, which the program gives | `kmipkit async poll` |
@@ -141,7 +143,8 @@ that is not in these pages, is an error.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
 | Finding an item in another by its tag, at any depth | Not for a command line: a function to read an answer in a program; a script has `--json` |
 | The payload of any request or response as an item, and an item as a request or a response | Not for a command line: for a program that writes or carries the messages itself. `kmipkit send` takes the fields and `--json` gives them |
-| A whole message, with its header, written and read by the program (how in each) | Not for a command line: for a program that writes or carries the messages itself |
+| A whole message, with its header, written and read by the program | Not for a command line: for a program that writes or carries the messages itself |
+| The type of a whole message, with named fields and checks for its version (`RequestMessage`, `ResponseMessage`, `RequestHeader`, `ResponseHeader`, `RequestBatchItem`, `ResponseBatchItem`) | Not for a command line: it is for a program that handles the messages itself |
 | An item whose text has a zero character, read and written again in TTLV and JSON | `kmipkit message convert` |
 | The same text as an identifier, in a link or in an option is refused, and nothing is sent | An argument of a command cannot have one. In a file for `kmipkit send`, the item is sent whole |
 | Whether two items are equal: the tag, the type and the value of each and of all that is inside | Not for a command line: a function to compare two items in a program; a script has `--json` |

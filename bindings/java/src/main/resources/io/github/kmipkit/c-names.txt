@@ -356,6 +356,11 @@ KMIP_KEY_FORMAT_TYPE_TRANSPARENT_RSA_PRIVATE_KEY	KeyFormatType.TRANSPARENT_RSA_P
 KMIP_KEY_FORMAT_TYPE_TRANSPARENT_RSA_PUBLIC_KEY	KeyFormatType.TRANSPARENT_RSA_PUBLIC_KEY
 KMIP_KEY_FORMAT_TYPE_TRANSPARENT_SYMMETRIC_KEY	KeyFormatType.TRANSPARENT_SYMMETRIC_KEY
 KMIP_KEY_FORMAT_TYPE_X_509	KeyFormatType.X_509
+KMIP_KEY_PROBLEM_DATES	KeyProblemKind.DATES
+KMIP_KEY_PROBLEM_NAME_NOT_MOVED	KeyProblemKind.NAME_NOT_MOVED
+KMIP_KEY_PROBLEM_NOT_ACTIVE	KeyProblemKind.NOT_ACTIVE
+KMIP_KEY_PROBLEM_NOT_AS_REPLACED	KeyProblemKind.NOT_AS_REPLACED
+KMIP_KEY_PROBLEM_UNREAD	KeyProblemKind.UNREAD
 KMIP_KEY_PURPOSE_ENCRYPT	KeyPurpose.ENCRYPT
 KMIP_KEY_PURPOSE_KEY_AGREEMENT	KeyPurpose.KEY_AGREEMENT
 KMIP_KEY_PURPOSE_SIGN	KeyPurpose.SIGN
@@ -1699,6 +1704,7 @@ kmip_async_retire	AsyncPool.retire
 kmip_async_revoke	AsyncPool.revoke
 kmip_async_rng_retrieve	AsyncPool.rngRetrieve
 kmip_async_rng_seed	AsyncPool.rngSeed
+kmip_async_rotate_key	AsyncPool.rotateKey
 kmip_async_send	AsyncPool.send
 kmip_async_send_operation	AsyncPool.sendOperation
 kmip_async_send_raw	AsyncPool.sendRaw
@@ -2188,6 +2194,8 @@ kmip_join_split_key_request	JoinSplitKeyRequest
 kmip_join_split_key_response	JoinSplitKeyResponse
 kmip_key_block	KeyBlock
 kmip_key_information	KeyInformation
+kmip_key_problem	KeyProblem
+kmip_key_problem.message	KeyProblem.message()
 kmip_key_value_location	KeyValueLocation
 kmip_key_wrapping_data	KeyWrappingData
 kmip_key_wrapping_specification	KeyWrappingSpecification
@@ -2473,9 +2481,15 @@ kmip_recover_response	RecoverResponse
 kmip_register	Client.register
 kmip_register_request	RegisterRequest
 kmip_register_response	RegisterResponse
+kmip_request_batch_item	RequestBatchItem
+kmip_request_header	RequestHeader
+kmip_request_message	RequestMessage
 kmip_request_preview	Client.previewRequest
 kmip_request_validate	Client.validateRequest
 kmip_respond	Kmip.respond
+kmip_response_batch_item	ResponseBatchItem
+kmip_response_header	ResponseHeader
+kmip_response_message	ResponseMessage
 kmip_retire	Client.retire
 kmip_retry	Retry
 kmip_retry.also	Retry.also()
@@ -2496,7 +2510,12 @@ kmip_rng_retrieve_response	RngRetrieveResponse
 kmip_rng_seed	Client.rngSeed
 kmip_rng_seed_request	RngSeedRequest
 kmip_rng_seed_response	RngSeedResponse
+kmip_rotate_key	Client.rotateKey
 kmip_rotate_name	RotateName
+kmip_rotated_key	RotatedKey
+kmip_rotated_key.problems	RotatedKey.problems()
+kmip_rotated_key.replaced	RotatedKey.replaced()
+kmip_rotated_key.replaced_public_state	RotatedKey.replacedPublicState()
 kmip_sealed_info	SealedInfo
 kmip_sealed_info.plaintext_size	SealedInfo.plaintextSize()
 kmip_secret_data	SecretData

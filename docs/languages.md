@@ -111,6 +111,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The settings of a batch taken back after an attempt that sent nothing [(25)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* [(5)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An identifier that KMIP 3.0 requires and is not given is an error before anything is sent; in 2.0 and 2.1 it is the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An optional text that is given and empty is sent empty [(6)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A *Maximum Response Size* of zero, which no answer has, is never sent [(7)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A time limit of zero for one call never sends a request that has no time for its answer [(8)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -132,6 +133,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) [(35)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if the server and the object are still those of the plan (from 2.0.0 on) [(34)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Rotating a key or a pair in one call: what would stop it is read before, and the new key after, without a policy (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An AES key that two sides have from a KEM (*Encapsulate*, *Decapsulate* and *Derive Key* in one call), with a client and without blocking; only tried on test servers (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer of *Poll* as the response of the operation polled | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, read in the version of the connection, which the program gives | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -147,7 +149,8 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of any request or response as an item, and an item as a request or a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A whole message, with its header, written and read by the program ([how in each](#what-is-done-in-another-way)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A whole message, with its header, written and read by the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The type of a whole message, with named fields and checks for its version (`RequestMessage`, `ResponseMessage`, `RequestHeader`, `ResponseHeader`, `RequestBatchItem`, `ResponseBatchItem`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same text as an identifier, in a link or in an option is refused, and nothing is sent [(26)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether two items are equal: the tag, the type and the value of each and of all that is inside [(27)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -381,7 +384,6 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 | A mistake of the program: a value that cannot be, or an object that is closed | Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile, and what it sees only when it runs, as a KAD longer than its tape allows, is `InvalidRequest`. | Do not count on one class to catch them: the page of errors of each language has the list |
 | Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
-| The type of a whole message | Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](java/requests.md#the-payload-as-an-item), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag. | To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, with the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and it is the program that says whether it was needed. The common test `message_with_its_header` of each language does both with every field |
 | A request hook that waits for something else | Node.js: the hook may be `async`, and the request waits for it without holding the event loop. The rest: the hook answers before it returns, on the thread of the request or, in an asynchronous pool, on the one of the pool. | Get what has to be waited for before the request: a hook that waits in an asynchronous pool stops the others |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns. The listener of a store is not changed in the function that gives the store its connection: Rust, C and C++ let it be done, and the rest fail |
 | A mistake in what begins a task [a request at a time](agility.md#a-task-a-request-at-a-time), such as a guard that is closed | Go and Rust: the function that begins the task gives no error. In Go the first `Next` gives no request, and `Result` has the error; in Rust `next` gives it. The rest: the function that begins the task fails. | In Go look at `Result` as soon as `Next` gives no request |
@@ -416,6 +418,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A batch is sent once: `batch_is_sent_once`.
 - The settings of a batch taken back: `batch_setting_taken_back`, `batch_that_may_be_answered_later`.
 - An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
+- An identifier that KMIP 3.0 requires and is not given: `operations_without_an_identifier`.
 - An optional text that is given and empty is sent empty: `request_with_an_empty_text`.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
 - A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
@@ -431,9 +434,10 @@ These hold these rows; what the others say, each language tests in its own way.
 - A post-quantum private key by its seed: `post_quantum_key_by_its_seed`, `post_quantum_seed_refused`.
 - A post-quantum key, registered from a file and written to one: `post_quantum_key_in_a_file`.
 - A key that says for how many years it has to protect: `protected_for_years`.
-- What a call of several requests that stopped had done, and what it left: `interrupted_says_what_is_left`, `purge_says_what_was_done`.
+- What a call of several requests that stopped had done, and what it left: `interrupted_says_what_is_left`, `purge_says_what_was_done`, `rotate_key_without_an_answer`.
 - Data in several requests, one part after another: `parts_give_what_one_request_gives`, `parts_of_nothing`, `parts_closed_by_an_error`, `parts_decrypted_are_unverified`, `parts_say_a_missing_result`, `parts_refuse_the_client_meanwhile`, `parts_closed_by_a_cancellation`, `parts_closed_by_what_was_not_added`.
 - Destroying an object and all trace of it: `purge_does_what_the_plan_says`, `purge_refuses_a_changed_object`, `purge_of_a_key_with_a_new_name_refused`, `purge_says_what_was_done`, `purge_cancelled_says_what_was_done`, `purge_refused_by_an_older_version`.
+- Rotating a key or a pair in one call: `rotate_key_takes_the_place_of_the_old`, `rotate_key_of_a_pair`, `rotate_key_says_the_problems`, `rotate_key_refused_before`, `rotate_key_without_an_answer`, `rotate_key_cancelled_says_what_was_done`.
 - An AES key that two sides have from a KEM: `kem_key_the_same_on_both_sides`, `kem_key_says_what_is_left`, `kem_key_refused_before_sending`, `kem_key_of_fixed_bytes`.
 - A Message Extension of a request, and those of its answer: `message_extensions`.
 - An operation of a vendor: `header_fields_over_others`.
@@ -443,6 +447,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - The payload of any request or response as an item, and an item as a request or a response: `operations_as_items`, `payload_as_an_item`.
 - A whole message, with its header, written and read by the program: `message_with_its_header`.
+- The type of a whole message, with named fields and checks for its version (`RequestMessage`, `ResponseMessage`, `RequestHeader`, `ResponseHeader`, `RequestBatchItem`, `ResponseBatchItem`): `message_as_its_type`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - The same text as an identifier: `request_with_a_zero_in_a_text`.
 - Whether two items are equal: `item_equal_to_another`.
@@ -526,7 +531,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
 - Encrypting again only what the program, or the links of the server, say: `agility_old_keys_of_a_reencryption`.
 - A new key is asked for once, whatever is said of what is sent again: `agility_new_key_is_asked_for_once`, `agility_step_that_is_sent_once`.
-- The key in use, or a new one if there is none: `agility_key_or_create_finds`, `agility_key_or_create_makes`, `agility_key_or_create_several`, `agility_key_or_create_during_a_migration`, `agility_key_or_create_stopped`, `agility_key_or_create_after_a_lost_answer`.
+- The key in use, or a new one if there is none: `agility_key_or_create_finds`, `agility_key_or_create_makes`, `agility_key_or_create_several`, `agility_key_or_create_during_a_migration`, `agility_key_or_create_stopped`, `agility_key_or_create_at_once`, `agility_key_or_create_after_a_lost_answer`.
 - What a migration would do, and the trial of the new pair: `agility_migration_plan_changes_nothing`, `agility_migration_tries_the_new_pair`.
 - The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`.
 - The same tasks a request at a time: `agility_task_a_request_at_a_time`.

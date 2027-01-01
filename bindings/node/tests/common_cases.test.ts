@@ -217,47 +217,82 @@ test('common_message_with_its_header', () => {
   const [[request], [response]] = rows('message_with_its_header') as [string[], string[]];
   const version = Version.V2_1;
   const ana = { username: 'ana', password: 'a-word' };
-  const header = Item.structure(
-    Tag.REQUEST_HEADER,
-    Item.protocolVersion(version),
-    Item.integer(Tag.MAXIMUM_RESPONSE_SIZE, 4096),
-    Item.text(Tag.CLIENT_CORRELATION_VALUE, 'a-call'),
-    Item.text(Tag.SERVER_CORRELATION_VALUE, 'a-log'),
-    Item.enumeration(Tag.ASYNCHRONOUS_INDICATOR, k.AsynchronousIndicator.OPTIONAL),
-    Item.boolean(Tag.ATTESTATION_CAPABLE_INDICATOR, true),
-    Item.enumeration(Tag.ATTESTATION_TYPE, k.AttestationType.TPM_QUOTE),
-    Item.structure(Tag.AUTHENTICATION, k.types.credentialUsernameAndPassword.toItem(ana)),
-    Item.enumeration(Tag.BATCH_ERROR_CONTINUATION_OPTION, k.BatchErrorContinuationOption.CONTINUE),
-    Item.boolean(Tag.BATCH_ORDER_OPTION, true),
-    Item.dateTime(Tag.TIME_STAMP, 1_700_000_000),
-    Item.integer(Tag.BATCH_COUNT, 1),
-  );
-  const batchItem = Item.structure(
-    Tag.BATCH_ITEM,
-    Item.enumeration(Tag.OPERATION, Operation.DESTROY),
-    Item.bytes(Tag.UNIQUE_BATCH_ITEM_ID, Buffer.of(1)),
-    new k.DestroyRequest({ uniqueIdentifier: 'a-key' }).toItem(version),
-  );
-  const message = Item.structure(Tag.REQUEST_MESSAGE, header, batchItem);
+  const message = k.types.requestMessage.toItem({
+    header: {
+      version,
+      maximumResponseSize: 4096,
+      clientCorrelationValue: 'a-call',
+      serverCorrelationValue: 'a-log',
+      asynchronousIndicator: k.AsynchronousIndicator.OPTIONAL,
+      attestationCapableIndicator: true,
+      attestationTypes: [k.AttestationType.TPM_QUOTE],
+      credentials: [k.types.credentialUsernameAndPassword.toItem(ana)],
+      batchErrorContinuationOption: k.BatchErrorContinuationOption.CONTINUE,
+      batchOrderOption: true,
+      timeStamp: 1_700_000_000,
+    },
+    batchItems: [
+      {
+        operation: Operation.DESTROY,
+        uniqueBatchItemId: Buffer.of(1),
+        payload: [...new k.DestroyRequest({ uniqueIdentifier: 'a-key' }).toItem(version)],
+      },
+    ],
+  });
   assert.equal(message.encode().toString('hex'), request);
+  assert.doesNotMatch(inspect(k.types.requestMessage.fromItem(message)), /a-word/);
 
-  const answer = Item.decode(unhex(response!));
-  const field = (tag: number) => answer.child(Tag.RESPONSE_HEADER)!.child(tag)!;
-  const said = field(Tag.PROTOCOL_VERSION).getProtocolVersion()!;
-  assert.equal(said, version);
-  assert.equal(field(Tag.TIME_STAMP).getDateTime(), 1_700_000_000n);
-  const nonce = k.types.nonce.fromItem(field(Tag.NONCE));
-  assert.deepEqual([[...nonce.id], [...nonce.value]], [[10], [11]]);
-  assert.deepEqual(field(Tag.SERVER_HASHED_PASSWORD).getBytes(), Buffer.of(12));
-  assert.equal(field(Tag.ATTESTATION_TYPE).getEnumeration(), k.AttestationType.TPM_QUOTE);
-  assert.equal(field(Tag.CLIENT_CORRELATION_VALUE).getText(), 'a-call');
-  assert.equal(field(Tag.SERVER_CORRELATION_VALUE).getText(), 'a-log');
-  const result = (tag: number) => answer.child(Tag.BATCH_ITEM)!.child(tag)!;
-  assert.equal(result(Tag.OPERATION).getEnumeration(), Operation.DESTROY);
-  assert.deepEqual(result(Tag.UNIQUE_BATCH_ITEM_ID).getBytes(), Buffer.of(1));
-  assert.equal(result(Tag.RESULT_STATUS).getEnumeration(), k.ResultStatus.SUCCESS);
-  const destroyed = k.DestroyResponse.fromItem(result(Tag.RESPONSE_PAYLOAD), said);
+  const answer = k.types.responseMessage.fromItem(Item.decode(unhex(response!)));
+  const said = answer.header;
+  assert.equal(said.version, version);
+  assert.equal(said.timeStamp, 1_700_000_000n);
+  assert.deepEqual(said.nonce?.id, Buffer.of(10));
+  assert.deepEqual(said.nonce?.value, Buffer.of(11));
+  assert.deepEqual(said.serverHashedPassword, Buffer.of(12));
+  assert.doesNotMatch(inspect(answer), /Buffer 0c/);
+  assert.deepEqual(said.attestationTypes, [k.AttestationType.TPM_QUOTE]);
+  assert.equal(said.clientCorrelationValue, 'a-call');
+  assert.equal(said.serverCorrelationValue, 'a-log');
+  assert.equal(answer.batchItems.length, 1);
+  const result = answer.batchItems[0]!;
+  assert.equal(result.operation, Operation.DESTROY);
+  assert.deepEqual(result.uniqueBatchItemId, Buffer.of(1));
+  assert.equal(result.resultStatus, k.ResultStatus.SUCCESS);
+  const destroyed = k.DestroyResponse.fromItem(result.payload!, said.version);
   assert.equal(destroyed.uniqueIdentifier, 'a-key');
+});
+
+test('common_message_as_its_type', () => {
+  const { types } = k;
+  const all: Record<string, (item: k.Item) => k.Item> = {
+    request: (item) => types.requestMessage.toItem(types.requestMessage.fromItem(item)),
+    response: (item) => types.responseMessage.toItem(types.responseMessage.fromItem(item)),
+    request_header: (item) => types.requestHeader.toItem(types.requestHeader.fromItem(item)),
+    response_header: (item) => types.responseHeader.toItem(types.responseHeader.fromItem(item)),
+  };
+  for (const [type, data, result] of rows('message_as_its_type')) {
+    const again = all[type!]!;
+    const item = Item.decode(unhex(data!));
+    if (result === 'refused') {
+      assert.throws(() => again(item), data);
+      continue;
+    }
+    const made = again(item);
+    const expected = result === 'same' ? data : result;
+    assert.equal(made.encode().toString('hex'), expected);
+    for (const encoding of [k.Encoding.JSON, k.Encoding.XML]) {
+      const back = again(Item.decode(made.encode(encoding), encoding));
+      assert.equal(back.encode().toString('hex'), expected);
+    }
+  }
+  const wrapper = new k.DestroyRequest({ uniqueIdentifier: 'a-key' }).toItem(k.Version.V2_1);
+  const operation = Operation.DESTROY;
+  // In JavaScript nothing says before that they are missing.
+  const result = { operation } as k.types.Given<k.types.ResponseBatchItem>;
+  const header = { version: k.Version.V2_1 } as k.types.Given<k.types.ResponseHeader>;
+  assert.throws(() => types.responseBatchItem.toItem(result), /resultStatus/);
+  assert.throws(() => types.responseHeader.toItem(header), /timeStamp/);
+  assert.throws(() => types.requestBatchItem.toItem({ operation, payload: [wrapper] }));
 });
 
 test('common_structure_missing_or_unexpected', () => {

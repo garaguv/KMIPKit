@@ -419,58 +419,97 @@ func TestCommonMessageWithItsHeader(t *testing.T) {
 	lines := commonRows(t, "message_with_its_header")
 	password := kmipkit.SecretText("a-word")
 	credential := must(kmipkit.CredentialUsernameAndPassword{Username: "ana", Password: &password}.ToItem())
-	when := time.Unix(1_700_000_000, 0)
-	header := kmipkit.Structure(kmipkit.TagRequestHeader,
-		kmipkit.Structure(kmipkit.TagProtocolVersion,
-			kmipkit.Integer(kmipkit.TagProtocolVersionMajor, 2), kmipkit.Integer(kmipkit.TagProtocolVersionMinor, 1)),
-		kmipkit.Integer(kmipkit.TagMaximumResponseSize, 4096),
-		kmipkit.Text(kmipkit.TagClientCorrelationValue, "a-call"),
-		kmipkit.Text(kmipkit.TagServerCorrelationValue, "a-log"),
-		kmipkit.Enumeration(kmipkit.TagAsynchronousIndicator, kmipkit.AsynchronousIndicatorOptional),
-		kmipkit.Boolean(kmipkit.TagAttestationCapableIndicator, true),
-		kmipkit.Enumeration(kmipkit.TagAttestationType, kmipkit.AttestationTypeTPMQuote),
-		kmipkit.Structure(kmipkit.TagAuthentication, credential),
-		kmipkit.Enumeration(kmipkit.TagBatchErrorContinuationOption, kmipkit.BatchErrorContinuationOptionContinue),
-		kmipkit.Boolean(kmipkit.TagBatchOrderOption, true),
-		kmipkit.DateTime(kmipkit.TagTimeStamp, when),
-		kmipkit.Integer(kmipkit.TagBatchCount, 1))
-	item := kmipkit.Structure(kmipkit.TagBatchItem,
-		kmipkit.Enumeration(kmipkit.TagOperation, kmipkit.OperationDestroy),
-		kmipkit.Bytes(kmipkit.TagUniqueBatchItemID, []byte{1}),
-		must(kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")).ToItem(kmipkit.Version21)))
-	message := kmipkit.Structure(kmipkit.TagRequestMessage, header, item)
-	written := must(kmipkit.Encode(message, kmipkit.EncodingTTLV))
+	payload := must(kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")).ToItem(kmipkit.Version21))
+	request := kmipkit.RequestMessage{
+		Header: kmipkit.RequestHeader{
+			Version:                      kmipkit.Version21,
+			MaximumResponseSize:          ptr(int32(4096)),
+			ClientCorrelationValue:       ptr("a-call"),
+			ServerCorrelationValue:       ptr("a-log"),
+			AsynchronousIndicator:        kmipkit.AsynchronousIndicatorOptional,
+			AttestationCapableIndicator:  ptr(true),
+			AttestationTypes:             []kmipkit.AttestationType{kmipkit.AttestationTypeTPMQuote},
+			Credentials:                  []*kmipkit.Item{credential},
+			BatchErrorContinuationOption: kmipkit.BatchErrorContinuationOptionContinue,
+			BatchOrderOption:             ptr(true),
+			TimeStamp:                    ptr(int64(1_700_000_000)),
+		},
+		BatchItems: []kmipkit.RequestBatchItem{{
+			Operation: kmipkit.OperationDestroy, UniqueBatchItemID: []byte{1}, Payload: payload.Items,
+		}},
+	}
+	written := must(kmipkit.Encode(must(request.ToItem()), kmipkit.EncodingTTLV))
 	expect(t, bytes.Equal(written, commonHex(lines[0][0])), hex.EncodeToString(written))
 
-	answer := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(lines[1][0])))
-	header, item = answer.Child(kmipkit.TagResponseHeader), answer.Child(kmipkit.TagBatchItem)
-	version, _ := header.Child(kmipkit.TagProtocolVersion).AsProtocolVersion()
-	expect(t, version == kmipkit.Version21, version.String())
-	stamp, _ := header.Child(kmipkit.TagTimeStamp).AsDateTime()
-	expect(t, stamp.Equal(when), stamp.String())
-	var nonce kmipkit.Nonce
-	if err := nonce.FromItem(header.Child(kmipkit.TagNonce)); err != nil {
+	var answer kmipkit.ResponseMessage
+	if err := answer.FromItem(must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(lines[1][0])))); err != nil {
 		t.Fatal(err)
 	}
-	expect(t, bytes.Equal(nonce.Id, []byte{10}) && bytes.Equal(nonce.Value, []byte{11}), "the nonce")
-	hashed, _ := header.Child(kmipkit.TagServerHashedPassword).AsBytes()
-	expect(t, bytes.Equal(hashed, []byte{12}), "the hashed password")
-	attestation, _ := header.Child(kmipkit.TagAttestationType).AsEnumeration()
-	expect(t, attestation == uint32(kmipkit.AttestationTypeTPMQuote), "the attestation type")
-	client, _ := header.Child(kmipkit.TagClientCorrelationValue).AsText()
-	server, _ := header.Child(kmipkit.TagServerCorrelationValue).AsText()
-	expect(t, client == "a-call" && server == "a-log", client+server)
-	operation, _ := item.Child(kmipkit.TagOperation).AsEnumeration()
-	expect(t, operation == uint32(kmipkit.OperationDestroy), "the operation")
-	identifier, _ := item.Child(kmipkit.TagUniqueBatchItemID).AsBytes()
-	expect(t, bytes.Equal(identifier, []byte{1}), "the item")
-	status, there := item.Child(kmipkit.TagResultStatus).AsEnumeration()
-	expect(t, there && status == uint32(kmipkit.ResultStatusSuccess), "the status")
+	header := answer.Header
+	expect(t, header.Version == kmipkit.Version21 && header.TimeStamp == 1_700_000_000, "version and time")
+	nonce := header.Nonce
+	expect(t, nonce != nil && bytes.Equal(nonce.Id, []byte{10}) && bytes.Equal(nonce.Value, []byte{11}), "the nonce")
+	expect(t, bytes.Equal(header.ServerHashedPassword, []byte{12}), "the hashed password")
+	expect(t, len(header.AttestationTypes) == 1 && header.AttestationTypes[0] == kmipkit.AttestationTypeTPMQuote, "attestation")
+	expect(t, header.GetClientCorrelationValue() == "a-call" && header.GetServerCorrelationValue() == "a-log", "correlation")
+	expect(t, len(answer.BatchItems) == 1, "one result")
+	item := answer.BatchItems[0]
+	expect(t, item.Operation == kmipkit.OperationDestroy, "the operation")
+	expect(t, bytes.Equal(item.UniqueBatchItemID, []byte{1}), "the item")
+	expect(t, item.ResultStatus == kmipkit.ResultStatusSuccess, "the status")
 	destroyed := &kmipkit.DestroyResponse{}
-	if err := destroyed.FromItem(item.Child(kmipkit.TagResponsePayload), version); err != nil {
+	if err := destroyed.FromItem(item.Payload, header.Version); err != nil {
 		t.Fatal(err)
 	}
 	expect(t, destroyed.UniqueIdentifier.Text == "a-key", destroyed.UniqueIdentifier.Text)
+	hash := header.ServerHashedPassword
+	answer.Wipe()
+	expect(t, bytes.Equal(hash, []byte{0}), "the hashed password is erased")
+}
+
+func TestCommonMessageAsItsType(t *testing.T) {
+	type message interface {
+		FromItem(*kmipkit.Item) error
+		ToItem() (*kmipkit.Item, error)
+	}
+	types := map[string]func() message{
+		"request":         func() message { return &kmipkit.RequestMessage{} },
+		"response":        func() message { return &kmipkit.ResponseMessage{} },
+		"request_header":  func() message { return &kmipkit.RequestHeader{} },
+		"response_header": func() message { return &kmipkit.ResponseHeader{} },
+	}
+	for _, row := range commonRows(t, "message_as_its_type") {
+		again := func(item *kmipkit.Item) (*kmipkit.Item, error) {
+			made := types[row[0]]()
+			if err := made.FromItem(item); err != nil {
+				return nil, err
+			}
+			return made.ToItem()
+		}
+		made, err := again(must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[1]))))
+		if row[2] == "refused" {
+			expect(t, err != nil, fmt.Sprint(row, " is read"))
+			continue
+		}
+		if err != nil {
+			t.Fatal(row, err)
+		}
+		expected := row[2]
+		if expected == "same" {
+			expected = row[1]
+		}
+		written := func(item *kmipkit.Item) string {
+			return fmt.Sprintf("%x", must(kmipkit.Encode(item, kmipkit.EncodingTTLV)))
+		}
+		expect(t, written(made) == expected, written(made))
+		for _, encoding := range []kmipkit.Encoding{kmipkit.EncodingJSON, kmipkit.EncodingXML} {
+			back := must(again(must(kmipkit.Decode(encoding, must(kmipkit.Encode(made, encoding))))))
+			expect(t, written(back) == expected, fmt.Sprint(encoding, written(back)))
+		}
+	}
+	wrapper := must(kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")).ToItem(kmipkit.Version21))
+	_, err := (&kmipkit.RequestBatchItem{Operation: kmipkit.OperationDestroy, Payload: []*kmipkit.Item{wrapper}}).ToItem()
+	expect(t, err != nil, "the payload with what has it is taken")
 }
 
 func TestCommonStructureMissingOrUnexpected(t *testing.T) {

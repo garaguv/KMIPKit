@@ -5208,7 +5208,8 @@ type ImportRequest struct {
 	ReplaceExisting *bool
 
 	// *Key Wrap Type*: if the key is wrapped, whether the server stores it
-	// as it is or unwraps it first.
+	// as it is or unwraps it first. Required then, and refused with any other
+	// object, before anything is sent.
 	// 0 if absent.
 	KeyWrapType KeyWrapType
 

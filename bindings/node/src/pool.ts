@@ -24,6 +24,8 @@ import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.
 import type { Keep } from './convert.ts';
 import {
   callToC,
+  identifier,
+  idPointer,
   keeping,
   keepingNow,
   loose,
@@ -61,6 +63,8 @@ import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from
 import { DetectedProfile, settingsFromC } from './profiles.ts';
 import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
+import type { RotatedKey } from './rotate.ts';
+import { rotatedFromC } from './rotate.ts';
 import { Daily, PostQuantumReadiness } from './daily.ts';
 import type { Given } from './structure.ts';
 import type { RevocationReason } from './types.ts';
@@ -1060,6 +1064,24 @@ export class AsyncPool extends Daily {
           lib().kmip_async_purge(pool, told, sent, completion, user, error);
       },
       (answer) => purgedFromC(readStruct(ffi.kmip_purged, answer)),
+      call?.signal,
+    );
+  }
+
+  /** `Client.rotateKey` over one connection of the pool: replaces a key, or a pair by its private key, with
+   * a new one that takes its name. `call.signal` cancels it: no other request is sent, and if the *Re-key*
+   * had been sent the `CancelledError` has `values.interrupted`, and its text says how to know whether
+   * there is a new key. From 2.0.0 on. */
+  async rotateKey(key: string | Id, call?: Call | null): Promise<RotatedKey> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const old = idPointer(identifier(key, 'key'), keep, 'key');
+        const sent = callToC(call, keep, true);
+        return (pool, completion, user, error) =>
+          lib().kmip_async_rotate_key(pool, old, sent, completion, user, error);
+      },
+      (answer) => rotatedFromC(readStruct(ffi.kmip_rotated_key, answer)),
       call?.signal,
     );
   }

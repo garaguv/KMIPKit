@@ -380,8 +380,8 @@ type Pending struct {
 	// was sent: not Response, which the program can change meanwhile. Nil if
 	// only the success matters.
 	into Response
-	// read is what reads the answer of AsyncPool.PlanPurge, Purge or
-	// PostQuantumReadiness, which is no Response.
+	// read is what reads the answer of AsyncPool.PlanPurge, Purge,
+	// RotateKey or PostQuantumReadiness, which is no Response.
 	read func(unsafe.Pointer)
 	// shared is where a shared key is written.
 	shared *SharedKey

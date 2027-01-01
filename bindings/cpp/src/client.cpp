@@ -4,6 +4,7 @@
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
 #include "detail/purge.hpp"
+#include "detail/rotate.hpp"
 #include "detail/kem.hpp"
 #include "detail/state.hpp"
 #include "detail/waiting.hpp"
@@ -415,6 +416,18 @@ Purged Client::purge(const PurgePlan& plan, const CallOptions& call) {
     kmip_error* err = nullptr;
     detail::check(kmip_purge(use.handle(), &told, arena.call_options(call), &purged, &err), &err);
     return detail::Purging::purged(purged);
+}
+
+RotatedKey Client::rotate_key(const Id& key, const CallOptions& call) {
+    const detail::Use use(state_);
+    detail::Arena arena;
+    kmip_rotated_key rotated = {};
+    rotated.size = sizeof(rotated);
+    detail::ResponseGuard guard(&rotated);
+    kmip_error* err = nullptr;
+    detail::check(
+        kmip_rotate_key(use.handle(), arena.id_pointer(key), arena.call_options(call), &rotated, &err), &err);
+    return detail::get_rotated(rotated);
 }
 
 SharedKey Client::encapsulate_aes_key(const Id& public_key,

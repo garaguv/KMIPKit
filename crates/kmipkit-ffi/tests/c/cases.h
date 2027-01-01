@@ -20,7 +20,7 @@ typedef struct row {
 
 /* The bytes that a line has in hexadecimal, and a zero after them; `-` is
  * none. Gives how many. */
-static size_t unhex(const char *digits, uint8_t bytes[FIELD])
+static inline size_t unhex(const char *digits, uint8_t bytes[FIELD])
 {
     size_t len = 0;
     for (; digits[0] != '-' && digits[0] != '\0'; digits += 2) {

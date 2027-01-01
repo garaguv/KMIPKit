@@ -83,6 +83,8 @@ public sealed class TypesTest
             "texts" => ListOf(value, type, each => each),
             "bytes" => Convert.FromHexString(value),
             "bytes_list" => ListOf(value, type, Convert.FromHexString),
+            "number" when type == typeof(KmipVersion) =>
+                KmipVersionExtensions.FromNumber(uint.Parse(value, System.Globalization.CultureInfo.InvariantCulture)),
             "number" => Convert.ChangeType(value, number, System.Globalization.CultureInfo.InvariantCulture),
             "numbers" => ListOf(value, type, each => uint.Parse(each, System.Globalization.CultureInfo.InvariantCulture)),
             "boolean" => bool.Parse(value),

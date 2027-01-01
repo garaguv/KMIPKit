@@ -254,6 +254,23 @@ await client.retire(key, revocationReason(RevocationReasonCode.CESSATION_OF_OPER
 `AsyncPool` has it too. `Batch` does not
 ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Rotating a key or a pair in one call
+
+From 2.0.0 on. `client.rotateKey(key)` replaces a key, or a pair by its private key, with a new one that takes its name
+([what it does and what it does not](../shortcuts.md#rotating-a-key-or-a-pair-in-one-call)).
+
+> [!WARNING]
+> **Keep with the data the identifier of the key that encrypted it**: after this the name leads to the new key. And
+> **look at the problems**: once the new key is made the call does not fail.
+
+```ts
+const rotated = await client.rotateKey(key);
+console.log(`${String(rotated.uniqueIdentifier)} takes the place of ${String(rotated.replaced)}`);
+for (const problem of rotated.problems) console.warn(problem.message);
+```
+
+`key` may be a name too: `Id.byName('payments')`. `RotatedKey` has `uniqueIdentifier`, `publicKey`, `state`, `publicState`, `replaced`, `replacedPublicKey`, `replacedState`, `replacedPublicState` (null for what is not of a pair, or could not be read) and `problems`, a `KeyProblem` each: its `message`, and its `kind`, a `KeyProblemKind`. `AsyncPool` has it too.
+
 ## Destroying an object and all trace of it
 
 From 2.0.0 on, over KMIP 3.0. `client.planPurge(id)` only reads, and says what would be done; `client.purge(plan)` does it if the server and the object are still those of the plan
