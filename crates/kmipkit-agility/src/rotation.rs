@@ -2,6 +2,7 @@
 //! revokes a key; and once *Re-key* is done, no later failure
 //! hides the identifier of the new key.
 
+use std::collections::HashSet;
 use std::fmt;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
@@ -15,7 +16,7 @@ use kmipkit::protocol::operations::{
     EncryptResponse, GetAttributesResponse, ModifyAttributeRequest, Operation,
 };
 use kmipkit::protocol::{self, Identifier};
-use kmipkit::spec::{self, Enumeration, ObjectType, ResultStatus, State, Tag};
+use kmipkit::spec::{self, Enumeration, LinkType, ObjectType, ResultStatus, State, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
@@ -25,6 +26,7 @@ pub(crate) use kmipkit::client::rotation::{
 };
 
 use crate::inventory::Within;
+use crate::migration::links;
 use crate::names::one_line;
 use crate::steps::{Mail, SendFailure};
 use crate::{Created, Finding, FindingKind, Guard, Makes, PolicyTag, Recipe, report, tag};
@@ -368,6 +370,23 @@ impl Failed {
         }
     }
 
+    /// Whether it did not leave, because the connection where its key was looked at is lost.
+    fn did_not_leave(&self) -> bool {
+        let nothing_was_sent = match self {
+            Failed::Here(error) => error.nothing_was_sent(),
+            Failed::There(_, why) => why.nothing_was_sent,
+            Failed::Over(_) => false,
+        };
+        nothing_was_sent && self.lost()
+    }
+
+    /// Whether the key is looked at again for it, and it is sent again: a few times.
+    pub(crate) fn looks_again(&self, looked: &mut usize) -> bool {
+        let again = self.did_not_leave() && *looked < LOOKS;
+        *looked += usize::from(again);
+        again
+    }
+
     /// Whether the server says that it did not do it.
     pub(crate) fn is_refusal(&self) -> bool {
         let status = match self {
@@ -444,8 +463,25 @@ pub(crate) struct AnyClient<'a> {
     over: Over<'a>,
     /// Whether a request may have reached the server.
     sent: bool,
+    pub(crate) on: On,
+    /// The key that the new one that is looked at took the place of, in a rotation.
+    replaced: Option<String>,
     /// How long the procedure may ask for more, if it has a limit.
     pub(crate) within: Option<Within>,
+}
+
+/// Where what is asked for goes. What changes a key goes on the connection that there is,
+/// always. The client of another language does only that, for what is sent *once*.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum On {
+    /// A connection that may be new.
+    Any,
+    /// The same, until the first answer: what follows goes where that one came from.
+    First,
+    /// The connection that there is, or nowhere.
+    This,
+    /// That of the *Re-key*; and once it is lost, as `Any`.
+    ReKey,
 }
 
 enum Over<'a> {
@@ -461,6 +497,8 @@ impl<'a> AnyClient<'a> {
         AnyClient {
             over,
             sent: false,
+            on: On::Any,
+            replaced: None,
             within: None,
         }
     }
@@ -529,6 +567,35 @@ impl<'a> AnyClient<'a> {
         if let Some(why) = self.within.as_ref().and_then(Within::over) {
             return Err(Failed::Over(why));
         }
+        let changes = shared::only_there(O::OPERATION);
+        let stays = changes || matches!(self.on, On::This | On::ReKey);
+        let mut answer = self.exchange(request, options.clone(), stays).await;
+        let lost = matches!(&answer, Err(Failed::Here(why)) if why.is_connection_failure());
+        match self.on {
+            On::First if answer.is_ok() => self.on = On::This,
+            On::ReKey if lost => {
+                self.on = On::Any;
+                if !changes {
+                    answer = self.exchange(request, options, false).await;
+                }
+            }
+            _ => {}
+        }
+        answer
+    }
+
+    async fn exchange<O: Operation>(
+        &mut self,
+        request: &O,
+        mut options: CallOptions,
+        stays: bool,
+    ) -> Result<O::Response, Failed> {
+        match &self.over {
+            Over::Sync(client) if stays => client.stays(&mut options),
+            #[cfg(feature = "tokio")]
+            Over::Async(client) if stays => client.stays(&mut options),
+            _ => {}
+        }
         let answer = match &mut self.over {
             Over::Sync(client) => client.send_with(request, &options),
             #[cfg(feature = "tokio")]
@@ -594,6 +661,32 @@ impl Asks for AnyClient<'_> {
     fn is_lost(failed: &Failed) -> bool {
         failed.lost()
     }
+
+    fn is_read_again(failed: &Failed) -> bool {
+        failed.did_not_leave()
+    }
+
+    fn to_prove(&self) -> &'static [Tag] {
+        match self.replaced {
+            Some(_) => &[Tag::Link, Tag::ReplacedObjectLink],
+            None => &[],
+        }
+    }
+
+    fn is_made(&self, read: &GetAttributesResponse, named: bool) -> bool {
+        let Some(old) = &self.replaced else {
+            return true;
+        };
+        let replaced = || links(read, LinkType::ReplacedObjectLink);
+        self.on == On::ReKey || named || replaced().contains(old)
+    }
+}
+
+/// Which key it is, of those that an identifier names in several servers: when it was made,
+/// and its names.
+pub(crate) fn which(read: &GetAttributesResponse) -> (Option<i64>, HashSet<String>) {
+    let names = names_in(&read.attributes).into_iter().collect();
+    (date(read, Tag::InitialDate), names)
 }
 
 /// The result of a procedure run with [`AnyClient::of`].
@@ -603,6 +696,9 @@ pub(crate) fn now<F: Future>(procedure: F) -> F::Output {
         Poll::Pending => unreachable!("the synchronous client does not wait"),
     }
 }
+
+/// How many times a key is looked at again because the connection is lost.
+pub(crate) const LOOKS: usize = 2;
 
 /// How far ahead of this machine's clock a date of the server may be.
 const CLOCKS_APART: i64 = 300;
@@ -782,7 +878,7 @@ pub(crate) fn to_compare() -> Vec<AttributeReference> {
 }
 
 /// The key named `name`, if *Re-key* can make of it what `recipe` says.
-async fn in_use(
+async fn look(
     client: &mut AnyClient<'_>,
     recipe: &Recipe,
     name: &str,
@@ -819,6 +915,39 @@ async fn in_use(
         read,
         public_names,
     })
+}
+
+/// Why nothing is done: the name passed to another key than the one that was listed.
+pub(crate) fn another_now(name: &str, now: &str, listed: &str) -> KeyError {
+    KeyError::NotAsRecipe(format!(
+        "the key named {name:?} is {now} now, and not {listed}: nothing is done to either"
+    ))
+}
+
+/// [`look`], all of it on one connection: if that is lost, again, a few times.
+async fn in_use(
+    client: &mut AnyClient<'_>,
+    recipe: &Recipe,
+    name: &str,
+    place: PolicyTag,
+    offset: Option<u32>,
+    looked: &mut usize,
+) -> Result<InUse, KeyError> {
+    loop {
+        client.on = On::First;
+        let found = look(client, recipe, name, place, offset).await;
+        let had_begun = client.on == On::This;
+        client.on = On::Any;
+        match found {
+            // The client of another language reads on any connection.
+            Err(KeyError::Client(why))
+                if why.is_connection_failure() && had_begun && *looked < LOOKS =>
+            {
+                *looked += 1;
+            }
+            found => return found,
+        }
+    }
 }
 
 /// What a new key has to be.
@@ -886,6 +1015,10 @@ impl Guard {
     /// wrong then is in [`Rotated::problems`]. **Look at them**: with
     /// [`NameNotMoved`](RotationProblemKind::NameNotMoved), say, the new key
     /// is not the one the name leads to.
+    ///
+    /// The key is replaced on the connection where it was looked at: if that
+    /// one is lost before, it is looked at again on the next one, a few times,
+    /// and then it fails, with nothing replaced.
     ///
     /// If *Re-key* itself fails, and not because the server or the hook
     /// refused it (the connection was lost, a timeout, an answer that is
@@ -975,9 +1108,67 @@ impl Guard {
         options: RotateOptions,
     ) -> Result<Rotated, KeyError> {
         let (recipe, mark) = self.recipe(recipe)?;
-        let key = in_use(client, &recipe, name, self.tag(), options.offset).await?;
-        self.replace(client, &recipe, name, key, mark, options)
-            .await
+        let of = (&recipe, name);
+        let (old, new) = (self
+            .re_keyed(client, of, options.offset, |_| Ok(true))
+            .await?)
+            .expect("nobody said that it is not due");
+        Ok(self.complete(client, of, old, new, mark, options).await)
+    }
+
+    /// For the program `kmipkit`: [`rotate`](Guard::rotate), if the key named `name` is still
+    /// the one that was listed, `id`. It is looked at just before it is replaced.
+    #[doc(hidden)]
+    pub fn rotate_listed(
+        &self,
+        client: &mut Client,
+        recipe: &str,
+        (name, id): (&str, &str),
+        options: RotateOptions,
+    ) -> Result<Rotated, KeyError> {
+        let client = &mut AnyClient::of(client);
+        let ended = now(async {
+            let (recipe, mark) = self.recipe(recipe)?;
+            let of = (&recipe, name);
+            let is_it = |key: &InUse| match key.key.unique_identifier.to_string() {
+                now if now == id => Ok(true),
+                now => Err(another_now(name, &now, id)),
+            };
+            let (old, new) =
+                (self.re_keyed(client, of, options.offset, is_it).await?).expect("it is that one");
+            Ok(self.complete(client, of, old, new, mark, options).await)
+        });
+        client.ended(ended)
+    }
+
+    /// The key in use, and the one that *Re-key* made of it, if `goes` says so of the first.
+    /// It is looked at on the connection that replaces it: if that one is lost before, again.
+    async fn re_keyed(
+        &self,
+        client: &mut AnyClient<'_>,
+        (recipe, name): (&Recipe, &str),
+        offset: Option<u32>,
+        goes: impl Fn(&InUse) -> Result<bool, KeyError>,
+    ) -> Result<Option<(InUse, Created)>, KeyError> {
+        let pair = recipe.makes() == Makes::KeyPair;
+        let mut looked = 0;
+        loop {
+            let old = in_use(client, recipe, name, self.tag(), offset, &mut looked).await?;
+            if !goes(&old)? {
+                return Ok(None);
+            }
+            match shared::re_key(client, &old.key.unique_identifier, pair, offset).await {
+                Ok((unique_identifier, public_key)) => {
+                    let created = Created {
+                        unique_identifier,
+                        public_key,
+                    };
+                    return Ok(Some((old, created)));
+                }
+                Err(why) if why.looks_again(&mut looked) => {}
+                Err(why) => return Err(why.into()),
+            }
+        }
     }
 
     pub(crate) async fn rotated_if_due(
@@ -991,40 +1182,35 @@ impl Guard {
         let Some(every) = recipe.rotate_every() else {
             return Ok(None);
         };
-        let key = in_use(client, &recipe, name, self.tag(), options.offset).await?;
-        match is_due(&key.read, every) {
-            Some(false) => Ok(None),
-            Some(true) => self
-                .replace(client, &recipe, name, key, mark, options)
-                .await
-                .map(Some),
-            None => Err(KeyError::NotKnown(format!(
-                "since when {}, named {name:?}, is in use cannot be known: the server does not say its Initial Date, its Activation Date cannot be read, or one of them is in the future by this machine's clock",
-                key.key.unique_identifier
-            ))),
+        let is_due = |key: &InUse| {
+            is_due(&key.read, every).ok_or_else(|| {
+                KeyError::NotKnown(format!(
+                    "since when {}, named {name:?}, is in use cannot be known: the server does not say its Initial Date, its Activation Date cannot be read, or one of them is in the future by this machine's clock",
+                    key.key.unique_identifier
+                ))
+            })
+        };
+        let of = (&recipe, name);
+        match self.re_keyed(client, of, options.offset, is_due).await? {
+            Some((old, new)) => Ok(Some(
+                self.complete(client, of, old, new, mark, options).await,
+            )),
+            None => Ok(None),
         }
     }
 
-    /// Sends the *Re-key* of `old`, then finishes the new key. After the
-    /// first request nothing returns early.
-    async fn replace(
+    /// Finishes the new key `created`, which *Re-key* made of `old`. Nothing here returns
+    /// early.
+    async fn complete(
         &self,
         client: &mut AnyClient<'_>,
-        recipe: &Recipe,
-        name: &str,
+        (recipe, name): (&Recipe, &str),
         old: InUse,
+        created: Created,
         mark: Option<(PolicyTag, Attribute)>,
         options: RotateOptions,
-    ) -> Result<Rotated, KeyError> {
+    ) -> Rotated {
         let replaced = old.key;
-        let pair = recipe.makes() == Makes::KeyPair;
-        let old_id = &replaced.unique_identifier;
-        let (unique_identifier, public_key) =
-            shared::re_key(client, old_id, pair, options.offset).await?;
-        let created = Created {
-            unique_identifier,
-            public_key,
-        };
         self.tell_new_key(name, &created);
         let wanted = Wanted {
             recipe,
@@ -1049,19 +1235,23 @@ impl Guard {
         if let Some(problem) = shared::none_new(ids(new), ids(old_key)) {
             problems.push(problem.into());
             on_one_line(problems);
-            return Ok(rotated);
+            return rotated;
         }
         let names = [name.to_string()];
         let (id, kind) = (&new.unique_identifier, kind_of(recipe));
+        client.on = On::ReKey;
+        client.replaced = Some(old_key.unique_identifier.to_string());
         rotated.state = self
             .finish(client, id, kind, &names, &wanted, problems)
             .await;
         if let Some(id) = &new.public_key {
             let (kind, names) = (ObjectType::PublicKey, &old.public_names);
+            client.replaced = old_key.public_key.as_ref().map(ToString::to_string);
             rotated.public_state = self
                 .finish(client, id, kind, names, &wanted, problems)
                 .await;
         }
+        (client.on, client.replaced) = (On::Any, None);
         let id = &rotated.replaced.unique_identifier;
         rotated.replaced_state = left(client, id, wanted.waits, &names, problems).await;
         if let Some(id) = &rotated.replaced.public_key {
@@ -1069,7 +1259,7 @@ impl Guard {
             rotated.replaced_public_state = left(client, id, wanted.waits, names, problems).await;
         }
         on_one_line(problems);
-        Ok(rotated)
+        rotated
     }
 
     /// Leaves the new key `id`, if it is what the recipe says, *Active*,

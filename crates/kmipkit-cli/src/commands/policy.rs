@@ -511,21 +511,20 @@ fn rotate_due(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result
     let mut rotated = Vec::new();
     let mut failed = false;
     for (id, name, recipe) in &due {
-        match guard.rotate(client, recipe, name, RotateOptions::default()) {
+        match guard.rotate_listed(client, recipe, (name, id), RotateOptions::default()) {
             Ok(done) => {
                 let problems: Vec<String> = done.problems.iter().map(ToString::to_string).collect();
                 let new = &done.created.unique_identifier;
-                text.push_str(&one_line(&format!("rotated {name}: {id} -> {new}")));
+                let public = done.created.public_key.as_ref().map(ToString::to_string);
+                let its =
+                    (public.as_ref()).map_or(String::new(), |id| format!(", public key {id}"));
+                text.push_str(&one_line(&format!("rotated {name}: {id} -> {new}{its}")));
                 text.push('\n');
                 for problem in &problems {
                     text.push_str(&format!("  problem: {}\n", one_line(problem)));
                 }
-                rotated.push(json!({"name": name, "replaced": id, "id": done.created.unique_identifier.to_string(), "problems": problems}));
-                let public_state = done
-                    .created
-                    .public_key
-                    .is_some()
-                    .then_some(done.public_state);
+                rotated.push(json!({"name": name, "replaced": id, "id": new.to_string(), "public_key": public, "problems": problems}));
+                let public_state = public.is_some().then_some(done.public_state);
                 failed |= super::key::unusable(done.problems, done.state, public_state);
             }
             Err(error) => {
@@ -994,9 +993,9 @@ fn migrate(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Do
                 found.len()
             ),
         )?;
-        for (_, name, recipe, _) in &found {
+        for (listed, name, recipe, _) in &found {
             let (mut replaced, mut id, mut problems, mut error) = (None, None, Vec::new(), None);
-            match guard.migrate_with(client, recipe, name, options) {
+            match guard.migrate_listed(client, recipe, (name, listed), options) {
                 Ok(Some(done)) => {
                     let (old, new) = (done.replaced, done.created);
                     let (old, new) = (old.unique_identifier, new.unique_identifier);

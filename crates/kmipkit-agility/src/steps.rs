@@ -759,7 +759,9 @@ impl Guard {
                     name,
                     options,
                 } => {
-                    let migrated = guard.migrated(client, &recipe, &name, options).await?;
+                    let migrated = guard
+                        .migrated(client, &recipe, &name, options, None)
+                        .await?;
                     Ok(Done::rotated(migrated))
                 }
                 Asked::PlanMigration { recipe, name } => {

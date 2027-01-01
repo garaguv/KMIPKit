@@ -4891,7 +4891,10 @@ typedef struct kmip_call {
     /**
      * The request is never sent again once it may have reached the server,
      * whatever `kmip_options.retry_also` says of its operation: for a request that
-     * is one of several, which `kmipkit-agility` sends. With
+     * is one of several, which `kmipkit-agility` sends. One of a client (not of a pool) that
+     * changes an object that is there (*Re-key*, *Re-key Key Pair*, *Activate*, *Add*,
+     * *Modify* and *Delete Attribute*) goes only on the connection that is open, where that
+     * object was read: if it is lost, nothing is sent. With
      * `kmip_batch_set_call`, of the whole batch. From 2.0.0 on.
      */
     bool send_once;

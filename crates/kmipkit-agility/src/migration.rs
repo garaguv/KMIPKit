@@ -22,9 +22,9 @@ use kmipkit::{Client, Error, Version};
 use crate::migration_plan::{COUNTED, is_counted, not_tried, tried, why_not_tried};
 use crate::names::one_line;
 use crate::rotation::{
-    AnyClient, Failed, Wanted, as_recipe, ends, find, is_compared, is_pair, kind_of, left, linked,
-    marked, names_in, now, on_one_line, private_key, public_key, search_all, state, to_compare,
-    today, unread,
+    AnyClient, Failed, LOOKS, On, Wanted, another_now, as_recipe, ends, find, is_compared, is_pair,
+    kind_of, left, linked, marked, names_in, now, on_one_line, private_key, public_key, search_all,
+    state, to_compare, today, unread, which,
 };
 use crate::{
     Created, Guard, KeyError, KeyRequest, LOG_TARGET, MigrateOptions, PUBLIC_SUFFIX, Recipe,
@@ -278,15 +278,40 @@ impl Half {
         if self.old.to_string() == self.new.to_string() {
             return Err((NotAsRecipe, format!("{} is the one to replace", self.who())));
         }
-        let mut written = false;
-        loop {
+        let (mut written, mut looked) = (false, 0);
+        // Which keys they were, when the connection had been lost so many times.
+        let mut they_were = None;
+        'look: loop {
             let unreadable = |id: &Identifier, why: &dyn fmt::Display| {
                 (Unread, format!("the key {id} could not be read: {why}"))
             };
+            // Both on one connection, which is the one that what follows goes on.
+            client.on = On::First;
             let new = client.attributes(&self.new, to_compare()).await;
+            let old = match &new {
+                Ok(_) => Some(client.attributes(&self.old, to_compare()).await),
+                Err(_) => None,
+            };
+            let had_begun = client.on == On::This;
+            client.on = On::Any;
+            if let Some(Err(why)) = &old
+                && had_begun
+                && why.lost()
+                && looked < LOOKS
+            {
+                looked += 1;
+                continue;
+            }
             let new = new.map_err(|why| unreadable(&self.new, &why))?;
-            let old = client.attributes(&self.old, to_compare()).await;
+            let old = old.expect("the new one was read");
             let old = old.map_err(|why| unreadable(&self.old, &why))?;
+            // Another connection may be to another server, where they name other keys.
+            let they_are = (which(&new), which(&old));
+            let before = they_were.replace((looked, they_are.clone()));
+            if before.is_some_and(|(then, they)| then < looked && they != they_are) {
+                let why = "the connection was lost, and on the next one it is another key";
+                return Err(unreadable(&self.new, &why));
+            }
             as_recipe(&new, recipe, self.kind, guard.tag(), version, &self.who()).map_err(
                 |why| match why {
                     KeyError::NotAsRecipe(why) => (NotAsRecipe, why),
@@ -357,7 +382,12 @@ impl Half {
                 }
                 let request = AddAttributeRequest::new(link(kind, to, version))
                     .with(|made| made.unique_identifier = Some(from.clone()));
-                client.send(&request).await.map_err(|why| {
+                let done = client.send(&request).await;
+                if (done.as_ref()).is_err_and(|why| why.looks_again(&mut looked)) {
+                    written = false;
+                    continue 'look;
+                }
+                done.map_err(|why| {
                     let kind = kind.name();
                     (
                         NotLinked,
@@ -370,7 +400,12 @@ impl Half {
                 Some(State::PreActive) => {
                     let request = ActivateRequest::default()
                         .with(|made| made.unique_identifier = Some(self.new.clone()));
-                    client.send(&request).await.map_err(|why| {
+                    let done = client.send(&request).await;
+                    if (done.as_ref()).is_err_and(|why| why.looks_again(&mut looked)) {
+                        written = false;
+                        continue 'look;
+                    }
+                    done.map_err(|why| {
                         let who = self.who();
                         (NotActive, format!("{who} could not be activated: {why}"))
                     })?;
@@ -768,7 +803,23 @@ impl Guard {
         options: MigrateOptions,
     ) -> Result<Option<Rotated>, KeyError> {
         let client = &mut AnyClient::of(client);
-        let ended = now(self.migrated(client, recipe, name, options));
+        let ended = now(self.migrated(client, recipe, name, options, None));
+        client.ended(ended)
+    }
+
+    /// For the program `kmipkit`: [`migrate_with`](Guard::migrate_with), if the key named
+    /// `name`, or its public key, or the new one that waits for the name, is still the one that
+    /// was listed, `id`. It is looked at just before anything changes.
+    #[doc(hidden)]
+    pub fn migrate_listed(
+        &self,
+        client: &mut Client,
+        recipe: &str,
+        (name, id): (&str, &str),
+        options: MigrateOptions,
+    ) -> Result<Option<Rotated>, KeyError> {
+        let client = &mut AnyClient::of(client);
+        let ended = now(self.migrated(client, recipe, name, options, Some(id)));
         client.ended(ended)
     }
 
@@ -799,7 +850,7 @@ impl Guard {
         options: MigrateOptions,
     ) -> Result<Option<Rotated>, KeyError> {
         let client = &mut AnyClient::of_async(client);
-        let ended = self.migrated(client, recipe, name, options).await;
+        let ended = self.migrated(client, recipe, name, options, None).await;
         client.ended(ended)
     }
 
@@ -809,10 +860,33 @@ impl Guard {
         recipe_name: &str,
         name: &str,
         options: MigrateOptions,
+        listed: Option<&str>,
     ) -> Result<Option<Rotated>, KeyError> {
         let (recipe, _) = self.recipe(recipe_name)?;
         can_be_written(&recipe, client.version())?;
-        let Some(ToMigrate { old, new }) = self.to_migrate(client, &recipe, name).await? else {
+        let found = self.to_migrate(client, &recipe, name).await?;
+        if let Some(listed) = listed {
+            let keys = match &found {
+                Some(found) => {
+                    let both = std::iter::once(&found.old).chain(&found.new);
+                    both.map(|whole| whole.keys.clone()).collect()
+                }
+                None => {
+                    let (id, read) = find(client, name, &to_compare()).await?;
+                    vec![Created {
+                        public_key: public_key(&id, &read.attributes),
+                        unique_identifier: id,
+                    }]
+                }
+            };
+            let mut ids = (keys.iter())
+                .flat_map(|key| std::iter::once(&key.unique_identifier).chain(&key.public_key));
+            if !ids.any(|id| id.to_string() == listed) {
+                let now = keys[0].unique_identifier.to_string();
+                return Err(another_now(name, &now, listed));
+            }
+        }
+        let Some(ToMigrate { old, new }) = found else {
             return Ok(None);
         };
         // Of the policies in force now, as what `next_key` makes.

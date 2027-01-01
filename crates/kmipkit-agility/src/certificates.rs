@@ -32,7 +32,7 @@ use crate::migration::{Half, Ready, add_name, is_aside, link, links, names_of};
 use crate::names::one_line;
 use crate::rotation::{
     AnyClient, Failed, date, linked, names_in, now, on_one_line, private_key, public_key,
-    search_all, state, today, unread,
+    search_all, state, today, unread, which,
 };
 use crate::{InventoryOptions, KeyError, LOG_TARGET, RotationProblem, RotationProblemKind};
 
@@ -1425,12 +1425,32 @@ async fn settle(
     if new.entry.state == Some(State::PreActive) && !stays {
         let request =
             ActivateRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
-        let done = client.send(&request).await.map(drop);
-        done.map_err(|why| {
-            let why = format!("the new certificate {id} could not be activated: {why}");
-            (NotActive, why)
-        })?;
-        reread(client, new).await?;
+        let mut looked = 0;
+        loop {
+            let done = client.send(&request).await.map(drop);
+            let again = (done.as_ref()).is_err_and(|why| why.looks_again(&mut looked));
+            if !again {
+                done.map_err(|why| {
+                    let why = format!("the new certificate {id} could not be activated: {why}");
+                    (NotActive, why)
+                })?;
+                reread(client, new).await?;
+                break;
+            }
+            // Another connection may be to another server, whose `id` is another object.
+            let it_was = which(&new.attributes);
+            reread(client, new).await?;
+            if which(&new.attributes) != it_was {
+                let why = format!(
+                    "the new certificate {id} was not activated: the connection was lost, and on the next one {id} is another object: its Initial Date or its names are others"
+                );
+                return Err((NotActive, why));
+            }
+            // Another program did it meanwhile.
+            if new.entry.state != Some(State::PreActive) {
+                break;
+            }
+        }
     }
     match new.entry.state {
         Some(State::Active) => {}

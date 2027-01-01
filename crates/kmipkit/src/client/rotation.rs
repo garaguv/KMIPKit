@@ -100,6 +100,21 @@ pub fn only_once(operation: spec::Operation) -> bool {
     !matches!(operation, O::Locate | O::Get | O::GetAttributes | O::Query)
 }
 
+/// Whether a request changes an object that was looked at: it goes only where the look was
+/// ([`Client::stays`](super::Client::stays)).
+pub fn only_there(operation: spec::Operation) -> bool {
+    use spec::Operation as O;
+    matches!(
+        operation,
+        O::ReKey
+            | O::ReKeyKeyPair
+            | O::Activate
+            | O::AddAttribute
+            | O::ModifyAttribute
+            | O::DeleteAttribute
+    )
+}
+
 /// Something that is not as it should be after a key was replaced, although the new one
 /// was made ([`RotatedKey::problems`](super::RotatedKey::problems)). From 2.0.0 on.
 #[derive(Debug, Clone, PartialEq, Eq)]

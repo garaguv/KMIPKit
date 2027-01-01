@@ -20,7 +20,7 @@ use kmipkit::{
 use crate::migration::{MIGRATING_SUFFIX, Unfinished, links};
 use crate::rotation::{
     AnyClient, ENDS, Failed, KeyError, as_recipe, ends, is_pair, keeps, linked, names_in, now,
-    state, to_compare, today, unread,
+    state, to_compare, today, unread, which,
 };
 use crate::tag::PolicyTag;
 use crate::{Created, Guard, KeyRequest, Recipe, names};
@@ -340,12 +340,28 @@ impl Wanted<'_> {
     /// The key `id`, just made, once it is *Active* and right.
     async fn proved(&self, client: &mut AnyClient<'_>, id: &Identifier) -> Result<(), Stop> {
         let mut read = self.read(client, id).await?;
-        if state(&read.attributes) == Some(State::PreActive) && self.is_ours(&read) {
+        let mut looked = 0;
+        while state(&read.attributes) == Some(State::PreActive) && self.is_ours(&read) {
             let request =
                 ActivateRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
             let activated = client.send(&request).await;
-            activated.map_err(|why| Stop::Failed(Operation::Activate, why))?;
-            read = self.read(client, id).await?;
+            let again = match &activated {
+                Err(why) => why.looks_again(&mut looked),
+                Ok(_) => false,
+            };
+            if !again {
+                activated.map_err(|why| Stop::Failed(Operation::Activate, why))?;
+                read = self.read(client, id).await?;
+                break;
+            }
+            // Another connection may be to another server, whose `id` is another key.
+            let now = self.read(client, id).await?;
+            if which(&now) != which(&read) {
+                return Err(Stop::Key(KeyError::NotKnown(format!(
+                    "{id} was not activated: the connection was lost, and on the next one {id} is not the key that was made: its Initial Date or its names are others"
+                ))));
+            }
+            read = now;
         }
         if !self.is_ours(&read) {
             return Err(Stop::Key(KeyError::NotAsRecipe(format!(

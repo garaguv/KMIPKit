@@ -171,6 +171,8 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         let ports = once[case].iter().map(|(.., port)| port.to_string());
         ports.collect::<Vec<_>>().join(" ")
     });
+    let looks = fake::line::Line::script("rotates,GetAttributes:Closes:0");
+    let looks_port = servers::serve_line(&certificates, &looks);
     let repeats = servers::serve(&certificates, 0);
     repeats.state.lock().unwrap().repeats_names = true;
     let (signing, trusted) = policy_keys();
@@ -212,6 +214,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         .env("KMIP_TEST_LINKS_PORT", links.port.to_string())
         .env("KMIP_TEST_ONCE_PORTS", once_ports)
         .env("KMIP_TEST_KEY_PORTS", format!("{key_ports} {again}"))
+        .env("KMIP_TEST_LOOKS_PORT", looks_port.to_string())
         .env("KMIP_TEST_REPEATS_PORT", repeats.port.to_string())
         .env("KMIP_TEST_CASES", COMMON_CASES)
         .env(
@@ -235,6 +238,14 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         for (operation, line, _) in once.into_iter().flatten() {
             assert_eq!(line.sent(operation), 1, "{operation:?}");
         }
+        let sent = looks.sent.lock().unwrap();
+        let sent: Vec<_> = (sent.iter())
+            .filter_map(|message| message.batch_items[0].operation.known())
+            .filter(|operation| *operation != Operation::DiscoverVersions)
+            .collect();
+        let read = [Operation::Locate, Operation::GetAttributes];
+        let replaced = sent.iter().position(|its| *its == Operation::ReKey);
+        assert_eq!(sent[..replaced.unwrap()][2..], [read, read].concat());
     }
     let printed = String::from_utf8_lossy(&output.stdout).into_owned();
     (printed, server)
