@@ -816,6 +816,23 @@ pub(crate) fn as_recipe(
     }
 }
 
+impl Recipe {
+    /// For the program `kmipkit`: why the key `id`, with the attributes `read`, is not what
+    /// this says, or is not known to be; `None` if it is. Its mark is not looked at.
+    #[doc(hidden)]
+    pub fn why_not(
+        &self,
+        id: &Identifier,
+        read: &GetAttributesResponse,
+        object_type: ObjectType,
+        version: Version,
+    ) -> Option<String> {
+        let who = id.to_string();
+        let compared = as_recipe(read, self, object_type, PolicyTag::Off, version, &who);
+        compared.err().map(|why| why.to_string())
+    }
+}
+
 /// Whether a key has to have `item`, of a recipe, to be what it says ([`as_recipe`]).
 pub(crate) fn is_compared(item: &Ttlv) -> bool {
     [

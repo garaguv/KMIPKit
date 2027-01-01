@@ -90,9 +90,8 @@ impl Recipe {
     }
 
     /// The attributes of the key of `object_type` that it makes, of a pair the private or
-    /// the public one: for the programs of KMIPKit, which compare a key with them.
-    #[doc(hidden)]
-    pub fn attributes_of(&self, object_type: ObjectType) -> impl Iterator<Item = &Ttlv> {
+    /// the public one.
+    pub(crate) fn attributes_of(&self, object_type: ObjectType) -> impl Iterator<Item = &Ttlv> {
         let own = match object_type {
             ObjectType::PrivateKey => &self.private_key_attributes[..],
             ObjectType::PublicKey => &self.public_key_attributes,

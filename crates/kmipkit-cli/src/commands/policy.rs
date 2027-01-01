@@ -6,7 +6,7 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
-use kmipkit::codec::Naming;
+use kmipkit::client::UnreadableAttributes;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::ManagedObject;
@@ -838,19 +838,26 @@ fn differs(
         false => Tag::ReplacementObjectLink,
     };
     let compared = [
+        Tag::ObjectType,
         Tag::CryptographicAlgorithm,
         Tag::CryptographicLength,
         Tag::CryptographicUsageMask,
+        Tag::Sensitive,
+        Tag::Extractable,
     ];
     let mut call = client
         .get_attributes(&key.unique_identifier)
         .attribute(links)
+        .unreadable_attributes(UnreadableAttributes::Keep)
         .timeout(Some(in_time(until)?));
-    for tag in compared {
+    for tag in compared
+        .into_iter()
+        .filter(|tag| tag.is_defined_in(version))
+    {
         call = call.attribute(tag);
     }
-    let has = call.send()?.attributes;
-    let replaced = has.iter().any(|attribute| match attribute {
+    let read = call.send()?;
+    let replaced = read.attributes.iter().any(|attribute| match attribute {
         Attribute::Link(link) => link.link_type == LinkType::ReplacementObjectLink,
         Attribute::ReplacementObjectLink(_) => true,
         _ => false,
@@ -859,23 +866,7 @@ fn differs(
     if replaced {
         return Ok(None);
     }
-    for says in recipe.attributes_of(key.object_type) {
-        let Some(tag) = compared.into_iter().find(|tag| says.tag == *tag) else {
-            continue;
-        };
-        let is = has.iter().find(|attribute| attribute.tag() == tag);
-        let is = is.and_then(|attribute| attribute.encode(version).ok());
-        if is.as_ref().map(|is| &is.value) != Some(&says.value) {
-            let shown = |item| items::in_a_line(&items::shown_value(item, &Naming::default()));
-            return Ok(Some(format!(
-                "its {} is {}, and the recipe says {}",
-                tag.name(),
-                is.as_ref().map_or("not known".into(), shown),
-                shown(says)
-            )));
-        }
-    }
-    Ok(None)
+    Ok(recipe.why_not(&key.unique_identifier, &read, key.object_type, version))
 }
 
 /// A key to replace: its identifier, its name, its recipe and why.

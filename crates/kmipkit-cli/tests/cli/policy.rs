@@ -293,6 +293,44 @@ fn before() -> String {
     POLICY.replace("256", "128")
 }
 
+/// What keeps a key in the server is compared too, as the library does.
+#[test]
+fn a_key_that_may_leave_the_server_is_not_what_a_recipe_that_says_no_says() {
+    let lab = Lab::new("policy-migrate-extractable");
+    let with = |name: &str, says: &str| {
+        let policy = format!(
+            "format: 1
+name: kept
+recipes:
+  dek:
+    object_type: Symmetric Key
+    attributes: {{Cryptographic Algorithm: AES, Cryptographic Length: 256, {says}}}
+"
+        );
+        write(&lab, name, &policy)
+    };
+    let may = with("may.yaml", "Extractable: true");
+    lab.ok(&[
+        "key",
+        "create",
+        "--policy",
+        &may,
+        "--recipe",
+        "dek",
+        "--name",
+        "k",
+        "--activate",
+        "--json",
+    ]);
+    let found = |policy: &str| lab.ok(&["policy", "migrate", policy, "--dry-run", "--json"]);
+    assert_eq!(found(&may)["to_migrate"], serde_json::json!([]));
+    let kept = with("kept.yaml", "Extractable: false");
+    let why = found(&kept)["to_migrate"][0]["why"].to_string();
+    assert!(why.contains("Extractable"), "{why}");
+    lab.ok(&["policy", "migrate", &kept, "--yes", "--json"]);
+    assert_eq!(found(&kept)["to_migrate"], serde_json::json!([]));
+}
+
 #[test]
 fn a_pair_with_a_usage_for_both_and_another_for_one_key_is_as_its_recipe() {
     let lab = Lab::new("policy-migrate-pair");
@@ -380,7 +418,7 @@ fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
     );
     assert_eq!(
         found[0]["why"],
-        "its Cryptographic Length is 128, and the recipe says 256"
+        format!("the Cryptographic Length of {first} is 128, and the recipe \"dek\" says 256")
     );
     assert_eq!(dry["migrated"], serde_json::json!([]));
 
