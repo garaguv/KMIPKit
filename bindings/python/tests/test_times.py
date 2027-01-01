@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from kmipkit import (
+    Batch,
     Call,
     Client,
     ListenerOptions,
@@ -104,6 +105,12 @@ def test_a_batch_takes_no_other_name() -> None:
         batch.exchange_timeout = 5
         with pytest.raises(AttributeError, match="exchange_timeout_ms"):
             batch.exchange_timeout_ms = 5000  # type: ignore[attr-defined]
+
+        class Mine(Batch):
+            """A program's own, which keeps something in it."""
+
+        mine = Mine(client)
+        mine.exchange_timeout_ms = 1  # type: ignore[attr-defined]
 
 
 def test_a_time_of_a_transport_that_nothing_reads_is_refused() -> None:

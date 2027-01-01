@@ -200,8 +200,10 @@ class _Batch(BatchOperations, Uncopied, Generic[_C]):
     if not TYPE_CHECKING:  # with it, mypy would take any name
 
         def __setattr__(self, name: str, value: object) -> None:
-            # Nothing would read another name, and what it asked for would be lost.
+            # Nothing would read another name, and what it asked for would be lost. A
+            # class of the program may have names of its own.
             its = name in self.__dict__ or hasattr(type(self), name)
+            its = its or not type(self).__module__.startswith("kmipkit.")
             if "_made" in self.__dict__ and not its:
                 raise AttributeError(f"a {type(self).__name__} has no attribute {name!r} to set")
             super().__setattr__(name, value)

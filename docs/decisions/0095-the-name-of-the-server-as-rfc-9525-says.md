@@ -19,7 +19,8 @@ unless a program asked not to.
 3. **It is a new name**, and not the old one with its default turned. `require_subject_alt_name
    = false`, written in 1.6 for "as always", would now ask for less than the standard, and
    nobody would see it. Where there is no compiler to find the old name (an option of a
-   command, a variable, a line of a file, a property), it is an error that says the new one.
+   command, a line of a file), it is an error as any name that is not known; where nothing
+   looks at it, the strict check is done all the same.
 4. **A listener follows the same rule** with the names it is told of its servers, and has the
    same setting. So does the central server of crypto-agility.
 
