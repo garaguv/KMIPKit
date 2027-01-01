@@ -486,7 +486,19 @@ func TestCommonMessageAsItsType(t *testing.T) {
 			}
 			return made.ToItem()
 		}
-		made, err := again(must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[1]))))
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[1])))
+		if row[2] == "read_only" {
+			var read kmipkit.ResponseMessage
+			if err := read.FromItem(item); err != nil {
+				t.Fatal(row, err)
+			}
+			result := read.BatchItems[0]
+			expect(t, result.ResultStatus == kmipkit.ResultStatusOperationFailed && result.ResultReason == 0, fmt.Sprintf("%+v", result))
+			_, err := read.ToItem()
+			expect(t, err != nil && strings.Contains(err.Error(), "Result Reason"), fmt.Sprint(err))
+			continue
+		}
+		made, err := again(item)
 		if row[2] == "refused" {
 			expect(t, err != nil, fmt.Sprint(row, " is read"))
 			continue

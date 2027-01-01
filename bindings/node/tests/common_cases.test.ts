@@ -273,6 +273,13 @@ test('common_message_as_its_type', () => {
   for (const [type, data, result] of rows('message_as_its_type')) {
     const again = all[type!]!;
     const item = Item.decode(unhex(data!));
+    if (result === 'read_only') {
+      const read = types.responseMessage.fromItem(item);
+      assert.equal(read.batchItems[0]!.resultStatus, k.ResultStatus.OPERATION_FAILED);
+      assert.equal(read.batchItems[0]!.resultReason, null);
+      assert.throws(() => types.responseMessage.toItem(read), /Result Reason/);
+      continue;
+    }
     if (result === 'refused') {
       assert.throws(() => again(item), data);
       continue;

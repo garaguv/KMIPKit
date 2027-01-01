@@ -16,7 +16,7 @@ use std::time::Duration;
 use certificates::Certificates;
 use kmipkit::aio::{self, AsyncTransport, Exchange};
 use kmipkit::client::Retry;
-use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Enumeration, ObjectType, Operation};
 use kmipkit::{Client, ErrorKind, Version};
@@ -465,4 +465,324 @@ async fn common_agility_key_or_create_after_a_lost_answer() {
         }
         assert_eq!(line.sent(Operation::Create), 1, "{row:?}");
     }
+}
+
+/// Two recipes as they were (`before`) and as they are now: an AES key and a pair.
+fn of_two(before: bool) -> Policy {
+    let (length, curve) = if before {
+        (128, "ECDSA")
+    } else {
+        (256, "Ed25519")
+    };
+    let text = format!(
+        "format: 1
+name: two
+recipes:
+  dek:
+    object_type: Symmetric Key
+    attributes: {{Cryptographic Algorithm: AES, Cryptographic Length: {length}}}
+  signing:
+    object_type: Key Pair
+    attributes: {{Cryptographic Algorithm: {curve}, Cryptographic Length: 256}}
+    private_key_attributes: {{Cryptographic Usage Mask: [Sign]}}
+    public_key_attributes: {{Cryptographic Usage Mask: [Verify]}}
+"
+    );
+    Policy::from_yaml(&text).unwrap()
+}
+
+/// A key of `recipe` named `k`, on a line that closes the connection when it is told, and how
+/// a client of each kind rotates it, or migrates it.
+struct Closing {
+    line: fake::line::Line,
+    guard: Guard,
+    builder: kmipkit::client::ClientBuilder,
+    recipe: &'static str,
+    key: kmipkit_agility::Created,
+}
+
+impl Closing {
+    fn new(certificates: &Certificates, recipe: &'static str) -> Closing {
+        Closing::of(certificates, recipe, Version::V2_1)
+    }
+
+    /// In KMIP 3.0 the links are names, which are looked for.
+    fn of(certificates: &Certificates, recipe: &'static str, version: Version) -> Closing {
+        let newer = version == Version::V3_0;
+        let script = if newer {
+            "rotates-3.0,PreActive"
+        } else {
+            "rotates,PreActive"
+        };
+        let line = fake::line::Line::script(script);
+        line.server.0.lock().unwrap().links_by_name = newer;
+        let guard = Guard::new(of_two(true), Mode::Enforce);
+        let (closed, judge) = (line.once_closed(), guard.hook());
+        let builder = Client::builder("localhost")
+            .port(servers::serve_line(certificates, &line))
+            .tls(certificates.config())
+            .version(version)
+            .request_hook(move |message| {
+                closed(message);
+                judge(message)
+            });
+        let mut client = builder.clone().connect().unwrap();
+        let key = guard.create_key(&mut client, recipe, "k").unwrap();
+        for id in std::iter::once(&key.unique_identifier).chain(&key.public_key) {
+            client.activate(id).send().unwrap();
+        }
+        Closing {
+            line,
+            guard,
+            builder,
+            recipe,
+            key,
+        }
+    }
+
+    async fn run(
+        &self,
+        migrates: bool,
+        later: bool,
+    ) -> Result<Option<kmipkit_agility::Rotated>, KeyError> {
+        let (guard, recipe) = (&self.guard, self.recipe);
+        let options = kmipkit_agility::RotateOptions::default();
+        if migrates {
+            guard.set_policy(of_two(false));
+        }
+        if later {
+            let mut client = self.builder.clone().connect_async().await.unwrap();
+            return match migrates {
+                true => guard.migrate_async(&mut client, recipe, "k").await,
+                false => (guard.rotate_async(&mut client, recipe, "k", options).await).map(Some),
+            };
+        }
+        let mut client = self.builder.clone().connect().unwrap();
+        match migrates {
+            true => guard.migrate(&mut client, recipe, "k"),
+            false => guard.rotate(&mut client, recipe, "k", options).map(Some),
+        }
+    }
+}
+
+/// What changes a key goes on the connection where something was asked before: the connection
+/// is closed after each request in turn, and the next one never is a change.
+#[tokio::test]
+async fn a_key_is_changed_only_where_it_was_looked_at() {
+    use Operation::*;
+    let certificates = Certificates::new();
+    let (older, newer) = (Version::V2_1, Version::V3_0);
+    for (recipe, migrates, later, version) in [
+        ("dek", false, false, older),
+        ("dek", false, true, older),
+        ("signing", false, false, newer),
+        ("signing", false, true, older),
+        ("signing", false, true, newer),
+        ("dek", true, false, older),
+        ("signing", true, true, older),
+    ] {
+        for number in 0.. {
+            let on = Closing::of(&certificates, recipe, version);
+            let before = on.line.sent.lock().unwrap().len();
+            on.line.fail(number, fake::line::How::Closes);
+            let ended = on.run(migrates, later).await;
+            let sent = on.line.sent.lock().unwrap().clone();
+            let what = format!("{recipe} {migrates} {later} {number}: {ended:?}");
+            let Some(next) = sent.get(before + number + 1) else {
+                assert!(number > 3, "{what}");
+                break;
+            };
+            let next = next.batch_items[0].clone();
+            let (next, asked) = (next.operation.known().unwrap(), next.payload);
+            let changes = [
+                ReKey,
+                ReKeyKeyPair,
+                Activate,
+                AddAttribute,
+                ModifyAttribute,
+                DeleteAttribute,
+            ];
+            assert!(!changes.contains(&next), "{next:?}, {what}");
+            // What did not leave is sent once the key was read again.
+            if let Ok(Some(rotated)) = &ended {
+                use kmipkit_agility::RotationProblemKind::{NotActive, NotLinked};
+                let is_left = |it: &kmipkit_agility::RotationProblem| {
+                    [NotActive, NotLinked].contains(&it.kind)
+                };
+                assert!(!rotated.problems.iter().any(is_left), "{what}");
+            }
+            // Before there is a new key it is looked at again from the beginning, and it goes
+            // well.
+            let looked = |message: &kmipkit::protocol::message::RequestMessage| {
+                let operation = message.batch_items[0].operation.known().unwrap();
+                matches!(operation, Locate | GetAttributes)
+            };
+            if sent[before..=before + number].iter().all(looked) && !migrates {
+                assert_eq!(asked, sent[before].batch_items[0].payload, "{what}");
+                assert!(ended.unwrap().unwrap().problems.is_empty(), "{what}");
+            }
+        }
+    }
+}
+
+/// Both keys of a pair are looked at where they are replaced: what became of the first
+/// meanwhile counts.
+#[tokio::test]
+async fn both_keys_of_a_pair_are_looked_at_where_they_are_replaced() {
+    let certificates = Certificates::new();
+    for later in [false, true] {
+        let on = Closing::new(&certificates, "signing");
+        // After the private key was read.
+        on.line.fail(1, fake::line::How::Closes);
+        let id = on.key.unique_identifier.to_string();
+        on.line.between(2, move |server| {
+            server.0.lock().unwrap().change(&id, |_, state| {
+                *state = kmipkit::spec::State::Deactivated;
+                true
+            });
+        });
+        let ended = on.run(false, later).await;
+        assert!(matches!(ended, Err(KeyError::NotFound(_))), "{ended:?}");
+        assert_eq!(on.line.sent(Operation::ReKeyKeyPair), 0);
+    }
+}
+
+/// Always closed: nothing is replaced where nobody looked.
+#[tokio::test]
+async fn a_connection_that_is_always_lost_replaces_nothing() {
+    let certificates = Certificates::new();
+    for recipe in ["dek", "signing"] {
+        let on = Closing::new(&certificates, recipe);
+        (0..20).for_each(|number| on.line.fail(number, fake::line::How::Closes));
+        let Err(KeyError::Client(why)) = on.run(false, true).await else {
+            panic!("it was rotated")
+        };
+        assert!(why.is_connection_failure(), "{why:?}");
+        assert_eq!(on.line.sent(Operation::ReKey), 0);
+        assert_eq!(on.line.sent(Operation::ReKeyKeyPair), 0);
+    }
+}
+
+/// The key that was just made, and a new certificate, are activated though the connection is
+/// closed before: they are read again on the next one.
+#[tokio::test]
+async fn what_was_just_made_is_activated_on_the_next_connection() {
+    let certificates = Certificates::new();
+    for renews in [false, true] {
+        for number in 0.. {
+            let line = fake::line::Line::script("rotates");
+            let guard = Guard::new(of_two(true), Mode::Enforce);
+            let mut server = line.server.0.lock().unwrap();
+            server.leaves_pre_active = true;
+            if renews {
+                (server.issues, server.computes) = (true, false);
+                server.rekeyed_state = Some(kmipkit::spec::State::PreActive);
+                server.stock_certificates(Version::V2_1);
+            }
+            drop(server);
+            let builder = Client::builder("localhost")
+                .port(servers::serve_line(&certificates, &line))
+                .tls(certificates.config())
+                .version(Version::V2_1)
+                .request_hook(line.once_closed());
+            let mut client = builder.connect().unwrap();
+            let old = renews.then(|| {
+                let all = InventoryOptions::default();
+                let all = kmipkit_agility::certificates(&mut client, Duration::ZERO, all);
+                let all = all.unwrap().certificates;
+                let web = |one: &&kmipkit_agility::InventoryCertificate| {
+                    one.names.iter().any(|name| name == "web")
+                };
+                all.iter().find(web).unwrap().unique_identifier.clone()
+            });
+            let before = line.sent.lock().unwrap().len();
+            line.fail(number, fake::line::How::Closes);
+            let what = match old {
+                Some(old) => {
+                    let options = kmipkit_agility::RenewOptions::default();
+                    let ended =
+                        kmipkit_agility::renew_certificate(&mut client, &old, &options).unwrap();
+                    let what = format!("{number}: {ended:?}");
+                    let kinds = ended.problems.iter().map(|it| it.kind);
+                    let not_active = kmipkit_agility::RotationProblemKind::NotActive;
+                    assert!(!kinds.into_iter().any(|kind| kind == not_active), "{what}");
+                    what
+                }
+                None => {
+                    let ended = guard.key_or_create(&mut client, "dek", "k");
+                    let what = format!("{number}: {ended:?}");
+                    assert!(ended.is_ok_and(|ended| ended.created), "{what}");
+                    what
+                }
+            };
+            assert_eq!(line.sent(Operation::Activate), 1, "{what}");
+            if line.sent.lock().unwrap().len() <= before + number {
+                break;
+            }
+        }
+    }
+}
+
+/// One that has the identifier in another server is another key: it is not activated there.
+#[tokio::test]
+async fn another_key_with_the_identifier_is_not_activated() {
+    let certificates = Certificates::new();
+    for rotates in [false, true] {
+        let on = Closing::new(&certificates, "dek");
+        on.line.server.0.lock().unwrap().leaves_pre_active = true;
+        let before = on.line.sent.lock().unwrap().len();
+        let activated = on.line.sent(Operation::Activate);
+        // The read of the new key: after the two of the look, or the five, and what makes it.
+        let number = if rotates { 3 } else { 6 };
+        on.line.fail(number, fake::line::How::Closes);
+        on.line.between(number + 1, |server| {
+            server.0.lock().unwrap().change("fake-2", |attributes, _| {
+                attributes.retain(|its| !matches!(its, Attribute::InitialDate(_)));
+                attributes.push(Attribute::InitialDate(1));
+                true
+            });
+        });
+        let what = if rotates {
+            let rotated = on.run(false, false).await.unwrap().unwrap();
+            assert_eq!(rotated.state, Some(kmipkit::spec::State::PreActive));
+            format!("{rotated:?}")
+        } else {
+            let mut client = on.builder.clone().connect().unwrap();
+            let why = on.guard.key_or_create(&mut client, "dek", "another");
+            format!("{:?}", why.unwrap_err())
+        };
+        let sent = on.line.sent.lock().unwrap()[before..].to_vec();
+        assert!(
+            what.contains("is not the key that was made"),
+            "{what}, {sent:#?}"
+        );
+        assert_eq!(on.line.sent(Operation::Activate), activated, "{what}");
+    }
+}
+
+/// A migration reads the new key and the old one on one connection, or both again.
+#[tokio::test]
+async fn both_keys_of_a_migration_are_read_on_one_connection() {
+    let certificates = Certificates::new();
+    let sent = |on: &Closing| on.line.sent.lock().unwrap().clone();
+    let payload = |message: &kmipkit::protocol::message::RequestMessage| {
+        message.batch_items[0].payload.clone()
+    };
+    let first = Closing::new(&certificates, "dek");
+    let before = sent(&first).len();
+    first.run(true, false).await.unwrap().unwrap();
+    let all = sent(&first);
+    let names = |message: &_, id: &str| format!("{:?}", payload(message)).contains(id);
+    let at = (before..all.len() - 1)
+        .find(|at| {
+            let read = |at: usize| all[at].batch_items[0].operation == Operation::GetAttributes;
+            read(*at) && read(at + 1) && names(&all[*at], "fake-2") && names(&all[at + 1], "fake-1")
+        })
+        .unwrap();
+    let on = Closing::new(&certificates, "dek");
+    on.line.fail(at - before, fake::line::How::Closes);
+    on.run(true, false).await.unwrap().unwrap();
+    let again = sent(&on);
+    assert_eq!(payload(&again[at]), payload(&all[at]));
+    assert_eq!(payload(&again[at + 1]), payload(&all[at]));
 }

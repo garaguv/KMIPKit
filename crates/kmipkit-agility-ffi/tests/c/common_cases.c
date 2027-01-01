@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "../../../kmipkit-ffi/tests/c/cases.h"
 #include "kmipkit_agility.h"
@@ -1445,6 +1446,28 @@ static void common_agility_key_or_create_at_once(void)
     rows("agility_key_or_create_at_once", at_once);
 }
 
+/* The hook of the guard, once the server had time to close the connection. */
+static void late_hook(void *guard, const uint8_t *message, size_t len, kmip_verdict *verdict)
+{
+    nanosleep(&(struct timespec){.tv_nsec = 50000000}, NULL);
+    kmip_agility_hook(guard, message, len, verdict);
+}
+
+/* Of no case: the connection is closed after the key was read, and it is read again on the
+ * next one before it is replaced. tests/c.rs looks at what was sent. */
+static void a_key_is_read_again_where_it_is_replaced(void)
+{
+    struct connected on = connected("KMIP_TEST_LOOKS_PORT", KMIP_VERSION_2_1, DEK, late_hook);
+    kmip_agility_created old = make(on, "dek", "c-looks");
+    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_rotate(on.client, on.guard, "dek", "c-looks", NULL, &done, NULL, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(done.problems == 0);
+    kmip_agility_step_free(&done);
+    kmip_agility_created_free(&old);
+    disconnect(on);
+}
+
 /* Whether it is done with the client, and not over the pool. */
 static bool with_the_client;
 
@@ -1749,6 +1772,7 @@ int main(void)
     common_agility_cancelled_check_ends_its_request();
     common_agility_new_key_is_asked_for_once();
     common_agility_key_or_create_several();
+    a_key_is_read_again_where_it_is_replaced();
     common_agility_key_or_create_at_once();
     common_agility_key_or_create_after_a_lost_answer();
     common_agility_inventory_ends_in_time();

@@ -1040,6 +1040,205 @@ fn a_key_rotated_by_its_policy_that_cannot_be_used_is_told_by_the_exit_status() 
     }
 }
 
+/// The name passes to a newer key between the list and the rotation, while it is confirmed.
+#[test]
+fn a_key_that_is_not_the_listed_one_is_not_rotated() {
+    let lab = Lab::new("policy-not-listed");
+    let policy = write(&lab, "test.yaml", &due_policy(""));
+    let line = crate::fake::line::Line::script("rotates");
+    let port = crate::servers::serve_line(&lab.certificates, &line);
+    let made = lab.run_at(
+        port,
+        &[
+            "key",
+            "create",
+            "--activate",
+            "--json",
+            "--policy",
+            &policy,
+            "--recipe",
+            "dek",
+            "--name",
+            "data",
+        ],
+    );
+    assert_eq!(made.code, 0, "{}{}", made.out, made.err);
+    let old = made.json()["id"].as_str().unwrap().to_string();
+    let long_ago = Attribute::InitialDate(978_307_200);
+    let long_ago = kmipkit::protocol::operations::SetAttributeRequest::new(long_ago)
+        .with(|made| made.unique_identifier = Some(old.as_str().into()));
+    let mut other = Client::over(line.server.clone(), kmipkit::Version::V2_1);
+    other.send(&long_ago).unwrap();
+    let count = |line: &crate::fake::line::Line| line.sent.lock().unwrap().len();
+    let before = count(&line);
+    let listed = lab.run_at(port, &["policy", "rotate", &policy, "--dry-run", "--json"]);
+    assert_eq!(
+        listed.json()["due"][0]["id"],
+        old.as_str(),
+        "{}",
+        listed.out
+    );
+    let (id, requests) = (old.clone(), count(&line) - before);
+    line.between(requests, move |server| {
+        let mut other = Client::over(server.clone(), kmipkit::Version::V2_1);
+        other.rotate_key(id.as_str()).send().unwrap();
+    });
+    let stored = || line.server.0.lock().unwrap().stored();
+    let keys = stored();
+    let ran = lab.run_at(port, &["policy", "rotate", &policy, "--yes", "--json"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    let said = ran.json()["rotated"][0].clone();
+    let why = said["error"].as_str().unwrap_or_default();
+    assert!(why.contains(&format!("and not {old}")), "{said}");
+    // That of the other program, and no more.
+    assert_eq!(stored(), keys + 1);
+}
+
+/// The same of a migration, whether the other key is as the recipe says or not.
+#[test]
+fn a_key_that_is_not_the_listed_one_is_not_migrated() {
+    for as_it_says in [false, true] {
+        let lab = Lab::new(&format!("policy-migrate-not-listed-{as_it_says}"));
+        let (old, new) = (
+            write(&lab, "old.yaml", &before()),
+            write(&lab, "new.yaml", POLICY),
+        );
+        let line = crate::fake::line::Line::script("rotates");
+        let port = crate::servers::serve_line(&lab.certificates, &line);
+        let create = |policy: &str, name: &str| {
+            let args = ["--policy", policy, "--recipe", "dek", "--name", name];
+            let mut all = vec!["key", "create", "--activate", "--json"];
+            all.extend(args);
+            let made = lab.run_at(port, &all);
+            assert_eq!(made.code, 0, "{}{}", made.out, made.err);
+            made.json()["id"].as_str().unwrap().to_string()
+        };
+        let listed = create(&old, "data");
+        let other = create(if as_it_says { &new } else { &old }, "other");
+        let count = || line.sent.lock().unwrap().len();
+        let before = count();
+        // One by its name: the other one is not listed.
+        let args = [
+            "policy", "migrate", &new, "--name", "data", "--recipe", "dek", "--json",
+        ];
+        let dry = lab.run_at(port, &[&args[..], &["--dry-run"]].concat());
+        let found = dry.json()["to_migrate"][0].clone();
+        assert_eq!(found["id"], listed.as_str(), "{}{}", dry.out, dry.err);
+        // The plan begins where the migration does: it looks for the key by its name.
+        let planned = {
+            let sent = line.sent.lock().unwrap();
+            let by_its_name = |message: &kmipkit::protocol::message::RequestMessage| {
+                let item = &message.batch_items[0];
+                item.operation == Operation::Locate
+                    && format!("{:?}", item.payload).contains("\"data\"")
+            };
+            sent[before..].iter().position(by_its_name).unwrap()
+        };
+        let (from, to) = (listed.clone(), other.clone());
+        line.between(planned, move |server| {
+            let mut client = Client::over(server.clone(), kmipkit::Version::V2_1);
+            let name = || Attribute::Name(kmipkit::protocol::attributes::Name::new("data"));
+            let gone = client.delete_attribute(from.as_str(), Tag::Name);
+            gone.send().unwrap();
+            client.add_attribute(to.as_str(), name()).send().unwrap();
+        });
+        let stored = || line.server.0.lock().unwrap().stored();
+        let keys = stored();
+        let ran = lab.run_at(port, &[&args[..], &["--yes"]].concat());
+        assert_eq!(ran.code, 1, "{as_it_says}: {}{}", ran.out, ran.err);
+        let said = ran.json()["migrated"][0].clone();
+        let why = said["error"].as_str().unwrap_or_default();
+        assert!(
+            why.contains(&format!("is {other} now, and not {listed}")),
+            "{said}"
+        );
+        assert_eq!(stored(), keys);
+    }
+}
+
+/// A pair of which only the public key is another is listed by that one, and is replaced.
+#[test]
+fn a_pair_listed_by_its_public_key_is_migrated() {
+    let lab = Lab::new("policy-migrate-public");
+    let text = |usage: &str| {
+        format!(
+            "format: 1
+name: pairs
+recipes:
+  signing:
+    object_type: Key Pair
+    attributes: {{Cryptographic Algorithm: RSA, Cryptographic Length: 2048}}
+    public_key_attributes: {{Cryptographic Usage Mask: [{usage}]}}
+"
+        )
+    };
+    let old = write(&lab, "old.yaml", &text("Verify, Encrypt"));
+    let new = write(&lab, "new.yaml", &text("Verify"));
+    let args = ["--policy", &old, "--recipe", "signing", "--name", "k"];
+    let made = lab.ok(&[&["key", "create", "--activate", "--json"][..], &args].concat());
+    let done = lab.ok(&["policy", "migrate", &new, "--yes", "--no-trial", "--json"]);
+    let public = made["public_key"].as_str().unwrap();
+    assert_eq!(done["to_migrate"][0]["id"], public, "{done}");
+    assert!(done["migrated"][0]["id"].is_string(), "{done}");
+}
+
+/// Of a pair, both new keys are said.
+#[test]
+fn a_pair_rotated_by_its_policy_says_its_new_public_key() {
+    let lab = Lab::new("policy-rotated-pair");
+    let text = "format: 1
+name: pairs
+recipes:
+  signing:
+    object_type: Key Pair
+    rotate_every: 90 days
+    attributes: {Cryptographic Algorithm: RSA, Cryptographic Length: 2048}
+";
+    let policy = write(&lab, "pairs.yaml", text);
+    for json in [true, false] {
+        let name = format!("pair-{json}");
+        let made = lab.ok(&[
+            "key",
+            "create",
+            "--activate",
+            "--json",
+            "--policy",
+            &policy,
+            "--recipe",
+            "signing",
+            "--name",
+            &name,
+        ]);
+        let id = made["id"]
+            .as_str()
+            .or(made["private_key"].as_str())
+            .unwrap();
+        let long_ago = Attribute::InitialDate(978_307_200);
+        let long_ago = kmipkit::protocol::operations::SetAttributeRequest::new(long_ago)
+            .with(|made| made.unique_identifier = Some(id.into()));
+        lab.client().send(&long_ago).unwrap();
+        let mut args = vec!["policy", "rotate", &policy, "--yes"];
+        args.extend(json.then_some("--json"));
+        let ran = lab.run(&args);
+        assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+        let mut client = lab.client();
+        let public = format!("{name}-public");
+        let public = client.locate().name(public).send();
+        let public = public.unwrap().unique_identifiers;
+        let public = public.last().unwrap().to_string();
+        if json {
+            let rotated = ran.json()["rotated"][0].clone();
+            assert_eq!(rotated["public_key"], public.as_str(), "{rotated}");
+        } else {
+            assert!(
+                ran.out.contains(&format!("public key {public}")),
+                "{}",
+                ran.out
+            );
+        }
+    }
+}
+
 /// A list that may lack a key does not end as if all were right.
 #[test]
 fn a_list_that_is_not_complete_is_a_failure() {

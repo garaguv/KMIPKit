@@ -3,6 +3,7 @@
 
 use std::ffi::{c_char, c_void};
 
+use kmipkit::client::rotation::only_there;
 use kmipkit::client::{CallOptions, Pool, Settings};
 use kmipkit::protocol::operations::{Operation, Payload as _, Raw, RawMessages, Response};
 use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
@@ -211,7 +212,10 @@ pub struct kmip_call {
     pub message_extensions: kmip_list<*const kmip_item>,
     /// The request is never sent again once it may have reached the server,
     /// whatever `kmip_options.retry_also` says of its operation: for a request that
-    /// is one of several, which `kmipkit-agility` sends. With
+    /// is one of several, which `kmipkit-agility` sends. One of a client (not of a pool) that
+    /// changes an object that is there (*Re-key*, *Re-key Key Pair*, *Activate*, *Add*,
+    /// *Modify* and *Delete Attribute*) goes only on the connection that is open, where that
+    /// object was read: if it is lost, nothing is sent. With
     /// `kmip_batch_set_call`, of the whole batch. From 2.0.0 on.
     pub send_once: bool,
 }
@@ -372,7 +376,10 @@ impl Visitor for Sending<'_> {
             Answer::Payload(_) => {}
         }
         // SAFETY: the structures are those of the operation (kmipkit.h).
-        let (request, options) = unsafe { called::<Rq>(self.request, self.call, context) }?;
+        let (request, mut options) = unsafe { called::<Rq>(self.request, self.call, context) }?;
+        if options.once && only_there(Rq::Rust::OPERATION) {
+            self.client.stays(&mut options);
+        }
         match self.answer {
             Answer::Structure(response) => {
                 let answer = self.client.send_with(&request, &options)?;

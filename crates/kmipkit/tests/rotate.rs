@@ -21,9 +21,10 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Link};
 use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
-    AsynchronousIndicator, Enumeration, LinkType, ObjectType, Operation, RecommendedCurve,
-    ResultReason, State, Tag,
+    AsynchronousIndicator, CryptographicUsageMask, Enumeration, LinkType, ObjectType, Operation,
+    RecommendedCurve, ResultReason, State, Tag,
 };
+use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind};
 
 /// A client of one of the two kinds, and a synchronous one to look with.
@@ -579,4 +580,180 @@ fn the_new_key_that_is_not_known_is_named() {
             assert_eq!([of.left[0].sure, of.left[1].sure], known);
         });
     }
+}
+
+/// What another server has under the identifier of a new key.
+type Another = fn(&mut Vec<Attribute>, &mut State);
+
+/// Before the request `number` the key that is made `after` so many others since `old` is,
+/// in another server, what `another` says.
+fn elsewhere(way: &Way, number: usize, (old, after): (&Identifier, usize), another: Another) {
+    let old = old.to_string();
+    let (name, last) = old.rsplit_once('-').unwrap();
+    let new = format!("{name}-{}", last.parse::<usize>().unwrap() + after);
+    way.line.between(number, move |server| {
+        server.0.lock().unwrap().change(&new, |attributes, state| {
+            another(attributes, state);
+            true
+        });
+    });
+}
+
+/// The connection is lost between the look at the new key and its *Activate*: on another one
+/// the identifier may be of another key, which is not activated.
+#[test]
+fn a_new_key_is_looked_at_again_on_the_connection_that_activates_it() {
+    let others: [Another; 2] = [
+        |attributes, _| {
+            attributes.retain(|one| one.tag() != Tag::CryptographicUsageMask);
+            attributes.push(Attribute::CryptographicUsageMask(
+                CryptographicUsageMask::MAC_GENERATE,
+            ));
+        },
+        // One like it, which was made at another time.
+        |attributes, _| {
+            attributes.retain(|one| one.tag() != Tag::InitialDate);
+            attributes.push(Attribute::InitialDate(1));
+        },
+    ];
+    for another in others {
+        Way::each("rotates,PreActive", |way| {
+            let old = way.key();
+            // The old key, the Re-key and the new one.
+            way.line.fail(2, How::Closes);
+            elsewhere(way, 3, (&old, 1), another);
+            let rotated = way.rotate(&old).unwrap();
+            assert_eq!(way.sent(Operation::Activate), 0, "{:?}", rotated.problems);
+            assert_eq!(kinds(&rotated), "2", "{:?}", rotated.problems);
+            assert_eq!(rotated.state, Some(State::PreActive));
+        });
+    }
+}
+
+/// The link of a pair may be a name, which is looked for where the key was read.
+#[test]
+fn a_public_key_that_is_linked_by_its_name_is_looked_for_where_the_private_one_was_read() {
+    let linked = |way: &Way, private: &Identifier| {
+        let link = Identifier::Name("rotated-public".into());
+        let mut server = way.line.server.0.lock().unwrap();
+        server.change(&private.to_string(), |attributes, _| {
+            attributes.retain(|one| one.tag() != Tag::PublicKeyLink);
+            attributes.push(Attribute::PublicKeyLink(link));
+            true
+        });
+    };
+    Way::each("rotates-3.0", |way| {
+        let [private, _] = way.pair();
+        linked(way, &private);
+        way.line.fail(0, How::Closes);
+        let id = private.to_string();
+        way.line.between(1, move |server| {
+            server.0.lock().unwrap().change(&id, |_, state| {
+                *state = State::Deactivated;
+                true
+            });
+        });
+        let error = way.rotate(&private).unwrap_err();
+        assert!(error.to_string().contains("is Deactivated"), "{error}");
+        assert_eq!(way.sent(Operation::ReKeyKeyPair), 0);
+    });
+}
+
+/// A link that cannot be read may say that the key was replaced; one of another kind, whose
+/// object cannot be read, does not.
+#[test]
+fn a_replacement_link_that_cannot_be_read_is_not_none() {
+    for (script, tag) in [
+        ("rotates", Tag::Link),
+        ("rotates-3.0", Tag::ReplacementObjectLink),
+    ] {
+        Way::each(script, |way| {
+            let old = way.key();
+            way.rotate(&old).unwrap();
+            way.line.server.0.lock().unwrap().garbles = vec![tag];
+            let error = way.rotate(&old).unwrap_err();
+            assert_eq!(error.kind(), ErrorKind::InvalidResponse, "{error}");
+            assert!(
+                error.to_string().contains("was already replaced"),
+                "{error}"
+            );
+            assert_eq!(way.sent(Operation::ReKey), 1);
+        });
+    }
+    Way::each("rotates", |way| {
+        let old = way.key();
+        let kind = LinkType::ParentLink.value();
+        let fields = vec![
+            Ttlv::new(Tag::LinkType, Value::Enumeration(kind)),
+            Ttlv::new(Tag::LinkedObjectIdentifier, Value::Boolean(true)),
+        ];
+        let mut server = way.line.server.0.lock().unwrap();
+        server.change(&old.to_string(), |attributes, _| {
+            attributes.push(Attribute::Other(Ttlv::structure(Tag::Link, fields)));
+            true
+        });
+        drop(server);
+        assert_eq!(way.rotate(&old).unwrap().state, ACTIVE);
+    });
+}
+
+/// One that has another name, and did not take the place of this key.
+fn of_another(attributes: &mut Vec<Attribute>, _: &mut State) {
+    attributes.retain(|one| !matches!(one, Attribute::Name(_) | Attribute::Link(_)));
+    attributes.push(Attribute::Name("of-another".into()));
+}
+
+/// The connection is lost right after the *Re-key*: on the next one the new key is activated
+/// only if it says that it took the place of the old one, or has its names.
+#[test]
+fn a_new_key_that_is_first_seen_on_another_connection_has_to_be_the_one_that_was_made() {
+    Way::each("rotates,PreActive", |way| {
+        let old = way.key();
+        way.line.fail(1, How::Closes);
+        elsewhere(way, 2, (&old, 1), of_another);
+        let rotated = way.rotate(&old).unwrap();
+        assert_eq!(way.sent(Operation::Activate), 0, "{:?}", rotated.problems);
+        assert_eq!(kinds(&rotated), "1,2", "{:?}", rotated.problems);
+        assert_eq!(rotated.state, Some(State::PreActive));
+    });
+    // Another node of the same servers; and one that does not move the name, by the link.
+    for (script, problems) in [
+        ("rotates,PreActive", "-"),
+        ("rotates-3.0,PreActive", "-"),
+        ("rotates,PreActive,KeepsNames", "1,1"),
+        ("rotates-3.0,PreActive,KeepsNames", "1,1"),
+    ] {
+        Way::each(script, |way| {
+            let old = way.key();
+            way.line.fail(1, How::Closes);
+            let rotated = way.rotate(&old).unwrap();
+            assert_eq!(
+                (kinds(&rotated).as_str(), rotated.state),
+                (problems, ACTIVE)
+            );
+        });
+    }
+    // Of a pair, the public one too, though the private one was found there.
+    Way::each("rotates,PreActive", |way| {
+        let [private, public] = way.pair();
+        way.line.fail(2, How::Closes);
+        elsewhere(way, 3, (&public, 2), of_another);
+        let rotated = way.rotate(&private).unwrap();
+        assert_eq!(way.sent(Operation::Activate), 1, "{:?}", rotated.problems);
+        let states = (rotated.state, rotated.public_state);
+        assert_eq!(states, (ACTIVE, Some(State::PreActive)));
+    });
+}
+
+/// Somebody else activated the new key while the connection was lost.
+#[test]
+fn a_new_key_that_is_active_at_the_second_look_is_not_activated_again() {
+    Way::each("rotates,PreActive", |way| {
+        let old = way.key();
+        way.line.fail(2, How::Closes);
+        elsewhere(way, 3, (&old, 1), |_, state| *state = State::Active);
+        let rotated = way.rotate(&old).unwrap();
+        assert_eq!((kinds(&rotated).as_str(), rotated.state), ("-", ACTIVE));
+        assert_eq!(way.sent(Operation::Activate), 0);
+    });
 }

@@ -445,6 +445,13 @@ class CommonCasesTest {
         for (String[] row : rows("message_as_its_type")) {
             UnaryOperator<Item> again = types.get(row[0]);
             Item item = Item.decode(Encoding.TTLV, unhex(row[1]));
+            if (row[2].equals("read_only")) {
+                ResponseMessage read = ResponseMessage.of(item);
+                assertEquals(ResultStatus.OPERATION_FAILED, read.batchItems().getFirst().resultStatus());
+                assertEquals(0, read.batchItems().getFirst().resultReason());
+                assertTrue(assertThrows(KmipException.class, read::item).getMessage().contains("Result Reason"));
+                continue;
+            }
             if (row[2].equals("refused")) {
                 assertThrows(KmipException.class, () -> again.apply(item), row[1]);
                 continue;

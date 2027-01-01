@@ -28,7 +28,8 @@ server, a name that was moved.
    server and the object are looked at again. A client that waits for a server to come back and then
    destroys acts on what it read before, or on another server. After the third loss nothing else is sent, and
    a client with a connection for each request is refused: a look on one connection says nothing of who is at the
-   other end of the next.
+   other end of the next. The plan is read on one connection too: if it is lost between who the server is and
+   what the object is, both are asked again.
 6. **`confirmed` only if *Obliterate* went well and the server then says that there is no such object.** Not found
    at any other moment is not taken for destroyed: a server says so of what a client may not see.
 7. **KMIP 3.0 only**, refused before anything is sent in another version.

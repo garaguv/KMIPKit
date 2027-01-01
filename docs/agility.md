@@ -327,6 +327,22 @@ lost, but one of the two new keys has no name, and its program is told so as
 a problem. The library starts no
 thread for it: call it from one program, or one scheduled task.
 
+**One address may lead to several servers**, and an identifier may be another key in each. So, with a client, what
+changes a key goes only on the connection where it was looked at. If that connection is lost before, the key is looked at
+again on the next one, a few times, and if it goes on so nothing is replaced. A new key that is still to be activated is
+read again too, and it is activated there only if it is the one that was made. A migration does the same, and says what
+is left to do.
+
+- **A server that closes the connection after each answer** needs a client with
+  [a connection for each request](adding-a-server.md): with the connection that is kept by default nothing is changed
+  there. With one for each request the library cannot know that two of them lead to one server, so the address has to
+  lead always to the same one, or to servers with the same keys.
+- **In the languages other than Rust**, what changes a key goes where the request before it was answered, but what is only
+  read may go on another connection: of a pair, or of the two keys of a migration, it is the last one read that is
+  known to be there.
+- **An asynchronous pool** (not the asynchronous client of Rust) may send each request on another of its connections: all
+  of them have to lead to servers with the same keys.
+
 ### The inventory
 
 The inventory lists the keys the client can see: symmetric keys, private and
@@ -514,7 +530,8 @@ gives its answer, until there are no more. The requests and the result are those
    decrypt and encrypt again, and one names the output of the other, so that the plaintext does not
    leave the server. Those that say so go with *Ephemeral*.
 2. Send it with a client whose hook is the guard, as always, and of the KMIP version you said when you
-   began.
+   began. Send a request that changes a key on the connection where the ones before it were answered: the library
+   cannot see to it here, and another connection may lead to another server.
 3. Give the answer, or why there is none. **Give every failure**: some requests have to be
    refused (a tag that is not right, to know that the server looks at it), and once the server made a new
    key a failure does not end the task: the result has the new key, with what was left to do.

@@ -221,6 +221,16 @@ impl Line {
                     "KeepsNames" => server.keeps_names = true,
                     "SameKey" => server.rekeys = Some(Rekeys::None),
                     "OtherKey" => server.rekeys = Some(Rekeys::Shorter),
+                    // The public one of a new pair, in an identifier that C text cannot hold.
+                    "ZeroByte" => {
+                        drop(server);
+                        let change = Change(|item| {
+                            let fields = item.payload.as_mut().unwrap();
+                            let public = fields.last_mut().unwrap();
+                            public.value = Value::TextString("public\0key".into());
+                        });
+                        line.cut(Operation::ReKeyKeyPair, 0, How::Changes(change));
+                    }
                     "Hides" => server.refuses_once_rekeyed = vec![Operation::GetAttributes],
                     _ => panic!("not a step of a script: {step}"),
                 }

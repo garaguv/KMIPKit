@@ -2021,6 +2021,14 @@ impl Client {
         self.core.connection != Connection::PerRequest
     }
 
+    /// Has a request with these options go only on the connection there is, where its object
+    /// was looked at; or on one of its own, if each request has one. If that connection is
+    /// lost, the request is not sent. For `kmipkit-agility` and the C library.
+    #[doc(hidden)]
+    pub fn stays(&self, options: &mut CallOptions) {
+        options.opens = flow::after_a_look(self, 0);
+    }
+
     /// The KMIP version this client speaks.
     pub fn version(&self) -> Version {
         self.core.version
@@ -2152,7 +2160,7 @@ impl Client {
             .round_trip(&mut message, &options)
             .and_then(|(response, _)| {
                 // Whoever wrote the request reads the refusal; the trace is told.
-                let whole = response.encode().map_err(Error::InvalidResponse)?;
+                let whole = response.encode_received().map_err(Error::InvalidResponse)?;
                 answer = Some(Secret::new(ttlv::encode(&whole)?));
                 self.core.payload(&message, &response, &options.settings)
             });

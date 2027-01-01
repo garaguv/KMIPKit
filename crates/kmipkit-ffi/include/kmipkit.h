@@ -4891,7 +4891,10 @@ typedef struct kmip_call {
     /**
      * The request is never sent again once it may have reached the server,
      * whatever `kmip_options.retry_also` says of its operation: for a request that
-     * is one of several, which `kmipkit-agility` sends. With
+     * is one of several, which `kmipkit-agility` sends. One of a client (not of a pool) that
+     * changes an object that is there (*Re-key*, *Re-key Key Pair*, *Activate*, *Add*,
+     * *Modify* and *Delete Attribute*) goes only on the connection that is open, where that
+     * object was read: if it is lost, nothing is sent. With
      * `kmip_batch_set_call`, of the whole batch. From 2.0.0 on.
      */
     bool send_once;
@@ -5846,8 +5849,9 @@ typedef struct kmip_rotated_key {
  *
  * The *Re-key* is sent once, on the connection on which the key was read. If it has no clear
  * answer, the error has `interrupted` in `kmip_error_get_values`, and its text says how to know
- * whether there is a new key. Rotate a key from one place: two programs that do it at once may
- * replace it twice. This looks at no policy. From 2.0.0 on.
+ * whether there is a new key. So it is too, with what was done, if an identifier of the answer
+ * has a zero byte, which C text cannot hold. Rotate a key from one place: two programs that do it
+ * at once may replace it twice. This looks at no policy. From 2.0.0 on.
  */
 kmip_status kmip_rotate_key(
     kmip_client *client,

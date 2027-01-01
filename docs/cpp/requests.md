@@ -262,6 +262,7 @@ What to know of them
   `types::RequestMessage::from_item(message)`, and one that arrived with
   `types::ResponseMessage::from_item(Item::decode(Encoding::Ttlv, got.raw_ttlv))`.
   A payload is written as it is given: make it with the version of the header.
+  A result that says *Operation Failed* and has no *Result Reason* is read, but it is an error to write it.
 - **Other structures** are written as KMIP 2.1 writes them,
   or as 3.0 if they have fields only 3.0 has. A request sends each as its
   connection's version does, or fails if that version cannot say it. One of a

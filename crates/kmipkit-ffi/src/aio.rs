@@ -2420,6 +2420,7 @@ pub unsafe extern "C" fn kmip_async_rotate_key(
                 }
             },
             move |completion, result| {
+                let result = result.and_then(crate::rotate::held);
                 completion.complete::<crate::rotate::kmip_rotated_key>(result, context);
             },
         );

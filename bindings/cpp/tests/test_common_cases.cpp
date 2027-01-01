@@ -554,6 +554,16 @@ int main() {
                     return types::ResponseHeader::from_item(item).to_item();
                 };
                 const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[1]));
+                if (row[2] == "read_only") {
+                    const auto read = types::ResponseMessage::from_item(item);
+                    const auto& result = read.batch_items.at(0);
+                    KMIP_CHECK(result.result_status == spec::ResultStatus::OperationFailed);
+                    KMIP_CHECK(!result.result_reason);
+                    const std::string why = error_of<InvalidRequestError>(
+                        [&] { (void)read.to_item(); }, ErrorKind::InvalidRequest).what();
+                    KMIP_CHECK(why.find("Result Reason") != std::string::npos);
+                    continue;
+                }
                 if (row[2] == "refused") {
                     fails([&] { (void)again(item); });
                     continue;

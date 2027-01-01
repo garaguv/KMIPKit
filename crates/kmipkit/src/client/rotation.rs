@@ -6,6 +6,7 @@ use std::collections::HashSet;
 use std::fmt;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use super::flow::LOOKS;
 use crate::Version;
 use crate::pages::{After, Pages};
 use crate::protocol::Identifier;
@@ -33,6 +34,25 @@ pub trait Asks {
 
     /// Whether nothing more is to be asked for.
     fn is_lost(failed: &Self::Failed) -> bool;
+
+    /// Whether what changes the new key did not leave, since the connection on which the key
+    /// was read is lost: it is read again on another one. Of a client that does not keep to
+    /// one, never.
+    fn is_read_again(_: &Self::Failed) -> bool {
+        false
+    }
+
+    /// What is read of a new key besides, for [`is_made`](Asks::is_made).
+    fn to_prove(&self) -> &'static [Tag] {
+        &[]
+    }
+
+    /// Whether the new key, of which this was read, is the one that the *Re-key* made, and
+    /// not another with its identifier in another server; `named`, that it has the names of
+    /// the old one. A client that does not keep to one connection does not ask.
+    fn is_made(&self, _: &GetAttributesResponse, _named: bool) -> bool {
+        true
+    }
 }
 
 /// Why a key is not one that can be replaced, or is not the one that was to be.
@@ -78,6 +98,21 @@ impl<F> From<F> for Stop<F> {
 pub fn only_once(operation: spec::Operation) -> bool {
     use spec::Operation as O;
     !matches!(operation, O::Locate | O::Get | O::GetAttributes | O::Query)
+}
+
+/// Whether a request changes an object that was looked at: it goes only where the look was
+/// ([`Client::stays`](super::Client::stays)).
+pub fn only_there(operation: spec::Operation) -> bool {
+    use spec::Operation as O;
+    matches!(
+        operation,
+        O::ReKey
+            | O::ReKeyKeyPair
+            | O::Activate
+            | O::AddAttribute
+            | O::ModifyAttribute
+            | O::DeleteAttribute
+    )
 }
 
 /// Something that is not as it should be after a key was replaced, although the new one
@@ -307,6 +342,29 @@ pub fn date(read: &GetAttributesResponse, wanted: Tag) -> Option<i64> {
 pub fn unread(read: &GetAttributesResponse, tags: &[Tag]) -> Option<Tag> {
     let unread = |tag: &&Tag| read.unread_attributes.iter().any(|item| item.tag == **tag);
     tags.iter().find(unread).copied()
+}
+
+/// The attribute that may hold the link to what replaced a key, if it cannot be read: a
+/// *Link* whose *Link Type* says another thing does not.
+pub fn unread_replacement(read: &GetAttributesResponse) -> Option<Tag> {
+    let another = |item: &Ttlv| {
+        let Value::Structure(fields) = &item.value else {
+            return false;
+        };
+        let replaced = LinkType::ReplacementObjectLink.value();
+        fields.iter().any(|field| {
+            field.tag == Tag::LinkType
+                && matches!(&field.value, Value::Enumeration(kind) if *kind != replaced)
+        })
+    };
+    read.unread_attributes.iter().find_map(|item| {
+        let tag = item.tag.known()?;
+        let may = match tag {
+            Tag::Link => !another(item),
+            tag => tag == Tag::ReplacementObjectLink,
+        };
+        may.then_some(tag)
+    })
 }
 
 /// Since when the key with the attributes `read` is in use: the later of two
@@ -689,16 +747,18 @@ pub async fn finish<A: Asks>(
     client: &mut A,
     id: &Identifier,
     wanted: &Wanted<'_>,
-    is_same: impl FnOnce(&GetAttributesResponse) -> Result<(), Why>,
+    is_same: impl Fn(&GetAttributesResponse) -> Result<(), Why>,
     problems: &mut Vec<KeyProblem>,
 ) -> Finished {
     use KeyProblemKind::{Dates, NameNotMoved, NotActive, NotAsReplaced, Unread};
     let mut problem = |kind, message| problems.push(KeyProblem { kind, message });
-    let asked = TO_ROTATE
+    let asked: Vec<AttributeReference> = TO_ROTATE
         .into_iter()
         .map(Into::into)
-        .chain(wanted.also.clone());
-    let read = match attributes(client, id, asked).await {
+        .chain(wanted.also.clone())
+        .chain(client.to_prove().iter().copied().map(Into::into))
+        .collect();
+    let mut read = match attributes(client, id, asked.clone()).await {
         Ok(read) => read,
         Err(error) => {
             problem(
@@ -745,13 +805,57 @@ pub async fn finish<A: Asks>(
             same: false,
         };
     }
-    if now == Some(State::PreActive) && !wanted.waits {
+    let named = !wanted.names.is_empty() && without.is_empty();
+    if now == Some(State::PreActive) && !wanted.waits && !client.is_made(&read, named) {
+        problem(
+            NotActive,
+            format!(
+                "the new key {id} was not activated: the connection was lost after the Re-key, and on the next one {id} does not say that it took the place of the old key, nor has its names"
+            ),
+        );
+    } else if now == Some(State::PreActive) && !wanted.waits {
         let request =
             ActivateRequest::default().with(|made| made.unique_identifier = Some(id.clone()));
+        let mut looked = 0;
         // Asked again: it may say it did, and not have done it.
-        let activated = match client.ask_for(&request).await {
-            Ok(_) => attributes(client, id, [Tag::State.into()]).await,
-            Err(error) => Err(error),
+        let activated = loop {
+            match client.ask_for(&request).await {
+                Ok(_) => break attributes(client, id, [Tag::State.into()]).await,
+                Err(error) if A::is_read_again(&error) && looked < LOOKS => looked += 1,
+                Err(error) => break Err(error),
+            }
+            // Another connection may be to another server, whose `id` is another key.
+            let again = match attributes(client, id, asked.clone()).await {
+                Ok(again) => again,
+                Err(error) => break Err(error),
+            };
+            let of_whom = |read: &GetAttributesResponse| {
+                let names: HashSet<String> = names_in(&read.attributes).into_iter().collect();
+                (date(read, Tag::InitialDate), names)
+            };
+            let why = match is_same(&again) {
+                Err(why) => why.to_string(),
+                Ok(()) if of_whom(&again) != of_whom(&read) => {
+                    "its Initial Date or its names are others".into()
+                }
+                // Another program did it meanwhile.
+                Ok(()) if state(&again.attributes) == Some(State::Active) => break Ok(again),
+                Ok(()) => {
+                    read = again;
+                    continue;
+                }
+            };
+            problem(
+                NotActive,
+                format!(
+                    "the new key {id} was not activated: the connection was lost, and on the next one {id} is not the key that was made: {why}"
+                ),
+            );
+            return Finished {
+                state: now,
+                read: Some(read),
+                same: true,
+            };
         };
         match activated.map(|read| state(&read.attributes)) {
             Ok(read) => {
