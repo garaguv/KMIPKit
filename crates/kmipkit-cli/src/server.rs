@@ -78,26 +78,6 @@ pub const SECRETS: &[(&str, &str)] = &[
 /// command line takes them and does nothing with them.
 pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait", "find-timeout", "remember-labels"];
 
-/// A setting that a version took away, and what to write now.
-const GONE: (&str, &str, &str) = (
-    "require-subject-alt-name",
-    "KMIP_REQUIRE_SUBJECT_ALT_NAME",
-    "it is what is always done from 2.0.0 on: take it out; for a certificate with only a Common Name, \
-     allow-common-name: true",
-);
-
-/// Why the setting `name` is not one, if a version took it away.
-pub fn gone(name: &str) -> Option<String> {
-    let (setting, _, now) = GONE;
-    (name == setting).then(|| format!("{name}: {now}"))
-}
-
-/// The same of a variable of the environment, which nothing else would say.
-pub fn gone_variable() -> Option<String> {
-    let (_, name, now) = GONE;
-    variable(name).map(|_| format!("{name}: {now}"))
-}
-
 /// What is wrong with a setting, with a hint or, if it is badly written, none.
 pub struct Problem {
     pub message: String,
@@ -205,9 +185,9 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
                 settings.insert(key.to_string(), value);
             }
             _ => {
-                return Err(at(gone(key).unwrap_or_else(|| {
-                    format!("`{key}` is not expected here (docs/cli.md#the-configuration-file)")
-                })));
+                return Err(at(format!(
+                    "`{key}` is not expected here (docs/cli.md#the-configuration-file)"
+                )));
             }
         }
     }

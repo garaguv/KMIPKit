@@ -62,7 +62,6 @@ import { DetectedProfile, settingsFromC } from './profiles.ts';
 import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
 import { Daily, PostQuantumReadiness } from './daily.ts';
-import { removed } from './removed.ts';
 import type { Given } from './structure.ts';
 import type { RevocationReason } from './types.ts';
 import {
@@ -1272,11 +1271,6 @@ export class AsyncPool extends Daily {
     });
   }
 }
-removed(Pool.prototype, { get: 'acquire()', tryGet: 'tryAcquire()' });
-removed(AsyncPool.prototype, {
-  sendBatch: 'batch.send()',
-  setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
-});
 
 /**
  * One connection of an `AsyncPool`, kept for several requests: what `await pool.acquire()` gives. It

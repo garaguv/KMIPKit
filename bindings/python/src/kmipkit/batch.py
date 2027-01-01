@@ -40,7 +40,6 @@ from ._core import (
     _given,
 )
 from ._life import Life, Uncopied, received, taken
-from ._removed import in_seconds, without
 from ._values import Time, flag, kept, limit, number, set_field, text
 from .constants import Encoding, Operation
 from .errors import InvalidRequest, KmipError, check, error_from
@@ -70,7 +69,6 @@ def _free(handle: int) -> None:
     _lib().kmip_batch_free(handle)
 
 
-@without(**in_seconds("exchange_timeout"))
 class _Batch(BatchOperations, Uncopied, Generic[_C]):
     """Requests to send in one message, with `send`, by the client or the pool
     it is made for, whose `batch()` is one without options.
@@ -197,6 +195,16 @@ class _Batch(BatchOperations, Uncopied, Generic[_C]):
         self.values_as_given = values_as_given
         # As `Call._send_once`, of the whole message.
         self._send_once = False
+        self._made = True
+
+    if not TYPE_CHECKING:  # with it, mypy would take any name
+
+        def __setattr__(self, name: str, value: object) -> None:
+            # Nothing would read another name, and what it asked for would be lost.
+            its = name in self.__dict__ or hasattr(type(self), name)
+            if "_made" in self.__dict__ and not its:
+                raise AttributeError(f"a {type(self).__name__} has no attribute {name!r} to set")
+            super().__setattr__(name, value)
 
     @property
     def requests(self) -> tuple[Request[Any], ...]:

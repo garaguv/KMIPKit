@@ -247,10 +247,6 @@ def test_common_client_changed_while_open(servers: Servers) -> None:
         assert sent(about) == "taken"
         open_.set_settings(Settings(unreadable_attributes=UnreadableAttributes.FAIL))
         assert sent(about) == "refused"
-        # What a program of 1.x wrote is told what to write now.
-        assert not hasattr(open_, "set_unreadable_attributes")
-        with pytest.raises(AttributeError, match=r"2\.0\.0 on: write set_settings"):
-            open_.set_unreadable_attributes(UnreadableAttributes.KEEP)
         open_.set_settings(Settings(mask_names=MaskNames.NUMBER))
         assert open_.settings().mask_names == MaskNames.NUMBER
 
@@ -374,14 +370,6 @@ def test_common_transfer_that_cannot_begin(servers: Servers, tmp_path: Path) -> 
         transfer.run(old, new, "old", journal, everything=True, wrapping_key=keys)
     assert not refused.value.nothing_was_sent
     assert servers.holds(target) == 1
-
-
-def test_an_old_name_says_the_new_one(servers: Servers) -> None:
-    with kmipkit.Pool(to(servers, servers.tls_port), 1) as pool:
-        for old, now in (("get", r"acquire\(\)"), ("try_get", r"try_acquire\(\)")):
-            assert not hasattr(pool, old)
-            with pytest.raises(AttributeError, match=now):
-                getattr(pool, old)
 
 
 def test_common_transfer_that_says_nothing(servers: Servers, tmp_path: Path) -> None:

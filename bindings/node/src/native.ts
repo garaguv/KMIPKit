@@ -359,12 +359,7 @@ let core: Library<ffi.Functions> | undefined;
  * A library of another binary interface (`abiVersion()`) is refused, with a
  * `LibraryError` that names the file and both numbers.
  */
-export function loadLibrary(path?: string, ...more: never[]): void {
-  if (more.length > 0) {
-    throw new TypeError(
-      'loadLibrary takes the path alone: the binary interface is always checked, from 2.0.0 on',
-    );
-  }
+export function loadLibrary(path?: string): void {
   if (path !== undefined && typeof path !== 'string') {
     throw new TypeError(`the path of the library is a string, not ${typeof path}`);
   }

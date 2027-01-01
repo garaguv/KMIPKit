@@ -355,11 +355,6 @@ test('common_client_changed_while_open', async () => {
     assert.equal(await sent(), 'taken');
     await open.setSettings({ unreadableAttributes: k.UnreadableAttributes.FAIL });
     assert.equal(await sent(), 'refused');
-    // What a program of 1.x wrote is told what to write now.
-    assert.throws(
-      () => (open as never)['setUnreadableAttributes'],
-      /2\.0\.0 on: write setSettings/,
-    );
     await open.setSettings({ maskNames: k.MaskNames.NUMBER });
     const settings = await open.settings();
     assert.equal(settings.maskNames, k.MaskNames.NUMBER);

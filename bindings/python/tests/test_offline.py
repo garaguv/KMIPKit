@@ -207,8 +207,6 @@ def test_a_library_of_another_abi_is_refused() -> None:
         "use a release of kmipkit_c with ABI 99 (docs/releases.md)"
     )
     assert _library.abi_problem(abi, abi) is None
-    with pytest.raises(TypeError, match="check_abi"):
-        kmipkit.load_library(check_abi=False)  # type: ignore[call-arg]
 
 
 def test_a_library_in_the_working_directory_is_not_loaded() -> None:

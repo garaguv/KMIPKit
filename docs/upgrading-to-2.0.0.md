@@ -19,7 +19,8 @@ openssl s_client -connect HOST:5696 </dev/null | openssl x509 -noout -ext subjec
 
 If there is no name there, ask for another certificate. Until there is one, `allow_common_name` takes it, in every language
 and program ([its names](tls-recipes.md#the-name-of-the-server)). `require_subject_alt_name` is gone: it is what is always
-done. A listener that is told the names of its servers follows the same rule, and so does a
+done. Take it out: it is an error where a name that is not known is one, and nothing looks at it in ASP.NET Core nor in a
+variable of the command line. A listener that is told the names of its servers follows the same rule, and so does a
 central server that is told those of its clients (`server_names`, `--client-name`).
 
 ## The version of the language
@@ -42,7 +43,7 @@ The program compiles, and does another thing. Look at these first.
 | `create_symmetric_key` with an algorithm of HMAC | It is refused, before anything is sent | `create_hmac_key(hash, length)` |
 | The usage of a pair, in its common attributes | It takes the place of that of the purpose, in both keys | Nothing. `.usage(private, public)` says one for each |
 | An attribute that an object has only one of, said twice to the call that makes the object: *Cryptographic Usage Mask*, *Activation Date*, *Protection Period*, *Protection Level*, *Quantum Safe* | One is sent, and it was both: the last one said takes the place of the one before. In C, Python and Node.js it is so with a usage that is added twice to a list of attributes (`add_usage`), and not with the other attributes of a list. In Python and Node.js the usage in `attributes` goes before the `usage` of the call | Say it once. Where both are written, look at which one is the last: `create(..., usage=a, attributes=b)` sends the mask of `b` |
-| The times of Python | In seconds, a number or a `timedelta`: `timeout_ms=5000` is `timeout=5`. The old names are an error that says the new one with its number | **Divide by 1000**, and not only change the name: `timeout=5000` is 83 minutes. In a transport of the program, `limit_next_exchange(milliseconds)` is `limit_exchange(seconds)` |
+| The times of Python | In seconds, a number or a `timedelta`: `timeout_ms=5000` is `timeout=5`. The old names are not there: to give one is an error | **Divide by 1000**, and not only change the name: `timeout=5000` is 83 minutes. In a transport of the program, `limit_next_exchange(milliseconds)` is `limit_exchange(seconds)`, and `exchange_timeout_ms` is `exchange_timeout`. An attribute that `Options`, `ListenerOptions`, `Retry`, `Call` or a batch do not have cannot be set: keep what is yours elsewhere |
 | `nothing_was_sent` of an error of a key, an envelope, a cloud or a transfer | True if the call ended before it sent anything. It was always false | Nothing, unless the program repeats by it: it repeats these too, which is safe |
 | Crypto-agility: two keys, or two certificates, of an inventory in Java | They are equal if all they have is; the algorithms and `quantumSafe` did not count | Compare their identifiers, if that is the question |
 | Crypto-agility: `store.onChange` of Node.js, in the function that gives the store its connection | Fails with `ERR_KMIP_REENTRANT` | Set the listener before, or after |
@@ -98,8 +99,6 @@ The program compiles, and does another thing. Look at these first.
 | C, crypto-agility: `kmip_agility_inventory_with`, `kmip_agility_certificates_with`, and those of `_start` | The names without `_with`, which take the options, or null, in place of the size of the pages; `kmip_agility_inventory_start` takes a guard, or null, before them |
 | Rust: `Error::Byok { step, hint, error }` | `Error::Interrupted(of)`: `of.message`, `of.error`, `of.left`, and `error.hint()` |
 | Java, C#: `client.activate(request)`, `client.Activate(request)`, `pool.ActivateAsync(request)`, and those of every operation | `client.send(request)`, `client.Send(request)`, `pool.SendAsync(request)`; in C#, `client.Send(new ActivateRequest { ... })`, as `new() { ... }` does not say which. `client.activate("id").send()` is as it was |
-
-In Python and Node.js the error of an old name says the new one.
 
 ## What has another type
 

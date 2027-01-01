@@ -39,7 +39,6 @@ from . import kem as _kem
 from ._core import Bytes, Call, Id, Request, Response
 from ._life import Life, closed_meanwhile, received, taken
 from ._logs import in_a_line
-from ._removed import Removed
 from ._values import Time, buffer, milliseconds, number, seconds, spoken, wipe
 from .client import (
     Refuse,
@@ -50,7 +49,6 @@ from .client import (
     _that_answers,
     _trace_function,
     fail_reply,
-    in_time,
     options_to_c,
     pool_wait,
     say_carried,
@@ -618,7 +616,9 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     of its requests, holds the carrier."""
     reference = weakref.ref(carrier)
     say_carried(c := _ffi.kmip_async_transport(), carrier.transport)
-    in_time(carrier.transport)
+    if hasattr(carrier.transport, "exchange_timeout_ms"):
+        # Nothing would read it, and the exchanges would have another limit.
+        raise TypeError("the exchange_timeout of a transport is in seconds, without _ms")
     limited = callable(getattr(carrier.transport, "limit_exchange", None))
     timeout_ms = milliseconds(
         getattr(carrier.transport, "exchange_timeout", 0), "AsyncTransport.exchange_timeout"
@@ -725,8 +725,6 @@ class AsyncPool(_Changeable, AsyncOperations):
     `await pool.acquire()` takes one of its connections, for several requests
     that go over the same one (`AsyncClient`).
     """
-
-    send_batch = Removed("write batch.send()")
 
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_async_pool_add_credential",

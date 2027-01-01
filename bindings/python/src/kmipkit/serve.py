@@ -51,7 +51,6 @@ from typing import Any
 from . import _convert, _ffi, _library
 from ._core import Request, Response
 from ._life import Life, Uncopied, received, taken
-from ._removed import in_seconds, without
 from ._values import Time, limit, milliseconds, set_field
 from .constants import Encoding, EndpointRole, ResultReason, ServeEnd, Version
 from .errors import LIBRARY_PREFIX, ClosedError, InvalidArgument, ListenerClosed, check
@@ -451,10 +450,7 @@ def message_length(header: bytes, max_message_size: int = 0) -> int:
     return length.value
 
 
-@without(
-    **in_seconds("timeout", "accept_timeout", "handshake_timeout", "message_timeout"),
-)
-@dataclass(kw_only=True)
+@dataclass(kw_only=True, slots=True, weakref_slot=True)
 class ListenerOptions:
     """Where servers connect to.
 

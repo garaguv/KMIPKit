@@ -311,9 +311,6 @@ async fn the_settings_of_tls_reach_the_connection() {
     let spec = json!({"port": named.port, "serverName": "kms.example.com"});
     tried(spec, "KmipTls", "Subject Alternative Name").await;
     tried(json!({"allowCommonName": true}), "Connected", "").await;
-    let gone = json!({"requireSubjectAltName": true});
-    tried(gone, "InvalidSpec", "allowCommonName: true").await;
-    tried(json!({"requireSubjectAltName": null}), "Connected", "").await;
     let back = json!({"port": lab.kms.port, "serverName": null, "allowCommonName": null});
     tried(back, "Connected", "").await;
     let good = json!({"minimumTlsVersion": "1.3", "cipherSuites": "TLS_AES_128_GCM_SHA256", "groups": "secp384r1",

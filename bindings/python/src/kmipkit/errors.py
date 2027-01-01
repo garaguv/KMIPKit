@@ -37,7 +37,6 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from . import _ffi, _library, constants
 from ._names import CONSTANT_PREFIXES, NAMES
-from ._removed import in_seconds, without
 from .constants import Encoding, Origin, Status, TtlvProblem
 
 if TYPE_CHECKING:
@@ -51,7 +50,6 @@ class ClosedError(ValueError):
     `ValueError`, which it still is."""
 
 
-@without(**in_seconds("waited"))
 @dataclass(frozen=True, kw_only=True)
 class ErrorValues:
     """What an error knows as values, apart from its text

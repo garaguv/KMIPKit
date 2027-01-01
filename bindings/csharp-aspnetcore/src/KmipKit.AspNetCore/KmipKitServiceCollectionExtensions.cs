@@ -97,10 +97,6 @@ public static class KmipKitServiceCollectionExtensions
         {
             throw Wrong("Host", "not set: the server is required");
         }
-        if (settings.RequiresAltName)
-        {
-            throw Wrong("RequireSubjectAltName", KmipKitOptions.AltNameIsGone);
-        }
         var options = new ClientOptions { Host = settings.Host };
         switch (settings.Transport)
         {

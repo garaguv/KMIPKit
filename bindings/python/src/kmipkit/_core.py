@@ -9,7 +9,6 @@ from ctypes import c_int32
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeAlias, TypeVar
 
-from ._removed import in_seconds, without
 from ._values import Time, number
 from .constants import (
     DataKind,
@@ -162,8 +161,7 @@ class HeaderFields:
         return dataclasses.replace(fallback, **said)
 
 
-@without(**in_seconds("exchange_timeout"))
-@dataclass(kw_only=True)
+@dataclass(kw_only=True, slots=True, weakref_slot=True)
 class Call:
     """What a request is sent with besides its own fields.
 

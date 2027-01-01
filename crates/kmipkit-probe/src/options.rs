@@ -296,9 +296,6 @@ pub(crate) fn check_variables(
         if !name.starts_with(VARIABLES) {
             continue;
         }
-        if variable(GONE) == name {
-            return Err(format!("{name} {GONE_NOW}"));
-        }
         if !FLAGS.iter().any(|flag| variable(flag.name) == name) {
             return Err(format!(
                 "{name}: no option has that variable (--help lists them)"
@@ -310,11 +307,6 @@ pub(crate) fn check_variables(
     }
     Ok(())
 }
-
-/// An option that 2.0.0 took away, and what to write now.
-const GONE: &str = "require-subject-alt-name";
-const GONE_NOW: &str = "is what is always done from 2.0.0 on: take it out; for a certificate \
-     with only a Common Name, --allow-common-name";
 
 /// Reads the command line `arguments`, and the environment through
 /// `environment` (given the name of a variable, its value).
@@ -334,10 +326,7 @@ pub fn parse(
             None => (body, None),
         };
         let Some(flag) = FLAGS.iter().find(|flag| flag.name == name) else {
-            return Err(match name {
-                GONE => format!("--{name} {GONE_NOW}"),
-                _ => format!("--{name}: no such option (--help lists them)"),
-            });
+            return Err(format!("--{name}: no such option (--help lists them)"));
         };
         if name == PASSPHRASE {
             return Err(format!(

@@ -184,9 +184,6 @@ pub struct KmipConnectionSpec {
     /// for only there.
     #[serde(default)]
     pub allow_common_name: bool,
-    /// Gone from 2.0.0 on, and refused: it is what is always done.
-    #[serde(default)]
-    pub require_subject_alt_name: Option<bool>,
     /// Makes a whole TLS handshake for every connection. Default: `false`, a
     /// later connection offers the TLS session of an earlier one.
     #[serde(default)]

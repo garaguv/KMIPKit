@@ -1708,21 +1708,6 @@ fn a_common_name_is_not_taken_unless_told_so() {
     let probe = ["probe", "--read-only", "--out", &out];
     let refused = lab.run(&[&probe, &named[..]].concat());
     assert_ne!(refused.code, 0, "{}", refused.out);
-    // The old name, wherever it is written, says the new one.
-    let gone = "allow-common-name: true";
-    let refused = check(&["--require-subject-alt-name", "true"]);
-    assert!(
-        refused.code == 2 && refused.err.contains(gone),
-        "{}",
-        refused.err
-    );
-    let variable = [("KMIP_REQUIRE_SUBJECT_ALT_NAME", "false")];
-    let refused = lab.bare(&["info", "--host", "elsewhere.invalid"], &variable);
-    assert!(
-        refused.code == 2 && refused.err.contains(gone),
-        "{}",
-        refused.err
-    );
 }
 
 #[test]

@@ -458,8 +458,7 @@ impl Pool {
     ///
     /// Dropping every clone of a pool closes it too, but a client it lent
     /// goes on working until it is dropped. It does not wait for the calls under
-    /// way: [`close_and_wait`](Pool::close_and_wait) does. It was `close` before
-    /// 2.0.0.
+    /// way: [`close_and_wait`](Pool::close_and_wait) does.
     pub fn close_now(&self) {
         let mut state = self.lock();
         if self.shared.lender.closed.swap(true, Ordering::SeqCst) {
