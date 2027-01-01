@@ -95,8 +95,8 @@ encrypted. From 2.0.0 on it does what
 [rotating a key in one call](../shortcuts.md#rotating-a-key-or-a-pair-in-one-call) says: a key that is not
 *Active*, or that was replaced already, is refused before anything changes, and the new one is left *Active*. What is
 not as it should be once it is made is in lines that begin with `problem:`. The exit status is then 1 if the new key is
-not *Active*, has not the name, is not as the old one or has dates that have passed: **there is a new key all the same**,
-so look at it, and do not rotate again. It is 0 if something could only not be read. In a scheduled task give the
+not *Active*, or is not known to be (of a pair, either of the two), has not the name, is not as the old one or has dates that have passed: **there is a new key all the same**,
+so look at it, and do not rotate again. It is 0 if only something else could not be read. In a scheduled task give the
 identifier of the key that is in use, which changes each time: the one of a replaced key is refused. To rotate by a
 policy's recipe, see `kmipkit policy rotate`.
 

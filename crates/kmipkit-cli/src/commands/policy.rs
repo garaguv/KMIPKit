@@ -521,6 +521,12 @@ fn rotate_due(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result
                     text.push_str(&format!("  problem: {}\n", one_line(problem)));
                 }
                 rotated.push(json!({"name": name, "replaced": id, "id": done.created.unique_identifier.to_string(), "problems": problems}));
+                let public_state = done
+                    .created
+                    .public_key
+                    .is_some()
+                    .then_some(done.public_state);
+                failed |= super::key::unusable(done.problems, done.state, public_state);
             }
             Err(error) => {
                 failed = true;

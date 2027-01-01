@@ -18,10 +18,11 @@ use kmipkit::client::{
     CallOptions, Connection, Done, Interrupted, KeyProblemKind, Retry, RotatedKey,
 };
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::Attribute;
+use kmipkit::protocol::attributes::{Attribute, Link};
 use kmipkit::protocol::operations::KeyPurpose;
 use kmipkit::spec::{
-    AsynchronousIndicator, Enumeration, ObjectType, Operation, RecommendedCurve, State, Tag,
+    AsynchronousIndicator, Enumeration, LinkType, ObjectType, Operation, RecommendedCurve,
+    ResultReason, State, Tag,
 };
 use kmipkit::{Client, Error, ErrorKind};
 
@@ -529,4 +530,53 @@ fn both_new_keys_of_a_pair_are_told_if_it_is_cancelled_after() {
             );
         }
     });
+}
+
+/// Of a pair, one of whose keys was replaced is not replaced again; and a key that says that
+/// it takes its own place was not replaced.
+#[test]
+fn the_link_of_each_key_is_looked_at_and_one_to_itself_is_none() {
+    let linked = |way: &Way, from: &Identifier, to: &str| {
+        let link = Link::new(LinkType::ReplacementObjectLink, Identifier::from(to));
+        let mut server = way.line.server.0.lock().unwrap();
+        server.change(&from.to_string(), |attributes, _| {
+            attributes.push(Attribute::Link(link));
+            true
+        });
+    };
+    Way::each("rotates", |way| {
+        let [private, public] = way.pair();
+        linked(way, &public, "another");
+        let error = way.rotate(&private).unwrap_err();
+        let said = "was already replaced by another";
+        assert!(error.to_string().contains(said), "{error}");
+        assert_eq!(way.sent(Operation::ReKeyKeyPair), 0);
+    });
+    Way::each("rotates,ReKey:LateAfter:9", |way| {
+        let old = way.key();
+        linked(way, &old, &old.to_string());
+        // Nor is it the new one of an answer that is lost.
+        let of = interrupted(way.rotate(&old).unwrap_err());
+        assert!(!of.left[0].sure && of.left[0].object.is_none(), "{of:?}");
+        assert_eq!(way.sent(Operation::ReKey), 1);
+    });
+}
+
+/// Of a pair whose answer was lost, which of the new keys is known.
+#[test]
+fn the_new_key_that_is_not_known_is_named() {
+    for (number, known, text) in [
+        (3, [false, true], "the new private key is not known"),
+        (4, [true, false], "its public key is not known"),
+    ] {
+        Way::each("rotates,ReKeyKeyPair:LostAfter", |way| {
+            let [private, _] = way.pair();
+            way.line
+                .fail(number, How::Refuses(ResultReason::PermissionDenied, None));
+            let error = way.rotate(&private).unwrap_err();
+            assert!(error.to_string().contains(text), "{error}");
+            let of = interrupted(error);
+            assert_eq!([of.left[0].sure, of.left[1].sure], known);
+        });
+    }
 }

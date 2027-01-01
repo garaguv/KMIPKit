@@ -6,6 +6,7 @@ use super::*;
 
 use kmipkit::Client;
 use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
+use kmipkit::spec::State;
 use openssl::pkey::PKey;
 
 /// A key that signs policies, as `NAME.key` and `NAME.pub` of the lab, and the
@@ -1003,6 +1004,40 @@ fn the_policies_of_an_operand_are_followed() {
     assert_eq!(lab.server.state.lock().unwrap().stored(), before);
     let ran = lab.run(&["policy", "rotate", &plain, "--yes"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+}
+
+/// As `key rotate`: a new key that the name does not lead to, or that is not *Active*, is no
+/// good end; nor is one of which it is not known.
+#[test]
+fn a_key_rotated_by_its_policy_that_cannot_be_used_is_told_by_the_exit_status() {
+    type Breaks = fn(&mut crate::fake::FakeServer);
+    let cases: [(&str, Breaks); 3] = [
+        ("name", |server| server.keeps_names = true),
+        ("state", |server| {
+            server.rekeyed_state = Some(State::Deactivated)
+        }),
+        ("unread", |server| {
+            server.refuses_once_rekeyed = vec![Operation::GetAttributes]
+        }),
+    ];
+    for (what, breaks) in cases {
+        let lab = Lab::new(&format!("policy-rotated-{what}"));
+        let policy = write(&lab, "test.yaml", &due_policy(""));
+        let old = due_key(&lab, &policy);
+        breaks(&mut lab.server.state.lock().unwrap());
+        let ran = lab.run(&["policy", "rotate", &policy, "--yes", "--json"]);
+        assert_eq!(ran.code, 1, "{what}: {}{}", ran.out, ran.err);
+        // There is a new key all the same.
+        let rotated = &ran.json()["rotated"][0];
+        assert!(
+            rotated["id"].is_string() && rotated["id"] != old.as_str(),
+            "{what}"
+        );
+        assert!(
+            !rotated["problems"].as_array().unwrap().is_empty(),
+            "{what}"
+        );
+    }
 }
 
 /// A list that may lack a key does not end as if all were right.

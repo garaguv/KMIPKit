@@ -205,18 +205,32 @@ impl Asked {
     fn stopped(self, what: &str, error: Error) -> Error {
         let (old, operation) = (self.old.to_string(), self.operation.name());
         let old = Quoted(&old);
-        let known: Vec<String> = (self.new.iter())
-            .filter_map(|new| new.id.as_ref())
-            .map(|id| Quoted(&id.to_string()).to_string())
-            .collect();
-        let sure = !known.is_empty();
-        let how = match sure {
-            true => format!(
-                "{} takes its place, and may not be Active or have its name: read its State and \
-                 its Name, and do not rotate again",
-                known.join(", with its public key ")
+        let known = |new: Option<&New>| {
+            let id = new?.id.as_ref()?;
+            Some(Quoted(&id.to_string()).to_string())
+        };
+        let (key, public) = (known(self.new.first()), known(self.new.get(1)));
+        let sure = key.is_some() || public.is_some();
+        let new = match (key, public) {
+            (Some(key), Some(public)) => Some(format!(
+                "{key} takes its place, with its public key {public},"
+            )),
+            (Some(key), None) if self.new.len() > 1 => Some(format!(
+                "{key} takes its place, its public key is not known (see its Public Key Link),"
+            )),
+            (Some(key), None) => Some(format!("{key} takes its place,")),
+            (None, Some(public)) => Some(format!(
+                "{public} is the new public key, the new private key is not known (see the Private \
+                 Key Link of that one),"
+            )),
+            (None, None) => None,
+        };
+        let how = match new {
+            Some(new) => format!(
+                "{new} and may not be Active or have its name: read its State and its Name, and do \
+                 not rotate again"
             ),
-            false => format!(
+            None => format!(
                 "the server may have made the new key, or make it in a while: look at the \
                  Replacement Object Link of {old}, or for the key that has its name now, before \
                  rotating again"
@@ -322,17 +336,19 @@ fn read_of_it() -> impl Iterator<Item = AttributeReference> {
     TO_ROTATE.into_iter().chain(links).map(Into::into)
 }
 
-/// The object that took the place of this one.
-fn replacement(read: &GetAttributesResponse) -> Option<&Identifier> {
+/// The object that took the place of `id`, by what was read of it: a link to itself is none.
+fn replacement<'a>(id: &Identifier, read: &'a GetAttributesResponse) -> Option<&'a Identifier> {
+    let itself = id.to_string();
     read.attributes
         .iter()
-        .find_map(|attribute| match attribute {
+        .filter_map(|attribute| match attribute {
             Attribute::Link(link) if link.link_type == LinkType::ReplacementObjectLink => {
                 Some(&link.linked_object)
             }
             Attribute::ReplacementObjectLink(to) => Some(to),
             _ => None,
         })
+        .find(|to| to.to_string() != itself)
 }
 
 fn type_of(read: &GetAttributesResponse) -> Option<Enumerated<ObjectType>> {
@@ -353,6 +369,13 @@ impl Old {
         who: &str,
         version: Version,
     ) -> Result<Old, Error> {
+        if let Some(new) = replacement(&id, read) {
+            return Err(refused(format!(
+                "{who} was already replaced by {new}: rotate that one, by its identifier (of a \
+                 pair, by that of its private key). To replace this one once more all the same, \
+                 send a Re-key: what it makes may have no name"
+            )));
+        }
         if let Some(tag) = rotation::unread(read, &[Tag::State, Tag::Name]) {
             let what = format!("the {} of {who} cannot be read", tag.name());
             return Err(Error::UnexpectedResponse(what));
@@ -460,12 +483,6 @@ async fn the_key<C: Sends>(
             return Err(Error::UnexpectedResponse(what));
         }
     };
-    if let Some(new) = replacement(&read) {
-        return Err(refused(format!(
-            "{who} was already replaced by {new}: rotate that one, by its identifier. \
-             To replace this one once more all the same, send a Re-key: what it makes may have no name"
-        )));
-    }
     let id_text = id.to_string();
     let old = Old::of(id, &read, pair, &who, version)?;
     let public = match pair {
@@ -552,7 +569,7 @@ async fn rotated<C: Sends>(
 async fn made<C: Sends>(asking: &mut Asking<'_, C>, old: &Identifier) -> Option<Identifier> {
     let links = [Tag::Link.into(), Tag::ReplacementObjectLink.into()];
     let read = rotation::attributes(asking, old, links).await.ok()?;
-    replacement(&read).map(|to| rotation::named_by(to, old))
+    replacement(old, &read).map(|to| rotation::named_by(to, old))
 }
 
 /// Looks at the new keys and at the old ones, and leaves the new ones *Active*. Nothing here

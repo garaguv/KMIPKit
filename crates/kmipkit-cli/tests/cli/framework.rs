@@ -422,6 +422,43 @@ fn a_rotated_key_that_cannot_be_used_is_told_by_the_exit_status() {
     assert!(again.err.contains(&said), "{}", again.err);
 }
 
+/// Nor is it a good end if nobody knows that the new key is *Active*; it is if only something
+/// else could not be known.
+#[test]
+fn a_rotated_key_of_which_the_state_is_not_known_is_told_by_the_exit_status() {
+    let lab = Lab::new("rotated-unread");
+    let refuses = vec![Operation::GetAttributes];
+    let rotated = |key: &str, hides: Vec<Tag>, refuses: Vec<Operation>| {
+        let mut state = lab.server.state.lock().unwrap();
+        (state.hides, state.refuses_once_rekeyed) = (hides, refuses);
+        drop(state);
+        let ran = lab.run(&["key", "rotate", key, "--json"]);
+        assert!(!ran.json()["problems"].as_array().unwrap().is_empty());
+        lab.server.state.lock().unwrap().refuses.clear();
+        ran.code
+    };
+    let key = make(&lab, "one");
+    lab.ok(&["key", "activate", &key, "--json"]);
+    assert_eq!(
+        rotated(&key, vec![Tag::CryptographicUsageMask], Vec::new()),
+        0
+    );
+    let key = make(&lab, "two");
+    lab.ok(&["key", "activate", &key, "--json"]);
+    assert_eq!(rotated(&key, Vec::new(), refuses.clone()), 1);
+    let pair = [
+        "key",
+        "create",
+        "--algorithm",
+        "rsa",
+        "--activate",
+        "--json",
+    ];
+    let pair = lab.ok(&pair);
+    let key = pair["private_key"].as_str().unwrap();
+    assert_eq!(rotated(key, Vec::new(), refuses), 1);
+}
+
 #[test]
 fn a_dry_run_of_several_says_each_and_what_failed() {
     let lab = Lab::new("each-dry-run");
