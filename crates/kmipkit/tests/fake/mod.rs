@@ -1098,8 +1098,11 @@ impl FakeServer {
             (request.private_key_attributes, true),
             (request.public_key_attributes, false),
         ] {
+            let own = own.unwrap_or_default();
             let mut attributes = request.common_attributes.clone().unwrap_or_default();
-            attributes.extend(own.unwrap_or_default());
+            // Those of each key take precedence, as Create Key Pair says.
+            attributes.retain(|both| !own.iter().any(|item| item.tag() == both.tag()));
+            attributes.extend(own);
             let length = length_of(&attributes).unwrap_or(256);
             let key = vec![9; length as usize / 8];
             let key = KeyBlock::raw(key, CryptographicAlgorithm::Rsa, 2048);

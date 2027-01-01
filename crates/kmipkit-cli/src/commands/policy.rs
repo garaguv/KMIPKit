@@ -859,12 +859,7 @@ fn differs(
     if replaced {
         return Ok(None);
     }
-    let own = match key.object_type {
-        ObjectType::PublicKey => recipe.public_key_attributes(),
-        ObjectType::PrivateKey => recipe.private_key_attributes(),
-        _ => &[],
-    };
-    for says in recipe.attributes().iter().chain(own) {
+    for says in recipe.attributes_of(key.object_type) {
         let Some(tag) = compared.into_iter().find(|tag| says.tag == *tag) else {
             continue;
         };

@@ -15,6 +15,7 @@ use kmipkit::ttlv::Value;
 
 use crate::migration::{ToMigrate, can_be_written, links};
 use crate::names::{one_line, show};
+use crate::policy::of_one_key;
 use crate::rotation::{AnyClient, Failed, linked, names_in, now, state, unread};
 use crate::{Created, Guard, KeyError, KeyRequest, PUBLIC_SUFFIX, RotationProblemKind};
 
@@ -414,8 +415,9 @@ impl Guard {
                 KeyRequest::Pair(request) => {
                     let common = request.common_attributes.unwrap_or_default();
                     let with = |own: Option<Vec<Attribute>>| {
-                        let own = own.unwrap_or_default().into_iter();
-                        own.chain(common.clone()).collect::<Vec<_>>()
+                        let own = own.unwrap_or_default();
+                        let all = of_one_key(&common, &own, Attribute::tag);
+                        all.cloned().collect::<Vec<_>>()
                     };
                     (
                         None,

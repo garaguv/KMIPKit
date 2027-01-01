@@ -247,15 +247,15 @@ int kmipkit_go_on_a_pool_thread(void)
     return on_a_pool_thread;
 }
 
-/* The pools whose hook this thread is in, asked by validate or preview. */
-static _Thread_local const struct judging {
+/* The pools with a call of this thread that may call a hook or a transport. */
+static _Thread_local const struct calling {
     uintptr_t of;
-    const struct judging *outer;
-} *judging;
+    const struct calling *outer;
+} *calling;
 
-int kmipkit_go_judged_here(uintptr_t of)
+int kmipkit_go_calling_here(uintptr_t of)
 {
-    const struct judging *each = judging;
+    const struct calling *each = calling;
     while (each != NULL && each->of != of) {
         each = each->outer;
     }
@@ -266,10 +266,10 @@ kmip_status kmipkit_go_async_validate(uintptr_t of, const kmip_async_pool *pool,
                                       uint32_t operation, const void *request,
                                       const kmip_call *call, kmip_error **error)
 {
-    const struct judging this = {of, judging};
-    judging = &this;
+    const struct calling this = {of, calling};
+    calling = &this;
     kmip_status status = kmip_async_request_validate(pool, operation, request, call, error);
-    judging = this.outer;
+    calling = this.outer;
     return status;
 }
 
@@ -277,11 +277,28 @@ kmip_status kmipkit_go_async_preview(uintptr_t of, const kmip_async_pool *pool, 
                                      const void *request, const kmip_call *call, char **text,
                                      kmip_error **error)
 {
-    const struct judging this = {of, judging};
-    judging = &this;
+    const struct calling this = {of, calling};
+    calling = &this;
     kmip_status status = kmip_async_request_preview(pool, operation, request, call, text, error);
-    judging = this.outer;
+    calling = this.outer;
     return status;
+}
+
+void kmipkit_go_async_copy_tls_details(uintptr_t of, const kmip_async_pool *pool, char **version,
+                                       char **cipher_suite, char **group)
+{
+    const struct calling this = {of, calling};
+    calling = &this;
+    kmip_async_pool_copy_tls_details(pool, version, cipher_suite, group);
+    calling = this.outer;
+}
+
+void kmipkit_go_async_client_free(uintptr_t of, kmip_async_client *client)
+{
+    const struct calling this = {of, calling};
+    calling = &this;
+    kmip_async_client_free(client);
+    calling = this.outer;
 }
 
 void kmipkit_go_async_trace(void *user, const kmip_event *event)

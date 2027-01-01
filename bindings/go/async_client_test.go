@@ -154,6 +154,56 @@ func TestAClientStartsWithTheHookOfItsPool(t *testing.T) {
 	allBack(t, pool)
 }
 
+// closesItsClient is a transport that closes the client that goes over it, in what it is asked.
+type closesItsClient struct {
+	written
+	inTLS, inClose func()
+}
+
+func (c *closesItsClient) TLSDetails() (kmipkit.TLSDetails, bool) {
+	if c.inTLS != nil {
+		c.inTLS()
+	}
+	return overTLS, true
+}
+
+func (c *closesItsClient) Close() error {
+	if c.inClose != nil {
+		c.inClose()
+	}
+	return nil
+}
+
+func TestAClientClosedByTheTLSDetailsOfItsTransport(t *testing.T) {
+	transport := &closesItsClient{}
+	pool := overAsync(t, transport, kmipkit.Version21)
+	client := acquire(t, pool)
+	var closed error
+	transport.inTLS = func() { closed = client.Close() }
+	inTime(t, func() {
+		details, ok := client.TLSDetails()
+		expect(t, ok && details == overTLS, "what it says")
+	})
+	expect(t, errors.Is(closed, kmipkit.StatusInvalidArgument) && !client.Closed(), fmt.Sprint(closed))
+	transport.inTLS = nil
+	expect(t, client.Send(ctx, serverQuery, nil) == nil && client.Close() == nil, "it goes on")
+}
+
+// The pool is closed first, so that giving the client back closes the connection.
+func TestAClientClosedByTheCloseOfItsTransport(t *testing.T) {
+	transport := &closesItsClient{}
+	pool := overAsync(t, transport, kmipkit.Version21)
+	client := acquire(t, pool)
+	var again atomic.Value
+	transport.inClose = func() { again.Store(fmt.Sprint(client.Close())) }
+	inTime(t, func() {
+		pool.CloseNow()
+		client.Close()
+		pool.Close()
+	})
+	expect(t, again.Load() == "<nil>", fmt.Sprint(again.Load()))
+}
+
 func TestAClientNobodyWaitsForGoesBack(t *testing.T) {
 	pool := openAsync(t, needServer(t).options(), 2)
 	for turn := range 200 {

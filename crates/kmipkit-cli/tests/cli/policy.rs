@@ -294,6 +294,47 @@ fn before() -> String {
 }
 
 #[test]
+fn a_pair_with_a_usage_for_both_and_another_for_one_key_is_as_its_recipe() {
+    let lab = Lab::new("policy-migrate-pair");
+    let policy = "format: 1
+name: pairs
+recipes:
+  signing:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: RSA, Cryptographic Length: 2048, Cryptographic Usage Mask: [Verify]}
+    private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+";
+    let path = write(&lab, "pairs.yaml", policy);
+    lab.ok(&[
+        "key",
+        "create",
+        "--policy",
+        &path,
+        "--recipe",
+        "signing",
+        "--name",
+        "k",
+        "--activate",
+        "--json",
+    ]);
+    let found = |policy: &str| lab.ok(&["policy", "migrate", policy, "--dry-run", "--json"]);
+    assert_eq!(found(&path)["to_migrate"], serde_json::json!([]));
+    let other = write(&lab, "other.yaml", &policy.replace("[Sign]", "[Decrypt]"));
+    let to_migrate = &found(&other)["to_migrate"];
+    assert_eq!(to_migrate.as_array().unwrap().len(), 1);
+    // The plan says what the new keys will have.
+    let plan = to_migrate[0]["plan"].as_str().unwrap();
+    let made: Vec<&str> = plan
+        .lines()
+        .filter(|line| line.contains("to be made"))
+        .collect();
+    assert!(
+        made.len() == 2 && made[0].contains("[Decrypt]") && made[1].contains("[Verify]"),
+        "{plan}"
+    );
+}
+
+#[test]
 fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
     let lab = Lab::new("policy-migrate");
     let (old, new) = (

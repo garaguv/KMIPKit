@@ -779,12 +779,7 @@ pub(crate) fn as_recipe(
     who: &str,
 ) -> Result<(), KeyError> {
     let object_type = Ttlv::new(Tag::ObjectType, Value::Enumeration(wanted.value()));
-    let own = match wanted {
-        ObjectType::PublicKey => recipe.public_key_attributes(),
-        _ => recipe.private_key_attributes(),
-    };
-    let of_recipe = recipe.attributes().iter().chain(own);
-    let of_recipe = of_recipe.filter(|item| is_compared(item));
+    let of_recipe = (recipe.attributes_of(wanted)).filter(|item| is_compared(item));
     for item in std::iter::once(&object_type).chain(of_recipe) {
         let tag = item.tag.known().expect("a tag of the specification");
         let found = read

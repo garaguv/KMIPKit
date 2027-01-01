@@ -691,8 +691,8 @@ private:
 /// its connection is lost, or a request of it is cancelled half way, the next one opens another:
 /// what the server kept of the first, such as a session, is gone. `in_flight` counts the requests
 /// of the whole pool. `close` does not wait, and may be called from any function the library calls
-/// but the request hook its own `validate_request` or `preview_request` asks: the requests in
-/// flight end first. Closing the pool closes it.
+/// but the request hook its own `validate_request` or `preview_request` asks and the transport its
+/// `tls_details` asks: the requests in flight end first. Closing the pool closes it.
 class AsyncClient : public AsyncPool {
 public:
     // ---- Data in parts ----
