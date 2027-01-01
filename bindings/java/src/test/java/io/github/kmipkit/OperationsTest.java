@@ -2,9 +2,11 @@ package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
@@ -243,6 +245,35 @@ class OperationsTest {
             }
         }
         assertTrue(refused > 20, refused + " refused");
+    }
+
+    @Test
+    void commonOperationsWithoutAnIdentifier() throws Exception {
+        for (KmipVersion version : KmipVersion.values()) {
+            Map<String, Sample> samples = samples(version);
+            for (String[] row : Cases.rows("operations_without_an_identifier")) {
+                List<TypesTest.Line> all = samples.get(row[0] + " request").lines();
+                List<TypesTest.Line> lines = all.stream().filter(line -> !line.field().equals("unique_identifier")).toList();
+                assertEquals(all.size() - 1, lines.size(), row[0]);
+                List<Item> sent = new ArrayList<>();
+                try (Client client = Client.over(request -> {
+                    sent.add(Item.decode(Encoding.TTLV, request));
+                    return Kmip.respond(new Handler(), request).reply();
+                }, version)) {
+                    KmipException error = assertThrows(KmipException.class, () -> call(client, build(row[0], lines)), row[0]);
+                    if (version == KmipVersion.V3_0) {
+                        assertEquals(ErrorKind.INVALID_REQUEST, error.kind(), row[0]);
+                        assertTrue(error.getMessage().contains("Unique Identifier"), error.getMessage());
+                        assertEquals(List.of(), sent, row[0]);
+                    } else {
+                        // The server in memory has none of them.
+                        assertEquals(ErrorKind.SERVER, error.kind(), row[0]);
+                        Item payload = sent.get(0).child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD);
+                        assertNull(payload.child(Tag.UNIQUE_IDENTIFIER), row[0]);
+                    }
+                }
+            }
+        }
     }
 
     @Test

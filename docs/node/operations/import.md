@@ -92,7 +92,7 @@ first if something may still need it.
 | `uniqueIdentifier` | `Identifier` | **Required.** *Unique Identifier* the object must have. |
 | `objectType` | `ObjectType` | **Required.** *Object Type* of the object. Values of `ObjectType`. |
 | `replaceExisting` | `boolean` | *Replace Existing*: replace an object with the same identifier, if there is one, instead of failing. |
-| `keyWrapType` | `KeyWrapType` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent. |
+| `keyWrapType` | `KeyWrapType` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Required then, and refused with any other object, before anything is sent. Values of `KeyWrapType`; 0 if absent. |
 | `attributes` | `Attributes` | *Attributes* of the object: all of them, as exported. |
 | `object` | `Item \| ManagedObject` | **Required.** The object. An item whose tag is the type of the object. |
 

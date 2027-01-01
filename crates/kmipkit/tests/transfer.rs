@@ -1668,6 +1668,35 @@ fn servers_that_do_less_than_kmip_says_are_no_obstacle() {
     );
 }
 
+/// What signed it is a key of the source, and it is said so, whatever the target does.
+#[test]
+fn a_key_that_is_only_signed_is_not_moved() {
+    for target in [Moves::ExportAndImport, Moves::GetAndRegister] {
+        let both = (Version::V2_1, Version::V2_1);
+        let pair = Pair::new(both, Moves::ExportAndImport, target);
+        pair.source(|source| {
+            let (mut its, _, bytes) = source.look("aes").unwrap();
+            its.retain(|its| its.as_link().is_none() && !matches!(its, Attribute::Name(_)));
+            let mut key = KeyBlock::raw(bytes.unwrap(), CryptographicAlgorithm::Aes, 256);
+            key.key_wrapping_data =
+                Some(KeyWrappingData::new(WrappingMethod::MacSign).with(|made| {
+                    made.mac_signature_key_information = Some(KeyInformation::new("its-mac-key"));
+                    made.mac_signature = Some(vec![7; 32]);
+                }));
+            source.place(
+                "signed",
+                ManagedObject::SymmetricKey(key),
+                State::Active,
+                its,
+            );
+        });
+        let report = pair.run(&clear_only(["signed"]));
+        let object = of(&report, "signed");
+        assert!(object.target_id.is_none(), "{object:#?}");
+        assert!(reason(object).contains("gave it signed"), "{object:#?}");
+    }
+}
+
 #[test]
 fn a_key_stored_wrapped_goes_after_the_one_it_is_wrapped_with() {
     let both = (Version::V2_1, Version::V2_1);

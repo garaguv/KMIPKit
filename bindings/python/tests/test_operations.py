@@ -16,9 +16,11 @@ import pytest
 
 from kmipkit import AsyncBatch, AsyncPool, Batch, Client, Item, Options, Pool, operations
 from kmipkit.constants import Encoding, Version
-from kmipkit.errors import InvalidRequest
+from kmipkit.errors import InvalidRequest, KmipServerError
 
+from .cases import rows
 from .conftest import Servers
+from .test_common_cases import identifiers, in_memory
 from .test_types import READ, _item, _plain
 
 LIST = Path(__file__).parents[3] / "crates/kmipkit-ffi/tests/operations.txt"
@@ -152,6 +154,26 @@ def test_common_operations_refused_by_a_version(servers: Servers, version: Versi
                     _call(client, operation, lines)
                 refused += 1
     assert refused >= (0 if version == Version.V3_0 else 3)
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_common_operations_without_an_identifier(version: Version) -> None:
+    samples = _samples(version)["request"]
+    for (operation,) in rows("operations_without_an_identifier"):
+        lines = [line for line in samples[operation].lines if line[0] != "unique_identifier"]
+        assert len(lines) == len(samples[operation].lines) - 1, operation
+        request = _request(operation, lines)
+        client, sent = in_memory(version)
+        with client:
+            if version == Version.V3_0:
+                with pytest.raises(InvalidRequest, match="Unique Identifier"):
+                    client.send(request)
+                assert sent == [], operation
+            else:
+                # The server in memory has none of them.
+                with pytest.raises(KmipServerError):
+                    client.send(request)
+                assert identifiers(sent[0]) == [None], operation
 
 
 @pytest.mark.parametrize("version", VERSIONS)

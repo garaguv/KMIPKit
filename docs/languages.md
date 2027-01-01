@@ -111,6 +111,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The settings of a batch taken back after an attempt that sent nothing [(25)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* [(5)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An identifier that KMIP 3.0 requires and is not given is an error before anything is sent; in 2.0 and 2.1 it is the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An optional text that is given and empty is sent empty [(6)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A *Maximum Response Size* of zero, which no answer has, is never sent [(7)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A time limit of zero for one call never sends a request that has no time for its answer [(8)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -416,6 +417,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A batch is sent once: `batch_is_sent_once`.
 - The settings of a batch taken back: `batch_setting_taken_back`, `batch_that_may_be_answered_later`.
 - An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
+- An identifier that KMIP 3.0 requires and is not given: `operations_without_an_identifier`.
 - An optional text that is given and empty is sent empty: `request_with_an_empty_text`.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
 - A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
@@ -526,7 +528,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
 - Encrypting again only what the program, or the links of the server, say: `agility_old_keys_of_a_reencryption`.
 - A new key is asked for once, whatever is said of what is sent again: `agility_new_key_is_asked_for_once`, `agility_step_that_is_sent_once`.
-- The key in use, or a new one if there is none: `agility_key_or_create_finds`, `agility_key_or_create_makes`, `agility_key_or_create_several`, `agility_key_or_create_during_a_migration`, `agility_key_or_create_stopped`, `agility_key_or_create_after_a_lost_answer`.
+- The key in use, or a new one if there is none: `agility_key_or_create_finds`, `agility_key_or_create_makes`, `agility_key_or_create_several`, `agility_key_or_create_during_a_migration`, `agility_key_or_create_stopped`, `agility_key_or_create_at_once`, `agility_key_or_create_after_a_lost_answer`.
 - What a migration would do, and the trial of the new pair: `agility_migration_plan_changes_nothing`, `agility_migration_tries_the_new_pair`.
 - The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`.
 - The same tasks a request at a time: `agility_task_a_request_at_a_time`.

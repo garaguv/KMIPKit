@@ -2,6 +2,9 @@
 //! and two programs at once. Whatever happens, no other object is touched, and a
 //! key that was made, or may have been, is told.
 
+#[path = "../../kmipkit/tests/cases/mod.rs"]
+#[allow(dead_code)] // only its rows
+mod cases;
 mod keys;
 
 use std::collections::BTreeMap;
@@ -941,6 +944,41 @@ fn two_programs_at_once() {
                 }
             }
         }
+    }
+}
+
+/// The same a request of each at a time, as every language does it.
+#[test]
+fn common_agility_key_or_create_at_once() {
+    for row in cases::rows("agility_key_or_create_at_once") {
+        let (line, guard) = (line(Version::V2_1), guard());
+        line.server.0.lock().unwrap().repeats_names = row[0] == "repeats";
+        let mut both = [(); 2].map(|()| Program::new(&line, &guard));
+        while {
+            let [one, other] = &mut both;
+            one.go() | other.go()
+        } {}
+        let ended = both.map(Program::end);
+        let there: Vec<String> = records(&line).into_keys().collect();
+        if row[0] == "once" {
+            let [Ok(one), Ok(other)] = &ended else {
+                panic!("{ended:?}")
+            };
+            assert_eq!(there, [one.key.to_string()]);
+            assert_eq!((&one.key, one.created), (&other.key, !other.created));
+            assert!(one.left.is_empty() && other.left.is_empty());
+            continue;
+        }
+        let made = ended.map(|ended| {
+            let Err(KeyError::Several { ids, made, .. }) = ended else {
+                panic!("{ended:?}")
+            };
+            let mut ids: Vec<String> = ids.iter().map(Identifier::to_string).collect();
+            ids.sort();
+            assert_eq!(ids, there);
+            made.unwrap().object.unwrap().to_string()
+        });
+        assert!(made[0] != made[1] && made.iter().all(|id| there.contains(id)));
     }
 }
 

@@ -12,7 +12,7 @@ use std::{env, fs};
 use kmipkit::Version;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
-use kmipkit::protocol::objects::{ManagedObject, PasswordCredential};
+use kmipkit::protocol::objects::{KeyBlock, ManagedObject, PasswordCredential};
 use kmipkit::protocol::operations::{
     CapabilityInformation, DerivationParameters, Operation, Payload, Response, Rights,
 };
@@ -126,6 +126,17 @@ pub(crate) fn password() -> ManagedObject {
     )
 }
 
+/// The object of *Import*, which is wrapped if the request says how.
+pub(crate) fn imported(given: Given<'_>) -> ManagedObject {
+    if !given("key_wrap_type") {
+        return ManagedObject::SymmetricKey(samples::key_block_full().try_into().unwrap());
+    }
+    let mut key: KeyBlock = samples::key_block_wrapped().try_into().unwrap();
+    // With what every version has.
+    key.key_wrapping_data = Some(samples::key_wrapping_data_minimal());
+    ManagedObject::SymmetricKey(key)
+}
+
 /// A field with a vendor's tag, which every response has.
 pub(crate) fn vendor_field() -> Ttlv {
     crate::types::tests::item("54000102000000040000000700000000")
@@ -213,7 +224,9 @@ fn in_each_version<P: Payload + PartialEq + Debug, S: Structure<Rust = P>>(
 /// A field with the value that is for `version`, as the first of the versions
 /// that have the field writes it, that one before the others.
 fn line<P: Payload>(name: &str, version: Version, make: Make<P>, field: &Field) -> String {
-    let payload = make(version, &|each| is_needed(each) || each == field.0);
+    // The object of Import is the one that goes with its Key Wrap Type.
+    let with = |each: &str| each == field.0 || (field.0, each) == ("object", "key_wrap_type");
+    let payload = make(version, &|each| is_needed(each) || with(each));
     let others = Version::ALL
         .iter()
         .copied()

@@ -82,7 +82,7 @@ The object that is replaced is lost: export it before, if you may need it.
 | `unique_identifier` | `Identifier` | **Required.** *Unique Identifier* the object must have. |
 | `object_type` | `Enumerated<ObjectType>` | **Required.** *Object Type* of the object. |
 | `replace_existing` | `Option<bool>` | *Replace Existing*: replace an object with the same identifier, if there is one, instead of failing. |
-| `key_wrap_type` | `Option<Enumerated<KeyWrapType>>` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. |
+| `key_wrap_type` | `Option<Enumerated<KeyWrapType>>` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Required then, and refused with any other object, before anything is sent. |
 | `attributes` | `Vec<Attribute>` | *Attributes* of the object: all of them, as exported. |
 | `object` | `ManagedObject` | **Required.** The object. |
 

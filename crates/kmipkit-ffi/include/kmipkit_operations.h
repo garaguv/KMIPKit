@@ -10835,7 +10835,8 @@ typedef struct kmip_import_request {
     const bool *replace_existing;
     /**
      * *Key Wrap Type*: if the key is wrapped, whether the server stores it
-     * as it is or unwraps it first.
+     * as it is or unwraps it first. Required then, and refused with any other
+     * object, before anything is sent.
      * Values of `KeyWrapType`; 0 if absent.
      */
     uint32_t key_wrap_type;

@@ -61,6 +61,37 @@ file crates/kmipkit-ffi/tests/operations.txt
 do In each version of KMIP, makes the item of the request of each operation that the version has, with the fields of the file. Then reads the payload of the file, of the request and of the response, as the class of the operation, and makes the item of what was read.
 then Each item has the bytes of the file.
 
+case operations_without_an_identifier
+row An identifier that KMIP 3.0 requires and is not given
+server none
+do Sends each operation of the lines, over a transport of the program, with the fields that `operations.txt` has for the request in that version, but for the Unique Identifier, in each version of KMIP that has the operation.
+then In KMIP 3.0 it is an invalid request, which names the Unique Identifier, and nothing is sent. In 2.0 and 2.1 the message is sent, and it has no Unique Identifier.
+data Activate
+data AddAttribute
+data AdjustAttribute
+data Archive
+data Check
+data Decrypt
+data DeleteAttribute
+data Destroy
+data Encrypt
+data Export
+data Get
+data GetAttributeList
+data GetAttributes
+data GetUsageAllocation
+data Mac
+data MacVerify
+data ModifyAttribute
+data ObtainLease
+data ReCertify
+data ReKey
+data Recover
+data Revoke
+data SetAttribute
+data Sign
+data SignatureVerify
+
 # Items, structures and requests.
 
 case item_written_and_read
@@ -1590,6 +1621,14 @@ row The key in use, or a new one if there is none
 server test
 do Asks for the key with a name that nobody has, or a new one, sending the requests itself, and closes the task once the Create is answered and the next request is asked for (in C, over an asynchronous pool, whose task is stopped then, and the steps are not read). Then asks for it with the client.
 then Of the steps, only the Create says that it is sent once. The error says that it was interrupted, that it may be asked for again, and that one object is left, which is sure, with its name and its identifier (in Python that error is the cause of the cancellation; in Go it is joined to it). The second call gives that key, and says that it did not make it.
+
+case agility_key_or_create_at_once
+row The key in use, or a new one if there is none
+server test
+do Two tasks ask for the key with a name that nobody has, or a new one, sending the requests themselves: one request of the first, one of the second, and so on until both end. On a server that gives a name once (`once`), and on the one that repeats names (`repeats`).
+then With `once`, both give the same key, only one says that it made it, and nothing is left. With `repeats` both keys are made, and no task gives one: each error is of the kind Several, with the identifiers of the two, and has as what is left the one that the task made.
+data once
+data repeats
 
 case agility_key_or_create_after_a_lost_answer
 row The key in use, or a new one if there is none

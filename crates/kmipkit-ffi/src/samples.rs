@@ -3869,7 +3869,7 @@ fn import_request(version: Version, given: Given<'_>) -> operations::ImportReque
         let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
             Enumerated::from_value(2);
         let object: kmipkit::protocol::objects::ManagedObject =
-            ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap());
+            crate::operation_samples::imported(given);
         kmipkit::protocol::operations::ImportRequest::new(unique_identifier, object_type, object)
     };
     fields_given! {

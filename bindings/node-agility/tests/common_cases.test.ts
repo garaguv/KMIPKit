@@ -436,6 +436,46 @@ test('common_agility_key_or_create_stopped', async () => {
   assert.deepEqual(await guard.keyOrCreate(client, 'dek', name), found);
 });
 
+test('common_agility_key_or_create_at_once', async () => {
+  const name = 'node-common-at-once';
+  for (const [names] of rows('agility_key_or_create_at_once')) {
+    const port = names === 'once' ? undefined : server.forgetsOutput;
+    const { guard, client } = await connected(server, policy(), port);
+    const both = [1, 2].map(() => guard.keyOrCreateSteps(client.version, 'dek', name));
+    const going = new Set(both);
+    while (going.size > 0) {
+      for (const steps of going) {
+        const [asked] = await steps.next();
+        if (asked === undefined) {
+          going.delete(steps);
+          continue;
+        }
+        try {
+          steps.answer(await client.sendRaw(asked.request));
+        } catch (error) {
+          steps.fail(error); // The name that the other gave first.
+        }
+      }
+    }
+    if (names === 'once') {
+      const [one, other] = [await both[0]!.result(), await both[1]!.result()];
+      assert.deepEqual(one, { key: other.key, created: !other.created, left: [] });
+      assert.deepEqual(other.left, []);
+      continue;
+    }
+    const failures: AgilityError[] = [];
+    for (const steps of both) {
+      failures.push(await failed(() => steps.result(), AgilityStatus.SEVERAL));
+    }
+    const made = failures.map((why) => String(why.left[0]!.object)).sort();
+    assert.notEqual(made[0], made[1]);
+    for (const why of failures) {
+      assert.deepEqual(why.several.map(String).sort(), made);
+      assert.deepEqual([why.left.length, why.left[0]!.sure], [1, true]);
+    }
+  }
+});
+
 test('common_agility_key_or_create_after_a_lost_answer', async () => {
   const name = 'node-common-lost';
   for (const row of rows('agility_key_or_create_after_a_lost_answer')) {

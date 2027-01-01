@@ -536,6 +536,12 @@ fn payload_value(
             "i64" => made("number", long.clone(), long),
             "Identifier" => made("id", id.clone(), format!("Identifier::from({id:?})")),
             "Data" => made("data", hex, format!("Data::Bytes(Secret::from({vec}))")),
+            // Wrapped if, and only if, it says how.
+            "ManagedObject" if owner == "ImportRequest" => made(
+                "object",
+                String::new(),
+                "crate::operation_samples::imported(given)".into(),
+            ),
             "ManagedObject" => made(
                 "object",
                 String::new(),

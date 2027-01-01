@@ -1459,6 +1459,13 @@ fn every_operation_is_written_and_read_from_c() {
         &[
             ("KMIP_TEST_PORT", port.to_string()),
             ("KMIP_TEST_LISTS", lists.display().to_string()),
+            (
+                "KMIP_TEST_CASES",
+                lists
+                    .join("../../../tests/common/cases.txt")
+                    .display()
+                    .to_string(),
+            ),
         ],
     );
     assert_eq!(printed, "ok\n");

@@ -105,6 +105,7 @@ that is not in these pages, is an error.
 | The settings of a batch taken back after an attempt that sent nothing | Not for a command line: each command sends its message once, with the options it was given |
 | A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others | `kmipkit send`: it is refused, and nothing is sent |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* | `kmipkit send` |
+| An identifier that KMIP 3.0 requires and is not given is an error before anything is sent; in 2.0 and 2.1 it is the *ID Placeholder* | The commands of an object ask for its identifier, `kmipkit key show` for one. `kmipkit send` sends the fields that it is given |
 | An optional text that is given and empty is sent empty | `kmipkit send` |
 | A *Maximum Response Size* of zero, which no answer has, is never sent | Not for a command line: the header of the connection has none, and one that a file has is sent as it is |
 | A time limit of zero for one call never sends a request that has no time for its answer | `--timeout`, `--exchange-timeout`: a zero is refused |

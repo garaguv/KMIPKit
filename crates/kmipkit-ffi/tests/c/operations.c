@@ -17,6 +17,7 @@
 #include <string.h>
 
 #include "kmipkit.h"
+#include "cases.h"
 #include "values.h"
 
 static _Atomic int failures = 0;
@@ -522,6 +523,81 @@ static void common_operations_refused_by_a_version(void)
     }
 }
 
+/* A transport of the program, which keeps the last message and answers as a server in
+ * memory, which has none of these operations. */
+struct in_memory {
+    int sent;
+    kmip_item *last;
+};
+
+static void exchange(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    struct in_memory *on = user;
+    const kmip_handler handler = KMIP_HANDLER_INIT;
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    uint32_t role = 0;
+    on->sent++;
+    OPEN(kmip_item_decode(KMIP_ENCODING_TTLV, request, len, NULL, &on->last, &error));
+    OPEN(kmip_respond(&handler, (kmip_bytes){request, len}, NULL, &answer, &role, &error));
+    kmip_reply_set(reply, answer.data, answer.len);
+    kmip_buffer_free(&answer);
+}
+
+static void without_an_identifier(const row *row)
+{
+    const struct operation *operation = operations;
+    while (strcmp(operation->name, row->field[0]) != 0) {
+        operation++;
+    }
+    for (int at = 0; at < 3; at++) {
+        const char *version = VERSIONS[at].name;
+        struct sample sample = *sample_of(operation->name, true, version);
+        size_t left = 0;
+        for (size_t line = 0; line < sample.count; line++) {
+            if (strcmp(sample.lines[line].name, "unique_identifier") != 0) {
+                sample.lines[left++] = sample.lines[line];
+            }
+        }
+        const bool had_one = left + 1 == sample.count;
+        sample.count = left;
+
+        struct in_memory on = {0};
+        kmip_transport transport = KMIP_TRANSPORT_INIT;
+        transport.user = &on;
+        transport.exchange = exchange;
+        kmip_client *client = NULL;
+        OPEN(kmip_client_over(&transport, VERSIONS[at].number, &client, &error));
+        struct kept kept = {0};
+        room request, response;
+        fill(&kept, &request, operation->request_size, operation->request, &sample, NONE);
+        kmip_error *error = NULL;
+        const kmip_status status = operation->send(client, &request, empty(operation, &response), &error);
+        bool right;
+        if (VERSIONS[at].number == KMIP_VERSION_3_0) {
+            right = status == KMIP_STATUS_INVALID_REQUEST && on.sent == 0 &&
+                    strstr(kmip_error_message(error), "Unique Identifier") != NULL;
+        } else {
+            const kmip_item *payload = kmip_item_child(
+                kmip_item_child(on.last, KMIP_TAG_BATCH_ITEM), KMIP_TAG_REQUEST_PAYLOAD);
+            right = status == KMIP_STATUS_SERVER && on.sent == 1 && payload != NULL &&
+                    kmip_item_child(payload, KMIP_TAG_UNIQUE_IDENTIFIER) == NULL;
+        }
+        if (!had_one || !right) {
+            failed("without an identifier", operation, version, error);
+        }
+        kmip_error_free(error);
+        kmip_response_free(&response);
+        kmip_item_free(on.last);
+        kmip_client_free(client);
+        let_go(&kept);
+    }
+}
+
+static void common_operations_without_an_identifier(void)
+{
+    rows("operations_without_an_identifier", without_an_identifier);
+}
+
 /* That a payload has become an item, with the bytes of the list. */
 static void is_the_payload(const struct operation *operation, const char *version, const char *what,
                            kmip_status status, kmip_item *made, const kmip_item *listed,
@@ -585,6 +661,7 @@ int main(void)
     read_list(text);
     common_operations_in_every_form();
     common_operations_refused_by_a_version();
+    common_operations_without_an_identifier();
     common_operations_in_json_and_xml();
     common_operations_polled();
     common_operations_as_items();

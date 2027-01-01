@@ -126,7 +126,8 @@ public final class ImportRequest extends Request<ImportResponse> {
 
     /**
      * <em>Key Wrap Type</em>: if the key is wrapped, whether the server stores it
-     * as it is or unwraps it first.
+     * as it is or unwraps it first. Required then, and refused with any other
+     * object, before anything is sent.
      * Values of {@link io.github.kmipkit.spec.KeyWrapType}; 0 if absent.
      *
      * @return the value, as set
@@ -137,7 +138,8 @@ public final class ImportRequest extends Request<ImportResponse> {
 
     /**
      * <em>Key Wrap Type</em>: if the key is wrapped, whether the server stores it
-     * as it is or unwraps it first.
+     * as it is or unwraps it first. Required then, and refused with any other
+     * object, before anything is sent.
      * Values of {@link io.github.kmipkit.spec.KeyWrapType}; 0 if absent.
      *
      * @param value the value

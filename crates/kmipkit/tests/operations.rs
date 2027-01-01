@@ -4,6 +4,8 @@
 //! That the list says what the types have is seen where it is written,
 //! `crates/kmipkit-ffi/src/operation_samples.rs`.
 
+#[allow(dead_code)] // only its rows
+mod cases;
 mod certificates;
 mod fake;
 mod servers;
@@ -11,12 +13,14 @@ mod starts;
 
 use std::collections::HashMap;
 use std::fmt::Display;
+use std::sync::{Arc, Mutex};
 
 use certificates::Certificates;
 use kmipkit::client::{ClientBuilder, Pool};
+use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::protocol::operations::{self, Operation, Payload, Response};
-use kmipkit::spec::Enumeration;
-use kmipkit::transport::Encoding;
+use kmipkit::spec::{self, Enumeration, Tag};
+use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, ErrorKind, Version};
 
@@ -208,6 +212,63 @@ fn common_operations_in_json_and_xml() {
     }
 }
 
+/// Keeps what it is sent, and answers nothing.
+#[derive(Clone, Default)]
+struct Kept(Arc<Mutex<Vec<Vec<u8>>>>);
+
+impl Transport for Kept {
+    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        self.0.lock().unwrap().push(request.to_vec());
+        Err(transport::Error::Io(
+            std::io::ErrorKind::ConnectionReset.into(),
+        ))
+    }
+}
+
+fn is_without_an_identifier<O: Operation>(list: &List, tried: &mut Vec<String>) {
+    let (name, version) = (format!("{:?}", O::OPERATION), list.version);
+    let rows = cases::rows("operations_without_an_identifier");
+    if !rows.iter().any(|row| row[0] == name) || !O::OPERATION.is_defined_in(version) {
+        return;
+    }
+    // What 3.0 does not read without it, 2.1 does.
+    let mut fields = list
+        .fields::<O>("request", version.min(Version::V2_1))
+        .unwrap();
+    let all = fields.len();
+    fields.retain(|field| field.tag != Tag::UniqueIdentifier);
+    assert_eq!(fields.len(), all - 1, "{name}");
+    let request = O::decode(&fields, version.min(Version::V2_1)).unwrap();
+    let kept = Kept::default();
+    let why = Client::over(kept.clone(), version).send(&request).map(drop);
+    let why = why.unwrap_err();
+    let sent = kept.0.lock().unwrap();
+    if version == Version::V3_0 {
+        assert_eq!(why.kind(), ErrorKind::InvalidRequest, "{name}: {why}");
+        assert!(
+            why.to_string().contains("Unique Identifier"),
+            "{name}: {why}"
+        );
+        assert!(sent.is_empty(), "{name}");
+    } else {
+        assert_eq!(sent.len(), 1, "{name}: {why}");
+        let message = ttlv::decode(&sent[0]).unwrap();
+        let item = message.child(Tag::BatchItem).unwrap();
+        let payload = item.child(Tag::RequestPayload).unwrap();
+        assert!(payload.child(Tag::UniqueIdentifier).is_none(), "{name}");
+    }
+    tried.push(name);
+}
+
+#[test]
+fn common_operations_without_an_identifier() {
+    for &version in Version::ALL {
+        let (list, mut tried) = (List::new(version), Vec::new());
+        every_operation!(is_without_an_identifier(&list, &mut tried));
+        assert_eq!(tried.len(), 25, "{version}: {tried:?}");
+    }
+}
+
 fn is_polled<O: Operation>(client: &mut Client, list: &List) {
     if O::OPERATION.is_defined_in(list.version) {
         let polled = client.poll(format!("{:?}", O::OPERATION)).send().unwrap();
@@ -252,10 +313,18 @@ struct Starting<'a> {
 
 impl starts::Each for Starting<'_> {
     fn start<O: starts::Started>(&mut self) {
-        let Some(full) = self.list.request::<O>() else {
+        let version = self.list.version;
+        let Some(mut fields) = self.list.fields::<O>("request", version) else {
             return;
         };
-        let version = self.list.version;
+        if O::OPERATION == spec::Operation::Import {
+            // That of the list is wrapped, and the program says how.
+            fields.retain(|field| field.tag != Tag::KeyWrapType);
+            let key = KeyBlock::raw([7; 16], spec::CryptographicAlgorithm::Aes, 128);
+            let key = ManagedObject::SymmetricKey(key).encode(version).unwrap();
+            *fields.last_mut().unwrap() = key;
+        }
+        let full = O::decode(&fields, version).unwrap();
         let started = full.started(self.client).encode(version).unwrap();
         let mut rest = full.encode(version).unwrap();
         // Each field it has is one of the request, with its value.

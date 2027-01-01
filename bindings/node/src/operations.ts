@@ -2719,7 +2719,8 @@ export interface ImportFields {
   replaceExisting?: boolean | null | undefined;
   /**
    * *Key Wrap Type*: if the key is wrapped, whether the server stores it
-   * as it is or unwraps it first.
+   * as it is or unwraps it first. Required then, and refused with any other
+   * object, before anything is sent.
    * Values of `KeyWrapType`.
    */
   keyWrapType?: KeyWrapType | null | undefined;

@@ -1587,7 +1587,7 @@ pub mod import {
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::objects::ManagedObject;
     use kmipkit::protocol::operations::Payload;
-    use kmipkit::protocol::{Enumerated, Identifier};
+    use kmipkit::protocol::{Enumerated, Error, Identifier};
     use kmipkit::spec::{KeyWrapType, ObjectType, Tag};
     use kmipkit::ttlv::Ttlv;
 

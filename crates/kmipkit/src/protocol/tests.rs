@@ -1971,6 +1971,38 @@ mod operations {
     }
 
     #[test]
+    fn a_key_wrap_type_goes_with_a_wrapped_key_in_import() {
+        use crate::protocol::objects::{KeyValue, KeyWrappingData, OpaqueObject};
+        use crate::protocol::operations::ImportRequest;
+        let clear = KeyBlock::raw([7; 16], CryptographicAlgorithm::Aes, 128);
+        let mut wrapped = clear.clone();
+        wrapped.key_value = Some(KeyValue::Wrapped(vec![7; 24].into()));
+        wrapped.key_wrapping_data = Some(KeyWrappingData::new(WrappingMethod::Encrypt));
+        let how = Some(spec::KeyWrapType::NotWrapped.into());
+        let opaque = ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, vec![7]));
+        for (object, how, is_right) in [
+            (ManagedObject::SymmetricKey(clear.clone()), None, true),
+            (ManagedObject::SymmetricKey(clear), how, false),
+            (ManagedObject::SymmetricKey(wrapped.clone()), how, true),
+            (ManagedObject::SymmetricKey(wrapped), None, false),
+            (opaque.clone(), None, true),
+            (opaque, how, false),
+        ] {
+            let request = ImportRequest::new("key", object.object_type(), object)
+                .with(|made| made.key_wrap_type = how);
+            for &version in Version::ALL {
+                match request.encode(version) {
+                    Ok(_) => assert!(is_right, "{request:?}"),
+                    Err(Error::Invalid { tag, .. }) => {
+                        assert!(!is_right && tag == Tag::KeyWrapType, "{request:?}");
+                    }
+                    Err(other) => panic!("{other}"),
+                }
+            }
+        }
+    }
+
+    #[test]
     fn get_with_a_wrapping_specification() {
         let request = GetRequest {
             unique_identifier: Some("key".into()),

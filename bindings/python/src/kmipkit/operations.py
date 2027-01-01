@@ -1596,7 +1596,8 @@ class ImportRequest(Request["ImportResponse"]):
         replace_existing: *Replace Existing*: replace an object with the same identifier, if
             there is one, instead of failing.
         key_wrap_type: *Key Wrap Type*: if the key is wrapped, whether the server stores it
-            as it is or unwraps it first.
+            as it is or unwraps it first. Required then, and refused with any other
+            object, before anything is sent.
             Values of `KeyWrapType`.
         attributes: *Attributes* of the object: all of them, as exported.
         object: The object.

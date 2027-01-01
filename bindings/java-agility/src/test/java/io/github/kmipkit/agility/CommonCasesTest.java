@@ -330,6 +330,50 @@ class CommonCasesTest {
         }
     }
 
+    @Test
+    void commonAgilityKeyOrCreateAtOnce() throws IOException {
+        String name = "java-common-at-once";
+        for (String[] row : rows("agility_key_or_create_at_once")) {
+            TestServer server = TestServer.get();
+            try (MigrationTest.Connected on = new MigrationTest.Connected(row[0].equals("once") ? server.port : server.forgets)) {
+                List<Steps<KeyInUse>> both = List.of(on.guard.keyOrCreateSteps(on.client.version(), "dek", name),
+                    on.guard.keyOrCreateSteps(on.client.version(), "dek", name));
+                List<Steps<KeyInUse>> going = new ArrayList<>(both);
+                while (!going.isEmpty()) {
+                    going.removeIf(steps -> {
+                        List<Steps.Step> asked = steps.next();
+                        if (asked.isEmpty()) {
+                            return true;
+                        }
+                        try {
+                            steps.answer(on.client.sendRaw(asked.get(0).request()));
+                        } catch (KmipException why) {
+                            steps.fail(why); // The name that the other gave first.
+                        }
+                        return false;
+                    });
+                }
+                if (row[0].equals("once")) {
+                    KeyInUse one = both.get(0).result();
+                    assertEquals(new KeyInUse(one.key(), !one.created(), List.of()), both.get(1).result());
+                    assertEquals(List.of(), one.left());
+                    continue;
+                }
+                List<AgilityException> failures = both.stream()
+                    .map(steps -> assertThrows(AgilityException.class, steps::result)).toList();
+                // Two that are equal would be refused.
+                Set<Id> made = Set.of(failures.get(0).left().get(0).object(), failures.get(1).left().get(0).object());
+                for (AgilityException why : failures) {
+                    assertEquals(AgilityException.SEVERAL, why.status());
+                    assertEquals(2, why.several().size());
+                    assertEquals(made, Set.copyOf(why.several()));
+                    assertEquals(1, why.left().size());
+                    assertTrue(why.left().get(0).sure());
+                }
+            }
+        }
+    }
+
     /** Of no case: an Error after the Create is thrown as it is, with what is left, and not in a circle. */
     @Test
     void anErrorAfterTheCreateHasWhatIsLeft() {

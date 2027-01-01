@@ -471,6 +471,54 @@ func TestCommonAgilityKeyOrCreateStopped(t *testing.T) {
 	isKey(t, must(on.guard.KeyOrCreate(on.ctx, on.client, "dek", name)), *why.Left[0].Object, false)
 }
 
+func TestCommonAgilityKeyOrCreateAtOnce(t *testing.T) {
+	const name = "go-common-at-once"
+	for _, row := range commonRows(t, "agility_key_or_create_at_once") {
+		port := needServer(t).port
+		if row[0] == "repeats" {
+			port = needServer(t).forgets
+		}
+		on := connect(t, port)
+		both := make([]*agility.Steps[*agility.KeyInUse], 2)
+		for at := range both {
+			both[at] = on.guard.KeyOrCreateSteps(on.client.Version(), "dek", name)
+		}
+		for going := slices.Clone(both); len(going) > 0; {
+			going = slices.DeleteFunc(going, func(steps *agility.Steps[*agility.KeyInUse]) bool {
+				asked := must(steps.Next())
+				if len(asked) == 0 {
+					return true
+				}
+				if payload, err := on.client.SendRaw(on.ctx, asked[0].Request, nil); err != nil {
+					check(t, steps.Fail(err)) // The name that the other gave first.
+				} else {
+					check(t, steps.Answer(payload))
+				}
+				return false
+			})
+		}
+		if row[0] == "once" {
+			one, other := must(both[0].Result()), must(both[1].Result())
+			isKey(t, one, other.Key, one.Created)
+			isKey(t, other, one.Key, !one.Created)
+			continue
+		}
+		var failures [2]*agility.Error
+		for at, steps := range both {
+			if _, err := steps.Result(); !errors.As(err, &failures[at]) || failures[at].Kind != agility.StatusSeveral ||
+				len(failures[at].Several) != 2 || len(failures[at].Left) != 1 || !failures[at].Left[0].Sure {
+				t.Fatalf("%+v", err)
+			}
+		}
+		one, other := *failures[0].Left[0].Object, *failures[1].Left[0].Object
+		for _, why := range failures {
+			if one == other || !slices.Contains(why.Several, one) || !slices.Contains(why.Several, other) {
+				t.Errorf("%+v, and they made %v and %v", why, one, other)
+			}
+		}
+	}
+}
+
 func TestCommonAgilityKeyOrCreateAfterALostAnswer(t *testing.T) {
 	const name = "go-common-lost"
 	for _, row := range commonRows(t, "agility_key_or_create_after_a_lost_answer") {

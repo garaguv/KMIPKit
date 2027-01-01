@@ -370,6 +370,32 @@ func TestCommonOperationsRefusedByAVersion(t *testing.T) {
 	}
 }
 
+func TestCommonOperationsWithoutAnIdentifier(t *testing.T) {
+	forEachVersion(t, func(t *testing.T, version kmipkit.Version) {
+		requests, _ := operationSamples(t, version)
+		for _, row := range commonRows(t, "operations_without_an_identifier") {
+			sample := *requestOf(requests, row[0])
+			sample.fields = slices.DeleteFunc(slices.Clone(sample.fields), func(field [3]string) bool {
+				return field[0] == "unique_identifier"
+			})
+			transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+			client, err := kmipkit.ClientOver(transport, version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = callOperation(t, client, operationRequest(t, &sample))
+			client.Close()
+			if version == kmipkit.Version30 {
+				if !errors.Is(err, kmipkit.StatusInvalidRequest) || !strings.Contains(err.Error(), "Unique Identifier") || transport.exchanges != 0 {
+					t.Errorf("%s: %v, and %d were sent", row[0], err, transport.exchanges)
+				}
+			} else if sent := commonIdentifiers(transport.last); transport.exchanges != 1 || len(sent) != 1 || sent[0] != nil {
+				t.Errorf("%s: %v, and it was sent with %v", row[0], err, sent)
+			}
+		}
+	})
+}
+
 func TestCommonOperationsInJsonAndXml(t *testing.T) {
 	forEachVersion(t, func(t *testing.T, version kmipkit.Version) {
 		requests, responses := operationSamples(t, version)

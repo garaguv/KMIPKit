@@ -6,6 +6,7 @@
 #include <chrono>
 #include <map>
 
+#include "cases.hpp"
 #include "operations_fields.hpp"
 #include "samples.hpp"
 
@@ -272,6 +273,44 @@ void operations_refused_by_a_version() {
     KMIP_CHECK(refused > 20);
 }
 
+/// Keeps the messages it is given, and answers as a server in memory.
+struct Keeps : CustomTransport {
+    std::shared_ptr<std::vector<Item>> sent = std::make_shared<std::vector<Item>>();
+
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+        sent->push_back(Item::decode(Encoding::Ttlv, request));
+        return respond(Handler{}, request).response;
+    }
+};
+
+void operations_without_an_identifier() {
+    for (const auto& [version, number] : versions) {
+        const List list = list_of(number);
+        for (const auto& row : rows("operations_without_an_identifier")) {
+            const std::string& name = row.at(0);
+            auto lines = list.requests.at(name).lines;
+            KMIP_CHECK_EQ(std::erase_if(lines, [](const Line& line) { return line.field == "unique_identifier"; }), 1u);
+            auto transport = std::make_unique<Keeps>();
+            const auto sent = transport->sent;
+            auto client = Client::over(std::move(transport), version);
+            with_operation(name, [&](auto request, auto call, auto, auto) {
+                fill(request, lines);
+                const auto send = [&] { (void)call(client, request); };
+                if (version == Version::V3_0) {
+                    const auto error = error_of<InvalidRequestError>(send, ErrorKind::InvalidRequest);
+                    KMIP_CHECK(std::string_view(error.what()).find("Unique Identifier") != std::string_view::npos);
+                    KMIP_CHECK(sent->empty());
+                    return;
+                }
+                // The server in memory has none of them.
+                (void)error_of<ServerError>(send, ErrorKind::Server);
+                const Item* payload = sent->at(0).child(Tag::BatchItem)->child(Tag::RequestPayload);
+                KMIP_CHECK(payload->child(Tag::UniqueIdentifier) == nullptr);
+            });
+        }
+    }
+}
+
 void operations_in_json_and_xml() {
     auto server = TestServer::start();
     for (const auto& [version, number] : versions) {
@@ -407,6 +446,7 @@ int main() {
     return run_suite("test_operations", {
         {"common_operations_in_every_form", operations_in_every_form},
         {"common_operations_refused_by_a_version", operations_refused_by_a_version},
+        {"common_operations_without_an_identifier", operations_without_an_identifier},
         {"common_operations_in_json_and_xml", operations_in_json_and_xml},
         {"common_operations_polled", operations_polled},
         {"common_operations_as_items", operations_as_items},

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 
+import { rows } from './cases.ts';
 import { closing, Server } from './server.ts';
 import type { PollResponse, Receipt, Request, Response } from '../src/index.ts';
 import * as k from '../src/index.ts';
@@ -161,6 +162,38 @@ test('common_operations_refused_by_a_version', async () => {
     }
   }
   assert.ok(refused > 20, String(refused));
+});
+
+test('common_operations_without_an_identifier', async () => {
+  for (const version of VERSIONS) {
+    const { request } = samplesOf(version);
+    for (const [operation] of rows('operations_without_an_identifier')) {
+      const { lines } = request.get(operation!)!;
+      const without = lines.filter(([name]) => name !== 'unique_identifier');
+      assert.equal(without.length, lines.length - 1, operation);
+      const sent: k.Item[] = [];
+      const exchange = async (message: Buffer) => {
+        sent.push(k.Item.decode(message));
+        return (await k.respond({}, message)).response;
+      };
+      const client = closing(await k.Client.over({ exchange }, version));
+      const asked = client.send(requestOf(operation!, without));
+      if (version === k.Version.V3_0) {
+        await assert.rejects(
+          asked,
+          (error) =>
+            error instanceof k.InvalidRequest && error.message.includes('Unique Identifier'),
+          operation,
+        );
+        assert.equal(sent.length, 0, operation);
+      } else {
+        // The server in memory has none of them.
+        await assert.rejects(asked, k.KmipServerError, operation);
+        const payload = sent[0]!.child(k.Tag.BATCH_ITEM)!.child(k.Tag.REQUEST_PAYLOAD)!;
+        assert.equal(payload.child(k.Tag.UNIQUE_IDENTIFIER), null, operation);
+      }
+    }
+  }
 });
 
 test('common_operations_in_json_and_xml', async () => {

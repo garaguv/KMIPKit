@@ -88,7 +88,7 @@ first if something may still need it.
 | `unique_identifier` | `str \| Id \| None` | **Required.** *Unique Identifier* the object must have. |
 | `object_type` | `int` | **Required.** *Object Type* of the object. Values of `ObjectType`. |
 | `replace_existing` | `bool \| None` | *Replace Existing*: replace an object with the same identifier, if there is one, instead of failing. |
-| `key_wrap_type` | `int` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent. |
+| `key_wrap_type` | `int` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Required then, and refused with any other object, before anything is sent. Values of `KeyWrapType`; 0 if absent. |
 | `attributes` | `Attributes \| None` | *Attributes* of the object: all of them, as exported. |
 | `object` | `Item \| None` | **Required.** The object. An item whose tag is the type of the object. |
 
