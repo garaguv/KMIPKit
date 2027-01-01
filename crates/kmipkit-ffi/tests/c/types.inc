@@ -653,6 +653,71 @@ static const struct field message_extension_fields[] = {
 };
 FUNCTIONS(message_extension, MESSAGE_EXTENSION)
 
+static const struct field request_header_fields[] = {
+    FIELD("version", kmip_request_header, version, uint32_t),
+    FIELD("maximum_response_size", kmip_request_header, maximum_response_size, const int32_t *),
+    FIELD("client_correlation_value", kmip_request_header, client_correlation_value, const char *),
+    FIELD("server_correlation_value", kmip_request_header, server_correlation_value, const char *),
+    FIELD("asynchronous_indicator", kmip_request_header, asynchronous_indicator, uint32_t),
+    FIELD("attestation_capable_indicator", kmip_request_header, attestation_capable_indicator, const bool *),
+    FIELD("attestation_types", kmip_request_header, attestation_types, kmip_u32_list),
+    FIELD("credentials", kmip_request_header, credentials, kmip_item_list),
+    FIELD("batch_error_continuation_option", kmip_request_header, batch_error_continuation_option, uint32_t),
+    FIELD("batch_order_option", kmip_request_header, batch_order_option, const bool *),
+    FIELD("time_stamp", kmip_request_header, time_stamp, const int64_t *),
+    {NULL, NULL, 0},
+};
+FUNCTIONS(request_header, REQUEST_HEADER)
+
+static const struct field response_header_fields[] = {
+    FIELD("version", kmip_response_header, version, uint32_t),
+    FIELD("time_stamp", kmip_response_header, time_stamp, int64_t),
+    FIELD("nonce", kmip_response_header, nonce, const kmip_nonce *),
+    FIELD("server_hashed_password", kmip_response_header, server_hashed_password, kmip_bytes),
+    FIELD("attestation_types", kmip_response_header, attestation_types, kmip_u32_list),
+    FIELD("client_correlation_value", kmip_response_header, client_correlation_value, const char *),
+    FIELD("server_correlation_value", kmip_response_header, server_correlation_value, const char *),
+    {NULL, NULL, 0},
+};
+FUNCTIONS(response_header, RESPONSE_HEADER)
+
+static const struct field request_batch_item_fields[] = {
+    FIELD("operation", kmip_request_batch_item, operation, uint32_t),
+    FIELD("ephemeral", kmip_request_batch_item, ephemeral, const kmip_item *),
+    FIELD("unique_batch_item_id", kmip_request_batch_item, unique_batch_item_id, kmip_bytes),
+    FIELD("payload", kmip_request_batch_item, payload, kmip_item_list),
+    FIELD("message_extensions", kmip_request_batch_item, message_extensions, kmip_message_extension_list),
+    {NULL, NULL, 0},
+};
+FUNCTIONS(request_batch_item, REQUEST_BATCH_ITEM)
+
+static const struct field response_batch_item_fields[] = {
+    FIELD("operation", kmip_response_batch_item, operation, uint32_t),
+    FIELD("unique_batch_item_id", kmip_response_batch_item, unique_batch_item_id, kmip_bytes),
+    FIELD("result_status", kmip_response_batch_item, result_status, uint32_t),
+    FIELD("result_reason", kmip_response_batch_item, result_reason, uint32_t),
+    FIELD("result_message", kmip_response_batch_item, result_message, const char *),
+    FIELD("asynchronous_correlation_value", kmip_response_batch_item, asynchronous_correlation_value, kmip_bytes),
+    FIELD("payload", kmip_response_batch_item, payload, const kmip_item *),
+    FIELD("message_extensions", kmip_response_batch_item, message_extensions, kmip_message_extension_list),
+    {NULL, NULL, 0},
+};
+FUNCTIONS(response_batch_item, RESPONSE_BATCH_ITEM)
+
+static const struct field request_message_fields[] = {
+    FIELD("header", kmip_request_message, header, const kmip_request_header *),
+    FIELD("batch_items", kmip_request_message, batch_items, kmip_request_batch_item_list),
+    {NULL, NULL, 0},
+};
+FUNCTIONS(request_message, REQUEST_MESSAGE)
+
+static const struct field response_message_fields[] = {
+    FIELD("header", kmip_response_message, header, const kmip_response_header *),
+    FIELD("batch_items", kmip_response_message, batch_items, kmip_response_batch_item_list),
+    {NULL, NULL, 0},
+};
+FUNCTIONS(response_message, RESPONSE_MESSAGE)
+
 static const struct type types[] = {
     TYPE(ProtocolVersion, protocol_version),
     TYPE(Name, name),
@@ -730,4 +795,10 @@ static const struct type types[] = {
     TYPE(AsynchronousCorrelationValues, asynchronous_correlation_values),
     TYPE(AsynchronousRequest, asynchronous_request),
     TYPE(MessageExtension, message_extension),
+    TYPE(RequestHeader, request_header),
+    TYPE(ResponseHeader, response_header),
+    TYPE(RequestBatchItem, request_batch_item),
+    TYPE(ResponseBatchItem, response_batch_item),
+    TYPE(RequestMessage, request_message),
+    TYPE(ResponseMessage, response_message),
 };

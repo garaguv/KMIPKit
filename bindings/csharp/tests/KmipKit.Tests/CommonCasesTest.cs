@@ -344,43 +344,75 @@ public sealed class CommonCasesTest
     public void CommonMessageWithItsHeader()
     {
         List<string[]> lines = [.. Rows("message_with_its_header")];
-        Item header = Item.Structure(Tag.RequestHeader,
-            Item.Structure(Tag.ProtocolVersion,
-                Item.Integer(Tag.ProtocolVersionMajor, 2), Item.Integer(Tag.ProtocolVersionMinor, 1)),
-            Item.Integer(Tag.MaximumResponseSize, 4096),
-            Item.Text(Tag.ClientCorrelationValue, "a-call"),
-            Item.Text(Tag.ServerCorrelationValue, "a-log"),
-            Item.Enumeration(Tag.AsynchronousIndicator, AsynchronousIndicator.Optional),
-            Item.Bool(Tag.AttestationCapableIndicator, true),
-            Item.Enumeration(Tag.AttestationType, AttestationType.TpmQuote),
-            Item.Structure(Tag.Authentication,
-                new CredentialUsernameAndPassword { Username = "ana", Password = "a-word" }.ToItem()),
-            Item.Enumeration(Tag.BatchErrorContinuationOption, BatchErrorContinuationOption.Continue),
-            Item.Bool(Tag.BatchOrderOption, true),
-            Item.DateTime(Tag.TimeStamp, 1_700_000_000),
-            Item.Integer(Tag.BatchCount, 1));
-        Item batchItem = Item.Structure(Tag.BatchItem,
-            Item.Enumeration(Tag.Operation, Operation.Destroy),
-            Item.Bytes(Tag.UniqueBatchItemId, [1]),
-            new DestroyRequest().WithUniqueIdentifier("a-key").ToItem(KmipVersion.V2_1));
-        Assert.Equal(lines[0][0], Hex(Item.Structure(Tag.RequestMessage, header, batchItem)));
+        var header = new RequestHeader
+        {
+            Version = KmipVersion.V2_1, MaximumResponseSize = 4096,
+            ClientCorrelationValue = "a-call", ServerCorrelationValue = "a-log",
+            AsynchronousIndicator = AsynchronousIndicator.Optional, AttestationCapableIndicator = true,
+            AttestationTypes = [AttestationType.TpmQuote],
+            Credentials = [new CredentialUsernameAndPassword { Username = "ana", Password = "a-word" }],
+            BatchErrorContinuationOption = BatchErrorContinuationOption.Continue,
+            BatchOrderOption = true, TimeStamp = 1_700_000_000,
+        };
+        var batch = new RequestBatchItem
+        {
+            Operation = Operation.Destroy, UniqueBatchItemId = [1],
+            Payload = new DestroyRequest().WithUniqueIdentifier("a-key").ToItem(KmipVersion.V2_1).Children,
+        };
+        var request = new RequestMessage { Header = header, BatchItems = [batch] };
+        Assert.Equal(lines[0][0], Hex(request.ToItem()));
+        Assert.DoesNotContain("a-word", request.ToString());
 
-        Item answer = Item.Decode(Encoding.Ttlv, Unhex(lines[1][0]));
-        Item said = answer.Child(Tag.ResponseHeader)!;
-        ProtocolVersion? version = said.Child(Tag.ProtocolVersion)!.ProtocolVersionValue();
-        Assert.Equal("2.1", version?.ToString());
-        Assert.Equal(1_700_000_000, said.Child(Tag.TimeStamp)!.DateTimeValue);
-        Assert.Equal(new Nonce { Id = [10], Value = [11] }, Nonce.Of(said.Child(Tag.Nonce)!));
-        Assert.Equal([12], said.Child(Tag.ServerHashedPassword)!.BytesValue!);
-        Assert.Equal(AttestationType.TpmQuote, said.Child(Tag.AttestationType)!.EnumerationValue);
-        Assert.Equal("a-call", said.Child(Tag.ClientCorrelationValue)!.TextValue);
-        Assert.Equal("a-log", said.Child(Tag.ServerCorrelationValue)!.TextValue);
-        Item result = answer.Child(Tag.BatchItem)!;
-        Assert.Equal(Operation.Destroy, result.Child(Tag.Operation)!.EnumerationValue);
-        Assert.Equal([1], result.Child(Tag.UniqueBatchItemId)!.BytesValue!);
-        Assert.Equal(ResultStatus.Success, result.Child(Tag.ResultStatus)!.EnumerationValue);
+        var answer = ResponseMessage.Of(Item.Decode(Encoding.Ttlv, Unhex(lines[1][0])));
+        ResponseHeader said = answer.Header;
+        Assert.Equal(KmipVersion.V2_1, said.Version);
+        Assert.Equal(1_700_000_000L, said.TimeStamp);
+        Assert.Equal(new Nonce { Id = [10], Value = [11] }, said.Nonce);
+        Assert.Equal([12], said.ServerHashedPassword!);
+        Assert.Equal(AttestationType.TpmQuote, Assert.Single(said.AttestationTypes));
+        Assert.Equal("a-call", said.ClientCorrelationValue);
+        Assert.Equal("a-log", said.ServerCorrelationValue);
+        ResponseBatchItem result = Assert.Single(answer.BatchItems);
+        Assert.Equal(Operation.Destroy, result.Operation);
+        Assert.Equal([1], result.UniqueBatchItemId!);
+        Assert.Equal(ResultStatus.Success, result.ResultStatus);
         Assert.Equal(Id.Of("a-key"),
-            DestroyResponse.FromItem(result.Child(Tag.ResponsePayload)!, KmipVersion.V2_1).UniqueIdentifier);
+            DestroyResponse.FromItem(result.Payload!, said.Version).UniqueIdentifier);
+    }
+
+    [Fact]
+    public void CommonMessageAsItsType()
+    {
+        foreach (string[] row in Rows("message_as_its_type"))
+        {
+            Item Again(Item item) => row[0] switch
+            {
+                "request" => RequestMessage.Of(item).ToItem(),
+                "response" => ResponseMessage.Of(item).ToItem(),
+                "request_header" => RequestHeader.Of(item).ToItem(),
+                _ => ResponseHeader.Of(item).ToItem(),
+            };
+            Item item = Item.Decode(Encoding.Ttlv, Unhex(row[1]));
+            if (row[2] == "refused")
+            {
+                Assert.ThrowsAny<KmipException>(() => Again(item));
+                continue;
+            }
+            Item made = Again(item);
+            string expected = row[2] == "same" ? row[1] : row[2];
+            Assert.Equal(expected, Hex(made));
+            foreach (Encoding encoding in new[] { Encoding.Json, Encoding.Xml })
+            {
+                Assert.Equal(expected, Hex(Again(Item.Decode(encoding, made.Encode(encoding)))));
+            }
+        }
+        var result = new ResponseBatchItem { Operation = Operation.Destroy };
+        var header = new ResponseHeader { Version = KmipVersion.V2_1 };
+        Item wrapper = new DestroyRequest().WithUniqueIdentifier("a-key").ToItem(KmipVersion.V2_1);
+        var wrapped = new RequestBatchItem { Operation = Operation.Destroy, Payload = [wrapper] };
+        Assert.Contains("ResultStatus", Assert.ThrowsAny<KmipException>(() => result.ToItem()).Message);
+        Assert.Contains("TimeStamp", Assert.ThrowsAny<KmipException>(() => header.ToItem()).Message);
+        Assert.ThrowsAny<KmipException>(() => wrapped.ToItem());
     }
 
     [Fact]

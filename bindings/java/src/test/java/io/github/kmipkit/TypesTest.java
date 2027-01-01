@@ -129,8 +129,9 @@ class TypesTest {
             case "texts" -> list(value, each -> each);
             case "bytes" -> hex.parseHex(value);
             case "bytes_list" -> list(value, hex::parseHex);
-            case "number" -> type == long.class || type == Long.class
-                ? (Object) Long.valueOf(value) : (Object) Integer.parseUnsignedInt(value);
+            case "number" -> type == KmipVersion.class ? (Object) KmipVersion.of(Integer.parseInt(value))
+                : type == long.class || type == Long.class ? (Object) Long.valueOf(value)
+                : (Object) Integer.parseUnsignedInt(value);
             case "numbers" -> list(value, Integer::parseUnsignedInt);
             case "boolean" -> Boolean.valueOf(value);
             case "id" -> Id.of(value);

@@ -62,6 +62,10 @@ fn fields<'a>(each: &'a Type, names: &Names) -> Result<Vec<GoField<'a>>, String>
         let of = type_name(ffi::element(&field.rust_type), names);
         let zero = ZERO_IS_ABSENT.contains(&(owner, field.name.as_str()));
         let crossing = match field.kind()? {
+            Kind::Unsigned if field.rust_type == "Version" => {
+                plain("Version", "C.uint32_t({v})", "Version({c})")
+            }
+            Kind::Items => crossing("Vec<Ttlv>", None, names)?,
             Kind::Text if zero => plain("string", "a.cTextOrNil({v})", "getText({c})"),
             Kind::Nested if optional => Crossing {
                 wipe: Some("wipe"),

@@ -159,6 +159,18 @@ kmip_asynchronous_request* to_c(const types::AsynchronousRequest& value, Arena& 
 types::AsynchronousRequest from_c(const kmip_asynchronous_request& c);
 kmip_message_extension* to_c(const types::MessageExtension& value, Arena& arena);
 types::MessageExtension from_c(const kmip_message_extension& c);
+kmip_request_header* to_c(const types::RequestHeader& value, Arena& arena);
+types::RequestHeader from_c(const kmip_request_header& c);
+kmip_response_header* to_c(const types::ResponseHeader& value, Arena& arena);
+types::ResponseHeader from_c(const kmip_response_header& c);
+kmip_request_batch_item* to_c(const types::RequestBatchItem& value, Arena& arena);
+types::RequestBatchItem from_c(const kmip_request_batch_item& c);
+kmip_response_batch_item* to_c(const types::ResponseBatchItem& value, Arena& arena);
+types::ResponseBatchItem from_c(const kmip_response_batch_item& c);
+kmip_request_message* to_c(const types::RequestMessage& value, Arena& arena);
+types::RequestMessage from_c(const kmip_request_message& c);
+kmip_response_message* to_c(const types::ResponseMessage& value, Arena& arena);
+types::ResponseMessage from_c(const kmip_response_message& c);
 
 template <typename List, typename T>
 List list_to_c(const std::vector<T>& values, Arena& arena) {
@@ -1576,6 +1588,142 @@ types::MessageExtension from_c(const kmip_message_extension& c) {
     return value;
 }
 
+kmip_request_header* to_c(const types::RequestHeader& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_request_header>();
+    c->size = sizeof(*c);
+    c->version = static_cast<std::uint32_t>(value.version);
+    c->maximum_response_size = arena.optional_i32(value.maximum_response_size);
+    c->client_correlation_value = arena.optional_text(value.client_correlation_value);
+    c->server_correlation_value = arena.optional_text(value.server_correlation_value);
+    c->asynchronous_indicator = (value.asynchronous_indicator.has_value() ? static_cast<std::uint32_t>(*value.asynchronous_indicator) : 0u);
+    c->attestation_capable_indicator = arena.optional_bool(value.attestation_capable_indicator);
+    c->attestation_types = arena.u32_list(value.attestation_types);
+    c->credentials = arena.items(value.credentials);
+    c->batch_error_continuation_option = (value.batch_error_continuation_option.has_value() ? static_cast<std::uint32_t>(*value.batch_error_continuation_option) : 0u);
+    c->batch_order_option = arena.optional_bool(value.batch_order_option);
+    c->time_stamp = arena.optional_i64(value.time_stamp);
+    return c;
+}
+
+types::RequestHeader from_c(const kmip_request_header& c) {
+    types::RequestHeader value{};
+    value.version = static_cast<Version>(c.version);
+    value.maximum_response_size = detail::get_optional_i32(c.maximum_response_size);
+    value.client_correlation_value = detail::get_optional_text(c.client_correlation_value);
+    value.server_correlation_value = detail::get_optional_text(c.server_correlation_value);
+    value.asynchronous_indicator = detail::get_optional_enum<spec::AsynchronousIndicator>(c.asynchronous_indicator);
+    value.attestation_capable_indicator = detail::get_optional_bool(c.attestation_capable_indicator);
+    value.attestation_types = detail::get_u32_list<spec::AttestationType>(c.attestation_types);
+    value.credentials = detail::get_items(c.credentials);
+    value.batch_error_continuation_option = detail::get_optional_enum<spec::BatchErrorContinuationOption>(c.batch_error_continuation_option);
+    value.batch_order_option = detail::get_optional_bool(c.batch_order_option);
+    value.time_stamp = detail::get_optional_i64(c.time_stamp);
+    return value;
+}
+
+kmip_response_header* to_c(const types::ResponseHeader& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_response_header>();
+    c->size = sizeof(*c);
+    c->version = static_cast<std::uint32_t>(value.version);
+    c->time_stamp = said(value.time_stamp, "ResponseHeader::time_stamp");
+    c->nonce = value.nonce.has_value() ? detail::to_c(*value.nonce, arena) : nullptr;
+    c->server_hashed_password = arena.optional_secret(value.server_hashed_password);
+    c->attestation_types = arena.u32_list(value.attestation_types);
+    c->client_correlation_value = arena.optional_text(value.client_correlation_value);
+    c->server_correlation_value = arena.optional_text(value.server_correlation_value);
+    return c;
+}
+
+types::ResponseHeader from_c(const kmip_response_header& c) {
+    types::ResponseHeader value{};
+    value.version = static_cast<Version>(c.version);
+    value.time_stamp = c.time_stamp;
+    value.nonce = c.nonce != nullptr ? std::optional(detail::from_c(*c.nonce)) : std::nullopt;
+    value.server_hashed_password = detail::get_optional_secret(c.server_hashed_password);
+    value.attestation_types = detail::get_u32_list<spec::AttestationType>(c.attestation_types);
+    value.client_correlation_value = detail::get_optional_text(c.client_correlation_value);
+    value.server_correlation_value = detail::get_optional_text(c.server_correlation_value);
+    return value;
+}
+
+kmip_request_batch_item* to_c(const types::RequestBatchItem& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_request_batch_item>();
+    c->size = sizeof(*c);
+    c->operation = static_cast<std::uint32_t>(value.operation);
+    c->ephemeral = arena.optional_item(value.ephemeral);
+    c->unique_batch_item_id = arena.optional_bytes(value.unique_batch_item_id);
+    c->payload = arena.items(value.payload);
+    c->message_extensions = detail::list_to_c<decltype(c->message_extensions)>(value.message_extensions, arena);
+    return c;
+}
+
+types::RequestBatchItem from_c(const kmip_request_batch_item& c) {
+    types::RequestBatchItem value{};
+    value.operation = static_cast<spec::Operation>(c.operation);
+    value.ephemeral = detail::get_optional_item(c.ephemeral);
+    value.unique_batch_item_id = detail::get_optional_bytes(c.unique_batch_item_id);
+    value.payload = detail::get_items(c.payload);
+    value.message_extensions = detail::list_from_c(c.message_extensions);
+    return value;
+}
+
+kmip_response_batch_item* to_c(const types::ResponseBatchItem& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_response_batch_item>();
+    c->size = sizeof(*c);
+    c->operation = (value.operation.has_value() ? static_cast<std::uint32_t>(*value.operation) : 0u);
+    c->unique_batch_item_id = arena.optional_bytes(value.unique_batch_item_id);
+    c->result_status = static_cast<std::uint32_t>(said(value.result_status, "ResponseBatchItem::result_status"));
+    c->result_reason = (value.result_reason.has_value() ? static_cast<std::uint32_t>(*value.result_reason) : 0u);
+    c->result_message = arena.optional_text(value.result_message);
+    c->asynchronous_correlation_value = arena.optional_bytes(value.asynchronous_correlation_value);
+    c->payload = arena.optional_item(value.payload);
+    c->message_extensions = detail::list_to_c<decltype(c->message_extensions)>(value.message_extensions, arena);
+    return c;
+}
+
+types::ResponseBatchItem from_c(const kmip_response_batch_item& c) {
+    types::ResponseBatchItem value{};
+    value.operation = detail::get_optional_enum<spec::Operation>(c.operation);
+    value.unique_batch_item_id = detail::get_optional_bytes(c.unique_batch_item_id);
+    value.result_status = static_cast<spec::ResultStatus>(c.result_status);
+    value.result_reason = detail::get_optional_enum<spec::ResultReason>(c.result_reason);
+    value.result_message = detail::get_optional_text(c.result_message);
+    value.asynchronous_correlation_value = detail::get_optional_bytes(c.asynchronous_correlation_value);
+    value.payload = detail::get_optional_item(c.payload);
+    value.message_extensions = detail::list_from_c(c.message_extensions);
+    return value;
+}
+
+kmip_request_message* to_c(const types::RequestMessage& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_request_message>();
+    c->size = sizeof(*c);
+    c->header = detail::to_c(value.header, arena);
+    c->batch_items = detail::list_to_c<decltype(c->batch_items)>(value.batch_items, arena);
+    return c;
+}
+
+types::RequestMessage from_c(const kmip_request_message& c) {
+    types::RequestMessage value{};
+    value.header = detail::from_c(*c.header);
+    value.batch_items = detail::list_from_c(c.batch_items);
+    return value;
+}
+
+kmip_response_message* to_c(const types::ResponseMessage& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_response_message>();
+    c->size = sizeof(*c);
+    c->header = detail::to_c(value.header, arena);
+    c->batch_items = detail::list_to_c<decltype(c->batch_items)>(value.batch_items, arena);
+    return c;
+}
+
+types::ResponseMessage from_c(const kmip_response_message& c) {
+    types::ResponseMessage value{};
+    value.header = detail::from_c(*c.header);
+    value.batch_items = detail::list_from_c(c.batch_items);
+    return value;
+}
+
 } // namespace
 } // namespace kmipkit::detail
 
@@ -2563,6 +2711,104 @@ MessageExtension MessageExtension::from_item(const Item& item) {
 
 void MessageExtension::wipe() noexcept {
     for (auto& entry : vendor_extension) {
+        entry.wipe();
+    }
+}
+
+Item RequestHeader::to_item() const {
+    return detail::type_to_item(KMIP_TYPE_REQUEST_HEADER, *this);
+}
+
+RequestHeader RequestHeader::from_item(const Item& item) {
+    return detail::type_from_item<kmip_request_header>(KMIP_TYPE_REQUEST_HEADER, item);
+}
+
+void RequestHeader::wipe() noexcept {
+    for (auto& entry : credentials) {
+        entry.wipe();
+    }
+}
+
+Item ResponseHeader::to_item() const {
+    return detail::type_to_item(KMIP_TYPE_RESPONSE_HEADER, *this);
+}
+
+ResponseHeader ResponseHeader::from_item(const Item& item) {
+    return detail::type_from_item<kmip_response_header>(KMIP_TYPE_RESPONSE_HEADER, item);
+}
+
+void ResponseHeader::wipe() noexcept {
+    if (nonce.has_value()) {
+        nonce->wipe();
+    }
+    if (server_hashed_password.has_value()) {
+        server_hashed_password->wipe();
+    }
+}
+
+Item RequestBatchItem::to_item() const {
+    return detail::type_to_item(KMIP_TYPE_REQUEST_BATCH_ITEM, *this);
+}
+
+RequestBatchItem RequestBatchItem::from_item(const Item& item) {
+    return detail::type_from_item<kmip_request_batch_item>(KMIP_TYPE_REQUEST_BATCH_ITEM, item);
+}
+
+void RequestBatchItem::wipe() noexcept {
+    if (ephemeral.has_value()) {
+        ephemeral->wipe();
+    }
+    for (auto& entry : payload) {
+        entry.wipe();
+    }
+    for (auto& entry : message_extensions) {
+        entry.wipe();
+    }
+}
+
+Item ResponseBatchItem::to_item() const {
+    return detail::type_to_item(KMIP_TYPE_RESPONSE_BATCH_ITEM, *this);
+}
+
+ResponseBatchItem ResponseBatchItem::from_item(const Item& item) {
+    return detail::type_from_item<kmip_response_batch_item>(KMIP_TYPE_RESPONSE_BATCH_ITEM, item);
+}
+
+void ResponseBatchItem::wipe() noexcept {
+    if (payload.has_value()) {
+        payload->wipe();
+    }
+    for (auto& entry : message_extensions) {
+        entry.wipe();
+    }
+}
+
+Item RequestMessage::to_item() const {
+    return detail::type_to_item(KMIP_TYPE_REQUEST_MESSAGE, *this);
+}
+
+RequestMessage RequestMessage::from_item(const Item& item) {
+    return detail::type_from_item<kmip_request_message>(KMIP_TYPE_REQUEST_MESSAGE, item);
+}
+
+void RequestMessage::wipe() noexcept {
+    header.wipe();
+    for (auto& entry : batch_items) {
+        entry.wipe();
+    }
+}
+
+Item ResponseMessage::to_item() const {
+    return detail::type_to_item(KMIP_TYPE_RESPONSE_MESSAGE, *this);
+}
+
+ResponseMessage ResponseMessage::from_item(const Item& item) {
+    return detail::type_from_item<kmip_response_message>(KMIP_TYPE_RESPONSE_MESSAGE, item);
+}
+
+void ResponseMessage::wipe() noexcept {
+    header.wipe();
+    for (auto& entry : batch_items) {
         entry.wipe();
     }
 }

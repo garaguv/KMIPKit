@@ -9,9 +9,11 @@
 use std::ffi::c_char;
 
 use kmipkit::Version;
+use kmipkit::protocol::credential::Credential;
+use kmipkit::protocol::message::EphemeralSetting;
 use kmipkit::protocol::{Identifier, Item};
 use kmipkit::spec::Tag;
-use kmipkit::ttlv::Ttlv;
+use kmipkit::ttlv::{Ttlv, Value};
 
 use crate::item::kmip_item;
 use crate::memory::{kmip_bytes, kmip_list, kmip_owner};
@@ -265,8 +267,57 @@ pub(crate) mod get {
         c: &u32,
         _: Context,
     ) -> Get<Option<Enumerated<T>>> {
-        // No enumeration of KMIP has a value 0.
+        // Zero marks an absent optional enumeration.
         Ok((*c != 0).then(|| Enumerated::from_value(*c)))
+    }
+
+    pub(crate) fn version(c: &u32, _: Context) -> Get<Version> {
+        crate::client::version(*c)
+    }
+
+    // Success is zero.
+    pub(crate) fn result_status(
+        c: &u32,
+        _: Context,
+    ) -> Get<Enumerated<kmipkit::spec::ResultStatus>> {
+        Ok(Enumerated::from_value(*c))
+    }
+
+    pub(crate) fn credentials(
+        c: &kmip_list<*const kmip_item>,
+        version: Version,
+    ) -> Get<Vec<Credential>> {
+        // SAFETY: a list of the caller (kmipkit.h).
+        let all = unsafe { c.values() }?.iter();
+        all.map(|c| Ok(Credential::decode(item::required(*c)?, version)?))
+            .collect()
+    }
+
+    pub(crate) fn ephemeral(c: &*const kmip_item, _: Context) -> Get<Option<EphemeralSetting>> {
+        let Some(item) = item::given(*c)? else {
+            return Ok(None);
+        };
+        match (item.tag.known(), &item.value) {
+            (Some(Tag::Ephemeral), Value::Boolean(flag)) => Ok(Some(EphemeralSetting::Flag(*flag))),
+            (Some(Tag::Ephemeral), Value::Enumeration(mode)) => {
+                Ok(Some(EphemeralSetting::Mode(Enumerated::from_value(*mode))))
+            }
+            _ => Err(Failure::argument(
+                "expected an Ephemeral Boolean or Enumeration",
+            )),
+        }
+    }
+
+    pub(crate) fn response_payload(c: &*const kmip_item, _: Context) -> Get<Option<Vec<Ttlv>>> {
+        let Some(item) = item::given(*c)? else {
+            return Ok(None);
+        };
+        match &item.value {
+            Value::Structure(fields) if item.tag == Tag::ResponsePayload => {
+                Ok(Some(fields.clone()))
+            }
+            _ => Err(Failure::argument("expected a Response Payload structure")),
+        }
     }
 
     pub(crate) fn enumeration<T: Enumeration>(c: &u32, context: Context) -> Get<Enumerated<T>> {
@@ -646,6 +697,47 @@ pub(crate) mod put {
         Ok(owner.list(all))
     }
 
+    pub(crate) fn version(rust: &Version, _: Owner<'_>, _: Context) -> Put<u32> {
+        Ok(crate::client::version_number(*rust))
+    }
+
+    pub(crate) fn credentials(
+        rust: &[Credential],
+        owner: Owner<'_>,
+        version: Version,
+    ) -> Put<kmip_list<*const kmip_item>> {
+        let mut all = Vec::new();
+        for credential in rust {
+            let item = kmipkit::protocol::as_received(|| credential.encode(version))?;
+            all.push(owner.keep(item));
+        }
+        Ok(owner.list(all))
+    }
+
+    pub(crate) fn ephemeral(
+        rust: &Option<EphemeralSetting>,
+        owner: Owner<'_>,
+        _: Context,
+    ) -> Put<*const kmip_item> {
+        let value = match rust {
+            None => return Ok(ptr::null()),
+            Some(EphemeralSetting::Flag(flag)) => Value::Boolean(*flag),
+            Some(EphemeralSetting::Mode(mode)) => Value::Enumeration(mode.value()),
+            Some(_) => return Err(Failure::argument("unknown form of Ephemeral")),
+        };
+        Ok(owner.keep(Ttlv::new(Tag::Ephemeral, value)))
+    }
+
+    pub(crate) fn response_payload(
+        rust: &Option<Vec<Ttlv>>,
+        owner: Owner<'_>,
+        _: Context,
+    ) -> Put<*const kmip_item> {
+        Ok(rust.as_ref().map_or(ptr::null(), |fields| {
+            owner.keep(Ttlv::structure(Tag::ResponsePayload, fields.clone()))
+        }))
+    }
+
     pub(crate) fn enumeration<T: Enumeration>(
         rust: &Enumerated<T>,
         _: Owner<'_>,
@@ -1016,6 +1108,10 @@ macro_rules! read_fields {
 }
 
 macro_rules! started {
+    ([kmipkit::protocol::message::RequestMessage] $header:ident $items:ident) => {
+        kmipkit::protocol::message::RequestMessage::new($header.version, $items)
+            .with(|message| message.header = $header)
+    };
     ([$($rust:ident)::+]) => { $($rust)::+::default() };
     ([$($rust:ident)::+] $($need:ident)+) => { $($rust)::+::new($($need),+) };
 }
@@ -1038,6 +1134,10 @@ macro_rules! if_needed {
 }
 
 macro_rules! read_field {
+    ($own:ident $context:ident $field:ident (credentials)) => {
+        $crate::convert::get::credentials(&$own.$field, $crate::client::version($own.version)?)
+            .map_err(|failure| failure.at(stringify!($field)))?
+    };
     ($own:ident $context:ident $field:ident (of_key)) => {
         $crate::convert::get::attributes_of_key(&$own.$field, $own.common_attributes, $context)
             .map_err(|failure| failure.at(stringify!($field)))?
@@ -1055,6 +1155,9 @@ macro_rules! read_field {
 }
 
 macro_rules! write_field {
+    ($own:ident $rust:ident $owner:ident $context:ident $field:ident (credentials)) => {
+        $own.$field = $crate::convert::put::credentials(&$rust.$field, $owner, $rust.version)?;
+    };
     ($own:ident $rust:ident $owner:ident $context:ident $field:ident (of_key)) => {
         $own.$field = $crate::convert::put::optional_attributes(&$rust.$field, $owner, $context)?;
     };

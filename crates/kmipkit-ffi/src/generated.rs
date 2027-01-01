@@ -5402,6 +5402,179 @@ pub mod types {
         const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::MessageExtension];
         const OWNER: usize = std::mem::offset_of!(kmip_message_extension, owner);
     }
+
+    /// The header of a request.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_request_header {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub version: u32,
+        pub maximum_response_size: *const i32,
+        pub client_correlation_value: *const c_char,
+        pub server_correlation_value: *const c_char,
+        pub asynchronous_indicator: u32,
+        pub attestation_capable_indicator: *const bool,
+        pub attestation_types: kmip_list<u32>,
+        pub credentials: kmip_list<*const kmip_item>,
+        pub batch_error_continuation_option: u32,
+        pub batch_order_option: *const bool,
+        pub time_stamp: *const i64,
+    }
+
+    structure! {
+        kmip_request_header = kmipkit::protocol::message::RequestHeader, new(version);
+        version (kmipkit::Version: version),
+        maximum_response_size (optional),
+        client_correlation_value (optional_text / optional_whole_text),
+        server_correlation_value (optional_text / optional_whole_text),
+        asynchronous_indicator (optional_enumeration),
+        attestation_capable_indicator (optional),
+        attestation_types (enumerations),
+        credentials (credentials),
+        batch_error_continuation_option (optional_enumeration),
+        batch_order_option (optional),
+        time_stamp (optional),
+    }
+
+    impl Typed for kmip_request_header {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::RequestHeader];
+        const OWNER: usize = std::mem::offset_of!(kmip_request_header, owner);
+    }
+
+    /// The header of a response.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_response_header {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub version: u32,
+        pub time_stamp: i64,
+        pub nonce: *const kmip_nonce,
+        pub server_hashed_password: kmip_bytes,
+        pub attestation_types: kmip_list<u32>,
+        pub client_correlation_value: *const c_char,
+        pub server_correlation_value: *const c_char,
+    }
+
+    structure! {
+        kmip_response_header = kmipkit::protocol::message::ResponseHeader, new(version, time_stamp);
+        version (kmipkit::Version: version),
+        time_stamp (i64: value),
+        nonce (optional_nested),
+        server_hashed_password (optional_secret),
+        attestation_types (enumerations),
+        client_correlation_value (optional_text / optional_whole_text),
+        server_correlation_value (optional_text / optional_whole_text),
+    }
+
+    impl Typed for kmip_response_header {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ResponseHeader];
+        const OWNER: usize = std::mem::offset_of!(kmip_response_header, owner);
+    }
+
+    /// One operation of a request.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_request_batch_item {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub operation: u32,
+        pub ephemeral: *const kmip_item,
+        pub unique_batch_item_id: kmip_bytes,
+        pub payload: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_message_extension>,
+    }
+
+    structure! {
+        kmip_request_batch_item = kmipkit::protocol::message::RequestBatchItem, new(operation, payload);
+        operation (kmipkit::protocol::Enumerated<kmipkit::spec::Operation>: enumeration),
+        ephemeral (ephemeral),
+        unique_batch_item_id (optional_bytes),
+        payload (Vec<kmipkit::ttlv::Ttlv>: items),
+        message_extensions (nested_list),
+    }
+
+    impl Typed for kmip_request_batch_item {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::BatchItem];
+        const OWNER: usize = std::mem::offset_of!(kmip_request_batch_item, owner);
+    }
+
+    /// The result of one operation.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_response_batch_item {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub operation: u32,
+        pub unique_batch_item_id: kmip_bytes,
+        pub result_status: u32,
+        pub result_reason: u32,
+        pub result_message: *const c_char,
+        pub asynchronous_correlation_value: kmip_bytes,
+        pub payload: *const kmip_item,
+        pub message_extensions: kmip_list<*const kmip_message_extension>,
+    }
+
+    structure! {
+        kmip_response_batch_item = kmipkit::protocol::message::ResponseBatchItem, new(result_status);
+        operation (optional_enumeration),
+        unique_batch_item_id (optional_bytes),
+        result_status (kmipkit::protocol::Enumerated<kmipkit::spec::ResultStatus>: result_status / enumeration),
+        result_reason (optional_enumeration),
+        result_message (optional_text / optional_whole_text),
+        asynchronous_correlation_value (optional_bytes),
+        payload (response_payload),
+        message_extensions (nested_list),
+    }
+
+    impl Typed for kmip_response_batch_item {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::BatchItem];
+        const OWNER: usize = std::mem::offset_of!(kmip_response_batch_item, owner);
+    }
+
+    /// A request: what a client sends to a server (or, for server-to-client
+    /// operations, a server to a client).
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_request_message {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub header: *const kmip_request_header,
+        pub batch_items: kmip_list<*const kmip_request_batch_item>,
+    }
+
+    structure! {
+        kmip_request_message = kmipkit::protocol::message::RequestMessage, new(header, batch_items);
+        header (kmipkit::protocol::message::RequestHeader: nested),
+        batch_items (Vec<kmipkit::protocol::message::RequestBatchItem>: nested_list),
+    }
+
+    impl Typed for kmip_request_message {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::RequestMessage];
+        const OWNER: usize = std::mem::offset_of!(kmip_request_message, owner);
+    }
+
+    /// A response: the results of the batch items of a request.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_response_message {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub header: *const kmip_response_header,
+        pub batch_items: kmip_list<*const kmip_response_batch_item>,
+    }
+
+    structure! {
+        kmip_response_message = kmipkit::protocol::message::ResponseMessage, new(header);
+        header (kmipkit::protocol::message::ResponseHeader: nested),
+        batch_items (nested_list),
+    }
+
+    impl Typed for kmip_response_message {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ResponseMessage];
+        const OWNER: usize = std::mem::offset_of!(kmip_response_message, owner);
+    }
 }
 
 /// Calls `visitor` with the C structure of a type; `None` if the number
@@ -5484,6 +5657,12 @@ pub(crate) fn dispatch_type<V: TypeVisitor>(number: u32, visitor: V) -> Option<V
         74 => visitor.visit::<types::kmip_asynchronous_correlation_values>(),
         75 => visitor.visit::<types::kmip_asynchronous_request>(),
         76 => visitor.visit::<types::kmip_message_extension>(),
+        77 => visitor.visit::<types::kmip_request_header>(),
+        78 => visitor.visit::<types::kmip_response_header>(),
+        79 => visitor.visit::<types::kmip_request_batch_item>(),
+        80 => visitor.visit::<types::kmip_response_batch_item>(),
+        81 => visitor.visit::<types::kmip_request_message>(),
+        82 => visitor.visit::<types::kmip_response_message>(),
         _ => return None,
     })
 }

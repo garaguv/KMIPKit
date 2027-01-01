@@ -1911,10 +1911,10 @@ final class Native {
      * and needed no more. The typed {@code kmip_&lt;structure&gt;_to_item} functions call
      * this.
      *
-     * No version of KMIP is asked for. The item is written as KMIP 2.1 writes
-     * it, or as the first of 2.0 and 3.0 that has all it says; a request
-     * accepts it in any of these forms, and sends it as the version of its
-     * connection writes it, or fails if that version cannot say it. A field
+     * Messages and headers use the version in the header.
+     * Another structure is written as KMIP 2.1 writes it, or as the first of
+     * 2.0 and 3.0 that has all its fields. A request accepts it in any of these
+     * forms and sends it in the version of its connection. A field
      * that is required and absent is an error that names it.
      */
     static int kmip_type_to_item(int structureType, MemorySegment structure, MemorySegment item, MemorySegment error) {

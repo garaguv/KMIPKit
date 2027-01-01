@@ -125,6 +125,12 @@ from kmipkit.structures import (
     KeyWrappingSpecification,
     MessageExtension,
     Nonce,
+    RequestBatchItem,
+    RequestHeader,
+    RequestMessage,
+    ResponseBatchItem,
+    ResponseHeader,
+    ResponseMessage,
     RevocationReason,
     SymmetricKey,
 )
@@ -320,51 +326,75 @@ def test_common_names_in_json_and_xml() -> None:
 
 def test_common_message_with_its_header() -> None:
     [[request], [response]] = rows("message_with_its_header")
-    header = Item.structure(
-        Tag.REQUEST_HEADER,
-        Item.protocol_version(Version.V2_1),
-        Item.integer(Tag.MAXIMUM_RESPONSE_SIZE, 4096),
-        Item.text(Tag.CLIENT_CORRELATION_VALUE, "a-call"),
-        Item.text(Tag.SERVER_CORRELATION_VALUE, "a-log"),
-        Item.enumeration(Tag.ASYNCHRONOUS_INDICATOR, AsynchronousIndicator.OPTIONAL),
-        Item.boolean(Tag.ATTESTATION_CAPABLE_INDICATOR, True),
-        Item.enumeration(Tag.ATTESTATION_TYPE, AttestationType.TPM_QUOTE),
-        Item.structure(
-            Tag.AUTHENTICATION,
-            CredentialUsernameAndPassword(username="ana", password="a-word").to_item(),
-        ),
-        Item.enumeration(
-            Tag.BATCH_ERROR_CONTINUATION_OPTION, BatchErrorContinuationOption.CONTINUE
-        ),
-        Item.boolean(Tag.BATCH_ORDER_OPTION, True),
-        Item.date_time(Tag.TIME_STAMP, 1_700_000_000),
-        Item.integer(Tag.BATCH_COUNT, 1),
+    header = RequestHeader(
+        version=Version.V2_1,
+        maximum_response_size=4096,
+        client_correlation_value="a-call",
+        server_correlation_value="a-log",
+        asynchronous_indicator=AsynchronousIndicator.OPTIONAL,
+        attestation_capable_indicator=True,
+        attestation_types=[AttestationType.TPM_QUOTE],
+        credentials=[CredentialUsernameAndPassword(username="ana", password="a-word").to_item()],
+        batch_error_continuation_option=BatchErrorContinuationOption.CONTINUE,
+        batch_order_option=True,
+        time_stamp=1_700_000_000,
     )
-    batch_item = Item.structure(
-        Tag.BATCH_ITEM,
-        Item.enumeration(Tag.OPERATION, Operation.DESTROY),
-        Item.bytes(Tag.UNIQUE_BATCH_ITEM_ID, b"\x01"),
-        DestroyRequest(unique_identifier="a-key").to_item(Version.V2_1),
+    batch = RequestBatchItem(
+        operation=Operation.DESTROY,
+        unique_batch_item_id=b"\x01",
+        payload=list(DestroyRequest(unique_identifier="a-key").to_item(Version.V2_1)),
     )
-    message = Item.structure(Tag.REQUEST_MESSAGE, header, batch_item)
-    assert message.encode() == unhex(request)
+    message = RequestMessage(header=header, batch_items=[batch])
+    assert message.to_item().encode() == unhex(request)
+    assert "a-word" not in repr(RequestMessage.from_item(message.to_item()))
 
-    answer = Item.decode(unhex(response))
-    fields = {item.tag: item for item in answer[0]}
-    version = fields[Tag.PROTOCOL_VERSION].get_protocol_version()
-    assert version == Version.V2_1
-    assert fields[Tag.TIME_STAMP].get_date_time() == 1_700_000_000
-    assert Nonce.from_item(fields[Tag.NONCE]) == Nonce(id=b"\x0a", value=b"\x0b")
-    assert fields[Tag.SERVER_HASHED_PASSWORD].get_bytes() == b"\x0c"
-    assert fields[Tag.ATTESTATION_TYPE].get_enumeration() == AttestationType.TPM_QUOTE
-    assert fields[Tag.CLIENT_CORRELATION_VALUE].get_text() == "a-call"
-    assert fields[Tag.SERVER_CORRELATION_VALUE].get_text() == "a-log"
-    result = {item.tag: item for item in answer[1]}
-    assert result[Tag.OPERATION].get_enumeration() == Operation.DESTROY
-    assert result[Tag.UNIQUE_BATCH_ITEM_ID].get_bytes() == b"\x01"
-    assert result[Tag.RESULT_STATUS].get_enumeration() == ResultStatus.SUCCESS
-    destroyed = DestroyResponse.from_item(result[Tag.RESPONSE_PAYLOAD], version)
+    answer = ResponseMessage.from_item(Item.decode(unhex(response)))
+    said = answer.header
+    assert said.version == Version.V2_1
+    assert said.time_stamp == 1_700_000_000
+    assert said.nonce == Nonce(id=b"\x0a", value=b"\x0b")
+    assert said.server_hashed_password == b"\x0c"
+    assert "server_hashed_password" not in repr(answer)
+    assert list(said.attestation_types) == [AttestationType.TPM_QUOTE]
+    assert said.client_correlation_value == "a-call"
+    assert said.server_correlation_value == "a-log"
+    [result] = answer.batch_items
+    assert result.operation == Operation.DESTROY
+    assert result.unique_batch_item_id == b"\x01"
+    assert result.result_status == ResultStatus.SUCCESS
+    assert result.payload is not None
+    destroyed = DestroyResponse.from_item(result.payload, said.version)
     assert destroyed.unique_identifier == "a-key"
+    assert answer.to_item().encode() == unhex(response)
+
+
+def test_common_message_as_its_type() -> None:
+    types: dict[str, Any] = {
+        "request": RequestMessage,
+        "response": ResponseMessage,
+        "request_header": RequestHeader,
+        "response_header": ResponseHeader,
+    }
+    for name, data, result in rows("message_as_its_type"):
+        kind = types[name]
+        item = Item.decode(unhex(data))
+        if result == "refused":
+            with pytest.raises((KmipError, ValueError)):
+                kind.from_item(item).to_item()
+            continue
+        made = kind.from_item(item).to_item()
+        expected = unhex(data if result == "same" else result)
+        assert made.encode() == expected
+        for encoding in (Encoding.JSON, Encoding.XML):
+            back = Item.decode(made.encode(encoding), encoding)
+            assert kind.from_item(back).to_item().encode() == expected
+    with pytest.raises(TypeError, match="result_status"):
+        ResponseBatchItem(operation=Operation.DESTROY)  # type: ignore[call-arg]
+    with pytest.raises(TypeError, match="time_stamp"):
+        ResponseHeader(version=Version.V2_1)  # type: ignore[call-arg]
+    wrapper = DestroyRequest(unique_identifier="a-key").to_item(Version.V2_1)
+    with pytest.raises((KmipError, ValueError)):
+        RequestBatchItem(operation=Operation.DESTROY, payload=[wrapper]).to_item()
 
 
 def test_common_structure_missing_or_unexpected() -> None:

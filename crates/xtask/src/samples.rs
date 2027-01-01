@@ -168,6 +168,46 @@ fn value(
     if !full && optional && !needed {
         return Ok(None);
     }
+    // One operation, also in a minimal message. Two copies of the full
+    // request would repeat its Unique Batch Item ID.
+    let chosen = |kind, text: String, rust: &str| {
+        Ok(Some(Value {
+            kind,
+            text,
+            rust: rust.into(),
+        }))
+    };
+    match rust_type {
+        "Version" => return chosen("number", (2 * 256 + 1).to_string(), "Version::V2_1"),
+        "Vec<Credential>" if full => {
+            // The credential of message_with_its_header.
+            return chosen(
+                "items",
+                "4200230100000038420024050000000400000001000000004200250100000020\
+                 4200990700000003616E6100000000004200A10700000006612D776F72640000"
+                    .into(),
+                "vec![kmipkit::protocol::credential::Credential::username_and_password(\
+                 \"ana\", Some(Secret::from(\"a-word\")))]",
+            );
+        }
+        "Option<EphemeralSetting>" => {
+            let tag = number(spec, "Ephemeral")?;
+            return chosen(
+                "item",
+                format!("{tag:06X}06000000080000000000000001"),
+                "Some(kmipkit::protocol::message::EphemeralSetting::Flag(true))",
+            );
+        }
+        "Option<Vec<Ttlv>>" => {
+            let tag = number(spec, "ResponsePayload")?;
+            return chosen(
+                "item",
+                format!("{tag:06X}0100000020{VENDOR_ITEM}{VENDOR_ITEM}"),
+                &format!("Some(vec![item({VENDOR_ITEM:?}), item({VENDOR_ITEM:?})])"),
+            );
+        }
+        _ => {}
+    }
     for (of, name, kind, text, rust) in CHOSEN {
         if (of.is_empty() || of == owner) && name == field.name {
             // The wrapping of a key is of the wrapped one.
@@ -231,13 +271,14 @@ fn value(
         }
         return Ok(Some(value));
     }
-    if !full {
+    let batch = field.name == "batch_items";
+    if !full && !batch {
         return Ok(None);
     }
     let inner = ffi::element(given);
     let values = [one(inner, at)?, one(inner, at + 1)?];
     // One attribute twice is not a list of attributes.
-    let count = if inner == "Attribute" { 1 } else { 2 };
+    let count = if inner == "Attribute" || batch { 1 } else { 2 };
     let values = &values[..count];
     let kind = match values[0].kind {
         "text" => "texts",

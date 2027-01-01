@@ -2930,4 +2930,358 @@ struct AsynchronousRequest {
     void wipe() noexcept;
 };
 
+/// The header of a request.
+struct RequestHeader {
+    /// *Protocol Version*: the version the whole message is written in.
+    /// The header on its own is written in it too, without the
+    /// *Batch Count* of KMIP 2.x, which the message writes.
+    Version version{};
+    /// *Maximum Response Size*, in bytes of TTLV.
+    /// `std::nullopt` if absent.
+    std::optional<std::int32_t> maximum_response_size{};
+    /// *Client Correlation Value*: free text for the logs of both sides.
+    /// `std::nullopt` if absent.
+    std::optional<std::string> client_correlation_value{};
+    /// *Server Correlation Value*.
+    /// `std::nullopt` if absent.
+    std::optional<std::string> server_correlation_value{};
+    /// *Asynchronous Indicator*: whether the server may answer later.
+    /// `std::nullopt` if absent.
+    std::optional<spec::AsynchronousIndicator> asynchronous_indicator{};
+    /// *Attestation Capable Indicator*.
+    /// `std::nullopt` if absent.
+    std::optional<bool> attestation_capable_indicator{};
+    /// *Attestation Type*: the attestation types the client supports.
+    std::vector<spec::AttestationType> attestation_types{};
+    /// The credentials of the *Authentication* structure; it is omitted when
+    /// there are none.
+    /// One Credential item per credential.
+    std::vector<Item> credentials{};
+    /// *Batch Error Continuation Option*; *Stop* if absent.
+    /// `std::nullopt` if absent.
+    std::optional<spec::BatchErrorContinuationOption> batch_error_continuation_option{};
+    /// *Batch Order Option*; true if absent. KMIP 2.0 and 2.1 only.
+    /// `std::nullopt` if absent.
+    std::optional<bool> batch_order_option{};
+    /// *Time Stamp*, in seconds since the Unix epoch.
+    /// `std::nullopt` if absent.
+    std::optional<std::int64_t> time_stamp{};
+
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
+    RequestHeader& with_version(Version value_) {
+        this->version = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_maximum_response_size(std::optional<std::int32_t> value_) {
+        this->maximum_response_size = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_client_correlation_value(std::optional<std::string> value_) {
+        this->client_correlation_value = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_server_correlation_value(std::optional<std::string> value_) {
+        this->server_correlation_value = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_asynchronous_indicator(std::optional<spec::AsynchronousIndicator> value_) {
+        this->asynchronous_indicator = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_attestation_capable_indicator(std::optional<bool> value_) {
+        this->attestation_capable_indicator = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_attestation_types(std::vector<spec::AttestationType> value_) {
+        this->attestation_types = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_credentials(std::vector<Item> value_) {
+        this->credentials = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_batch_error_continuation_option(std::optional<spec::BatchErrorContinuationOption> value_) {
+        this->batch_error_continuation_option = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_batch_order_option(std::optional<bool> value_) {
+        this->batch_order_option = std::move(value_);
+        return *this;
+    }
+    RequestHeader& with_time_stamp(std::optional<std::int64_t> value_) {
+        this->time_stamp = std::move(value_);
+        return *this;
+    }
+
+    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
+    /// `InvalidRequestError` if the fields cannot go together.
+    [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
+    /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
+    /// structure, lacks a required field or has one this one has no place for.
+    [[nodiscard]] static RequestHeader from_item(const Item& item);
+    /// Overwrites its secrets with zeros.
+    void wipe() noexcept;
+};
+
+/// The header of a response.
+struct ResponseHeader {
+    /// *Protocol Version*: the version the whole message is written in.
+    /// The header on its own is written in it too, without the
+    /// *Batch Count* of KMIP 2.x, which the message writes.
+    Version version{};
+    /// *Time Stamp*, in seconds since the Unix epoch.
+    /// Required: `std::nullopt` is refused.
+    std::optional<std::int64_t> time_stamp{};
+    /// *Nonce*, for attestation.
+    /// `std::nullopt` if absent.
+    std::optional<Nonce> nonce{};
+    /// *Server Hashed Password*: present if the request used a hashed
+    /// password credential; the client must verify it.
+    /// `std::nullopt` if absent.
+    std::optional<Secret> server_hashed_password{};
+    /// *Attestation Type*: the attestation types the server accepts.
+    std::vector<spec::AttestationType> attestation_types{};
+    /// *Client Correlation Value*.
+    /// `std::nullopt` if absent.
+    std::optional<std::string> client_correlation_value{};
+    /// *Server Correlation Value*.
+    /// `std::nullopt` if absent.
+    std::optional<std::string> server_correlation_value{};
+
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
+    ResponseHeader& with_version(Version value_) {
+        this->version = std::move(value_);
+        return *this;
+    }
+    ResponseHeader& with_time_stamp(std::optional<std::int64_t> value_) {
+        this->time_stamp = std::move(value_);
+        return *this;
+    }
+    ResponseHeader& with_nonce(std::optional<Nonce> value_) {
+        this->nonce = std::move(value_);
+        return *this;
+    }
+    ResponseHeader& with_server_hashed_password(std::optional<Secret> value_) {
+        this->server_hashed_password = std::move(value_);
+        return *this;
+    }
+    ResponseHeader& with_attestation_types(std::vector<spec::AttestationType> value_) {
+        this->attestation_types = std::move(value_);
+        return *this;
+    }
+    ResponseHeader& with_client_correlation_value(std::optional<std::string> value_) {
+        this->client_correlation_value = std::move(value_);
+        return *this;
+    }
+    ResponseHeader& with_server_correlation_value(std::optional<std::string> value_) {
+        this->server_correlation_value = std::move(value_);
+        return *this;
+    }
+
+    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
+    /// `InvalidRequestError` if the fields cannot go together.
+    [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
+    /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
+    /// structure, lacks a required field or has one this one has no place for.
+    [[nodiscard]] static ResponseHeader from_item(const Item& item);
+    /// Overwrites its secrets with zeros.
+    void wipe() noexcept;
+};
+
+/// One operation of a request.
+struct RequestBatchItem {
+    /// *Operation*.
+    spec::Operation operation{};
+    /// *Ephemeral*.
+    /// An Ephemeral item holding a Boolean in KMIP 2.x or an
+    /// Ephemeral enumeration in KMIP 3.0.
+    /// `std::nullopt` if absent.
+    std::optional<Item> ephemeral{};
+    /// *Unique Batch Item ID*: required when the message has several items.
+    /// KMIP 2.0 and 2.1 only.
+    /// `std::nullopt` if absent.
+    std::optional<std::vector<std::uint8_t>> unique_batch_item_id{};
+    /// The fields of the *Request Payload*.
+    /// Give the items in order, without the Request Payload wrapper.
+    /// An empty list writes an empty payload.
+    std::vector<Item> payload{};
+    /// *Message Extension*.
+    std::vector<MessageExtension> message_extensions{};
+
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
+    RequestBatchItem& with_operation(spec::Operation value_) {
+        this->operation = std::move(value_);
+        return *this;
+    }
+    RequestBatchItem& with_ephemeral(std::optional<Item> value_) {
+        this->ephemeral = std::move(value_);
+        return *this;
+    }
+    RequestBatchItem& with_unique_batch_item_id(std::optional<std::vector<std::uint8_t>> value_) {
+        this->unique_batch_item_id = std::move(value_);
+        return *this;
+    }
+    RequestBatchItem& with_payload(std::vector<Item> value_) {
+        this->payload = std::move(value_);
+        return *this;
+    }
+    RequestBatchItem& with_message_extensions(std::vector<MessageExtension> value_) {
+        this->message_extensions = std::move(value_);
+        return *this;
+    }
+
+    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
+    /// `InvalidRequestError` if the fields cannot go together.
+    [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
+    /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
+    /// structure, lacks a required field or has one this one has no place for.
+    [[nodiscard]] static RequestBatchItem from_item(const Item& item);
+    /// Overwrites its secrets with zeros.
+    void wipe() noexcept;
+};
+
+/// The result of one operation.
+struct ResponseBatchItem {
+    /// *Operation*: present if the request batch item had one.
+    /// `std::nullopt` if absent.
+    std::optional<spec::Operation> operation{};
+    /// *Unique Batch Item ID*: the one of the request batch item. KMIP 2.0
+    /// and 2.1 only.
+    /// `std::nullopt` if absent.
+    std::optional<std::vector<std::uint8_t>> unique_batch_item_id{};
+    /// *Result Status*.
+    /// Required: `std::nullopt` is refused.
+    std::optional<spec::ResultStatus> result_status{};
+    /// *Result Reason*: required when the operation failed.
+    /// `std::nullopt` if absent.
+    std::optional<spec::ResultReason> result_reason{};
+    /// *Result Message*: text for people, not for programs.
+    /// `std::nullopt` if absent.
+    std::optional<std::string> result_message{};
+    /// *Asynchronous Correlation Value*: present when the status is pending.
+    /// `std::nullopt` if absent.
+    std::optional<std::vector<std::uint8_t>> asynchronous_correlation_value{};
+    /// The fields of the *Response Payload*, absent on failure.
+    /// One Response Payload structure item with all its fields in order.
+    /// An empty structure differs from an absent payload.
+    /// `std::nullopt` if absent.
+    std::optional<Item> payload{};
+    /// *Message Extension*.
+    std::vector<MessageExtension> message_extensions{};
+
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
+    ResponseBatchItem& with_operation(std::optional<spec::Operation> value_) {
+        this->operation = std::move(value_);
+        return *this;
+    }
+    ResponseBatchItem& with_unique_batch_item_id(std::optional<std::vector<std::uint8_t>> value_) {
+        this->unique_batch_item_id = std::move(value_);
+        return *this;
+    }
+    ResponseBatchItem& with_result_status(std::optional<spec::ResultStatus> value_) {
+        this->result_status = std::move(value_);
+        return *this;
+    }
+    ResponseBatchItem& with_result_reason(std::optional<spec::ResultReason> value_) {
+        this->result_reason = std::move(value_);
+        return *this;
+    }
+    ResponseBatchItem& with_result_message(std::optional<std::string> value_) {
+        this->result_message = std::move(value_);
+        return *this;
+    }
+    ResponseBatchItem& with_asynchronous_correlation_value(std::optional<std::vector<std::uint8_t>> value_) {
+        this->asynchronous_correlation_value = std::move(value_);
+        return *this;
+    }
+    ResponseBatchItem& with_payload(std::optional<Item> value_) {
+        this->payload = std::move(value_);
+        return *this;
+    }
+    ResponseBatchItem& with_message_extensions(std::vector<MessageExtension> value_) {
+        this->message_extensions = std::move(value_);
+        return *this;
+    }
+
+    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
+    /// `InvalidRequestError` if the fields cannot go together.
+    [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
+    /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
+    /// structure, lacks a required field or has one this one has no place for.
+    [[nodiscard]] static ResponseBatchItem from_item(const Item& item);
+    /// Overwrites its secrets with zeros.
+    void wipe() noexcept;
+};
+
+/// A request: what a client sends to a server (or, for server-to-client
+/// operations, a server to a client).
+struct RequestMessage {
+    /// *Request Header*.
+    RequestHeader header{};
+    /// The operations, in order. At least one.
+    /// The library writes Batch Count from this list in KMIP 2.x
+    /// and checks it on reading. KMIP 3.0 has no Batch Count.
+    std::vector<RequestBatchItem> batch_items{};
+
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
+    RequestMessage& with_header(RequestHeader value_) {
+        this->header = std::move(value_);
+        return *this;
+    }
+    RequestMessage& with_batch_items(std::vector<RequestBatchItem> value_) {
+        this->batch_items = std::move(value_);
+        return *this;
+    }
+
+    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
+    /// `InvalidRequestError` if the fields cannot go together.
+    [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
+    /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
+    /// structure, lacks a required field or has one this one has no place for.
+    [[nodiscard]] static RequestMessage from_item(const Item& item);
+    /// Overwrites its secrets with zeros.
+    void wipe() noexcept;
+};
+
+/// A response: the results of the batch items of a request.
+struct ResponseMessage {
+    /// *Response Header*.
+    ResponseHeader header{};
+    /// The results, in order. At least one.
+    /// The library writes Batch Count from this list in KMIP 2.x
+    /// and checks it on reading. KMIP 3.0 has no Batch Count.
+    std::vector<ResponseBatchItem> batch_items{};
+
+    // Each gives the member of its name, and returns the structure. From 2.0.0 on.
+    ResponseMessage& with_header(ResponseHeader value_) {
+        this->header = std::move(value_);
+        return *this;
+    }
+    ResponseMessage& with_batch_items(std::vector<ResponseBatchItem> value_) {
+        this->batch_items = std::move(value_);
+        return *this;
+    }
+
+    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
+    /// `InvalidRequestError` if the fields cannot go together.
+    [[nodiscard]] Item to_item() const;
+    /// The same, where an item is asked for: a field of a request, a call. From 2.0.0 on.
+    [[nodiscard]] operator Item() const { return to_item(); }
+    /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another
+    /// structure, lacks a required field or has one this one has no place for.
+    [[nodiscard]] static ResponseMessage from_item(const Item& item);
+    /// Overwrites its secrets with zeros.
+    void wipe() noexcept;
+};
+
 } // namespace kmipkit::types

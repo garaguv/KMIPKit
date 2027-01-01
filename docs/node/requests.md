@@ -325,8 +325,15 @@ What to know of them
   field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>`
   is what `toItem` takes, where what may be absent can be left out. What was
   read can be given again.
-- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
-  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+- **A whole message.** `types.requestMessage` and `types.responseMessage` are written in the version of their header.
+  The library writes the *Batch Count* of KMIP 2.x, and a header on its own has none.
+  Messages, headers and batch items each have `toItem` and `fromItem`.
+  The message that a request hook is given is read with
+  `types.requestMessage.fromItem(message)`, and one that arrived with
+  `types.responseMessage.fromItem(Item.decode(got.rawTtlv))`.
+  A payload is written as it is given: make it with the version of the header.
+- **Other structures** are written as KMIP 2.1 writes them,
+  or as 3.0 if they have fields only 3.0 has. A request sends each as its
   connection's version does, or fails if that version cannot say it. One of a
   response is read whatever its version.
 - **Nothing is lost without a word.** A value of an enumeration the library
@@ -571,8 +578,8 @@ async function get(client: Client, id: string): Promise<GetResponse> {
 It works for every operation, both ways: a request from its item too, as a transport of the program
 gets one or a [request hook](request-hook.md) sees one, and the item of a response, for a transport that
 answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an
-item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch
-items, is reached [by its tags](#items).
+item that is not the payload of that operation an `InvalidArgument`. The whole message, with its
+header and its batch items, [has its types too](#every-structure-of-kmip-by-its-fields): `types.requestMessage` and `types.responseMessage`.
 
 ## Without a server
 

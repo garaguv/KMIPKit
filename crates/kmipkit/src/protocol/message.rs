@@ -266,7 +266,7 @@ impl RequestMessage {
         check_batch(Tag::RequestMessage, self.batch_items.len())?;
         check_identifiers(&self.batch_items, version)?;
         let mut message = Writer::new(Tag::RequestMessage, version)?;
-        message.put_item(self.header.encode(self.batch_items.len())?);
+        message.put_item(self.header.encode(Some(self.batch_items.len()))?);
         for item in &self.batch_items {
             message.put_item(item.encode(version)?);
         }
@@ -286,7 +286,7 @@ impl RequestMessage {
             .collect::<Result<Vec<_>>>()?;
         message.finish()?;
         check_batch(Tag::RequestMessage, batch_items.len())?;
-        check_batch_count(batch_count, batch_items.len())?;
+        check_batch_count(batch_count, batch_items.len(), Tag::RequestHeader, version)?;
         check_identifiers(&batch_items, version)?;
         Ok(RequestMessage {
             header,
@@ -342,7 +342,7 @@ impl RequestHeader {
         }
     }
 
-    fn encode(&self, batch_count: usize) -> Result<Ttlv> {
+    fn encode(&self, batch_count: Option<usize>) -> Result<Ttlv> {
         let version = self.version;
         let mut header = Writer::new(Tag::RequestHeader, version)?;
         header.put_item(protocol_version(version)?);
@@ -384,7 +384,9 @@ impl RequestHeader {
             self.batch_order_option.map(Value::Boolean),
         )?;
         header.put_optional(Tag::TimeStamp, self.time_stamp.map(Value::DateTime))?;
-        put_batch_count(&mut header, batch_count)?;
+        if let Some(items) = batch_count {
+            put_batch_count(&mut header, items)?;
+        }
         Ok(header.finish())
     }
 
@@ -478,6 +480,18 @@ impl RequestBatchItem {
             Tag::UniqueBatchItemId,
             &self.unique_batch_item_id,
         )?;
+        if self
+            .payload
+            .iter()
+            .any(|field| field.tag == Tag::RequestPayload)
+        {
+            return Err(Error::Invalid {
+                tag: Tag::RequestPayload.into(),
+                reason: "the payload of a batch item is its fields, without the Request Payload \
+                         that has them"
+                    .into(),
+            });
+        }
         item.put(Tag::RequestPayload, Value::Structure(self.payload.clone()))?;
         for extension in &self.message_extensions {
             item.put_item(extension.encode(version)?);
@@ -550,7 +564,7 @@ impl ResponseMessage {
         let version = self.header.version;
         check_batch(Tag::ResponseMessage, self.batch_items.len())?;
         let mut message = Writer::new(Tag::ResponseMessage, version)?;
-        message.put_item(self.header.encode(self.batch_items.len())?);
+        message.put_item(self.header.encode(Some(self.batch_items.len()))?);
         for item in &self.batch_items {
             message.put_item(item.encode(version)?);
         }
@@ -613,7 +627,7 @@ impl ResponseMessage {
             .collect::<Result<Vec<_>>>()?;
         message.finish()?;
         check_batch(Tag::ResponseMessage, batch_items.len())?;
-        check_batch_count(batch_count, batch_items.len())?;
+        check_batch_count(batch_count, batch_items.len(), Tag::ResponseHeader, version)?;
         Ok(ResponseMessage {
             header,
             batch_items,
@@ -635,7 +649,7 @@ impl ResponseHeader {
         }
     }
 
-    fn encode(&self, batch_count: usize) -> Result<Ttlv> {
+    fn encode(&self, batch_count: Option<usize>) -> Result<Ttlv> {
         let version = self.version;
         let mut header = Writer::new(Tag::ResponseHeader, version)?;
         header.put_item(protocol_version(version)?);
@@ -662,7 +676,9 @@ impl ResponseHeader {
             Tag::ServerCorrelationValue,
             &self.server_correlation_value,
         )?;
-        put_batch_count(&mut header, batch_count)?;
+        if let Some(items) = batch_count {
+            put_batch_count(&mut header, items)?;
+        }
         Ok(header.finish())
     }
 
@@ -822,15 +838,53 @@ impl MessageExtension {
     }
 }
 
-impl fields::Item for MessageExtension {
-    fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
-        MessageExtension::encode(self, version)
-    }
+// A message and a header are of the version they say, and not of the one they are
+// asked in. *Batch Count* is of the message, which knows it: a header on its own is
+// written without it, and read with it or without it.
+macro_rules! message_items {
+    ($message:ident, $header:ident) => {
+        impl fields::Item for $message {
+            fn encode(&self, _: Tag, _: Version) -> Result<Ttlv> {
+                self.encode()
+            }
 
-    fn decode(item: &Ttlv, _tag: Tag, version: Version) -> Result<MessageExtension> {
-        MessageExtension::decode(item, version)
-    }
+            fn decode(item: &Ttlv, _: Tag, _: Version) -> Result<Self> {
+                Self::decode(item)
+            }
+        }
+
+        impl fields::Item for $header {
+            fn encode(&self, _: Tag, _: Version) -> Result<Ttlv> {
+                self.encode(None)
+            }
+
+            fn decode(item: &Ttlv, _: Tag, _: Version) -> Result<Self> {
+                Self::decode(item, header_version(item)?).map(|(header, _)| header)
+            }
+        }
+    };
 }
+
+message_items!(RequestMessage, RequestHeader);
+message_items!(ResponseMessage, ResponseHeader);
+
+macro_rules! part {
+    ($name:ident) => {
+        impl fields::Item for $name {
+            fn encode(&self, _: Tag, version: Version) -> Result<Ttlv> {
+                self.encode(version)
+            }
+
+            fn decode(item: &Ttlv, _: Tag, version: Version) -> Result<Self> {
+                Self::decode(item, version)
+            }
+        }
+    };
+}
+
+part!(RequestBatchItem);
+part!(ResponseBatchItem);
+part!(MessageExtension);
 
 /// Checks that each of several requests of a message has a *Unique Batch
 /// Item ID* of its own, where the version has them: "REQUIRED if Batch Count
@@ -864,7 +918,10 @@ fn message_version(message: &Ttlv, message_tag: Tag, header_tag: Tag) -> Result<
             found: message.tag,
         });
     }
-    let header = field(message, header_tag)?;
+    header_version(field(message, header_tag)?)
+}
+
+fn header_version(header: &Ttlv) -> Result<Version> {
     let protocol_version = field(header, Tag::ProtocolVersion)?;
     let major = fields::integer(field(protocol_version, Tag::ProtocolVersionMajor)?)?;
     let minor = fields::integer(field(protocol_version, Tag::ProtocolVersionMinor)?)?;
@@ -919,16 +976,27 @@ fn put_batch_count(header: &mut Writer, items: usize) -> Result<()> {
     header.put(Tag::BatchCount, Value::Integer(count))
 }
 
-/// Reads *Batch Count*, required in the versions that have it.
+/// Reads *Batch Count*, if it is there.
 fn take_batch_count(header: &mut Reader<'_>, version: Version) -> Result<Option<i32>> {
     if !Tag::BatchCount.is_defined_in(version) {
         return Ok(None);
     }
-    fields::integer(header.required(Tag::BatchCount)?).map(Some)
+    let count = header.optional(Tag::BatchCount);
+    count.map(fields::integer).transpose()
 }
 
-fn check_batch_count(batch_count: Option<i32>, items: usize) -> Result<()> {
+/// A message has its *Batch Count* in the versions that have it, and it is right.
+fn check_batch_count(
+    batch_count: Option<i32>,
+    items: usize,
+    header: Tag,
+    version: Version,
+) -> Result<()> {
     match batch_count {
+        None if Tag::BatchCount.is_defined_in(version) => Err(Error::Missing {
+            parent: header.into(),
+            tag: Tag::BatchCount,
+        }),
         Some(count) if usize::try_from(count) != Ok(items) => Err(Error::Invalid {
             tag: Tag::BatchCount.into(),
             reason: format!("is {count} but the message has {items} batch items"),

@@ -2473,9 +2473,15 @@ kmip_recover_response	RecoverResponse
 kmip_register	Client.register
 kmip_register_request	RegisterRequest
 kmip_register_response	RegisterResponse
+kmip_request_batch_item	RequestBatchItem
+kmip_request_header	RequestHeader
+kmip_request_message	RequestMessage
 kmip_request_preview	Client.previewRequest
 kmip_request_validate	Client.validateRequest
 kmip_respond	Kmip.respond
+kmip_response_batch_item	ResponseBatchItem
+kmip_response_header	ResponseHeader
+kmip_response_message	ResponseMessage
 kmip_retire	Client.retire
 kmip_retry	Retry
 kmip_retry.also	Retry.also()

@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  * rules:
  *
  * <ul>
- * <li>No version of KMIP is asked for. A request sends the structure as the
+ * <li>Messages and headers use the version in the header. A request sends other structures as the
  * version of its connection writes it, and fails, before anything leaves, if
  * that version does not have something it says.
  * <li>A value of an enumeration the library does not know is its number, read
@@ -43,10 +43,16 @@ public abstract non-sealed class KmipStructure implements ItemSource {
     protected enum Kind {
         /** An Integer or an Interval that is always there. */
         INT(JAVA_INT, 0),
+        /** The version that a header says. */
+        VERSION(JAVA_INT, null),
         /** An Enumeration; 0 is none. */
         ENUMERATION(JAVA_INT, 0),
         /** A Long Integer or a Date Time that is always there. */
         LONG(JAVA_LONG, 0L),
+        /** An Enumeration whose 0 says something: one that is not given is refused. */
+        SAID_INT(JAVA_INT, null),
+        /** A Date Time, the same. */
+        SAID_LONG(JAVA_LONG, null),
         /** A Boolean that is always there. */
         BOOL(JAVA_BOOLEAN, false),
         /** An Integer or an Interval. */
@@ -77,6 +83,8 @@ public abstract non-sealed class KmipStructure implements ItemSource {
         ITEM(ADDRESS, null),
         /** Several items. */
         ITEMS(Structs.KMIP_ITEM_LIST, List.of()),
+        /** Several items that are never shown. */
+        SECRET_ITEMS(Structs.KMIP_ITEM_LIST, List.of()),
         /** Another of these classes. */
         NESTED(ADDRESS, null),
         /** Several of another of these classes. */
@@ -258,7 +266,10 @@ public abstract non-sealed class KmipStructure implements ItemSource {
             String name = field.name;
             switch (field.kind) {
                 case INT, ENUMERATION -> marshal.integer(structure, at, (int) value);
+                case VERSION -> marshal.integer(structure, at, value == null ? 0 : ((KmipVersion) value).number());
                 case LONG -> marshal.longInteger(structure, at, (long) value);
+                case SAID_INT -> marshal.integer(structure, at, (int) said(value, name));
+                case SAID_LONG -> marshal.longInteger(structure, at, (long) said(value, name));
                 case BOOL -> marshal.bool(structure, at, (boolean) value);
                 case OPTIONAL_INT -> marshal.optionalInteger(structure, at, (Integer) value);
                 case OPTIONAL_LONG -> marshal.optionalLong(structure, at, (Long) value);
@@ -272,13 +283,20 @@ public abstract non-sealed class KmipStructure implements ItemSource {
                 case TEXTS -> marshal.texts(structure, at, (List<String>) value, name(name));
                 case ATTRIBUTES -> marshal.attributes(structure, at, (Attributes) value);
                 case ITEM -> marshal.item(structure, at, (Item) value);
-                case ITEMS -> marshal.items(structure, at, (List<Item>) value);
+                case ITEMS, SECRET_ITEMS -> marshal.items(structure, at, (List<Item>) value);
                 case NESTED -> structure.set(ADDRESS, at, value == null
                     ? MemorySegment.NULL : ((KmipStructure) value).write(marshal));
                 case NESTED_LIST -> marshal.structures(structure, at, (List<KmipStructure>) value);
             }
         }
         return structure;
+    }
+
+    private Object said(Object value, String field) {
+        if (value == null) {
+            throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, name(field) + ": is required");
+        }
+        return value;
     }
 
     private String name(String field) {
@@ -291,8 +309,9 @@ public abstract non-sealed class KmipStructure implements ItemSource {
             Field field = shape.fields[index];
             long at = shape.offsets[index];
             Object value = switch (field.kind) {
-                case INT, ENUMERATION -> Read.integer(structure, at);
-                case LONG -> Read.longInteger(structure, at);
+                case INT, ENUMERATION, SAID_INT -> Read.integer(structure, at);
+                case VERSION -> KmipVersion.of(Read.integer(structure, at));
+                case LONG, SAID_LONG -> Read.longInteger(structure, at);
                 case BOOL -> Read.bool(structure, at);
                 case OPTIONAL_INT -> Read.optionalInteger(structure, at);
                 case OPTIONAL_LONG -> Read.optionalLong(structure, at);
@@ -306,7 +325,7 @@ public abstract non-sealed class KmipStructure implements ItemSource {
                 case TEXTS -> Read.texts(structure, at);
                 case ATTRIBUTES -> Read.attributes(structure, at);
                 case ITEM -> Read.item(structure, at);
-                case ITEMS -> Read.items(structure, at);
+                case ITEMS, SECRET_ITEMS -> Read.items(structure, at);
                 case NESTED -> nested(field, structure.get(ADDRESS, at));
                 case NESTED_LIST -> Read.pointers(structure, at).stream()
                     .map(pointer -> nested(field, pointer)).toList();
@@ -349,7 +368,7 @@ public abstract non-sealed class KmipStructure implements ItemSource {
                 || value.equals(field.kind.unset) && (field.kind == Kind.ENUMERATION || value instanceof List);
             shown[2 * index] = field.name;
             shown[2 * index + 1] = none ? null
-                : field.kind == Kind.SECRET_TEXT ? "<redacted>" : value;
+                : field.kind == Kind.SECRET_TEXT || field.kind == Kind.SECRET_ITEMS ? "<redacted>" : value;
         }
         return Show.structure(getClass().getSimpleName(), shown);
     }

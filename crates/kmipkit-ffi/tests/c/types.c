@@ -355,6 +355,76 @@ static void every_structure(void)
         }                                                                     \
     } while (0)
 
+/* A call that has to fail, with the error that names `field`, and gives no item. */
+#define REFUSED(call, field)                                                  \
+    do {                                                                      \
+        kmip_error *error = NULL;                                             \
+        CHECK((call) != KMIP_STATUS_OK && item == NULL);                      \
+        CHECK(strstr(kmip_error_message(error), field) != NULL);              \
+        kmip_error_free(error);                                               \
+    } while (0)
+
+/* The parts of a message that are not there, or are of another kind, or are right up
+ * to the last one: an error, and nothing is read that is not there, nor left behind. */
+static void a_message_with_a_wrong_part(void)
+{
+    kmip_credential_username_and_password ana = KMIP_CREDENTIAL_USERNAME_AND_PASSWORD_INIT;
+    ana.username = "ana";
+    ana.password = "a-word";
+    kmip_item *credential = NULL, *item = NULL;
+    OK(kmip_credential_username_and_password_to_item(&ana, &credential, &error));
+    kmip_item *number = kmip_item_integer(KMIP_TAG_BATCH_COUNT, 1);
+    const kmip_item *half[] = {credential, number}, *none[] = {credential, NULL};
+
+    kmip_request_header header = KMIP_REQUEST_HEADER_INIT;
+    REFUSED(kmip_request_header_to_item(&header, &item, &error), "version");
+    header.version = KMIP_VERSION_2_1;
+    header.credentials = (kmip_item_list){NULL, 1};
+    REFUSED(kmip_request_header_to_item(&header, &item, &error), "credentials");
+    header.credentials = (kmip_item_list){none, 2};
+    REFUSED(kmip_request_header_to_item(&header, &item, &error), "credentials");
+    header.credentials = (kmip_item_list){half, 2};
+    REFUSED(kmip_request_header_to_item(&header, &item, &error), "Credential");
+    header.credentials = (kmip_item_list){half, 1};
+
+    kmip_request_batch_item one = KMIP_REQUEST_BATCH_ITEM_INIT;
+    REFUSED(kmip_request_batch_item_to_item(&one, &item, &error), "operation");
+    one.operation = KMIP_OPERATION_DESTROY;
+    one.ephemeral = number;
+    REFUSED(kmip_request_batch_item_to_item(&one, &item, &error), "ephemeral");
+    one.ephemeral = NULL;
+    one.payload = (kmip_item_list){NULL, 1};
+    REFUSED(kmip_request_batch_item_to_item(&one, &item, &error), "payload");
+    one.payload = (kmip_item_list){NULL, 0};
+
+    const kmip_request_batch_item *items[] = {&one, NULL};
+    kmip_request_message message = KMIP_REQUEST_MESSAGE_INIT;
+    message.batch_items = (kmip_request_batch_item_list){items, 1};
+    REFUSED(kmip_request_message_to_item(&message, &item, &error), "header");
+    message.header = &header;
+    message.batch_items = (kmip_request_batch_item_list){items, 2};
+    REFUSED(kmip_request_message_to_item(&message, &item, &error), "batch_items");
+    message.batch_items = (kmip_request_batch_item_list){NULL, 1};
+    REFUSED(kmip_request_message_to_item(&message, &item, &error), "batch_items");
+
+    kmip_response_batch_item result = KMIP_RESPONSE_BATCH_ITEM_INIT;
+    result.payload = number;
+    REFUSED(kmip_response_batch_item_to_item(&result, &item, &error), "payload");
+
+    /* One that is read up to its last part, which is another thing. */
+    message.batch_items = (kmip_request_batch_item_list){items, 1};
+    OK(kmip_request_message_to_item(&message, &item, &error));
+    CHECK(kmip_item_add(item, number));
+    kmip_request_message read = KMIP_REQUEST_MESSAGE_INIT;
+    kmip_error *error = NULL;
+    CHECK(kmip_request_message_from_item(item, &read, &error) != KMIP_STATUS_OK);
+    CHECK(read.header == NULL && read.batch_items.count == 0);
+    kmip_request_message_free(&read);
+    kmip_error_free(error);
+    kmip_item_free(item);
+    kmip_item_free(credential);
+}
+
 /* A key that another wraps: its Key Value is bytes, and Key Wrapping Data says
  * how they were made. Registered as it is, and asked for. */
 static void a_wrapped_key(uint32_t version)
@@ -443,6 +513,7 @@ int main(void)
     every_structure();
     free(samples);
     free(text);
+    a_message_with_a_wrong_part();
     a_wrapped_key(KMIP_VERSION_2_0);
     a_wrapped_key(KMIP_VERSION_2_1);
     a_wrapped_key(KMIP_VERSION_3_0);

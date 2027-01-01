@@ -37,7 +37,7 @@ from . import _ffi, _library
 from ._core import CALL_SETTINGS, Call, DataSource, HeaderFields, Id, Request, Response
 from ._values import Time, buffer, flag, kept, limit, milliseconds, number, set_field, text, wipe
 from .attributes import Attributes
-from .constants import DataKind, IdKind, Tag
+from .constants import DataKind, IdKind, Tag, Version
 from .errors import InvalidArgument, InvalidRequest, check
 from .item import Item
 
@@ -231,6 +231,8 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
             mask = c_uint32(number(value, c_uint32, what))
             keep.alive.append(mask)
             setattr(c, name, pointer(mask))
+    elif kind == "version":
+        setattr(c, name, _number(value, c_uint32, what))
     elif kind.startswith("value:"):
         setattr(c, name, _number(value, _NUMBERS[kind.split(":", 1)[1]], what))
     elif kind.startswith("optional:"):
@@ -479,6 +481,8 @@ def from_c_field(c: Any, name: str, kind: str) -> Any:
         return DataSource(DataKind(value.kind), value.number)
     if kind in ("enumeration", "optional_enumeration") or kind.startswith("value:"):
         return value
+    if kind == "version":
+        return Version(value)
     if kind in ("enumerations", "optional_masks"):
         if not value.items:
             return None

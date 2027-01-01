@@ -1700,6 +1700,187 @@ pub(crate) fn message_extension_minimal() -> kmipkit::protocol::message::Message
     }
 }
 
+pub(crate) fn request_header_full() -> kmipkit::protocol::message::RequestHeader {
+    {
+        let version: kmipkit::Version = Version::V2_1;
+        let mut made = kmipkit::protocol::message::RequestHeader::new(version);
+        made.maximum_response_size = Some(2);
+        made.client_correlation_value = Some("client_correlation_value é 3".to_string());
+        made.server_correlation_value = Some("server_correlation_value é 4".to_string());
+        made.asynchronous_indicator = Some(Enumerated::from_value(1));
+        made.attestation_capable_indicator = Some(true);
+        made.attestation_types = vec![Enumerated::from_value(1), Enumerated::from_value(1)];
+        made.credentials = vec![
+            kmipkit::protocol::credential::Credential::username_and_password(
+                "ana",
+                Some(Secret::from("a-word")),
+            ),
+        ];
+        made.batch_error_continuation_option = Some(Enumerated::from_value(1));
+        made.batch_order_option = Some(true);
+        made.time_stamp = Some(11);
+        made
+    }
+}
+
+pub(crate) fn request_header_minimal() -> kmipkit::protocol::message::RequestHeader {
+    {
+        let version: kmipkit::Version = Version::V2_1;
+        let mut made = kmipkit::protocol::message::RequestHeader::new(version);
+        made.maximum_response_size = None;
+        made.client_correlation_value = None;
+        made.server_correlation_value = None;
+        made.asynchronous_indicator = None;
+        made.attestation_capable_indicator = None;
+        made.attestation_types = Vec::new();
+        made.credentials = Vec::new();
+        made.batch_error_continuation_option = None;
+        made.batch_order_option = None;
+        made.time_stamp = None;
+        made
+    }
+}
+
+pub(crate) fn response_header_full() -> kmipkit::protocol::message::ResponseHeader {
+    {
+        let version: kmipkit::Version = Version::V2_1;
+        let time_stamp: i64 = 2;
+        let mut made = kmipkit::protocol::message::ResponseHeader::new(version, time_stamp);
+        made.nonce = Some(nonce_full().try_into().unwrap());
+        made.server_hashed_password = Some(Secret::from(eight(65)));
+        made.attestation_types = vec![Enumerated::from_value(1), Enumerated::from_value(1)];
+        made.client_correlation_value = Some("client_correlation_value é 6".to_string());
+        made.server_correlation_value = Some("server_correlation_value é 7".to_string());
+        made
+    }
+}
+
+pub(crate) fn response_header_minimal() -> kmipkit::protocol::message::ResponseHeader {
+    {
+        let version: kmipkit::Version = Version::V2_1;
+        let time_stamp: i64 = 2;
+        let mut made = kmipkit::protocol::message::ResponseHeader::new(version, time_stamp);
+        made.nonce = None;
+        made.server_hashed_password = None;
+        made.attestation_types = Vec::new();
+        made.client_correlation_value = None;
+        made.server_correlation_value = None;
+        made
+    }
+}
+
+pub(crate) fn request_batch_item_full() -> kmipkit::protocol::message::RequestBatchItem {
+    {
+        let operation: kmipkit::protocol::Enumerated<kmipkit::spec::Operation> =
+            Enumerated::from_value(1);
+        let payload: Vec<kmipkit::ttlv::Ttlv> = vec![
+            item("54000102000000040000000700000000"),
+            item("54000102000000040000000700000000"),
+        ];
+        let mut made = kmipkit::protocol::message::RequestBatchItem::new(operation, payload);
+        made.ephemeral = Some(kmipkit::protocol::message::EphemeralSetting::Flag(true));
+        made.unique_batch_item_id = Some(eight(49));
+        made.message_extensions = vec![
+            message_extension_full().try_into().unwrap(),
+            message_extension_full().try_into().unwrap(),
+        ];
+        made
+    }
+}
+
+pub(crate) fn request_batch_item_minimal() -> kmipkit::protocol::message::RequestBatchItem {
+    {
+        let operation: kmipkit::protocol::Enumerated<kmipkit::spec::Operation> =
+            Enumerated::from_value(1);
+        let payload: Vec<kmipkit::ttlv::Ttlv> = Vec::new();
+        let mut made = kmipkit::protocol::message::RequestBatchItem::new(operation, payload);
+        made.ephemeral = None;
+        made.unique_batch_item_id = None;
+        made.message_extensions = Vec::new();
+        made
+    }
+}
+
+pub(crate) fn response_batch_item_full() -> kmipkit::protocol::message::ResponseBatchItem {
+    {
+        let result_status: kmipkit::protocol::Enumerated<kmipkit::spec::ResultStatus> =
+            Enumerated::from_value(0);
+        let mut made = kmipkit::protocol::message::ResponseBatchItem::new(result_status);
+        made.operation = Some(Enumerated::from_value(1));
+        made.unique_batch_item_id = Some(eight(33));
+        made.result_reason = Some(Enumerated::from_value(1));
+        made.result_message = Some("result_message é 5".to_string());
+        made.asynchronous_correlation_value = Some(eight(97));
+        made.payload = Some(vec![
+            item("54000102000000040000000700000000"),
+            item("54000102000000040000000700000000"),
+        ]);
+        made.message_extensions = vec![
+            message_extension_full().try_into().unwrap(),
+            message_extension_full().try_into().unwrap(),
+        ];
+        made
+    }
+}
+
+pub(crate) fn response_batch_item_minimal() -> kmipkit::protocol::message::ResponseBatchItem {
+    {
+        let result_status: kmipkit::protocol::Enumerated<kmipkit::spec::ResultStatus> =
+            Enumerated::from_value(0);
+        let mut made = kmipkit::protocol::message::ResponseBatchItem::new(result_status);
+        made.operation = None;
+        made.unique_batch_item_id = None;
+        made.result_reason = None;
+        made.result_message = None;
+        made.asynchronous_correlation_value = None;
+        made.payload = None;
+        made.message_extensions = Vec::new();
+        made
+    }
+}
+
+pub(crate) fn request_message_full() -> kmipkit::protocol::message::RequestMessage {
+    {
+        let header: kmipkit::protocol::message::RequestHeader =
+            request_header_full().try_into().unwrap();
+        let batch_items: Vec<kmipkit::protocol::message::RequestBatchItem> =
+            vec![request_batch_item_full().try_into().unwrap()];
+        kmipkit::protocol::message::RequestMessage::new(header.version, batch_items)
+            .with(|message| message.header = header)
+    }
+}
+
+pub(crate) fn request_message_minimal() -> kmipkit::protocol::message::RequestMessage {
+    {
+        let header: kmipkit::protocol::message::RequestHeader =
+            request_header_minimal().try_into().unwrap();
+        let batch_items: Vec<kmipkit::protocol::message::RequestBatchItem> =
+            vec![request_batch_item_minimal().try_into().unwrap()];
+        kmipkit::protocol::message::RequestMessage::new(header.version, batch_items)
+            .with(|message| message.header = header)
+    }
+}
+
+pub(crate) fn response_message_full() -> kmipkit::protocol::message::ResponseMessage {
+    {
+        let header: kmipkit::protocol::message::ResponseHeader =
+            response_header_full().try_into().unwrap();
+        let mut made = kmipkit::protocol::message::ResponseMessage::new(header);
+        made.batch_items = vec![response_batch_item_full().try_into().unwrap()];
+        made
+    }
+}
+
+pub(crate) fn response_message_minimal() -> kmipkit::protocol::message::ResponseMessage {
+    {
+        let header: kmipkit::protocol::message::ResponseHeader =
+            response_header_minimal().try_into().unwrap();
+        let mut made = kmipkit::protocol::message::ResponseMessage::new(header);
+        made.batch_items = vec![response_batch_item_minimal().try_into().unwrap()];
+        made
+    }
+}
+
 /// Every sample, one a structure has inside before it.
 pub(crate) fn all() -> Vec<Sample> {
     vec![
@@ -2450,6 +2631,66 @@ pub(crate) fn all() -> Vec<Sample> {
             "MessageExtension minimal",
             "vendor_identification text x.vendor_1\ncriticality_indicator boolean true\n",
             &message_extension_minimal(),
+        ),
+        sample::<types::kmip_request_header>(
+            "RequestHeader full",
+            "version number 513\nmaximum_response_size number 2\nclient_correlation_value text client_correlation_value é 3\nserver_correlation_value text server_correlation_value é 4\nasynchronous_indicator number 1\nattestation_capable_indicator boolean true\nattestation_types numbers 1|1\ncredentials items 42002301000000384200240500000004000000010000000042002501000000204200990700000003616E6100000000004200A10700000006612D776F72640000\nbatch_error_continuation_option number 1\nbatch_order_option boolean true\ntime_stamp number 11\n",
+            &request_header_full(),
+        ),
+        sample::<types::kmip_request_header>(
+            "RequestHeader minimal",
+            "version number 513\n",
+            &request_header_minimal(),
+        ),
+        sample::<types::kmip_response_header>(
+            "ResponseHeader full",
+            "version number 513\ntime_stamp number 2\nnonce nested Nonce full\nserver_hashed_password bytes 4142434445464748\nattestation_types numbers 1|1\nclient_correlation_value text client_correlation_value é 6\nserver_correlation_value text server_correlation_value é 7\n",
+            &response_header_full(),
+        ),
+        sample::<types::kmip_response_header>(
+            "ResponseHeader minimal",
+            "version number 513\ntime_stamp number 2\n",
+            &response_header_minimal(),
+        ),
+        sample::<types::kmip_request_batch_item>(
+            "RequestBatchItem full",
+            "operation number 1\nephemeral item 42015406000000080000000000000001\nunique_batch_item_id bytes 3132333435363738\npayload items 54000102000000040000000700000000|54000102000000040000000700000000\nmessage_extensions nested_list MessageExtension full|MessageExtension full\n",
+            &request_batch_item_full(),
+        ),
+        sample::<types::kmip_request_batch_item>(
+            "RequestBatchItem minimal",
+            "operation number 1\n",
+            &request_batch_item_minimal(),
+        ),
+        sample::<types::kmip_response_batch_item>(
+            "ResponseBatchItem full",
+            "operation number 1\nunique_batch_item_id bytes 2122232425262728\nresult_status number 0\nresult_reason number 1\nresult_message text result_message é 5\nasynchronous_correlation_value bytes 6162636465666768\npayload item 42007C01000000205400010200000004000000070000000054000102000000040000000700000000\nmessage_extensions nested_list MessageExtension full|MessageExtension full\n",
+            &response_batch_item_full(),
+        ),
+        sample::<types::kmip_response_batch_item>(
+            "ResponseBatchItem minimal",
+            "result_status number 0\n",
+            &response_batch_item_minimal(),
+        ),
+        sample::<types::kmip_request_message>(
+            "RequestMessage full",
+            "header nested RequestHeader full\nbatch_items nested_list RequestBatchItem full\n",
+            &request_message_full(),
+        ),
+        sample::<types::kmip_request_message>(
+            "RequestMessage minimal",
+            "header nested RequestHeader minimal\nbatch_items nested_list RequestBatchItem minimal\n",
+            &request_message_minimal(),
+        ),
+        sample::<types::kmip_response_message>(
+            "ResponseMessage full",
+            "header nested ResponseHeader full\nbatch_items nested_list ResponseBatchItem full\n",
+            &response_message_full(),
+        ),
+        sample::<types::kmip_response_message>(
+            "ResponseMessage minimal",
+            "header nested ResponseHeader minimal\nbatch_items nested_list ResponseBatchItem minimal\n",
+            &response_message_minimal(),
         ),
     ]
 }

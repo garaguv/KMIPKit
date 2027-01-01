@@ -12,7 +12,9 @@
 import type { Attributes } from './attributes.ts';
 import type {
   AlternativeNameType,
+  AsynchronousIndicator,
   AttestationType,
+  BatchErrorContinuationOption,
   BlockCipherMode,
   CertificateRequestType,
   CertificateType,
@@ -41,6 +43,8 @@ import type {
   ProcessingStage,
   ProfileName,
   RecommendedCurve,
+  ResultReason,
+  ResultStatus,
   RevocationReasonCode,
   RngAlgorithm,
   RngMode,
@@ -54,6 +58,7 @@ import type {
   UsageLimitsUnit,
   ValidationAuthorityType,
   ValidationType,
+  Version,
   WrappingMethod,
 } from './constants.ts';
 import type { Identifier } from './core.ts';
@@ -1666,4 +1671,201 @@ export const messageExtension = structure<MessageExtension>('messageExtension', 
   ['vendorIdentification', 'vendor_identification', 'text'],
   ['criticalityIndicator', 'criticality_indicator', 'value:bool'],
   ['vendorExtension', 'vendor_extension', 'items'],
+]);
+
+/** The header of a request. */
+export interface RequestHeader {
+  /**
+   * *Protocol Version*: the version the whole message is written in.
+   * The header on its own is written in it too, without the
+   * *Batch Count* of KMIP 2.x, which the message writes.
+   */
+  version: Version;
+  /** *Maximum Response Size*, in bytes of TTLV. */
+  maximumResponseSize: number | null;
+  /** *Client Correlation Value*: free text for the logs of both sides. */
+  clientCorrelationValue: string | null;
+  /** *Server Correlation Value*. */
+  serverCorrelationValue: string | null;
+  /** *Asynchronous Indicator*: whether the server may answer later. */
+  asynchronousIndicator: AsynchronousIndicator | null;
+  /** *Attestation Capable Indicator*. */
+  attestationCapableIndicator: boolean | null;
+  /** *Attestation Type*: the attestation types the client supports. */
+  attestationTypes: AttestationType[];
+  /**
+   * The credentials of the *Authentication* structure; it is omitted when
+   * there are none.
+   * One Credential item per credential.
+   */
+  credentials: Item[];
+  /** *Batch Error Continuation Option*; *Stop* if absent. */
+  batchErrorContinuationOption: BatchErrorContinuationOption | null;
+  /** *Batch Order Option*; true if absent. KMIP 2.0 and 2.1 only. */
+  batchOrderOption: boolean | null;
+  /** *Time Stamp*, in seconds since the Unix epoch. */
+  timeStamp: bigint | null;
+}
+
+/** How a `RequestHeader` becomes an item and is read from one. */
+export const requestHeader = structure<RequestHeader>('requestHeader', 77, ffi.kmip_request_header, [
+  ['version', 'version', 'value:uint32_t'],
+  ['maximumResponseSize', 'maximum_response_size', 'optional:int32_t'],
+  ['clientCorrelationValue', 'client_correlation_value', 'optional_text'],
+  ['serverCorrelationValue', 'server_correlation_value', 'optional_text'],
+  ['asynchronousIndicator', 'asynchronous_indicator', 'optional_enumeration'],
+  ['attestationCapableIndicator', 'attestation_capable_indicator', 'optional:bool'],
+  ['attestationTypes', 'attestation_types', 'enumerations'],
+  ['credentials', 'credentials', 'items', true],
+  ['batchErrorContinuationOption', 'batch_error_continuation_option', 'optional_enumeration'],
+  ['batchOrderOption', 'batch_order_option', 'optional:bool'],
+  ['timeStamp', 'time_stamp', 'optional:int64_t'],
+]);
+
+/** The header of a response. */
+export interface ResponseHeader {
+  /**
+   * *Protocol Version*: the version the whole message is written in.
+   * The header on its own is written in it too, without the
+   * *Batch Count* of KMIP 2.x, which the message writes.
+   */
+  version: Version;
+  /** *Time Stamp*, in seconds since the Unix epoch. */
+  timeStamp: bigint;
+  /** *Nonce*, for attestation. */
+  nonce: Nonce | null;
+  /**
+   * *Server Hashed Password*: present if the request used a hashed
+   * password credential; the client must verify it.
+   */
+  serverHashedPassword: Buffer | null;
+  /** *Attestation Type*: the attestation types the server accepts. */
+  attestationTypes: AttestationType[];
+  /** *Client Correlation Value*. */
+  clientCorrelationValue: string | null;
+  /** *Server Correlation Value*. */
+  serverCorrelationValue: string | null;
+}
+
+/** How a `ResponseHeader` becomes an item and is read from one. */
+export const responseHeader = structure<ResponseHeader>('responseHeader', 78, ffi.kmip_response_header, [
+  ['version', 'version', 'value:uint32_t'],
+  ['timeStamp', 'time_stamp', 'value:int64_t'],
+  ['nonce', 'nonce', 'nested', false, nonce],
+  ['serverHashedPassword', 'server_hashed_password', 'optional_bytes', true],
+  ['attestationTypes', 'attestation_types', 'enumerations'],
+  ['clientCorrelationValue', 'client_correlation_value', 'optional_text'],
+  ['serverCorrelationValue', 'server_correlation_value', 'optional_text'],
+]);
+
+/** One operation of a request. */
+export interface RequestBatchItem {
+  /** *Operation*. */
+  operation: Operation;
+  /**
+   * *Ephemeral*.
+   * An Ephemeral item holding a Boolean in KMIP 2.x or an
+   * Ephemeral enumeration in KMIP 3.0.
+   */
+  ephemeral: Item | null;
+  /**
+   * *Unique Batch Item ID*: required when the message has several items.
+   * KMIP 2.0 and 2.1 only.
+   */
+  uniqueBatchItemId: Buffer | null;
+  /**
+   * The fields of the *Request Payload*.
+   * Give the items in order, without the Request Payload wrapper.
+   * An empty list writes an empty payload.
+   */
+  payload: Item[];
+  /** *Message Extension*. */
+  messageExtensions: MessageExtension[];
+}
+
+/** How a `RequestBatchItem` becomes an item and is read from one. */
+export const requestBatchItem = structure<RequestBatchItem>('requestBatchItem', 79, ffi.kmip_request_batch_item, [
+  ['operation', 'operation', 'enumeration'],
+  ['ephemeral', 'ephemeral', 'optional_structure'],
+  ['uniqueBatchItemId', 'unique_batch_item_id', 'optional_bytes'],
+  ['payload', 'payload', 'items'],
+  ['messageExtensions', 'message_extensions', 'nested_list', false, messageExtension],
+]);
+
+/** The result of one operation. */
+export interface ResponseBatchItem {
+  /** *Operation*: present if the request batch item had one. */
+  operation: Operation | null;
+  /**
+   * *Unique Batch Item ID*: the one of the request batch item. KMIP 2.0
+   * and 2.1 only.
+   */
+  uniqueBatchItemId: Buffer | null;
+  /** *Result Status*. */
+  resultStatus: ResultStatus;
+  /** *Result Reason*: required when the operation failed. */
+  resultReason: ResultReason | null;
+  /** *Result Message*: text for people, not for programs. */
+  resultMessage: string | null;
+  /** *Asynchronous Correlation Value*: present when the status is pending. */
+  asynchronousCorrelationValue: Buffer | null;
+  /**
+   * The fields of the *Response Payload*, absent on failure.
+   * One Response Payload structure item with all its fields in order.
+   * An empty structure differs from an absent payload.
+   */
+  payload: Item | null;
+  /** *Message Extension*. */
+  messageExtensions: MessageExtension[];
+}
+
+/** How a `ResponseBatchItem` becomes an item and is read from one. */
+export const responseBatchItem = structure<ResponseBatchItem>('responseBatchItem', 80, ffi.kmip_response_batch_item, [
+  ['operation', 'operation', 'optional_enumeration'],
+  ['uniqueBatchItemId', 'unique_batch_item_id', 'optional_bytes'],
+  ['resultStatus', 'result_status', 'value:uint32_t'],
+  ['resultReason', 'result_reason', 'optional_enumeration'],
+  ['resultMessage', 'result_message', 'optional_text'],
+  ['asynchronousCorrelationValue', 'asynchronous_correlation_value', 'optional_bytes'],
+  ['payload', 'payload', 'optional_structure'],
+  ['messageExtensions', 'message_extensions', 'nested_list', false, messageExtension],
+]);
+
+/**
+ * A request: what a client sends to a server (or, for server-to-client
+ * operations, a server to a client).
+ */
+export interface RequestMessage {
+  /** *Request Header*. */
+  header: RequestHeader;
+  /**
+   * The operations, in order. At least one.
+   * The library writes Batch Count from this list in KMIP 2.x
+   * and checks it on reading. KMIP 3.0 has no Batch Count.
+   */
+  batchItems: RequestBatchItem[];
+}
+
+/** How a `RequestMessage` becomes an item and is read from one. */
+export const requestMessage = structure<RequestMessage>('requestMessage', 81, ffi.kmip_request_message, [
+  ['header', 'header', 'nested', false, requestHeader],
+  ['batchItems', 'batch_items', 'nested_list', false, requestBatchItem],
+]);
+
+/** A response: the results of the batch items of a request. */
+export interface ResponseMessage {
+  /** *Response Header*. */
+  header: ResponseHeader;
+  /**
+   * The results, in order. At least one.
+   * The library writes Batch Count from this list in KMIP 2.x
+   * and checks it on reading. KMIP 3.0 has no Batch Count.
+   */
+  batchItems: ResponseBatchItem[];
+}
+
+/** How a `ResponseMessage` becomes an item and is read from one. */
+export const responseMessage = structure<ResponseMessage>('responseMessage', 82, ffi.kmip_response_message, [
+  ['header', 'header', 'nested', false, responseHeader],
+  ['batchItems', 'batch_items', 'nested_list', false, responseBatchItem],
 ]);

@@ -20,6 +20,22 @@ fn type_fields<'a>(each: &'a Type, names: &Names) -> Result<Vec<TypeField<'a>>, 
     let owner = &each.payload.name;
     let fields = each.payload.fields.iter().map(|field| {
         let crossing = match field.kind()? {
+            Kind::Unsigned if field.rust_type == "Version" => plain(
+                "Version",
+                "static_cast<std::uint32_t>({v})",
+                "static_cast<Version>({c})",
+                None,
+            ),
+            Kind::Enumeration | Kind::Long if field.is_said() => {
+                let plain = crossing(&field.rust_type, field.tag.as_deref(), names)?;
+                let said = format!("said({{v}}, \"{owner}::{}\")", name_of(field));
+                Crossing {
+                    cpp_type: format!("std::optional<{}>", plain.cpp_type),
+                    put: plain.put.replace("{v}", &said),
+                    note: Some("Required: `std::nullopt` is refused.".into()),
+                    ..plain
+                }
+            }
             Kind::Nested => nested(field),
             Kind::NestedList => structures(ffi::element(&field.rust_type)),
             Kind::Item => whole("Item", field.is_required()),

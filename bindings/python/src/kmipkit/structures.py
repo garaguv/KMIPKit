@@ -41,6 +41,7 @@ from . import _ffi
 from ._convert import Structure
 from ._core import Bytes, Id
 from .attributes import Attributes
+from .constants import Version
 from .item import Item
 
 
@@ -2127,6 +2128,231 @@ class MessageExtension(Structure):
     vendor_extension: Sequence[Item] = ()
 
 
+@dataclass(frozen=True, repr=False)
+class RequestHeader(Structure):
+    """The header of a request.
+
+    Attributes:
+        version: *Protocol Version*: the version the whole message is written in.
+            The header on its own is written in it too, without the
+            *Batch Count* of KMIP 2.x, which the message writes.
+        maximum_response_size: *Maximum Response Size*, in bytes of TTLV.
+        client_correlation_value: *Client Correlation Value*: free text for the logs of both sides.
+        server_correlation_value: *Server Correlation Value*.
+        asynchronous_indicator: *Asynchronous Indicator*: whether the server may answer later.
+            Values of `AsynchronousIndicator`.
+        attestation_capable_indicator: *Attestation Capable Indicator*.
+        attestation_types: *Attestation Type*: the attestation types the client supports.
+            Values of `AttestationType`.
+        credentials: The credentials of the *Authentication* structure; it is omitted when
+            there are none.
+            One Credential item per credential.
+        batch_error_continuation_option: *Batch Error Continuation Option*; *Stop* if absent.
+            Values of `BatchErrorContinuationOption`.
+        batch_order_option: *Batch Order Option*; true if absent. KMIP 2.0 and 2.1 only.
+        time_stamp: *Time Stamp*, in seconds since the Unix epoch.
+    """
+
+    _TYPE: ClassVar[int] = 77
+    _C: ClassVar[Any] = _ffi.kmip_request_header
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("version", "version"),
+        ("maximum_response_size", "optional:int32_t"),
+        ("client_correlation_value", "optional_text"),
+        ("server_correlation_value", "optional_text"),
+        ("asynchronous_indicator", "optional_enumeration"),
+        ("attestation_capable_indicator", "optional:bool"),
+        ("attestation_types", "enumerations"),
+        ("credentials", "items"),
+        ("batch_error_continuation_option", "optional_enumeration"),
+        ("batch_order_option", "optional:bool"),
+        ("time_stamp", "optional:int64_t"),
+    )
+
+    _: KW_ONLY
+    version: Version
+    maximum_response_size: int | None = None
+    client_correlation_value: str | None = None
+    server_correlation_value: str | None = None
+    asynchronous_indicator: int = 0
+    attestation_capable_indicator: bool | None = None
+    attestation_types: Sequence[int] = ()
+    credentials: Sequence[Item] = field(default=(), repr=False)
+    batch_error_continuation_option: int = 0
+    batch_order_option: bool | None = None
+    time_stamp: int | None = None
+
+
+@dataclass(frozen=True, repr=False)
+class ResponseHeader(Structure):
+    """The header of a response.
+
+    Attributes:
+        version: *Protocol Version*: the version the whole message is written in.
+            The header on its own is written in it too, without the
+            *Batch Count* of KMIP 2.x, which the message writes.
+        time_stamp: *Time Stamp*, in seconds since the Unix epoch.
+        nonce: *Nonce*, for attestation.
+        server_hashed_password: *Server Hashed Password*: present if the request used a hashed
+            password credential; the client must verify it.
+        attestation_types: *Attestation Type*: the attestation types the server accepts.
+            Values of `AttestationType`.
+        client_correlation_value: *Client Correlation Value*.
+        server_correlation_value: *Server Correlation Value*.
+    """
+
+    _TYPE: ClassVar[int] = 78
+    _C: ClassVar[Any] = _ffi.kmip_response_header
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("version", "version"),
+        ("time_stamp", "value:int64_t"),
+        ("nonce", "optional_nested:Nonce"),
+        ("server_hashed_password", "optional_secret"),
+        ("attestation_types", "enumerations"),
+        ("client_correlation_value", "optional_text"),
+        ("server_correlation_value", "optional_text"),
+    )
+
+    _: KW_ONLY
+    version: Version
+    time_stamp: int
+    nonce: Nonce | None = None
+    server_hashed_password: Bytes | None = field(default=None, repr=False)
+    attestation_types: Sequence[int] = ()
+    client_correlation_value: str | None = None
+    server_correlation_value: str | None = None
+
+
+@dataclass(frozen=True, repr=False)
+class RequestBatchItem(Structure):
+    """One operation of a request.
+
+    Attributes:
+        operation: *Operation*.
+            Values of `Operation`.
+        ephemeral: *Ephemeral*.
+            An Ephemeral item holding a Boolean in KMIP 2.x or an
+            Ephemeral enumeration in KMIP 3.0.
+        unique_batch_item_id: *Unique Batch Item ID*: required when the message has several items.
+            KMIP 2.0 and 2.1 only.
+        payload: The fields of the *Request Payload*.
+            Give the items in order, without the Request Payload wrapper.
+            An empty list writes an empty payload.
+        message_extensions: *Message Extension*.
+    """
+
+    _TYPE: ClassVar[int] = 79
+    _C: ClassVar[Any] = _ffi.kmip_request_batch_item
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("operation", "enumeration"),
+        ("ephemeral", "optional_item"),
+        ("unique_batch_item_id", "optional_bytes"),
+        ("payload", "items"),
+        ("message_extensions", "nested_list:MessageExtension"),
+    )
+
+    _: KW_ONLY
+    operation: int
+    ephemeral: Item | None = None
+    unique_batch_item_id: Bytes | None = None
+    payload: Sequence[Item] = ()
+    message_extensions: Sequence[MessageExtension] = ()
+
+
+@dataclass(frozen=True, repr=False)
+class ResponseBatchItem(Structure):
+    """The result of one operation.
+
+    Attributes:
+        operation: *Operation*: present if the request batch item had one.
+            Values of `Operation`.
+        unique_batch_item_id: *Unique Batch Item ID*: the one of the request batch item. KMIP 2.0
+            and 2.1 only.
+        result_status: *Result Status*.
+            Values of `ResultStatus`.
+        result_reason: *Result Reason*: required when the operation failed.
+            Values of `ResultReason`.
+        result_message: *Result Message*: text for people, not for programs.
+        asynchronous_correlation_value: *Asynchronous Correlation Value*: present when the status is pending.
+        payload: The fields of the *Response Payload*, absent on failure.
+            One Response Payload structure item with all its fields in order.
+            An empty structure differs from an absent payload.
+        message_extensions: *Message Extension*.
+    """
+
+    _TYPE: ClassVar[int] = 80
+    _C: ClassVar[Any] = _ffi.kmip_response_batch_item
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("operation", "optional_enumeration"),
+        ("unique_batch_item_id", "optional_bytes"),
+        ("result_status", "value:uint32_t"),
+        ("result_reason", "optional_enumeration"),
+        ("result_message", "optional_text"),
+        ("asynchronous_correlation_value", "optional_bytes"),
+        ("payload", "optional_item"),
+        ("message_extensions", "nested_list:MessageExtension"),
+    )
+
+    _: KW_ONLY
+    operation: int = 0
+    unique_batch_item_id: Bytes | None = None
+    result_status: int
+    result_reason: int = 0
+    result_message: str | None = None
+    asynchronous_correlation_value: Bytes | None = None
+    payload: Item | None = None
+    message_extensions: Sequence[MessageExtension] = ()
+
+
+@dataclass(frozen=True, repr=False)
+class RequestMessage(Structure):
+    """A request: what a client sends to a server (or, for server-to-client
+    operations, a server to a client).
+
+    Attributes:
+        header: *Request Header*.
+            Required.
+        batch_items: The operations, in order. At least one.
+            The library writes Batch Count from this list in KMIP 2.x
+            and checks it on reading. KMIP 3.0 has no Batch Count.
+    """
+
+    _TYPE: ClassVar[int] = 81
+    _C: ClassVar[Any] = _ffi.kmip_request_message
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("header", "nested:RequestHeader"),
+        ("batch_items", "nested_list:RequestBatchItem"),
+    )
+
+    _: KW_ONLY
+    header: RequestHeader
+    batch_items: Sequence[RequestBatchItem] = ()
+
+
+@dataclass(frozen=True, repr=False)
+class ResponseMessage(Structure):
+    """A response: the results of the batch items of a request.
+
+    Attributes:
+        header: *Response Header*.
+            Required.
+        batch_items: The results, in order. At least one.
+            The library writes Batch Count from this list in KMIP 2.x
+            and checks it on reading. KMIP 3.0 has no Batch Count.
+    """
+
+    _TYPE: ClassVar[int] = 82
+    _C: ClassVar[Any] = _ffi.kmip_response_message
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("header", "nested:ResponseHeader"),
+        ("batch_items", "nested_list:ResponseBatchItem"),
+    )
+
+    _: KW_ONLY
+    header: ResponseHeader
+    batch_items: Sequence[ResponseBatchItem] = ()
+
+
 __all__ = [
     "AlternativeName",
     "ApplicationSpecificInformation",
@@ -2177,6 +2403,12 @@ __all__ = [
     "ProfileInformation",
     "ProfileVersion",
     "PublicKey",
+    "RequestBatchItem",
+    "RequestHeader",
+    "RequestMessage",
+    "ResponseBatchItem",
+    "ResponseHeader",
+    "ResponseMessage",
     "RevocationReason",
     "Right",
     "Rights",

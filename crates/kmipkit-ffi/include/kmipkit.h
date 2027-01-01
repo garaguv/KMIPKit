@@ -2369,10 +2369,10 @@ kmip_item *kmip_item_cosmian_certificate_attributes(
  * and needed no more. The typed `kmip_<structure>_to_item` functions call
  * this.
  *
- * No version of KMIP is asked for. The item is written as KMIP 2.1 writes
- * it, or as the first of 2.0 and 3.0 that has all it says; a request
- * accepts it in any of these forms, and sends it as the version of its
- * connection writes it, or fails if that version cannot say it. A field
+ * Messages and headers use the version in the header.
+ * Another structure is written as KMIP 2.1 writes it, or as the first of
+ * 2.0 and 3.0 that has all its fields. A request accepts it in any of these
+ * forms and sends it in the version of its connection. A field
  * that is required and absent is an error that names it.
  */
 kmip_status kmip_type_to_item(

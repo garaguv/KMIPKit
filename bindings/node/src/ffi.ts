@@ -1493,6 +1493,113 @@ export const kmip_message_extension = {
   },
 } as const;
 
+export const kmip_message_extension_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_request_header = {
+  size: 120,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    version: [16, 'u'],
+    maximum_response_size: [24, 'p'],
+    client_correlation_value: [32, 'p'],
+    server_correlation_value: [40, 'p'],
+    asynchronous_indicator: [48, 'u'],
+    attestation_capable_indicator: [56, 'p'],
+    attestation_types: [64, kmip_u32_list],
+    credentials: [80, kmip_item_list],
+    batch_error_continuation_option: [96, 'u'],
+    batch_order_option: [104, 'p'],
+    time_stamp: [112, 'p'],
+  },
+} as const;
+
+export const kmip_response_header = {
+  size: 88,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    version: [16, 'u'],
+    time_stamp: [24, 'l'],
+    nonce: [32, 'p'],
+    server_hashed_password: [40, kmip_bytes],
+    attestation_types: [56, kmip_u32_list],
+    client_correlation_value: [72, 'p'],
+    server_correlation_value: [80, 'p'],
+  },
+} as const;
+
+export const kmip_request_batch_item = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    operation: [16, 'u'],
+    ephemeral: [24, 'p'],
+    unique_batch_item_id: [32, kmip_bytes],
+    payload: [48, kmip_item_list],
+    message_extensions: [64, kmip_message_extension_list],
+  },
+} as const;
+
+export const kmip_request_batch_item_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_response_batch_item = {
+  size: 96,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    operation: [16, 'u'],
+    unique_batch_item_id: [24, kmip_bytes],
+    result_status: [40, 'u'],
+    result_reason: [44, 'u'],
+    result_message: [48, 'p'],
+    asynchronous_correlation_value: [56, kmip_bytes],
+    payload: [72, 'p'],
+    message_extensions: [80, kmip_message_extension_list],
+  },
+} as const;
+
+export const kmip_response_batch_item_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_request_message = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    header: [16, 'p'],
+    batch_items: [24, kmip_request_batch_item_list],
+  },
+} as const;
+
+export const kmip_response_message = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    header: [16, 'p'],
+    batch_items: [24, kmip_response_batch_item_list],
+  },
+} as const;
+
 export const kmip_activate_request = {
   size: 24,
   fields: {

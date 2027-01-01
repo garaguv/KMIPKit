@@ -164,6 +164,18 @@ func structureOf(name string) structure {
 		return new(kmipkit.AsynchronousRequest)
 	case "MessageExtension":
 		return new(kmipkit.MessageExtension)
+	case "RequestHeader":
+		return new(kmipkit.RequestHeader)
+	case "ResponseHeader":
+		return new(kmipkit.ResponseHeader)
+	case "RequestBatchItem":
+		return new(kmipkit.RequestBatchItem)
+	case "ResponseBatchItem":
+		return new(kmipkit.ResponseBatchItem)
+	case "RequestMessage":
+		return new(kmipkit.RequestMessage)
+	case "ResponseMessage":
+		return new(kmipkit.ResponseMessage)
 	}
 	return nil
 }

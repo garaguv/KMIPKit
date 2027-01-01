@@ -28,7 +28,8 @@ use kmipkit::protocol::attributes::{
 };
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
-    MessageExtension, RequestBatchItem, RequestMessage, ResponseMessage,
+    MessageExtension, RequestBatchItem, RequestHeader, RequestMessage, ResponseHeader,
+    ResponseMessage,
 };
 use kmipkit::protocol::objects::{
     Certificate, KeyBlock, KeyInformation, ManagedObject, SecretData,
@@ -611,6 +612,40 @@ fn common_message_with_its_header() {
     let payload = item.payload.as_ref().unwrap();
     let destroyed = DestroyResponse::decode(payload, Version::V2_1).unwrap();
     assert_eq!(destroyed.unique_identifier, "a-key".into());
+}
+
+#[test]
+fn common_message_as_its_type() {
+    fn again<T: Item>(item: &Ttlv, tag: Tag) -> Result<Ttlv, protocol::Error> {
+        // The version that is asked for is not looked at: each says its own.
+        T::decode(item, tag, Version::V2_0)?.encode(tag, Version::V2_0)
+    }
+    for row in rows("message_as_its_type") {
+        let again = |item: &Ttlv| match row[0] {
+            "request" => again::<RequestMessage>(item, Tag::RequestMessage),
+            "response" => again::<ResponseMessage>(item, Tag::ResponseMessage),
+            "request_header" => again::<RequestHeader>(item, Tag::RequestHeader),
+            _ => again::<ResponseHeader>(item, Tag::ResponseHeader),
+        };
+        let made = again(&ttlv::decode(&hex(row[1])).unwrap());
+        if row[2] == "refused" {
+            assert!(made.is_err(), "{row:?}");
+            continue;
+        }
+        let made = made.unwrap();
+        let expected = hex(if row[2] == "same" { row[1] } else { row[2] });
+        assert_eq!(ttlv::encode(&made).unwrap(), expected);
+        let text = json::encode(&made).unwrap();
+        assert_eq!(again(&json::decode(&text).unwrap()).unwrap(), made);
+        let text = xml::encode(&made).unwrap();
+        assert_eq!(again(&xml::decode(&text).unwrap()).unwrap(), made);
+    }
+    let wrapper = Ttlv::structure(
+        Tag::RequestPayload,
+        destroy("a-key").encode(Version::V2_1).unwrap(),
+    );
+    let item = RequestBatchItem::new(Operation::Destroy, vec![wrapper]);
+    assert!(item.encode(Tag::BatchItem, Version::V2_1).is_err());
 }
 
 #[test]

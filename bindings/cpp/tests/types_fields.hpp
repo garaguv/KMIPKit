@@ -580,6 +580,65 @@ void each_field(types::MessageExtension& value, Visit&& visit) {
     visit("vendor_extension", value.vendor_extension);
 }
 
+template <typename Visit>
+void each_field(types::RequestHeader& value, Visit&& visit) {
+    visit("version", value.version);
+    visit("maximum_response_size", value.maximum_response_size);
+    visit("client_correlation_value", value.client_correlation_value);
+    visit("server_correlation_value", value.server_correlation_value);
+    visit("asynchronous_indicator", value.asynchronous_indicator);
+    visit("attestation_capable_indicator", value.attestation_capable_indicator);
+    visit("attestation_types", value.attestation_types);
+    visit("credentials", value.credentials);
+    visit("batch_error_continuation_option", value.batch_error_continuation_option);
+    visit("batch_order_option", value.batch_order_option);
+    visit("time_stamp", value.time_stamp);
+}
+
+template <typename Visit>
+void each_field(types::ResponseHeader& value, Visit&& visit) {
+    visit("version", value.version);
+    visit("time_stamp", value.time_stamp);
+    visit("nonce", value.nonce);
+    visit("server_hashed_password", value.server_hashed_password);
+    visit("attestation_types", value.attestation_types);
+    visit("client_correlation_value", value.client_correlation_value);
+    visit("server_correlation_value", value.server_correlation_value);
+}
+
+template <typename Visit>
+void each_field(types::RequestBatchItem& value, Visit&& visit) {
+    visit("operation", value.operation);
+    visit("ephemeral", value.ephemeral);
+    visit("unique_batch_item_id", value.unique_batch_item_id);
+    visit("payload", value.payload);
+    visit("message_extensions", value.message_extensions);
+}
+
+template <typename Visit>
+void each_field(types::ResponseBatchItem& value, Visit&& visit) {
+    visit("operation", value.operation);
+    visit("unique_batch_item_id", value.unique_batch_item_id);
+    visit("result_status", value.result_status);
+    visit("result_reason", value.result_reason);
+    visit("result_message", value.result_message);
+    visit("asynchronous_correlation_value", value.asynchronous_correlation_value);
+    visit("payload", value.payload);
+    visit("message_extensions", value.message_extensions);
+}
+
+template <typename Visit>
+void each_field(types::RequestMessage& value, Visit&& visit) {
+    visit("header", value.header);
+    visit("batch_items", value.batch_items);
+}
+
+template <typename Visit>
+void each_field(types::ResponseMessage& value, Visit&& visit) {
+    visit("header", value.header);
+    visit("batch_items", value.batch_items);
+}
+
 // The same value, given by the method of each member in a chain.
 inline types::Name by_methods(const types::Name& from) {
     types::Name made{};
@@ -1227,6 +1286,71 @@ inline types::MessageExtension by_methods(const types::MessageExtension& from) {
         .with_vendor_extension(from.vendor_extension);
     return made;
 }
+inline types::RequestHeader by_methods(const types::RequestHeader& from) {
+    types::RequestHeader made{};
+    made
+        .with_version(from.version)
+        .with_maximum_response_size(from.maximum_response_size)
+        .with_client_correlation_value(from.client_correlation_value)
+        .with_server_correlation_value(from.server_correlation_value)
+        .with_asynchronous_indicator(from.asynchronous_indicator)
+        .with_attestation_capable_indicator(from.attestation_capable_indicator)
+        .with_attestation_types(from.attestation_types)
+        .with_credentials(from.credentials)
+        .with_batch_error_continuation_option(from.batch_error_continuation_option)
+        .with_batch_order_option(from.batch_order_option)
+        .with_time_stamp(from.time_stamp);
+    return made;
+}
+inline types::ResponseHeader by_methods(const types::ResponseHeader& from) {
+    types::ResponseHeader made{};
+    made
+        .with_version(from.version)
+        .with_time_stamp(from.time_stamp)
+        .with_nonce(from.nonce)
+        .with_server_hashed_password(from.server_hashed_password)
+        .with_attestation_types(from.attestation_types)
+        .with_client_correlation_value(from.client_correlation_value)
+        .with_server_correlation_value(from.server_correlation_value);
+    return made;
+}
+inline types::RequestBatchItem by_methods(const types::RequestBatchItem& from) {
+    types::RequestBatchItem made{};
+    made
+        .with_operation(from.operation)
+        .with_ephemeral(from.ephemeral)
+        .with_unique_batch_item_id(from.unique_batch_item_id)
+        .with_payload(from.payload)
+        .with_message_extensions(from.message_extensions);
+    return made;
+}
+inline types::ResponseBatchItem by_methods(const types::ResponseBatchItem& from) {
+    types::ResponseBatchItem made{};
+    made
+        .with_operation(from.operation)
+        .with_unique_batch_item_id(from.unique_batch_item_id)
+        .with_result_status(from.result_status)
+        .with_result_reason(from.result_reason)
+        .with_result_message(from.result_message)
+        .with_asynchronous_correlation_value(from.asynchronous_correlation_value)
+        .with_payload(from.payload)
+        .with_message_extensions(from.message_extensions);
+    return made;
+}
+inline types::RequestMessage by_methods(const types::RequestMessage& from) {
+    types::RequestMessage made{};
+    made
+        .with_header(from.header)
+        .with_batch_items(from.batch_items);
+    return made;
+}
+inline types::ResponseMessage by_methods(const types::ResponseMessage& from) {
+    types::ResponseMessage made{};
+    made
+        .with_header(from.header)
+        .with_batch_items(from.batch_items);
+    return made;
+}
 
 /// Calls `use` with an empty value of the type named.
 template <typename Use>
@@ -1306,6 +1430,12 @@ void with_type(std::string_view name, Use&& use) {
     if (name == "AsynchronousCorrelationValues") return use(types::AsynchronousCorrelationValues{});
     if (name == "AsynchronousRequest") return use(types::AsynchronousRequest{});
     if (name == "MessageExtension") return use(types::MessageExtension{});
+    if (name == "RequestHeader") return use(types::RequestHeader{});
+    if (name == "ResponseHeader") return use(types::ResponseHeader{});
+    if (name == "RequestBatchItem") return use(types::RequestBatchItem{});
+    if (name == "ResponseBatchItem") return use(types::ResponseBatchItem{});
+    if (name == "RequestMessage") return use(types::RequestMessage{});
+    if (name == "ResponseMessage") return use(types::ResponseMessage{});
     throw std::runtime_error("no type " + std::string(name));
 }
 

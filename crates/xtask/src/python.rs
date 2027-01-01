@@ -2518,6 +2518,7 @@ fn structure_type(
         Kind::Enumeration => {
             return Ok(("int".into(), (!field.is_required()).then_some("0")));
         }
+        Kind::Unsigned if field.rust_type == "Version" => "Version",
         Kind::Int
         | Kind::Long
         | Kind::Unsigned
@@ -2546,6 +2547,10 @@ fn structure_kind(field: &c_abi::Field) -> String {
         "nested" | "optional_nested" | "nested_list" => {
             format!("{}:{}", crossing.function, c_abi::element(&field.rust_type))
         }
+        "version" => "version".into(),
+        "enumeration" if field.name == "result_status" => "value:uint32_t".into(),
+        "credentials" => "items".into(),
+        "ephemeral" | "response_payload" => "optional_item".into(),
         "attributes_if_any" => "optional_attributes".into(),
         function => field_kind(&PayloadField {
             name: String::new(),
@@ -2568,6 +2573,7 @@ fn structures_module(types: &[Type], declarations: &[Declaration]) -> Result<Str
          from ._convert import Structure\n\
          from ._core import Bytes, Id\n\
          from .attributes import Attributes\n\
+         from .constants import Version\n\
          from .item import Item\n",
         r#"The structures of KMIP, from named fields.
 
